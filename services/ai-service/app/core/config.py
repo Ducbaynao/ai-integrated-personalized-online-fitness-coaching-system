@@ -13,8 +13,10 @@ class Settings(BaseSettings):
     f01_rule_version: str = "f01-rule-v1"
     f01_model: str = "simulated-f01-v1"
     f01_provider: str = "simulated"
+    f02_provider: str = "simulated"
+    f02_overall_timeout_seconds: float = 60.0
 
-    # OpenAI Settings for F01 Generation (DEC-A13-02)
+    # Shared OpenAI settings (F01 knowledge and F02 workout proposals).
     openai_api_key: SecretStr = SecretStr("")
     openai_api_url: str = "https://api.openai.com/v1/chat/completions"
     openai_model: str = "gpt-4o-mini-2024-07-18"

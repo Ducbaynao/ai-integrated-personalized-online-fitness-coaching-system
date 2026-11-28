@@ -1,0 +1,220 @@
+{
+  "$defs": {
+    "F02ExerciseCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "variationId": {
+          "format": "uuid",
+          "title": "Variationid",
+          "type": "string"
+        },
+        "exerciseName": {
+          "title": "Exercisename",
+          "type": "string"
+        },
+        "variationName": {
+          "title": "Variationname",
+          "type": "string"
+        },
+        "difficulty": {
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "requiredEquipment": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requiredequipment",
+          "type": "array"
+        },
+        "muscleGroups": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Musclegroups",
+          "type": "array"
+        },
+        "movementPattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Movementpattern"
+        }
+      },
+      "required": [
+        "variationId",
+        "exerciseName",
+        "variationName",
+        "difficulty",
+        "requiredEquipment",
+        "muscleGroups"
+      ],
+      "title": "F02ExerciseCandidate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "studentId": {
+      "format": "uuid",
+      "title": "Studentid",
+      "type": "string"
+    },
+    "coachingPeriodId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Coachingperiodid"
+    },
+    "mode": {
+      "enum": [
+        "SELF_DIRECTED",
+        "HUMAN_COACH"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "fitnessLevel": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fitnesslevel"
+    },
+    "goalType": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Goaltype"
+    },
+    "equipmentAvailable": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Equipmentavailable",
+      "type": "array"
+    },
+    "preferences": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preferences"
+    },
+    "candidateVariationIds": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Candidatevariationids",
+      "type": "array"
+    },
+    "candidateVariations": {
+      "items": {
+        "$ref": "#/$defs/F02ExerciseCandidate"
+      },
+      "maxItems": 80,
+      "title": "Candidatevariations",
+      "type": "array"
+    },
+    "continuityState": {
+      "anyOf": [
+        {
+          "enum": [
+            "CONFIRMED_NEW",
+            "RECENT_CONSISTENT",
+            "PROLONGED_INACTIVITY",
+            "UNKNOWN_HISTORY",
+            "RESTRICTED_HISTORY"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Continuitystate"
+    },
+    "daysSinceLastWorkout": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dayssincelastworkout"
+    },
+    "goalId": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Goalid"
+    },
+    "goalVersionNumber": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Goalversionnumber"
+    },
+    "hasActivePlan": {
+      "default": false,
+      "title": "Hasactiveplan",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "studentId",
+    "mode"
+  ],
+  "title": "F02WorkoutProposalRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitness-coaching.local/schemas/ai/f02-workout-proposal-request.schema.json"
+}
