@@ -115,6 +115,8 @@ class AiWorkoutProposalRealFastApiIntegrationTest {
         );
         pb.directory(aiServiceDir);
         pb.environment().put("INTERNAL_SERVICE_KEY", SERVICE_KEY);
+        pb.environment().put("F02_PROVIDER", "simulated");
+        pb.environment().put("OPENAI_API_KEY", "");
         pb.redirectErrorStream(true);
 
         fastApiProcess = pb.start();
@@ -212,7 +214,7 @@ class AiWorkoutProposalRealFastApiIntegrationTest {
         for (int i = 0; i < vars.size(); i++) {
             UUID varId = vars.get(i);
             UUID exId = UUID.randomUUID();
-            jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?) ON CONFLICT (id) DO NOTHING",
+            jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,difficulty,created_by) VALUES (?,?,?,'ACTIVE','BEGINNER',?) ON CONFLICT (id) DO NOTHING",
                     exId, "real-ex-" + i + "-" + UUID.randomUUID(), "Real Exercise " + i, adminId);
             jdbc.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_active) VALUES (?,?,?,?,true) ON CONFLICT (id) DO NOTHING",
                     varId, exId, "real-var-" + i + "-" + UUID.randomUUID(), "Real Variation " + i);

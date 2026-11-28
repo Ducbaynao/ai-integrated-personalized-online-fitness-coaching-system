@@ -31,8 +31,10 @@ The development launchers load these backend values from the root `.env`.
 
 Spring supplies active catalog candidates with names, difficulty, muscles and required
 equipment. The request includes `candidateVariations` alongside `candidateVariationIds`.
-Candidates are bounded to 80 variations from the first 100 matching catalog exercises;
-equipment and beginner difficulty are checked before sending them to the model.
+Candidates are bounded to 80 variations from the first 100 active catalog exercises.
+Equipment is checked per variation so equipment-free exercises are included for bodyweight
+training. Only REQUIRED equipment is mandatory; ALTERNATIVE and OPTIONAL items are not.
+Beginner difficulty is checked before sending candidates to the model.
 An empty eligible catalog is an error, never a reason to invent exercise IDs.
 
 OpenAI receives a strict JSON schema derived from the response model, with `store=false`.

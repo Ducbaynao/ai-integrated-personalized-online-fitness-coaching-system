@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.common.exception.AiProviderException;
 import com.fitnesscoaching.platform.modules.ai.adapter.out.client.HttpF02AiServiceClient;
 import com.fitnesscoaching.platform.modules.ai.application.port.out.F02AiServiceClient.F02ServiceRequest;
 import com.fitnesscoaching.platform.modules.exercise.application.model.ExerciseCatalogPage;
+import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogQuery;
 import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogUseCase;
 import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseCatalogDetail;
 import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseCatalogItem;
@@ -45,12 +46,16 @@ class HttpF02AiServiceClientTest {
     }
 
     private void catalogWithCandidates() {
+        catalogWithCandidates(List.of(new ExerciseEquipment("BODYWEIGHT", "Bodyweight", "REQUIRED")));
+    }
+
+    private void catalogWithCandidates(List<ExerciseEquipment> equipment) {
         var item = new ExerciseCatalogItem(exerciseId, "SQUAT", "Squat", null, null,
                 "BEGINNER", "SQUAT", false, List.of(), List.of(), List.of(), 3, false);
         when(catalog.search(any())).thenReturn(new ExerciseCatalogPage(List.of(item), 0, 100, 1, 1));
         var bodyweight = new ExerciseVariation(allowedId, "BW", "Bodyweight squat", null, null,
                 "BEGINNER", true, List.of(),
-                List.of(new ExerciseEquipment("BODYWEIGHT", "Bodyweight", "REQUIRED")), List.of());
+                equipment, List.of());
         var incompatible = new ExerciseVariation(UUID.randomUUID(), "BAR", "Barbell squat", null, null,
                 "BEGINNER", false, List.of(),
                 List.of(new ExerciseEquipment("BARBELL", "Barbell", "REQUIRED")), List.of());
@@ -74,6 +79,45 @@ class HttpF02AiServiceClientTest {
                     assertThat(payload.path("preferences").path("preferredDaysPerWeek").asInt()).isEqualTo(3);
                 }).andRespond(withSuccess("{\"summary\":\"real proposal\"}", MediaType.APPLICATION_JSON));
         assertThat(client.generateProposalJson(request())).contains("real proposal");
+        server.verify();
+    }
+
+    @Test
+    void alternativeAndOptionalEquipmentAreNotMandatory() {
+        catalogWithCandidates(List.of(
+                new ExerciseEquipment("BODYWEIGHT", "Bodyweight", "REQUIRED"),
+                new ExerciseEquipment("PULL_UP_BAR", "Pull-up bar", "ALTERNATIVE"),
+                new ExerciseEquipment("DUMBBELL", "Dumbbell", "OPTIONAL")));
+        server.expect(requestTo("http://localhost:8000/internal/v1/workout-proposals/generate"))
+                .andExpect(http -> {
+                    var payload = mapper.readTree(((MockClientHttpRequest) http).getBodyAsString());
+                    var required = payload.path("candidateVariations").get(0).path("requiredEquipment");
+                    assertThat(required.size()).isEqualTo(1);
+                    assertThat(required.get(0).asText()).isEqualTo("BODYWEIGHT");
+                }).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        client.generateProposalJson(request());
+        server.verify();
+    }
+
+    @Test
+    void equipmentFreeVariationsRemainAvailableForBodyweightTraining() {
+        catalogWithCandidates(List.of());
+        when(catalog.search(any())).thenAnswer(invocation -> {
+            ExerciseCatalogQuery query = invocation.getArgument(0);
+            var items = query.equipmentCodes().isEmpty()
+                    ? List.of(new ExerciseCatalogItem(exerciseId, "SQUAT", "Squat", null, null,
+                            "BEGINNER", "SQUAT", false, List.of(), List.of(), List.of(), 3, false))
+                    : List.<ExerciseCatalogItem>of();
+            return new ExerciseCatalogPage(items, 0, 100, items.size(), 1);
+        });
+        server.expect(requestTo("http://localhost:8000/internal/v1/workout-proposals/generate"))
+                .andExpect(http -> {
+                    var payload = mapper.readTree(((MockClientHttpRequest) http).getBodyAsString());
+                    assertThat(payload.path("candidateVariations").size()).isEqualTo(1);
+                    assertThat(payload.path("candidateVariations").get(0).path("requiredEquipment").size())
+                            .isZero();
+                }).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        client.generateProposalJson(request());
         server.verify();
     }
 

@@ -68,7 +68,7 @@ public class HttpF02AiServiceClient implements F02AiServiceClient {
         var candidates = new ArrayList<Map<String, Object>>();
         // Bound catalog context and provider input size; never substitute fixture IDs.
         var page = catalog.search(new ExerciseCatalogQuery(null, List.of(), List.of(),
-                List.copyOf(available), List.of(), List.of(), List.of(), 0, 100));
+                List.of(), List.of(), List.of(), List.of(), 0, 100));
         for (var exercise : page.items()) {
             var detail = catalog.getDetail(exercise.id());
             for (var variation : detail.variations()) {
@@ -80,7 +80,7 @@ public class HttpF02AiServiceClient implements F02AiServiceClient {
                 if (difficulty == null || ("BEGINNER".equals(request.fitnessLevel())
                         && !"BEGINNER".equals(difficulty))) continue;
                 var required = variation.equipment().stream()
-                        .filter(e -> !"OPTIONAL".equals(e.requirement()))
+                        .filter(e -> "REQUIRED".equals(e.requirement()))
                         .map(e -> e.code().toUpperCase(Locale.ROOT)).toList();
                 if (!available.containsAll(required)) continue;
                 if (required.isEmpty() && !available.contains("BODYWEIGHT")) continue;
