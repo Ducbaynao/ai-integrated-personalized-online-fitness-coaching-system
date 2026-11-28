@@ -23,6 +23,7 @@ def isolate_ai_test_environment(monkeypatch):
 
     # Default to simulated provider and clear live keys
     monkeypatch.setattr(settings, "f01_provider", "simulated")
+    monkeypatch.setattr(settings, "f02_provider", "simulated")
     monkeypatch.setattr(settings, "f01_mock_enabled", True)
     monkeypatch.setattr(settings, "openai_api_key", SecretStr(""))
 

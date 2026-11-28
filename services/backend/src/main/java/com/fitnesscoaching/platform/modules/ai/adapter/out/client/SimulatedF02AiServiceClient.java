@@ -233,7 +233,7 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
                                     Map.of(
                                             "exerciseVariationId", v3.toString(),
                                             "sequenceNumber", 1,
-                                            "targetSets", 4,
+                                            "targetSets", "PROLONGED_INACTIVITY".equals(continuity) ? 3 : 4,
                                             "targetRepsMin", 8,
                                             "targetRepsMax", 10,
                                             "targetLoad", 30.0,
