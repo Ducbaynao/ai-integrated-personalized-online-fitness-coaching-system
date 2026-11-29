@@ -1,12 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { measurementApi } from '@/services/measurementApi';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import { workoutExecutionApi } from '@/services/workoutExecutionApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
+import { workoutScheduleQueryKeys } from '@/features/workout-schedule/workoutScheduleQueries';
+import { workoutExecutionQueryKeys } from '@/features/workout-execution/workoutExecutionQueries';
 import { nutritionApi, type NutritionDay } from '@/features/nutrition/nutritionApi';
 import { ApiError } from '@/types/auth';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
-import type { WorkoutExecutionSummary } from '@/types/workoutExecution';
+import type {
+  LogUnplannedWorkoutInput,
+  QuickCompleteWorkoutInput,
+  WorkoutExecutionSummary,
+} from '@/types/workoutExecution';
 import {
   buildWeightSevenDaySummary,
   getMonthQueryBounds,
@@ -26,6 +32,8 @@ export const dailyDiaryQueryKeys = {
     [...dailyDiaryQueryKeys.all, 'energy-7d', studentId, todayKey, timezone] as const,
   dayNutrition: (studentId: string, dateKey: string, timezone: string) =>
     [...dailyDiaryQueryKeys.all, 'day-nutrition', studentId, dateKey, timezone] as const,
+  occurrenceBaselinePreview: (studentId: string, occurrenceId: string) =>
+    [...dailyDiaryQueryKeys.all, 'occurrence-baseline-preview', studentId, occurrenceId] as const,
 };
 
 async function fetchAllMonthOccurrences(fromIso: string, untilIso: string): Promise<PlannedWorkoutOccurrence[]> {
@@ -228,5 +236,65 @@ export function useDayNutrition(
     },
     enabled: Boolean(studentId && dateKey) && enabled,
     staleTime: 10_000,
+  });
+}
+
+export function useOccurrenceBaselinePreview(
+  studentId: string,
+  occurrenceId: string | null,
+  enabled: boolean
+) {
+  return useQuery({
+    queryKey: dailyDiaryQueryKeys.occurrenceBaselinePreview(studentId, occurrenceId ?? ''),
+    queryFn: () => workoutExecutionApi.baselinePreview(occurrenceId ?? ''),
+    enabled: Boolean(studentId && occurrenceId) && enabled,
+    staleTime: 10_000,
+  });
+}
+
+function invalidateWorkoutDiaryQueries(queryClient: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: dailyDiaryQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: workoutScheduleQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: workoutExecutionQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: ['progress-dashboard'] }),
+  ]);
+}
+
+export function useLogUnplannedWorkoutMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: LogUnplannedWorkoutInput) => workoutExecutionApi.logUnplanned(input),
+    onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
+  });
+}
+
+export function useQuickCompleteWorkoutMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      occurrenceId,
+      input,
+    }: {
+      occurrenceId: string;
+      input: QuickCompleteWorkoutInput;
+    }) => workoutExecutionApi.quickComplete(occurrenceId, input),
+    onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
+  });
+}
+
+export function useSkipOccurrenceMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      occurrenceId,
+      expectedOccurrenceVersion,
+      commandKey,
+    }: {
+      occurrenceId: string;
+      expectedOccurrenceVersion: number;
+      commandKey: string;
+    }) => workoutExecutionApi.skip(occurrenceId, expectedOccurrenceVersion, commandKey),
+    onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
   });
 }

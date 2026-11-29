@@ -4,7 +4,7 @@ export type WorkoutExecutionStatus =
   | 'PARTIALLY_COMPLETED'
   | 'ABORTED';
 
-export type WorkoutExecutionSnapshotMode = 'FROZEN' | 'LEGACY_REFERENCE_ONLY';
+export type WorkoutExecutionSnapshotMode = 'FROZEN' | 'LEGACY_REFERENCE_ONLY' | 'UNPLANNED';
 export type WorkoutExecutionSupervisionRequirement =
   | 'SELF_PERFORMABLE'
   | 'COACH_OPTIONAL'
@@ -153,4 +153,84 @@ export interface SubstituteWorkoutExerciseInput {
 export interface FinishWorkoutExecutionInput {
   overallRpe: number | null;
   sessionNote: string | null;
+}
+
+export interface ActualSetInput {
+  setNumber: number;
+  setType?: WorkoutExecutionSetType;
+  completionStatus?: WorkoutExecutionSetCompletionStatus;
+  repetitions?: number | null;
+  loadValue?: number | null;
+  loadUnitCode?: string | null;
+  durationSeconds?: number | null;
+  distanceValue?: number | null;
+  rpe?: number | null;
+  note?: string | null;
+}
+
+export interface LogUnplannedWorkoutInput {
+  commandKey: string;
+  performedDate: string;
+  timezone?: string | null;
+  durationMinutes?: number | null;
+  overallRpe?: number | null;
+  sessionNote?: string | null;
+  exercises: {
+    exerciseVariationId: string;
+    note?: string | null;
+    sets: ActualSetInput[];
+  }[];
+}
+
+export interface QuickCompleteWorkoutInput {
+  expectedOccurrenceVersion: number;
+  commandKey: string;
+  mode: 'AS_PLANNED' | 'MODIFIED';
+  timezone?: string | null;
+  overallRpe?: number | null;
+  sessionNote?: string | null;
+  exercises?: {
+    sourcePrescriptionId?: string | null;
+    actualExerciseVariationId?: string | null;
+    substitutionReason?: string | null;
+    note?: string | null;
+    sets: ActualSetInput[];
+  }[];
+}
+
+export interface WorkoutBaselinePreviewExercise {
+  sourcePrescriptionId: string;
+  variationId: string;
+  variationPresentation: WorkoutExecutionExercisePresentation | null;
+  sequence: number;
+  targetSets: number;
+  targetRepsMin: number | null;
+  targetRepsMax: number | null;
+  targetLoad: number | null;
+  loadUnitId: number | null;
+  loadUnit: MeasurementUnitPresentation | null;
+  targetRpe: number | null;
+  targetRir: number | null;
+  restSeconds: number | null;
+  tempo: string | null;
+  durationSeconds: number | null;
+  distanceValue: number | null;
+  distanceUnitId: number | null;
+  distanceUnit: MeasurementUnitPresentation | null;
+  instructions: string | null;
+  note: string | null;
+}
+
+export interface WorkoutBaselinePreview {
+  occurrenceId: string;
+  studentId: string;
+  occurrenceVersion: number;
+  status: string;
+  plannedStartAt: string | null;
+  plannedEndAt: string | null;
+  supervisionRequirement: WorkoutExecutionSupervisionRequirement | null;
+  startable: boolean;
+  hasInProgressExecution: boolean;
+  sessionNote: string | null;
+  exercises: WorkoutBaselinePreviewExercise[];
 }

@@ -47,6 +47,7 @@ const messages: Record<string, string> = {
   WORKOUT_SET_IDENTITY_CONFLICT: 'Hiệp tập này đã được dùng cho một nội dung khác. Hãy tải lại buổi tập.',
   WORKOUT_EXECUTION_TERMINAL: 'Buổi tập đã kết thúc và chỉ còn có thể xem.',
   WORKOUT_EXECUTION_BASELINE_INVALID: 'Dữ liệu gốc của buổi tập không còn hợp lệ.',
+  FUTURE_WORKOUT_EXECUTION_NOT_ALLOWED: 'Chưa thể ghi đã tập cho ngày ở tương lai.',
   VALIDATION_FAILED: 'Thông tin buổi tập chưa hợp lệ. Vui lòng kiểm tra lại.',
 };
 

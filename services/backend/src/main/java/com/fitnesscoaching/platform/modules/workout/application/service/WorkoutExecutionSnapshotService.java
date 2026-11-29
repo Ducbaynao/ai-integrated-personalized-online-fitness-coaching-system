@@ -82,6 +82,21 @@ public class WorkoutExecutionSnapshotService implements WorkoutExecutionSnapshot
                 baseline.prescriptions(), baseline.adjustmentIds());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public OccurrenceBaselinePreview previewBaseline(UUID occurrenceId, UUID actorId) {
+        if (occurrenceId == null || actorId == null) throw failure(WorkoutExecutionError.VALIDATION_FAILED);
+        SnapshotOccurrence occurrence = store.findOccurrence(occurrenceId);
+        requireStudent(occurrence.studentId(), actorId);
+        Baseline baseline = resolveBaseline(occurrence.id(), occurrence.planSessionId());
+        boolean startable = actions.canStart(occurrence.id(), occurrence.status(), occurrence.executionStartedAt(),
+                occurrence.supervisionRequirement(), occurrence.hasValidSupervisionOverride(), false);
+        return new OccurrenceBaselinePreview(occurrence.id(), occurrence.studentId(), occurrence.version(),
+                occurrence.status(), occurrence.plannedStartAt(), occurrence.plannedEndAt(),
+                occurrence.supervisionRequirement(), startable, false, baseline.sessionNote(),
+                baseline.prescriptions());
+    }
+
     @Override public boolean isReady(UUID occurrenceId, UUID planSessionId) {
         if (occurrenceId == null || planSessionId == null) return false;
         try { resolveBaseline(occurrenceId, planSessionId); return true; }

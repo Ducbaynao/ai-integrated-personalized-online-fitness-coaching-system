@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface WorkoutExecutionSnapshotPersistencePort {
     SnapshotOccurrence lockOccurrence(UUID occurrenceId);
+    SnapshotOccurrence findOccurrence(UUID occurrenceId);
     List<SnapshotPrescription> prescriptions(UUID planSessionId);
     List<StoredAdjustment> adjustments(UUID occurrenceId);
     Instant databaseNow();

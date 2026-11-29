@@ -15,17 +15,14 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import {
-  formatScheduleTime,
-  plannedWorkoutStatusLabels,
-} from '@/features/workout-schedule/scheduleDisplay';
-import { workoutExecutionStatusLabels } from '@/features/workout-execution/workoutExecutionMessages';
 import { formatIsoDateVietnamese, type CalendarDayBucket } from '../dailyDiaryCalendar';
 import { useDayNutrition } from '../dailyDiaryQueries';
+import { DayWorkoutLogger } from './DayWorkoutLogger';
 
 type Props = {
   visible: boolean;
   dateKey: string;
+  todayKey: string;
   studentId: string;
   timezone: string;
   userTimezone?: string | null;
@@ -47,6 +44,7 @@ const COMPLETENESS_LABELS: Record<string, string> = {
 export function DayDiaryModal({
   visible,
   dateKey,
+  todayKey,
   studentId,
   timezone,
   userTimezone,
@@ -191,68 +189,19 @@ export function DayDiaryModal({
               <Text accessibilityRole="header" style={styles.sectionTitle}>
                 Tập luyện
               </Text>
-
-              {planned.length > 0 ? (
-                <View style={styles.listGap}>
-                  {planned.map((occ) => (
-                    <View key={occ.occurrenceId} style={styles.plannedCard}>
-                      <Text style={styles.cardHeading}>
-                        {occ.sessionSummary?.name || occ.planSummary?.planName || 'Buổi tập theo kế hoạch'}
-                      </Text>
-                      <Text style={styles.mutedText}>
-                        {plannedWorkoutStatusLabels[occ.status]} · {formatScheduleTime(occ.plannedStartAt, occ.timezone, userTimezone)}
-                      </Text>
-                      {occ.sessionSummary?.supervisionRequirement === 'COACH_REQUIRED' ? (
-                        <Text style={styles.coachNote}>
-                          Buổi tập cần huấn luyện viên giám sát theo quy định hiện hành.
-                        </Text>
-                      ) : null}
-                      <AppButton
-                        testID={`day-diary-occurrence-${occ.occurrenceId}`}
-                        label={occ.availableActions.includes('START') ? 'Mở buổi tập theo lịch' : 'Xem chi tiết buổi dự kiến'}
-                        icon="calendar"
-                        onPress={() => onOpenOccurrence(occ.occurrenceId)}
-                      />
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <View style={styles.infoBox}>
-                  <Text style={styles.mutedText}>
-                    Chưa có buổi tập dự kiến trong ngày này. Ghi buổi tập tự do không cần kế hoạch sẽ mở ở đợt tiếp theo.
-                  </Text>
-                  <AppButton
-                    testID="day-diary-open-plans"
-                    label="Mở kế hoạch tập luyện"
-                    variant="secondary"
-                    icon="workout"
-                    onPress={onOpenWorkoutPlans}
-                  />
-                </View>
-              )}
-
-              {actuals.length > 0 ? (
-                <View style={styles.listGap}>
-                  <Text style={styles.subHeading}>Buổi tập thực tế đã ghi</Text>
-                  {actuals.map((exec) => (
-                    <View key={exec.executionId} style={styles.actualCard}>
-                      <Text style={styles.cardHeading}>
-                        {workoutExecutionStatusLabels[exec.status] ?? exec.status}
-                      </Text>
-                      <Text style={styles.mutedText}>
-                        {exec.plannedWorkoutId ? 'Từ lịch dự kiến' : 'Buổi tập tự do'}
-                      </Text>
-                      <AppButton
-                        testID={`day-diary-execution-${exec.executionId}`}
-                        label="Xem kết quả buổi tập"
-                        variant="secondary"
-                        icon="history"
-                        onPress={() => onOpenExecution(exec.executionId)}
-                      />
-                    </View>
-                  ))}
-                </View>
-              ) : null}
+              <DayWorkoutLogger
+                key={dateKey}
+                dateKey={dateKey}
+                todayKey={todayKey}
+                studentId={studentId}
+                timezone={timezone}
+                userTimezone={userTimezone}
+                plannedOccurrences={planned}
+                actualExecutions={actuals}
+                onOpenOccurrence={onOpenOccurrence}
+                onOpenExecution={onOpenExecution}
+                onOpenWorkoutPlans={onOpenWorkoutPlans}
+              />
             </View>
 
             <View style={styles.divider} />

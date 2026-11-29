@@ -5020,6 +5020,60 @@ paths:
         '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
         '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
 
+  /planned-workouts/{occurrenceId}/baseline-preview:
+    get:
+      tags: [Workout Execution]
+      operationId: previewPlannedWorkoutBaseline
+      summary: Preview resolved baseline prescriptions and adjustments for a scheduled occurrence without sealing
+      parameters: [{ $ref: '#/components/parameters/WorkoutExecutionOccurrenceId' }]
+      responses:
+        '200':
+          description: Resolved baseline preview
+          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutBaselinePreviewResponse' } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
+
+  /planned-workouts/{occurrenceId}/quick-complete:
+    post:
+      tags: [Workout Execution]
+      operationId: quickCompletePlannedWorkout
+      summary: Atomically record an actual workout from a valid scheduled occurrence as planned or modified
+      parameters: [{ $ref: '#/components/parameters/WorkoutExecutionOccurrenceId' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/QuickCompleteWorkoutRequest' } } }
+      responses:
+        '200':
+          description: Recorded terminal Workout Execution detail, or idempotent replay
+          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutExecutionDetail' } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
+
+  /workout-executions/unplanned:
+    post:
+      tags: [Workout Execution]
+      operationId: logUnplannedWorkoutExecution
+      summary: Log a completed actual workout directly without a plan or planned occurrence
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LogUnplannedWorkoutRequest' } } }
+      responses:
+        '201':
+          description: Unplanned workout execution persisted, or the same logical command replayed
+          headers:
+            Location: { schema: { type: string } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutExecutionDetail' } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
+        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
+
   /workout-executions/current:
     get:
       tags: [Workout Execution]
@@ -8158,7 +8212,7 @@ components:
       enum: [IN_PROGRESS, COMPLETED, PARTIALLY_COMPLETED, ABORTED]
     WorkoutExecutionSnapshotMode:
       type: string
-      enum: [FROZEN, LEGACY_REFERENCE_ONLY]
+      enum: [FROZEN, LEGACY_REFERENCE_ONLY, UNPLANNED]
     WorkoutExecutionSupervisionRequirement:
       type: string
       enum: [SELF_PERFORMABLE, COACH_OPTIONAL, COACH_REQUIRED]
@@ -8387,6 +8441,119 @@ components:
         status: { type: string, enum: [SKIPPED] }
         occurrenceVersion: { type: integer, format: int64, minimum: 0 }
         replayed: { type: boolean }
+    ActualSetRequest:
+      type: object
+      additionalProperties: false
+      required: [setNumber]
+      properties:
+        setNumber: { type: integer, minimum: 1 }
+        setType:
+          oneOf:
+            - { $ref: '#/components/schemas/WorkoutExecutionSetType' }
+            - { type: 'null' }
+        completionStatus:
+          oneOf:
+            - { $ref: '#/components/schemas/WorkoutExecutionSetCompletionStatus' }
+            - { type: 'null' }
+        repetitions: { type: [integer, 'null'], minimum: 0 }
+        loadValue: { type: [number, 'null'], minimum: 0 }
+        loadUnitCode: { type: [string, 'null'], maxLength: 20 }
+        durationSeconds: { type: [integer, 'null'], minimum: 0 }
+        distanceValue: { type: [number, 'null'], minimum: 0 }
+        rpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
+        note: { type: [string, 'null'] }
+    UnplannedExerciseRequest:
+      type: object
+      additionalProperties: false
+      required: [exerciseVariationId, sets]
+      properties:
+        exerciseVariationId: { type: string, format: uuid }
+        note: { type: [string, 'null'] }
+        sets: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ActualSetRequest' } }
+    LogUnplannedWorkoutRequest:
+      type: object
+      additionalProperties: false
+      required: [commandKey, performedDate, exercises]
+      properties:
+        commandKey: { $ref: '#/components/schemas/WorkoutExecutionCommandKey' }
+        performedDate: { type: string, format: date }
+        timezone: { type: [string, 'null'], maxLength: 64 }
+        durationMinutes: { type: [integer, 'null'], minimum: 1, maximum: 600 }
+        overallRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
+        sessionNote: { type: [string, 'null'] }
+        exercises: { type: array, minItems: 1, items: { $ref: '#/components/schemas/UnplannedExerciseRequest' } }
+    QuickCompleteExerciseRequest:
+      type: object
+      additionalProperties: false
+      required: [sets]
+      properties:
+        sourcePrescriptionId: { type: [string, 'null'], format: uuid }
+        actualExerciseVariationId: { type: [string, 'null'], format: uuid }
+        substitutionReason: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        sets: { type: array, items: { $ref: '#/components/schemas/ActualSetRequest' } }
+    QuickCompleteWorkoutRequest:
+      type: object
+      additionalProperties: false
+      required: [expectedOccurrenceVersion, commandKey, mode]
+      properties:
+        expectedOccurrenceVersion: { type: integer, format: int64, minimum: 0 }
+        commandKey: { $ref: '#/components/schemas/WorkoutExecutionCommandKey' }
+        mode: { type: string, enum: [AS_PLANNED, MODIFIED] }
+        timezone: { type: [string, 'null'], maxLength: 64 }
+        overallRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
+        sessionNote: { type: [string, 'null'] }
+        exercises: { type: array, items: { $ref: '#/components/schemas/QuickCompleteExerciseRequest' } }
+    WorkoutBaselinePreviewExercise:
+      type: object
+      additionalProperties: false
+      required: [sourcePrescriptionId, variationId, sequence, targetSets]
+      properties:
+        sourcePrescriptionId: { type: string, format: uuid }
+        variationId: { type: string, format: uuid }
+        variationPresentation:
+          oneOf:
+            - { $ref: '#/components/schemas/WorkoutExecutionExercisePresentation' }
+            - { type: 'null' }
+        sequence: { type: integer, minimum: 1 }
+        targetSets: { type: integer, minimum: 1 }
+        targetRepsMin: { type: [integer, 'null'], minimum: 0 }
+        targetRepsMax: { type: [integer, 'null'], minimum: 0 }
+        targetLoad: { type: [number, 'null'], minimum: 0 }
+        loadUnitId: { type: [integer, 'null'], format: int32 }
+        loadUnit:
+          oneOf:
+            - { $ref: '#/components/schemas/MeasurementUnitPresentation' }
+            - { type: 'null' }
+        targetRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
+        targetRir: { type: [number, 'null'], minimum: 0, maximum: 10 }
+        restSeconds: { type: [integer, 'null'], minimum: 0 }
+        tempo: { type: [string, 'null'] }
+        durationSeconds: { type: [integer, 'null'], minimum: 0 }
+        distanceValue: { type: [number, 'null'], minimum: 0 }
+        distanceUnitId: { type: [integer, 'null'], format: int32 }
+        distanceUnit:
+          oneOf:
+            - { $ref: '#/components/schemas/MeasurementUnitPresentation' }
+            - { type: 'null' }
+        instructions: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+    WorkoutBaselinePreviewResponse:
+      type: object
+      additionalProperties: false
+      required: [occurrenceId, studentId, occurrenceVersion, status, startable, hasInProgressExecution, exercises]
+      properties:
+        occurrenceId: { type: string, format: uuid }
+        studentId: { type: string, format: uuid }
+        occurrenceVersion: { type: integer, format: int64, minimum: 0 }
+        status: { type: string }
+        plannedStartAt: { type: [string, 'null'], format: date-time }
+        plannedEndAt: { type: [string, 'null'], format: date-time }
+        supervisionRequirement: { type: [string, 'null'] }
+        startable: { type: boolean }
+        hasInProgressExecution: { type: boolean }
+        sessionNote: { type: [string, 'null'] }
+        exercises: { type: array, items: { $ref: '#/components/schemas/WorkoutBaselinePreviewExercise' } }
     WorkoutPlanStatus:
       type: string
       enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ARCHIVED]

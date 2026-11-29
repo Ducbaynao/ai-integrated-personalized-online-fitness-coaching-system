@@ -178,6 +178,7 @@ export function StudentDailyDiaryHome() {
         <DayDiaryModal
           visible
           dateKey={selectedDay}
+          todayKey={todayKey}
           studentId={studentId}
           timezone={diaryTimezone}
           userTimezone={user?.timezone}

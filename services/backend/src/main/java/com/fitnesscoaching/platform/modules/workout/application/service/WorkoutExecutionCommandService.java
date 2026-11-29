@@ -3,11 +3,14 @@ package com.fitnesscoaching.platform.modules.workout.application.service;
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseReferenceQuery;
+import com.fitnesscoaching.platform.modules.measurement.application.port.in.MeasurementUnitReferenceQuery;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionCommandUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionSnapshotUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutOccurrenceExecutionStateUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort;
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort.Receipt;
+import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort.UnplannedExerciseCreate;
+import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort.UnplannedExecutionCreate;
 import com.fitnesscoaching.platform.modules.workout.domain.*;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.stereotype.Service;
@@ -18,19 +21,22 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.SQLException;
+import java.time.DateTimeException;
 import java.time.Instant;
-import java.util.HexFormat;
-import java.util.Objects;
-import java.util.UUID;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
 
 @Service
 @Transactional(isolation = Isolation.READ_COMMITTED)
 public class WorkoutExecutionCommandService implements WorkoutExecutionCommandUseCase {
+    private static final String DEFAULT_TIMEZONE = "Asia/Ho_Chi_Minh";
     private final WorkoutExecutionPersistencePort store;
     private final WorkoutExecutionSnapshotUseCase snapshots;
     private final WorkoutOccurrenceExecutionStateUseCase occurrences;
     private final WorkoutExecutionAccessPolicy access;
     private final ExerciseReferenceQuery exercises;
+    private final MeasurementUnitReferenceQuery units;
     private final AuditService audit;
 
     public WorkoutExecutionCommandService(WorkoutExecutionPersistencePort store,
@@ -38,12 +44,14 @@ public class WorkoutExecutionCommandService implements WorkoutExecutionCommandUs
                                           WorkoutOccurrenceExecutionStateUseCase occurrences,
                                           WorkoutExecutionAccessPolicy access,
                                           ExerciseReferenceQuery exercises,
+                                          MeasurementUnitReferenceQuery units,
                                           AuditService audit) {
         this.store = store;
         this.snapshots = snapshots;
         this.occurrences = occurrences;
         this.access = access;
         this.exercises = exercises;
+        this.units = units;
         this.audit = audit;
     }
 
@@ -178,6 +186,343 @@ public class WorkoutExecutionCommandService implements WorkoutExecutionCommandUs
         saveReceipt(command.actorId(), key, name, payload, locked.plannedWorkoutId(), result, planned.status(), at);
         record(command.actorId(), "WORKOUT_EXECUTION_" + target.name(), result.id(), at);
         return result;
+    }
+
+    @Override
+    public WorkoutExecution logUnplanned(UnplannedLogCommand command) {
+        if (command == null || command.actorId() == null || command.performedDate() == null
+                || command.exercises() == null || command.exercises().isEmpty()
+                || command.exercises().size() > 50) throw invalid();
+        if (command.durationMinutes() != null && (command.durationMinutes() < 1 || command.durationMinutes() > 600))
+            throw invalid();
+        validateRpe(command.overallRpe());
+        String key = key(command.commandKey());
+        ZoneId zone = parseZone(command.timezone());
+        validateUnplannedExercises(command.exercises());
+
+        store.lockStudent(command.actorId());
+        access.requireStudentMutation(command.actorId(), command.actorId());
+        String payload = hash("LOG_UNPLANNED", command.performedDate(), zone.getId(), command.durationMinutes(),
+                command.overallRpe(), command.sessionNote(), hashUnplannedExercises(command.exercises()));
+        Receipt replay = replay(key, command.actorId(), "LOG_UNPLANNED", payload);
+        if (replay != null) return requiredExecution(replay.executionId());
+
+        Instant now = store.databaseNow();
+        LocalDate today = now.atZone(zone).toLocalDate();
+        if (command.performedDate().isAfter(today)) {
+            throw failure(WorkoutExecutionError.FUTURE_WORKOUT_EXECUTION_NOT_ALLOWED);
+        }
+
+        Set<UUID> variationIds = new LinkedHashSet<>();
+        Set<String> unitCodes = new LinkedHashSet<>();
+        for (UnplannedExerciseInput ex : command.exercises()) {
+            variationIds.add(ex.variationId());
+            for (ActualSetInput s : ex.sets()) collectUnitCode(s, unitCodes);
+        }
+        requireKnownVariations(variationIds);
+        Map<String, MeasurementUnitReferenceQuery.UnitDetails> resolvedUnits = resolveUnits(unitCodes);
+
+        long durationSeconds = (command.durationMinutes() == null ? 45L : command.durationMinutes()) * 60L;
+        Instant startOfDay = command.performedDate().atStartOfDay(zone).toInstant();
+        Instant performedEnd;
+        Instant performedStart;
+        if (command.performedDate().equals(today)) {
+            performedEnd = now.isAfter(startOfDay.plusSeconds(60)) ? now : startOfDay.plusSeconds(60);
+            Instant candidate = performedEnd.minusSeconds(durationSeconds);
+            performedStart = candidate.isBefore(startOfDay) ? startOfDay : candidate;
+        } else {
+            performedStart = command.performedDate().atTime(12, 0).atZone(zone).toInstant();
+            performedEnd = performedStart.plusSeconds(durationSeconds);
+        }
+
+        List<UnplannedExerciseCreate> exerciseCreates = new ArrayList<>();
+        int seq = 1;
+        for (UnplannedExerciseInput ex : command.exercises()) {
+            List<SetExecution> sets = new ArrayList<>();
+            int setNum = 1;
+            for (ActualSetInput s : ex.sets()) {
+                sets.add(buildSetExecution(null, setNum++, s, resolvedUnits));
+            }
+            exerciseCreates.add(new UnplannedExerciseCreate(ex.variationId(), seq++, blankToNull(ex.note()), sets));
+        }
+
+        WorkoutExecution created = store.createUnplanned(new UnplannedExecutionCreate(
+                command.actorId(), command.actorId(), performedStart, performedEnd,
+                command.overallRpe(), blankToNull(command.sessionNote()), exerciseCreates, now));
+        store.saveReceipt(new Receipt(command.actorId(), key, "LOG_UNPLANNED", payload, null,
+                created.id(), created.status().name(), null, created.version(), now, "{}", now));
+        record(command.actorId(), "WORKOUT_EXECUTION_UNPLANNED_LOGGED", created.id(), now);
+        return created;
+    }
+
+    @Override
+    public WorkoutExecution quickComplete(QuickCompleteCommand command) {
+        if (command == null || command.occurrenceId() == null || command.actorId() == null
+                || command.expectedOccurrenceVersion() < 0 || command.mode() == null) throw invalid();
+        validateRpe(command.overallRpe());
+        String key = key(command.commandKey());
+        ZoneId zone = parseZone(command.timezone());
+        if (command.mode() == QuickCompleteMode.MODIFIED) {
+            if (command.exercises() == null || command.exercises().isEmpty()) throw invalid();
+            validateQuickExercises(command.exercises(), true);
+        } else if (command.exercises() != null && !command.exercises().isEmpty()) {
+            validateQuickExercises(command.exercises(), false);
+        }
+
+        UUID studentId = occurrences.studentForOccurrence(command.occurrenceId());
+        store.lockStudent(studentId);
+        access.requireStudentMutation(command.actorId(), studentId);
+        String payload = hash("QUICK_COMPLETE", command.occurrenceId(), command.expectedOccurrenceVersion(),
+                command.mode().name(), zone.getId(), command.overallRpe(), command.sessionNote(),
+                hashQuickExercises(command.exercises()));
+        Receipt replay = replay(key, command.actorId(), "QUICK_COMPLETE", payload);
+        if (replay != null) return requiredExecution(replay.executionId());
+        if (store.hasInProgress(studentId)) throw failure(WorkoutExecutionError.ACTIVE_WORKOUT_EXECUTION_EXISTS);
+
+        WorkoutExecutionSnapshotUseCase.FrozenExecutionSnapshot frozen;
+        try {
+            frozen = snapshots.freezeForExecution(new WorkoutExecutionSnapshotUseCase.FreezeExecutionCommand(
+                    command.occurrenceId(), command.actorId(), command.expectedOccurrenceVersion()));
+        } catch (CannotAcquireLockException concurrentUpdate) {
+            if (!isSerializationFailure(concurrentUpdate)) throw concurrentUpdate;
+            throw failure(WorkoutExecutionError.WORKOUT_EXECUTION_VERSION_CONFLICT);
+        }
+
+        Instant now = store.databaseNow();
+        LocalDate today = now.atZone(zone).toLocalDate();
+        if (frozen.plannedStartAt() != null && frozen.plannedStartAt().atZone(zone).toLocalDate().isAfter(today)) {
+            throw failure(WorkoutExecutionError.FUTURE_WORKOUT_EXECUTION_NOT_ALLOWED);
+        }
+
+        WorkoutExecution execution = store.create(frozen, command.actorId());
+        long version = execution.version();
+        long occurrenceVersion = occurrences.lockForExecutionMutation(command.occurrenceId(), command.actorId());
+
+        Map<UUID, QuickExerciseInput> byPrescription = new LinkedHashMap<>();
+        List<QuickExerciseInput> extraExercises = new ArrayList<>();
+        Set<UUID> requestedVariations = new LinkedHashSet<>();
+        Set<String> unitCodes = new LinkedHashSet<>();
+        if (command.exercises() != null) {
+            for (QuickExerciseInput ex : command.exercises()) {
+                if (ex.sourcePrescriptionId() != null) {
+                    if (byPrescription.put(ex.sourcePrescriptionId(), ex) != null) throw invalid();
+                } else {
+                    if (command.mode() == QuickCompleteMode.AS_PLANNED) throw invalid();
+                    extraExercises.add(ex);
+                }
+                if (ex.actualVariationId() != null) requestedVariations.add(ex.actualVariationId());
+                if (ex.sets() != null) {
+                    for (ActualSetInput s : ex.sets()) collectUnitCode(s, unitCodes);
+                }
+            }
+        }
+        Set<UUID> frozenPrescriptionIds = new HashSet<>();
+        for (ExerciseExecution ex : execution.exercises()) frozenPrescriptionIds.add(ex.sourcePrescriptionId());
+        if (!frozenPrescriptionIds.containsAll(byPrescription.keySet())) throw invalid();
+        requireKnownVariations(requestedVariations);
+        Map<String, MeasurementUnitReferenceQuery.UnitDetails> resolvedUnits = resolveUnits(unitCodes);
+
+        Instant at = now;
+        int maxSeq = execution.exercises().stream().mapToInt(ExerciseExecution::sequenceNumber).max().orElse(0);
+        for (ExerciseExecution ex : execution.exercises()) {
+            QuickExerciseInput input = byPrescription.get(ex.sourcePrescriptionId());
+            if (command.mode() == QuickCompleteMode.AS_PLANNED) {
+                int baselineCount = ex.baselineSetCount();
+                List<ActualSetInput> providedSets = input != null ? input.sets() : List.of();
+                for (int setNum = 1; setNum <= baselineCount; setNum++) {
+                    SetExecution set;
+                    if (setNum <= providedSets.size()) {
+                        set = buildSetExecution(setNum, setNum, providedSets.get(setNum - 1), resolvedUnits);
+                    } else {
+                        Integer exactReps = Objects.equals(ex.targetRepsMin(), ex.targetRepsMax())
+                                ? ex.targetRepsMin() : null;
+                        set = new SetExecution(null, UUID.randomUUID(), setNum, setNum, "WORKING", "COMPLETED",
+                                exactReps, ex.targetLoad(), ex.loadUnitId(), ex.durationSeconds(),
+                                ex.distanceValue(), ex.distanceUnitId(), ex.targetRpe(), ex.targetRir(),
+                                ex.tempo(), ex.restSeconds(), null);
+                    }
+                    store.insertSet(execution.id(), ex.id(), set, version++, at);
+                }
+            } else if (input != null) {
+                if (input.actualVariationId() != null && !input.actualVariationId().equals(ex.prescribedVariationId())) {
+                    store.substitute(execution.id(), ex.id(), input.actualVariationId(),
+                            blankToNull(input.substitutionReason()), version++, at);
+                }
+                int baselineCount = ex.baselineSetCount();
+                List<ActualSetInput> sets = input.sets();
+                int totalSets = Math.max(baselineCount, sets.size());
+                for (int idx = 0; idx < totalSets; idx++) {
+                    int setNum = idx + 1;
+                    Integer baselineNum = setNum <= baselineCount ? setNum : null;
+                    SetExecution set;
+                    if (idx < sets.size()) {
+                        set = buildSetExecution(baselineNum, setNum, sets.get(idx), resolvedUnits);
+                    } else {
+                        set = new SetExecution(null, UUID.randomUUID(), baselineNum, setNum, "WORKING", "SKIPPED",
+                                null, null, null, null, null, null, null, null, null, null, null);
+                    }
+                    store.insertSet(execution.id(), ex.id(), set, version++, at);
+                }
+            } else {
+                int baselineCount = ex.baselineSetCount();
+                for (int setNum = 1; setNum <= baselineCount; setNum++) {
+                    SetExecution skipped = new SetExecution(null, UUID.randomUUID(), setNum, setNum,
+                            "WORKING", "SKIPPED", null, null, null, null, null, null, null, null, null, null, null);
+                    store.insertSet(execution.id(), ex.id(), skipped, version++, at);
+                }
+            }
+        }
+
+        for (QuickExerciseInput extra : extraExercises) {
+            if (extra.actualVariationId() == null || extra.sets() == null || extra.sets().isEmpty()) throw invalid();
+            UUID extraExerciseId = store.insertExtraExercise(execution.id(), extra.actualVariationId(),
+                    ++maxSeq, blankToNull(extra.note()), version++, at);
+            int setNum = 1;
+            for (ActualSetInput s : extra.sets()) {
+                store.insertSet(execution.id(), extraExerciseId, buildSetExecution(null, setNum++, s, resolvedUnits),
+                        version++, at);
+            }
+        }
+
+        WorkoutExecution locked = lockExecutionOrConflict(execution.id());
+        WorkoutExecutionStatus target = locked.deriveCompletion();
+        store.terminal(locked.id(), locked.status(), target, command.actorId(), locked.version(),
+                command.overallRpe(), blankToNull(command.sessionNote()), at);
+        var planned = occurrences.synchronizeTerminal(locked.plannedWorkoutId(), command.actorId(),
+                occurrenceVersion, target, at);
+        WorkoutExecution result = requiredExecution(locked.id());
+        saveReceipt(command.actorId(), key, "QUICK_COMPLETE", payload, locked.plannedWorkoutId(),
+                result, planned.status(), at);
+        record(command.actorId(), "WORKOUT_EXECUTION_QUICK_" + target.name(), result.id(), at);
+        return result;
+    }
+
+    private static ZoneId parseZone(String timezone) {
+        String raw = timezone == null || timezone.isBlank() ? DEFAULT_TIMEZONE : timezone.trim();
+        try {
+            return ZoneId.of(raw);
+        } catch (DateTimeException invalid) {
+            throw invalid();
+        }
+    }
+
+    private static void validateRpe(BigDecimal rpe) {
+        if (rpe != null && (rpe.compareTo(BigDecimal.ONE) < 0 || rpe.compareTo(BigDecimal.TEN) > 0)) {
+            throw invalid();
+        }
+    }
+
+    private static void validateUnplannedExercises(List<UnplannedExerciseInput> list) {
+        boolean anyCompleted = false;
+        for (UnplannedExerciseInput ex : list) {
+            if (ex == null || ex.variationId() == null || ex.sets() == null || ex.sets().isEmpty()
+                    || ex.sets().size() > 30) throw invalid();
+            for (ActualSetInput s : ex.sets()) {
+                if (s == null || s.setNumber() < 1) throw invalid();
+                String completion = s.completionStatus() == null || s.completionStatus().isBlank()
+                        ? "COMPLETED" : s.completionStatus().trim();
+                if ("COMPLETED".equals(completion)) {
+                    if (s.repetitions() == null && s.durationSeconds() == null
+                            && s.distanceValue() == null && s.loadValue() == null) {
+                        throw invalid();
+                    }
+                    anyCompleted = true;
+                }
+            }
+        }
+        if (!anyCompleted) throw invalid();
+    }
+
+    private static void validateQuickExercises(List<QuickExerciseInput> list, boolean requireCompletedSet) {
+        boolean anyCompleted = false;
+        for (QuickExerciseInput ex : list) {
+            if (ex == null || ex.sets() == null || ex.sets().size() > 30) throw invalid();
+            if (ex.sourcePrescriptionId() == null && (ex.actualVariationId() == null || ex.sets().isEmpty())) {
+                throw invalid();
+            }
+            for (ActualSetInput s : ex.sets()) {
+                if (s == null || s.setNumber() < 1) throw invalid();
+                String completion = s.completionStatus() == null || s.completionStatus().isBlank()
+                        ? "COMPLETED" : s.completionStatus().trim();
+                if ("COMPLETED".equals(completion)) anyCompleted = true;
+            }
+        }
+        if (requireCompletedSet && !anyCompleted) throw invalid();
+    }
+
+    private void requireKnownVariations(Set<UUID> variationIds) {
+        if (variationIds.isEmpty()) return;
+        Set<UUID> known = new HashSet<>();
+        for (var ref : exercises.lockAuthoringReferences(variationIds)) known.add(ref.variationId());
+        if (!known.containsAll(variationIds)) throw invalid();
+    }
+
+    private Map<String, MeasurementUnitReferenceQuery.UnitDetails> resolveUnits(Set<String> codes) {
+        if (codes.isEmpty()) return Map.of();
+        Map<String, MeasurementUnitReferenceQuery.UnitDetails> map = units.resolveByCodes(codes);
+        if (!map.keySet().containsAll(codes)) throw invalid();
+        return map;
+    }
+
+    private static void collectUnitCode(ActualSetInput s, Set<String> codes) {
+        if (s != null && s.loadValue() != null) {
+            codes.add(s.loadUnitCode() == null || s.loadUnitCode().isBlank()
+                    ? "KG" : s.loadUnitCode().trim().toUpperCase(Locale.ROOT));
+        }
+    }
+
+    private static SetExecution buildSetExecution(Integer baselineSetNumber, int setNumber, ActualSetInput in,
+                                                  Map<String, MeasurementUnitReferenceQuery.UnitDetails> unitMap) {
+        String setType = in.setType() == null || in.setType().isBlank() ? "WORKING" : in.setType().trim();
+        String completion = in.completionStatus() == null || in.completionStatus().isBlank()
+                ? "COMPLETED" : in.completionStatus().trim();
+        Short loadUnitId = null;
+        if (in.loadValue() != null) {
+            String code = in.loadUnitCode() == null || in.loadUnitCode().isBlank()
+                    ? "KG" : in.loadUnitCode().trim().toUpperCase(Locale.ROOT);
+            var unit = unitMap.get(code);
+            if (unit == null) throw invalid();
+            loadUnitId = unit.id();
+        }
+        return new SetExecution(null, UUID.randomUUID(), baselineSetNumber, setNumber, setType, completion,
+                in.repetitions(), in.loadValue(), loadUnitId, in.durationSeconds(), in.distanceValue(),
+                null, in.rpe(), null, null, null, blankToNull(in.note()));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String hashUnplannedExercises(List<UnplannedExerciseInput> list) {
+        StringBuilder sb = new StringBuilder();
+        for (var ex : list) {
+            sb.append(ex.variationId()).append('|').append(ex.note()).append('[');
+            appendSets(sb, ex.sets());
+            sb.append("];");
+        }
+        return sb.toString();
+    }
+
+    private static String hashQuickExercises(List<QuickExerciseInput> list) {
+        if (list == null || list.isEmpty()) return "[]";
+        StringBuilder sb = new StringBuilder();
+        for (var ex : list) {
+            sb.append(ex.sourcePrescriptionId()).append('|').append(ex.actualVariationId()).append('|')
+                    .append(ex.substitutionReason()).append('|').append(ex.note()).append('[');
+            if (ex.sets() != null) appendSets(sb, ex.sets());
+            sb.append("];");
+        }
+        return sb.toString();
+    }
+
+    private static void appendSets(StringBuilder sb, List<ActualSetInput> sets) {
+        for (var s : sets) {
+            sb.append(s.setNumber()).append(':').append(s.setType()).append(':').append(s.completionStatus())
+                    .append(':').append(s.repetitions()).append(':').append(s.loadValue())
+                    .append(':').append(s.loadUnitCode()).append(':').append(s.durationSeconds())
+                    .append(':').append(s.distanceValue()).append(':').append(s.rpe()).append(':').append(s.note())
+                    .append(',');
+        }
     }
 
     private Receipt replay(String key, UUID actor, String name, String payload) {

@@ -2,10 +2,24 @@ package com.fitnesscoaching.platform.modules.workout.adapter.in.web;
 
 import com.fitnesscoaching.platform.modules.workout.adapter.in.web.WorkoutExecutionDtos.*;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutExecutionViews;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionBaselinePreviewUseCase;
 import org.springframework.stereotype.Component;
 
 @Component
 class WorkoutExecutionWebMapper {
+    WorkoutBaselinePreviewResponse baselinePreview(WorkoutExecutionBaselinePreviewUseCase.BaselinePreview source) {
+        return new WorkoutBaselinePreviewResponse(
+                source.occurrenceId(), source.studentId(), source.occurrenceVersion(), source.status(),
+                source.plannedStartAt(), source.plannedEndAt(), source.supervisionRequirement(),
+                source.startable(), source.hasInProgressExecution(), source.sessionNote(),
+                source.exercises().stream().map(ex -> new WorkoutBaselinePreviewExercise(
+                        ex.sourcePrescriptionId(), ex.variationId(), presentation(ex.variationPresentation()),
+                        ex.sequenceNumber(), ex.targetSets(), ex.targetRepsMin(), ex.targetRepsMax(),
+                        ex.targetLoad(), ex.loadUnitId(), unit(ex.loadUnit()), ex.targetRpe(), ex.targetRir(),
+                        ex.restSeconds(), ex.tempo(), ex.durationSeconds(), ex.distanceValue(),
+                        ex.distanceUnitId(), unit(ex.distanceUnit()), ex.instructions(), ex.note()))
+                        .toList());
+    }
     WorkoutExecutionPage page(WorkoutExecutionViews.Page source) {
         return new WorkoutExecutionPage(source.items().stream().map(this::summary).toList(),
                 source.page(), source.size(), source.totalItems(), source.totalPages());

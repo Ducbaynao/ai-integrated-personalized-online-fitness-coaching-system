@@ -71,6 +71,71 @@ final class WorkoutExecutionDtos {
             String sessionNote
     ) {}
 
+    enum QuickCompleteModeDto { AS_PLANNED, MODIFIED }
+
+    record ActualSetRequest(
+            @Min(1) int setNumber,
+            SetType setType,
+            SetCompletionStatus completionStatus,
+            @PositiveOrZero Integer repetitions,
+            @DecimalMin("0") BigDecimal loadValue,
+            @Size(max = 20) String loadUnitCode,
+            @PositiveOrZero Integer durationSeconds,
+            @DecimalMin("0") BigDecimal distanceValue,
+            @DecimalMin("1") @DecimalMax("10") BigDecimal rpe,
+            String note
+    ) {}
+
+    record UnplannedExerciseRequest(
+            @NotNull UUID exerciseVariationId,
+            String note,
+            @NotNull @jakarta.validation.Valid List<ActualSetRequest> sets
+    ) {}
+
+    record LogUnplannedWorkoutRequest(
+            @NotBlank @Size(max = 120) String commandKey,
+            @NotNull java.time.LocalDate performedDate,
+            @Size(max = 64) String timezone,
+            @Min(1) @jakarta.validation.constraints.Max(600) Integer durationMinutes,
+            @DecimalMin("1") @DecimalMax("10") BigDecimal overallRpe,
+            String sessionNote,
+            @NotNull @jakarta.validation.Valid List<UnplannedExerciseRequest> exercises
+    ) {}
+
+    record QuickCompleteExerciseRequest(
+            UUID sourcePrescriptionId,
+            UUID actualExerciseVariationId,
+            String substitutionReason,
+            String note,
+            @NotNull @jakarta.validation.Valid List<ActualSetRequest> sets
+    ) {}
+
+    record QuickCompleteWorkoutRequest(
+            @NotNull @PositiveOrZero Long expectedOccurrenceVersion,
+            @NotBlank @Size(max = 120) String commandKey,
+            @NotNull QuickCompleteModeDto mode,
+            @Size(max = 64) String timezone,
+            @DecimalMin("1") @DecimalMax("10") BigDecimal overallRpe,
+            String sessionNote,
+            @jakarta.validation.Valid List<QuickCompleteExerciseRequest> exercises
+    ) {}
+
+    record WorkoutBaselinePreviewExercise(
+            UUID sourcePrescriptionId, UUID variationId, ExercisePresentation variationPresentation,
+            int sequence, int targetSets, Integer targetRepsMin, Integer targetRepsMax,
+            BigDecimal targetLoad, Short loadUnitId, MeasurementUnitPresentation loadUnit,
+            BigDecimal targetRpe, BigDecimal targetRir, Integer restSeconds, String tempo,
+            Integer durationSeconds, BigDecimal distanceValue, Short distanceUnitId,
+            MeasurementUnitPresentation distanceUnit, String instructions, String note
+    ) {}
+
+    record WorkoutBaselinePreviewResponse(
+            UUID occurrenceId, UUID studentId, long occurrenceVersion, String status,
+            Instant plannedStartAt, Instant plannedEndAt, String supervisionRequirement,
+            boolean startable, boolean hasInProgressExecution, String sessionNote,
+            List<WorkoutBaselinePreviewExercise> exercises
+    ) {}
+
     record WorkoutExecutionPage(List<WorkoutExecutionSummary> items, int page, int size,
                                 long totalItems, int totalPages) {}
 

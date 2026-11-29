@@ -758,7 +758,7 @@ function WorkoutExecutionContent({
           Bắt đầu thực tế: {detail.execution.performedStartedAt ? (formatInstantVietnam(detail.execution.performedStartedAt) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
         </Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>
-          Thời gian dự kiến: {detail.execution.plannedStartAt ? (formatRecordedScheduleTime(detail.execution.plannedStartAt, null) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
+          Thời gian dự kiến: {detail.execution.snapshotMode === 'UNPLANNED' ? 'Buổi tập tự do' : detail.execution.plannedStartAt ? (formatRecordedScheduleTime(detail.execution.plannedStartAt, null) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
         </Text>
         {detail.execution.supervisionRequirement ? (
           <Text style={[styles.body, { color: theme.textSecondary }]}>
