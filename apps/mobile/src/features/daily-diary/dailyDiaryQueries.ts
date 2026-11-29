@@ -1,6 +1,6 @@
+import { getAuthSessionBinding } from '@/services/apiClient';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { measurementApi } from '@/services/measurementApi';
-import { progressDashboardApi } from '@/services/progressDashboardApi';
 import { workoutExecutionApi } from '@/services/workoutExecutionApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
 import { workoutScheduleQueryKeys } from '@/features/workout-schedule/workoutScheduleQueries';
@@ -17,13 +17,14 @@ import {
   buildWeightSevenDaySummary,
   getMonthQueryBounds,
   getRecentSevenDayKeys,
-  toLocalDateKey,
 } from './dailyDiaryCalendar';
 
 export const dailyDiaryQueryKeys = {
   all: ['daily-diary'] as const,
   monthSchedule: (studentId: string, year: number, monthIndex: number, timezone: string) =>
     [...dailyDiaryQueryKeys.all, 'month-schedule', studentId, year, monthIndex, timezone] as const,
+  monthNutrition: (studentId: string, year: number, monthIndex: number, timezone: string) =>
+    [...dailyDiaryQueryKeys.all, 'month-nutrition', studentId, year, monthIndex, timezone] as const,
   monthExecutions: (studentId: string) =>
     [...dailyDiaryQueryKeys.all, 'month-executions', studentId] as const,
   weightSevenDay: (studentId: string, todayKey: string, timezone: string) =>
@@ -98,6 +99,39 @@ export function useDiaryMonthSchedule(
   });
 }
 
+export function useDiaryMonthNutrition(studentId: string, year: number, monthIndex: number, timezone: string, enabled: boolean) {
+  const binding = getAuthSessionBinding();
+  return useQuery({
+    queryKey: dailyDiaryQueryKeys.monthNutrition(studentId, year, monthIndex, timezone),
+    queryFn: async () => {
+      const isLive = () => {
+        const now = getAuthSessionBinding();
+        return now.authEpoch === binding.authEpoch && now.capabilityEpoch === binding.capabilityEpoch;
+      };
+      const count = new Date(year, monthIndex + 1, 0).getDate();
+      const logged: string[] = [];
+      let nextDay = 1;
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (nextDay <= count) {
+          if (!isLive()) throw new Error('Diary session changed');
+          const day = nextDay++;
+          const date = year + '-' + String(monthIndex + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+          try {
+            const result = await nutritionApi.day(date, timezone, { shouldContinue: isLive });
+            if (!isLive()) throw new Error('Diary session changed');
+            if (result.completeness === 'PARTIAL' || result.completeness === 'COMPLETE') logged.push(date);
+          } catch (error) {
+            if (!(error instanceof ApiError && error.status === 409)) throw error;
+          }
+        }
+      }));
+      return logged;
+    },
+    enabled: Boolean(studentId) && enabled,
+    staleTime: 20_000,
+  });
+}
+
 export function useDiaryExecutions(studentId: string, enabled: boolean) {
   return useQuery({
     queryKey: dailyDiaryQueryKeys.monthExecutions(studentId),
@@ -116,13 +150,22 @@ export function useSevenDayWeight(
   return useQuery({
     queryKey: dailyDiaryQueryKeys.weightSevenDay(studentId, todayKey, timezone),
     queryFn: async () => {
-      const page = await measurementApi.getMeasurements({
-        metricCode: 'WEIGHT',
-        size: 30,
-        sort: 'desc',
-      });
       const sevenDays = getRecentSevenDayKeys(todayKey);
-      return buildWeightSevenDaySummary(sevenDays, page.content, timezone);
+      const observations = [];
+      // Descending lifetime query: collect the full window, plus the latest valid reading
+      // even when it predates the chart. No arbitrary page cap or one-year default.
+      for (let pageIndex = 0; ; pageIndex += 1) {
+        const page = await measurementApi.getMeasurements({
+          metricCode: 'WEIGHT', fromDate: '0001-01-01', toDate: todayKey,
+          timezone, page: pageIndex, size: 100, sort: 'desc',
+        });
+        observations.push(...page.content);
+        const summary = buildWeightSevenDaySummary(sevenDays, observations, timezone);
+        const oldest = page.content[page.content.length - 1];
+        const beforeWindow = oldest && new Date(oldest.measuredAt).getTime()
+          < new Date(sevenDays[0] + 'T00:00:00Z').getTime() - 14 * 3600_000;
+        if (!page.hasMore || page.content.length === 0 || (beforeWindow && summary.latestValue !== null)) return summary;
+      }
     },
     enabled: Boolean(studentId) && enabled,
     staleTime: 30_000,
@@ -139,45 +182,22 @@ export function useSevenDayEnergy(
     queryKey: dailyDiaryQueryKeys.energySevenDay(studentId, todayKey, timezone),
     queryFn: async (): Promise<SevenDayEnergySummary> => {
       const sevenDays = getRecentSevenDayKeys(todayKey);
-      const fromDate = sevenDays[0] ?? todayKey;
-      const toDate = sevenDays[sevenDays.length - 1] ?? todayKey;
-
-      const [nutritionResults, progressSummary] = await Promise.all([
-        Promise.all(
-          sevenDays.map(async (dayKey) => {
-            try {
-              const day = await nutritionApi.day(dayKey, timezone);
-              return { dateKey: dayKey, status: 'OK' as const, day };
-            } catch (error) {
-              if (error instanceof ApiError && error.status === 409) {
-                return { dateKey: dayKey, status: 'TIMEZONE_CONFLICT' as const, day: null };
-              }
-              throw error;
+      const nutritionResults = await Promise.all(
+        sevenDays.map(async (dayKey) => {
+          try {
+            return { dateKey: dayKey, status: 'OK' as const, day: await nutritionApi.day(dayKey, timezone) };
+          } catch (error) {
+            if (error instanceof ApiError && error.status === 409) {
+              return { dateKey: dayKey, status: 'TIMEZONE_CONFLICT' as const, day: null };
             }
-          })
-        ),
-        progressDashboardApi.getSummary({
-          scope: 'LIFETIME',
-          fromDate,
-          toDate,
-        }).catch(() => null),
-      ]);
-
-      const exerciseKcalByDay = new Map<string, number>();
-      const actualSessions = progressSummary?.workout?.actualSessions ?? [];
-      for (const session of actualSessions) {
-        if (typeof session.caloriesBurnedEstimate === 'number' && session.caloriesBurnedEstimate >= 0) {
-          const dayKey =
-            session.performedLocalDate ??
-            toLocalDateKey(session.performedStartAt, null, timezone);
-          if (dayKey) {
-            exerciseKcalByDay.set(dayKey, (exerciseKcalByDay.get(dayKey) ?? 0) + session.caloriesBurnedEstimate);
+            throw error;
           }
-        }
-      }
+        })
+      );
+      // Progress ActualSessionFact does not expose an energy field. Preserve unknown.
 
       const days: DayEnergyPoint[] = nutritionResults.map((entry) => {
-        const exerciseKcal = exerciseKcalByDay.get(entry.dateKey) ?? null;
+        const exerciseKcal = null;
         if (entry.status === 'TIMEZONE_CONFLICT' || !entry.day) {
           return {
             dateKey: entry.dateKey,
@@ -190,8 +210,8 @@ export function useSevenDayEnergy(
         const energy = entry.day.nutrients.find((n) => n.code === 'B07_ENERGY_KCAL');
         const exact = energy?.total ?? null;
         const subtotal = energy?.knownSubtotal ?? null;
-        const intakeKcal = exact !== null ? exact : subtotal;
-        const intakePartial = exact === null && subtotal !== null;
+        const intakeKcal = entry.day.completeness === 'NOT_LOGGED' ? null : exact ?? subtotal;
+        const intakePartial = entry.day.completeness !== 'COMPLETE' || (exact === null && subtotal !== null);
         return {
           dateKey: entry.dateKey,
           intakeKcal,
@@ -264,7 +284,7 @@ function invalidateWorkoutDiaryQueries(queryClient: ReturnType<typeof useQueryCl
 export function useLogUnplannedWorkoutMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: LogUnplannedWorkoutInput) => workoutExecutionApi.logUnplanned(input),
+    mutationFn: ({ _shouldContinue, ...input }: LogUnplannedWorkoutInput & { _shouldContinue?: () => boolean }) => workoutExecutionApi.logUnplanned(input, _shouldContinue),
     onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
   });
 }
@@ -275,10 +295,12 @@ export function useQuickCompleteWorkoutMutation() {
     mutationFn: ({
       occurrenceId,
       input,
+      _shouldContinue,
     }: {
+      _shouldContinue?: () => boolean;
       occurrenceId: string;
       input: QuickCompleteWorkoutInput;
-    }) => workoutExecutionApi.quickComplete(occurrenceId, input),
+    }) => workoutExecutionApi.quickComplete(occurrenceId, input, _shouldContinue),
     onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
   });
 }
@@ -290,11 +312,13 @@ export function useSkipOccurrenceMutation() {
       occurrenceId,
       expectedOccurrenceVersion,
       commandKey,
+      _shouldContinue,
     }: {
+      _shouldContinue?: () => boolean;
       occurrenceId: string;
       expectedOccurrenceVersion: number;
       commandKey: string;
-    }) => workoutExecutionApi.skip(occurrenceId, expectedOccurrenceVersion, commandKey),
+    }) => workoutExecutionApi.skip(occurrenceId, expectedOccurrenceVersion, commandKey, _shouldContinue),
     onSuccess: () => void invalidateWorkoutDiaryQueries(queryClient),
   });
 }

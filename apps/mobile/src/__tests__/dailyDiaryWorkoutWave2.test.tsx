@@ -10,6 +10,8 @@ import {
   useSkipOccurrenceMutation,
 } from '@/features/daily-diary/dailyDiaryQueries';
 
+jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
+
 jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
   useOccurrenceBaselinePreview: jest.fn(),
   useLogUnplannedWorkoutMutation: jest.fn(),
@@ -477,6 +479,28 @@ describe('Wave 2 DayWorkoutLogger flows', () => {
       tree.root.findByProps({ testID: 'day-diary-execution-exec-saved' }).props.onPress();
     });
     expect(openExecution).toHaveBeenCalledWith('exec-saved');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('guards repeated submit and callbacks retained from an old diary day', async () => {
+    let finish!: (value: unknown) => void;
+    logUnplannedMutate.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const props = { dateKey: '2026-11-28', todayKey: '2026-11-29', studentId: 'stu-1',
+      timezone: 'Asia/Ho_Chi_Minh', plannedOccurrences: [], actualExecutions: [],
+      onOpenOccurrence: jest.fn(), onOpenExecution: jest.fn(), onOpenWorkoutPlans: jest.fn() };
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<DayWorkoutLogger {...props} />); });
+    renderer.act(() => tree.root.findByProps({ testID: 'unplanned-primary-0' }).props.onChangeText('10'));
+    renderer.act(() => tree.root.findByProps({ testID: 'unplanned-pick-exercise-0' }).props.onPress());
+    await renderer.act(async () => tree.root.findByProps({ testID: 'mock-pick-squat' }).props.onPress());
+    const oldSave = tree.root.findByProps({ testID: 'unplanned-save-workout' }).props.onPress;
+    renderer.act(() => { oldSave(); oldSave(); });
+    expect(logUnplannedMutate).toHaveBeenCalledTimes(1);
+    const guard = logUnplannedMutate.mock.calls[0][0]._shouldContinue;
+    renderer.act(() => tree.update(<DayWorkoutLogger {...props} dateKey="2026-11-27" />));
+    expect(guard()).toBe(false);
+    await renderer.act(async () => { oldSave(); finish({ execution: { executionId: 'old' } }); });
+    expect(logUnplannedMutate).toHaveBeenCalledTimes(1);
     renderer.act(() => tree.unmount());
   });
 });

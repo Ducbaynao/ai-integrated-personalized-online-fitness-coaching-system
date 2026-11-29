@@ -80,7 +80,10 @@ export const nutritionApi = {
   foods: () => request<PrivateFood[]>('/nutrition/private-foods'),
   createFood: (body: FoodBody, guard?: MutationGuard) => request<PrivateFood>('/nutrition/private-foods', write('POST', body, guard)),
   updateFood: (id: string, body: FoodBody, guard?: MutationGuard) => request<PrivateFood>(`/nutrition/private-foods/${id}`, write('PUT', body, guard)),
-  day: (day: string, timezone: string) => request<NutritionDay>(`/nutrition/days/${day}?timezone=${encodeURIComponent(timezone)}`),
+  day: (day: string, timezone: string, guard?: MutationGuard) => {
+    const path = `/nutrition/days/${day}?timezone=${encodeURIComponent(timezone)}`;
+    return guard?.shouldContinue ? request<NutritionDay>(path, { shouldContinue: guard.shouldContinue }) : request<NutritionDay>(path);
+  },
   trainerDay: (studentId: string, day: string, timezone: string) =>
     request<NutritionDay>(`/students/${studentId}/nutrition/days/${day}?timezone=${encodeURIComponent(timezone)}`),
   addItem: (day: string, body: ItemBody, guard?: MutationGuard) => request<NutritionDay>(`/nutrition/days/${day}/items`, write('POST', body, guard)),

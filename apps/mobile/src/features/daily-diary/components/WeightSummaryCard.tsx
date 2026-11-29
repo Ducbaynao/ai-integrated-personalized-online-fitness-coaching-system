@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, lightSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { useChartIntro } from '../useChartIntro';
 import { AppButton } from '@/design-system/components/AppButton';
 import { formatIsoDateShort, type WeightSevenDaySummary } from '../dailyDiaryCalendar';
 
@@ -20,12 +21,18 @@ function formatKg(value: number): string {
 }
 
 export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPress }: Props) {
+  const intro = useChartIntro('weight', !isLoading && !isError && Boolean(summary));
+  const [plotWidth, setPlotWidth] = useState(0);
   const points = summary?.points ?? [];
   const validValues = points.map((p) => p.value).filter((v): v is number => v !== null);
   const minVal = validValues.length > 0 ? Math.min(...validValues) : 0;
   const maxVal = validValues.length > 0 ? Math.max(...validValues) : 0;
   const span = Math.max(0.5, maxVal - minVal);
 
+  const observed = points.flatMap((p, index) => p.value === null ? [] : [{
+    x: spacing.xs + ((index + 0.5) / Math.max(1, points.length)) * Math.max(0, plotWidth - spacing.xs * 2),
+    y: 14 + ((p.value - minVal) / span) * 56,
+  }]);
   const delta = summary?.deltaValue ?? null;
   let deltaLabel: string | null = null;
   if (delta !== null) {
@@ -57,8 +64,8 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
             <Text style={styles.errorText}>Chưa thể tải số đo</Text>
           ) : summary?.latestValue !== null && summary?.latestValue !== undefined ? (
             <View style={styles.valueRow}>
-              <Text testID="home-weight-value" style={styles.number}>
-                {formatKg(summary.latestValue)}
+              <Text testID="home-weight-value" accessibilityLabel={formatKg(summary.latestValue) + " " + summary.latestUnitSymbol} style={[styles.number, { opacity: 0.25 + intro * 0.75 }]}>
+                {formatKg(summary.latestValue * intro)}
               </Text>
               <Text style={styles.unit}>{summary.latestUnitSymbol}</Text>
             </View>
@@ -69,14 +76,14 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
           )}
           {summary?.latestObservedDate ? (
             <Text style={styles.observedMeta}>
-              Ghi nhận gần nhất: {formatIsoDateShort(summary.latestObservedDate)}
+              Ghi nhận gần nhất: {formatIsoDateShort(summary.latestObservedDate)}/{summary.latestObservedDate.slice(0, 4)}
             </Text>
           ) : null}
         </View>
 
         {deltaLabel ? (
-          <View style={styles.trendPill}>
-            <Text style={styles.trendText}>{deltaLabel}</Text>
+          <View style={styles.trendPill} accessibilityLabel={deltaLabel}>
+            <Text style={styles.trendText}>{delta === 0 ? deltaLabel : (delta! < 0 ? 'Giảm ' : 'Tăng ') + formatKg(Math.abs(delta!) * intro) + ' kg'}</Text>
           </View>
         ) : null}
       </View>
@@ -97,7 +104,26 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
             </View>
           ) : (
             <>
-              <View style={styles.plotArea}>
+              <View style={styles.plotArea} onLayout={(event) => setPlotWidth(event.nativeEvent.layout.width)}>
+                <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+                  style={[StyleSheet.absoluteFill, { width: plotWidth * intro, overflow: 'hidden' }]}>
+                  {observed.slice(1).map((end, i) => {
+                    const start = observed[i];
+                    const dx = end.x - start.x;
+                    const dy = end.y - start.y;
+                    const length = Math.hypot(dx, dy);
+                    return <React.Fragment key={i}>
+                      {Array.from({ length: 24 }, (_, j) => {
+                        const y = start.y + dy * ((j + 0.5) / 24);
+                        return <View key={j} style={{ position: 'absolute', left: start.x + dx * j / 24,
+                          bottom: 0, height: y, width: dx / 24 + 0.5, backgroundColor: colors.brand[100], opacity: 0.5 }} />;
+                      })}
+                      <View style={{ position: 'absolute', left: (start.x + end.x - length) / 2,
+                        bottom: (start.y + end.y) / 2, height: 2, width: length,
+                        backgroundColor: colors.brand[500], transform: [{ rotate: (-Math.atan2(dy, dx)) + 'rad' }] }} />
+                    </React.Fragment>;
+                  })}
+                </View>
                 <View style={[styles.gridLine, { top: 14 }]} />
                 <View style={[styles.gridLine, { top: 44 }]} />
                 <View style={[styles.gridLine, { top: 74 }]} />
@@ -105,9 +131,7 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
                   {points.map((pt, idx) => {
                     if (pt.value === null) {
                       return (
-                        <View key={pt.dateKey} style={styles.pointCol}>
-                          <View style={styles.missingDot} />
-                        </View>
+                        <View key={pt.dateKey} style={styles.pointCol} />
                       );
                     }
                     const ratio = (pt.value - minVal) / span;
@@ -117,15 +141,9 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
                       <View key={pt.dateKey} style={styles.pointCol}>
                         <View
                           style={[
-                            styles.stem,
-                            { height: bottomOffset },
-                          ]}
-                        />
-                        <View
-                          style={[
                             styles.dot,
                             isLastValid ? styles.dotHighlight : null,
-                            { bottom: bottomOffset },
+                            { bottom: bottomOffset, opacity: intro >= (idx + 0.5) / points.length ? 1 : 0 },
                           ]}
                         />
                       </View>
@@ -144,6 +162,10 @@ export function WeightSummaryCard({ summary, isLoading, isError, onRetry, onPres
           )}
         </View>
       ) : null}
+      {!isLoading && !isError && validValues.length === 1 ? <Text style={styles.sub}>Một điểm đo; chưa đủ để xác định xu hướng.</Text> : null}
+      {!isLoading && !isError && validValues.length > 0 ? <Text testID="weight-data-text" style={styles.sub}>
+        {points.map((p) => formatIsoDateShort(p.dateKey) + ': ' + (p.value === null ? 'chưa đo' : formatKg(p.value) + ' kg')).join(' · ')}
+      </Text> : null}
     </Pressable>
   );
 }
