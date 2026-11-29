@@ -85,6 +85,7 @@ export interface ExerciseCatalogContentProps {
   renderExercise: (exercise: ExerciseCatalogItem, isDark: boolean) => ReactElement | null;
   listExtraData?: unknown;
   bottomContent?: ReactNode | ((state: { interactionDisabled: boolean }) => ReactNode);
+  contentBottomInset?: number;
 }
 
 export function ExerciseCatalogContent({
@@ -95,6 +96,7 @@ export function ExerciseCatalogContent({
   renderExercise,
   listExtraData,
   bottomContent,
+  contentBottomInset = 0,
 }: ExerciseCatalogContentProps) {
   const isDark = useColorScheme() === 'dark';
   const colors = getSemanticColors(isDark);
@@ -262,7 +264,10 @@ export function ExerciseCatalogContent({
         renderItem={({ item }) => renderExercise(item, isDark)}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={header}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={catalog.isRefetching && !catalog.isFetchingNextPage}

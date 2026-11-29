@@ -1,11 +1,17 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessStudentProfile } from '@/features/auth/routeGuard';
 import { StudentProfileScreen } from '@/features/student/StudentProfileScreen';
+import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
+import {
+  STUDENT_BOTTOM_NAV_CLEARANCE,
+  StudentBottomNav,
+} from '@/design-system/components/StudentBottomNav';
 
 export default function ProfileRoute() {
-  const { user, isLoading } = useAuth();
+  const { user, activeCapability, isLoading } = useAuth();
 
   if (isLoading) {
     return null;
@@ -16,5 +22,19 @@ export default function ProfileRoute() {
     return <Redirect href="/(app)" />;
   }
 
-  return <StudentProfileScreen />;
+  const showStudentNav = activeCapability === 'STUDENT';
+
+  return (
+    <View style={styles.root}>
+      <StudentProfileScreen
+        contentBottomInset={showStudentNav ? STUDENT_BOTTOM_NAV_CLEARANCE : 0}
+        footerContent={showStudentNav ? <StudentProfileFooterHub /> : undefined}
+      />
+      {showStudentNav ? <StudentBottomNav activeTab="profile" variant="light" /> : null}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

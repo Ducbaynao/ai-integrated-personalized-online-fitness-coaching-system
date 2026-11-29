@@ -37,6 +37,8 @@ export default function AppLayout() {
         headerShown: false,
       }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="chatbot" />
+      <Stack.Screen name="coach" />
       <Stack.Screen name="profile" />
       <Stack.Screen name="trainer-profile" />
       <Stack.Screen name="goals/index" />

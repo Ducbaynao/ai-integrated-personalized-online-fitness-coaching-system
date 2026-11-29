@@ -47,7 +47,12 @@ const EXPERIENCE_OPTIONS: { label: string; value: TrainingExperienceLevel }[] = 
 const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 const DURATION_PRESETS = [30, 45, 60, 90];
 
-export function StudentProfileScreen() {
+export interface StudentProfileScreenProps {
+  footerContent?: React.ReactNode;
+  contentBottomInset?: number;
+}
+
+export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: StudentProfileScreenProps = {}) {
   const router = useRouter();
   const isDark = useColorScheme() === 'dark';
 
@@ -263,7 +268,13 @@ export function StudentProfileScreen() {
       testID="student-profile-screen"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Navigation Bar */}
         <View style={styles.navBar}>
           <Pressable
@@ -698,6 +709,8 @@ export function StudentProfileScreen() {
             </Pressable>
           </View>
         )}
+
+        {!isEditing ? footerContent : null}
       </ScrollView>
     </KeyboardAvoidingView>
     </SafeAreaView>
