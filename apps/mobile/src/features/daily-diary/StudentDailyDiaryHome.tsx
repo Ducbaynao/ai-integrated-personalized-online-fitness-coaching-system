@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -12,6 +12,7 @@ import {
 import { colors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { DEFAULT_APP_TIMEZONE, formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import {
   buildMonthDayBuckets,
   getTodayInTimezone,
@@ -70,21 +71,6 @@ export function StudentDailyDiaryHome() {
     return base;
   }, [year, monthIndex, scheduleQuery.data, executionsQuery.data, energyQuery.data?.days, diaryTimezone]);
 
-  const isRefreshing =
-    weightQuery.isRefetching ||
-    energyQuery.isRefetching ||
-    scheduleQuery.isRefetching ||
-    executionsQuery.isRefetching;
-
-  const handleRefresh = () => {
-    void Promise.all([
-      weightQuery.refetch(),
-      energyQuery.refetch(),
-      scheduleQuery.refetch(),
-      executionsQuery.refetch(),
-    ]);
-  };
-
   const handleChangeMonth = (delta: number) => {
     const d = new Date(year, monthIndex + delta, 1);
     setYear(d.getFullYear());
@@ -107,9 +93,6 @@ export function StudentDailyDiaryHome() {
           styles.scrollContent,
           { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
         ]}
-        refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
-        }
       >
         <View style={[styles.content, { maxWidth: layout.mobileContentMaxWidth }]}>
           {isDualRole ? <CapabilitySwitcher /> : null}
@@ -121,6 +104,11 @@ export function StudentDailyDiaryHome() {
                 Chào {user?.displayName || 'bạn'}!
               </Text>
               <Text style={styles.subtitle}>Mỗi ngày, tốt hơn.</Text>
+              {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? (
+                <Text style={styles.timezoneNote}>
+                  Múi giờ tài khoản: {formatTimezoneDisplay(user.timezone)}
+                </Text>
+              ) : null}
             </View>
 
             <View style={styles.headerActions}>
@@ -186,35 +174,37 @@ export function StudentDailyDiaryHome() {
         </View>
       </ScrollView>
 
-      <DayDiaryModal
-        visible={Boolean(selectedDay)}
-        dateKey={selectedDay ?? ''}
-        studentId={studentId}
-        timezone={diaryTimezone}
-        userTimezone={user?.timezone}
-        bucket={selectedDay ? monthBuckets[selectedDay] : undefined}
-        onClose={() => setSelectedDay(null)}
-        onOpenOccurrence={(occurrenceId) => {
-          setSelectedDay(null);
-          router.push(`/workouts/schedule/${occurrenceId}` as never);
-        }}
-        onOpenExecution={(executionId) => {
-          setSelectedDay(null);
-          router.push(`/workouts/${executionId}` as never);
-        }}
-        onOpenWorkoutPlans={() => {
-          setSelectedDay(null);
-          router.push('/workout-plans' as never);
-        }}
-        onOpenNutritionDay={(day, tz) => {
-          setSelectedDay(null);
-          router.push({ pathname: '/nutrition', params: { day, timezone: tz } } as never);
-        }}
-        onOpenMeasurements={() => {
-          setSelectedDay(null);
-          router.push('/measurements' as never);
-        }}
-      />
+      {selectedDay ? (
+        <DayDiaryModal
+          visible
+          dateKey={selectedDay}
+          studentId={studentId}
+          timezone={diaryTimezone}
+          userTimezone={user?.timezone}
+          bucket={monthBuckets[selectedDay]}
+          onClose={() => setSelectedDay(null)}
+          onOpenOccurrence={(occurrenceId) => {
+            setSelectedDay(null);
+            router.push(`/workouts/schedule/${occurrenceId}` as never);
+          }}
+          onOpenExecution={(executionId) => {
+            setSelectedDay(null);
+            router.push(`/workouts/${executionId}` as never);
+          }}
+          onOpenWorkoutPlans={() => {
+            setSelectedDay(null);
+            router.push('/workout-plans' as never);
+          }}
+          onOpenNutritionDay={(day, tz) => {
+            setSelectedDay(null);
+            router.push({ pathname: '/nutrition', params: { day, timezone: tz } } as never);
+          }}
+          onOpenMeasurements={() => {
+            setSelectedDay(null);
+            router.push('/measurements' as never);
+          }}
+        />
+      ) : null}
 
       <StudentBottomNav activeTab="home" variant="light" />
     </SafeAreaView>
@@ -256,6 +246,11 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.bodySmall,
     color: '#777488',
+  },
+  timezoneNote: {
+    ...typography.caption,
+    color: '#59458C',
+    marginTop: 2,
   },
   headerActions: {
     flexDirection: 'row',
