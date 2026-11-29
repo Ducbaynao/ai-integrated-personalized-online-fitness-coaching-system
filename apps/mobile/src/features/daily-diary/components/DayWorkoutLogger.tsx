@@ -29,6 +29,7 @@ import type {
   WorkoutBaselinePreviewExercise,
   WorkoutExecutionSummary,
 } from '@/types/workoutExecution';
+import { useDiaryScope } from '../useDiaryScope';
 import {
   useLogUnplannedWorkoutMutation,
   useOccurrenceBaselinePreview,
@@ -163,6 +164,8 @@ export function DayWorkoutLogger({
   onOpenExecution,
   onOpenWorkoutPlans,
 }: Props) {
+  const isLive = useDiaryScope(studentId + ':' + dateKey + ':' + timezone);
+  const submitLock = useRef(false);
   const isFutureDay = Boolean(dateKey && todayKey && dateKey > todayKey);
   const logUnplannedMutation = useLogUnplannedWorkoutMutation();
   const quickCompleteMutation = useQuickCompleteWorkoutMutation();
@@ -255,10 +258,12 @@ export function DayWorkoutLogger({
   };
 
   const handleConfirmPicker = async (selected: ExerciseSummary) => {
+    if (!isLive() || submitLock.current) return;
     if (!pickerTarget) return;
     setResolvingExercise(true);
     try {
       const detail = await exerciseApi.getDetail(selected.id);
+      if (!isLive()) return;
       const preferred =
         detail.variations.find((v) => v.defaultVariation) ?? detail.variations[0] ?? null;
       if (!preferred) {
@@ -313,13 +318,16 @@ export function DayWorkoutLogger({
         setPlanValidation(null);
       }
     } catch {
+      if (!isLive()) return;
       const msg = 'Không thể tải biến thể bài tập từ thư viện. Vui lòng thử lại.';
       if (pickerTarget.scope === 'FREE') setFreeValidation(msg);
       else setPlanValidation(msg);
     } finally {
-      setResolvingExercise(false);
-      setPickerTarget(null);
-      setPickerSelection(null);
+      if (isLive()) {
+        setResolvingExercise(false);
+        setPickerTarget(null);
+        setPickerSelection(null);
+      }
     }
   };
 
@@ -356,6 +364,7 @@ export function DayWorkoutLogger({
   };
 
   const handleSaveUnplanned = async () => {
+    if (!isLive() || submitLock.current) return;
     if (isFutureDay || logUnplannedMutation.isPending) return;
     setFreeValidation(null);
     setFreeSuccess(null);
@@ -402,8 +411,10 @@ export function DayWorkoutLogger({
     });
     const commandKey = stableCommandKey(freeCommandRef, payloadSignature);
 
+    submitLock.current = true;
     try {
       await logUnplannedMutation.mutateAsync({
+        _shouldContinue: isLive,
         commandKey,
         performedDate: dateKey,
         timezone,
@@ -411,6 +422,7 @@ export function DayWorkoutLogger({
         sessionNote: freeNote.trim() || null,
         exercises: exercisesPayload,
       });
+      if (!isLive()) return;
       freeCommandRef.current = null;
       setShowFreeComposer(false);
       setFreeRows([buildEmptyFreeRow(freeRowCounterRef.current++)]);
@@ -418,11 +430,13 @@ export function DayWorkoutLogger({
       setFreeNote('');
       setFreeSuccess('Đã lưu buổi tập tự do vào nhật ký thực tế.');
     } catch (error) {
+      if (!isLive()) return;
       setFreeValidation(workoutExecutionErrorMessage(error));
-    }
+    } finally { submitLock.current = false; }
   };
 
   const handleConfirmSkip = async (occ: PlannedWorkoutOccurrence) => {
+    if (!isLive() || submitLock.current) return;
     if (skipMutation.isPending) return;
     setPlanValidation(null);
     setPlanSuccess(null);
@@ -430,21 +444,26 @@ export function DayWorkoutLogger({
       skipCommandRef,
       `${occ.occurrenceId}:${occ.occurrenceVersion}`
     );
+    submitLock.current = true;
     try {
       await skipMutation.mutateAsync({
+        _shouldContinue: isLive,
         occurrenceId: occ.occurrenceId,
         expectedOccurrenceVersion: occ.occurrenceVersion,
         commandKey,
       });
+      if (!isLive()) return;
       skipCommandRef.current = null;
       setAttendanceChoice(null);
       setPlanSuccess('Đã ghi nhận nghỉ buổi tập dự kiến.');
     } catch (error) {
+      if (!isLive()) return;
       setPlanValidation(workoutExecutionErrorMessage(error));
-    }
+    } finally { submitLock.current = false; }
   };
 
   const handleConfirmAsPlanned = async (occ: PlannedWorkoutOccurrence) => {
+    if (!isLive() || submitLock.current) return;
     const preview = previewQuery.data;
     if (!preview || quickCompleteMutation.isPending) return;
     setPlanValidation(null);
@@ -499,8 +518,10 @@ export function DayWorkoutLogger({
       overrides,
     });
     const commandKey = stableCommandKey(quickCommandRef, sig);
+    submitLock.current = true;
     try {
       await quickCompleteMutation.mutateAsync({
+        _shouldContinue: isLive,
         occurrenceId: occ.occurrenceId,
         input: {
           expectedOccurrenceVersion: occ.occurrenceVersion,
@@ -510,14 +531,17 @@ export function DayWorkoutLogger({
           exercises: overrides.length > 0 ? overrides : undefined,
         },
       });
+      if (!isLive()) return;
       quickCommandRef.current = null;
       setPlanSuccess('Đã xác nhận hoàn thành đúng kế hoạch.');
     } catch (error) {
+      if (!isLive()) return;
       setPlanValidation(workoutExecutionErrorMessage(error));
-    }
+    } finally { submitLock.current = false; }
   };
 
   const handleConfirmModified = async (occ: PlannedWorkoutOccurrence) => {
+    if (!isLive() || submitLock.current) return;
     if (quickCompleteMutation.isPending) return;
     setPlanValidation(null);
     setPlanSuccess(null);
@@ -563,8 +587,10 @@ export function DayWorkoutLogger({
     });
     const commandKey = stableCommandKey(quickCommandRef, sig);
 
+    submitLock.current = true;
     try {
       await quickCompleteMutation.mutateAsync({
+        _shouldContinue: isLive,
         occurrenceId: occ.occurrenceId,
         input: {
           expectedOccurrenceVersion: occ.occurrenceVersion,
@@ -575,11 +601,13 @@ export function DayWorkoutLogger({
           exercises: payloadExercises,
         },
       });
+      if (!isLive()) return;
       quickCommandRef.current = null;
       setPlanSuccess('Đã lưu kết quả thực tế (giáo án gốc được giữ nguyên).');
     } catch (error) {
+      if (!isLive()) return;
       setPlanValidation(workoutExecutionErrorMessage(error));
-    }
+    } finally { submitLock.current = false; }
   };
 
   const renderFreeComposer = () => (

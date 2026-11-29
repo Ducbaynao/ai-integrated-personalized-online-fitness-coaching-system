@@ -30,6 +30,9 @@ export const measurementApi = {
     metricCode?: string;
     from?: string;
     to?: string;
+    fromDate?: string;
+    toDate?: string;
+    timezone?: string;
     page?: number;
     size?: number;
     sort?: 'asc' | 'desc';
@@ -39,6 +42,9 @@ export const measurementApi = {
     if (params?.metricCode) query.set('metricCode', params.metricCode);
     if (params?.from) query.set('from', params.from);
     if (params?.to) query.set('to', params.to);
+    if (params?.fromDate) query.set('fromDate', params.fromDate);
+    if (params?.toDate) query.set('toDate', params.toDate);
+    if (params?.timezone) query.set('timezone', params.timezone);
     if (params?.page !== undefined) query.set('page', params.page.toString());
     if (params?.size !== undefined) query.set('size', params.size.toString());
     if (params?.sort) query.set('sort', params.sort);

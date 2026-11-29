@@ -137,7 +137,11 @@ export function buildWeightSevenDaySummary(
   observations: readonly Measurement[],
   timezone: string
 ): WeightSevenDaySummary {
+  // Normalize only known mass units; an unknown unit cannot join this kg series.
+  const factors: Record<string, number> = { KG: 1, G: 0.001, B07_GRAM: 0.001, LB: 0.45359237 };
   const validWeightObs = observations
+    .filter((m) => Number.isFinite(m.numericValue) && factors[m.unitCode?.toUpperCase() ?? ''] !== undefined)
+    .map((m) => ({ ...m, numericValue: m.numericValue! * factors[m.unitCode!.toUpperCase()], unitSymbol: 'kg' }))
     .filter((m) => m.metricCode === 'WEIGHT' && m.validationStatus === 'VALID' && typeof m.numericValue === 'number')
     .slice()
     .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt));
@@ -145,7 +149,7 @@ export function buildWeightSevenDaySummary(
   const byDay = new Map<string, Measurement>();
   for (const obs of validWeightObs) {
     const dayKey = toLocalDateKey(obs.measuredAt, null, timezone);
-    if (dayKey) {
+    if (dayKey && dayKey <= (sevenDays[sevenDays.length - 1] ?? '')) {
       byDay.set(dayKey, obs);
     }
   }
@@ -155,7 +159,11 @@ export function buildWeightSevenDaySummary(
     value: byDay.get(dayKey)?.numericValue ?? null,
   }));
 
-  const latest = validWeightObs.length > 0 ? validWeightObs[validWeightObs.length - 1] : null;
+  const dated = validWeightObs.filter((m) => {
+    const day = toLocalDateKey(m.measuredAt, null, timezone);
+    return day && day <= (sevenDays[sevenDays.length - 1] ?? '');
+  });
+  const latest = dated[dated.length - 1] ?? null;
   const inWindow = points.filter((p): p is { dateKey: string; value: number } => p.value !== null);
   const deltaValue = inWindow.length >= 2 ? Number((inWindow[inWindow.length - 1].value - inWindow[0].value).toFixed(2)) : null;
 

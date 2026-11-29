@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import type { NutritionDraftStore } from './components/DayNutritionLogger';
 import { useAuth } from '@/features/auth/AuthContext';
 import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -19,8 +22,10 @@ import {
   resolveDiaryTimezone,
 } from './dailyDiaryCalendar';
 import {
+  dailyDiaryQueryKeys,
   useDiaryExecutions,
   useDiaryMonthSchedule,
+  useDiaryMonthNutrition,
   useSevenDayEnergy,
   useSevenDayWeight,
 } from './dailyDiaryQueries';
@@ -31,9 +36,24 @@ import { DayDiaryModal } from './components/DayDiaryModal';
 
 export function StudentDailyDiaryHome() {
   const router = useRouter();
+  const client = useQueryClient();
   const { user } = useAuth();
   const studentId = user?.id ?? '';
+  const binding = getAuthSessionBinding();
+  const draftSession = studentId + ':' + binding.authEpoch + ':' + binding.capabilityEpoch;
+  const drafts = useMemo(() => ({ session: draftSession, store: new Map() as NutritionDraftStore }), [draftSession]);
+
   const hasStudent = Boolean(user?.capabilities?.hasStudentProfile);
+  // Existing Nutrition/F06 and Measurements writers retain their own flows. Refetch this
+  // actor's diary on return so those successful writes appear without waiting for staleTime.
+  useFocusEffect(useCallback(() => {
+    if (hasStudent && studentId) {
+      void client.invalidateQueries({
+        queryKey: dailyDiaryQueryKeys.all,
+        predicate: (query) => query.queryKey.includes(studentId),
+      });
+    }
+  }, [client, hasStudent, studentId]));
   const isDualRole =
     Boolean(user?.capabilities?.hasStudentProfile) &&
     Boolean(user?.capabilities?.hasTrainerProfile);
@@ -52,6 +72,7 @@ export function StudentDailyDiaryHome() {
   const weightQuery = useSevenDayWeight(studentId, todayKey, diaryTimezone, hasStudent);
   const energyQuery = useSevenDayEnergy(studentId, todayKey, diaryTimezone, hasStudent);
   const scheduleQuery = useDiaryMonthSchedule(studentId, year, monthIndex, diaryTimezone, hasStudent);
+  const monthNutritionQuery = useDiaryMonthNutrition(studentId, year, monthIndex, diaryTimezone, hasStudent);
   const executionsQuery = useDiaryExecutions(studentId, hasStudent);
 
   const monthBuckets = useMemo(() => {
@@ -62,14 +83,11 @@ export function StudentDailyDiaryHome() {
       executionsQuery.data ?? [],
       diaryTimezone
     );
-    for (const energyDay of energyQuery.data?.days ?? []) {
-      const bucket = base[energyDay.dateKey];
-      if (bucket && energyDay.intakeCompleteness !== 'NOT_LOGGED') {
-        bucket.hasLoggedWorkout = true;
-      }
+    for (const date of monthNutritionQuery.data ?? []) {
+      if (base[date]) base[date].hasLoggedWorkout = true;
     }
     return base;
-  }, [year, monthIndex, scheduleQuery.data, executionsQuery.data, energyQuery.data?.days, diaryTimezone]);
+  }, [year, monthIndex, scheduleQuery.data, executionsQuery.data, monthNutritionQuery.data, diaryTimezone]);
 
   const handleChangeMonth = (delta: number) => {
     const d = new Date(year, monthIndex + delta, 1);
@@ -157,11 +175,12 @@ export function StudentDailyDiaryHome() {
             monthIndex={monthIndex}
             todayKey={todayKey}
             buckets={monthBuckets}
-            isLoading={scheduleQuery.isPending || executionsQuery.isPending}
-            isError={scheduleQuery.isError || executionsQuery.isError}
+            isLoading={scheduleQuery.isPending || executionsQuery.isPending || monthNutritionQuery.isPending}
+            isError={scheduleQuery.isError || executionsQuery.isError || monthNutritionQuery.isError}
             onRetry={() => {
               void scheduleQuery.refetch();
               void executionsQuery.refetch();
+              void monthNutritionQuery.refetch();
             }}
             onChangeMonth={handleChangeMonth}
             onJumpToday={handleJumpToday}
@@ -177,6 +196,7 @@ export function StudentDailyDiaryHome() {
       {selectedDay ? (
         <DayDiaryModal
           visible
+          nutritionDraftStore={drafts.store}
           dateKey={selectedDay}
           todayKey={todayKey}
           studentId={studentId}

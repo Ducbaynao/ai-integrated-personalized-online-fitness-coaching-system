@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { colors, lightSemanticColors } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { useChartIntro } from '../useChartIntro';
 import { AppButton } from '@/design-system/components/AppButton';
 import { formatIsoDateShort } from '../dailyDiaryCalendar';
 import type { SevenDayEnergySummary } from '../dailyDiaryQueries';
@@ -21,6 +22,7 @@ function formatKcal(value: number): string {
 }
 
 export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetry, onPress }: Props) {
+  const intro = useChartIntro('energy', !isLoading && !isError && Boolean(energy));
   const days = energy?.days ?? [];
   const allValues = days.flatMap((d) => [d.intakeKcal ?? 0, d.exerciseKcal ?? 0]);
   const maxVal = Math.max(500, ...allValues);
@@ -31,7 +33,7 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
       ? `${formatKcal(energy.todayIntakeKcal)}${energy.todayIntakePartial ? '+' : ''}`
       : energy?.todayIntakeState === 'TIMEZONE_CONFLICT'
         ? 'Khác múi giờ'
-        : 'Chưa ghi';
+        : energy?.todayIntakeState === 'NOT_LOGGED' || !energy ? 'Chưa ghi' : 'Chưa xác định';
 
   const exerciseDisplay =
     energy?.todayExerciseKcal !== null && energy?.todayExerciseKcal !== undefined
@@ -67,12 +69,13 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
             <View style={styles.statCol}>
               <Text
                 testID="home-calorie-in-value"
+                accessibilityLabel={intakeDisplay}
                 style={[
                   styles.bigNumber,
                   energy?.todayIntakeKcal == null ? styles.unknownNumber : null,
                 ]}
               >
-                {intakeDisplay}
+                {energy?.todayIntakeKcal != null ? formatKcal(energy.todayIntakeKcal * intro) + (energy.todayIntakePartial ? '+' : '') : intakeDisplay}
               </Text>
               <View style={styles.legendRow}>
                 <View style={[styles.dot, { backgroundColor: '#8B71DF' }]} />
@@ -100,13 +103,16 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
             </View>
           </View>
 
+          <Text style={styles.sub}>Thực tế đã ghi, không phải mục tiêu. Dấu +: ngày chưa đầy đủ hoặc còn món chưa định lượng.</Text>
+          <Text style={styles.sub}>Chưa có dữ liệu năng lượng vận động. Chỉ số này khác tổng năng lượng tiêu hao cả ngày.</Text>
           {days.length > 0 ? (
             <View style={styles.chartWrap}>
               <View style={styles.barPlotArea}>
                 <View style={[styles.gridLine, { bottom: 0 }]} />
                 <View style={[styles.gridLine, { bottom: 42 }]} />
                 <View style={styles.barsRow}>
-                  {days.map((d) => {
+                  {days.map((d, index) => {
+                    const barIntro = Math.max(0, Math.min(1, (intro - index * 0.03) / 0.8));
                     const inHeight =
                       d.intakeKcal !== null && d.intakeKcal > 0
                         ? Math.max(6, Math.round((d.intakeKcal / maxVal) * 78))
@@ -122,7 +128,7 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
                             style={[
                               styles.bar,
                               {
-                                height: inHeight,
+                                height: inHeight * barIntro,
                                 backgroundColor: inHeight > 0 ? '#8B71DF' : 'transparent',
                               },
                             ]}
@@ -131,7 +137,7 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
                             style={[
                               styles.bar,
                               {
-                                height: outHeight,
+                                height: outHeight * barIntro,
                                 backgroundColor: outHeight > 0 ? '#F2B47C' : 'transparent',
                               },
                             ]}
@@ -151,6 +157,9 @@ export function EnergySummaryCard({ energy, todayKey, isLoading, isError, onRetr
               </View>
             </View>
           ) : null}
+          <Text testID="energy-data-text" style={styles.sub}>
+            {days.map((d) => formatIsoDateShort(d.dateKey) + ': ' + (d.intakeKcal === null ? 'chưa xác định' : formatKcal(d.intakeKcal) + (d.intakePartial ? '+ kcal, chưa đủ' : ' kcal'))).join(' · ')}
+          </Text>
         </>
       )}
     </Pressable>

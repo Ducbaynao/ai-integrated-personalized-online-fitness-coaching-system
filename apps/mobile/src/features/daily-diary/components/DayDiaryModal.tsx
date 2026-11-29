@@ -18,9 +18,11 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatIsoDateVietnamese, type CalendarDayBucket } from '../dailyDiaryCalendar';
 import { useDayNutrition } from '../dailyDiaryQueries';
 import { DayWorkoutLogger } from './DayWorkoutLogger';
+import { DayNutritionLogger, type NutritionDraftStore } from './DayNutritionLogger';
 
 type Props = {
   visible: boolean;
+  nutritionDraftStore: NutritionDraftStore;
   dateKey: string;
   todayKey: string;
   studentId: string;
@@ -43,6 +45,7 @@ const COMPLETENESS_LABELS: Record<string, string> = {
 
 export function DayDiaryModal({
   visible,
+  nutritionDraftStore,
   dateKey,
   todayKey,
   studentId,
@@ -190,7 +193,7 @@ export function DayDiaryModal({
                 Tập luyện
               </Text>
               <DayWorkoutLogger
-                key={dateKey}
+                key={studentId + ':' + dateKey + ':' + timezone}
                 dateKey={dateKey}
                 todayKey={todayKey}
                 studentId={studentId}
@@ -211,9 +214,16 @@ export function DayDiaryModal({
                 Hôm nay ăn gì?
               </Text>
               {renderNutritionContent()}
+              <DayNutritionLogger
+                key={studentId + ':' + dateKey + ':' + timezone}
+                studentId={studentId} dateKey={dateKey} todayKey={todayKey} timezone={timezone}
+                visible={visible} draftStore={nutritionDraftStore}
+                day={nutritionQuery.data?.status === 'OK' ? nutritionQuery.data.day : undefined}
+                ready={!nutritionQuery.isPending && !nutritionQuery.isError && nutritionQuery.data?.status === 'OK'}
+              />
               <AppButton
                 testID="day-diary-open-nutrition"
-                label="Ghi hoặc chỉnh sửa bữa ăn"
+                label="Mở sổ dinh dưỡng: chọn món, sửa và xác nhận ngày"
                 icon="nutrition"
                 onPress={() => onOpenNutritionDay(dateKey, timezone)}
               />

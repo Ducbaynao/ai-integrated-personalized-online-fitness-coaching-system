@@ -17,15 +17,23 @@ import {
   useSevenDayWeight,
 } from '@/features/daily-diary/dailyDiaryQueries';
 
+jest.mock('@/features/daily-diary/components/DayNutritionLogger', () => ({ DayNutritionLogger: () => null }));
+jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
+jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
+
+jest.mock('@/features/daily-diary/useChartIntro', () => ({ useChartIntro: () => 1 }));
+
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
+  useFocusEffect: () => {},
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
 jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
   useDiaryMonthSchedule: jest.fn(),
+  useDiaryMonthNutrition: jest.fn(() => ({ data: [], isPending: false, isError: false, refetch: jest.fn() })),
   useDiaryExecutions: jest.fn(),
   useSevenDayWeight: jest.fn(),
   useSevenDayEnergy: jest.fn(),

@@ -28,9 +28,9 @@ export const workoutExecutionApi = {
       method: 'POST', body: { expectedOccurrenceVersion, commandKey },
     });
   },
-  skip(occurrenceId: string, expectedOccurrenceVersion: number, commandKey: string) {
+  skip(occurrenceId: string, expectedOccurrenceVersion: number, commandKey: string, shouldContinue?: () => boolean) {
     return request<SkipPlannedWorkoutResponse>(`/planned-workouts/${occurrenceId}/skip`, {
-      method: 'POST', body: { expectedOccurrenceVersion, commandKey },
+      method: 'POST', body: { expectedOccurrenceVersion, commandKey }, ...(shouldContinue ? { shouldContinue } : {}),
     });
   },
   current() {
@@ -94,18 +94,20 @@ export const workoutExecutionApi = {
       { method: 'GET' }
     );
   },
-  logUnplanned(input: LogUnplannedWorkoutInput) {
+  logUnplanned(input: LogUnplannedWorkoutInput, shouldContinue?: () => boolean) {
     return request<WorkoutExecutionDetail>('/workout-executions/unplanned', {
       method: 'POST',
       body: input,
+      ...(shouldContinue ? { shouldContinue } : {}),
     });
   },
-  quickComplete(occurrenceId: string, input: QuickCompleteWorkoutInput) {
+  quickComplete(occurrenceId: string, input: QuickCompleteWorkoutInput, shouldContinue?: () => boolean) {
     return request<WorkoutExecutionDetail>(
       `/planned-workouts/${encodeURIComponent(occurrenceId)}/quick-complete`,
       {
         method: 'POST',
         body: input,
+        ...(shouldContinue ? { shouldContinue } : {}),
       }
     );
   },

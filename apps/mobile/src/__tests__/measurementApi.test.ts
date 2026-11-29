@@ -38,6 +38,19 @@ describe('measurementApi and progressDashboardApi', () => {
       });
     });
 
+    it('uses the backend local-date and timezone parameters for diary charts', async () => {
+      (request as jest.Mock).mockResolvedValueOnce({ content: [], hasMore: false });
+      await measurementApi.getMeasurements({ metricCode: 'WEIGHT', fromDate: '0001-01-01',
+        toDate: '2026-11-29', timezone: 'Asia/Ho_Chi_Minh', page: 1, size: 100, sort: 'desc' });
+      const path = (request as jest.Mock).mock.calls[0][0];
+      const query = new URLSearchParams(path.split('?')[1]);
+      expect(query.get('fromDate')).toBe('0001-01-01');
+      expect(query.get('toDate')).toBe('2026-11-29');
+      expect(query.get('timezone')).toBe('Asia/Ho_Chi_Minh');
+      expect(query.has('from')).toBe(false);
+      expect(query.has('to')).toBe(false);
+    });
+
     it('serializes all query parameters correctly', async () => {
       (request as jest.Mock).mockResolvedValueOnce({ items: [], total: 0 });
 
