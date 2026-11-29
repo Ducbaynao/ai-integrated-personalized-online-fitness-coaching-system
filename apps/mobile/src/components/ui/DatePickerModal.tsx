@@ -26,6 +26,7 @@ import {
 } from '@/features/shared/dateInputUtils';
 
 export interface DatePickerModalProps {
+  isDark?: boolean;
   visible: boolean;
   title: string;
   value: string;
@@ -57,6 +58,7 @@ function clampYearMonth(
 }
 
 export function DatePickerModal({
+  isDark,
   visible,
   title,
   value,
@@ -71,7 +73,8 @@ export function DatePickerModal({
   onClear,
   onCancel,
 }: DatePickerModalProps) {
-  const theme = getSemanticColors(useColorScheme() === 'dark');
+  const systemDark = useColorScheme() === 'dark';
+  const theme = getSemanticColors(isDark ?? systemDark);
   const { width: rawViewportWidth } = useWindowDimensions();
   const viewportWidth = rawViewportWidth > 0 ? rawViewportWidth : 360;
 

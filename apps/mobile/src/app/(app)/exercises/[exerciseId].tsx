@@ -17,6 +17,7 @@ export default function ExerciseDetailRoute() {
   return (
     <View style={styles.root}>
       <ExerciseDetailScreen
+        libraryPresentation={showStudentNav}
         exerciseId={exerciseId}
         contentBottomInset={showStudentNav ? STUDENT_BOTTOM_NAV_CLEARANCE : 0}
       />

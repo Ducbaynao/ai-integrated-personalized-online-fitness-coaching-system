@@ -94,3 +94,7 @@ Exercise picker là contextual flow dùng lại ST-21/ST-22 trong Plan Builder, 
 ## Ưu tiên triển khai
 
 Phase 1 UI triển khai trước các màn hình shared, ST-01 đến ST-10, ST-12, ST-17 đến ST-20, TR-01 đến TR-10 và các Admin governance cơ bản AD-01 đến AD-06, AD-09, AD-10, AD-14. AI-specific screens có thể triển khai sau nhưng navigation và component boundary phải được chừa sẵn.
+
+## Daily Diary Wave 4 — local QA candidate
+
+Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses StudentPersonalScreen (personal summary and modal). /profile/details preserves the full StudentProfileScreen editor. Trainer catalog/profile and the workout picker retain their existing surfaces. See [API/action/legacy mapping](../07-development/daily-diary-wave4-backend-mapping.md). Media delivery, avatar and social contracts remain gaps.

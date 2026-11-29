@@ -27,3 +27,7 @@
 | Audit | Immutable event detail/search/export by permission | Admin | Admin screens |
 
 Khi thêm chức năng mới, cập nhật ma trận này trước hoặc cùng pull request với màn hình mới.
+
+## Daily Diary Wave 4 — local QA candidate
+
+Library and Personal profile map to canonical Exercise Catalog, User identity, Student Profile and FitnessGoal. Routes: /exercises, /exercises/[exerciseId], /profile and preserved /profile/details. Authority, lifecycle and legacy routes: [Wave 4 mapping](../../07-development/daily-diary-wave4-backend-mapping.md). No new AI authority or media publication.

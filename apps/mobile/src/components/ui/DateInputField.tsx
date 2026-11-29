@@ -14,6 +14,7 @@ import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { formatVietnameseDateDisplay, parseDateOnly } from '@/features/shared/dateInputUtils';
 
 export interface DateInputFieldProps {
+  isDark?: boolean;
   label?: string;
   helperText?: string;
   value: string;
@@ -36,6 +37,7 @@ export interface DateInputFieldProps {
 }
 
 export function DateInputField({
+  isDark,
   label,
   helperText,
   value,
@@ -56,7 +58,8 @@ export function DateInputField({
   accessibilityLabel,
   accessibilityHint,
 }: DateInputFieldProps) {
-  const theme = getSemanticColors(useColorScheme() === 'dark');
+  const systemDark = useColorScheme() === 'dark';
+  const theme = getSemanticColors(isDark ?? systemDark);
   const [activeOperation, setActiveOperation] = useState<{
     opId: number;
     sessionKey: string | number;
@@ -222,6 +225,7 @@ export function DateInputField({
 
       {pickerVisible && activeOperation ? (
         <DatePickerModal
+          isDark={isDark}
           key={activeOperation.opId}
           visible={pickerVisible}
           title={label || effectiveLabel}

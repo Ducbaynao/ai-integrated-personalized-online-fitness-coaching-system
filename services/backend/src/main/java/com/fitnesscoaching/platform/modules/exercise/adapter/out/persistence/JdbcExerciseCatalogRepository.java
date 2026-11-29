@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.text.Normalizer;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -268,18 +269,18 @@ public class JdbcExerciseCatalogRepository implements ExerciseCatalogRepository 
         if (query.query() != null) {
             where.append("""
                     AND (
-                        lower(e.name) LIKE :search ESCAPE '!'
-                        OR lower(e.code) LIKE :search ESCAPE '!'
-                        OR lower(COALESCE(e.description, '')) LIKE :search ESCAPE '!'
+                        replace(regexp_replace(normalize(lower(e.name), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
+                        OR replace(regexp_replace(normalize(lower(e.code), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
+                        OR replace(regexp_replace(normalize(lower(COALESCE(e.description, '')), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
                         OR EXISTS (
                             SELECT 1 FROM fitness.exercise_variations sv
                             WHERE sv.exercise_id = e.id AND sv.is_active = true
-                              AND (lower(sv.name) LIKE :search ESCAPE '!'
-                                   OR lower(sv.code) LIKE :search ESCAPE '!')
+                              AND (replace(regexp_replace(normalize(lower(sv.name), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
+                                   OR replace(regexp_replace(normalize(lower(sv.code), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!')
                         )
                     )
                     """);
-            parameters.addValue("search", "%" + escapeLike(query.query().toLowerCase(Locale.ROOT)) + "%");
+            parameters.addValue("search", "%" + escapeLike(foldSearch(query.query())) + "%");
         }
         addDirectFilter(where, parameters, "categoryCodes", query.categoryCodes(),
                 "EXISTS (SELECT 1 FROM fitness.exercise_categories fc WHERE fc.id = e.category_id AND upper(fc.code) IN (:categoryCodes))");
@@ -338,6 +339,11 @@ public class JdbcExerciseCatalogRepository implements ExerciseCatalogRepository 
             String predicate
     ) {
         addDirectFilter(where, parameters, parameterName, values, predicate);
+    }
+
+    private String foldSearch(String value) {
+        return Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replace('đ', 'd');
     }
 
     private String escapeLike(String value) {

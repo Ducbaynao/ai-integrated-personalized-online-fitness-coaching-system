@@ -7,10 +7,10 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 
-export function CapabilitySwitcher() {
+export function CapabilitySwitcher({ isDark: darkOverride }: { isDark?: boolean } = {}) {
   const { user, activeCapability, setActiveCapability } = useAuth();
   const isDark = useColorScheme() === 'dark';
-  const themeColors = getSemanticColors(isDark);
+  const themeColors = getSemanticColors(darkOverride ?? isDark);
 
   const isDualRole =
     Boolean(user?.capabilities?.hasStudentProfile) &&

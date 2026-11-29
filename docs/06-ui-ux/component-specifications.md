@@ -135,3 +135,9 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 - `TimezoneContextPicker` dùng radio semantics (`44 × 44`, không nhập mã IANA) để chọn hoặc khôi phục ngữ cảnh thân thiện (bao gồm tình huống `409 NUTRITION_TIMEZONE_CONFLICT`) mà không tự động thử hàng loạt múi giờ hoặc bỏ qua xác nhận bắt buộc (xác nhận ngày/ngữ cảnh dinh dưỡng, xác nhận múi giờ đánh giá 100 ngày, opt-in thông báo đẩy theo từng danh mục/phiên, xem trước lịch và chọn UTC offset khi DST nhập nhằng).
 - Tập lựa chọn của `TimezoneContextPicker` chỉ gồm giao của danh mục `ZoneId.getAvailableZoneIds()` mà Backend kiểm membership (sinh và đối chiếu bằng `apps/mobile/scripts/generate-backend-timezone-catalog.cjs [--check]` với JDK khớp runtime Backend) và các vùng `moment-timezone` hiển thị được; giữ alias hợp lệ như `Asia/Saigon`. Mã đã lưu nằm ngoài tập này vẫn hiển thị nhãn thân thiện và không bị đổi/canonicalize, nhưng không được đưa ra làm lựa chọn mới.
 
+
+### Daily Diary Wave 4 search action
+
+AppIcon search uses the platform magnifyingglass/search symbol inside a labelled external 50×50 search action. Clear remains an internal unbordered 44px action; all controls retain accessible labels. Student library is a two-column API catalog grid with honest media fallback; the workout picker retains its list presentation.
+
+AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; omitted props retain system appearance on all existing screens. Initials use the last two Unicode letter/number words and ignore punctuation.

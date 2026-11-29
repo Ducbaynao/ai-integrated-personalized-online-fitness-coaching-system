@@ -1,0 +1,23 @@
+import { InfiniteQueryObserver, QueryClient } from '@tanstack/react-query';
+import { exerciseCatalogInfiniteQueryOptions } from '@/features/exercise/exerciseQueries';
+import { exerciseApi } from '@/services/exerciseApi';
+import { ExerciseCatalogPage } from '@/types/exercise';
+jest.mock('@/services/exerciseApi', () => ({ ...jest.requireActual('@/services/exerciseApi'), exerciseApi: { getCatalog: jest.fn() } }));
+it('does not replace the newly observed search/filter results when the old request completes late', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let finishOld!: (page: ExerciseCatalogPage) => void;
+  (exerciseApi.getCatalog as jest.Mock).mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }));
+  const oldOptions = exerciseCatalogInfiniteQueryOptions({ query: 'old' });
+  const nextOptions = exerciseCatalogInfiniteQueryOptions({ query: 'day nguc', muscleGroupCodes: ['CHEST'] });
+  const observer = new InfiniteQueryObserver(client, oldOptions);
+  const unsubscribe = observer.subscribe(() => undefined);
+  const nextPage = { page: 0, totalPages: 1, totalItems: 1, size: 20, items: [{ id: 'current' }] } as ExerciseCatalogPage;
+  (exerciseApi.getCatalog as jest.Mock).mockResolvedValueOnce(nextPage);
+  observer.setOptions(nextOptions);
+  await client.fetchInfiniteQuery(nextOptions);
+  finishOld({ ...nextPage, items: [{ id: 'old' }] } as ExerciseCatalogPage);
+  await client.fetchInfiniteQuery(oldOptions);
+  expect(observer.getCurrentResult().data?.pages[0].items[0].id).toBe('current');
+  expect(client.getQueryData(oldOptions.queryKey)).toEqual(expect.objectContaining({ pages: [expect.objectContaining({ items: [{ id: 'old' }] })] }));
+  unsubscribe(); client.clear();
+});

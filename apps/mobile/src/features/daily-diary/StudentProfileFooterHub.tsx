@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -10,12 +10,15 @@ import { colors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
+import { useDiaryScope } from './useDiaryScope';
 
-export function StudentProfileFooterHub() {
+export function StudentProfileFooterHub({ logoutFirst = false, headerContent, isDark }: { logoutFirst?: boolean; headerContent?: React.ReactNode; isDark?: boolean } = {}) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const logoutLock = useRef(false);
+  const isLive = useDiaryScope(user?.id ?? 'anonymous');
 
   const isDualRole =
     Boolean(user?.capabilities?.hasStudentProfile) &&
@@ -25,22 +28,37 @@ export function StudentProfileFooterHub() {
     !user?.capabilities?.hasTrainerProfile;
 
   const handleConfirmLogout = async () => {
-    if (isLoggingOut) return;
+    if (logoutLock.current || !isLive()) return;
+    logoutLock.current = true;
     setIsLoggingOut(true);
     try {
       await logout();
     } finally {
-      setIsLoggingOut(false);
-      setConfirmLogoutVisible(false);
+      logoutLock.current = false;
+      if (isLive()) {
+        setIsLoggingOut(false);
+        setConfirmLogoutVisible(false);
+      }
     }
   };
 
+  const logoutAction = <AppButton isDark={isDark}
+    testID="logout-button"
+    label="Đăng xuất"
+    icon="logout"
+    variant="danger"
+    loading={isLoggingOut}
+    onPress={() => setConfirmLogoutVisible(true)}
+  />;
+
   return (
     <View testID="student-profile-hub" style={styles.container}>
-      {isDualRole ? <CapabilitySwitcher /> : null}
+      {logoutFirst ? logoutAction : null}
+      {headerContent}
+      {isDualRole ? <CapabilitySwitcher isDark={isDark} /> : null}
 
-      <AppCard title="Tập luyện và kế hoạch" icon="workout">
-        <NavigationAction
+      <AppCard isDark={isDark} title="Tập luyện và kế hoạch" icon="workout">
+        <NavigationAction isDark={isDark}
           testID="profile-nav-workout-plans"
           title="Kế hoạch tập luyện"
           description="Tạo, kích hoạt hoặc xem phiên bản kế hoạch."
@@ -48,7 +66,7 @@ export function StudentProfileFooterHub() {
           icon="workout"
           onPress={() => router.push('/workout-plans' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-workout-schedule"
           title="Lịch tập dự kiến"
           description="Xem buổi dự kiến, bắt đầu hoặc đổi lịch."
@@ -56,14 +74,14 @@ export function StudentProfileFooterHub() {
           icon="calendar"
           onPress={() => router.push('/workouts/schedule' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-workout-current"
           title="Buổi tập đang thực hiện"
           accessibilityLabel="Mở buổi tập đang thực hiện"
           icon="play"
           onPress={() => router.push('/workouts/current' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-workout-history"
           title="Lịch sử tập luyện"
           accessibilityLabel="Mở lịch sử tập luyện"
@@ -72,29 +90,29 @@ export function StudentProfileFooterHub() {
         />
       </AppCard>
 
-      <AppCard title="Mục tiêu, số đo và dinh dưỡng" icon="goal">
-        <NavigationAction
+      <AppCard isDark={isDark} title="Mục tiêu, số đo và dinh dưỡng" icon="goal">
+        <NavigationAction isDark={isDark}
           testID="profile-nav-goals"
           title="Mục tiêu thể chất"
           accessibilityLabel="Quản lý mục tiêu thể chất"
           icon="goal"
           onPress={() => router.push('/goals' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-nutrition"
           title="Nhật ký dinh dưỡng"
           accessibilityLabel="Mở nhật ký dinh dưỡng"
           icon="nutrition"
           onPress={() => router.push('/nutrition' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-measurements"
           title="Số đo cơ thể"
           accessibilityLabel="Mở nhật ký số đo cơ thể"
           icon="measurement"
           onPress={() => router.push('/measurements' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-progress"
           title="Bảng tiến độ & ảnh tiến độ"
           accessibilityLabel="Xem bảng điều khiển tiến độ và ảnh tiến độ"
@@ -103,29 +121,29 @@ export function StudentProfileFooterHub() {
         />
       </AppCard>
 
-      <AppCard title="Thông báo, đánh giá và huấn luyện" icon="bell">
-        <NavigationAction
+      <AppCard isDark={isDark} title="Thông báo, đánh giá và huấn luyện" icon="bell">
+        <NavigationAction isDark={isDark}
           testID="profile-nav-coaching"
           title="Quan hệ huấn luyện"
           accessibilityLabel="Quản lý quan hệ huấn luyện"
           icon="coaching"
           onPress={() => router.push('/coaching' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-attention"
           title="Đánh giá và tín hiệu chú ý"
           accessibilityLabel="Xem đánh giá và tín hiệu chú ý"
           icon="attention"
           onPress={() => router.push('/attention' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-notifications"
           title="Thông báo"
           accessibilityLabel="Mở trung tâm thông báo"
           icon="bell"
           onPress={() => router.push('/notifications' as never)}
         />
-        <NavigationAction
+        <NavigationAction isDark={isDark}
           testID="profile-nav-push"
           title="Cài đặt nhắc nhở"
           accessibilityLabel="Mở cài đặt nhắc nhở"
@@ -135,11 +153,11 @@ export function StudentProfileFooterHub() {
       </AppCard>
 
       {canCrossActivateTrainer ? (
-        <AppCard testID="profile-cross-activate-trainer-card" title="Trở thành huấn luyện viên" icon="coaching">
+        <AppCard isDark={isDark} testID="profile-cross-activate-trainer-card" title="Trở thành huấn luyện viên" icon="coaching">
           <Text style={styles.note}>
             Kích hoạt hồ sơ huấn luyện viên trên chính tài khoản này để chuẩn bị cho quy trình xác minh.
           </Text>
-          <AppButton
+          <AppButton isDark={isDark}
             testID="profile-cross-activate-trainer-button"
             label="Tạo hồ sơ huấn luyện viên"
             icon="coaching"
@@ -149,14 +167,7 @@ export function StudentProfileFooterHub() {
         </AppCard>
       ) : null}
 
-      <AppButton
-        testID="logout-button"
-        label="Đăng xuất"
-        icon="logout"
-        variant="danger"
-        loading={isLoggingOut}
-        onPress={() => setConfirmLogoutVisible(true)}
-      />
+      {!logoutFirst ? logoutAction : null}
 
       <Modal
         visible={confirmLogoutVisible}
@@ -184,7 +195,7 @@ export function StudentProfileFooterHub() {
             </Text>
             <View style={styles.modalActions}>
               <View style={styles.modalActionItem}>
-                <AppButton
+                <AppButton isDark={isDark}
                   testID="logout-cancel-button"
                   label="Hủy"
                   variant="secondary"
@@ -193,7 +204,7 @@ export function StudentProfileFooterHub() {
                 />
               </View>
               <View style={styles.modalActionItem}>
-                <AppButton
+                <AppButton isDark={isDark}
                   testID="logout-confirm-button"
                   label="Đồng ý"
                   variant="danger"

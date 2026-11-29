@@ -29,6 +29,7 @@ import {
 interface ExerciseDetailScreenProps {
   exerciseId: unknown;
   contentBottomInset?: number;
+  libraryPresentation?: boolean;
 }
 
 type ThemeColors = ReturnType<typeof getSemanticColors>;
@@ -143,9 +144,10 @@ function Section({
   );
 }
 
-export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0 }: ExerciseDetailScreenProps) {
+export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libraryPresentation = false }: ExerciseDetailScreenProps) {
   const router = useRouter();
-  const colors = getSemanticColors(useColorScheme() === 'dark');
+  const dark = useColorScheme() === 'dark';
+  const colors = getSemanticColors(libraryPresentation ? false : dark);
   const validExerciseId = normalizeExerciseId(exerciseId);
   const detailQuery = useExerciseDetail(validExerciseId);
   const detail = detailQuery.data;

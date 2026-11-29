@@ -4,7 +4,8 @@ import { Redirect } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessStudentProfile } from '@/features/auth/routeGuard';
 import { StudentProfileScreen } from '@/features/student/StudentProfileScreen';
-import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
+import { StudentPersonalScreen } from '@/features/student/StudentPersonalScreen';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import {
   STUDENT_BOTTOM_NAV_CLEARANCE,
   StudentBottomNav,
@@ -23,13 +24,11 @@ export default function ProfileRoute() {
   }
 
   const showStudentNav = activeCapability === 'STUDENT';
+  const binding = getAuthSessionBinding();
 
   return (
     <View style={styles.root}>
-      <StudentProfileScreen
-        contentBottomInset={showStudentNav ? STUDENT_BOTTOM_NAV_CLEARANCE : 0}
-        footerContent={showStudentNav ? <StudentProfileFooterHub /> : undefined}
-      />
+      {showStudentNav ? <StudentPersonalScreen key={user?.id + ':' + binding.authEpoch + ':' + binding.capabilityEpoch} contentBottomInset={STUDENT_BOTTOM_NAV_CLEARANCE} /> : <StudentProfileScreen />}
       {showStudentNav ? <StudentBottomNav activeTab="profile" variant="light" /> : null}
     </View>
   );

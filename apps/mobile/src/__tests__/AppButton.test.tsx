@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import renderer from 'react-test-renderer';
 import { AppButton } from '@/design-system/components/AppButton';
-import { lightSemanticColors as theme } from '@/design-system/tokens/colors';
+import { lightSemanticColors as theme, darkSemanticColors } from '@/design-system/tokens/colors';
 
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
 
@@ -13,6 +13,13 @@ function renderButton(props: Partial<React.ComponentProps<typeof AppButton>> = {
 }
 
 describe('AppButton semantics and visual states', () => {
+  it('supports an explicit light surface while keeping the optional dark presentation', () => {
+    const { tree, button } = renderButton({ variant: 'secondary', isDark: true });
+    expect(StyleSheet.flatten(button.props.style({ pressed: false })).backgroundColor).toBe(darkSemanticColors.surface);
+    renderer.act(() => tree.update(<AppButton label="Hủy" onPress={jest.fn()} variant="secondary" isDark={false} />));
+    expect(StyleSheet.flatten(tree.root.findByProps({ accessibilityRole: 'button' }).props.style({ pressed: false })).backgroundColor).toBe(theme.surface);
+    renderer.act(() => tree.unmount());
+  });
   it.each(['primary', 'secondary', 'ghost', 'danger'] as const)('%s keeps its label and callback', variant => {
     const onPress = jest.fn();
     const { tree, button } = renderButton({ variant, onPress });
