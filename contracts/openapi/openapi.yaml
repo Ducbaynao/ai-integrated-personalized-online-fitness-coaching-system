@@ -1521,7 +1521,7 @@ paths:
       description: >-
         Returns only ACTIVE, non-deleted Exercises and active variations. Values repeated within
         one filter dimension are combined with OR; different filter dimensions are combined with
-        AND. Search is a case-insensitive literal substring match over Exercise name, code,
+        AND. Search is a case- and Vietnamese-diacritic-insensitive literal substring match over Exercise name, code,
         description, and active Variation name/code. Results use deterministic ordering by
         case-insensitive Exercise name ascending, then Exercise ID ascending. DRAFT and ARCHIVED
         content is never returned by this endpoint.

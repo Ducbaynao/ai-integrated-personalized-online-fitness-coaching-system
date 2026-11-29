@@ -20,10 +20,12 @@ type AppButtonProps = {
   accessibilityHint?: string;
   tone?: 'brand' | 'danger';
   style?: StyleProp<ViewStyle>;
+  isDark?: boolean;
 };
 
-export function AppButton({ label, onPress, variant = 'primary', disabled = false, loading = false, icon, accessibilityLabel, testID, size = 'medium', accessibilityHint, tone = 'brand', style }: AppButtonProps) {
-  const isDark = useColorScheme() === 'dark';
+export function AppButton({ label, onPress, variant = 'primary', disabled = false, loading = false, icon, accessibilityLabel, testID, size = 'medium', accessibilityHint, tone = 'brand', style, isDark: darkOverride }: AppButtonProps) {
+  const systemDark = useColorScheme() === 'dark';
+  const isDark = darkOverride ?? systemDark;
   const theme = getSemanticColors(isDark);
   const [focused, setFocused] = useState(false);
   const unavailable = disabled || loading;

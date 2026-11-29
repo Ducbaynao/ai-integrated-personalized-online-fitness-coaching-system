@@ -6,10 +6,11 @@ import { layout, spacing, iconSize } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 import { AppIcon, AppIconName } from './AppIcon';
 
-export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, tile = false }: {
-  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; tile?: boolean;
+export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, tile = false, isDark }: {
+  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; tile?: boolean; isDark?: boolean;
 }) {
-  const theme = getSemanticColors(useColorScheme() === 'dark');
+  const systemDark = useColorScheme() === 'dark';
+  const theme = getSemanticColors(isDark ?? systemDark);
   const [focused, setFocused] = useState(false);
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => onPress()}

@@ -4,6 +4,7 @@ import { SymbolView } from 'expo-symbols';
 import { iconSize } from '../tokens/spacing';
 
 const symbols = {
+  search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   up: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' },
   trash: { ios: 'trash', android: 'delete', web: 'delete' },

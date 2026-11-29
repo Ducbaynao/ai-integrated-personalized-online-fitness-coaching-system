@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ExerciseCatalogScreen } from '@/features/exercise/ExerciseCatalogScreen';
+import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
 import {
   STUDENT_BOTTOM_NAV_CLEARANCE,
   StudentBottomNav,
@@ -14,9 +15,9 @@ export default function ExerciseCatalogRoute() {
 
   return (
     <View style={styles.root}>
-      <ExerciseCatalogScreen
+      {showStudentNav ? <StudentLibraryScreen contentBottomInset={STUDENT_BOTTOM_NAV_CLEARANCE} /> : <ExerciseCatalogScreen
         contentBottomInset={showStudentNav ? STUDENT_BOTTOM_NAV_CLEARANCE : 0}
-      />
+      />}
       {showStudentNav ? <StudentBottomNav activeTab="library" variant="light" /> : null}
     </View>
   );
