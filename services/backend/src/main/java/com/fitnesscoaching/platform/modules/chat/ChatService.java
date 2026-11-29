@@ -61,6 +61,11 @@ public class ChatService implements ChatOwnedExportQuery {
 
     @Transactional
     public Message send(UUID actor, UUID student, String body, UUID commandKey) {
+        return send(actor, student, body, commandKey, null);
+    }
+
+    @Transactional
+    public Message send(UUID actor, UUID student, String body, UUID commandKey, UUID expectedCoachingPeriodId) {
         if (commandKey == null || body == null || body.isBlank() || body.length() > 4000)
             throw fail("VALIDATION_FAILED", 400);
         String content = body.strip();
@@ -69,7 +74,10 @@ public class ChatService implements ChatOwnedExportQuery {
         var context = current(student, true);
         if (!actor.equals(student) && !actor.equals(context.trainerId())) throw fail("CHAT_CONVERSATION_NOT_FOUND", 404);
         requireParticipant(actor, student, context.trainerId());
-        String hash = hash(student + ":" + body);
+        // The period SHARE lock above also serializes this guard with period closure.
+        if (expectedCoachingPeriodId != null && !expectedCoachingPeriodId.equals(context.periodId()))
+            throw fail("CHAT_CONTEXT_CHANGED", 409);
+        String hash = contextHash(student + ":" + body, expectedCoachingPeriodId);
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))",
                 actor + ":" + commandKey);
         List<Receipt> receipts = jdbc.query("""
@@ -107,17 +115,26 @@ public class ChatService implements ChatOwnedExportQuery {
     @Transactional
     public Message sendLinked(UUID actor, UUID student, String type, UUID resourceId,
                               UUID parentId, UUID commandKey) {
+        return sendLinked(actor, student, type, resourceId, parentId, commandKey, null);
+    }
+
+    @Transactional
+    public Message sendLinked(UUID actor, UUID student, String type, UUID resourceId,
+                              UUID parentId, UUID commandKey, UUID expectedCoachingPeriodId) {
         if (commandKey == null || resourceId == null || !validLinkedShape(type, parentId))
             throw fail("VALIDATION_FAILED", 400);
         var context = current(student, true);
         if (!actor.equals(student) && !actor.equals(context.trainerId()))
             throw fail("CHAT_CONVERSATION_NOT_FOUND", 404);
         requireParticipant(actor, student, context.trainerId());
+        // The period SHARE lock above also serializes this guard with period closure.
+        if (expectedCoachingPeriodId != null && !expectedCoachingPeriodId.equals(context.periodId()))
+            throw fail("CHAT_CONTEXT_CHANGED", 409);
         if (!canReadLinked(actor, student, context.periodId(), type, resourceId, parentId)
                 || !canReadLinked(actor.equals(student) ? context.trainerId() : student,
                     student, context.periodId(), type, resourceId, parentId))
             throw fail("CHAT_LINK_NOT_FOUND", 404);
-        String receiptHash = hash(student + ":LINK:" + type + ":" + resourceId + ":" + parentId);
+        String receiptHash = contextHash(student + ":LINK:" + type + ":" + resourceId + ":" + parentId, expectedCoachingPeriodId);
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))", actor + ":" + commandKey);
         List<Receipt> receipts = jdbc.query("SELECT payload_hash,message_id FROM fitness.chat_command_receipts "
                 + "WHERE actor_id=? AND command_key=?",
@@ -206,6 +223,12 @@ public class ChatService implements ChatOwnedExportQuery {
     @Transactional
     public Message sendAttachment(UUID actor, UUID student, String filename, String declaredType,
                                   byte[] bytes, UUID commandKey) {
+        return sendAttachment(actor, student, filename, declaredType, bytes, commandKey, null);
+    }
+
+    @Transactional
+    public Message sendAttachment(UUID actor, UUID student, String filename, String declaredType,
+                                  byte[] bytes, UUID commandKey, UUID expectedCoachingPeriodId) {
         if (commandKey == null || filename == null || filename.isBlank() || filename.length() > 255
                 || filename.indexOf('/') >= 0 || filename.indexOf('\\') >= 0
                 || filename.chars().anyMatch(c -> c < 32)) throw fail("VALIDATION_FAILED", 400);
@@ -214,8 +237,11 @@ public class ChatService implements ChatOwnedExportQuery {
         if (!actor.equals(student) && !actor.equals(context.trainerId()))
             throw fail("CHAT_CONVERSATION_NOT_FOUND", 404);
         requireParticipant(actor, student, context.trainerId());
+        // The period SHARE lock above also serializes this guard with period closure.
+        if (expectedCoachingPeriodId != null && !expectedCoachingPeriodId.equals(context.periodId()))
+            throw fail("CHAT_CONTEXT_CHANGED", 409);
         String checksum = hashBytes(bytes);
-        String receiptHash = hash(student + ":ATTACHMENT:" + filename + ":" + contentType + ":" + checksum);
+        String receiptHash = contextHash(student + ":ATTACHMENT:" + filename + ":" + contentType + ":" + checksum, expectedCoachingPeriodId);
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))", actor + ":" + commandKey);
         List<Receipt> receipts = jdbc.query("SELECT payload_hash,message_id FROM fitness.chat_command_receipts "
                 + "WHERE actor_id=? AND command_key=?",
@@ -523,4 +549,8 @@ public class ChatService implements ChatOwnedExportQuery {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value)); }
         catch (Exception impossible) { throw new IllegalStateException(impossible); }
     }
+    private static String contextHash(String payload, UUID expectedPeriod) {
+        return hash(payload + (expectedPeriod == null ? "" : ":PERIOD:" + expectedPeriod));
+    }
+
 }

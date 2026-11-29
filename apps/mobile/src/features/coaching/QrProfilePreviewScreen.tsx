@@ -1,3 +1,5 @@
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -40,6 +42,8 @@ export function QrProfilePreviewScreen() {
   const query = useResolveCoachingQr(user?.id, validParams ? publicCode : '', targetRole ?? 'TRAINER', 1);
 
   const currentContextKey = `${user?.id ?? ''}:${activeCapability ?? ''}:${publicCode}:${targetRole ?? ''}`;
+  const isLive = useDiaryScope(currentContextKey);
+  const initiateInFlight = useRef(false);
   const mountedRef = useRef(true);
   const userIdRef = useRef(user?.id);
   const capabilityRef = useRef(activeCapability);
@@ -57,7 +61,7 @@ export function QrProfilePreviewScreen() {
   useEffect(() => {
     userIdRef.current = user?.id;
     capabilityRef.current = activeCapability;
-    commandKeyRef.current = null;
+    commandKeyRef.current = null; initiateInFlight.current = false;
   }, [user?.id, activeCapability, publicCode, targetRole]);
 
   const initiateMutation = useMutation({
@@ -69,10 +73,12 @@ export function QrProfilePreviewScreen() {
       startedCapability: typeof activeCapability;
       startedContextKey: string;
     }) => {
+      if (!isLive()) throw new Error('Scope changed');
+      const scope = { ...getAuthSessionBinding(), shouldContinue: isLive };
       const outcome =
         vars.role === 'TRAINER'
-          ? await coachingApi.requestTrainer(vars.counterpartyId, vars.commandKey)
-          : await coachingApi.inviteStudent(vars.counterpartyId, vars.commandKey);
+          ? await coachingApi.requestTrainer(vars.counterpartyId, vars.commandKey, scope)
+          : await coachingApi.inviteStudent(vars.counterpartyId, vars.commandKey, scope);
       return {
         outcome,
         startedUserId: vars.startedUserId,
@@ -82,7 +88,7 @@ export function QrProfilePreviewScreen() {
     },
     onSuccess: ({ outcome, startedUserId, startedCapability, startedContextKey }) => {
       if (
-        !mountedRef.current ||
+        !isLive() || !mountedRef.current ||
         userIdRef.current !== startedUserId ||
         capabilityRef.current !== startedCapability
       ) {
@@ -98,7 +104,7 @@ export function QrProfilePreviewScreen() {
     },
     onError: (error, vars) => {
       if (
-        !mountedRef.current ||
+        !isLive() || !mountedRef.current ||
         userIdRef.current !== vars.startedUserId ||
         capabilityRef.current !== vars.startedCapability
       ) {
@@ -117,9 +123,11 @@ export function QrProfilePreviewScreen() {
       }
       // Network/5xx errors intentionally keep commandKeyRef.current so retry reuses the same key.
     },
+    onSettled: () => { if (isLive()) initiateInFlight.current = false; },
   });
 
   const handleInitiate = () => {
+    if (!isLive() || initiateInFlight.current) return;
     if (!query.data || !query.data.relationshipState.canInitiate || initiateMutation.isPending || submittedOutcome) {
       return;
     }
@@ -127,6 +135,7 @@ export function QrProfilePreviewScreen() {
     if (!commandKeyRef.current || commandKeyRef.current.intentKey !== intentKey) {
       commandKeyRef.current = { intentKey, commandKey: createCommandKey() };
     }
+    initiateInFlight.current = true;
     initiateMutation.mutate({
       counterpartyId: query.data.counterpartyId,
       role: query.data.targetRole,

@@ -4,6 +4,9 @@ import { SymbolView } from 'expo-symbols';
 import { iconSize } from '../tokens/spacing';
 
 const symbols = {
+  like: { ios: 'hand.thumbsup', android: 'thumb_up', web: 'thumb_up' },
+  qr: { ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' },
+  flash: { ios: 'bolt', android: 'flash_on', web: 'flash_on' },
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   up: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' },

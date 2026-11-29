@@ -43,24 +43,25 @@ public class ChatController {
     @PostMapping("/students/{studentId}/messages")
     public ResponseEntity<ChatService.Message> send(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID studentId, @Valid @RequestBody SendRequest body) {
-        return ResponseEntity.status(201).body(chat.send(actor(jwt), studentId, body.body(), body.commandKey()));
+        return ResponseEntity.status(201).body(chat.send(actor(jwt), studentId, body.body(), body.commandKey(), body.expectedCoachingPeriodId()));
     }
 
     @PostMapping(value = "/students/{studentId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ChatService.Message> sendAttachment(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID studentId, @RequestPart("file") MultipartFile file,
-            @RequestParam("commandKey") UUID commandKey) throws java.io.IOException {
+            @RequestParam("commandKey") UUID commandKey,
+            @RequestParam(required = false) UUID expectedCoachingPeriodId) throws java.io.IOException {
         if (file.getSize() > ChatAttachmentPolicy.MAX_BYTES)
             throw new ChatFailure("CHAT_ATTACHMENT_SIZE_INVALID", 400);
         return ResponseEntity.status(201).body(chat.sendAttachment(actor(jwt), studentId,
-                file.getOriginalFilename(), file.getContentType(), file.getBytes(), commandKey));
+                file.getOriginalFilename(), file.getContentType(), file.getBytes(), commandKey, expectedCoachingPeriodId));
     }
 
     @PostMapping("/students/{studentId}/linked-resources")
     public ResponseEntity<ChatService.Message> sendLinked(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID studentId, @Valid @RequestBody LinkedRequest input) {
         return ResponseEntity.status(201).body(chat.sendLinked(actor(jwt), studentId,
-                input.type(), input.resourceId(), input.parentId(), input.commandKey()));
+                input.type(), input.resourceId(), input.parentId(), input.commandKey(), input.expectedCoachingPeriodId()));
     }
 
     @GetMapping("/messages/{messageId}/linked-resource")
@@ -86,8 +87,8 @@ public class ChatController {
     }
 
     private static UUID actor(Jwt jwt) { return UUID.fromString(jwt.getSubject()); }
-    public record SendRequest(@NotBlank @Size(max = 4000) String body, @NotNull UUID commandKey) {}
+    public record SendRequest(@NotBlank @Size(max = 4000) String body, @NotNull UUID commandKey, UUID expectedCoachingPeriodId) {}
     public record LinkedRequest(@NotBlank String type, @NotNull UUID resourceId,
-                                UUID parentId, @NotNull UUID commandKey) {}
+                                UUID parentId, @NotNull UUID commandKey, UUID expectedCoachingPeriodId) {}
     public record ReceiptRequest(@NotBlank String kind) {}
 }

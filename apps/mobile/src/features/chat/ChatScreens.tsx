@@ -4,7 +4,7 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View, useColorScheme } from 'react-native';
+import { ScrollView, Text, TextInput, View, Platform, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,8 @@ import { workoutScheduleApi } from '@/services/workoutScheduleApi';
 import { appointmentApi } from '@/services/appointmentApi';
 import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import { useChatUpdates } from './useChatUpdates';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
@@ -46,6 +48,7 @@ function conversationOpenLabel(updatedAt: unknown) {
 }
 function errorText(error: unknown) {
   if (error instanceof ApiError && [403, 404].includes(error.status)) return 'Không còn quyền xem nội dung này.';
+  if (error instanceof ApiError && error.status === 409) return 'Kỳ huấn luyện hoặc người nhận đã thay đổi. Hãy đóng và mở lại từ quan hệ hiện tại.';
   if (error instanceof ApiError && error.status === 0) return 'Mất kết nối. Vui lòng thử lại.';
   return 'Không thể tải dữ liệu. Vui lòng thử lại.';
 }
@@ -85,14 +88,30 @@ export function ChatInboxScreen() {
   </ScrollView></SafeAreaView>;
 }
 
-export function ConversationScreen({ conversationId, studentId }: { conversationId?: string; studentId?: string }) {
+export function createChatDraftStore(owner: string): ChatDraftStore & { owner: string } {
+  let value: ChatDraft = { text: '', pending: null };
+  return { owner, read: () => value, write: (next: ChatDraft) => { value = next; } };
+}
+export type ChatDraft = { text: string; pending: SendChatBody | null };
+export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
+type ConversationProps = { conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void };
+export function ConversationScreen(props: ConversationProps) {
+  const { actor, role } = useActor(); const binding = getAuthSessionBinding();
+  return <ConversationContent key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;
+}
+function ConversationContent({ conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated }: ConversationProps) {
   const { actor, role } = useActor();
   useChatUpdates(actor, role, conversationId);
   const router = useRouter();
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  const [draft, setDraft] = useState('');
-  const [pending, setPending] = useState<SendChatBody | null>(null);
+  const binding = getAuthSessionBinding();
+  const isLive = useDiaryScope([actor, role, conversationId, studentId, expectedCoachingPeriodId].join(':'));
+  const scope = useMemo(() => ({ authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: isLive }), [binding.authEpoch, binding.capabilityEpoch, isLive]);
+  const sending = useRef(false); const picking = useRef(false);
+  const [draft, setDraft] = useState(() => draftStore?.read().text ?? '');
+  const [pending, setPending] = useState<SendChatBody | null>(() => draftStore?.read().pending ?? null);
+  useEffect(() => { if (draftStore) { draftStore.write({ text: draft, pending }); } }, [draft, pending, draftStore]);
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
   const [attachmentError, setAttachmentError] = useState('');
   const [showLinks, setShowLinks] = useState(false);
@@ -123,54 +142,45 @@ export function ConversationScreen({ conversationId, studentId }: { conversation
       : workoutScheduleApi.list(linkWindow.from, linkWindow.until) });
   const appointments = useQuery({ queryKey: key(actor, role, 'link-appointments', targetStudent),
     enabled: showLinks && !!targetStudent, queryFn: () => appointmentApi.appointments(linkWindow.from, linkWindow.until) });
-  const sendLink = useMutation({ mutationFn: (body: SendChatLinkedResource) => chatApi.sendLinked(targetStudent!, body),
-    onSuccess: async result => {
-      setPendingLink(null); setShowLinks(false);
-      await cache.invalidateQueries({ queryKey: ['chat', actor, role] });
-      if (!conversationId) router.replace(`/chat/${result.conversationId}` as never);
-    },
-    onError: error => {
-      if (error instanceof ApiError && [403, 404, 409].includes(error.status)) {
-        setPendingLink(null); setShowLinks(false);
-        cache.removeQueries({ queryKey: ['chat', actor, role] });
-      }
-    },
+  type Intent<T> = { body: T; target: string; period?: string; scope: typeof scope; live: () => boolean };
+  const makeIntent = <T,>(body: T): Intent<T> => ({ body, target: targetStudent!, period: expectedCoachingPeriodId ?? detail.data?.coachingPeriodId, scope, live: isLive });
+  const sent = async (result: ChatMessage, intent: Intent<unknown>) => {
+    if (!intent.live()) return;
+    await cache.invalidateQueries({ queryKey: ['chat', actor, role] });
+    if (!intent.live()) return;
+    if (!conversationId) { if (onConversationCreated) onConversationCreated(result.conversationId); else router.replace(`/chat/${result.conversationId}` as never); }
+  };
+  const period = expectedCoachingPeriodId ?? detail.data?.coachingPeriodId;
+  const blocked = (error: unknown) => error instanceof ApiError && [403, 404, 409].includes(error.status);
+  const sendLink = useMutation({ mutationFn: (intent: Intent<SendChatLinkedResource>) => chatApi.sendLinked(intent.target, intent.body, intent.scope),
+    onSuccess: async (result, intent) => { if (!intent.live()) return; setPendingLink(null); setShowLinks(false); await sent(result, intent); },
+    onError: (error, intent) => { if (!intent.live()) return; if (blocked(error)) { setPendingLink(null); setShowLinks(false); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
+    onSettled: (_data, _error, intent) => { if (intent.live()) sending.current = false; },
   });
   const chooseLink = (link: ChatLinkedResource) => {
-    const body = { ...link, commandKey: createCommandKey() };
-    setPendingLink(body);
-    sendLink.mutate(body);
+    if (!isLive() || sending.current || !targetStudent) return;
+    sending.current = true;
+    const body = { ...link, commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
+    setPendingLink(body); sendLink.mutate(makeIntent(body));
   };
-  const send = useMutation({ mutationFn: (body: SendChatBody) => chatApi.send(targetStudent!, body),
-    onSuccess: async result => {
-      setPending(null); setDraft('');
-      await cache.invalidateQueries({ queryKey: ['chat', actor, role] });
-      if (!conversationId) router.replace(`/chat/${result.conversationId}` as never);
-    },
-    onError: error => {
-      if (error instanceof ApiError && [403, 404, 409].includes(error.status)) {
-        setPending(null);
-        cache.removeQueries({ queryKey: ['chat', actor, role] });
-      }
-    },
+  const send = useMutation({ mutationFn: (intent: Intent<SendChatBody>) => chatApi.send(intent.target, intent.body, intent.scope),
+    onSuccess: async (result, intent) => { if (!intent.live()) return; setPending(null); setDraft(''); if (draftStore) { draftStore.write({ text: '', pending: null }); } await sent(result, intent); },
+    onError: (error, intent) => { if (!intent.live()) return; if (blocked(error)) { setPending(null); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
+    onSettled: (_data, _error, intent) => { if (intent.live()) sending.current = false; },
   });
-  const sendFile = useMutation({ mutationFn: (file: PendingAttachment) => chatApi.sendAttachment(targetStudent!, file, file.commandKey),
-    onSuccess: async (result, file) => {
-      discardPickedCopy(file.uri);
-      setAttachment(null); setAttachmentError('');
-      await cache.invalidateQueries({ queryKey: ['chat', actor, role] });
-      if (!conversationId) router.replace(`/chat/${result.conversationId}` as never);
-    },
-    onError: (error, file) => {
-      if (error instanceof ApiError && [403, 404, 409].includes(error.status)) {
-        discardPickedCopy(file.uri);
-        setAttachment(null);
-        cache.removeQueries({ queryKey: ['chat', actor, role] });
-      }
-    },
+  const sendFile = useMutation({ mutationFn: (intent: Intent<PendingAttachment>) => chatApi.sendAttachment(intent.target, intent.body, intent.body.commandKey, intent.period, intent.scope),
+    onSuccess: async (result, intent) => { discardPickedCopy(intent.body.uri); if (!intent.live()) return; setAttachment(null); setAttachmentError(''); await sent(result, intent); },
+    onError: (error, intent) => { if (!intent.live()) return; if (blocked(error)) { discardPickedCopy(intent.body.uri); setAttachment(null); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
+    onSettled: (_data, _error, intent) => { if (intent.live()) sending.current = false; },
   });
   const chooseAttachment = async () => {
-    const picked = await DocumentPicker.getDocumentAsync({ type: attachmentTypes, copyToCacheDirectory: true });
+    if (!isLive() || picking.current || sending.current) return;
+    picking.current = true;
+    let picked: Awaited<ReturnType<typeof DocumentPicker.getDocumentAsync>>;
+    try { picked = await DocumentPicker.getDocumentAsync({ type: attachmentTypes, copyToCacheDirectory: true }); }
+    catch { if (isLive()) setAttachmentError('Không thể mở bộ chọn tệp.'); return; }
+    finally { if (isLive()) picking.current = false; }
+    if (!isLive()) { if (!picked.canceled) picked.assets.forEach(file => discardPickedCopy(file.uri)); return; }
     if (picked.canceled) return;
     const file = picked.assets[0];
     const mimeType = file?.mimeType === 'image/jpg' ? 'image/jpeg' : file?.mimeType;
@@ -184,27 +194,29 @@ export function ConversationScreen({ conversationId, studentId }: { conversation
     setAttachment({ uri: file.uri, name: file.name, mimeType, size: file.size, commandKey: createCommandKey() });
   };
   const openAttachment = async (message: ChatMessage) => {
-    if (!message.attachmentId) return;
+    if (!isLive() || !message.attachmentId) return;
     setDownloadBusy(message.id); setAttachmentError('');
     const extension = message.attachmentContentType === 'application/pdf' ? '.pdf'
       : message.attachmentContentType === 'image/png' ? '.png' : '.jpg';
     const temporary = new File(Paths.cache, `chat-${message.attachmentId}${extension}`);
     try {
       const bytes = await chatApi.attachmentContent(message.attachmentId);
+      if (!isLive()) return;
       temporary.create({ overwrite: true });
       await temporary.write(bytes);
-      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(temporary.uri, { mimeType: message.attachmentContentType ?? undefined });
+      if (await Sharing.isAvailableAsync() && isLive()) await Sharing.shareAsync(temporary.uri, { mimeType: message.attachmentContentType ?? undefined });
       else setAttachmentError('Thiết bị chưa hỗ trợ mở tệp.');
     } catch (error) {
+      if (!isLive()) return;
       if (error instanceof ApiError && [403, 404].includes(error.status)) cache.removeQueries({ queryKey: ['chat', actor, role] });
       setAttachmentError(errorText(error));
     } finally {
       try { temporary.delete(); } catch { /* Ephemeral cache cleanup. */ }
-      setDownloadBusy(null);
+      if (isLive()) setDownloadBusy(null);
     }
   };
-  const receipt = useMutation({ mutationFn: ({ id, kind }: { id: string; kind: 'DELIVERED' | 'READ' }) => chatApi.receipt(id, kind),
-    onSuccess: () => cache.invalidateQueries({ queryKey: key(actor, role, 'messages', conversationId) }),
+  const receipt = useMutation({ mutationFn: ({ id, kind, scope: receiptScope }: { id: string; kind: 'DELIVERED' | 'READ'; scope: typeof scope }) => chatApi.receipt(id, kind, receiptScope),
+    onSuccess: (_result, intent) => { if (intent.scope.shouldContinue()) return cache.invalidateQueries({ queryKey: key(actor, role, 'messages', conversationId) }); },
   });
   // Receipt is explicit: opening the screen does not mark messages READ.
   const visibleMessages = useMemo(() => messages.data?.pages.flatMap(page => page.items) ?? [], [messages.data]);
@@ -213,23 +225,46 @@ export function ConversationScreen({ conversationId, studentId }: { conversation
     for (const message of visibleMessages) {
       if (message.senderId === actor || message.deliveredAt || deliveredOnDevice.current.has(message.id)) continue;
       deliveredOnDevice.current.add(message.id);
-      void chatApi.receipt(message.id, 'DELIVERED').then(() => {
+      void chatApi.receipt(message.id, 'DELIVERED', scope).then(() => {
+        if (!isLive()) return;
         void cache.invalidateQueries({ queryKey: key(actor, role, 'messages', conversationId) });
       }).catch(error => {
+        if (!isLive()) return;
         deliveredOnDevice.current.delete(message.id);
         if (error instanceof ApiError && [403, 404].includes(error.status))
           cache.removeQueries({ queryKey: ['chat', actor, role] });
       });
     }
-  }, [actor, role, conversationId, visibleMessages, detail.isError, messages.isError, cache]);
+  }, [actor, role, conversationId, visibleMessages, detail.isError, messages.isError, cache, scope, isLive]);
   const concealed = detail.isError && detail.error instanceof ApiError && [403, 404].includes(detail.error.status);
   useEffect(() => { if (concealed) cache.removeQueries({ queryKey: ['chat', actor, role] }); }, [concealed, actor, role, cache]);
   const submit = () => {
-    if (send.isPending || !targetStudent) return;
-    const body = pending ?? { body: draft.trim(), commandKey: createCommandKey() };
+    if (!isLive() || sending.current || !targetStudent) return;
+    const body = pending ?? { body: draft.trim(), commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
     if (!body.body || body.body.length > 4000) return;
-    setPending(body); send.mutate(body);
+    sending.current = true; setPending(body); if (draftStore) { draftStore.write({ text: draft, pending: body }); } send.mutate(makeIntent(body));
   };
+  const composer = <View style={{ padding: 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderColor: '#E4DDF0', flexDirection: 'row', gap: 8 }}>
+    <TextInput testID="coach-chat-draft" accessibilityLabel="Nội dung tin nhắn" value={draft} onChangeText={setDraft} multiline maxLength={4000} editable={!pending}
+      onKeyPress={event => { const native = event.nativeEvent as typeof event.nativeEvent & { shiftKey?: boolean }; if (Platform.OS === 'web' && native.key === 'Enter' && !native.shiftKey) { event.preventDefault(); submit(); } }}
+      style={{ flex: 1, minHeight: 44, maxHeight: 100, borderRadius: 16, backgroundColor: '#F6F2FA', padding: 12, fontFamily: 'BeVietnamPro_400Regular', color: '#211B2C' }} />
+    <AppButton isDark={false} label={pending && send.isError ? 'Thử lại' : 'Gửi'} loading={send.isPending} disabled={send.isPending || (!pending && !draft.trim()) || !!conversationId && !detail.data?.sendAllowed} onPress={submit} />
+  </View>;
+  if (coachName) return <View style={{ flex: 1, minHeight: 0, backgroundColor: '#FBF9FD' }}>
+    <ScrollView testID="coach-chat-messages" contentContainerStyle={{ padding: 16, gap: 12 }}>
+      {detail.isPending && conversationId || messages.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
+      {detail.isError || messages.isError ? <CoachingState title="Không thể tải hội thoại" message={errorText(detail.error ?? messages.error)} onRetry={() => { void detail.refetch(); void messages.refetch(); }} /> : null}
+      {!conversationId ? <Text style={{ color: '#746B80' }}>Gửi tin đầu tiên cho {coachName}. Hội thoại được tạo sau khi gửi thành công.</Text> : null}
+      {!concealed && !messages.isError && [...visibleMessages].reverse().map(message => <View key={message.id} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: 12, borderRadius: 16, backgroundColor: message.senderId === actor ? '#7446C8' : '#F0EAF6' }}>
+        <Text style={{ fontFamily: 'BeVietnamPro_400Regular', color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body || (message.attachmentId ? 'Tệp đính kèm · mở trong lịch sử' : 'Tài nguyên được chia sẻ · mở trong lịch sử')}</Text>
+        <Text style={{ fontSize: 11, marginTop: 6, color: message.senderId === actor ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+        {message.senderId !== actor && !message.readAt ? <AppButton isDark={false} label="Đánh dấu đã đọc" variant="secondary" onPress={() => { if (isLive()) receipt.mutate({ id: message.id, kind: 'READ', scope }); }} /> : null}
+      </View>)}
+      {messages.hasNextPage ? <AppButton isDark={false} label="Tải tin cũ" variant="secondary" onPress={() => { void messages.fetchNextPage(); }} /> : null}
+      {send.isError ? <Text accessibilityRole="alert" style={{ color: '#A72742' }}>{errorText(send.error)}</Text> : null}
+      {detail.data && !detail.data.sendAllowed ? <Text>Hội thoại chỉ đọc. Lịch sử vẫn được giữ.</Text> : null}
+    </ScrollView>{!concealed && !detail.isError && (!conversationId || detail.data?.sendAllowed) ? composer : null}
+  </View>;
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-conversation" style={styles.screen} contentContainerStyle={styles.content}>
     <Text style={[styles.title, { color: theme.textPrimary }]}>Hội thoại</Text>
     <CoachingButton label="Quay lại tin nhắn" secondary onPress={() => router.push('/chat' as never)} />
@@ -249,14 +284,14 @@ export function ConversationScreen({ conversationId, studentId }: { conversation
           onPress={() => router.push(`/chat/linked/${message.id}` as never)} />
         : <Text style={[styles.body, { color: theme.textSecondary }]}>Tài nguyên không còn khả dụng.</Text> : null}
       <Text style={[styles.label, { color: theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
-      {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ' })} /> : null}
+      {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
     </CoachingCard>)}
     {messages.hasNextPage && !messages.isError ? <CoachingButton label="Tải tin cũ" secondary onPress={() => messages.fetchNextPage()} /> : null}
     {send.isError ? <CoachingState title="Chưa gửi được" message={errorText(send.error)} /> : null}
     {attachmentError ? <CoachingState title="Tệp đính kèm" message={attachmentError} /> : null}
     {sendFile.isError ? <CoachingState title="Chưa gửi được tệp" message={errorText(sendFile.error)} /> : null}
     {sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message={errorText(sendLink.error)}
-      onRetry={pendingLink ? () => sendLink.mutate(pendingLink) : undefined} /> : null}
+      onRetry={pendingLink ? () => { if (isLive() && !sending.current) { sending.current = true; sendLink.mutate(makeIntent(pendingLink)); } } : undefined} /> : null}
     {!concealed && (!conversationId || detail.data?.sendAllowed) ? <View>
       <Text style={[styles.label, { color: theme.textPrimary }]}>Tin nhắn văn bản</Text>
       <TextInput testID="chat-draft" accessibilityLabel="Nội dung tin nhắn" value={draft} onChangeText={setDraft}
@@ -269,7 +304,7 @@ export function ConversationScreen({ conversationId, studentId }: { conversation
         <Text style={[styles.body, { color: theme.textPrimary }]}>{attachment.name} · {Math.ceil(attachment.size / 1024)} KiB</Text>
         <CoachingButton label={sendFile.isError ? 'Thử gửi lại tệp' : 'Gửi tệp đính kèm'}
           busy={sendFile.isPending} disabled={sendFile.isPending}
-          onPress={() => sendFile.mutate(attachment)} />
+          onPress={() => { if (isLive() && !sending.current) { sending.current = true; sendFile.mutate(makeIntent(attachment)); } }} />
         <CoachingButton label="Bỏ tệp đã chọn" secondary onPress={() => { discardPickedCopy(attachment.uri); setAttachment(null); setAttachmentError(''); }} />
       </View> : null}
       <CoachingButton label={showLinks ? 'Đóng danh sách tài nguyên' : 'Chia sẻ tài nguyên'} secondary

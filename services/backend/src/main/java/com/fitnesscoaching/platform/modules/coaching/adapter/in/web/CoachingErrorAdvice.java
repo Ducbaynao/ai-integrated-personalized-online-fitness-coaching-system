@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.sql.SQLException;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {CoachingController.class, CoachingQrController.class})
+@RestControllerAdvice(assignableTypes = {CoachingController.class, CoachingQrController.class, RelationshipPublicProfileController.class})
 public class CoachingErrorAdvice {
     private static final Logger log = LoggerFactory.getLogger(CoachingErrorAdvice.class);
     private final Clock clock;

@@ -67,26 +67,32 @@ export const coachingApi = {
   getRelationships(page = 0, size = COACHING_PAGE_SIZE) {
     return request<Page<CoachingRelationship>>(`/coaching/relationships/me?${pageQuery(page, size)}`, { method: 'GET' });
   },
+  getPending(direction: 'INCOMING' | 'OUTGOING', page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope) {
+    return request<Page<CoachingRelationship>>(`/coaching/relationships/me/pending?direction=${direction}&${pageQuery(page, size)}`, { method: 'GET', ...requestScope(scope) });
+  },
+  counterpartyProfile(relationshipId: string, scope?: CoachingRequestScope) {
+    return request<{ displayName: string | null; role: CoachingQrRole; trainerSummary: import('@/types/coaching').CoachingQrTrainerSummary | null }>(`/coaching/relationships/${encodeURIComponent(relationshipId)}/counterparty-profile`, { method: 'GET', ...requestScope(scope) });
+  },
   getRelationship(relationshipId: string) {
     return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}`, { method: 'GET' });
   },
   getRelationshipHistory(relationshipId: string, page = 0, size = COACHING_PAGE_SIZE) {
     return request<Page<CoachingStatusEvent>>(`/coaching/relationships/${relationshipId}/history?${pageQuery(page, size)}`, { method: 'GET' });
   },
-  requestTrainer(trainerId: string, commandKey = createCommandKey()) {
-    return request<CoachingOutcome>('/coaching/relationships/requests', { method: 'POST', body: { counterpartyId: trainerId, commandKey } });
+  requestTrainer(trainerId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>('/coaching/relationships/requests', { method: 'POST', body: { counterpartyId: trainerId, commandKey }, ...requestScope(scope) });
   },
-  inviteStudent(studentId: string, commandKey = createCommandKey()) {
-    return request<CoachingOutcome>('/coaching/relationships/invitations', { method: 'POST', body: { counterpartyId: studentId, commandKey } });
+  inviteStudent(studentId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>('/coaching/relationships/invitations', { method: 'POST', body: { counterpartyId: studentId, commandKey }, ...requestScope(scope) });
   },
-  relationshipAction(relationshipId: string, action: RelationshipAction, expectedVersion: number, reason?: string, commandKey = createCommandKey()) {
-    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/${action}`, { method: 'POST', body: { expectedVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) } });
+  relationshipAction(relationshipId: string, action: RelationshipAction, expectedVersion: number, reason?: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/${action}`, { method: 'POST', body: { expectedVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) }, ...requestScope(scope) });
   },
-  requestResume(relationshipId: string, expectedVersion: number, reason?: string, commandKey = createCommandKey()) {
-    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/resume-requests`, { method: 'POST', body: { expectedVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) } });
+  requestResume(relationshipId: string, expectedVersion: number, reason?: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/resume-requests`, { method: 'POST', body: { expectedVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) }, ...requestScope(scope) });
   },
-  resumeAction(relationshipId: string, resumeRequestId: string, action: ResumeAction, expectedRelationshipVersion: number, expectedRequestVersion: number, commandKey = createCommandKey()) {
-    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/resume-requests/${resumeRequestId}/${action}`, { method: 'POST', body: { expectedRelationshipVersion, expectedRequestVersion, commandKey } });
+  resumeAction(relationshipId: string, resumeRequestId: string, action: ResumeAction, expectedRelationshipVersion: number, expectedRequestVersion: number, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/resume-requests/${resumeRequestId}/${action}`, { method: 'POST', body: { expectedRelationshipVersion, expectedRequestVersion, commandKey }, ...requestScope(scope) });
   },
   getSharingSummary(relationshipId: string) {
     return request<PermissionSummary>(`/coaching/relationships/${relationshipId}/sharing-permissions/summary`, { method: 'GET' });
@@ -97,14 +103,14 @@ export const coachingApi = {
   revokeSharing(relationshipId: string, permissionId: string, expectedPermissionVersion: number, reason?: string, commandKey = createCommandKey()) {
     return request(`/coaching/relationships/${relationshipId}/sharing-permissions/${permissionId}/revoke`, { method: 'POST', body: { expectedPermissionVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) } });
   },
-  getMyQr(role: CoachingQrRole) {
-    return request<CoachingQrIdentity>(`/coaching/qr/me?role=${encodeURIComponent(role)}`, { method: 'GET' });
+  getMyQr(role: CoachingQrRole, scope?: CoachingRequestScope) {
+    return request<CoachingQrIdentity>(`/coaching/qr/me?role=${encodeURIComponent(role)}`, { method: 'GET', ...requestScope(scope) });
   },
-  issueMyQr(role: CoachingQrRole) {
-    return request<CoachingQrIdentity>('/coaching/qr/me', { method: 'POST', body: { role } });
+  issueMyQr(role: CoachingQrRole, scope?: CoachingRequestScope) {
+    return request<CoachingQrIdentity>('/coaching/qr/me', { method: 'POST', body: { role }, ...requestScope(scope) });
   },
-  rotateMyQr(role: CoachingQrRole, expectedVersion: number, commandKey = createCommandKey()) {
-    return request<CoachingQrIdentity>('/coaching/qr/me/rotate', { method: 'POST', body: { role, expectedVersion, commandKey } });
+  rotateMyQr(role: CoachingQrRole, expectedVersion: number, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingQrIdentity>('/coaching/qr/me/rotate', { method: 'POST', body: { role, expectedVersion, commandKey }, ...requestScope(scope) });
   },
   resolveQr(publicCode: string, expectedTargetRole: CoachingQrRole, payloadVersion = 1) {
     return request<CoachingQrProfilePreview>('/coaching/qr/resolve', { method: 'POST', body: { publicCode, expectedTargetRole, payloadVersion } });
@@ -113,4 +119,4 @@ export const coachingApi = {
 
 export const accessLevels: DataAccessLevel[] = ['VIEW', 'CONTRIBUTE', 'MANAGE'];
 export const sharingDecisions: SharingDecision[] = ['ALLOW', 'DENY'];
-export const dataScopes: DataScope[] = ['FITNESS_GOAL', 'WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'PROGRESS_PHOTOS', 'NUTRITION_LOGS', 'AI_RECOMMENDATIONS'];
+export const dataScopes: DataScope[] = ['FITNESS_GOAL', 'WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'PROGRESS_PHOTOS', 'NUTRITION_LOGS', 'NUTRITION_GOAL', 'AI_RECOMMENDATIONS'];

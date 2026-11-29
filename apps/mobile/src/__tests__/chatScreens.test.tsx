@@ -77,8 +77,8 @@ describe('B08 chat screens', () => {
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
     expect(tree.root.findByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toBeTruthy();
-    expect(chatApi.receipt).toHaveBeenCalledWith('message-1', 'DELIVERED');
-    expect(chatApi.receipt).not.toHaveBeenCalledWith('message-1', 'READ');
+    expect(chatApi.receipt).toHaveBeenCalledWith('message-1', 'DELIVERED', expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
+    expect((chatApi.receipt as jest.Mock).mock.calls.some(call => call[0] === 'message-1' && call[1] === 'READ')).toBe(false);
   });
 
   it('shows an unavailable linked resource without a navigation action', async () => {
@@ -177,4 +177,29 @@ describe('B08 chat screens', () => {
     expect(chatApi.readNotification).not.toHaveBeenCalled();
     expect(JSON.stringify(tree.toJSON())).not.toContain('signal-1');
   });
+  it('binds the exact current period and blocks synchronous double submit and retained callbacks after unmount', async () => {
+    let finish!: (value: any) => void;
+    (chatApi.send as jest.Mock).mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    const tree = render(<ConversationScreen studentId="student-1" expectedCoachingPeriodId="period-A" />);
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bound draft'));
+    const submit = tree.root.findByProps({ accessibilityLabel: 'Gửi tin nhắn' }).props.onPress;
+    renderer.act(() => { submit(); submit(); }); await settle();
+    expect(chatApi.send).toHaveBeenCalledTimes(1);
+    const [target, body, scope] = (chatApi.send as jest.Mock).mock.calls[0];
+    expect(target).toBe('student-1'); expect(body).toEqual({ body: 'Bound draft', commandKey: expect.any(String), expectedCoachingPeriodId: 'period-A' });
+    expect(scope.shouldContinue()).toBe(true);
+    renderer.act(() => tree.unmount()); expect(scope.shouldContinue()).toBe(false);
+    renderer.act(() => submit()); await settle(); expect(chatApi.send).toHaveBeenCalledTimes(1);
+    finish({ conversationId: 'old', id: 'message' }); await settle();
+  });
+  it('discards a late picker result after route unmount without sending through a newer session', async () => {
+    let finish!: (value: any) => void;
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    const tree = render(<ConversationScreen studentId="student-1" expectedCoachingPeriodId="period-A" />);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chọn JPEG, PNG hoặc PDF' }).props.onPress());
+    renderer.act(() => tree.unmount());
+    finish({ canceled: false, assets: [{ uri: 'file:///private/cache/DocumentPicker/late.pdf', name: 'late.pdf', mimeType: 'application/pdf', size: 42 }] }); await settle();
+    expect(chatApi.sendAttachment).not.toHaveBeenCalled(); expect(mockDeletePicked).toHaveBeenCalledTimes(1);
+  });
+
 });

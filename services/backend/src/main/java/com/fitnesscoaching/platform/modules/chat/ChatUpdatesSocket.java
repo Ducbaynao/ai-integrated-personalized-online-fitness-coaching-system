@@ -9,6 +9,7 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import org.springframework.web.socket.SubProtocolCapable;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -19,7 +20,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Post-commit invalidation only; bodies and read receipts are fetched over authorized REST. */
 @Component
-public class ChatUpdatesSocket extends TextWebSocketHandler {
+public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtocolCapable {
+    @Override public java.util.List<String> getSubProtocols() { return java.util.List.of("fitness-chat.v1"); }
     private final ChatService chat;
     private final InAppNotificationService notifications;
     private final ObjectMapper mapper;

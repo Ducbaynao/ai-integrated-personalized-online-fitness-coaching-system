@@ -745,6 +745,33 @@ class ChatNotificationIntegrationTest {
         }
     }
 
+    @Test void expectedPeriodRejectsStaleRecipientForTextLinkAndAttachmentWithoutEffects() {
+        UUID student = student(), trainer = trainer();
+        UUID relationship = activate(student, trainer);
+        UUID period = lifecycle.detail(student, relationship).currentPeriod().id();
+        UUID wrong = UUID.randomUUID();
+        assertThatThrownBy(() -> chat.send(student, student, "Old context", UUID.randomUUID(), wrong))
+                .isInstanceOf(ChatFailure.class).hasMessageContaining("CHAT_CONTEXT_CHANGED");
+        assertThatThrownBy(() -> chat.sendLinked(student, student, "PLANNED_WORKOUT", UUID.randomUUID(), null, UUID.randomUUID(), wrong))
+                .isInstanceOf(ChatFailure.class).hasMessageContaining("CHAT_CONTEXT_CHANGED");
+        byte[] pdf = "%PDF-1.4\nTest".getBytes(StandardCharsets.US_ASCII);
+        assertThatThrownBy(() -> chat.sendAttachment(student, student, "test.pdf", "application/pdf", pdf, UUID.randomUUID(), wrong))
+                .isInstanceOf(ChatFailure.class).hasMessageContaining("CHAT_CONTEXT_CHANGED");
+        assertThat(chat.conversations(student, 0, 20).items()).isEmpty();
+        verifyNoInteractions(storage);
+        UUID key = UUID.randomUUID();
+        var first = chat.send(student, student, "Correct context", key, period);
+        assertThat(chat.send(student, student, "Correct context", key, period).id()).isEqualTo(first.id());
+        assertThatThrownBy(() -> chat.send(student, student, "Correct context", key))
+                .isInstanceOf(ChatFailure.class).hasMessageContaining("CHAT_IDEMPOTENCY_CONFLICT");
+        lifecycle.relationshipAction(student, relationship, "PAUSE", 1, null, UUID.randomUUID());
+        var resume = lifecycle.createResume(student, relationship, 2, null, UUID.randomUUID());
+        lifecycle.resumeAction(trainer, relationship, resume.resume().id(), "ACCEPT", 2, 0, UUID.randomUUID());
+        assertThatThrownBy(() -> chat.send(student, student, "Old context after resume", UUID.randomUUID(), period))
+                .isInstanceOf(ChatFailure.class).hasMessageContaining("CHAT_CONTEXT_CHANGED");
+        assertThat(chat.messages(student, first.conversationId(), 0, 20).items()).hasSize(1);
+    }
+
     private UUID activate(UUID student, UUID trainer) {
         var pending = lifecycle.initiate(student, student, trainer, UUID.randomUUID());
         lifecycle.relationshipAction(trainer, pending.relationship().id(), "ACCEPT", 0, null, UUID.randomUUID());

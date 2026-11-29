@@ -1,3 +1,5 @@
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View, useColorScheme } from 'react-native';
@@ -36,7 +38,16 @@ const actionImpacts: Record<RelationshipAction | 'request-resume', string> = {
 };
 
 export function RelationshipDetailScreen({ relationshipId }: { relationshipId: string }) {
+  const { user, activeCapability } = useAuth(); const binding = getAuthSessionBinding();
+  return <RelationshipDetailContent key={[user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch, relationshipId].join(':')} relationshipId={relationshipId} />;
+}
+function RelationshipDetailContent({ relationshipId }: { relationshipId: string }) {
   const { user, activeCapability } = useAuth();
+  const live = useDiaryScope(user?.id + ':' + activeCapability + ':' + relationshipId);
+  const scope = { ...getAuthSessionBinding(), shouldContinue: live };
+  const submitting = useRef(false);
+  const [hasFrozen, setHasFrozen] = useState(false);
+  const frozen = useRef<{ action: PendingAction; version: number; reason: string; resumeId?: string; resumeVersion?: number; key: string; live: () => boolean; scope: typeof scope } | null>(null);
   const query = useRelationshipDetail(relationshipId);
   const historyQuery = useRelationshipHistory(relationshipId);
   const queryClient = useQueryClient();
@@ -48,19 +59,19 @@ export function RelationshipDetailScreen({ relationshipId }: { relationshipId: s
   const relationship = query.data?.relationship ?? null;
   const actionPolicy = useMemo(() => relationship && user ? availableCoachingActions(relationship, user.id, query.data?.resume ?? null) : null, [relationship, user, query.data?.resume]);
   const mutation = useMutation({
-    mutationFn: async (action: PendingAction) => {
-      if (!relationship) throw new Error('Thiếu thông tin quan hệ huấn luyện');
-      const operationKey = commandKey.current ?? createCommandKey();
-      commandKey.current = operationKey;
-      if (action.kind === 'relationship') return coachingApi.relationshipAction(relationship.id, action.action, relationship.version, reason, operationKey);
-      if (action.kind === 'request-resume') return coachingApi.requestResume(relationship.id, relationship.version, reason, operationKey);
-      const resume = query.data?.resume as CoachingResumeRequest;
-      return coachingApi.resumeAction(relationship.id, resume.id, action.action, relationship.version, resume.version, operationKey);
+    mutationFn: async (command: NonNullable<typeof frozen.current>) => {
+      const { action, version, reason: capturedReason, key: operationKey } = command;
+      if (action.kind === 'relationship') return coachingApi.relationshipAction(relationshipId, action.action, version, capturedReason, operationKey, command.scope);
+      if (action.kind === 'request-resume') return coachingApi.requestResume(relationshipId, version, capturedReason, operationKey, command.scope);
+      return coachingApi.resumeAction(relationshipId, command.resumeId!, action.action, version, command.resumeVersion!, operationKey, command.scope);
     },
-    onSuccess: async (result, action) => {
+    onSuccess: async (result, command) => {
+      if (!command.live()) return;
+      const action = command.action; frozen.current = null; setHasFrozen(false);
       setPendingAction(null); setReason(''); commandKey.current = null;
       queryClient.setQueryData(coachingQueryKeys.detail(relationshipId), result);
       await queryClient.invalidateQueries({ queryKey: coachingQueryKeys.relationships() });
+      if (!command.live()) return;
       const updatedRelationship = result.relationship;
       if (updatedRelationship && updatedRelationship.trainerId === user?.id && updatedRelationship.status !== 'ACTIVE') {
         removeStudentWorkoutPlanCache(queryClient, updatedRelationship.studentId);
@@ -75,15 +86,17 @@ export function RelationshipDetailScreen({ relationshipId }: { relationshipId: s
         await queryClient.invalidateQueries({ queryKey: coachingQueryKeys.sharing(relationshipId) });
       }
     },
-    onError: async (error) => {
+    onError: async (error, command) => {
+      if (!command.live()) return;
       if (isStaleCoachingError(error)) {
-        setPendingAction(null); commandKey.current = null;
+        setPendingAction(null); commandKey.current = null; frozen.current = null; setHasFrozen(false);
         await queryClient.invalidateQueries({ queryKey: coachingQueryKeys.detail(relationshipId) });
       }
     },
+    onSettled: (_result, _error, command) => { if (command.live()) submitting.current = false; },
   });
-  const openAction = (action: PendingAction) => { commandKey.current = createCommandKey(); setPendingAction(action); };
-  const closeAction = () => { if (!mutation.isPending) { setPendingAction(null); setReason(''); commandKey.current = null; } };
+  const openAction = (action: PendingAction) => { if (!live() || submitting.current) return; frozen.current = null; setHasFrozen(false); commandKey.current = createCommandKey(); setPendingAction(action); };
+  const closeAction = () => { if (!mutation.isPending) { setPendingAction(null); setReason(''); commandKey.current = null; frozen.current = null; setHasFrozen(false); } };
   if (query.isPending) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /></View></SafeAreaView>;
   if (query.isError || !relationship) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="relationship-detail-error" title="Không thể mở quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /></View></SafeAreaView>;
   const requiresReason = pendingAction?.kind === 'relationship' && pendingAction.action === 'end';
@@ -115,7 +128,7 @@ export function RelationshipDetailScreen({ relationshipId }: { relationshipId: s
     <NavigationAction testID="open-sharing-button" title="Xem quyền chia sẻ dữ liệu" accessibilityLabel="Xem quyền chia sẻ dữ liệu" icon="shield" onPress={() => router.push(`/coaching/${relationship.id}/sharing` as never)} />
     {query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
       ? <NavigationAction testID="open-chat-button" title="Nhắn tin trong kỳ huấn luyện" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
-          onPress={() => router.push(`/chat/new?studentId=${relationship.studentId}` as never)} /> : null}
+          onPress={() => router.push(`/chat/new?studentId=${relationship.studentId}&periodId=${query.data?.currentPeriod?.id}` as never)} /> : null}
     {query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
       ? <NavigationAction testID="open-appointments-button" title="Lịch hẹn huấn luyện" accessibilityLabel="Lịch hẹn huấn luyện" icon="calendar"
           onPress={() => router.push(`/appointments?studentId=${relationship.studentId}` as never)} /> : null}
@@ -180,8 +193,13 @@ export function RelationshipDetailScreen({ relationshipId }: { relationshipId: s
             ? pendingAction.action === 'accept' ? actionImpacts.accept : 'Quan hệ vẫn tạm dừng. Thao tác này chỉ đóng yêu cầu tiếp tục đang chờ và không khôi phục quyền huấn luyện.'
             : actionImpacts[pendingAction.kind === 'request-resume' ? 'request-resume' : pendingAction.action]}</Text> : null}
           {mutation.isError ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.dangerText }]}>{coachingErrorMessage(mutation.error)}</Text> : null}
-          {requiresReason ? <><Text style={[styles.label, { color: theme.textPrimary }]}>Lý do kết thúc</Text><TextInput testID="end-reason-input" accessibilityLabel="Lý do kết thúc huấn luyện" value={reason} onChangeText={setReason} maxLength={500} multiline textAlignVertical="top" style={[styles.input, { minHeight: layout.buttonHeight * 2, paddingVertical: spacing.md }, { color: theme.textPrimary, borderColor: theme.border }]} /></> : null}
-          <View style={styles.row}><AppButton icon="back" label="Quay lại" variant="secondary" disabled={mutation.isPending} onPress={closeAction} /><AppButton icon={pendingAction?.kind === 'request-resume' ? 'play' : pendingAction ? actionIcons[pendingAction.action] : 'check'} testID="confirm-lifecycle-action" label={mutation.isPending ? 'Đang xử lý' : 'Xác nhận'} loading={mutation.isPending} disabled={submitDisabled} variant={pendingAction && pendingAction.kind !== 'request-resume' && (pendingAction.action === 'end' || pendingAction.action === 'reject') ? 'danger' : 'primary'} onPress={() => pendingAction && mutation.mutate(pendingAction)} /></View>
+          {requiresReason ? <><Text style={[styles.label, { color: theme.textPrimary }]}>Lý do kết thúc</Text><TextInput testID="end-reason-input" accessibilityLabel="Lý do kết thúc huấn luyện" value={reason} editable={!hasFrozen} onChangeText={setReason} maxLength={500} multiline textAlignVertical="top" style={[styles.input, { minHeight: layout.buttonHeight * 2, paddingVertical: spacing.md }, { color: theme.textPrimary, borderColor: theme.border }]} /></> : null}
+          <View style={styles.row}><AppButton icon="back" label="Quay lại" variant="secondary" disabled={mutation.isPending} onPress={closeAction} /><AppButton icon={pendingAction?.kind === 'request-resume' ? 'play' : pendingAction ? actionIcons[pendingAction.action] : 'check'} testID="confirm-lifecycle-action" label={mutation.isPending ? 'Đang xử lý' : 'Xác nhận'} loading={mutation.isPending} disabled={submitDisabled} variant={pendingAction && pendingAction.kind !== 'request-resume' && (pendingAction.action === 'end' || pendingAction.action === 'reject') ? 'danger' : 'primary'} onPress={() => {
+            if (!live() || submitting.current || !pendingAction || !relationship) return;
+            const resume = query.data?.resume as CoachingResumeRequest | null;
+            const command = frozen.current ?? { action: pendingAction, version: relationship.version, reason, resumeId: resume?.id, resumeVersion: resume?.version, key: commandKey.current ?? createCommandKey(), live, scope };
+            frozen.current = command; setHasFrozen(true); submitting.current = true; mutation.mutate(command);
+          }} /></View>
         </AppCard>
       </ScrollView>
       </KeyboardAvoidingView>

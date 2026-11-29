@@ -1,5 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
+import { useCalendarMove } from './useCalendarMove';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, Platform, ViewStyle } from 'react-native';
 import { colors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -10,6 +12,9 @@ import type { CalendarDayBucket } from '../dailyDiaryCalendar';
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const;
 
 type Props = {
+  moveContext?: string;
+  onMove?: (items: PlannedWorkoutOccurrence[], destinationDay?: string) => void;
+  onMoveActive?: (active: boolean) => void;
   year: number;
   monthIndex: number;
   todayKey: string;
@@ -23,6 +28,7 @@ type Props = {
 };
 
 export function MonthlyDiaryCalendar({
+  moveContext = 'calendar', onMove, onMoveActive,
   year,
   monthIndex,
   todayKey,
@@ -34,6 +40,8 @@ export function MonthlyDiaryCalendar({
   onJumpToday,
   onSelectDay,
 }: Props) {
+  const { drag, attachGrid, attachCell, measureGrid, cancel, select, cellProps } = useCalendarMove(moveContext, year + '-' + monthIndex, onChangeMonth, onMove, onMoveActive);
+  const [chooseSource, setChooseSource] = React.useState(false);
   const firstDayOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const isCurrentMonth = todayKey.startsWith(`${year}-${String(monthIndex + 1).padStart(2, '0')}-`);
@@ -64,7 +72,7 @@ export function MonthlyDiaryCalendar({
               testID="calendar-jump-today"
               accessibilityRole="button"
               accessibilityLabel="Quay về tháng hiện tại"
-              onPress={onJumpToday}
+              onPress={() => { cancel(); onJumpToday(); }}
               style={styles.todayChip}
             >
               <Text style={styles.todayChipText}>Hôm nay</Text>
@@ -74,7 +82,7 @@ export function MonthlyDiaryCalendar({
             testID="calendar-prev-month"
             accessibilityRole="button"
             accessibilityLabel="Tháng trước"
-            onPress={() => onChangeMonth(-1)}
+            onPress={() => { cancel(); onChangeMonth(-1); }}
             style={styles.navButton}
           >
             <Text style={styles.navIcon}>‹</Text>
@@ -83,7 +91,7 @@ export function MonthlyDiaryCalendar({
             testID="calendar-next-month"
             accessibilityRole="button"
             accessibilityLabel="Tháng sau"
-            onPress={() => onChangeMonth(1)}
+            onPress={() => { cancel(); onChangeMonth(1); }}
             style={styles.navButton}
           >
             <Text style={styles.navIcon}>›</Text>
@@ -110,7 +118,11 @@ export function MonthlyDiaryCalendar({
           <AppButton label="Thử lại" icon="refresh" variant="secondary" onPress={onRetry} />
         </View>
       ) : (
-        <View style={styles.grid}>
+        <View ref={attachGrid} onLayout={measureGrid} style={[styles.grid, drag && { zIndex: 10 }]}>
+          {drag ? <>
+            {[{ top: -2000, left: -2000, right: -2000, height: 2000 }, { bottom: -2000, left: -2000, right: -2000, height: 2000 }, { top: 0, bottom: 0, left: -2000, width: 2000 }, { top: 0, bottom: 0, right: -2000, width: 2000 }].map((position, index) => <View key={index} pointerEvents="none" style={[{ position: 'absolute', backgroundColor: '#211B2C44', zIndex: 8 }, position, Platform.OS === 'web' ? { backdropFilter: 'blur(3px)' } as ViewStyle : null]} />)}
+            <View pointerEvents="none" style={{ position: 'absolute', zIndex: 14, left: drag.point.x - (drag.gridBounds?.x ?? 0) - 22, top: drag.point.y - (drag.gridBounds?.y ?? 0) - 22, width: 44, height: 44, borderRadius: 11, backgroundColor: '#7446C8', alignItems: 'center', justifyContent: 'center', transform: [{ scale: 1.1 }] }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.bold }}>{drag.day.slice(-2)}</Text></View>
+          </> : null}
           {weeks.map((week, wIdx) => (
             <View key={wIdx} style={styles.weekRow}>
               {week.map((dayNum, dIdx) => {
@@ -125,13 +137,16 @@ export function MonthlyDiaryCalendar({
 
                 return (
                   <Pressable
+                    ref={node => attachCell(key, node)}
+                    {...cellProps(key, bucket?.plannedOccurrences ?? [])}
                     key={key}
                     testID={`calendar-day-${key}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Ngày ${dayNum} tháng ${monthIndex + 1}${isPlanned ? ', có kế hoạch tập' : ''}${isLogged ? ', đã ghi nhật ký' : ''}`}
-                    onPress={() => onSelectDay(key)}
+                    onPress={() => select(key, day => { if (chooseSource && isPlanned && onMove) { setChooseSource(false); onMove(bucket.plannedOccurrences); } else if (!chooseSource) onSelectDay(day); })}
                     style={({ pressed }) => [
                       styles.dayCell,
+                      drag?.target === key ? { borderColor: '#7446C8', borderWidth: 2 } : null,
                       isPlanned ? styles.dayPlanned : styles.dayNormal,
                       isToday ? styles.dayToday : null,
                       pressed ? { opacity: 0.8 } : null,
@@ -154,6 +169,8 @@ export function MonthlyDiaryCalendar({
         </View>
       )}
 
+      {drag ? <View pointerEvents="none" style={{ position: 'absolute', left: 30, right: 30, top: 62, zIndex: 12, borderRadius: 14, backgroundColor: '#7446C8', padding: 10 }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.medium }}>Đang chuyển ngày {drag.day.slice(-2)} · giữ ở mép để sang tháng</Text></View> : null}
+      {onMove ? <><Text style={styles.sub}>{chooseSource ? 'Chọn ngày đỏ rồi chọn buổi cần đổi. Ngày mới được xác nhận trong cửa sổ tiếp theo.' : 'Giữ ngày đỏ 0,4 giây để kéo lịch dự kiến; giữ mép 0,7 giây để sang tháng.'}</Text><AppButton isDark={false} variant="secondary" label={chooseSource ? 'Hủy chọn buổi đổi lịch' : 'Đổi lịch bằng chọn ngày'} onPress={() => { cancel(); setChooseSource(value => !value); }} /></> : null}
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={styles.swatch} />
