@@ -30,6 +30,10 @@ jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
   useSevenDayWeight: jest.fn(),
   useSevenDayEnergy: jest.fn(),
   useDayNutrition: jest.fn(),
+  useOccurrenceBaselinePreview: jest.fn(() => ({ isPending: false, isError: false, data: undefined, refetch: jest.fn() })),
+  useLogUnplannedWorkoutMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
+  useQuickCompleteWorkoutMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
+  useSkipOccurrenceMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
 }));
 
 describe('dailyDiaryCalendar helpers', () => {

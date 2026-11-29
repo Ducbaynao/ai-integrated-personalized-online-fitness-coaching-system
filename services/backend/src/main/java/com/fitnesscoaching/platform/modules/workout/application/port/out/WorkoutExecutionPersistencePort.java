@@ -14,7 +14,17 @@ public interface WorkoutExecutionPersistencePort {
     Optional<Receipt> lockReceipt(UUID actorId, String commandKey);
     boolean hasInProgress(UUID studentId);
     WorkoutExecution create(FrozenExecutionSnapshot snapshot, UUID actorId);
+    WorkoutExecution createUnplanned(UnplannedExecutionCreate create);
+    UUID insertExtraExercise(UUID executionId, UUID variationId, int sequenceNumber, String note, long expectedVersion, Instant at);
     WorkoutExecution lockExecution(UUID executionId);
+
+    record UnplannedExecutionCreate(
+            UUID studentId, UUID actorId, Instant performedStartedAt, Instant performedEndedAt,
+            BigDecimal overallRpe, String sessionNote, List<UnplannedExerciseCreate> exercises, Instant recordedAt
+    ) {}
+    record UnplannedExerciseCreate(
+            UUID variationId, int sequenceNumber, String note, List<SetExecution> sets
+    ) {}
     Optional<WorkoutExecution> find(UUID executionId);
     Optional<SetIdentity> findSet(UUID clientSetId);
     void insertSet(UUID executionId, UUID exerciseId, SetExecution set, long expectedVersion, Instant at);

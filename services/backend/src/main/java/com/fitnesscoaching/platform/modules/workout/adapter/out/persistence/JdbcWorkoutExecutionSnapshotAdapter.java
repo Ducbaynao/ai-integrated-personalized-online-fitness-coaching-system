@@ -23,7 +23,15 @@ public class JdbcWorkoutExecutionSnapshotAdapter implements WorkoutExecutionSnap
     private static Timestamp ts(Instant value) { return value == null ? null : Timestamp.from(value); }
 
     @Override public SnapshotOccurrence lockOccurrence(UUID id) {
-        return jdbc.query("""
+        return queryOccurrence(id, true);
+    }
+
+    @Override public SnapshotOccurrence findOccurrence(UUID id) {
+        return queryOccurrence(id, false);
+    }
+
+    private SnapshotOccurrence queryOccurrence(UUID id, boolean forUpdate) {
+        String sql = """
                 SELECT pw.id,pw.student_id,v.workout_plan_id,v.id plan_version_id,pw.workout_plan_session_id,
                        pw.coaching_period_id,pw.planned_start_at,pw.planned_end_at,pw.original_planned_start_at,
                        pw.status::text,pw.supervision_requirement::text,pw.execution_started_at,pw.version,
@@ -32,8 +40,8 @@ public class JdbcWorkoutExecutionSnapshotAdapter implements WorkoutExecutionSnap
                 FROM fitness.planned_workouts pw
                 JOIN fitness.workout_plan_sessions s ON s.id=pw.workout_plan_session_id
                 JOIN fitness.workout_plan_versions v ON v.id=s.workout_plan_version_id
-                WHERE pw.id=? FOR UPDATE OF pw
-                """, (rs, n) -> new SnapshotOccurrence(rs.getObject("id", UUID.class),
+                WHERE pw.id=?""" + (forUpdate ? " FOR UPDATE OF pw" : "");
+        return jdbc.query(sql, (rs, n) -> new SnapshotOccurrence(rs.getObject("id", UUID.class),
                 rs.getObject("student_id", UUID.class), rs.getObject("workout_plan_id", UUID.class),
                 rs.getObject("plan_version_id", UUID.class), rs.getObject("workout_plan_session_id", UUID.class),
                 rs.getObject("coaching_period_id", UUID.class), instant(rs.getTimestamp("planned_start_at")),
