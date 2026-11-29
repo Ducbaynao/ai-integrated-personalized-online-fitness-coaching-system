@@ -1,16 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { BarcodeScanningResult, Camera, CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@/features/auth/AuthContext';
-import { getSemanticColors } from '@/design-system/tokens/colors';
-import { spacing } from '@/design-system/tokens/spacing';
+import { AppButton } from '@/design-system/components/AppButton';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { CoachingQrRole } from '@/types/coaching';
 import { parseCoachingQrUri } from './coachingQrCodec';
 import { clearPendingCoachingQrIntent } from './pendingQrIntent';
-import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from './components/CoachingUi';
+
 
 interface DecodedCandidate {
   raw: string;
@@ -31,11 +35,10 @@ function parseErrorMessage(reason: 'EMPTY' | 'INVALID_URI' | 'UNSUPPORTED_VERSIO
   }
 }
 
-export function CoachingQrScannerScreen() {
+export function CoachingQrScannerScreen({ embedded = false, extraContent }: { embedded?: boolean; extraContent?: React.ReactNode } = {}) {
   const router = useRouter();
   const params = useLocalSearchParams<{ targetRole?: string; c?: string; v?: string }>();
   const { activeCapability, user } = useAuth();
-  const theme = getSemanticColors(useColorScheme() === 'dark');
   const [permission, requestPermission] = useCameraPermissions();
 
   const paramTarget: CoachingQrRole | null =
@@ -68,6 +71,22 @@ export function CoachingQrScannerScreen() {
   const scanLockRef = useRef(false);
   const deepLinkHandledRef = useRef<string | null>(null);
   const currentContextKey = `${user?.id ?? ''}:${activeCapability ?? ''}:${targetRole}`;
+  const session = getAuthSessionBinding();
+  const fullContextKey = currentContextKey + ':' + session.authEpoch + ':' + session.capabilityEpoch;
+  const [focused, setFocused] = useState(false);
+  const isLive = useDiaryScope(fullContextKey, focused);
+  const openingCamera = useRef(false);
+  const imageOperation = useRef(0);
+  const imageLocked = useRef(false);
+  const [torch, setTorch] = useState(false);
+  const [zoom, setZoom] = useState(0);
+  const [trackWidth, setTrackWidth] = useState(1);
+  useLayoutEffect(() => {
+    imageOperation.current += 1; imageLocked.current = false; openingCamera.current = false;
+    queueMicrotask(() => { setCameraActive(false); setDecodingImage(false); setMultipleCandidates([]); setTorch(false); setZoom(0); });
+    return () => { imageOperation.current += 1; };
+  }, [fullContextKey]);
+
   const userIdRef = useRef(user?.id);
   const contextKeyRef = useRef(currentContextKey);
 
@@ -86,9 +105,14 @@ export function CoachingQrScannerScreen() {
   // Stop camera when leaving screen or backgrounding app
   useFocusEffect(
     useCallback(() => {
+      setFocused(true);
       scanLockRef.current = false;
       setScanLocked(false);
       return () => {
+        imageOperation.current += 1; imageLocked.current = false; openingCamera.current = false;
+        setDecodingImage(false);
+        setFocused(false);
+        setTorch(false);
         setCameraActive(false);
       };
     }, [])
@@ -97,7 +121,7 @@ export function CoachingQrScannerScreen() {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
-        setCameraActive(false);
+        setCameraActive(false); setTorch(false);
       }
     });
     return () => subscription.remove();
@@ -105,6 +129,7 @@ export function CoachingQrScannerScreen() {
 
   const navigateToPreview = useCallback(
     (publicCode: string, payloadVersion: number, replace = false) => {
+      if (!isLive()) return;
       clearPendingCoachingQrIntent();
       setCameraActive(false);
       setMultipleCandidates([]);
@@ -123,7 +148,7 @@ export function CoachingQrScannerScreen() {
         router.push(dest);
       }
     },
-    [router, targetRole]
+    [router, targetRole, isLive]
   );
 
   const handleCancelDeepLink = useCallback(() => {
@@ -135,30 +160,31 @@ export function CoachingQrScannerScreen() {
   }, [router]);
 
   useEffect(() => {
-    if (!deepLinkRaw || !deepLinkParsed || !deepLinkParsed.ok) return;
+    if (!isLive() || !deepLinkRaw || !deepLinkParsed || !deepLinkParsed.ok) return;
     if (dualRole && !paramTarget && !targetRoleOverride) return;
     if (deepLinkHandledRef.current === deepLinkRaw) return;
     deepLinkHandledRef.current = deepLinkRaw;
     navigateToPreview(deepLinkParsed.publicCode, deepLinkParsed.payloadVersion, true);
-  }, [deepLinkRaw, deepLinkParsed, dualRole, paramTarget, targetRoleOverride, navigateToPreview]);
+  }, [deepLinkRaw, deepLinkParsed, dualRole, paramTarget, targetRoleOverride, navigateToPreview, isLive]);
 
   const handleOpenCamera = async () => {
-    setErrorMessage(null);
-    setMultipleCandidates([]);
-    if (!permission?.granted) {
-      const res = await requestPermission();
-      if (!res.granted) {
-        setCameraActive(false);
-        return;
+    if (openingCamera.current || !isLive()) return;
+    openingCamera.current = true;
+    setErrorMessage(null); setMultipleCandidates([]);
+    try {
+      if (!permission?.granted) {
+        const result = await requestPermission();
+        if (!isLive()) return;
+        if (!result.granted) { setCameraActive(false); return; }
       }
-    }
-    scanLockRef.current = false;
-    setScanLocked(false);
-    setCameraActive(true);
+      if (!isLive()) return;
+      scanLockRef.current = false; setScanLocked(false); setCameraActive(true);
+    } catch { if (isLive()) setErrorMessage('Không mở được máy ảnh. Bạn vẫn có thể chọn ảnh QR.'); }
+    finally { if (isLive()) openingCamera.current = false; }
   };
 
   const handleBarcodeScanned = (result: BarcodeScanningResult) => {
-    if (scanLockRef.current || scanLocked) return;
+    if (!isLive() || scanLockRef.current || scanLocked) return;
     scanLockRef.current = true;
     setScanLocked(true);
     const parsed = parseCoachingQrUri(result.data ?? '');
@@ -171,6 +197,8 @@ export function CoachingQrScannerScreen() {
   };
 
   const handlePickImage = async () => {
+    if (imageLocked.current || !isLive()) return;
+    imageLocked.current = true; const operation = ++imageOperation.current;
     const startedUserId = user?.id;
     const startedContextKey = currentContextKey;
     setCameraActive(false);
@@ -182,7 +210,7 @@ export function CoachingQrScannerScreen() {
       const picked = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
       });
-      if (!mountedRef.current || userIdRef.current !== startedUserId || contextKeyRef.current !== startedContextKey) {
+      if (!isLive() || operation !== imageOperation.current || !mountedRef.current || userIdRef.current !== startedUserId || contextKeyRef.current !== startedContextKey) {
         return;
       }
       if (picked.canceled || !picked.assets?.[0]?.uri) {
@@ -190,7 +218,7 @@ export function CoachingQrScannerScreen() {
       }
 
       const scanned = await Camera.scanFromURLAsync(picked.assets[0].uri, ['qr']);
-      if (!mountedRef.current || userIdRef.current !== startedUserId || contextKeyRef.current !== startedContextKey) {
+      if (!isLive() || operation !== imageOperation.current || !mountedRef.current || userIdRef.current !== startedUserId || contextKeyRef.current !== startedContextKey) {
         return;
       }
 
@@ -223,159 +251,56 @@ export function CoachingQrScannerScreen() {
       }
       setMultipleCandidates(validCandidates);
     } catch {
-      if (mountedRef.current && userIdRef.current === startedUserId && contextKeyRef.current === startedContextKey) {
+      if (isLive() && operation === imageOperation.current && mountedRef.current && userIdRef.current === startedUserId && contextKeyRef.current === startedContextKey) {
         setErrorMessage('Không thể mở thư viện ảnh hoặc giải mã ảnh đã chọn. Vui lòng thử lại.');
       }
     } finally {
-      if (mountedRef.current) {
-        setDecodingImage(false);
+      if (isLive() && operation === imageOperation.current && mountedRef.current) {
+        imageLocked.current = false; setDecodingImage(false);
       }
     }
   };
 
-  return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
-      <ScrollView testID="coaching-qr-scanner-screen" style={styles.screen} contentContainerStyle={styles.content}>
-        <View>
-          <Text style={[styles.title, { color: theme.textPrimary }]}>
-            {targetRole === 'TRAINER' ? 'Quét QR tìm huấn luyện viên' : 'Quét QR tìm học viên'}
-          </Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Quét bằng camera hoặc chọn ảnh mã QR từ thư viện. Ảnh chỉ được giải mã trên thiết bị.
-          </Text>
-        </View>
-
-        {dualRole && !paramTarget ? (
-          <View style={styles.row} testID="scanner-target-role-switcher">
-            <CoachingButton
-              testID="scanner-target-trainer"
-              label="Tìm huấn luyện viên"
-              secondary={targetRole !== 'TRAINER'}
-              onPress={() => setTargetRole('TRAINER')}
-            />
-            <CoachingButton
-              testID="scanner-target-student"
-              label="Tìm học viên"
-              secondary={targetRole !== 'STUDENT'}
-              onPress={() => setTargetRole('STUDENT')}
-            />
-          </View>
-        ) : null}
-
-        {dualRole && !paramTarget && deepLinkParsed?.ok && !targetRoleOverride ? (
-          <CoachingCard testID="deep-link-dual-role-prompt">
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Chọn tư cách để mở liên kết QR</Text>
-            <Text style={[styles.body, { color: theme.textSecondary }]}>
-              Tài khoản của bạn có cả hai vai trò. Hãy chọn “Tìm huấn luyện viên” hoặc “Tìm học viên” ở trên để tiếp tục xem hồ sơ.
-            </Text>
-            <CoachingButton
-              testID="deep-link-cancel-button"
-              label="Hủy"
-              secondary
-              onPress={handleCancelDeepLink}
-            />
-          </CoachingCard>
-        ) : null}
-
-        {permission?.status === 'denied' && !permission.canAskAgain ? (
-          <CoachingState
-            testID="camera-permission-denied"
-            title="Chưa có quyền máy ảnh"
-            message="Vui lòng bật quyền máy ảnh trong Cài đặt thiết bị để quét trực tiếp, hoặc chọn ảnh QR từ thư viện."
-          />
-        ) : null}
-        {permission?.status === 'denied' && !permission.canAskAgain ? (
-          <CoachingButton testID="open-settings-button" label="Mở cài đặt" secondary onPress={() => Linking.openSettings()} />
-        ) : null}
-
-        {cameraActive && permission?.granted ? (
-          <CoachingCard testID="camera-preview-card">
-            <View style={localStyles.cameraBox}>
-              <CameraView
-                testID="qr-camera-view"
-                style={StyleSheet.absoluteFill}
-                facing="back"
-                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                onBarcodeScanned={scanLocked ? undefined : handleBarcodeScanned}
-              />
-            </View>
-            <CoachingButton
-              testID="stop-camera-button"
-              label="Tắt camera"
-              secondary
-              onPress={() => setCameraActive(false)}
-            />
-          </CoachingCard>
-        ) : (
-          <CoachingButton
-            testID="open-camera-button"
-            label="Mở camera quét QR"
-            disabled={decodingImage}
-            onPress={handleOpenCamera}
-          />
-        )}
-
-        <CoachingButton
-          testID="pick-qr-image-button"
-          label={decodingImage ? 'Đang giải mã ảnh...' : 'Chọn ảnh QR từ thư viện'}
-          secondary
-          busy={decodingImage}
-          disabled={decodingImage}
-          onPress={handlePickImage}
-        />
-
-        {decodingImage ? (
-          <CoachingState testID="decoding-image-state" busy title="Đang giải mã ảnh" message="Đang đọc mã QR trên thiết bị." />
-        ) : null}
-
-        {errorMessage ? (
-          <CoachingState
-            testID="scanner-error-state"
-            title="Không đọc được mã QR"
-            message={errorMessage}
-            onRetry={() => setErrorMessage(null)}
-          />
-        ) : null}
-
-        {multipleCandidates.length > 1 ? (
-          <CoachingCard testID="multiple-qr-picker">
-            <Text style={[styles.h2, { color: theme.textPrimary }]}>Phát hiện nhiều mã QR</Text>
-            <Text style={[styles.body, { color: theme.textSecondary }]}>
-              Vui lòng chọn mã bạn muốn xem hồ sơ:
-            </Text>
-            {multipleCandidates.map((candidate, index) => (
-              <Pressable
-                key={candidate.publicCode}
-                testID={`qr-candidate-${index}`}
-                accessibilityRole="button"
-                accessibilityLabel={`Chọn mã QR ${index + 1}`}
-                onPress={() => navigateToPreview(candidate.publicCode, candidate.payloadVersion)}
-                style={[localStyles.candidateItem, { borderColor: theme.border }]}
-              >
-                <Text style={[styles.label, { color: theme.textPrimary }]}>Mã #{index + 1}</Text>
-                <Text style={[styles.body, { color: theme.textSecondary }]} numberOfLines={1}>
-                  {candidate.publicCode}
-                </Text>
-              </Pressable>
-            ))}
-          </CoachingCard>
-        ) : null}
-      </ScrollView>
-    </SafeAreaView>
-  );
+  const hardwareControls = Platform.OS !== 'web' && cameraActive;
+  const changeZoom = (value: number) => { if (hardwareControls && isLive()) setZoom(Math.round(Math.max(0, Math.min(1, value)) * 10) / 10); };
+  const goBack = () => { if (embedded) router.replace('/(app)' as never); else if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); };
+  return <SafeAreaView edges={['top']} style={localStyles.root}>
+    <ScrollView testID="coaching-qr-scanner-screen" contentContainerStyle={[localStyles.content, { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE + 24 }]}>
+      <View style={localStyles.header}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color="#FFFFFF" /></Pressable>
+        <Text accessibilityRole="header" style={localStyles.title}>Quét mã QR</Text>
+        <Pressable testID="scanner-flash" accessibilityRole="button" accessibilityLabel={Platform.OS === 'web' ? 'Đèn flash chưa hỗ trợ trên web' : torch ? 'Tắt đèn flash' : 'Bật đèn flash'} accessibilityState={{ disabled: !hardwareControls, selected: torch }} disabled={!hardwareControls} onPress={() => setTorch(value => !value)} style={[localStyles.icon, !hardwareControls && { opacity: 0.4 }]}><AppIcon name="flash" color={torch ? '#FFE290' : '#FFFFFF'} /></Pressable>
+      </View>
+      <Text style={localStyles.intro}>{targetRole === 'TRAINER' ? 'Quét mã QR của huấn luyện viên để xem hồ sơ và gửi lời mời huấn luyện.' : 'Quét mã QR của học viên để xem hồ sơ và gửi lời mời huấn luyện.'}</Text>
+      <View style={localStyles.brand}><Text style={localStyles.brandName}>NHỊP TẬP</Text><Text style={localStyles.brandRole}>{targetRole === 'TRAINER' ? 'KẾT NỐI HUẤN LUYỆN VIÊN' : 'KẾT NỐI HỌC VIÊN'}</Text></View>
+      {dualRole && !paramTarget ? <View testID="scanner-target-role-switcher" style={{ gap: 8 }}><AppButton isDark testID="scanner-target-trainer" label="Tìm huấn luyện viên" variant={targetRole === 'TRAINER' ? 'primary' : 'secondary'} onPress={() => setTargetRole('TRAINER')} /><AppButton isDark testID="scanner-target-student" label="Tìm học viên" variant={targetRole === 'STUDENT' ? 'primary' : 'secondary'} onPress={() => setTargetRole('STUDENT')} /></View> : null}
+      {dualRole && !paramTarget && deepLinkParsed?.ok && !targetRoleOverride ? <View testID="deep-link-dual-role-prompt"><Text style={localStyles.note}>Chọn tư cách để mở liên kết QR. Tư cách được máy chủ kiểm tra lại.</Text><AppButton isDark testID="deep-link-cancel-button" label="Hủy" variant="secondary" onPress={handleCancelDeepLink} /></View> : null}
+      <View testID="camera-preview-card" style={localStyles.cameraBox}>
+        {cameraActive && permission?.granted ? <CameraView testID="qr-camera-view" style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} zoom={zoom} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanLocked ? undefined : handleBarcodeScanned} /> : <View style={localStyles.cameraEmpty}><Text style={localStyles.note}>{targetRole === 'TRAINER' ? 'Đặt mã QR của huấn luyện viên trong khung' : 'Đặt mã QR của học viên trong khung'}</Text><AppButton isDark testID="open-camera-button" label="Mở camera quét QR" disabled={decodingImage} onPress={handleOpenCamera} /></View>}
+        <View style={localStyles.pickImage}><AppButton isDark testID="pick-qr-image-button" label={decodingImage ? 'Đang giải mã ảnh…' : 'Chọn từ ảnh'} variant="secondary" icon="photo" loading={decodingImage} onPress={handlePickImage} /></View>
+      </View>
+      {cameraActive ? <AppButton isDark testID="stop-camera-button" label="Tắt camera" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); }} /> : null}
+      {permission?.status === 'denied' ? <View testID="camera-permission-denied" style={{ gap: 8 }}><Text style={localStyles.note}>Chưa có quyền máy ảnh. Bạn có thể chọn ảnh QR hoặc cấp quyền trong cài đặt {Platform.OS === 'web' ? 'trình duyệt' : 'thiết bị'}.</Text>{!permission.canAskAgain && Platform.OS !== 'web' ? <AppButton isDark testID="open-settings-button" label="Mở cài đặt" variant="secondary" onPress={() => { void Linking.openSettings(); }} /> : null}</View> : null}
+      <View style={localStyles.zoomRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Thu nhỏ camera" disabled={!hardwareControls} style={localStyles.icon} onPress={() => changeZoom(zoom - 0.1)}><Text style={localStyles.zoomGlyph}>−</Text></Pressable>
+        <Pressable testID="scanner-zoom" accessibilityRole="adjustable" accessibilityLabel="Mức thu phóng camera" accessibilityValue={{ min: 0, max: 100, now: Math.round(zoom * 100) }} accessibilityState={{ disabled: !hardwareControls }} accessibilityActions={[{ name: 'increment', label: 'Phóng to' }, { name: 'decrement', label: 'Thu nhỏ' }]} onAccessibilityAction={event => changeZoom(zoom + (event.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))} disabled={!hardwareControls} onLayout={event => setTrackWidth(event.nativeEvent.layout.width)} onPress={event => changeZoom(event.nativeEvent.locationX / trackWidth)} style={localStyles.zoomTrack}><View pointerEvents="none" style={localStyles.zoomLine} /><View pointerEvents="none" style={[localStyles.zoomThumb, { left: String(zoom * 90) + '%' as `${number}%` }]} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Phóng to camera" disabled={!hardwareControls} style={localStyles.icon} onPress={() => changeZoom(zoom + 0.1)}><Text style={localStyles.zoomGlyph}>+</Text></Pressable>
+      </View>
+      <Text style={localStyles.note}>{hardwareControls ? Math.round(zoom * 100) + '% · Mức thu/phóng của camera' : Platform.OS === 'web' ? 'Flash và điều khiển zoom chỉ hỗ trợ trên ứng dụng di động. Ảnh QR được giải mã tại thiết bị.' : 'Mở camera để điều khiển flash và thu/phóng.'}</Text>
+      {decodingImage ? <View testID="decoding-image-state"><ActivityIndicator color="#FFFFFF" /><Text style={localStyles.note}>Đang đọc mã QR trên thiết bị…</Text></View> : null}
+      {errorMessage ? <View testID="scanner-error-state" accessibilityRole="alert" style={{ gap: 8 }}><Text style={localStyles.error}>{errorMessage}</Text><AppButton isDark label="Thử lại mã QR" variant="secondary" onPress={() => setErrorMessage(null)} /></View> : null}
+      {multipleCandidates.length > 1 ? <View testID="multiple-qr-picker" style={{ gap: 10 }}><Text style={localStyles.note}>Có nhiều mã QR hợp lệ. Hãy chọn mã muốn xem; chưa có lời mời nào được gửi.</Text>{multipleCandidates.map((candidate, index) => <AppButton isDark key={candidate.publicCode} testID={'qr-candidate-' + index} label={'Xem mã QR ' + (index + 1)} variant="secondary" onPress={() => navigateToPreview(candidate.publicCode, candidate.payloadVersion)} />)}</View> : null}
+      <AppButton isDark testID="scanner-my-qr" label={activeCapability === 'TRAINER' ? 'Mã QR huấn luyện viên của tôi' : 'Mã QR học viên của tôi'} icon="qr" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); router.push('/coaching/my-qr' as never); }} />
+      {extraContent}
+    </ScrollView>
+    {!embedded ? <StudentBottomNav activeTab="coach" variant="qr" /> : null}
+  </SafeAreaView>;
 }
 
 const localStyles = StyleSheet.create({
-  cameraBox: {
-    height: 280,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#000000',
-  },
-  candidateItem: {
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
+  root: { flex: 1, backgroundColor: '#152526' }, content: { paddingHorizontal: 13, paddingTop: 24, gap: 18 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, title: { ...typography.h2, fontSize: 23, color: '#FFFFFF', flex: 1 },
+  intro: { ...typography.body, color: '#FFFFFF', textAlign: 'center', lineHeight: 26, paddingHorizontal: 12 }, brand: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 }, brandName: { fontFamily: fontFamily.bold, fontSize: 17, color: '#E7ECEC', letterSpacing: 1 }, brandRole: { ...typography.caption, color: '#E7ECEC', flexShrink: 1, borderLeftWidth: 1, borderColor: '#809191', paddingLeft: 12 },
+  cameraBox: { height: 330, borderRadius: 28, overflow: 'hidden', backgroundColor: '#000000' }, cameraEmpty: { padding: 20, flex: 1, gap: 40, justifyContent: 'center' }, pickImage: { position: 'absolute', bottom: 16, left: 30, right: 30 }, note: { ...typography.bodySmall, color: '#C4CECE', textAlign: 'center' }, error: { ...typography.bodySmall, color: '#FFBFC7' },
+  zoomRow: { flexDirection: 'row', alignItems: 'center', gap: 12 }, zoomGlyph: { fontSize: 26, color: '#FFFFFF' }, zoomTrack: { flex: 1, minHeight: 44, justifyContent: 'center' }, zoomLine: { height: 3, backgroundColor: '#6B7979' }, zoomThumb: { position: 'absolute', width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: '#879292' },
 });

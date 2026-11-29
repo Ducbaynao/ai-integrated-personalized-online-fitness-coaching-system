@@ -1,7 +1,7 @@
 import { chatApi } from '@/services/chatApi';
 import { downloadAuthenticated, request } from '@/services/apiClient';
 
-jest.mock('@/services/apiClient', () => ({ request: jest.fn(), downloadAuthenticated: jest.fn() }));
+jest.mock('@/services/apiClient', () => ({ request: jest.fn(), downloadAuthenticated: jest.fn(), getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 
 describe('B08 chat and in-app notification API', () => {
   beforeEach(() => { jest.clearAllMocks(); (request as jest.Mock).mockResolvedValue({}); });
@@ -65,4 +65,12 @@ describe('B08 chat and in-app notification API', () => {
     await chatApi.attachmentContent('attachment-1');
     expect(downloadAuthenticated).toHaveBeenCalledWith('/chat/attachments/attachment-1/content');
   });
+  it('checks the original session again after local file decoding before issuing an authenticated upload', async () => {
+    let live = true; let resolveBlob!: (blob: Blob) => void;
+    const localFetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, blob: () => new Promise<Blob>(resolve => { resolveBlob = resolve; }) } as Response);
+    const operation = chatApi.sendAttachment('student-A', { uri: 'file:///picked.pdf', name: 'picked.pdf', mimeType: 'application/pdf', size: 42 }, 'original-key', 'period-A', { authEpoch: 1, capabilityEpoch: 1, shouldContinue: () => live });
+    await Promise.resolve(); await Promise.resolve(); live = false; resolveBlob(new Blob(['%PDF-1.7']));
+    await expect(operation).rejects.toThrow('Phiên hội thoại đã thay đổi.'); expect(request).not.toHaveBeenCalled(); localFetch.mockRestore();
+  });
+
 });

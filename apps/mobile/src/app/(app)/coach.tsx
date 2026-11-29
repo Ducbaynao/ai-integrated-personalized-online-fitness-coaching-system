@@ -1,6 +1,7 @@
 import React from 'react';
 import { Redirect } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import { StudentCoachTabScreen } from '@/features/daily-diary/StudentCoachTabScreen';
 
 export default function CoachTabRoute() {
@@ -9,5 +10,6 @@ export default function CoachTabRoute() {
   if (activeCapability !== 'STUDENT' || !user?.capabilities?.hasStudentProfile) {
     return <Redirect href="/(app)" />;
   }
-  return <StudentCoachTabScreen />;
+  const binding = getAuthSessionBinding();
+  return <StudentCoachTabScreen key={user.id + ':' + binding.authEpoch + ':' + binding.capabilityEpoch} />;
 }

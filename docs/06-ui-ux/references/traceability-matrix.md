@@ -31,3 +31,12 @@ Khi thêm chức năng mới, cập nhật ma trận này trước hoặc cùng 
 ## Daily Diary Wave 4 — local QA candidate
 
 Library and Personal profile map to canonical Exercise Catalog, User identity, Student Profile and FitnessGoal. Routes: /exercises, /exercises/[exerciseId], /profile and preserved /profile/details. Authority, lifecycle and legacy routes: [Wave 4 mapping](../../07-development/daily-diary-wave4-backend-mapping.md). No new AI authority or media publication.
+
+### Daily Diary Wave 5 local QA trace
+
+| Surface | Domain source and preserved boundary | Implementation / evidence |
+|---|---|---|
+| Student Coach / public profile / end | B03 lifecycle and sharing, F12 public projections; close authority without deleting history | StudentCoachTabScreen, CoachProfileModal; backend mapping handoff |
+| Coach proposals | Published Workout source version and whole schedule decision; strategic Nutrition decision is separate | CoachProposalModal; no actual workout or Food Log on accept |
+| Home reschedule | Recorded timezone/offsets, optimistic version, server conflicts and supervision | MonthlyDiaryCalendar, CoachRescheduleModal; tap alternative and pointer/timer ownership |
+| Human Chat / QR | Actual period/participant, session guards, real codec/scanner, existing reconnect | CoachChatModal / ChatScreens, CoachingQrScannerScreen; web preview evidence is not native-device PASS |

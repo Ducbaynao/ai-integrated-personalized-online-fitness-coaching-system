@@ -191,7 +191,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     await renderer.act(async () => {
       tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
-    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String));
+    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
     renderer.act(() => tree.unmount());
     qc.clear();
@@ -219,7 +219,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       version: 1,
     });
     const issued = await qc.fetchQuery(myCoachingQrOptions('student-1', 'STUDENT'));
-    expect(coachingApi.issueMyQr).toHaveBeenCalledWith('STUDENT');
+    expect(coachingApi.issueMyQr).toHaveBeenCalledWith('STUDENT', expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(issued.qrId).toBe('qr-new');
     qc.clear();
   });
@@ -258,7 +258,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
     const firstKey = (coachingApi.rotateMyQr as jest.Mock).mock.calls[0][2];
-    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey);
+    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-error' })).toBeTruthy();
 
     // Simulate background query refetch returning version 99 before user retries
@@ -276,7 +276,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
     // Must still send exact original expectedVersion=1 and commandKey
-    expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey]);
+    expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) })]);
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
 
     // Double-tap & account switch mid-flight
@@ -462,7 +462,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123 } });
       await new Promise(resolve => setTimeout(resolve, 0));
     });
-    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-2', expect.any(String));
+    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-2', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     const pending = tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' });
     expect(pending.props.accessibilityState).toEqual({ disabled: true, busy: true });
     renderer.act(() => pending.props.onPress({ nativeEvent: { timestamp: 124 } }));

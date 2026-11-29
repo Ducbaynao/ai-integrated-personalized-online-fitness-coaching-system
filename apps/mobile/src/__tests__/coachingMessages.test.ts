@@ -1,4 +1,5 @@
-import { coachingErrorMessage, isStaleCoachingError } from '@/features/coaching/coachingMessages';
+import { dataScopes } from '@/services/coachingApi';
+import { coachingErrorMessage, isStaleCoachingError, dataScopeLabels } from '@/features/coaching/coachingMessages';
 import { ApiError } from '@/types/auth';
 
 describe('coaching error presentation', () => {
@@ -15,4 +16,10 @@ describe('coaching error presentation', () => {
     expect(isStaleCoachingError(new ApiError(409, 'stale', { errorCode: 'COACHING_VERSION_CONFLICT', message: 'stale', timestamp: '2026-10-06T00:00:00Z', requestId: 'request-3', fieldErrors: [] }))).toBe(true);
     expect(isStaleCoachingError(new ApiError(409, 'other'))).toBe(false);
   });
+});
+
+it('exposes the existing strategic Nutrition permission separately from actual food logs', () => {
+  expect(dataScopes).toContain('NUTRITION_GOAL');
+  expect(dataScopeLabels.NUTRITION_GOAL).toBe('Mục tiêu dinh dưỡng');
+  expect(dataScopeLabels.NUTRITION_LOGS).toBe('Nhật ký dinh dưỡng');
 });

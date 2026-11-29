@@ -118,7 +118,7 @@ describe('coaching screens', () => {
     submit = tree.root.findByProps({ accessibilityLabel: 'Gửi yêu cầu đến Huấn luyện viên An' });
     expect(submit.props.accessibilityState.disabled).toBe(true);
     expect(coachingApi.requestTrainer).toHaveBeenCalledTimes(1);
-    expect(coachingApi.requestTrainer).toHaveBeenCalledWith('trainer-1', expect.any(String));
+    expect(coachingApi.requestTrainer).toHaveBeenCalledWith('trainer-1', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     await renderer.act(async () => { finishRequest({ relationship, resume: null, currentPeriod: null }); await pendingRequest; });
     expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1');
     renderer.act(() => tree.unmount());
@@ -163,7 +163,7 @@ describe('coaching screens', () => {
     const invite = tree.root.findByProps({ accessibilityLabel: 'Gửi lời mời đến Học viên Bình' });
     await renderer.act(async () => { invite.props.onPress(); await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(coachingApi.lookupStudent).toHaveBeenCalledWith('student@example.com');
-    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-1', expect.any(String));
+    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-1', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1');
     renderer.act(() => tree.unmount());
   });
@@ -191,7 +191,7 @@ describe('coaching screens', () => {
     expect(confirm.props.accessibilityState).toEqual({ disabled: true, busy: true });
     renderer.act(() => confirm.props.onPress({ nativeEvent: { timestamp: 2 } }));
     expect(coachingApi.relationshipAction).toHaveBeenCalledTimes(1);
-    expect(coachingApi.relationshipAction).toHaveBeenCalledWith(relationship.id, 'end', 3, 'Hoàn tất chương trình', expect.any(String));
+    expect(coachingApi.relationshipAction).toHaveBeenCalledWith(relationship.id, 'end', 3, 'Hoàn tất chương trình', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     await renderer.act(async () => { finishMutation({ relationship: { ...relationship, status: 'ENDED' }, resume: null, currentPeriod: null }); await pendingMutation; });
     renderer.act(() => tree.unmount());
   });
@@ -272,7 +272,7 @@ describe('coaching screens', () => {
     renderer.act(() => findButton(actionLabel).props.onPress({ nativeEvent: { timestamp: 12 } }));
     await renderer.act(async () => { findButton('Xác nhận').props.onPress({ nativeEvent: { timestamp: 13 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
     expect(coachingApi.relationshipAction).toHaveBeenCalledTimes(1);
-    expect(coachingApi.relationshipAction).toHaveBeenCalledWith(relationship.id, action, 3, '', expect.any(String));
+    expect(coachingApi.relationshipAction).toHaveBeenCalledWith(relationship.id, action, 3, '', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     renderer.act(() => tree.unmount());
   });
 
@@ -292,7 +292,7 @@ describe('coaching screens', () => {
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: label }).props.onPress({ nativeEvent: { timestamp: 1 } }));
     expect(coachingApi.resumeAction).not.toHaveBeenCalled();
     await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-lifecycle-action' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 2 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
-    expect(coachingApi.resumeAction).toHaveBeenCalledWith(relationship.id, 'resume-1', action, 3, 7, expect.any(String));
+    expect(coachingApi.resumeAction).toHaveBeenCalledWith(relationship.id, 'resume-1', action, 3, 7, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     renderer.act(() => tree.unmount());
   });
 
@@ -331,7 +331,7 @@ describe('coaching screens', () => {
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
     const destinations: Record<string, string> = {
       'open-sharing-button': '/coaching/relationship-1/sharing',
-      'open-chat-button': '/chat/new?studentId=student-1',
+      'open-chat-button': '/chat/new?studentId=student-1&periodId=period-1',
       'open-appointments-button': '/appointments?studentId=student-1',
       'open-student-nutrition-button': '/coaching/relationship-1/nutrition',
       'open-student-goal-button': '/coaching/relationship-1/goal',

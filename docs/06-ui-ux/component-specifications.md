@@ -141,3 +141,10 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 AppIcon search uses the platform magnifyingglass/search symbol inside a labelled external 50×50 search action. Clear remains an internal unbordered 44px action; all controls retain accessible labels. Student library is a two-column API catalog grid with honest media fallback; the workout picker retains its list presentation.
 
 AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; omitted props retain system appearance on all existing screens. Initials use the last two Unicode letter/number words and ignore punctuation.
+
+### Daily Diary Wave 5 extensions
+
+- `AppIcon`: `qr`, `flash`, `like` use existing SF/Material mappings and require an action label on their parent control.
+- `MonthlyDiaryCalendar`: optional scoped move callback receives a snapshot of the source occurrences and proposed destination date. Hold 400 ms; cancel pre-hold jitter over 10 px; edge navigation every 700 ms. Pointer cancel, window blur, manual navigation, context change and unmount clear timers. Only the server reschedule result changes persisted data. Tap/keyboard source selection remains available.
+- Coach dialogs share a light bounded 430px surface with scrollable body, visible close/back and fixed decision footer. Proposal decisions apply the entire proposal; Workout and Nutrition remain independent. Loading, source unavailable, retry, stale version, read-only history and missing authority are explicit.
+- Human Coach Chat reuses `ConversationScreen` with an optional light modal presentation, fixed composer, parent-owned memory draft and exact period guard. Full Chat retains attachments and linked resources. Browser WebSocket offers only the documented public protocol plus a credential protocol; server selects only the public protocol.

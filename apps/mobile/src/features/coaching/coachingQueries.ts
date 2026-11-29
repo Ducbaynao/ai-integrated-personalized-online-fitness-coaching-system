@@ -1,5 +1,7 @@
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { coachingApi, COACHING_PAGE_SIZE } from '@/services/coachingApi';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { ApiError } from '@/types/auth';
 import { CoachingQrRole } from '@/types/coaching';
 
@@ -76,19 +78,20 @@ export const useRelationshipDetail = (id: string, requireFreshRead = false) => u
 export const useRelationshipHistory = (id: string) => useInfiniteQuery(relationshipHistoryOptions(id));
 export const useSharingSummary = (id: string) => useQuery(sharingSummaryOptions(id));
 
-export function myCoachingQrOptions(userId: string | undefined, role: CoachingQrRole) {
+export function myCoachingQrOptions(userId: string | undefined, role: CoachingQrRole, shouldContinue?: () => boolean) {
   return queryOptions({
     queryKey: coachingQueryKeys.myQr(userId, role),
     queryFn: async () => {
+      const scope = { ...getAuthSessionBinding(), shouldContinue: shouldContinue ?? (() => true) };
       try {
-        return await coachingApi.getMyQr(role);
+        return await coachingApi.getMyQr(role, scope);
       } catch (error) {
         if (
           error instanceof ApiError &&
           error.status === 404 &&
           error.errorResponse?.errorCode === 'COACHING_QR_NOT_FOUND'
         ) {
-          return coachingApi.issueMyQr(role);
+          return coachingApi.issueMyQr(role, scope);
         }
         throw error;
       }
@@ -97,8 +100,10 @@ export function myCoachingQrOptions(userId: string | undefined, role: CoachingQr
   });
 }
 
-export const useMyCoachingQr = (userId: string | undefined, role: CoachingQrRole, enabled = true) =>
-  useQuery({ ...myCoachingQrOptions(userId, role), enabled: enabled && Boolean(userId) });
+export const useMyCoachingQr = (userId: string | undefined, role: CoachingQrRole, enabled = true) => {
+  const live = useDiaryScope((userId ?? '') + ':my-qr:' + role, enabled);
+  return useQuery({ ...myCoachingQrOptions(userId, role, live), enabled: enabled && Boolean(userId) });
+};
 
 export function resolveCoachingQrOptions(
   userId: string | undefined,

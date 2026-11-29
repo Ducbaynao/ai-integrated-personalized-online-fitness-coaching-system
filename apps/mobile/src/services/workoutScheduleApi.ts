@@ -19,8 +19,8 @@ export const workoutScheduleApi = {
   detail(occurrenceId: string) {
     return request<PlannedWorkoutOccurrence>(`/planned-workouts/${encodeURIComponent(occurrenceId)}`, { method: 'GET' });
   },
-  reschedule(occurrenceId: string, body: ReschedulePlannedWorkoutRequest) {
-    return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/reschedule`, { method: 'POST', body });
+  reschedule(occurrenceId: string, body: ReschedulePlannedWorkoutRequest, shouldContinue?: () => boolean) {
+    return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/reschedule`, { method: 'POST', body, ...(shouldContinue ? { shouldContinue } : {}) });
   },
   cancel(occurrenceId: string, body: CancelPlannedWorkoutRequest) {
     return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/cancel`, { method: 'POST', body });

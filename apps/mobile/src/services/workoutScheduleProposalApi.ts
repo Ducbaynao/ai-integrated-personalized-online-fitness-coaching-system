@@ -28,10 +28,10 @@ export const workoutScheduleProposalApi = {
   detail(proposalId: string) {
     return request<WorkoutScheduleProposal>(`/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}`, { method: 'GET' });
   },
-  decide(proposalId: string, body: DecideWorkoutScheduleProposalRequest) {
+  decide(proposalId: string, body: DecideWorkoutScheduleProposalRequest, shouldContinue?: () => boolean) {
     return request<WorkoutScheduleProposalDecisionResult>(
       `/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}/decisions`,
-      { method: 'POST', body },
+      { method: 'POST', body, ...(shouldContinue ? { shouldContinue } : {}) },
     );
   },
   withdraw(proposalId: string, body: WithdrawWorkoutScheduleProposalRequest) {

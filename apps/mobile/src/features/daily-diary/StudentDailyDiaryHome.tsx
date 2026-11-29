@@ -32,6 +32,8 @@ import {
 import { WeightSummaryCard } from './components/WeightSummaryCard';
 import { EnergySummaryCard } from './components/EnergySummaryCard';
 import { MonthlyDiaryCalendar } from './components/MonthlyDiaryCalendar';
+import { CoachRescheduleModal } from './coach/CoachRescheduleModal';
+import { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
 import { DayDiaryModal } from './components/DayDiaryModal';
 
 export function StudentDailyDiaryHome() {
@@ -67,6 +69,8 @@ export function StudentDailyDiaryHome() {
 
   const [year, setYear] = useState(initialYear);
   const [monthIndex, setMonthIndex] = useState(initialMonth);
+  const [moving, setMoving] = useState(false);
+  const [moveRequest, setMoveRequest] = useState<{ items: PlannedWorkoutOccurrence[]; destinationDay?: string } | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const weightQuery = useSevenDayWeight(studentId, todayKey, diaryTimezone, hasStudent);
@@ -107,6 +111,7 @@ export function StudentDailyDiaryHome() {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView
         testID="student-daily-diary-home"
+        scrollEnabled={!moving}
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
@@ -171,6 +176,10 @@ export function StudentDailyDiaryHome() {
           </View>
 
           <MonthlyDiaryCalendar
+            key={draftSession}
+            moveContext={draftSession + ':' + diaryTimezone}
+            onMoveActive={setMoving}
+            onMove={(items, destinationDay) => setMoveRequest({ items, destinationDay })}
             year={year}
             monthIndex={monthIndex}
             todayKey={todayKey}
@@ -193,6 +202,7 @@ export function StudentDailyDiaryHome() {
         </View>
       </ScrollView>
 
+      {moveRequest ? <CoachRescheduleModal studentId={studentId} {...moveRequest} onClose={() => setMoveRequest(null)} onApplied={() => { setMoveRequest(null); void scheduleQuery.refetch(); }} /> : null}
       {selectedDay ? (
         <DayDiaryModal
           visible
