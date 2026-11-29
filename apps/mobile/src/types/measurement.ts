@@ -176,6 +176,12 @@ export interface ProgressDashboardSummary {
     availability: 'AVAILABLE' | 'NO_DATA' | 'RESTRICTED';
     adherence?: WorkoutAdherenceSummary;
     volumeAndIntensity?: TrainingVolumeSummary;
+    actualSessions?: {
+      executionId: string;
+      performedStartAt: string;
+      performedLocalDate?: string | null;
+      caloriesBurnedEstimate?: number | null;
+    }[];
   };
   measurement: {
     availability: 'AVAILABLE' | 'NO_DATA' | 'RESTRICTED';

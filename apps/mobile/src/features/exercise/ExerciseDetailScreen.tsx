@@ -28,6 +28,7 @@ import {
 
 interface ExerciseDetailScreenProps {
   exerciseId: unknown;
+  contentBottomInset?: number;
 }
 
 type ThemeColors = ReturnType<typeof getSemanticColors>;
@@ -142,7 +143,7 @@ function Section({
   );
 }
 
-export function ExerciseDetailScreen({ exerciseId }: ExerciseDetailScreenProps) {
+export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0 }: ExerciseDetailScreenProps) {
   const router = useRouter();
   const colors = getSemanticColors(useColorScheme() === 'dark');
   const validExerciseId = normalizeExerciseId(exerciseId);
@@ -232,7 +233,10 @@ export function ExerciseDetailScreen({ exerciseId }: ExerciseDetailScreenProps) 
       <DetailHeader colors={colors} onBack={handleBack} />
       <ScrollView
         testID="exercise-detail-scroll"
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={detailQuery.isRefetching}

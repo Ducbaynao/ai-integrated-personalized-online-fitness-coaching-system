@@ -13,6 +13,7 @@ import { layout, spacing, iconSize } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { DEFAULT_APP_TIMEZONE, formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
+import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryHome';
 
 const ACCOUNT_STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Đang hoạt động',
@@ -29,11 +30,15 @@ const ROLE_LABELS: Record<string, string> = {
 
 export function HomeScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, activeCapability, logout } = useAuth();
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
   const secondaryText = isDark ? theme.textSecondary : colors.neutral[700];
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  if (activeCapability === 'STUDENT' && user?.capabilities?.hasStudentProfile) {
+    return <StudentDailyDiaryHome />;
+  }
 
   const handleLogout = async () => {
     if (isLoggingOut) return;

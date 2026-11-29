@@ -36,6 +36,9 @@ const symbols = {
   arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
+  home: { ios: 'house', android: 'home', web: 'home' },
+  chatbot: { ios: 'bubble.left.and.text.bubble.right', android: 'smart_toy', web: 'smart_toy' },
+  close: { ios: 'xmark', android: 'close', web: 'close' },
 } as const;
 
 export type AppIconName = keyof typeof symbols;
