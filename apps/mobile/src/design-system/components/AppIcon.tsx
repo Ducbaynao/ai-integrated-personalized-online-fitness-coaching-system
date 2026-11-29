@@ -4,6 +4,11 @@ import { SymbolView } from 'expo-symbols';
 import { iconSize } from '../tokens/spacing';
 
 const symbols = {
+  menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
+  compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },
+  microphone: { ios: 'mic', android: 'mic', web: 'mic' },
+  send: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
+  voice: { ios: 'waveform', android: 'graphic_eq', web: 'graphic_eq' },
   like: { ios: 'hand.thumbsup', android: 'thumb_up', web: 'thumb_up' },
   qr: { ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' },
   flash: { ios: 'bolt', android: 'flash_on', web: 'flash_on' },

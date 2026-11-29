@@ -102,3 +102,7 @@ Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses Stude
 ### Daily Diary Wave 5 local implementation (QA pending)
 
 Existing Student Coach tab now opens scoped public profile, whole-proposal calendar/detail, strategic Nutrition proposal, human Chat and end-confirmation dialogs. No new authority or demo status selector. Home calendar adds a proposed-date move dialog and non-drag alternative. Existing QR, relationship, sharing, Trainer workspace, proposal history, occurrence, appointment and full Chat routes remain entry points. Exact API mapping and verification: `../07-development/daily-diary-wave5-backend-mapping.md`. Native camera/gesture verification remains a separate device gate.
+
+### Student central Chatbot / F01 — Wave 6 (local QA)
+
+Existing `/chatbot` route now hosts prototype-based single-turn F01 questions, response/source states, draft suggestions and local new-conversation confirmation. Menu preserves `/ai-knowledge`, `/progress-summary`, `/nutrition/food-analysis`, `/workout-plans` and Home. No new AI/Backend endpoint or authority. Session history is not server conversation storage; full answer readback, attachment, microphone and streaming are not supported by current F01 contract. Verification and limits: `../07-development/daily-diary-wave6-chatbot-mapping.md`.

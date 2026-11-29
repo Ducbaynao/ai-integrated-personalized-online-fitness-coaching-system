@@ -40,3 +40,12 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Coach proposals | Published Workout source version and whole schedule decision; strategic Nutrition decision is separate | CoachProposalModal; no actual workout or Food Log on accept |
 | Home reschedule | Recorded timezone/offsets, optimistic version, server conflicts and supervision | MonthlyDiaryCalendar, CoachRescheduleModal; tap alternative and pointer/timer ownership |
 | Human Chat / QR | Actual period/participant, session guards, real codec/scanner, existing reconnect | CoachChatModal / ChatScreens, CoachingQrScannerScreen; web preview evidence is not native-device PASS |
+
+### Wave 6 frontend trace
+
+| Surface / interaction | Contract and invariant | Verification boundary |
+|---|---|---|
+| Student Chatbot / F01 question | POST /ai/knowledge/query; 5–1000 Unicode code points; general-only payload; no Apply | Session/request/conversation guards, explicit retry, no automatic POST replay |
+| Answer and sources | F01 INFORMATION / INSUFFICIENT_DATA / BLOCKED, run status and metadata | No fixture answers; simulated labelled; only validated HTTPS URLs supplied by API become links |
+| Draft/history/new conversation | Authenticated app-layout memory scope; GET AI Run is metadata only | Tabs retain draft; logout/capability epoch clears; confirmed local reset preserves server records |
+| Cross-wave navigation | Existing five-tab navigation and AI-tool routes retained | Focused Home/Workout/Nutrition/Personal/Coach/AI regressions; runtime layers reported separately |
