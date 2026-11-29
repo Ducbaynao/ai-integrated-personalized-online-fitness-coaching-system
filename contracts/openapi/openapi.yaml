@@ -8549,7 +8549,10 @@ components:
         status: { type: string }
         plannedStartAt: { type: [string, 'null'], format: date-time }
         plannedEndAt: { type: [string, 'null'], format: date-time }
-        supervisionRequirement: { type: [string, 'null'] }
+        supervisionRequirement:
+          oneOf:
+            - { $ref: '#/components/schemas/WorkoutExecutionSupervisionRequirement' }
+            - { type: 'null' }
         startable: { type: boolean }
         hasInProgressExecution: { type: boolean }
         sessionNote: { type: [string, 'null'] }

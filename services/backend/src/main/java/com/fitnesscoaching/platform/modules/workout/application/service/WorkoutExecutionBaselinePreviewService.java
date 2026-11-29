@@ -62,8 +62,19 @@ public class WorkoutExecutionBaselinePreviewService implements WorkoutExecutionB
                 p.distanceValue(), p.distanceUnitId(), unit(p.distanceUnitId(), resolvedUnits),
                 p.instructions(), p.note())).toList();
         return new BaselinePreview(raw.occurrenceId(), raw.studentId(), raw.occurrenceVersion(),
-                raw.status(), raw.plannedStartAt(), raw.plannedEndAt(), raw.supervisionRequirement(),
+                raw.status(), raw.plannedStartAt(), raw.plannedEndAt(),
+                presentSupervision(raw.supervisionRequirement()),
                 raw.startable() && !hasInProgress, hasInProgress, raw.sessionNote(), items);
+    }
+
+    private static String presentSupervision(String dbSupervision) {
+        return switch (dbSupervision) {
+            case "SELF_ALLOWED", "SELF_PERFORMABLE" -> "SELF_PERFORMABLE";
+            case "COACH_PREFERRED", "COACH_OPTIONAL" -> "COACH_OPTIONAL";
+            case "COACH_REQUIRED" -> "COACH_REQUIRED";
+            case null -> null;
+            default -> throw new IllegalStateException("Unsupported workout supervision value: " + dbSupervision);
+        };
     }
 
     private ExercisePresentation presentation(UUID variationId) {

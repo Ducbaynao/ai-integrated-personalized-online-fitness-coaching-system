@@ -48,6 +48,7 @@ class WorkoutExecutionPersistenceIntegrationTest {
     @Autowired WorkoutExecutionCommandUseCase commands;
     @Autowired WorkoutExecutionReadPort reads;
     @Autowired WorkoutExecutionQueryUseCase queries;
+    @Autowired com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionBaselinePreviewUseCase previews;
     @Autowired JdbcTemplate jdbc;
 
     @Test
@@ -410,6 +411,8 @@ class WorkoutExecutionPersistenceIntegrationTest {
     void quickCompletePreservesUnknownRangeAndPrescriptionWhileRecordingModifiedActuals() {
         unit("KG", "kg", "MASS");
         Fixture f = fixture();
+        assertThat(previews.preview(f.studentId(), f.occurrenceId()).supervisionRequirement())
+                .isEqualTo("SELF_PERFORMABLE");
         // AS_PLANNED preserves targetRepsMin(8) != targetRepsMax(12) as null actual repetitions rather than fabricating a number
         var asPlanned = commands.quickComplete(new QuickCompleteCommand(
                 f.occurrenceId(), f.studentId(), 0, "quick-as-planned-" + f.occurrenceId(),
