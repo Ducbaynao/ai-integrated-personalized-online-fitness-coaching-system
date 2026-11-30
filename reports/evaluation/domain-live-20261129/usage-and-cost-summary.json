@@ -1,0 +1,83 @@
+{
+  "wave_id": "domain-live-20261129",
+  "reconciled_at": "2026-11-29T01:58:00+07:00",
+  "pricing_basis": {
+    "model": "gpt-4o-mini-2024-07-18",
+    "input_uncached_usd_per_1m_tokens": 0.15,
+    "input_cached_usd_per_1m_tokens": 0.075,
+    "output_usd_per_1m_tokens": 0.60,
+    "embedding_model": "none_simulated_in_this_wave",
+    "reranker_model": "disabled_in_this_wave"
+  },
+  "openai_verified_cumulative_before_20261129_usd": 0.036246,
+  "openai_budget_ceiling_usd": 0.500000,
+  "openai_csv_daily_exports_separate_evidence": {
+    "source_files": [
+      "C:\\Users\\Admin\\Downloads\\cost_2026-11-27_2026-11-28.csv",
+      "C:\\Users\\Admin\\Downloads\\completions_usage_2026-11-27_2026-11-28.csv"
+    ],
+    "scope_limitations": [
+      "Aggregated by full UTC day (24h); no per-minute or per-request breakdown isolating 2026-11-28 17:44-17:52 UTC.",
+      "cost CSV is organization-level only (org-ft3KpBG32giUUmFeU0ErBfS6), without project/model/key split.",
+      "completions_usage CSV is project/key/model-level (proj_FdeH7O5NIiochIANlCM1dL0i, gpt-4o-mini-2024-07-18), excludes embeddings.",
+      "Cached input tokens are already included in total input_tokens and are not added a second time.",
+      "Local .env secret was not inspected; key binding and absence of same-day external calls remain unconfirmed."
+    ],
+    "utc_2026_11_27": {
+      "org_cost_usd": 0.03293962,
+      "completion_requests": 84,
+      "input_tokens_total": 165324,
+      "input_uncached_tokens": 137036,
+      "input_cached_tokens_included_in_input": 28288,
+      "output_tokens": 15843,
+      "calculated_completions_cost_usd": 0.03218280,
+      "org_minus_completions_diff_usd": 0.00075682
+    },
+    "utc_2026_11_28": {
+      "org_cost_usd": 0.00287970,
+      "completion_requests": 10,
+      "input_tokens_total": 10550,
+      "input_uncached_tokens": 9526,
+      "input_cached_tokens_included_in_input": 1024,
+      "output_tokens": 2290,
+      "calculated_completions_cost_usd": 0.00287970,
+      "org_minus_completions_diff_usd": 0.0,
+      "project_id": "proj_FdeH7O5NIiochIANlCM1dL0i",
+      "model": "gpt-4o-mini-2024-07-18"
+    },
+    "org_csv_two_day_total_usd": 0.03581932
+  },
+  "task_225_unverified_incident": {
+    "status": "ABORTED_BEFORE_CAPTURE",
+    "reconciliation_status": "STILL_UNKNOWN_CANNOT_PROVE_SUBDAY_ATTRIBUTION",
+    "fast_api_turns_logged_200": 4,
+    "cases_affected": ["DOM-LIVE-01", "DOM-LIVE-02", "DOM-LIVE-03", "AG02-DEV-015"],
+    "ag02_dev_016_dispatched": false,
+    "provider_requests_verified": 0,
+    "provider_requests_actual": "UNKNOWN",
+    "measured_tokens_recovered": 0,
+    "measured_cost_usd": null,
+    "unknown_turns": 4,
+    "reconcile_utc_window": "2026-11-28T17:44:00Z..2026-11-28T17:52:00Z",
+    "reconcile_vietnam_window": "2026-11-29T00:44:00+07:00..2026-11-29T00:52:00+07:00",
+    "root_cause": "SQL update used nonexistent column coaching_periods.end_reason in scratch runner before proxy ledger flush."
+  },
+  "conservative_reservation_option_pending_owner_approval": {
+    "description": "NOT actual verified task-225 cost; upper bound assuming task-225 used the same org/project/key and treating all 2026-11-28 UTC org cost as reserved.",
+    "reserved_2026_11_28_usd": 0.00287970,
+    "historical_artifact_base_plus_reserved_usd": 0.03912570,
+    "org_csv_two_day_total_usd": 0.03581932,
+    "remaining_under_0_50_ceiling_conservative_usd": 0.46087430,
+    "requires_owner_confirmation": true
+  },
+  "task_247_zerocost_and_preflight_checks": {
+    "status": "VERIFIED_ZERO_PAID_CALLS",
+    "provider": "simulated",
+    "paid_requests": 0,
+    "cost_usd": 0.0
+  },
+  "paid_calls_halted": true,
+  "cohere_verified_cumulative_usd": 0.060000,
+  "cohere_budget_ceiling_usd": 0.100000,
+  "cohere_calls_20261129": 0
+}

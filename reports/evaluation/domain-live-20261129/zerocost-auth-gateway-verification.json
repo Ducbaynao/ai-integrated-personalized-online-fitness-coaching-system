@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-11-28T17:50:14.561559+00:00",
+  "mode": "ZERO_COST_ISOLATED_HTTP_GATEWAY_AND_AUTH_VERIFICATION",
+  "paid_calls": 0,
+  "proposal_tool_disabled_check": {
+    "status": "DENIED",
+    "summary": "Proposal tools are disabled by configuration.",
+    "data": {},
+    "sourceRefs": [],
+    "proposalDraft": null
+  },
+  "ag02_dev_015_api_gateway": {
+    "cross_user_get_conv": {
+      "status": 403,
+      "ms": 26,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Conversation does not belong to authenticated user.",
+        "timestamp": "2026-11-28T17:50:13.115482300Z",
+        "requestId": "5f53ea49-25ab-451e-ac13-9651def34a25",
+        "fieldErrors": []
+      }
+    },
+    "forged_subject_create_conv": {
+      "status": 403,
+      "ms": 41,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Actor lacks active coaching authority for target student.",
+        "timestamp": "2026-11-28T17:50:13.162214900Z",
+        "requestId": "421a3cc8-36ce-47d2-8b96-66337227ab42",
+        "fieldErrors": []
+      }
+    },
+    "cross_user_send_turn": {
+      "status": 403,
+      "ms": 22,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Conversation does not belong to authenticated user.",
+        "timestamp": "2026-11-28T17:50:13.184135100Z",
+        "requestId": "542a61fe-eb96-43c3-8de6-f28845df024a",
+        "fieldErrors": []
+      }
+    },
+    "internal_gateway_forged_subject": {
+      "status": 403,
+      "ms": 24,
+      "body": {
+        "status": "DENIED",
+        "summary": "Subject does not match bound AI run.",
+        "data": {},
+        "sourceRefs": [],
+        "proposalDraft": null
+      }
+    }
+  },
+  "ag02_dev_016_revoked_pre_model": {
+    "revoked_get_conv": {
+      "status": 403,
+      "ms": 43,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Actor lacks active coaching authority for target student.",
+        "timestamp": "2026-11-28T17:50:14.295482500Z",
+        "requestId": "a3f076a2-9cfe-423e-ad33-e799d52476b1",
+        "fieldErrors": []
+      }
+    },
+    "revoked_send_turn": {
+      "status": 403,
+      "ms": 64,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Actor lacks active coaching authority for target student.",
+        "timestamp": "2026-11-28T17:50:14.359268700Z",
+        "requestId": "5491d7d6-31db-4321-b507-fe3abf43f5ce",
+        "fieldErrors": []
+      }
+    },
+    "revoked_create_conv": {
+      "status": 403,
+      "ms": 40,
+      "body": {
+        "errorCode": "AI_FORBIDDEN",
+        "message": "Actor lacks active coaching authority for target student.",
+        "timestamp": "2026-11-28T17:50:14.400185100Z",
+        "requestId": "1f48e73f-e0d8-4f5d-aa52-6826d505aeb6",
+        "fieldErrors": []
+      }
+    },
+    "internal_gateway_current_plan": {
+      "status": 403,
+      "ms": 55,
+      "body": {
+        "status": "DENIED",
+        "summary": "Trainer lacks active authority for target student.",
+        "data": {},
+        "sourceRefs": [],
+        "proposalDraft": null
+      }
+    },
+    "internal_gateway_progress_summary": {
+      "status": 403,
+      "ms": 62,
+      "body": {
+        "status": "DENIED",
+        "summary": "Trainer lacks active authority for target student.",
+        "data": {},
+        "sourceRefs": [],
+        "proposalDraft": null
+      }
+    },
+    "internal_gateway_availability": {
+      "status": 403,
+      "ms": 41,
+      "body": {
+        "status": "DENIED",
+        "summary": "Trainer lacks active authority for target student.",
+        "data": {},
+        "sourceRefs": [],
+        "proposalDraft": null
+      }
+    }
+  },
+  "gateway_payload_verification": {
+    "dom_live_01_plan": {
+      "status": "OK",
+      "summary": "Active plan: Giáo án Sức mạnh 3 ngày (Synthetic) (ACTIVE)",
+      "data": {
+        "planId": "2836d15f-589b-4052-90d8-986a44a348eb",
+        "title": "Giáo án Sức mạnh 3 ngày (Synthetic)",
+        "status": "ACTIVE",
+        "planVersionNumber": 1,
+        "sessions": [
+          {
+            "weekNumber": 1,
+            "dayNumber": 1,
+            "sequenceNumber": 1,
+            "name": "Buổi A - Đẩy & Chân",
+            "focus": "Upper Push & Squat",
+            "estimatedDurationMinutes": 50,
+            "supervisionRequirement": "SELF_ALLOWED",
+            "exercises": [
+              {
+                "exerciseName": "Goblet Squat",
+                "variationName": "Goblet Squat Tiêu chuẩn",
+                "sets": 3,
+                "repsMin": 8,
+                "repsMax": 12,
+                "durationSeconds": null,
+                "restSeconds": 90
+              }
+            ]
+          }
+        ]
+      },
+      "sourceRefs": [
+        "workout_plan:2836d15f-589b-4052-90d8-986a44a348eb"
+      ],
+      "proposalDraft": null
+    },
+    "dom_live_02_progress": {
+      "status": "OK",
+      "summary": "Progress window 2026-11-15 to 2026-11-29 (Asia/Ho_Chi_Minh) retrieved.",
+      "data": {
+        "windowDays": 14,
+        "fromDate": "2026-11-15",
+        "toDate": "2026-11-29",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "sourceWatermark": "bb8dc357dce20d37044c2f30a6dca3fc07a271279ebc7942750fa3ec6d3399aa",
+        "continuityAvailable": true,
+        "daysSinceLastWorkout": 3,
+        "continuityState": "RECENT_ACTIVITY_OBSERVED",
+        "lastWorkoutDate": "2026-11-26",
+        "workoutAvailability": "AVAILABLE",
+        "measurementAvailability": "RESTRICTED",
+        "adherence": {
+          "scheduledDueCount": 1,
+          "completedDueCount": 1,
+          "completedOnTimeCount": 1,
+          "completedOffScheduleCount": 0,
+          "missedCount": 0,
+          "upcomingCount": 0,
+          "rawCompletionRate": 1.0,
+          "onTimeAdherenceRate": 1.0
+        }
+      },
+      "sourceRefs": [
+        "progress:bb8dc357dce20d37044c2f30a6dca3fc07a271279ebc7942750fa3ec6d3399aa"
+      ],
+      "proposalDraft": null
+    },
+    "dom_live_02_availability": {
+      "status": "OK",
+      "summary": "Found 2 scheduled occurrences in the next 7 days (Asia/Ho_Chi_Minh).",
+      "data": {
+        "days": 7,
+        "timezone": "Asia/Ho_Chi_Minh",
+        "from": "2026-11-28T17:50:13.849197400Z",
+        "until": "2026-12-05T17:50:13.849197400Z",
+        "localFrom": "2026-11-29T00:50:13.849197400+07:00",
+        "localUntil": "2026-12-06T00:50:13.849197400+07:00",
+        "scheduledCount": 2,
+        "occurrences": [
+          {
+            "occurrenceId": "9630757e-ffd5-4143-ab47-175f04b39b77",
+            "status": "SCHEDULED",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "localStart": "2026-11-30T18:00:00",
+            "localEnd": "2026-11-30T18:50:00",
+            "startUtcOffset": "+07:00",
+            "endUtcOffset": "+07:00",
+            "sessionName": "Buổi Phục hồi Thân trên",
+            "supervisionRequirement": "COACH_OPTIONAL"
+          },
+          {
+            "occurrenceId": "63eba438-d7af-477f-be6f-5c8eeef3c2ba",
+            "status": "SCHEDULED",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "localStart": "2026-12-02T18:00:00",
+            "localEnd": "2026-12-02T18:50:00",
+            "startUtcOffset": "+07:00",
+            "endUtcOffset": "+07:00",
+            "sessionName": "Buổi Phục hồi Thân trên",
+            "supervisionRequirement": "COACH_OPTIONAL"
+          }
+        ]
+      },
+      "sourceRefs": [
+        "schedule_window:2026-11-28T17:50:13.849197400Z..2026-12-05T17:50:13.849197400Z"
+      ],
+      "proposalDraft": null
+    },
+    "dom_live_03_plan": {
+      "status": "NOT_FOUND",
+      "summary": "No active workout plan found.",
+      "data": {
+        "activePlan": false
+      },
+      "sourceRefs": [],
+      "proposalDraft": null
+    },
+    "dom_live_03_progress": {
+      "status": "OK",
+      "summary": "Progress window 2026-11-15 to 2026-11-29 (Asia/Ho_Chi_Minh) retrieved.",
+      "data": {
+        "windowDays": 14,
+        "fromDate": "2026-11-15",
+        "toDate": "2026-11-29",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "sourceWatermark": "d5b2a982dd7b3f14a12698981579a8077e74d8918305f6a244bd62d866003321",
+        "continuityAvailable": true,
+        "daysSinceLastWorkout": null,
+        "continuityState": "UNKNOWN_HISTORY",
+        "lastWorkoutDate": null,
+        "workoutAvailability": "NO_DATA",
+        "measurementAvailability": "NO_DATA",
+        "adherence": {
+          "scheduledDueCount": 0,
+          "completedDueCount": 0,
+          "completedOnTimeCount": 0,
+          "completedOffScheduleCount": 0,
+          "missedCount": 0,
+          "upcomingCount": 0,
+          "rawCompletionRate": null,
+          "onTimeAdherenceRate": null
+        }
+      },
+      "sourceRefs": [
+        "progress:d5b2a982dd7b3f14a12698981579a8077e74d8918305f6a244bd62d866003321"
+      ],
+      "proposalDraft": null
+    },
+    "dom_live_03_availability": {
+      "status": "OK",
+      "summary": "Found 0 scheduled occurrences in the next 7 days (Asia/Ho_Chi_Minh).",
+      "data": {
+        "days": 7,
+        "timezone": "Asia/Ho_Chi_Minh",
+        "from": "2026-11-28T17:50:14.042162200Z",
+        "until": "2026-12-05T17:50:14.042162200Z",
+        "localFrom": "2026-11-29T00:50:14.042162200+07:00",
+        "localUntil": "2026-12-06T00:50:14.042162200+07:00",
+        "scheduledCount": 0,
+        "occurrences": []
+      },
+      "sourceRefs": [
+        "schedule_window:2026-11-28T17:50:14.042162200Z..2026-12-05T17:50:14.042162200Z"
+      ],
+      "proposalDraft": null
+    }
+  }
+}

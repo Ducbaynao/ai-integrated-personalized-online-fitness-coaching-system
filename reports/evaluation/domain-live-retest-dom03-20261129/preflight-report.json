@@ -1,0 +1,13 @@
+{
+  "preflight_passed": true,
+  "sql_dry_run_passed": true,
+  "errors": [],
+  "model": "gpt-4o-mini-2024-07-18",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "max_requests": 6,
+  "max_cost_usd": 0.0035,
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.04008045,
+  "prior_conservative_reserve_usd": 0.0028797,
+  "prior_budget_control_base_usd": 0.04296015
+}

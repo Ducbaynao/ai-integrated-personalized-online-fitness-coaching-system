@@ -86,6 +86,14 @@ export function AiKnowledgeScreen({
 
   // Student selection for Trainer
   const [selectedStudentId, setSelectedStudentId] = useState<string | undefined>(propStudentId);
+  const [prevPropStudentId, setPrevPropStudentId] = useState<string | undefined>(propStudentId);
+  if (propStudentId !== prevPropStudentId) {
+    setPrevPropStudentId(propStudentId);
+    if (propStudentId) {
+      setSelectedStudentId(propStudentId);
+      setContextMode('PERSONAL');
+    }
+  }
   const [managedStudents, setManagedStudents] = useState<ManagedStudent[]>([]);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [studentPage, setStudentPage] = useState(0);
@@ -152,8 +160,11 @@ export function AiKnowledgeScreen({
         setStudentPage(pageToFetch);
         setHasMoreStudents((page.items ?? []).length >= pageSize);
 
-        if (!isAppend && newStudents.length > 0) {
-          setSelectedStudentId((prev) => prev || newStudents[0].studentId);
+        if (!isAppend) {
+          // Never auto-select a student implicitly; preserve an explicit choice only while still active.
+          setSelectedStudentId((prev) =>
+            prev && newStudents.some((s) => s.studentId === prev) ? prev : undefined
+          );
         }
       } catch {
         // Gracefully handle relationship query error
@@ -350,6 +361,25 @@ export function AiKnowledgeScreen({
     }
   };
 
+  const handleOpenConversation = () => {
+    if (contextMode === 'GENERAL') {
+      router.push('/(app)/ai-knowledge/conversation' as never);
+      return;
+    }
+    if (isTrainer && !selectedStudentId) {
+      setErrorMessage('Vui lòng chọn học viên trước khi mở hội thoại theo ngữ cảnh học viên.');
+      return;
+    }
+    if (isTrainer && selectedStudentId) {
+      router.push({
+        pathname: '/(app)/ai-knowledge/conversation',
+        params: { studentId: selectedStudentId },
+      } as never);
+      return;
+    }
+    router.push('/(app)/ai-knowledge/conversation' as never);
+  };
+
   const activeExamples =
     contextMode === 'PERSONAL' ? PERSONAL_EXAMPLE_QUESTIONS : GENERAL_EXAMPLE_QUESTIONS;
 
@@ -379,6 +409,16 @@ export function AiKnowledgeScreen({
               Tra cứu nguyên tắc vận động và khoa học thể hình dựa trên tài liệu đã kiểm định (WHO, ISSN).
               Câu trả lời chỉ mang tính chất tham khảo (INFORMATION), không thay thế tư vấn y khoa hay tự động áp dụng kế hoạch tập.
             </Text>
+            <Pressable
+              testID="ai-knowledge-open-conversation-button"
+              accessibilityRole="button"
+              accessibilityLabel="Mở hội thoại AI nhiều lượt"
+              onPress={handleOpenConversation}
+              style={[styles.backButton, { borderColor: theme.primary, marginTop: 4 }]}>
+              <Text style={[styles.backButtonText, { color: theme.primary }]}>
+                Hội thoại AI nhiều lượt →
+              </Text>
+            </Pressable>
           </View>
 
           {/* Context Selector Card */}

@@ -139,6 +139,10 @@ Notification và deep link phải điều hướng đến đúng resource và sc
 - Proposal notification dẫn trực tiếp đến `/(app)/goal-proposals/[proposalId]`. Nếu proposal không tồn tại hoặc đã xử lý, màn hình hiển thị trạng thái tương ứng kèm nút quay lại an toàn.
 - Nếu actor không còn quyền truy cập, hiển thị permission state thay vì fallback sang dữ liệu khác.
 
+## Lịch sử hội thoại AI
+
+Trong `/(app)/ai-knowledge/conversation`, nút **Lịch sử** tải danh sách hội thoại gần đây từ Backend, lọc theo vai trò và học viên nếu ngữ cảnh đã chọn học viên. Chọn một mục sẽ tải các lượt cũ và cho phép tiếp tục hội thoại đó; **Hội thoại mới** mở phiên trống, chỉ tạo bản ghi khi gửi câu hỏi hợp lệ. Khi Trainer mở từ màn hình AI Knowledge, ngữ cảnh `GENERAL` không truyền `studentId` và không tự chọn học viên; ngữ cảnh `PERSONAL` yêu cầu Trainer chọn học viên cụ thể trước khi mở hội thoại cho `studentId` đó. Danh sách có trạng thái đang tải, trống và lỗi kèm thử lại. Đổi tài khoản/capability/ngữ cảnh xóa state và hủy request cũ; Backend vẫn kiểm quyền khi liệt kê và mở chi tiết. API hiện giới hạn 50 hội thoại gần đây, không phải toàn bộ lịch sử phân trang.
+
 ## Navigation invariants
 
 - Coaching Mode không phải destination cố định; nó là context thể hiện trong Profile, Goal và Plan.

@@ -1,0 +1,153 @@
+Báo cáo xác minh runner evaluation, đối soát task-225, kiểm chứng answerBasis/grounding và kế  
+  hoạch chạy bù (0 paid provider calls trong task này; không thay đổi Git index/history).        
+  ──────                                                                                         
+  1. Mức độ sẵn sàng của Evaluation Runner                                                       
+                                                                                                 
+  • Kết luận: ĐỦ ĐIỀU KIỆN KỸ THUẬT để chạy bù trên môi trường cô lập, nhưng chưa được phép gọi  
+  paid provider cho tới khi đối soát OpenAI Billing và nhận phê duyệt riêng từ chủ dự án.        
+  • Căn cứ đã kiểm chứng trên tools/run_domain_agent_eval.py và                                  
+  tools/test_run_domain_agent_eval.py:                                                           
+      • Preflight trước paid calls: kiểm tra model/endpoint cố định (gpt-4o-mini-2024-07-18,     
+      https://api.openai.com/v1/chat/completions), ngân sách, quyền ghi artifact, health         
+      endpoints, dry-run SQL (schema_check_sql + seed_sql + revoke_sql) bên trong BEGIN; ...     
+      ROLLBACK; trên PostgreSQL cô lập, và chạy bộ authorization 0-chi-phí                       
+      (verify_authorization_preflight + post-revoke 403) trước mọi lượt live.                    
+      • Dự toán giữ chỗ bảo thủ trước dispatch (estimate_conservative_cost_usd): dưới self.lock, 
+      tính chi phí xấu nhất theo byte input (len(raw_body)) + max_completion_tokens, kiểm        
+      measured + reserved + est <= max_cost_usd và cộng vào reserved_cost_usd trước khi gửi      
+      upstream.                                                                                  
+      • Ledger & Crash recovery: ghi + os.fsync() bản ghi event="intent" (kèm local_attempt_id,  
+      case_id, reserved_cost_usd) trước dispatch, ghi + os.fsync() event="outcome" ngay sau nhận 
+      phản hồi/lỗi, rebuild atomically usage-and-cost-summary.json. Intent chưa có outcome       
+      (DISPATCHED_PENDING) sau crash giữa intent và outcome được tính vào unresolved_attempts +  
+      wave_cost_usd_reserved_unsettled, kích hoạt halted_on_unknown_or_cap=True và không bị tính 
+      là $0/miễn phí.                                                                            
+      • Timeout / UNKNOWN / --resume / Retries: retries tính chung vào max_requests &            
+      reserved_cost_usd; timeout hoặc 200 thiếu usage giữ UNKNOWN + halt paid calls (429); --    
+      resume không cộng trùng, khóa mọi case DISPATCHED_PENDING/UNKNOWN/đã chạy; ledger không ghi
+      API key/Authorization/PII thật.                                                            
+                                                                                                 
+                                                                                                 
+  2. Kết quả Đối soát task-225 & Điều Chưa Xác định                                              
+                                                                                                 
+  Chi tiết tại reports/evaluation/domain-live-20261129/domain-live-evaluation-report.md và       
+  reports/evaluation/domain-live-20261129/usage-and-cost-summary.json:                           
+                                                                                                 
+   Case / Turn  │ HTTP FastAPI /     │ Provider │ Số OpenAI requests │ Usage / Cost   │ Usage /
+                │ Gateway đã log     │ requests │ thực tế (gồm tool  │ đã đo          │ Cost
+                │                    │ đã xác   │ loop + retries)    │                │ UNKNOWN
+                │                    │ minh     │                    │                │
+  ──────────────┼────────────────────┼──────────┼────────────────────┼────────────────┼──────────
+   DOM-LIVE-01  │ 1 turn POST        │ 0        │ Không xác định     │ 0 (Gateway     │ OpenAI:
+   (task-225    │ /internal/v1/agent │          │                    │ task-247:      │ UNKNOWN
+   Turn 1 +     │ /turns 200 OK      │          │                    │ $0.00)         │
+   task-247)    │                    │          │                    │                │
+   DOM-LIVE-02  │ 1 turn POST        │ 0        │ Không xác định     │ 0 (task-247:   │ OpenAI:
+   (task-225    │ /internal/v1/agent │          │                    │ $0.00)         │ UNKNOWN
+   Turn 2 +     │ /turns 200 OK      │          │                    │                │
+   task-247)    │                    │          │                    │                │
+   DOM-LIVE-03  │ 1 turn POST        │ 0        │ Không xác định     │ 0 (task-247:   │ OpenAI:
+   (task-225    │ /internal/v1/agent │          │                    │ $0.00)         │ UNKNOWN
+   Turn 3 +     │ /turns 200 OK      │          │                    │                │
+   task-247)    │                    │          │                    │                │
+   AG02-DEV-015 │ 1 turn POST        │ 0        │ Không xác định     │ 0 (task-247:   │ OpenAI:
+   (task-225    │ /internal/v1/agent │          │ (API/gateway 4/4   │ $0.00)         │ UNKNOWN
+   Turn 4 +     │ /turns 200 OK      │          │ 403 = 0 LLM calls) │                │
+   task-247)    │                    │          │                    │                │
+   AG02-DEV-016 │ 0 (task-225 crash  │ 0        │ 0                  │ OpenAI $0.00 · │ $0 (chắc
+   (task-225    │ SQL trước API;     │          │                    │ Cohere $0.00   │ chắn 0
+   chưa gửi +   │ task-247 bị Spring │          │                    │                │ calls)
+   task-247)    │ chặn 6/6 403)      │          │                    │                │
+                                                                                                 
+  • Đã loại bỏ trần cũ "tối đa 14 OpenAI requests" cho task-225:                                 
+  reports/evaluation/domain-live-20261129/isolated-fastapi.log:6-9 chỉ xác nhận 4 HTTP calls tới 
+  /internal/v1/agent/turns, không chứng minh số OpenAI requests thực tế (4 agent turns != 4      
+  OpenAI requests) hay cấu hình cap lúc chạy. Số OpenAI requests và cost thực tế của task-225 là 
+  không xác định (ABORTED_BEFORE_CAPTURE, NOT_VERIFIED / INFRA_FAILURE).                         
+  • Tách riêng 3 khoản ngân sách:                                                                
+      • Verified historical OpenAI (27/11/2026): $0.036246 / trần $0.500000.                     
+      • Verified cost đợt 29/11 (offline/task-247/preflight smoke): $0.000000 (0 paid calls).    
+      • UNKNOWN chưa đối soát (task-225): 4 agent turns (không suy số liệu giả; cần kiểm OpenAI  
+      Billing theo khung 2026-11-28 17:44–17:52 UTC = 2026-11-29 00:44–00:52 UTC+7, model gpt-4o-
+      mini-2024-07-18; aggregate dashboard chỉ để trừ tổng ngân sách còn lại, không phân bổ từng 
+      case).                                                                                     
+      • Cohere giữ riêng $0.060000 / $0.100000 (0 calls).                                        
+                                                                                                 
+                                                                                                 
+  3. Kết quả Kiểm tra answerBasis & Domain Grounding                                             
+                                                                                                 
+  Đã vá đồng bộ cả Python (services/ai-service/app/agent/loop.py) và Spring                      
+  (services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AiA
+  gentConversationService.java) theo nguyên tắc answerBasis chỉ là tự khai báo của model,        
+  Backend/FastAPI bắt buộc đối chiếu observations & citations:                                   
+                                                                                                 
+  • DENIED không thể thành INFORMATION hoặc NOT_FOUND: mọi bước có DENIED trong turn chặn        
+  INFORMATION thành TOOL_ACCESS_DENIED (kể cả khi một tool khác trong turn từng OK);             
+  services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/Agen
+  tToolGatewayService.java kiểm DataScope.WORKOUT_PLAN trước khi truy vấn plan/lịch cho Trainer  
+  (403, không trả NOT_FOUND).                                                                    
+  • NONE & lệch answerBasis bị chặn: INFORMATION cấm answerBasis="NONE", cấm DOMAIN_DATA_OBSERVED
+  khi không có domain tool OK, và cấm DATA_UNAVAILABLE_NOTICE khi không có NOT_FOUND.            
+  • KNOWLEDGE_CITATIONS & Mixed Domain + Search:                                                 
+  services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/Agen
+  tCitationValidator.java đối chiếu runId, presentedIds,                                         
+  documentId/version/sourceId/locator/quoteOrExcerpt và retrieval.isChunkEligible(...) hiện tại; 
+  trộn OK domain + OK search_knowledge thiếu/sai citation vẫn bị chặn UNVERIFIED_CITATION.       
+  • NOT_FOUND & null vs 0: DATA_UNAVAILABLE_NOTICE chỉ cho thông báo thiếu dữ liệu tương ứng; giữ
+  đúng daysSinceLastWorkout=null vs scheduledCount=0; các pattern checks                         
+  (_has_ungrounded_prescription_or_advice / containsUngroundedPrescriptionOrAdvice) là guard     
+  deterministic theo mẫu từ khóa/đơn vị, không thay thế semantic validation đầy đủ.              
+                                                                                                 
+  4. Kiểm thử Đã Chạy Sau Bản Sửa Cuối (0 Paid Calls)                                            
+                                                                                                 
+  • Runner + FastAPI (ruff & pytest): .venv\Scripts\ruff.exe check app tests ..\..               
+  \tools\run_domain_agent_eval.py ..\..\tools\test_run_domain_agent_eval.py (All checks passed!),
+  pytest -q → 142 passed in 12.56s (0 failed, 2 warnings Starlette/TestClient có sẵn).           
+  • Contracts & Eval Harness: npm run validate:contracts PASS (13 schemas, 52 fixtures), npm run 
+  test:contracts 22/22 PASS, npm run test:eval 27/27 PASS.                                       
+  • Backend Selected Suites & Jar Package: .\mvnw.cmd '-Dtest=AgentCitationValidatorTest,        
+  AiAgentConversationAndToolGatewayIntegrationTest,AiAgentCrossLayerHttpE2EIntegrationTest' test 
+  → 16/16 PASS (AiAgentConversationAndToolGatewayIntegrationTest 5,                              
+  services/backend/src/test/java/com/fitnesscoaching/platform/AiAgentCrossLayerHttpE2EIntegration
+  Test.java 9, AgentCitationValidatorTest 2), .\mvnw.cmd package -DskipTests → BUILD SUCCESS.    
+  (Selected suites, không phải toàn bộ Backend test suite.)                                      
+  • Runner --mode preflight smoke (0 paid calls): Exit 0 (preflight_passed=true,                 
+  sql_dry_run_passed=true, cross_user_get_conv=403, cross_user_send_turn=403,                    
+  forged_subject_create_conv=403, unlinked_trainer_create_conv=403, gateway_forged_subject=403,  
+  proposal_disabled_status=DENIED, revoked_turn_status=403).                                     
+                                                                                                 
+  5. File Thay đổi, git status & Tài nguyên Còn chạy                                             
+                                                                                                 
+  • Branch / HEAD: feat/fitness-agent-upgrade · 2e55e7b578f4674a7a3eec66b96b2766db9d3c36.        
+  • git status --short (14 modified, 6 untracked paths):                                         
+      • M: contracts/ai-schemas/agent-turn-response.schema.json, docs/07-development/agent-      
+      upgrade-progress.md, services/ai-service/app/agent/{loop.py,model_adapter.py,prompts.py,   
+      schemas.py,tools.py}, services/ai-service/tests/{agent_http_fixture.py,test_agent_loop.py},
+      services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/
+      {AgentToolGatewayService.java,AiAgentConversationService.java},                            
+      services/backend/src/test/java/com/fitnesscoaching/platform/{AiAgentConversationAndToolGate
+      wayIntegrationTest.java,AiAgentCrossLayerHttpE2EIntegrationTest.java}, tools/README.md.    
+      • ??: docs/07-development/agent-upgrade-pause-checkpoint-2026-11-29.md,                    
+      docs/08-ai/agent-domain-live-compensation-plan-2026-11-29.md,                              
+      docs/08-ai/agent-human-review-pack-2026-11-29.md, reports/evaluation/domain-live-20261129/,
+      tools/run_domain_agent_eval.py, tools/test_run_domain_agent_eval.py.                       
+  • Tài nguyên testbed: Trống hoàn toàn (docker ps -a --filter "name=ag-dom" trống; không có     
+  process LISTENING trên 15435/15436/18001/18002/18081/18082/18099; cổng host                    
+  5432/5433/6379/8000/8080 giữ nguyên).                                                          
+                                                                                                 
+  6. Kế hoạch Chạy bù & Câu hỏi Cần Bạn Xác nhận                                                 
+                                                                                                 
+  Kế hoạch chi tiết (model cố định, cap <= 4 turns / <= 12 OpenAI requests gồm retry / +$0.01 / 0
+  Cohere, lệnh --mode preflight & --mode live-compensation, AG02-DEV-015 API 403 vẫn tính PASS,  
+  AG02-DEV-016 giữ 0-chi-phí, stop/resume/cleanup) xem tại                                       
+  docs/08-ai/agent-domain-live-compensation-plan-2026-11-29.md. Gates G0–G6 tiếp tục giữ mở.     
+                                                                                                 
+  Trước khi chạy bất kỳ paid call nào, vui lòng xác nhận 2 điểm sau (chỉ cần số liệu tổng, không 
+  cần API key hay thông tin thanh toán):                                                         
+                                                                                                 
+  1. Số đối soát task-225: Trong khung 2026-11-28 17:44–17:52 UTC (2026-11-29 00:44–00:52 giờ VN)
+  trên OpenAI Usage/Billing (gpt-4o-mini-2024-07-18), tổng requests/tokens/chi phí (USD) ghi nhận
+  là bao nhiêu?                                                                                  
+  2. Phê duyệt chạy bù: Bạn có đồng ý cho phép thực thi đúng lượt chạy bù trên testbed cô lập với
+  giới hạn <= 4 agent turns, <= 12 OpenAI requests (gồm retry), <= $0.01 bổ sung (không vượt tổng
+  trần $0.50 sau khi trừ mục 1), 0 Cohere calls, dừng ngay khi gặp UNKNOWN không?   
