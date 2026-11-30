@@ -1,0 +1,22 @@
+{
+  "auth_preflight": {
+    "cross_user_get_conv": 403,
+    "cross_user_send_turn": 403,
+    "forged_subject_create_conv": 403,
+    "unlinked_trainer_create_conv": 403,
+    "gateway_forged_subject": 403,
+    "proposal_disabled_status": "DENIED",
+    "paid_calls": 0
+  },
+  "corpus_stats": {
+    "active_versions": 9,
+    "queued_or_running": 0,
+    "succeeded_runs": 9,
+    "failed_runs": 0,
+    "ready_chunks": 29,
+    "matching_vectors": 29
+  },
+  "c2_status": 200,
+  "revoked_turn_status": 403,
+  "paid_calls": 0
+}

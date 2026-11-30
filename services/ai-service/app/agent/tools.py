@@ -19,6 +19,26 @@ from app.rag.pipeline import RetrievalPipeline
 from app.rag.retriever import RetrievedChunkDto
 
 logger = logging.getLogger(__name__)
+MAX_OBSERVATION_DATA_CHARS = 12000
+
+
+def _bound_observation_data(data: dict[str, Any]) -> dict[str, Any]:
+    """Keep backend domain observation payloads within bounded size before passing to the model."""
+    serialized = json.dumps(data, ensure_ascii=False)
+    if len(serialized) <= MAX_OBSERVATION_DATA_CHARS:
+        return data
+    bounded: dict[str, Any] = {}
+    for k, v in data.items():
+        if isinstance(v, list):
+            bounded[k] = v[:5]
+        elif isinstance(v, str) and len(v) > 300:
+            bounded[k] = v[:300]
+        else:
+            bounded[k] = v
+    bounded["_truncated"] = True
+    if len(json.dumps(bounded, ensure_ascii=False)) <= MAX_OBSERVATION_DATA_CHARS:
+        return bounded
+    return {"_truncated": True, "summaryKeys": list(data.keys())[:20]}
 
 
 class SearchKnowledgeArgs(BaseModel):
@@ -87,15 +107,22 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "search_knowledge",
-            "description": "Tìm kiếm tài liệu kiến thức thể hình ACTIVE được phép cho câu hỏi kỹ thuật/nguyên tắc tập.",
+            "description": (
+                "Tìm kiếm tài liệu kiến thức thể hình ACTIVE được phép cho câu hỏi kỹ thuật/nguyên tắc tập. "
+                "Nên dùng thuật ngữ chuẩn hóa về nhóm đối tượng và chủ đề (ví dụ người trưởng thành, aerobic, tăng cường cơ, cân nặng, ít vận động) "
+                "và có thể chọn limit từ 5 đến 10 khi cần lấy đủ bảng khuyến nghị hoặc tinh chỉnh lượt tìm thứ hai."
+            ),
             "strict": True,
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "query": {"type": "string"},
+                    "query": {
+                        "type": "string",
+                        "description": "Truy vấn tìm kiếm chuẩn hóa theo nhóm đối tượng/chủ đề (tránh chỉ giữ một con số hẹp như tuổi đơn lẻ nếu là hướng dẫn chung).",
+                    },
                     "limit": {
                         "type": "integer",
-                        "description": "Số lượng đoạn tài liệu mục tiêu (mặc định và tối thiểu theo policy hệ thống là 5, tối đa 10).",
+                        "description": "Số lượng đoạn tài liệu mục tiêu (mặc định và tối thiểu theo policy hệ thống là 5, tối đa 10; dùng 8-10 nếu lượt đầu chỉ ra phần mở đầu/giới hạn).",
                     },
                 },
                 "required": ["query", "limit"],
@@ -107,7 +134,11 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_current_plan",
-            "description": "Đọc kế hoạch tập luyện hiện tại của học viên trong phạm vi quyền được cấp.",
+            "description": (
+                "Đọc kế hoạch tập luyện đang hoạt động hiện tại của học viên trong phạm vi quyền được cấp. "
+                "Lưu ý: nếu trả về NOT_FOUND chỉ có nghĩa chưa có giáo án đang hoạt động, KHÔNG chứng minh lịch tập tương lai trống; "
+                "muốn kiểm tra lịch N ngày tới phải gọi get_availability."
+            ),
             "strict": True,
             "parameters": {
                 "type": "object",
@@ -121,7 +152,10 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_progress_summary",
-            "description": "Đọc tóm tắt tiến độ và chỉ số từ Progress Engine trong cửa sổ ngày.",
+            "description": (
+                "Đọc tóm tắt tiến độ LỊCH SỬ (chỉ cửa sổ quá khứ từ fromDate đến toDate kết thúc tại hôm nay) từ Progress Engine. "
+                "Tool này KHÔNG chứa lịch tập tương lai; muốn biết lịch tập N ngày tới bắt buộc phải gọi get_availability."
+            ),
             "strict": True,
             "parameters": {
                 "type": "object",
@@ -137,7 +171,10 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_availability",
-            "description": "Đọc lịch tập dự kiến và xung đột lịch trong cửa sổ ngày.",
+            "description": (
+                "Đọc lịch tập ĐÃ LÊN LỊCH TRONG TƯƠNG LAI (`days` ngày tới tính từ thời điểm hiện tại) cùng `scheduledCount`. "
+                "Bắt buộc gọi tool này khi trả lời câu hỏi về số buổi/lịch tập sắp tới trong N ngày tới."
+            ),
             "strict": True,
             "parameters": {
                 "type": "object",
@@ -420,9 +457,9 @@ class ToolGateway:
                 obs = ToolObservation(
                     toolName=tool_name,
                     status=status_val,
-                    summary=str(body.get("summary", "Tool executed.")),
-                    data=body.get("data", {}) or {},
-                    sourceRefs=body.get("sourceRefs", []) or [],
+                    summary=str(body.get("summary", "Tool executed."))[:500],
+                    data=_bound_observation_data(body.get("data", {}) or {}),
+                    sourceRefs=list(body.get("sourceRefs", []) or [])[:20],
                 )
                 return obs, [], draft
         except (httpx.HTTPError, ValueError, OSError) as exc:

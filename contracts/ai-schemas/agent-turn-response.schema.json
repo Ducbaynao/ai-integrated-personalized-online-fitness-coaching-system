@@ -241,6 +241,17 @@
       "title": "Reasoncode",
       "type": "string"
     },
+    "answerBasis": {
+      "default": "NONE",
+      "enum": [
+        "KNOWLEDGE_CITATIONS",
+        "DOMAIN_DATA_OBSERVED",
+        "DATA_UNAVAILABLE_NOTICE",
+        "NONE"
+      ],
+      "title": "Answerbasis",
+      "type": "string"
+    },
     "answer": {
       "default": "",
       "title": "Answer",

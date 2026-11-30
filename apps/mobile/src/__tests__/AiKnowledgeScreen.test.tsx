@@ -8,8 +8,9 @@ import { ApiError } from '@/types/auth';
 import { F01KnowledgeQueryResponse, AiRunResponse } from '@/types/aiKnowledge';
 
 const mockBack = jest.fn();
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, push: mockPush }),
 }));
 
 jest.mock('@/features/auth/AuthContext', () => ({
@@ -827,10 +828,16 @@ describe('AiKnowledgeScreen', () => {
     const tree = renderScreen();
     await settle();
 
-    // Switch to PERSONAL context tab
+    // Switch to PERSONAL context tab and explicitly select student
     const personalTab = tree.root.findByProps({ testID: 'ai-knowledge-context-personal-tab' });
     renderer.act(() => {
       personalTab.props.onPress();
+    });
+    const studentChip = tree.root.findByProps({
+      testID: 'ai-knowledge-student-option-student-revoked',
+    });
+    renderer.act(() => {
+      studentChip.props.onPress();
     });
 
     const input = tree.root.findByProps({ testID: 'ai-knowledge-question-input' });
@@ -856,5 +863,90 @@ describe('AiKnowledgeScreen', () => {
     await settle();
 
     expect(coachingApi.getRelationships).toHaveBeenCalledTimes(2);
+  });
+
+  it('Trainer Mode: opening conversation respects GENERAL vs selected PERSONAL student and never auto-picks a student', async () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: defaultTrainerUser,
+      activeCapability: 'TRAINER',
+    });
+    (coachingApi.getRelationships as jest.Mock).mockResolvedValue({
+      items: [
+        {
+          id: 'rel-1',
+          studentId: 'student-A-id',
+          trainerId: 'trainer-self-id',
+          status: 'ACTIVE',
+          counterparty: { userId: 'student-A-id', displayName: 'Học viên A' },
+        },
+        {
+          id: 'rel-2',
+          studentId: 'student-B-id',
+          trainerId: 'trainer-self-id',
+          status: 'ACTIVE',
+          counterparty: { userId: 'student-B-id', displayName: 'Học viên B' },
+        },
+      ],
+      page: 0,
+      size: 20,
+    });
+
+    const tree = renderScreen();
+    await settle();
+
+    // 1. In GENERAL mode (even when managed students exist), open conversation without studentId
+    const openConvBtn = tree.root.findByProps({
+      testID: 'ai-knowledge-open-conversation-button',
+    });
+    renderer.act(() => {
+      openConvBtn.props.onPress();
+    });
+    expect(mockPush).toHaveBeenCalledWith('/(app)/ai-knowledge/conversation');
+
+    // 2. Switch to PERSONAL mode without choosing any student -> block opening & show error
+    mockPush.mockClear();
+    const personalTab = tree.root.findByProps({ testID: 'ai-knowledge-context-personal-tab' });
+    renderer.act(() => {
+      personalTab.props.onPress();
+    });
+    await settle();
+
+    renderer.act(() => {
+      openConvBtn.props.onPress();
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+    const errorCard = tree.root.findByProps({ testID: 'ai-knowledge-error-state' });
+    expect(
+      errorCard.findAll(
+        (n) =>
+          n.props.children === 'Vui lòng chọn học viên trước khi mở hội thoại theo ngữ cảnh học viên.'
+      ).length
+    ).toBeGreaterThanOrEqual(1);
+
+    // 3. Select Student B -> pass exact studentId
+    const studentChipB = tree.root.findByProps({
+      testID: 'ai-knowledge-student-option-student-B-id',
+    });
+    renderer.act(() => {
+      studentChipB.props.onPress();
+    });
+    renderer.act(() => {
+      openConvBtn.props.onPress();
+    });
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(app)/ai-knowledge/conversation',
+      params: { studentId: 'student-B-id' },
+    });
+
+    // 4. Switch back to GENERAL mode -> never leak previously selected studentId
+    mockPush.mockClear();
+    const generalTab = tree.root.findByProps({ testID: 'ai-knowledge-context-general-tab' });
+    renderer.act(() => {
+      generalTab.props.onPress();
+    });
+    renderer.act(() => {
+      openConvBtn.props.onPress();
+    });
+    expect(mockPush).toHaveBeenCalledWith('/(app)/ai-knowledge/conversation');
   });
 });

@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, View, useColorScheme } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -162,7 +162,7 @@ export function MyCoachingQrScreen() {
       const pngBytes = encodeQrMatrixToPngBytes(qrUriToSave);
       tempFile = new File(Paths.cache, `coaching-qr-${selectedRole.toLowerCase()}-${Date.now()}.png`);
       tempFile.write(pngBytes);
-      await MediaLibrary.Asset.create(tempFile.uri);
+      await MediaLibrary.saveToLibraryAsync(tempFile.uri);
       if (!mountedRef.current || userIdRef.current !== startedUserId) return;
       setSaveFeedback({
         contextKey: startedContextKey,

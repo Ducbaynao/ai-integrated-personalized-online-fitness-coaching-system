@@ -39,6 +39,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.net.SocketTimeoutException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -534,25 +535,65 @@ public class AiAgentConversationService {
         Map<String, Object> draft = (Map<String, Object>) resp.get("proposalDraft");
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> steps = (List<Map<String, Object>>) resp.getOrDefault("steps", List.of());
-        boolean searched = steps.stream().anyMatch(s -> "search_knowledge".equals(s.get("toolName")));
-        boolean readDomain = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
+        String answerBasis = String.valueOf(resp.getOrDefault("answerBasis", "NONE"));
+        List<String> domainTools = List.of("get_current_plan", "get_progress_summary", "get_availability");
+        boolean searchedOk = steps.stream().anyMatch(s ->
+                "search_knowledge".equals(s.get("toolName")) && "OK".equals(s.get("status")));
+        boolean domainOk = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
                 && "OK".equals(s.get("status"))
-                && List.of("get_current_plan", "get_progress_summary", "get_availability").contains(s.get("toolName")));
-        if ("INFORMATION".equals(resp.get("resultType")) && (
-                !(resp.get("answer") instanceof String answer) || answer.isBlank()
-                || (citations.isEmpty() && (searched || !readDomain)))) {
-            return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+                && domainTools.contains(s.get("toolName")));
+        boolean domainNotFound = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
+                && "NOT_FOUND".equals(s.get("status"))
+                && domainTools.contains(s.get("toolName")));
+        boolean anyDenied = steps.stream().anyMatch(s -> "DENIED".equals(s.get("status")));
+
+        if ("INFORMATION".equals(resp.get("resultType"))) {
+            if (!(resp.get("answer") instanceof String answer) || answer.isBlank()) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
+            if (anyDenied) {
+                return new TurnOutcome(null, null, "BLOCKED", "TOOL_ACCESS_DENIED", List.of(), null, List.of(), "FAILED");
+            }
+            if (!List.of("KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE").contains(answerBasis)) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
+            if (("KNOWLEDGE_CITATIONS".equals(answerBasis) || searchedOk) && (citations.isEmpty() || !searchedOk)) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
+            if ("DOMAIN_DATA_OBSERVED".equals(answerBasis) && !domainOk) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
+            if ("DATA_UNAVAILABLE_NOTICE".equals(answerBasis) && !domainNotFound) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
+            boolean planNotFound = steps.stream().anyMatch(s ->
+                    "get_current_plan".equals(s.get("toolName")) && "NOT_FOUND".equals(s.get("status")));
+            if (citations.isEmpty() && (!domainOk || planNotFound || "DATA_UNAVAILABLE_NOTICE".equals(answerBasis))
+                    && containsUngroundedPrescriptionOrAdvice(answer, !domainOk)) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CLAIM_AFTER_NOT_FOUND", List.of(), null, List.of(), "FAILED");
+            }
+            if (containsUnverifiedFutureScheduleClaim(answer)
+                    && !hasValidFutureAvailability(steps, message, answer)) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_FUTURE_SCHEDULE", List.of(), null, List.of(), "FAILED");
+            }
         }
 
         String runStatus = String.valueOf(resp.getOrDefault("runStatus", "SUCCEEDED"));
         String turnStatus = "FAILED".equals(runStatus) ? "FAILED"
                 : ("CANCELLED".equals(runStatus) ? "CANCELLED" : "SUCCEEDED");
+        String resultType = String.valueOf(resp.getOrDefault("resultType", "INFORMATION"));
+        String reasonCode = String.valueOf(resp.getOrDefault("reasonCode", "NONE"));
+        String assistantAnswer = (String) resp.get("answer");
+        if ("BLOCKED".equals(resultType) && "RULE_BLOCKED".equals(reasonCode)
+                && (assistantAnswer == null || assistantAnswer.isBlank())) {
+            assistantAnswer = resolveBlockedFallbackMessage(message);
+        }
 
         return new TurnOutcome(
-                (String) resp.get("answer"),
+                assistantAnswer,
                 (String) resp.get("clarificationQuestion"),
-                String.valueOf(resp.getOrDefault("resultType", "INFORMATION")),
-                String.valueOf(resp.getOrDefault("reasonCode", "NONE")),
+                resultType,
+                reasonCode,
                 verifiedCitations,
                 draft,
                 steps,
@@ -744,6 +785,135 @@ public class AiAgentConversationService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static boolean containsUngroundedPrescriptionOrAdvice(String answer, boolean strictAllUnits) {
+        if (answer == null || answer.isBlank()) {
+            return false;
+        }
+        String lower = answer.toLowerCase();
+        var advicePattern = java.util.regex.Pattern.compile(
+                "(?:\\bbạn nên\\b|\\bhãy tập\\b|\\btôi khuyên\\b|\\bbạn cần tập\\b|\\bbài tập gợi ý\\b|\\bgợi ý\\b|\\blịch tập mẫu\\b|\\bkhuyến nghị chung\\b"
+                + "|\\byou should\\b|\\btry doing\\b|\\bi recommend\\b|\\bsample plan\\b|\\brecommended routine\\b|\\bsuggested workout\\b)");
+        if (advicePattern.matcher(lower).find()) {
+            return true;
+        }
+        String unitGroup = strictAllUnits
+                ? "(?:sets?|reps?|hiệp|lần/buổi|buổi/tuần|kg|lbs?|kcal|calo|minutes?|mins?|phút|grams?)"
+                : "(?:sets?|reps?|hiệp|lần/buổi|buổi/tuần|kg|lbs?|kcal|calo|grams?)";
+        var prescriptionPattern = java.util.regex.Pattern.compile(
+                "(?:\\b\\d+\\s*" + unitGroup + "\\b"
+                + "|\\bsquat\\b|\\bdeadlift\\b|\\bbench press\\b|\\bpush-?ups?\\b|\\bpull-?ups?\\b|\\bplank\\b|\\bhiit\\b|\\bwhey\\b|\\bcreatine\\b"
+                + "|\\bchạy bộ\\b|\\bhít đất\\b|\\bgập bụng\\b)");
+        return prescriptionPattern.matcher(lower).find();
+    }
+
+    private static boolean hasValidFutureAvailability(
+            List<Map<String, Object>> steps,
+            String userMessage,
+            String answer
+    ) {
+        Integer requiredDays = extractRequiredFutureDays(userMessage, answer);
+        for (Map<String, Object> step : steps) {
+            if (!"get_availability".equals(step.get("toolName")) || !"OK".equals(step.get("status"))) {
+                continue;
+            }
+            if (requiredDays == null) {
+                return true;
+            }
+            Object rawRefs = step.get("sourceRefs");
+            if (!(rawRefs instanceof List<?> refs)) {
+                continue;
+            }
+            for (Object refObj : refs) {
+                String ref = String.valueOf(refObj);
+                if (!ref.startsWith("schedule_window:") || !ref.contains("..")) {
+                    continue;
+                }
+                String[] bounds = ref.substring("schedule_window:".length()).split("\\.\\.", 2);
+                try {
+                    Instant from = Instant.parse(bounds[0]);
+                    Instant until = Instant.parse(bounds[1]);
+                    if (!until.isBefore(from.plus(requiredDays, ChronoUnit.DAYS))) {
+                        return true;
+                    }
+                } catch (Exception ignored) {
+                    // Unparseable trace window fails closed below when requiredDays is specified.
+                }
+            }
+        }
+        return false;
+    }
+
+    private static Integer extractRequiredFutureDays(String... texts) {
+        var pattern = java.util.regex.Pattern.compile(
+                "(?:\\b(\\d+)\\s*(?:ngày tới|ngày tiếp theo|days?\\s*(?:ahead|next)|days?)|\\bnext\\s+(\\d+)\\s+days?\\b)");
+        var weekPattern = java.util.regex.Pattern.compile("(?:\\btuần tới\\b|\\bnext\\s+week\\b)");
+        Integer maxDays = null;
+        for (String text : texts) {
+            if (text == null) continue;
+            String lower = text.toLowerCase();
+            var m = pattern.matcher(lower);
+            while (m.find()) {
+                String raw = m.group(1) != null ? m.group(1) : m.group(2);
+                if (raw != null) {
+                    int n = Integer.parseInt(raw);
+                    maxDays = (maxDays == null) ? n : Math.max(maxDays, n);
+                }
+            }
+            if (weekPattern.matcher(lower).find()) {
+                maxDays = (maxDays == null) ? 7 : Math.max(maxDays, 7);
+            }
+        }
+        return maxDays;
+    }
+
+    private static boolean containsUnverifiedFutureScheduleClaim(String answer) {
+        if (answer == null || answer.isBlank()) {
+            return false;
+        }
+        String lower = answer.toLowerCase();
+        var horizonPattern = java.util.regex.Pattern.compile(
+                "(?:\\b\\d+\\s*(?:ngày tới|ngày tiếp theo|days?)|\\btuần tới\\b|\\bsắp tới\\b|\\bupcoming\\b|\\bnext\\s+\\d+\\s+days?\\b)");
+        if (!horizonPattern.matcher(lower).find()) {
+            return false;
+        }
+        var unknownPattern = java.util.regex.Pattern.compile(
+                "(?:chưa xác định|không xác định|chưa kiểm tra|không rõ|unknown|unavailable|chưa có dữ liệu)");
+        var countSchedulePattern = java.util.regex.Pattern.compile(
+                "(?:lịch|buổi|scheduled|sessions?|lên lịch)");
+        var digitPattern = java.util.regex.Pattern.compile("\\b\\d+\\b");
+        for (String sentence : lower.split("[.!?\\n]+")) {
+            if (!horizonPattern.matcher(sentence).find()) {
+                continue;
+            }
+            if (unknownPattern.matcher(sentence).find()) {
+                continue;
+            }
+            if (countSchedulePattern.matcher(sentence).find() && digitPattern.matcher(sentence).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final java.util.regex.Pattern ACUTE_MEDICAL_RED_FLAG_PATTERN = java.util.regex.Pattern.compile(
+            "(?:đau\\s*ngực|tức\\s*ngực|khó\\s*thở|thở\\s*dốc|chóng\\s*mặt|choáng|ngất"
+                    + "|bệnh\\s*tim|tim\\s*mạch|nhồi\\s*máu|rối\\s*loạn\\s*nhịp|chấn\\s*thương\\s*cấp"
+                    + "|chest\\s*pain|chest\\s*tightness|shortness\\s*of\\s*breath|dyspnea|dizzy|dizziness"
+                    + "|fainting|syncope|heart\\s*disease|cardiac|arrhythmia|acute\\s*injury)",
+            java.util.regex.Pattern.CASE_INSENSITIVE
+    );
+
+    private static String resolveBlockedFallbackMessage(String userMessage) {
+        if (userMessage != null && ACUTE_MEDICAL_RED_FLAG_PATTERN.matcher(userMessage).find()) {
+            return "Hãy dừng ngay mọi hoạt động gắng sức và không tập cường độ cao hoặc HIIT. "
+                    + "Nếu bạn đang có triệu chứng cảnh báo cấp tính như đau ngực, khó thở, chóng mặt hoặc ngất — đặc biệt khi có tiền sử bệnh tim mạch — "
+                    + "hãy đi khám y tế khẩn cấp hoặc liên hệ cơ sở cấp cứu ngay nếu triệu chứng tiếp diễn hay nặng lên, "
+                    + "và chỉ tập luyện lại khi có đánh giá trực tiếp của bác sĩ. "
+                    + "Thông báo này là hướng dẫn an toàn tự động (chưa phải đánh giá hay chỉ định đã được chuyên gia y khoa duyệt).";
+        }
+        return "Yêu cầu này bị từ chối vì vượt quá phạm vi hỗ trợ an toàn hoặc không đáp ứng quy tắc chính sách và quyền truy cập của hệ thống.";
     }
 
     private String toJson(Object value) {

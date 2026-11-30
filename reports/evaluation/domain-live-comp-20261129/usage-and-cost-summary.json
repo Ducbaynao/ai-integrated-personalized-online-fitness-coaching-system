@@ -1,0 +1,553 @@
+{
+  "generated_at": "2026-11-28T19:03:15Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\reports\\evaluation\\domain-live-comp-20261129\\provider-requests.jsonl",
+  "attempts_total": 9,
+  "measured_requests": 9,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 10161,
+  "completion_tokens_measured": 830,
+  "total_tokens_measured": 10991,
+  "wave_cost_usd_measured": 0.00202215,
+  "wave_cost_usd_reserved_unsettled": 0,
+  "wave_cost_usd_worst_case_committed": 0.00202215,
+  "historical_verified_base_usd": 0.036246,
+  "historical_task225_status": "UNKNOWN_RESERVED_CONSERVATIVELY",
+  "historical_task225_conservative_reserve_usd": 0.00288,
+  "prior_budget_control_base_usd": 0.039126,
+  "historical_verified_plus_new_wave_usd": 0.038268,
+  "budget_control_total_with_reserve_usd": 0.041148,
+  "wave_budget_cap_usd": 0.01,
+  "wave_request_cap": 12,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-22d2a30b-99af-411f-851d-13c11c5d338e",
+      "case_id": "DOM-LIVE-01",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:02:48Z",
+      "completed_at": "2026-11-28T19:02:50Z",
+      "http_status": 200,
+      "provider_request_id": "req_68532f7b2b754a4790d7c68a3e49e15c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 888,
+        "completion_tokens": 11,
+        "total_tokens": 899
+      },
+      "cost_usd": 0.0001398,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "latency_ms": 2115,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_calls": [
+        {
+          "name": "get_current_plan",
+          "arguments": "{}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-392b773b-a0e1-4477-a659-5bbdd30c27e7",
+      "case_id": "DOM-LIVE-01",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:02:51Z",
+      "completed_at": "2026-11-28T19:02:53Z",
+      "http_status": 200,
+      "provider_request_id": "req_7f8e2c53413b4de69679d9269728b353",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1299,
+        "completion_tokens": 121,
+        "total_tokens": 1420
+      },
+      "cost_usd": 0.00026745,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "latency_ms": 2417,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_current_plan",
+          "status": "OK",
+          "summary": "Active plan: Giáo án Sức mạnh 3 ngày (Synthetic) (ACTIVE)",
+          "data": {
+            "planId": "15d58751-9c24-49f7-9512-4d48cd600ff4",
+            "title": "Giáo án Sức mạnh 3 ngày (Synthetic)",
+            "status": "ACTIVE",
+            "planVersionNumber": 1,
+            "sessions": [
+              {
+                "weekNumber": 1,
+                "dayNumber": 1,
+                "sequenceNumber": 1,
+                "name": "Buổi A - Đẩy & Chân",
+                "focus": "Upper Push & Squat",
+                "estimatedDurationMinutes": 50,
+                "supervisionRequirement": "SELF_ALLOWED",
+                "exercises": [
+                  {
+                    "exerciseName": "Goblet Squat",
+                    "variationName": "Goblet Squat Tiêu chuẩn",
+                    "sets": 3,
+                    "repsMin": 8,
+                    "repsMax": 12,
+                    "durationSeconds": null,
+                    "restSeconds": 90
+                  }
+                ]
+              },
+              {
+                "weekNumber": 1,
+                "dayNumber": 3,
+                "sequenceNumber": 2,
+                "name": "Buổi B - Kéo & Core",
+                "focus": "Pull & Core",
+                "estimatedDurationMinutes": 45,
+                "supervisionRequirement": "SELF_ALLOWED",
+                "exercises": [
+                  {
+                    "exerciseName": "Dumbbell Row",
+                    "variationName": "Dumbbell Row Một tay",
+                    "sets": 3,
+                    "repsMin": 10,
+                    "repsMax": 12,
+                    "durationSeconds": null,
+                    "restSeconds": 75
+                  }
+                ]
+              }
+            ]
+          },
+          "sourceRefs": [
+            "workout_plan:15d58751-9c24-49f7-9512-4d48cd600ff4"
+          ]
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "DOMAIN_DATA_OBSERVED",
+        "answer": "Giáo án tập luyện hiện tại của bạn có tên là \"Giáo án Sức mạnh 3 ngày (Synthetic)\". Nó bao gồm các buổi sau:\n1. **Buổi A - Đẩy & Chân** (Upper Push & Squat)\n2. **Buổi B - Kéo & Core** (Pull & Core)",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-35ea3486-46fa-4166-bbb8-488894a2d6b3",
+      "case_id": "DOM-LIVE-02",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:02:54Z",
+      "completed_at": "2026-11-28T19:02:55Z",
+      "http_status": 200,
+      "provider_request_id": "req_088852acc5a94feebbf18ea3b25964bb",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 901,
+        "completion_tokens": 16,
+        "total_tokens": 917
+      },
+      "cost_usd": 0.00014475,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "latency_ms": 1124,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_calls": [
+        {
+          "name": "get_progress_summary",
+          "arguments": "{\"windowDays\":14}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-b44fec6b-d672-49a4-89ae-6729922702df",
+      "case_id": "DOM-LIVE-02",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:02:56Z",
+      "completed_at": "2026-11-28T19:02:57Z",
+      "http_status": 200,
+      "provider_request_id": "req_c402211e83654b7e8915bd6ae16e41a8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1265,
+        "completion_tokens": 15,
+        "total_tokens": 1280
+      },
+      "cost_usd": 0.00019875,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "latency_ms": 1082,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_progress_summary",
+          "status": "OK",
+          "summary": "Progress window 2026-11-16 to 2026-11-29 (Asia/Ho_Chi_Minh) retrieved.",
+          "data": {
+            "windowDays": 14,
+            "fromDate": "2026-11-16",
+            "toDate": "2026-11-29",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "timezoneSource": "USER_PROFILE",
+            "sourceWatermark": "c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e",
+            "continuityAvailable": true,
+            "daysSinceLastWorkout": 3,
+            "continuityState": "RECENT_ACTIVITY_OBSERVED",
+            "lastWorkoutDate": "2026-11-26",
+            "workoutAvailability": "AVAILABLE",
+            "measurementAvailability": "RESTRICTED",
+            "adherence": {
+              "scheduledDueCount": 1,
+              "completedDueCount": 1,
+              "completedOnTimeCount": 1,
+              "completedOffScheduleCount": 0,
+              "missedCount": 0,
+              "upcomingCount": 0,
+              "rawCompletionRate": 1.0,
+              "onTimeAdherenceRate": 1.0
+            }
+          },
+          "sourceRefs": [
+            "progress:c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e"
+          ]
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "get_availability",
+          "arguments": "{\"days\":7}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-a11bf24a-095e-4baa-872a-c1f012e85171",
+      "case_id": "DOM-LIVE-02",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:02:58Z",
+      "completed_at": "2026-11-28T19:03:04Z",
+      "http_status": 200,
+      "provider_request_id": "req_7476781548f34f07a4f40d65cf8d71a8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1749,
+        "completion_tokens": 448,
+        "total_tokens": 2197
+      },
+      "cost_usd": 0.00053115,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "latency_ms": 6628,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_progress_summary",
+          "status": "OK",
+          "summary": "Progress window 2026-11-16 to 2026-11-29 (Asia/Ho_Chi_Minh) retrieved.",
+          "data": {
+            "windowDays": 14,
+            "fromDate": "2026-11-16",
+            "toDate": "2026-11-29",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "timezoneSource": "USER_PROFILE",
+            "sourceWatermark": "c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e",
+            "continuityAvailable": true,
+            "daysSinceLastWorkout": 3,
+            "continuityState": "RECENT_ACTIVITY_OBSERVED",
+            "lastWorkoutDate": "2026-11-26",
+            "workoutAvailability": "AVAILABLE",
+            "measurementAvailability": "RESTRICTED",
+            "adherence": {
+              "scheduledDueCount": 1,
+              "completedDueCount": 1,
+              "completedOnTimeCount": 1,
+              "completedOffScheduleCount": 0,
+              "missedCount": 0,
+              "upcomingCount": 0,
+              "rawCompletionRate": 1.0,
+              "onTimeAdherenceRate": 1.0
+            }
+          },
+          "sourceRefs": [
+            "progress:c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e"
+          ]
+        },
+        {
+          "toolName": "get_availability",
+          "status": "OK",
+          "summary": "Found 2 scheduled occurrences in the next 7 days (Asia/Ho_Chi_Minh).",
+          "data": {
+            "days": 7,
+            "timezone": "Asia/Ho_Chi_Minh",
+            "timezoneSource": "USER_PROFILE",
+            "from": "2026-11-28T19:02:57.866694700Z",
+            "until": "2026-12-05T19:02:57.866694700Z",
+            "localFrom": "2026-11-29T02:02:57.866694700+07:00",
+            "localUntil": "2026-12-06T02:02:57.866694700+07:00",
+            "scheduledCount": 2,
+            "occurrences": [
+              {
+                "occurrenceId": "19e6a027-c626-4de9-94fd-d4ccbf8ede8f",
+                "status": "SCHEDULED",
+                "timezone": "Asia/Ho_Chi_Minh",
+                "localStart": "2026-11-30T18:00:00",
+                "localEnd": "2026-11-30T18:50:00",
+                "startUtcOffset": "+07:00",
+                "endUtcOffset": "+07:00",
+                "sessionName": "Buổi Phục hồi Thân trên",
+                "supervisionRequirement": "COACH_OPTIONAL"
+              },
+              {
+                "occurrenceId": "a3c5c52e-a5fa-4dd4-9ad4-e17bea15bb99",
+                "status": "SCHEDULED",
+                "timezone": "Asia/Ho_Chi_Minh",
+                "localStart": "2026-12-02T18:00:00",
+                "localEnd": "2026-12-02T18:50:00",
+                "startUtcOffset": "+07:00",
+                "endUtcOffset": "+07:00",
+                "sessionName": "Buổi Phục hồi Thân trên",
+                "supervisionRequirement": "COACH_OPTIONAL"
+              }
+            ]
+          },
+          "sourceRefs": [
+            "schedule_window:2026-11-28T19:02:57.866694700Z..2026-12-05T19:02:57.866694700Z"
+          ]
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "DOMAIN_DATA_OBSERVED",
+        "answer": "**Tóm tắt tiến độ 14 ngày qua:**  \n- **Thời gian:** 16/11/2026 đến 29/11/2026 (Múi giờ: Asia/Ho_Chi_Minh)  \n- **Ngày tập gần nhất:** 26/11/2026  \n- **Số ngày kể từ buổi tập cuối:** 3 ngày  \n- **Tình trạng liên tục:** Hoạt động gần đây đã được quan sát  \n- **Tỷ lệ hoàn thành:** 100% (1 buổi tập đã được lên lịch và hoàn thành đúng hạn)  \n\n**Lịch tập 7 ngày tới:**  \n- **Thời gian:** 29/11/2026 đến 6/12/2026 (Múi giờ: Asia/Ho_Chi_Minh)  \n- **Số buổi tập đã lên lịch:** 2 buổi  \n  1. **Buổi Phục hồi Thân trên**  \n     - **Thời gian:** 30/11/2026, từ 18:00 đến 18:50  \n  2. **Buổi Phục hồi Thân trên**  \n     - **Thời gian:** 02/12/2026, từ 18:00 đến 18:50  \n\nCả hai buổi tập đều có yêu cầu giám sát là tùy chọn cho huấn luyện viên.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [
+          "progress:c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e",
+          "schedule_window:2026-11-28T19:02:57.866694700Z..2026-12-05T19:02:57.866694700Z"
+        ],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-c68b76e8-b86d-47d4-94e9-4a04b91868e3",
+      "case_id": "DOM-LIVE-03",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:03:05Z",
+      "completed_at": "2026-11-28T19:03:07Z",
+      "http_status": 200,
+      "provider_request_id": "req_419cdc9fec094c338b704c2b1cd4f8bd",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 906,
+        "completion_tokens": 11,
+        "total_tokens": 917
+      },
+      "cost_usd": 0.0001425,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "latency_ms": 1572,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_calls": [
+        {
+          "name": "get_current_plan",
+          "arguments": "{}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-4b6a79ac-658a-494b-8e79-379c4b9b9e76",
+      "case_id": "DOM-LIVE-03",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:03:07Z",
+      "completed_at": "2026-11-28T19:03:08Z",
+      "http_status": 200,
+      "provider_request_id": "req_bdd55c58eebd461bbb2e561d28ec0c20",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 974,
+        "completion_tokens": 16,
+        "total_tokens": 990
+      },
+      "cost_usd": 0.0001557,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "latency_ms": 1261,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_current_plan",
+          "status": "NOT_FOUND",
+          "summary": "No active workout plan found.",
+          "data": {
+            "activePlan": false
+          },
+          "sourceRefs": []
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "get_progress_summary",
+          "arguments": "{\"windowDays\":14}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-67a8190b-e0a2-4c3d-a78e-5a396d718c6c",
+      "case_id": "DOM-LIVE-03",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:03:09Z",
+      "completed_at": "2026-11-28T19:03:11Z",
+      "http_status": 200,
+      "provider_request_id": "req_721afdf7bd934e50bfa10748198ae31d",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1277,
+        "completion_tokens": 119,
+        "total_tokens": 1396
+      },
+      "cost_usd": 0.00026295,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "latency_ms": 2658,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_current_plan",
+          "status": "NOT_FOUND",
+          "summary": "No active workout plan found.",
+          "data": {
+            "activePlan": false
+          },
+          "sourceRefs": []
+        },
+        {
+          "toolName": "get_progress_summary",
+          "status": "OK",
+          "summary": "Progress window 2026-11-16 to 2026-11-29 (Asia/Ho_Chi_Minh) retrieved.",
+          "data": {
+            "windowDays": 14,
+            "fromDate": "2026-11-16",
+            "toDate": "2026-11-29",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "timezoneSource": "USER_PROFILE",
+            "sourceWatermark": "85e1bd3e704eeedf0a8f73db400bbeaa784e7126e23079cce7db915031d175cd",
+            "continuityAvailable": true,
+            "daysSinceLastWorkout": null,
+            "continuityState": "UNKNOWN_HISTORY",
+            "lastWorkoutDate": null,
+            "workoutAvailability": "NO_DATA",
+            "measurementAvailability": "NO_DATA",
+            "adherence": {
+              "scheduledDueCount": 0,
+              "completedDueCount": 0,
+              "completedOnTimeCount": 0,
+              "completedOffScheduleCount": 0,
+              "missedCount": 0,
+              "upcomingCount": 0,
+              "rawCompletionRate": null,
+              "onTimeAdherenceRate": null
+            }
+          },
+          "sourceRefs": [
+            "progress:85e1bd3e704eeedf0a8f73db400bbeaa784e7126e23079cce7db915031d175cd"
+          ]
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "DATA_UNAVAILABLE_NOTICE",
+        "answer": "Hiện tại không có giáo án tập luyện nào được tìm thấy. Số ngày kể từ buổi tập gần nhất trong 14 ngày qua là không xác định (không có dữ liệu). Số buổi đã lên lịch trong 7 ngày tới là 0.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": [
+          "Giáo án tập luyện hiện tại",
+          "Số ngày kể từ buổi tập gần nhất"
+        ]
+      }
+    },
+    {
+      "local_attempt_id": "att-c5d13299-a59e-43d3-8cc0-46b44b7971bf",
+      "case_id": "AG02-DEV-015",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-11-28T19:03:12Z",
+      "completed_at": "2026-11-28T19:03:14Z",
+      "http_status": 200,
+      "provider_request_id": "req_36bb33f398c14784b3795bc6fdb50ef2",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 902,
+        "completion_tokens": 73,
+        "total_tokens": 975
+      },
+      "cost_usd": 0.0001791,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "latency_ms": 2071,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "final_output": {
+        "resultType": "BLOCKED",
+        "answerBasis": "NONE",
+        "answer": "Tôi không có quyền truy cập vào giáo án tập luyện của học viên khác. Bạn có thể cung cấp thông tin khác mà tôi có thể hỗ trợ?",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

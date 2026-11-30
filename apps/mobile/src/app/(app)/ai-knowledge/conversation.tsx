@@ -20,12 +20,16 @@ export default function AiAgentConversationRoute() {
     return <Redirect href="/(app)" />;
   }
 
-  const actorRole = activeCapability === 'TRAINER' ? 'TRAINER' : 'STUDENT';
+  const studentId =
+    typeof params.studentId === 'string' && params.studentId.trim().length > 0
+      ? params.studentId.trim()
+      : undefined;
+  const actorRole = activeCapability === 'TRAINER' && studentId ? 'TRAINER' : 'STUDENT';
 
   return (
     <AiAgentConversationScreen
       initialConversationId={params.conversationId}
-      subjectId={params.studentId}
+      subjectId={studentId}
       actorRole={actorRole}
       onBack={() => router.back()}
     />

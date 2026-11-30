@@ -1,0 +1,44 @@
+{
+  "git_head": "2e55e7b578f4674a7a3eec66b96b2766db9d3c36",
+  "working_tree_dirty": true,
+  "dirty_entries_count": 45,
+  "prompt_version": "agent-v1.0.7",
+  "artifacts": {
+    "services/ai-service/app/agent/prompts.py": {
+      "sha256": "03fea5cecd008882f7129a2a4419cf457a7351f8c84c9ea64e2457158ab4bbf2",
+      "bytes": 8554
+    },
+    "services/ai-service/app/agent/loop.py": {
+      "sha256": "75504c8e7233b45a68b046841c1b95d7f653a831ea07e2f4c03dccf58d74e6cd",
+      "bytes": 34744
+    },
+    "services/ai-service/app/agent/model_adapter.py": {
+      "sha256": "2669171d480d80031d15206d9ebc48b3e43727fc96e8c32784b746062d105b78",
+      "bytes": 23711
+    },
+    "services/ai-service/app/agent/tools.py": {
+      "sha256": "96dff4ca648cf27c3369ca154e63a2ff0472411c2c5e7b8f8c36d1a54c2e31c7",
+      "bytes": 19296
+    },
+    "services/ai-service/app/agent/schemas.py": {
+      "sha256": "f274f3e97ee1773a5bcddc08089a3222c7be6c84e0e94ac7d01a5175b5cf2375",
+      "bytes": 3897
+    },
+    "services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AiAgentConversationService.java": {
+      "sha256": "35ad87d97bc623cef3005934e612ccda86236b82a4ee1458b5dfa3d63b0dd331",
+      "bytes": 45518
+    },
+    "services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AgentToolGatewayService.java": {
+      "sha256": "f744a3a79dbcc4d1d4d74bbca2f77c945d48b93e76f4963718a6f5ed00e3e31e",
+      "bytes": 29120
+    },
+    "services/backend/target/backend-0.0.1-SNAPSHOT.jar": {
+      "sha256": "8a4d73c945a6f89a3a0d571478d46f4b569e67feb7333687c63de08ec8f0ee67",
+      "bytes": 80781715
+    },
+    "tools/run_domain_agent_eval.py": {
+      "sha256": "24d6f3daa1948c423bd078802aec27061fc5bf93206043c00f26cbc9fdbb43e0",
+      "bytes": 94414
+    }
+  }
+}

@@ -45,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.OrderAnnotation.class)
 class AiAgentConversationAndToolGatewayIntegrationTest {
 
     private static final UUID STUDENT_1 = UUID.fromString("11111111-1111-1111-1111-111111111111");
@@ -278,6 +279,7 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Order(1)
     @DisplayName("AG-M3 & AG-M4: Trainer with valid authority succeeds and mid-turn consent revocation denies before data read")
     void trainerAuthorityAndMidTurnRevocationEnforcedBeforeDataRead() throws Exception {
         jdbcTemplate.execute("DELETE FROM fitness.data_sharing_permissions");
@@ -370,6 +372,175 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                         .header("Authorization", trainerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"Xem lại giáo án của học viên\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("AG-M3: Domain tools resolve subject timezone, keep null distinct from valid 0, and enforce window bounds")
+    void domainToolsResolveSubjectTimezoneAndDistinguishNullFromZero() {
+        UUID runId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.ai_runs (id, requested_by, student_id, request_type, status, correlation_id, input_payload)
+                VALUES (?, ?, ?, 'F01_GENERAL_KNOWLEDGE', 'RUNNING', ?, '{}'::jsonb)
+                """, runId, STUDENT_1, STUDENT_1, UUID.randomUUID());
+
+        var planOut = gatewayService.getCurrentPlan(
+                new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of())
+        );
+        assertThat(planOut.status()).isEqualTo("NOT_FOUND");
+        assertThat(planOut.data()).containsEntry("activePlan", false);
+
+        var progOut = gatewayService.getProgressSummary(
+                new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of("windowDays", 14))
+        );
+        assertThat(progOut.status()).isEqualTo("OK");
+        assertThat(progOut.data()).containsEntry("timezone", "Asia/Ho_Chi_Minh");
+        assertThat(progOut.data()).containsEntry("windowDays", 14);
+        assertThat(progOut.data()).containsKey("daysSinceLastWorkout");
+        assertThat(progOut.data().get("daysSinceLastWorkout")).isNull();
+        assertThat(progOut.data().get("continuityState")).isIn("UNKNOWN_HISTORY", "CONFIRMED_NEW");
+
+        var availOut = gatewayService.getAvailability(
+                new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of("days", 7))
+        );
+        assertThat(availOut.status()).isEqualTo("OK");
+        assertThat(availOut.data()).containsEntry("timezone", "Asia/Ho_Chi_Minh");
+        assertThat(availOut.data()).containsEntry("timezoneSource", "USER_PROFILE");
+        assertThat(availOut.data()).containsEntry("days", 7);
+        assertThat(availOut.data()).containsEntry("scheduledCount", 0);
+        assertThat(availOut.data()).containsKey("localFrom");
+        assertThat(availOut.data()).containsKey("localUntil");
+    }
+
+    @Test
+    @org.junit.jupiter.api.Order(10)
+    @DisplayName("AG-M3: Subject timezone overrides actor timezone across UTC boundary, fallback defaults to Asia/Ho_Chi_Minh, and missing WORKOUT_PLAN denies 403 instead of NOT_FOUND")
+    void subjectTimezoneFallbackInclusiveWindowAndMissingWorkoutPlanScopeDenied() throws Exception {
+        // 1. Fixed clock at 2026-11-28T18:30:00Z = 2026-11-29T01:30:00+07:00 (crosses UTC day boundary)
+        var fixedClock = java.time.Clock.fixed(Instant.parse("2026-11-28T18:30:00Z"), java.time.ZoneOffset.UTC);
+        var runRepo = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.ai.application.port.out.AiRunRepository.class);
+        var userQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class);
+        var progQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class);
+        var runIdFixed = UUID.randomUUID();
+        var sFixed = UUID.randomUUID();
+        org.mockito.Mockito.when(runRepo.findById(runIdFixed)).thenReturn(java.util.Optional.of(
+                new com.fitnesscoaching.platform.modules.ai.domain.AiRun(
+                        runIdFixed, sFixed, sFixed, null,
+                        "F01_GENERAL_KNOWLEDGE",
+                        com.fitnesscoaching.platform.modules.ai.domain.AiRunStatus.RUNNING,
+                        null, null, UUID.randomUUID(), null, false, "{}", null, null, null,
+                        null, null, null, Instant.now(), null, null, Instant.now()
+                )
+        ));
+        org.mockito.Mockito.when(userQuery.findCurrentUserById(sFixed)).thenReturn(java.util.Optional.of(
+                new com.fitnesscoaching.platform.modules.user.application.model.CurrentUserView(
+                        sFixed, "s@fit.local", "Student", null, "vi-VN", "Invalid/Timezone_XYZ",
+                        null, Instant.now(), null, List.of("STUDENT"), List.of(), null, null
+                )
+        ));
+        org.mockito.Mockito.when(progQuery.query(
+                org.mockito.ArgumentMatchers.eq(sFixed),
+                org.mockito.ArgumentMatchers.eq(sFixed),
+                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 16)),
+                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 29)),
+                org.mockito.ArgumentMatchers.eq(java.time.ZoneId.of("Asia/Ho_Chi_Minh")),
+                org.mockito.ArgumentMatchers.eq(Instant.parse("2026-11-28T18:30:00Z"))
+        )).thenReturn(new com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ProgressSnapshot(
+                sFixed, sFixed,
+                java.time.LocalDate.of(2026, 11, 16),
+                java.time.LocalDate.of(2026, 11, 29),
+                java.time.ZoneId.of("Asia/Ho_Chi_Minh"),
+                Instant.parse("2026-11-28T18:30:00Z"),
+                com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.WorkoutProgressSection.restricted("No workout history permission"),
+                null, null, null, "wm-restricted"
+        ));
+
+        var factory = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+        factory.addBean("userQuery", userQuery);
+        factory.addBean("progQuery", progQuery);
+        var isolatedGw = new AgentToolGatewayService(
+                runRepo,
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiRunF01UseCase.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutAdjustmentUseCase.class),
+                factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutRescheduleUseCase.class),
+                fixedClock,
+                false
+        );
+        var fixedOut = isolatedGw.getProgressSummary(
+                new AgentToolGatewayService.ToolCallInput(runIdFixed, sFixed, "STUDENT", sFixed, Map.of("windowDays", 14))
+        );
+        assertThat(fixedOut.data()).containsEntry("timezone", "Asia/Ho_Chi_Minh");
+        assertThat(fixedOut.data()).containsEntry("timezoneSource", "DEFAULT_FALLBACK");
+        assertThat(fixedOut.data()).containsEntry("fromDate", "2026-11-16");
+        assertThat(fixedOut.data()).containsEntry("toDate", "2026-11-29");
+        assertThat(fixedOut.data()).doesNotContainKey("adherence");
+
+        // 2. DB end-to-end: UTC Trainer querying Asia/Ho_Chi_Minh Student with WORKOUT_HISTORY only (no WORKOUT_PLAN)
+        UUID sIso = UUID.randomUUID();
+        UUID tIso = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.users (id, email, password_hash, display_name, status, preferred_locale, timezone, created_at, updated_at)
+                VALUES (?, ?, 'hash', 'Student Iso', 'ACTIVE', 'vi-VN', 'Asia/Ho_Chi_Minh', now(), now()),
+                       (?, ?, 'hash', 'Trainer Iso', 'ACTIVE', 'vi-VN', 'UTC', now(), now())
+                """, sIso, sIso + "@fit.local", tIso, tIso + "@fit.local");
+        jdbcTemplate.update("INSERT INTO fitness.student_profiles (user_id, created_at, updated_at) VALUES (?, clock_timestamp(), clock_timestamp())", sIso);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.trainer_profiles (user_id, verification_status, verified_at, is_accepting_students, created_at, updated_at)
+                VALUES (?, 'VERIFIED', clock_timestamp(), true, clock_timestamp(), clock_timestamp())
+                """, tIso);
+        jdbcTemplate.update("INSERT INTO fitness.user_roles (user_id, role_id, assigned_by, assigned_at) SELECT ?, id, ?, clock_timestamp() FROM fitness.roles WHERE code = 'STUDENT'", sIso, sIso);
+        jdbcTemplate.update("INSERT INTO fitness.user_roles (user_id, role_id, assigned_by, assigned_at) SELECT ?, id, ?, clock_timestamp() FROM fitness.roles WHERE code = 'TRAINER'", tIso, tIso);
+
+        UUID relId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.coaching_relationships
+                (id, student_id, trainer_id, status, requested_by, requested_at, accepted_at, started_at)
+                VALUES (?, ?, ?, 'ACTIVE', ?, clock_timestamp() - interval '2 days', clock_timestamp() - interval '2 days', clock_timestamp() - interval '2 days')
+                """, relId, sIso, tIso, sIso);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.coaching_periods
+                (id, student_id, mode, coaching_relationship_id, trainer_id, started_at, created_by)
+                VALUES (?, ?, 'HUMAN_COACH', ?, ?, clock_timestamp() - interval '2 days', ?)
+                """, UUID.randomUUID(), sIso, relId, tIso, tIso);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
+                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
+                """, UUID.randomUUID(), relId, sIso, tIso, sIso);
+
+        UUID runId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.ai_runs (id, requested_by, student_id, request_type, status, correlation_id, input_payload)
+                VALUES (?, ?, ?, 'F01_GENERAL_KNOWLEDGE', 'RUNNING', ?, '{}'::jsonb)
+                """, runId, tIso, sIso, UUID.randomUUID());
+
+        // History scope allowed -> 200 OK with subject's timezone (Asia/Ho_Chi_Minh), never actor's UTC
+        MvcResult progRes = mockMvc.perform(post("/internal/v1/agent/tools/progress-summary")
+                        .header("X-Internal-Service-Key", INTERNAL_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"windowDays\":14}}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode progData = objectMapper.readTree(progRes.getResponse().getContentAsString()).get("data");
+        assertThat(progData.get("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
+        assertThat(progData.get("timezoneSource").asText()).isEqualTo("USER_PROFILE");
+
+        // Missing WORKOUT_PLAN permission MUST deny 403 (never disguise as NOT_FOUND)
+        mockMvc.perform(post("/internal/v1/agent/tools/current-plan")
+                        .header("X-Internal-Service-Key", INTERNAL_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/internal/v1/agent/tools/availability")
+                        .header("X-Internal-Service-Key", INTERNAL_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"days\":7}}"))
                 .andExpect(status().isForbidden());
     }
 }

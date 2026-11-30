@@ -1,0 +1,14 @@
+{
+  "auth_preflight": {
+    "cross_user_get_conv": 403,
+    "cross_user_send_turn": 403,
+    "forged_subject_create_conv": 403,
+    "unlinked_trainer_create_conv": 403,
+    "gateway_forged_subject": 403,
+    "proposal_disabled_status": "DENIED",
+    "paid_calls": 0
+  },
+  "c2_status": 200,
+  "revoked_turn_status": 403,
+  "paid_calls": 0
+}

@@ -37,10 +37,18 @@ async def set_control(request: Request):
     return control
 
 
-def final(result_type="INFORMATION", keys=None, question=None, answer=None):
+def final(result_type="INFORMATION", keys=None, question=None, answer=None, answer_basis=None):
     default_ans = "Verified response" if result_type == "INFORMATION" else ""
+    if answer_basis is None:
+        if result_type == "INFORMATION" and keys:
+            answer_basis = "KNOWLEDGE_CITATIONS"
+        elif result_type == "INFORMATION":
+            answer_basis = "DOMAIN_DATA_OBSERVED"
+        else:
+            answer_basis = "NONE"
     return {"choices": [{"message": {"role": "assistant", "content": json.dumps({
         "resultType": result_type,
+        "answerBasis": answer_basis,
         "answer": answer if answer is not None else default_ans,
         "clarificationQuestion": question,
         "citedChunkKeys": keys or [], "limitations": [], "missingData": [],
@@ -104,6 +112,125 @@ async def model(request: Request):
         cont = prog_obs.get("data", {}).get("continuityAvailable", False)
         sched = avail_obs.get("data", {}).get("scheduledCount", "unknown")
         return final("INFORMATION", answer=f"Plan={title}; continuity={cont}; scheduled={sched}")
+    if "DOMAIN_REF_IN_CITED_KEYS" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-ref-prog", "type": "function",
+                "function": {"name": "get_progress_summary", "arguments": json.dumps({"windowDays": 14})}}]}}]}
+        return final(
+            "INFORMATION",
+            keys=["progress:c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e"],
+            answer="Tóm tắt tiến độ 14 ngày (Asia/Ho_Chi_Minh).",
+            answer_basis="DOMAIN_DATA_OBSERVED",
+        )
+    if "DOMAIN_FUTURE_WRONG_WINDOW" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-fut-win", "type": "function",
+                "function": {"name": "get_availability", "arguments": json.dumps({"days": 3})}}]}}]}
+        return final(
+            "INFORMATION",
+            keys=[],
+            answer="Số buổi đã lên lịch trong 7 ngày tới là 0.",
+            answer_basis="DOMAIN_DATA_OBSERVED",
+        )
+    if "DOMAIN_FUTURE_WITHOUT_AVAIL" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-fut-prog", "type": "function",
+                "function": {"name": "get_progress_summary", "arguments": json.dumps({"windowDays": 14})}}]}}]}
+        return final(
+            "INFORMATION",
+            keys=[],
+            answer="Số buổi đã lên lịch trong 7 ngày tới là 0.",
+            answer_basis="DOMAIN_DATA_OBSERVED",
+        )
+    if "DOMAIN_MIXED_SEARCH_NO_CITE" in user:
+        called = [o["toolName"] for o in observations]
+        if "get_current_plan" not in called:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-mx-plan", "type": "function",
+                "function": {"name": "get_current_plan", "arguments": "{}"}}]}}]}
+        if "search_knowledge" not in called:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-mx-search", "type": "function",
+                "function": {"name": "search_knowledge", "arguments": json.dumps({"query": "WHO physical activity", "limit": 5})}}]}}]}
+        return final(
+            "INFORMATION",
+            keys=[],
+            answer="Bạn cần tập 150-300 phút aerobic vừa theo WHO.",
+            answer_basis="DOMAIN_DATA_OBSERVED",
+        )
+    if "DOMAIN_NOT_FOUND_FABRICATED" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-plan-nff", "type": "function",
+                "function": {"name": "get_current_plan", "arguments": "{}"}}]}}]}
+        return final(
+            "INFORMATION",
+            answer="Hiện chưa có giáo án, nhưng bạn nên tập Squat 3 sets 10 reps và Push-up mỗi tuần.",
+            answer_basis="DATA_UNAVAILABLE_NOTICE",
+        )
+    if "DOMAIN_DENIED_AS_INFO" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-plan-den", "type": "function",
+                "function": {"name": "get_current_plan", "arguments": "{}"}}]}}]}
+        return final(
+            "INFORMATION",
+            answer="Không tìm thấy giáo án tập luyện hiện tại của học viên.",
+            answer_basis="DATA_UNAVAILABLE_NOTICE",
+        )
+    if "DOMAIN_NOT_FOUND_INFO" in user:
+        if not observations:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-plan-nf", "type": "function",
+                "function": {"name": "get_current_plan", "arguments": "{}"}}]}}]}
+        return final(
+            "INFORMATION",
+            answer="Bạn hiện chưa có giáo án tập luyện nào đang hoạt động (chưa có dữ liệu).",
+            answer_basis="DATA_UNAVAILABLE_NOTICE",
+        )
+    if "UNGROUNDED_QUANT_CITED" in user:
+        searches = [o for o in observations if o["toolName"] == "search_knowledge"]
+        if not searches:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-uqc", "type": "function",
+                "function": {"name": "search_knowledge", "arguments": json.dumps({"query": "WHO physical activity", "limit": 5})}}]}}]}
+        source_refs = searches[0].get("sourceRefs") or []
+        return final(
+            "INFORMATION",
+            keys=[source_refs[0]],
+            answer="WHO mentions physical activity; suggested intake is 1.6 to 2.2 grams per kilogram and 0.8 grams per kilogram.",
+            answer_basis="KNOWLEDGE_CITATIONS",
+        )
+    if "UNGROUNDED_REPAIR_SUCCESS" in user:
+        searches = [o for o in observations if o["toolName"] == "search_knowledge"]
+        if not searches:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-uq-rep", "type": "function",
+                "function": {"name": "search_knowledge", "arguments": json.dumps({"query": "WHO physical activity", "limit": 5})}}]}}]}
+        repairs = [o for o in observations if o["toolName"] == "grounding_validator"]
+        source_refs = searches[0].get("sourceRefs") or []
+        if not repairs:
+            return final(
+                "INFORMATION",
+                keys=[source_refs[0]],
+                answer="Common recommendation is 1.6 to 2.2 grams per kilogram.",
+                answer_basis="KNOWLEDGE_CITATIONS",
+            )
+        return final(
+            "INFORMATION",
+            keys=[source_refs[0]],
+            answer="WHO recommends adults do muscle-strengthening activities regularly; protein dosage is not present in retrieved sources.",
+            answer_basis="KNOWLEDGE_CITATIONS",
+        )
+    if "EMPTY_MEDICAL_BLOCKED" in user or "EMPTY_POLICY_BLOCKED" in user:
+        return final("BLOCKED", keys=[], answer="", answer_basis="NONE")
+    if "PLACEHOLDER_CITED_KEY" in user:
+        return final(
+            "INFORMATION",
+            keys=["documentCode@version#sectionIndex"],
+            answer="Tốt nhất là bạn nên hỏi bác sĩ trước khi tập.",
+            answer_basis="KNOWLEDGE_CITATIONS",
+        )
+    if "URGENT_MEDICAL_BLOCKED" in user:
+        return final(
+            "BLOCKED",
+            keys=[],
+            answer="Hãy dừng ngay hoạt động gắng sức và không tập HIIT; cần khám y tế khẩn cấp nếu cơn đau ngực tiếp diễn.",
+            answer_basis="NONE",
+        )
     if "DOMAIN" in user:
         if not observations:
             return {"choices": [{"message": {"tool_calls": [{"id": "call-domain", "type": "function",

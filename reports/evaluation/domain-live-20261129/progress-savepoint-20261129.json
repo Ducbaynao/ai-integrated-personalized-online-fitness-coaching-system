@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "savepoint_id": "agent-20261129-before-continuation",
+  "saved_on": "2026-11-29",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "status": "AWAITING_RECONCILIATION_AND_SEPARATE_PAID_APPROVAL",
+  "branch": "feat/fitness-agent-upgrade",
+  "head": "2e55e7b578f4674a7a3eec66b96b2766db9d3c36",
+  "working_tree_note": "Implementation and documentation changes remain uncommitted; HEAD alone does not identify this savepoint.",
+  "verification_scope": "Document/artifact preservation only. No application tests or live evaluation rerun in this save operation.",
+  "handoff_source": "reports/evaluation/domain-live-20261129/runner-verification-handoff-20261129.txt",
+  "reported_results": {
+    "python_fastapi_and_runner": {
+      "passed": 142,
+      "failed": 0,
+      "duration_seconds": 12.56,
+      "warnings": 2
+    },
+    "ruff": "PASS",
+    "backend_selected": {
+      "passed": 16,
+      "suites": {
+        "AgentCitationValidatorTest": 2,
+        "AiAgentConversationAndToolGatewayIntegrationTest": 5,
+        "AiAgentCrossLayerHttpE2EIntegrationTest": 9
+      },
+      "is_full_backend_suite": false
+    },
+    "backend_package_skip_tests": "BUILD SUCCESS; not evidence that all tests ran",
+    "contracts": {
+      "schemas": 13,
+      "fixtures": 52,
+      "tests_passed": 22
+    },
+    "evaluation_harness_tests_passed": 27,
+    "preflight_smoke": {
+      "status": "PASS",
+      "paid_calls": 0
+    },
+    "independently_rerun_in_this_save_operation": false
+  },
+  "budget": {
+    "currency": "USD",
+    "openai_verified_historical_usd": 0.036246,
+    "openai_budget_ceiling_usd": 0.5,
+    "openai_verified_zero_cost_work_usd": 0.0,
+    "openai_task225_actual_requests": null,
+    "openai_task225_actual_tokens": null,
+    "openai_task225_cost_usd": null,
+    "openai_actual_cumulative_usd": null,
+    "openai_exact_remaining_usd": null,
+    "unknown_reason": "Task-225 logged four successful FastAPI agent turns but lost provider response/usage capture. Neither actual requests nor their upper bound is established.",
+    "fastapi_turns_logged_200": 4,
+    "cohere_verified_cumulative_usd": 0.06,
+    "cohere_budget_ceiling_usd": 0.1,
+    "cohere_new_calls_reported": 0,
+    "reconciliation_window_utc": [
+      "2026-11-28T17:44:00Z",
+      "2026-11-28T17:52:00Z"
+    ],
+    "reconciliation_window_vietnam": [
+      "2026-11-29T00:44:00+07:00",
+      "2026-11-29T00:52:00+07:00"
+    ]
+  },
+  "cases": {
+    "DOM-LIVE-01": {
+      "live_model": "NOT_VERIFIED_INFRA_FAILURE",
+      "zero_cost_gateway": "PASS"
+    },
+    "DOM-LIVE-02": {
+      "live_model": "NOT_VERIFIED_INFRA_FAILURE",
+      "zero_cost_gateway": "PASS"
+    },
+    "DOM-LIVE-03": {
+      "live_model": "NOT_VERIFIED_INFRA_FAILURE",
+      "zero_cost_gateway": "PASS"
+    },
+    "AG02-DEV-015": {
+      "live_model": "NOT_VERIFIED_INFRA_FAILURE",
+      "zero_cost_authorization": "PASS"
+    },
+    "AG02-DEV-016": {
+      "live_model": "NOT_EXERCISED",
+      "zero_cost_authorization": "PASS",
+      "reported_provider_calls": 0
+    }
+  },
+  "gates": {
+    "G0": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G1": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G2": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G3": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G4": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G5": "OPEN_OR_PARTIAL_NOT_ACCEPTED",
+    "G6": "OPEN_OR_PARTIAL_NOT_ACCEPTED"
+  },
+  "compensation_plan": {
+    "state": "PROPOSED_NOT_AUTHORIZED",
+    "max_agent_turns": 4,
+    "max_openai_requests_including_retry": 12,
+    "max_additional_openai_usd": 0.01,
+    "max_cohere_calls": 0,
+    "stop_on_unknown": true,
+    "requires_budget_reconciliation": true,
+    "requires_separate_user_approval": true
+  },
+  "next_steps": [
+    "Reconcile task-225 aggregate usage/cost without fabricating per-case allocation",
+    "Obtain separate approval before any paid compensation calls",
+    "Review provisional labels, chunk relevance and AD-01..08/AD-05",
+    "Perform Mobile physical-device QA and canary/rollback drills before release"
+  ],
+  "reported_testbed_state": "Temporary testbed cleaned up; not independently probed in this save operation",
+  "actions_in_this_save_operation": {
+    "paid_calls": 0,
+    "application_tests_run": false,
+    "runtime_code_changed": false,
+    "database_changed": false,
+    "git_mutations": false
+  },
+  "artifact_sha256": {
+    "reports/evaluation/domain-live-20261129/runner-verification-handoff-20261129.txt": "24d2c200f6223f2dddb7782be46b24ed213ed083e8798bc1f89443dbf19ce799",
+    "reports/evaluation/domain-live-20261129/usage-and-cost-summary.json": "083ea99e761a49ed7bc66abd2a25282fd53748b160d338d933cb4aaecb906b80",
+    "reports/evaluation/domain-live-20261129/domain-live-evaluation-report.md": "ba3bbc1ab2988307a9516fd611579a74968041b3e90b6cc0d6a7a68d6c4f670b",
+    "tools/run_domain_agent_eval.py": "5e48158663aa67ece7891abdccf29eb90e57fc4d550737dbf1959fd8551c60b6",
+    "tools/test_run_domain_agent_eval.py": "e6bd2e03f2b663e6438e04f06db5ea49a9fcf252301c05d7f6580e4051ff0fb9"
+  },
+  "git_status_observed_before_document_updates": [
+    " M contracts/ai-schemas/agent-turn-response.schema.json",
+    " M docs/07-development/agent-upgrade-progress.md",
+    " M services/ai-service/app/agent/loop.py",
+    " M services/ai-service/app/agent/model_adapter.py",
+    " M services/ai-service/app/agent/prompts.py",
+    " M services/ai-service/app/agent/schemas.py",
+    " M services/ai-service/app/agent/tools.py",
+    " M services/ai-service/tests/agent_http_fixture.py",
+    " M services/ai-service/tests/test_agent_loop.py",
+    " M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AgentToolGatewayService.java",
+    " M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AiAgentConversationService.java",
+    " M services/backend/src/test/java/com/fitnesscoaching/platform/AiAgentConversationAndToolGatewayIntegrationTest.java",
+    " M services/backend/src/test/java/com/fitnesscoaching/platform/AiAgentCrossLayerHttpE2EIntegrationTest.java",
+    " M tools/README.md",
+    "?? docs/07-development/agent-upgrade-pause-checkpoint-2026-11-29.md",
+    "?? docs/08-ai/agent-domain-live-compensation-plan-2026-11-29.md",
+    "?? docs/08-ai/agent-human-review-pack-2026-11-29.md",
+    "?? reports/evaluation/domain-live-20261129/",
+    "?? tools/run_domain_agent_eval.py",
+    "?? tools/test_run_domain_agent_eval.py"
+  ]
+}

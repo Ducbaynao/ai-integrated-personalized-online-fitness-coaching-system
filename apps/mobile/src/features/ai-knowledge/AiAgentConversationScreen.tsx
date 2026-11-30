@@ -16,7 +16,8 @@ import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
-import { AiConversationTurn } from '@/types/aiAgent';
+import { countCodePoints, F01_QUESTION_MIN_LENGTH, F01_QUESTION_MAX_LENGTH } from '@/services/aiKnowledgeApi';
+import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
 
 export interface AiAgentConversationScreenProps {
   initialConversationId?: string;
@@ -39,19 +40,29 @@ function generateClientUuid(): string {
 
 export function AiAgentConversationScreen(props: AiAgentConversationScreenProps = {}) {
   const { user, activeCapability } = useAuth();
-  const scopeKey = `${user?.id ?? 'anon'}:${activeCapability ?? 'none'}:${props.subjectId ?? 'self'}:${props.initialConversationId ?? 'new'}`;
-  return <AiAgentConversationInner key={scopeKey} {...props} />;
+  const scopeKey = `${user?.id ?? 'anon'}:${activeCapability ?? 'none'}:${props.actorRole ?? 'STUDENT'}:${props.subjectId ?? 'self'}:${props.initialConversationId ?? 'new'}`;
+  return <AiAgentConversationInner key={scopeKey} currentUserId={user?.id} {...props} />;
+}
+
+interface AiAgentConversationInnerProps extends AiAgentConversationScreenProps {
+  currentUserId?: string;
 }
 
 function AiAgentConversationInner({
   initialConversationId,
   subjectId,
   actorRole = 'STUDENT',
+  currentUserId,
   onBack,
   onReviewProposal,
-}: AiAgentConversationScreenProps) {
+}: AiAgentConversationInnerProps) {
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
+  const effectiveActorRole: 'STUDENT' | 'TRAINER' =
+    actorRole === 'TRAINER' && subjectId && subjectId !== currentUserId
+      ? 'TRAINER'
+      : 'STUDENT';
+  const effectiveSubjectId = effectiveActorRole === 'TRAINER' ? subjectId : undefined;
 
   const [conversationId, setConversationId] = useState<string | null>(
     initialConversationId ?? null,
@@ -63,6 +74,12 @@ function AiAgentConversationInner({
   const [loadingHistory, setLoadingHistory] = useState(Boolean(initialConversationId));
   const [historyFailed, setHistoryFailed] = useState(false);
   const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [selectedConversationId, setSelectedConversationId] = useState(initialConversationId);
+  const [showHistory, setShowHistory] = useState(false);
+  const [conversations, setConversations] = useState<AiConversationSummary[]>([]);
+  const [listLoading, setListLoading] = useState(false);
+  const [listFailed, setListFailed] = useState(false);
+  const [listAttempt, setListAttempt] = useState(0);
   const [failedRetry, setFailedRetry] = useState<{
     message: string;
     operationKey: string;
@@ -79,9 +96,9 @@ function AiAgentConversationInner({
   }, []);
 
   useEffect(() => {
-    if (!initialConversationId) return;
+    if (!selectedConversationId) return;
     const controller = new AbortController();
-    void aiAgentApi.getConversation(initialConversationId, controller.signal)
+    void aiAgentApi.getConversation(selectedConversationId, controller.signal)
       .then((detail) => {
         if (!controller.signal.aborted) setTurns(detail.turns);
       })
@@ -95,11 +112,51 @@ function AiAgentConversationInner({
         if (!controller.signal.aborted) setLoadingHistory(false);
       });
     return () => controller.abort();
-  }, [initialConversationId, historyAttempt]);
+  }, [selectedConversationId, historyAttempt]);
+
+  useEffect(() => {
+    if (!showHistory) return;
+    const controller = new AbortController();
+    void aiAgentApi.listConversations(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setConversations(
+            items.filter((item) =>
+              effectiveActorRole === 'TRAINER'
+                ? item.actorRole === 'TRAINER' && item.subjectId === effectiveSubjectId
+                : item.actorRole === 'STUDENT' &&
+                  (!item.subjectId || !currentUserId || item.subjectId === currentUserId)
+            )
+          );
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setListFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setListLoading(false); });
+    return () => controller.abort();
+  }, [showHistory, listAttempt, effectiveActorRole, effectiveSubjectId, currentUserId]);
+
+  const openConversation = (id?: string) => {
+    setShowHistory(false);
+    setSelectedConversationId(id);
+    setConversationId(id ?? null);
+    setTurns([]);
+    setInput('');
+    setError(null);
+    setFailedRetry(null);
+    setHistoryFailed(false);
+    setLoadingHistory(Boolean(id));
+    setHistoryAttempt((value) => value + 1);
+  };
 
   const sendMessage = async (messageText: string, existingOperationKey?: string, existingTurnId?: string) => {
     const trimmed = messageText.trim();
     if (!trimmed || sending || loadingHistory || historyFailed) return;
+    const length = countCodePoints(trimmed);
+    if (length < F01_QUESTION_MIN_LENGTH || length > F01_QUESTION_MAX_LENGTH) {
+      setError(`Câu hỏi cần từ ${F01_QUESTION_MIN_LENGTH} đến ${F01_QUESTION_MAX_LENGTH} ký tự.`);
+      setFailedRetry(null);
+      return;
+    }
 
     const operationKey = existingOperationKey ?? generateClientUuid();
     const clientTurnId = existingTurnId ?? generateClientUuid();
@@ -114,8 +171,8 @@ function AiAgentConversationInner({
       let activeConvId = conversationId;
       if (!activeConvId) {
         const created = await aiAgentApi.createConversation({
-          actorRole,
-          subjectId,
+          actorRole: effectiveActorRole,
+          subjectId: effectiveSubjectId,
           title: trimmed.slice(0, 60),
         });
         activeConvId = created.conversationId;
@@ -177,12 +234,62 @@ function AiAgentConversationInner({
         <Text style={[typography.caption, { color: theme.textSecondary }]}>
           Tham khảo có nguồn · Không tự áp dụng thay đổi
         </Text>
+        <Text testID="ai-agent-context-badge" style={[typography.caption, { color: theme.textSecondary }]}>
+          {effectiveActorRole === 'TRAINER' && effectiveSubjectId
+            ? `Ngữ cảnh học viên (${effectiveSubjectId.slice(0, 8)}…)`
+            : 'Ngữ cảnh kiến thức chung / cá nhân'}
+        </Text>
+        <View style={styles.headerRow}>
+          <Pressable accessibilityRole="button" disabled={sending || loadingHistory}
+            onPress={() => {
+              setListLoading(true);
+              setListFailed(false);
+              setConversations([]);
+              setShowHistory((value) => !value);
+            }} style={styles.historyButton}>
+            <Text style={[typography.caption, { color: theme.primary }]}>{showHistory ? 'Đóng lịch sử' : 'Lịch sử'}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" disabled={sending || loadingHistory}
+            onPress={() => openConversation()} style={styles.historyButton}>
+            <Text style={[typography.caption, { color: theme.primary }]}>Hội thoại mới</Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
         style={styles.messages}
         contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}
       >
+        {showHistory && (
+          <View style={{ gap: spacing.sm }}>
+            <Text style={[typography.h3, { color: theme.textPrimary }]}>Hội thoại gần đây</Text>
+            {listLoading && <ActivityIndicator accessibilityLabel="Đang tải danh sách hội thoại" color={theme.primary} />}
+            {listFailed && (
+              <View>
+                <Text style={[typography.body, { color: theme.dangerText }]}>Không thể tải danh sách hội thoại.</Text>
+                <Pressable accessibilityRole="button" onPress={() => {
+                  setListLoading(true);
+                  setListFailed(false);
+                  setListAttempt((value) => value + 1);
+                }} style={styles.historyButton}>
+                  <Text style={[typography.caption, { color: theme.primary }]}>Tải lại danh sách</Text>
+                </Pressable>
+              </View>
+            )}
+            {!listLoading && !listFailed && conversations.length === 0 && (
+              <Text style={[typography.body, { color: theme.textSecondary }]}>Chưa có hội thoại trong ngữ cảnh này.</Text>
+            )}
+            {conversations.map((item) => (
+              <Pressable key={item.conversationId} accessibilityRole="button"
+                accessibilityLabel={`Mở hội thoại: ${item.title || 'Hội thoại không có tiêu đề'}`}
+                onPress={() => openConversation(item.conversationId)}
+                style={[styles.historyItem, { borderColor: theme.border, backgroundColor: theme.surface }]}>
+                <Text style={[typography.body, { color: theme.textPrimary }]}>{item.title || 'Hội thoại không có tiêu đề'}</Text>
+                <Text style={[typography.caption, { color: theme.textSecondary }]}>{new Date(item.updatedAt).toLocaleString('vi-VN')}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {loadingHistory && <ActivityIndicator accessibilityLabel="Đang tải lịch sử hội thoại" color={theme.primary} />}
         {!loadingHistory && !historyFailed && turns.length === 0 && (
           <Text style={[typography.body, { color: theme.textSecondary }]}>
@@ -297,12 +404,12 @@ function AiAgentConversationInner({
           placeholder="Nhập câu hỏi..."
           placeholderTextColor={theme.textSecondary}
           style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-          editable={!sending && !loadingHistory && !historyFailed}
+          editable={!sending && !loadingHistory && !historyFailed && !showHistory}
         />
         <Pressable
           accessibilityRole="button"
           onPress={handleSend}
-          disabled={sending || loadingHistory || historyFailed || !input.trim()}
+          disabled={sending || loadingHistory || historyFailed || showHistory || !input.trim()}
           style={[
             styles.sendBtn,
             { backgroundColor: sending || !input.trim() ? theme.border : theme.primary },
@@ -329,6 +436,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   messages: { flex: 1 },
+  historyButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  historyItem: { minHeight: 44, padding: spacing.sm, borderWidth: 1, borderRadius: radius.md, gap: spacing.xs },
   userBubble: {
     alignSelf: 'flex-end',
     padding: spacing.sm,

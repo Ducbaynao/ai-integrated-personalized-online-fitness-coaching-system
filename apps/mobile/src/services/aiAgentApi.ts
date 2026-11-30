@@ -11,20 +11,21 @@ export const aiAgentApi = {
     subjectId?: string;
     title?: string;
   }): Promise<AiConversationSummary> {
-    return request<AiConversationSummary>('/api/v1/ai/conversations', {
+    return request<AiConversationSummary>('/ai/conversations', {
       method: 'POST',
-      body: JSON.stringify(params ?? {}),
+      body: params ?? {},
     });
   },
 
-  listConversations(): Promise<AiConversationSummary[]> {
-    return request<AiConversationSummary[]>('/api/v1/ai/conversations', {
+  listConversations(signal?: AbortSignal): Promise<AiConversationSummary[]> {
+    return request<AiConversationSummary[]>('/ai/conversations', {
       method: 'GET',
+      signal,
     });
   },
 
   getConversation(conversationId: string, signal?: AbortSignal): Promise<AiConversationDetail> {
-    return request<AiConversationDetail>(`/api/v1/ai/conversations/${conversationId}`, {
+    return request<AiConversationDetail>(`/ai/conversations/${conversationId}`, {
       method: 'GET',
       signal,
     });
@@ -36,20 +37,20 @@ export const aiAgentApi = {
     signal?: AbortSignal,
     options?: { turnId?: string; operationKey?: string },
   ): Promise<AiConversationTurn> {
-    return request<AiConversationTurn>(`/api/v1/ai/conversations/${conversationId}/turns`, {
+    return request<AiConversationTurn>(`/ai/conversations/${conversationId}/turns`, {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         message,
         turnId: options?.turnId,
         operationKey: options?.operationKey,
-      }),
+      },
       signal,
     });
   },
 
   cancelTurn(conversationId: string, turnId: string): Promise<AiConversationTurn> {
     return request<AiConversationTurn>(
-      `/api/v1/ai/conversations/${conversationId}/turns/${turnId}/cancel`,
+      `/ai/conversations/${conversationId}/turns/${turnId}/cancel`,
       { method: 'POST' },
     );
   },

@@ -11,7 +11,7 @@ import { QrProfilePreviewScreen } from '@/features/coaching/QrProfilePreviewScre
 import { useAuth } from '@/features/auth/AuthContext';
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -62,11 +62,9 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
 }));
 
-jest.mock('expo-media-library', () => ({
+jest.mock('expo-media-library/legacy', () => ({
   usePermissions: () => [{ granted: true, canAskAgain: true }, mockRequestMediaPerm],
-  Asset: {
-    create: jest.fn(),
-  },
+  saveToLibraryAsync: jest.fn(),
 }));
 
 jest.mock('expo-file-system', () => ({
@@ -178,7 +176,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       await tree.root.findByProps({ testID: 'save-qr-image-button' }).props.onPress();
     });
     expect(mockFileWrite).toHaveBeenCalled();
-    expect(MediaLibrary.Asset.create).toHaveBeenCalled();
+    expect(MediaLibrary.saveToLibraryAsync).toHaveBeenCalledWith(expect.stringMatching(/^file:\/\/\/cache\/coaching-qr-student-.*\.png$/));
 
     renderer.act(() => {
       tree.root.findByProps({ testID: 'rotate-qr-prompt-button' }).props.onPress();

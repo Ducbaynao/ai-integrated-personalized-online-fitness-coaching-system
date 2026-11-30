@@ -1,0 +1,10 @@
+{
+  "preflight_passed": true,
+  "sql_dry_run_passed": true,
+  "errors": [],
+  "model": "gpt-4o-mini-2024-07-18",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "max_requests": 8,
+  "max_cost_usd": 0.004,
+  "prior_cumulative_usd": 0.041148
+}

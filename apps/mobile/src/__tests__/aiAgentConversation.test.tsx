@@ -28,6 +28,44 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
     });
   });
 
+  it.each(['Hi', 'x'.repeat(1001)])('explains invalid question length without sending: %.10s', async (message) => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => { tree = renderer.create(<AiAgentConversationScreen />); });
+    await act(async () => { tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' }).props.onChangeText(message); });
+    const send = tree.root.findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!;
+    await act(async () => { await send.props.onPress(); });
+    expect(aiAgentApi.createConversation).not.toHaveBeenCalled();
+    expect(aiAgentApi.sendTurn).not.toHaveBeenCalled();
+    expect(tree.root.findAllByType(Text).some((node) => node.props.children === 'Câu hỏi cần từ 5 đến 1000 ký tự.')).toBe(true);
+    await act(async () => { tree.unmount(); });
+  });
+
+  it('opens saved history, starts a new conversation, and retries a failed list', async () => {
+    (aiAgentApi.listConversations as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValue([
+      { conversationId: 'saved', actorRole: 'STUDENT', title: 'Hội thoại đã lưu', updatedAt: '2026-11-29T04:00:00Z' },
+      { conversationId: 'trainer', actorRole: 'TRAINER', title: 'Hội thoại Trainer', updatedAt: '2026-11-29T04:00:00Z' },
+    ]);
+    (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({ turns: [
+      { turnId: 'old', userMessage: 'Câu hỏi cũ', assistantMessage: 'Nội dung đã lưu', citations: [], resultType: 'INFORMATION' },
+    ] });
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => { tree = renderer.create(<AiAgentConversationScreen />); });
+    const button = (label: string) => tree.root.findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === label))!;
+    await act(async () => { button('Lịch sử').props.onPress(); });
+    expect(tree.root.findAllByType(Text).some((node) => node.props.children === 'Không thể tải danh sách hội thoại.')).toBe(true);
+    await act(async () => { button('Tải lại danh sách').props.onPress(); });
+    expect(tree.root.findAllByType(Text).some((node) => node.props.children === 'Hội thoại Trainer')).toBe(false);
+    await act(async () => { button('Hội thoại đã lưu').props.onPress(); });
+    expect(aiAgentApi.getConversation).toHaveBeenCalledWith('saved', expect.any(AbortSignal));
+    expect(tree.root.findAllByType(Text).some((node) => node.props.children === 'Nội dung đã lưu')).toBe(true);
+    await act(async () => { button('Hội thoại mới').props.onPress(); });
+    expect(tree.root.findAllByType(Text).some((node) => node.props.children === 'Nội dung đã lưu')).toBe(false);
+    expect(aiAgentApi.createConversation).not.toHaveBeenCalled();
+    await act(async () => { tree.unmount(); });
+  });
+
   it('loads existing conversation history before allowing a new turn', async () => {
     (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({
       turns: [{ turnId: 'historic', userMessage: 'Câu hỏi trước', assistantMessage: 'Lịch sử được tải',
@@ -114,7 +152,8 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       input.props.onChangeText('WHO khuyến nghị vận động thế nào?');
     });
 
-    const sendBtn = tree.root.findAllByProps({ accessibilityRole: 'button' })[0];
+    const sendBtn = tree.root.findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!;
     await act(async () => {
       await sendBtn.props.onPress();
     });
@@ -154,7 +193,8 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       input.props.onChangeText('Hỏi kỹ thuật squat');
     });
 
-    const sendBtn = tree.root.findAllByProps({ accessibilityRole: 'button' })[0];
+    const sendBtn = tree.root.findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!;
     await act(async () => {
       void sendBtn.props.onPress();
     });
@@ -208,7 +248,8 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       input.props.onChangeText('Câu hỏi riêng');
     });
     await act(async () => {
-      await tree.root.findAllByProps({ accessibilityRole: 'button' })[0].props.onPress();
+      await tree.root.findAllByProps({ accessibilityRole: 'button' })
+        .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!.props.onPress();
     });
 
     (useAuth as jest.Mock).mockReturnValue({
@@ -223,5 +264,204 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children),
     );
     expect(allTexts).not.toContain('Trả lời riêng');
+  });
+
+  it('normalizes Trainer general context without subjectId and isolates history from student conversations', async () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'trainer-1', capabilities: { hasStudentProfile: false, hasTrainerProfile: true } },
+      activeCapability: 'TRAINER',
+    });
+    (aiAgentApi.listConversations as jest.Mock).mockResolvedValue([
+      {
+        conversationId: 'conv-general',
+        actorRole: 'STUDENT',
+        subjectId: 'trainer-1',
+        title: 'Hỏi đáp kiến thức chung',
+        status: 'ACTIVE',
+        updatedAt: '2026-11-29T01:00:00Z',
+      },
+      {
+        conversationId: 'conv-student-a',
+        actorRole: 'TRAINER',
+        subjectId: 'stu-A',
+        title: 'Hỏi riêng học viên A',
+        status: 'ACTIVE',
+        updatedAt: '2026-11-29T02:00:00Z',
+      },
+    ]);
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-new-general',
+      actorRole: 'STUDENT',
+      subjectId: 'trainer-1',
+      title: 'Nguyên tắc phục hồi chung?',
+      status: 'ACTIVE',
+      updatedAt: '2026-11-29T03:00:00Z',
+    });
+    (aiAgentApi.sendTurn as jest.Mock).mockResolvedValue({
+      turnId: 'turn-gen-1',
+      turnIndex: 1,
+      aiRunId: 'run-gen-1',
+      userMessage: 'Nguyên tắc phục hồi chung?',
+      assistantMessage: 'Ngủ đủ và quản lý tải tập.',
+      clarificationQuestion: null,
+      resultType: 'INFORMATION',
+      reasonCode: 'NONE',
+      citations: [],
+      proposalDraft: null,
+      status: 'SUCCEEDED',
+      createdAt: '2026-11-29T03:00:01Z',
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen actorRole="TRAINER" />);
+    });
+
+    const historyBtn = tree.root
+      .findAllByProps({ accessibilityRole: 'button' })
+      .find((b) => b.findAllByType(Text).some((t) => t.props.children === 'Lịch sử'))!;
+    await act(async () => {
+      historyBtn.props.onPress();
+    });
+
+    const historyTexts = tree.root.findAllByType(Text).map((t) =>
+      Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children),
+    );
+    expect(historyTexts).toContain('Hỏi đáp kiến thức chung');
+    expect(historyTexts).not.toContain('Hỏi riêng học viên A');
+
+    const input = tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' });
+    await act(async () => {
+      input.props.onChangeText('Nguyên tắc phục hồi chung?');
+    });
+    const sendBtn = tree.root
+      .findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!;
+    await act(async () => {
+      await sendBtn.props.onPress();
+    });
+
+    expect(aiAgentApi.createConversation).toHaveBeenCalledWith({
+      actorRole: 'STUDENT',
+      subjectId: undefined,
+      title: 'Nguyên tắc phục hồi chung?',
+    });
+  });
+
+  it('scopes Trainer student conversations by subjectId and clears turns when switching student', async () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'trainer-1', capabilities: { hasStudentProfile: false, hasTrainerProfile: true } },
+      activeCapability: 'TRAINER',
+    });
+    (aiAgentApi.listConversations as jest.Mock).mockResolvedValue([
+      {
+        conversationId: 'conv-general',
+        actorRole: 'STUDENT',
+        subjectId: 'trainer-1',
+        title: 'Hỏi đáp kiến thức chung',
+        status: 'ACTIVE',
+        updatedAt: '2026-11-29T01:00:00Z',
+      },
+      {
+        conversationId: 'conv-stu-a',
+        actorRole: 'TRAINER',
+        subjectId: 'stu-A-1111',
+        title: 'Theo dõi học viên A',
+        status: 'ACTIVE',
+        updatedAt: '2026-11-29T02:00:00Z',
+      },
+      {
+        conversationId: 'conv-stu-b',
+        actorRole: 'TRAINER',
+        subjectId: 'stu-B-2222',
+        title: 'Theo dõi học viên B',
+        status: 'ACTIVE',
+        updatedAt: '2026-11-29T02:30:00Z',
+      },
+    ]);
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-stu-a-new',
+      actorRole: 'TRAINER',
+      subjectId: 'stu-A-1111',
+      title: 'Tóm tắt buổi tập học viên A?',
+      status: 'ACTIVE',
+      updatedAt: '2026-11-29T03:00:00Z',
+    });
+    (aiAgentApi.sendTurn as jest.Mock).mockResolvedValue({
+      turnId: 'turn-stu-a-1',
+      turnIndex: 1,
+      aiRunId: 'run-stu-a-1',
+      userMessage: 'Tóm tắt buổi tập học viên A?',
+      assistantMessage: 'Chỉ số tập luyện của học viên A ổn định.',
+      clarificationQuestion: null,
+      resultType: 'INFORMATION',
+      reasonCode: 'NONE',
+      citations: [],
+      proposalDraft: null,
+      status: 'SUCCEEDED',
+      createdAt: '2026-11-29T03:00:01Z',
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen actorRole="TRAINER" subjectId="stu-A-1111" />);
+    });
+
+    expect(tree.root.findByProps({ testID: 'ai-agent-context-badge' }).props.children).toContain(
+      'stu-A-11'
+    );
+
+    const historyBtn = tree.root
+      .findAllByProps({ accessibilityRole: 'button' })
+      .find((b) => b.findAllByType(Text).some((t) => t.props.children === 'Lịch sử'))!;
+    await act(async () => {
+      historyBtn.props.onPress();
+    });
+
+    const historyTextsA = tree.root.findAllByType(Text).map((t) =>
+      Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children),
+    );
+    expect(historyTextsA).toContain('Theo dõi học viên A');
+    expect(historyTextsA).not.toContain('Theo dõi học viên B');
+    expect(historyTextsA).not.toContain('Hỏi đáp kiến thức chung');
+
+    const input = tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' });
+    await act(async () => {
+      input.props.onChangeText('Tóm tắt buổi tập học viên A?');
+    });
+    const sendBtn = tree.root
+      .findAllByProps({ accessibilityRole: 'button' })
+      .find((node) => node.findAllByType(Text).some((text) => text.props.children === 'Gửi'))!;
+    await act(async () => {
+      await sendBtn.props.onPress();
+    });
+
+    expect(aiAgentApi.createConversation).toHaveBeenCalledWith({
+      actorRole: 'TRAINER',
+      subjectId: 'stu-A-1111',
+      title: 'Tóm tắt buổi tập học viên A?',
+    });
+
+    // Switching student clears turns and scopes history to Student B
+    await act(async () => {
+      tree.update(<AiAgentConversationScreen actorRole="TRAINER" subjectId="stu-B-2222" />);
+    });
+
+    const textsAfterSwitch = tree.root.findAllByType(Text).map((t) =>
+      Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children),
+    );
+    expect(textsAfterSwitch).not.toContain('Chỉ số tập luyện của học viên A ổn định.');
+
+    const historyBtnB = tree.root
+      .findAllByProps({ accessibilityRole: 'button' })
+      .find((b) => b.findAllByType(Text).some((t) => t.props.children === 'Lịch sử'))!;
+    await act(async () => {
+      historyBtnB.props.onPress();
+    });
+    const historyTextsB = tree.root.findAllByType(Text).map((t) =>
+      Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children),
+    );
+    expect(historyTextsB).toContain('Theo dõi học viên B');
+    expect(historyTextsB).not.toContain('Theo dõi học viên A');
   });
 });

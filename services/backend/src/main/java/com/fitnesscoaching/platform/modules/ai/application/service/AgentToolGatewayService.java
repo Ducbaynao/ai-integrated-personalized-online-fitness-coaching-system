@@ -20,18 +20,30 @@ import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.Auth
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
 import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery;
+import com.fitnesscoaching.platform.modules.progress.domain.ProgressError;
+import com.fitnesscoaching.platform.modules.progress.domain.ProgressFailure;
+import com.fitnesscoaching.platform.modules.user.application.model.CurrentUserView;
+import com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PlanDetail;
+import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PrescriptionView;
+import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.SessionView;
+import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.VersionDetail;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery;
+import com.fitnesscoaching.platform.modules.workout.domain.WorkoutPlanFailure;
+import com.fitnesscoaching.platform.modules.workout.domain.WorkoutScheduleFailure;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,12 +58,18 @@ import java.util.UUID;
 @Service
 public class AgentToolGatewayService {
 
+    private static final ZoneId DEFAULT_FALLBACK_TIMEZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final int MAX_TEXT_FIELD_LEN = 160;
+
+    private record ResolvedZone(ZoneId zone, String source) {}
+
     private final AiRunRepository aiRunRepository;
     private final ObjectProvider<AiRunF01UseCase> aiRunF01UseCaseProvider;
     private final ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
     private final ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
     private final ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider;
     private final ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarProvider;
+    private final ObjectProvider<CurrentUserQuery> currentUserQueryProvider;
     private final ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider;
     private final ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider;
     private final Clock clock;
@@ -64,6 +82,7 @@ public class AgentToolGatewayService {
             ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
             ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider,
             ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
             ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider,
             ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider,
             Clock clock,
@@ -75,6 +94,7 @@ public class AgentToolGatewayService {
         this.workoutPlanQueryProvider = workoutPlanQueryProvider;
         this.progressEngineQueryProvider = progressEngineQueryProvider;
         this.scheduleCalendarProvider = scheduleCalendarProvider;
+        this.currentUserQueryProvider = currentUserQueryProvider;
         this.workoutAdjustmentUseCaseProvider = workoutAdjustmentUseCaseProvider;
         this.workoutRescheduleUseCaseProvider = workoutRescheduleUseCaseProvider;
         this.clock = clock != null ? clock : Clock.systemUTC();
@@ -107,6 +127,9 @@ public class AgentToolGatewayService {
 
     public ToolCallOutput getCurrentPlan(ToolCallInput input) {
         UUID subjectId = verifyRunAndResolveSubject(input);
+        if (!input.actorId().equals(subjectId)) {
+            requireCoachingScope(input.actorId(), subjectId, DataScope.WORKOUT_PLAN);
+        }
         WorkoutPlanQueryUseCase query = workoutPlanQueryProvider.getIfAvailable();
         if (query == null) {
             return new ToolCallOutput("UNKNOWN_DATA", "Workout plan query unavailable.", Map.of(), List.of(), null);
@@ -118,10 +141,47 @@ public class AgentToolGatewayService {
         PlanDetail plan = active.get();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("planId", plan.plan().id().toString());
-        data.put("title", plan.plan().name());
+        data.put("title", truncateText(plan.plan().name(), MAX_TEXT_FIELD_LEN));
         data.put("status", plan.plan().status().name());
         if (plan.currentVersion() != null) {
             data.put("planVersionNumber", plan.currentVersion().versionNumber());
+            try {
+                VersionDetail versionDetail = query.version(input.actorId(), plan.plan().id(), plan.currentVersion().id());
+                if (versionDetail != null && versionDetail.sessions() != null) {
+                    List<Map<String, Object>> sessions = new ArrayList<>();
+                    for (SessionView s : versionDetail.sessions().stream().limit(14).toList()) {
+                        Map<String, Object> sm = new LinkedHashMap<>();
+                        sm.put("weekNumber", s.weekNumber());
+                        sm.put("dayNumber", s.dayNumber());
+                        sm.put("sequenceNumber", s.sequenceNumber());
+                        sm.put("name", truncateText(s.name(), MAX_TEXT_FIELD_LEN));
+                        if (s.focus() != null) sm.put("focus", truncateText(s.focus(), MAX_TEXT_FIELD_LEN));
+                        if (s.estimatedDurationMinutes() != null) sm.put("estimatedDurationMinutes", s.estimatedDurationMinutes());
+                        if (s.supervisionRequirement() != null) sm.put("supervisionRequirement", s.supervisionRequirement());
+                        List<Map<String, Object>> exercises = new ArrayList<>();
+                        if (s.prescriptions() != null) {
+                            for (PrescriptionView p : s.prescriptions().stream().limit(12).toList()) {
+                                Map<String, Object> ex = new LinkedHashMap<>();
+                                if (p.exercise() != null) {
+                                    ex.put("exerciseName", truncateText(p.exercise().exerciseName(), MAX_TEXT_FIELD_LEN));
+                                    if (p.exercise().variationName() != null) ex.put("variationName", truncateText(p.exercise().variationName(), MAX_TEXT_FIELD_LEN));
+                                }
+                                ex.put("sets", p.targetSets());
+                                ex.put("repsMin", p.targetRepsMin());
+                                ex.put("repsMax", p.targetRepsMax());
+                                ex.put("durationSeconds", p.durationSeconds());
+                                ex.put("restSeconds", p.restSeconds());
+                                exercises.add(ex);
+                            }
+                        }
+                        sm.put("exercises", exercises);
+                        sessions.add(sm);
+                    }
+                    data.put("sessions", sessions);
+                }
+            } catch (WorkoutPlanFailure ignored) {
+                // Plan summary remains valid even if detailed version rows cannot be expanded
+            }
         }
         return new ToolCallOutput(
                 "OK",
@@ -139,25 +199,56 @@ public class AgentToolGatewayService {
             return new ToolCallOutput("UNKNOWN_DATA", "Progress engine unavailable.", Map.of(), List.of(), null);
         }
         int windowDays = extractInt(input.arguments(), "windowDays", 14, 1, 90);
+        ResolvedZone resolvedZone = resolveSubjectZone(subjectId);
+        ZoneId subjectZone = resolvedZone.zone();
         Instant now = Instant.now(clock);
-        LocalDate toDate = LocalDate.ofInstant(now, ZoneOffset.UTC);
-        LocalDate fromDate = toDate.minusDays(windowDays);
+        LocalDate toDate = LocalDate.ofInstant(now, subjectZone);
+        LocalDate fromDate = toDate.minusDays(windowDays - 1L);
 
-        ProgressEngineQuery.ProgressSnapshot snapshot = query.query(
-                input.actorId(), subjectId, fromDate, toDate, ZoneOffset.UTC, now
-        );
+        ProgressEngineQuery.ProgressSnapshot snapshot;
+        try {
+            snapshot = query.query(input.actorId(), subjectId, fromDate, toDate, subjectZone, now);
+        } catch (ProgressFailure pf) {
+            if (pf.error() == ProgressError.PROGRESS_ACCESS_DENIED) {
+                throw new AiRunAccessDeniedException(pf.getMessage());
+            }
+            throw pf;
+        }
         Map<String, Object> data = new LinkedHashMap<>();
+        data.put("windowDays", windowDays);
         data.put("fromDate", fromDate.toString());
         data.put("toDate", toDate.toString());
+        data.put("timezone", subjectZone.getId());
+        data.put("timezoneSource", resolvedZone.source());
         data.put("sourceWatermark", snapshot.compositeWatermark());
         data.put("continuityAvailable", snapshot.continuity() != null);
         if (snapshot.continuity() != null) {
             data.put("daysSinceLastWorkout", snapshot.continuity().daysSinceLastWorkout());
             data.put("continuityState", snapshot.continuity().state().name());
+            data.put("lastWorkoutDate", snapshot.continuity().lastWorkoutDate() != null
+                    ? snapshot.continuity().lastWorkoutDate().toString()
+                    : null);
+        }
+        data.put("workoutAvailability", snapshot.workout() != null ? snapshot.workout().availability().name() : "NO_DATA");
+        data.put("measurementAvailability", snapshot.measurement() != null ? snapshot.measurement().availability().name() : "NO_DATA");
+        if (snapshot.workout() != null
+                && snapshot.workout().availability() != ProgressEngineQuery.SourceAvailability.RESTRICTED
+                && snapshot.workout().adherence() != null) {
+            var adh = snapshot.workout().adherence();
+            Map<String, Object> adherenceMap = new LinkedHashMap<>();
+            adherenceMap.put("scheduledDueCount", adh.scheduledDueCount());
+            adherenceMap.put("completedDueCount", adh.completedDueCount());
+            adherenceMap.put("completedOnTimeCount", adh.completedOnTimeCount());
+            adherenceMap.put("completedOffScheduleCount", adh.completedOffScheduleCount());
+            adherenceMap.put("missedCount", adh.missedCount());
+            adherenceMap.put("upcomingCount", adh.upcomingCount());
+            adherenceMap.put("rawCompletionRate", adh.rawCompletionRate());
+            adherenceMap.put("onTimeAdherenceRate", adh.onTimeAdherenceRate());
+            data.put("adherence", adherenceMap);
         }
         return new ToolCallOutput(
                 "OK",
-                "Progress window " + fromDate + " to " + toDate + " retrieved.",
+                "Progress window " + fromDate + " to " + toDate + " (" + subjectZone.getId() + ") retrieved.",
                 data,
                 List.of("progress:" + snapshot.compositeWatermark()),
                 null
@@ -166,29 +257,87 @@ public class AgentToolGatewayService {
 
     public ToolCallOutput getAvailability(ToolCallInput input) {
         UUID subjectId = verifyRunAndResolveSubject(input);
+        if (!input.actorId().equals(subjectId)) {
+            requireCoachingScope(input.actorId(), subjectId, DataScope.WORKOUT_PLAN);
+        }
         WorkoutScheduleCalendarQuery query = scheduleCalendarProvider.getIfAvailable();
         if (query == null) {
             return new ToolCallOutput("UNKNOWN_DATA", "Schedule calendar query unavailable.", Map.of(), List.of(), null);
         }
         int days = extractInt(input.arguments(), "days", 7, 1, 30);
+        ResolvedZone resolvedZone = resolveSubjectZone(subjectId);
+        ZoneId subjectZone = resolvedZone.zone();
         Instant from = Instant.now(clock);
         Instant until = from.plus(days, ChronoUnit.DAYS);
 
-        WorkoutScheduleCalendarQuery.Page page = input.actorId().equals(subjectId)
-                ? query.listMine(input.actorId(), from, until, 0, 20)
-                : query.listForTrainer(input.actorId(), subjectId, from, until, 0, 20);
+        WorkoutScheduleCalendarQuery.Page page;
+        try {
+            page = input.actorId().equals(subjectId)
+                    ? query.listMine(input.actorId(), from, until, 0, 20)
+                    : query.listForTrainer(input.actorId(), subjectId, from, until, 0, 20);
+        } catch (WorkoutScheduleFailure ex) {
+            if (ex.status() == 403 || ex.status() == 404) {
+                throw new AiRunAccessDeniedException("Schedule access denied for target student.");
+            }
+            throw ex;
+        }
+
+        List<Map<String, Object>> occurrences = new ArrayList<>();
+        for (WorkoutScheduleCalendarQuery.Occurrence occ : page.items().stream().limit(20).toList()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("occurrenceId", occ.occurrenceId().toString());
+            item.put("status", occ.status());
+            item.put("timezone", occ.timezone() != null ? occ.timezone() : subjectZone.getId());
+            item.put("localStart", occ.localStart());
+            item.put("localEnd", occ.localEnd());
+            item.put("startUtcOffset", occ.startUtcOffset());
+            item.put("endUtcOffset", occ.endUtcOffset());
+            if (occ.sessionSummary() != null) {
+                item.put("sessionName", truncateText(occ.sessionSummary().name(), MAX_TEXT_FIELD_LEN));
+                item.put("supervisionRequirement", occ.sessionSummary().supervisionRequirement());
+            }
+            occurrences.add(item);
+        }
 
         Map<String, Object> data = new LinkedHashMap<>();
+        data.put("days", days);
+        data.put("timezone", subjectZone.getId());
+        data.put("timezoneSource", resolvedZone.source());
         data.put("from", from.toString());
         data.put("until", until.toString());
+        data.put("localFrom", from.atZone(subjectZone).toOffsetDateTime().toString());
+        data.put("localUntil", until.atZone(subjectZone).toOffsetDateTime().toString());
         data.put("scheduledCount", page.items().size());
+        data.put("occurrences", occurrences);
         return new ToolCallOutput(
                 "OK",
-                "Found " + page.items().size() + " scheduled occurrences in the next " + days + " days.",
+                "Found " + page.items().size() + " scheduled occurrences in the next " + days + " days (" + subjectZone.getId() + ").",
                 data,
                 List.of("schedule_window:" + from + ".." + until),
                 null
         );
+    }
+
+    private ResolvedZone resolveSubjectZone(UUID subjectId) {
+        CurrentUserQuery userQuery = currentUserQueryProvider.getIfAvailable();
+        if (userQuery != null && subjectId != null) {
+            Optional<String> tz = userQuery.findCurrentUserById(subjectId).map(CurrentUserView::timezone);
+            if (tz.isPresent() && !tz.get().isBlank()) {
+                try {
+                    return new ResolvedZone(ZoneId.of(tz.get().trim()), "USER_PROFILE");
+                } catch (DateTimeException ignored) {
+                    // Fall back to platform default timezone if persisted timezone is invalid
+                }
+            }
+        }
+        return new ResolvedZone(DEFAULT_FALLBACK_TIMEZONE, "DEFAULT_FALLBACK");
+    }
+
+    private static String truncateText(String value, int maxLen) {
+        if (value == null || value.length() <= maxLen) {
+            return value;
+        }
+        return value.substring(0, maxLen) + "...";
     }
 
     public ToolCallOutput prepareWorkoutAdjustment(ToolCallInput input) {
@@ -339,19 +488,23 @@ public class AgentToolGatewayService {
         }
 
         if (!input.actorId().equals(resolvedSubject)) {
-            CoachingAuthorityQuery authorityQuery = coachingAuthorityQueryProvider.getIfAvailable();
-            if (authorityQuery == null) {
-                throw new AiRunAccessDeniedException("Coaching authority verification unavailable.");
-            }
-            AuthorityDecision decision = authorityQuery.evaluateCurrent(
-                    new AuthorityRequest(input.actorId(), resolvedSubject, DataScope.WORKOUT_HISTORY, DataAccessLevel.VIEW)
-            );
-            if (decision == null || !decision.allowed()) {
-                throw new AiRunAccessDeniedException("Trainer lacks active authority for target student.");
-            }
+            requireCoachingScope(input.actorId(), resolvedSubject, DataScope.WORKOUT_HISTORY);
         }
 
         return resolvedSubject;
+    }
+
+    private void requireCoachingScope(UUID actorId, UUID subjectId, DataScope scope) {
+        CoachingAuthorityQuery authorityQuery = coachingAuthorityQueryProvider.getIfAvailable();
+        if (authorityQuery == null) {
+            throw new AiRunAccessDeniedException("Coaching authority verification unavailable.");
+        }
+        AuthorityDecision decision = authorityQuery.evaluateCurrent(
+                new AuthorityRequest(actorId, subjectId, scope, DataAccessLevel.VIEW)
+        );
+        if (decision == null || !decision.allowed()) {
+            throw new AiRunAccessDeniedException("Trainer lacks active authority (" + scope + ") for target student.");
+        }
     }
 
     private static int extractInt(Map<String, Object> args, String key, int def, int min, int max) {
