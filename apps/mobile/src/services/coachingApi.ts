@@ -1,4 +1,4 @@
-import { request } from '@/services/apiClient';
+import { AuthSessionBinding, request } from '@/services/apiClient';
 import {
   CoachingOutcome,
   CoachingQrIdentity,
@@ -19,6 +19,11 @@ import {
 } from '@/types/coaching';
 
 export const COACHING_PAGE_SIZE = 20;
+export interface CoachingRequestScope extends AuthSessionBinding { shouldContinue: () => boolean }
+const requestScope = (scope?: CoachingRequestScope) => scope ? {
+  expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch,
+  shouldContinue: scope.shouldContinue,
+} : {};
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function normalizeCoachingId(value: unknown): string | null {
@@ -88,8 +93,8 @@ export const coachingApi = {
   issueMyQr(role: CoachingQrRole) {
     return request<CoachingQrIdentity>('/coaching/qr/me', { method: 'POST', body: { role } });
   },
-  rotateMyQr(role: CoachingQrRole, expectedVersion: number, commandKey = createCommandKey()) {
-    return request<CoachingQrIdentity>('/coaching/qr/me/rotate', { method: 'POST', body: { role, expectedVersion, commandKey } });
+  rotateMyQr(role: CoachingQrRole, expectedVersion: number, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
+    return request<CoachingQrIdentity>('/coaching/qr/me/rotate', { method: 'POST', body: { role, expectedVersion, commandKey }, ...requestScope(scope) });
   },
   resolveQr(publicCode: string, expectedTargetRole: CoachingQrRole, payloadVersion = 1) {
     return request<CoachingQrProfilePreview>('/coaching/qr/resolve', { method: 'POST', body: { publicCode, expectedTargetRole, payloadVersion } });

@@ -1,9 +1,11 @@
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { useRouter } from 'expo-router';
+import { AppButton } from '@/design-system/components/AppButton';
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { File, Paths } from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library/legacy';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -14,6 +16,7 @@ import { encodeQrMatrixToPngBytes } from './coachingQrCodec';
 import { coachingQueryKeys, useMyCoachingQr } from './coachingQueries';
 import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from './components/CoachingUi';
 import { CoachingQrMatrixView } from './components/CoachingQrMatrixView';
+import { useCoachingQrImageExport } from './useCoachingQrImageExport';
 
 function roleLabel(role: CoachingQrRole): string {
   return role === 'TRAINER' ? 'Huấn luyện viên' : 'Học viên';
@@ -27,13 +30,11 @@ interface RotateIntent {
 }
 
 export function MyCoachingQrScreen() {
+  const router = useRouter();
   const { user, activeCapability } = useAuth();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const queryClient = useQueryClient();
-  const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions({
-    writeOnly: true,
-    granularPermissions: ['photo'],
-  });
+  const { saveImage: saveQrImage, canOpenSettings } = useCoachingQrImageExport();
 
   const hasStudent = Boolean(user?.capabilities?.hasStudentProfile);
   const hasTrainer = Boolean(user?.capabilities?.hasTrainerProfile);
@@ -49,7 +50,10 @@ export function MyCoachingQrScreen() {
     roleOverride && roleOverride.userId === user?.id ? roleOverride.role : defaultRole;
   const setSelectedRole = (role: CoachingQrRole) => setRoleOverride({ userId: user?.id, role });
 
-  const contextKey = `${user?.id ?? ''}:${activeCapability ?? ''}:${selectedRole}`;
+  const binding = getAuthSessionBinding();
+  const contextKey = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id ?? ''}:${activeCapability ?? ''}:${selectedRole}`;
+  const live = useDiaryScope(contextKey);
+  const scope = { ...getAuthSessionBinding(), shouldContinue: live };
   const [confirmRotateKey, setConfirmRotateKey] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<{ contextKey: string; message: string } | null>(null);
   const [rotateFeedback, setRotateFeedback] = useState<{ contextKey: string; message: string } | null>(null);
@@ -71,8 +75,8 @@ export function MyCoachingQrScreen() {
   useEffect(() => {
     userIdRef.current = user?.id;
     capabilityRef.current = activeCapability;
-    rotateIntentRef.current = null;
-  }, [user?.id, activeCapability, selectedRole]);
+    rotateIntentRef.current = null; rotateInFlightRef.current = false; queueMicrotask(() => setSavingImage(false));
+  }, [user?.id, activeCapability, selectedRole, binding.authEpoch, binding.capabilityEpoch]);
 
   const roleEligible =
     selectedRole === 'STUDENT' ? hasStudent : hasTrainer && Boolean(user?.capabilities?.canCoach);
@@ -84,20 +88,23 @@ export function MyCoachingQrScreen() {
       intent: RotateIntent;
       startedCapability: typeof activeCapability;
       startedContextKey: string;
+      scope: typeof scope;
+      live: () => boolean;
     }) => {
       const updated = await coachingApi.rotateMyQr(
         vars.intent.role,
         vars.intent.expectedVersion,
-        vars.intent.commandKey
+        vars.intent.commandKey, vars.scope
       );
       return {
         updated,
         startedUserId: vars.intent.userId,
         startedCapability: vars.startedCapability,
-        startedContextKey: vars.startedContextKey,
+        startedContextKey: vars.startedContextKey, live: vars.live,
       };
     },
-    onSuccess: ({ updated, startedUserId, startedCapability, startedContextKey }) => {
+    onSuccess: ({ updated, startedUserId, startedCapability, startedContextKey, live: operationLive }) => {
+      if (!operationLive()) return;
       if (
         !mountedRef.current ||
         userIdRef.current !== startedUserId ||
@@ -114,6 +121,7 @@ export function MyCoachingQrScreen() {
       queryClient.setQueryData(coachingQueryKeys.myQr(startedUserId, updated.role), updated);
     },
     onError: (error, vars) => {
+      if (!vars.live()) return;
       if (
         !mountedRef.current ||
         userIdRef.current !== vars.intent.userId ||
@@ -132,63 +140,56 @@ export function MyCoachingQrScreen() {
       // Network/5xx errors intentionally keep rotateIntentRef.current (role, expectedVersion, commandKey)
       // immutable so retry sends the exact same payload regardless of background query refetches.
     },
-    onSettled: () => {
-      rotateInFlightRef.current = false;
+    onSettled: (_result, _error, vars) => {
+      if (vars.live()) rotateInFlightRef.current = false;
     },
   });
 
   const handleSaveImage = async () => {
-    if (!qrQuery.data || savingImage) return;
+    if (!live() || !qrQuery.data || savingImage) return;
     const startedUserId = user?.id;
     const startedContextKey = contextKey;
     const qrUriToSave = qrQuery.data.qrUri;
     setSaveFeedback(null);
     setSavingImage(true);
-    let tempFile: File | null = null;
     try {
-      let granted = mediaPermission?.granted ?? false;
-      if (!granted) {
-        const res = await requestMediaPermission();
-        granted = res.granted;
-      }
-      if (!mountedRef.current || userIdRef.current !== startedUserId) return;
-      if (!granted) {
+      const pngBytes = encodeQrMatrixToPngBytes(qrUriToSave);
+      const result = await saveQrImage(
+        pngBytes,
+        `coaching-qr-${selectedRole.toLowerCase()}-${Date.now()}.png`,
+        () => live() && mountedRef.current && userIdRef.current === startedUserId
+      );
+      if (!live() || !mountedRef.current || userIdRef.current !== startedUserId) return;
+      if (result === 'cancelled') return;
+      if (result === 'permission-denied') {
         setSaveFeedback({
           contextKey: startedContextKey,
           message: 'Chưa có quyền lưu ảnh vào thư viện. Vui lòng cấp quyền trong Cài đặt.',
         });
         return;
       }
-      const pngBytes = encodeQrMatrixToPngBytes(qrUriToSave);
-      tempFile = new File(Paths.cache, `coaching-qr-${selectedRole.toLowerCase()}-${Date.now()}.png`);
-      tempFile.write(pngBytes);
-      await MediaLibrary.saveToLibraryAsync(tempFile.uri);
-      if (!mountedRef.current || userIdRef.current !== startedUserId) return;
       setSaveFeedback({
         contextKey: startedContextKey,
-        message: 'Đã lưu ảnh mã QR vào thư viện ảnh của bạn.',
+        message: Platform.OS === 'web'
+          ? 'Đã yêu cầu trình duyệt tải ảnh mã QR.'
+          : 'Đã lưu ảnh mã QR vào thư viện ảnh của bạn.',
       });
     } catch {
-      if (mountedRef.current && userIdRef.current === startedUserId) {
+      if (live() && mountedRef.current && userIdRef.current === startedUserId) {
         setSaveFeedback({
           contextKey: startedContextKey,
           message: 'Không thể lưu ảnh mã QR. Vui lòng thử lại.',
         });
       }
     } finally {
-      try {
-        tempFile?.delete();
-      } catch {
-        // Best-effort temp cleanup
-      }
-      if (mountedRef.current) {
+      if (live() && mountedRef.current) {
         setSavingImage(false);
       }
     }
   };
 
   const handleConfirmRotate = () => {
-    if (rotateInFlightRef.current || rotateMutation.isPending) return;
+    if (!live() || rotateInFlightRef.current || rotateMutation.isPending) return;
     if (!rotateIntentRef.current) {
       if (!qrQuery.data) return;
       rotateIntentRef.current = {
@@ -203,7 +204,7 @@ export function MyCoachingQrScreen() {
     rotateMutation.mutate({
       intent: rotateIntentRef.current,
       startedCapability: activeCapability,
-      startedContextKey: contextKey,
+      startedContextKey: contextKey, scope, live,
     });
   };
 
@@ -214,6 +215,7 @@ export function MyCoachingQrScreen() {
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="my-coaching-qr-screen" style={styles.screen} contentContainerStyle={styles.content}>
+        <AppButton label="Quay lại" variant="ghost" icon="back" onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); }} />
         <View>
           <Text style={[styles.title, { color: theme.textPrimary }]}>Mã QR của tôi</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
@@ -299,7 +301,7 @@ export function MyCoachingQrScreen() {
             {activeSaveFeedback ? (
               <CoachingCard testID="save-qr-feedback">
                 <Text style={[styles.body, { color: theme.textPrimary }]}>{activeSaveFeedback}</Text>
-                {mediaPermission?.granted === false && mediaPermission?.canAskAgain === false ? (
+                {canOpenSettings ? (
                   <CoachingButton label="Mở cài đặt" secondary onPress={() => Linking.openSettings()} />
                 ) : null}
               </CoachingCard>

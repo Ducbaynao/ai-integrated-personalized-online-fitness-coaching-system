@@ -184,7 +184,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     await renderer.act(async () => {
       tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
-    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String));
+    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
     renderer.act(() => tree.unmount());
     qc.clear();
@@ -251,7 +251,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
     const firstKey = (coachingApi.rotateMyQr as jest.Mock).mock.calls[0][2];
-    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey);
+    expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-error' })).toBeTruthy();
 
     // Simulate background query refetch returning version 99 before user retries
@@ -269,7 +269,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
     });
     // Must still send exact original expectedVersion=1 and commandKey
-    expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey]);
+    expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) })]);
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
 
     // Double-tap & account switch mid-flight
