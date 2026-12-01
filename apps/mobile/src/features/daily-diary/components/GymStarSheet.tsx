@@ -1,0 +1,32 @@
+import React from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { colors } from '@/design-system/tokens/colors';
+import { typography } from '@/design-system/tokens/typography';
+
+export function GymStarSheet({ title, onClose, children }: {
+  title: string; onClose: () => void; children: React.ReactNode;
+}) {
+  return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <SafeAreaView style={styles.overlay}>
+      <Pressable testID="gymstar-sheet-backdrop" accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" onPress={onClose} style={StyleSheet.absoluteFill} />
+      <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={styles.sheet}>
+        <View style={styles.head}><Text accessibilityRole="header" style={styles.title}>{title}</Text>
+          <Pressable testID="gymstar-sheet-close" accessibilityRole="button" accessibilityLabel={`Đóng ${title}`} onPress={onClose} style={styles.close}>
+            <AppIcon name="close" color={colors.neutral[700]} size={22} />
+          </Pressable>
+        </View>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      </View>
+    </SafeAreaView>
+  </Modal>;
+}
+const styles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: '#25203880', justifyContent: 'center', alignItems: 'center', padding: 12 },
+  sheet: { width: '100%', maxWidth: 420, maxHeight: '90%', borderRadius: 26, overflow: 'hidden', backgroundColor: colors.neutral[0] },
+  head: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: colors.neutral[200] },
+  title: { ...typography.h2, color: colors.neutral[900], flex: 1 },
+  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.neutral[50], alignItems: 'center', justifyContent: 'center' },
+  body: { padding: 12, gap: 16 },
+});

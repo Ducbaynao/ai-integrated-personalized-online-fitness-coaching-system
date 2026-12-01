@@ -1,5 +1,13 @@
 # Component Specifications
 
+## GymStar 3.10 / V310-01 — 01/12/2026
+
+- Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
+- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. Be Vietnam Pro uses actual registered families.
+- Home read-only planned timeline and `ReadOnlyScheduleCalendar` do not register calendar move/log/confirm handlers. Timeline reads the occurrence's exact plan version/session, never actual execution history. Time track is presentation only; recorded timezone stays visible. No meal-plan fixture.
+- Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
+- Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
+
 ## Quy tắc chung
 
 Mọi component hỗ trợ nội dung dài, localization, dynamic type và trạng thái disabled. Component nghiệp vụ không được chỉ thể hiện đẹp ở dữ liệu mẫu.
@@ -148,3 +156,9 @@ AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerMo
 - `MonthlyDiaryCalendar`: optional scoped move callback receives a snapshot of the source occurrences and proposed destination date. Hold 400 ms; cancel pre-hold jitter over 10 px; edge navigation every 700 ms. Pointer cancel, window blur, manual navigation, context change and unmount clear timers. Only the server reschedule result changes persisted data. Tap/keyboard source selection remains available.
 - Coach dialogs share a light bounded 430px surface with scrollable body, visible close/back and fixed decision footer. Proposal decisions apply the entire proposal; Workout and Nutrition remain independent. Loading, source unavailable, retry, stale version, read-only history and missing authority are explicit.
 - Human Coach Chat reuses `ConversationScreen` with an optional light modal presentation, fixed composer, parent-owned memory draft and exact period guard. Full Chat retains attachments and linked resources. Browser WebSocket offers only the documented public protocol plus a credential protocol; server selects only the public protocol.
+
+### Wave 6 Chatbot frontend
+
+`AppIcon` adds menu/compose/microphone/send/voice platform symbols inside labelled minimum 44px actions. The Student Chatbot surface alone uses the prototype black/charcoal/blue palette; other themes are unchanged. Header and composer remain outside the scrollable message region. KeyboardAvoidingView and bounded multiline composer preserve space above StudentBottomNav. Reading above the bottom suppresses automatic scroll and offers an explicit new-message action.
+
+`ChatbotSessionProvider` lives above authenticated Stack, keyed by actor, active capability and auth/capability epochs. Draft/turns are memory only across tabs, never persisted insecurely or sent as a conversation history. Request/conversation generation, abort and captured session guards reject late callbacks. New conversation is a confirmed local display reset, not server deletion. F01 correlation IDs are trace identifiers, not idempotency receipts: uncertain retries require an explicit new-attempt confirmation. Attach/voice explain unsupported capability without opening pickers/permissions; results render once with real provenance/state, no imitation streaming.

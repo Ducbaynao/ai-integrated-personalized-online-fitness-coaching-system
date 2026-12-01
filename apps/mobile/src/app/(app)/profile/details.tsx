@@ -8,6 +8,6 @@ import { StudentProfileScreen } from '@/features/student/StudentProfileScreen';
 export default function ProfileDetailsRoute() {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
-  if (!canAccessStudentProfile(user)) return <Redirect href="/(app)" />;
+  if (!canAccessStudentProfile(user)) return <Redirect href="/(app)/(tabs)" />;
   return <StudentProfileScreen />;
 }

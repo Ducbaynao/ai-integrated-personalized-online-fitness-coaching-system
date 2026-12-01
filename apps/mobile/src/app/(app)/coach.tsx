@@ -8,7 +8,7 @@ export default function CoachTabRoute() {
   const { user, activeCapability, isLoading } = useAuth();
   if (isLoading) return null;
   if (activeCapability !== 'STUDENT' || !user?.capabilities?.hasStudentProfile) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
   const binding = getAuthSessionBinding();
   return <StudentCoachTabScreen key={user.id + ':' + binding.authEpoch + ':' + binding.capabilityEpoch} />;

@@ -70,6 +70,17 @@ describe('B08 chat screens', () => {
     expect(mockPush).toHaveBeenCalledWith('/chat/conversation-1');
   });
 
+  it('uses the Messages tab as a real coaching inbox with contextual QR, without granting social connections', async () => {
+    const tree = render(<ChatInboxScreen tabPresentation />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Quét QR huấn luyện', accessibilityRole: 'button' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/qr');
+    expect(mockPush).not.toHaveBeenCalledWith('/coach');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Kết bạn');
+    expect(chatApi.send).not.toHaveBeenCalled();
+    expect(chatApi.receipt).not.toHaveBeenCalled();
+  });
+
   it('does not mark a received message READ merely by rendering it', async () => {
     (chatApi.messages as jest.Mock).mockResolvedValue({ items: [{ id: 'message-1', conversationId: 'conversation-1',
       senderId: 'trainer-1', body: 'Xin chào', status: 'SENT', sentAt: '2026-10-17T08:00:00Z',

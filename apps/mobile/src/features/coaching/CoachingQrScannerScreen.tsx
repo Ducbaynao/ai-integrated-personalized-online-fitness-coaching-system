@@ -9,7 +9,9 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
+import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { CoachingQrRole } from '@/types/coaching';
 import { parseCoachingQrUri } from './coachingQrCodec';
@@ -81,6 +83,7 @@ export function CoachingQrScannerScreen({ embedded = false, extraContent }: { em
   const [torch, setTorch] = useState(false);
   const [zoom, setZoom] = useState(0);
   const [trackWidth, setTrackWidth] = useState(1);
+  const tabShell = useStudentTabShell();
   useLayoutEffect(() => {
     imageOperation.current += 1; imageLocked.current = false; openingCamera.current = false;
     queueMicrotask(() => { setCameraActive(false); setDecodingImage(false); setMultipleCandidates([]); setTorch(false); setZoom(0); });
@@ -262,45 +265,53 @@ export function CoachingQrScannerScreen({ embedded = false, extraContent }: { em
   };
 
   const hardwareControls = Platform.OS !== 'web' && cameraActive;
+  const liveCameraOn = cameraActive && Boolean(permission?.granted);
   const changeZoom = (value: number) => { if (hardwareControls && isLive()) setZoom(Math.round(Math.max(0, Math.min(1, value)) * 10) / 10); };
-  const goBack = () => { if (embedded) router.replace('/(app)' as never); else if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); };
+  const goBack = () => {
+    if (embedded) {
+      if (tabShell?.hostedInTabs) tabShell.navigateToTab('home');
+      else router.replace('/(app)' as never);
+    } else if (router.canGoBack?.()) router.back();
+    else router.replace('/coaching' as never);
+  };
   return <SafeAreaView edges={['top']} style={localStyles.root}>
     <ScrollView testID="coaching-qr-scanner-screen" contentContainerStyle={[localStyles.content, { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE + 24 }]}>
       <View style={localStyles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color="#FFFFFF" /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color={palette.textPrimary} /></Pressable>
         <Text accessibilityRole="header" style={localStyles.title}>Quét mã QR</Text>
-        <Pressable testID="scanner-flash" accessibilityRole="button" accessibilityLabel={Platform.OS === 'web' ? 'Đèn flash chưa hỗ trợ trên web' : torch ? 'Tắt đèn flash' : 'Bật đèn flash'} accessibilityState={{ disabled: !hardwareControls, selected: torch }} disabled={!hardwareControls} onPress={() => setTorch(value => !value)} style={[localStyles.icon, !hardwareControls && { opacity: 0.4 }]}><AppIcon name="flash" color={torch ? '#FFE290' : '#FFFFFF'} /></Pressable>
+        <Pressable testID="scanner-flash" accessibilityRole="button" accessibilityLabel={Platform.OS === 'web' ? 'Đèn flash chưa hỗ trợ trên web' : torch ? 'Tắt đèn flash' : 'Bật đèn flash'} accessibilityState={{ disabled: !hardwareControls, selected: torch }} disabled={!hardwareControls} onPress={() => setTorch(value => !value)} style={[localStyles.icon, !hardwareControls && { opacity: 0.4 }]}><AppIcon name="flash" color={torch ? palette.warningText : palette.textPrimary} /></Pressable>
       </View>
       <Text style={localStyles.intro}>{targetRole === 'TRAINER' ? 'Quét mã QR của huấn luyện viên để xem hồ sơ và gửi lời mời huấn luyện.' : 'Quét mã QR của học viên để xem hồ sơ và gửi lời mời huấn luyện.'}</Text>
       <View style={localStyles.brand}><Text style={localStyles.brandName}>NHỊP TẬP</Text><Text style={localStyles.brandRole}>{targetRole === 'TRAINER' ? 'KẾT NỐI HUẤN LUYỆN VIÊN' : 'KẾT NỐI HỌC VIÊN'}</Text></View>
-      {dualRole && !paramTarget ? <View testID="scanner-target-role-switcher" style={{ gap: 8 }}><AppButton isDark testID="scanner-target-trainer" label="Tìm huấn luyện viên" variant={targetRole === 'TRAINER' ? 'primary' : 'secondary'} onPress={() => setTargetRole('TRAINER')} /><AppButton isDark testID="scanner-target-student" label="Tìm học viên" variant={targetRole === 'STUDENT' ? 'primary' : 'secondary'} onPress={() => setTargetRole('STUDENT')} /></View> : null}
-      {dualRole && !paramTarget && deepLinkParsed?.ok && !targetRoleOverride ? <View testID="deep-link-dual-role-prompt"><Text style={localStyles.note}>Chọn tư cách để mở liên kết QR. Tư cách được máy chủ kiểm tra lại.</Text><AppButton isDark testID="deep-link-cancel-button" label="Hủy" variant="secondary" onPress={handleCancelDeepLink} /></View> : null}
-      <View testID="camera-preview-card" style={localStyles.cameraBox}>
-        {cameraActive && permission?.granted ? <CameraView testID="qr-camera-view" style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} zoom={zoom} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanLocked ? undefined : handleBarcodeScanned} /> : <View style={localStyles.cameraEmpty}><Text style={localStyles.note}>{targetRole === 'TRAINER' ? 'Đặt mã QR của huấn luyện viên trong khung' : 'Đặt mã QR của học viên trong khung'}</Text><AppButton isDark testID="open-camera-button" label="Mở camera quét QR" disabled={decodingImage} onPress={handleOpenCamera} /></View>}
-        <View style={localStyles.pickImage}><AppButton isDark testID="pick-qr-image-button" label={decodingImage ? 'Đang giải mã ảnh…' : 'Chọn từ ảnh'} variant="secondary" icon="photo" loading={decodingImage} onPress={handlePickImage} /></View>
+      {dualRole && !paramTarget ? <View testID="scanner-target-role-switcher" style={{ gap: 8 }}><AppButton isDark={false} testID="scanner-target-trainer" label="Tìm huấn luyện viên" variant={targetRole === 'TRAINER' ? 'primary' : 'secondary'} onPress={() => setTargetRole('TRAINER')} /><AppButton isDark={false} testID="scanner-target-student" label="Tìm học viên" variant={targetRole === 'STUDENT' ? 'primary' : 'secondary'} onPress={() => setTargetRole('STUDENT')} /></View> : null}
+      {dualRole && !paramTarget && deepLinkParsed?.ok && !targetRoleOverride ? <View testID="deep-link-dual-role-prompt"><Text style={localStyles.note}>Chọn tư cách để mở liên kết QR. Tư cách được máy chủ kiểm tra lại.</Text><AppButton isDark={false} testID="deep-link-cancel-button" label="Hủy" variant="secondary" onPress={handleCancelDeepLink} /></View> : null}
+      <View testID="camera-preview-card" style={[localStyles.cameraBox, liveCameraOn ? localStyles.cameraBoxLive : localStyles.cameraBoxIdle]}>
+        {liveCameraOn ? <CameraView testID="qr-camera-view" style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} zoom={zoom} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanLocked ? undefined : handleBarcodeScanned} /> : <View style={localStyles.cameraEmpty}><Text style={localStyles.note}>{targetRole === 'TRAINER' ? 'Đặt mã QR của huấn luyện viên trong khung' : 'Đặt mã QR của học viên trong khung'}</Text><AppButton isDark={false} testID="open-camera-button" label="Mở camera quét QR" disabled={decodingImage} onPress={handleOpenCamera} /></View>}
+        <View style={localStyles.pickImage}><AppButton isDark={false} testID="pick-qr-image-button" label={decodingImage ? 'Đang giải mã ảnh…' : 'Chọn từ ảnh'} variant="secondary" icon="photo" loading={decodingImage} onPress={handlePickImage} /></View>
       </View>
-      {cameraActive ? <AppButton isDark testID="stop-camera-button" label="Tắt camera" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); }} /> : null}
-      {permission?.status === 'denied' ? <View testID="camera-permission-denied" style={{ gap: 8 }}><Text style={localStyles.note}>Chưa có quyền máy ảnh. Bạn có thể chọn ảnh QR hoặc cấp quyền trong cài đặt {Platform.OS === 'web' ? 'trình duyệt' : 'thiết bị'}.</Text>{!permission.canAskAgain && Platform.OS !== 'web' ? <AppButton isDark testID="open-settings-button" label="Mở cài đặt" variant="secondary" onPress={() => { void Linking.openSettings(); }} /> : null}</View> : null}
+      {cameraActive ? <AppButton isDark={false} testID="stop-camera-button" label="Tắt camera" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); }} /> : null}
+      {permission?.status === 'denied' ? <View testID="camera-permission-denied" style={{ gap: 8 }}><Text style={localStyles.note}>Chưa có quyền máy ảnh. Bạn có thể chọn ảnh QR hoặc cấp quyền trong cài đặt {Platform.OS === 'web' ? 'trình duyệt' : 'thiết bị'}.</Text>{!permission.canAskAgain && Platform.OS !== 'web' ? <AppButton isDark={false} testID="open-settings-button" label="Mở cài đặt" variant="secondary" onPress={() => { void Linking.openSettings(); }} /> : null}</View> : null}
       <View style={localStyles.zoomRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Thu nhỏ camera" disabled={!hardwareControls} style={localStyles.icon} onPress={() => changeZoom(zoom - 0.1)}><Text style={localStyles.zoomGlyph}>−</Text></Pressable>
-        <Pressable testID="scanner-zoom" accessibilityRole="adjustable" accessibilityLabel="Mức thu phóng camera" accessibilityValue={{ min: 0, max: 100, now: Math.round(zoom * 100) }} accessibilityState={{ disabled: !hardwareControls }} accessibilityActions={[{ name: 'increment', label: 'Phóng to' }, { name: 'decrement', label: 'Thu nhỏ' }]} onAccessibilityAction={event => changeZoom(zoom + (event.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))} disabled={!hardwareControls} onLayout={event => setTrackWidth(event.nativeEvent.layout.width)} onPress={event => changeZoom(event.nativeEvent.locationX / trackWidth)} style={localStyles.zoomTrack}><View pointerEvents="none" style={localStyles.zoomLine} /><View pointerEvents="none" style={[localStyles.zoomThumb, { left: String(zoom * 90) + '%' as `${number}%` }]} /></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Phóng to camera" disabled={!hardwareControls} style={localStyles.icon} onPress={() => changeZoom(zoom + 0.1)}><Text style={localStyles.zoomGlyph}>+</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Thu nhỏ camera" disabled={!hardwareControls} style={localStyles.zoomIconButton} onPress={() => changeZoom(zoom - 0.1)}><Text style={localStyles.zoomGlyph}>−</Text></Pressable>
+        <Pressable testID="scanner-zoom" accessibilityRole="adjustable" accessibilityLabel="Mức thu phóng camera" accessibilityValue={{ min: 0, max: 100, now: Math.round(zoom * 100) }} accessibilityState={{ disabled: !hardwareControls }} accessibilityActions={[{ name: 'increment', label: 'Phóng to' }, { name: 'decrement', label: 'Thu nhỏ' }]} onAccessibilityAction={event => changeZoom(zoom + (event.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))} disabled={!hardwareControls} onLayout={event => setTrackWidth(event.nativeEvent.layout.width)} onTouchStart={() => tabShell?.acquireSwipeLock('qr-zoom')} onTouchEnd={() => tabShell?.releaseSwipeLock('qr-zoom')} onTouchCancel={() => tabShell?.releaseSwipeLock('qr-zoom')} onPress={event => changeZoom(event.nativeEvent.locationX / trackWidth)} style={localStyles.zoomTrack}><View pointerEvents="none" style={localStyles.zoomLine} /><View pointerEvents="none" style={[localStyles.zoomThumb, { left: String(zoom * 90) + '%' as `${number}%` }]} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Phóng to camera" disabled={!hardwareControls} style={localStyles.zoomIconButton} onPress={() => changeZoom(zoom + 0.1)}><Text style={localStyles.zoomGlyph}>+</Text></Pressable>
       </View>
       <Text style={localStyles.note}>{hardwareControls ? Math.round(zoom * 100) + '% · Mức thu/phóng của camera' : Platform.OS === 'web' ? 'Flash và điều khiển zoom chỉ hỗ trợ trên ứng dụng di động. Ảnh QR được giải mã tại thiết bị.' : 'Mở camera để điều khiển flash và thu/phóng.'}</Text>
-      {decodingImage ? <View testID="decoding-image-state"><ActivityIndicator color="#FFFFFF" /><Text style={localStyles.note}>Đang đọc mã QR trên thiết bị…</Text></View> : null}
-      {errorMessage ? <View testID="scanner-error-state" accessibilityRole="alert" style={{ gap: 8 }}><Text style={localStyles.error}>{errorMessage}</Text><AppButton isDark label="Thử lại mã QR" variant="secondary" onPress={() => setErrorMessage(null)} /></View> : null}
-      {multipleCandidates.length > 1 ? <View testID="multiple-qr-picker" style={{ gap: 10 }}><Text style={localStyles.note}>Có nhiều mã QR hợp lệ. Hãy chọn mã muốn xem; chưa có lời mời nào được gửi.</Text>{multipleCandidates.map((candidate, index) => <AppButton isDark key={candidate.publicCode} testID={'qr-candidate-' + index} label={'Xem mã QR ' + (index + 1)} variant="secondary" onPress={() => navigateToPreview(candidate.publicCode, candidate.payloadVersion)} />)}</View> : null}
-      <AppButton isDark testID="scanner-my-qr" label={activeCapability === 'TRAINER' ? 'Mã QR huấn luyện viên của tôi' : 'Mã QR học viên của tôi'} icon="qr" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); router.push('/coaching/my-qr' as never); }} />
+      {decodingImage ? <View testID="decoding-image-state" style={localStyles.decodingBox}><ActivityIndicator color={palette.primary} /><Text style={localStyles.note}>Đang đọc mã QR trên thiết bị…</Text></View> : null}
+      {errorMessage ? <View testID="scanner-error-state" accessibilityRole="alert" style={{ gap: 8 }}><Text style={localStyles.error}>{errorMessage}</Text><AppButton isDark={false} label="Thử lại mã QR" variant="secondary" onPress={() => setErrorMessage(null)} /></View> : null}
+      {multipleCandidates.length > 1 ? <View testID="multiple-qr-picker" style={{ gap: 10 }}><Text style={localStyles.note}>Có nhiều mã QR hợp lệ. Hãy chọn mã muốn xem; chưa có lời mời nào được gửi.</Text>{multipleCandidates.map((candidate, index) => <AppButton isDark={false} key={candidate.publicCode} testID={'qr-candidate-' + index} label={'Xem mã QR ' + (index + 1)} variant="secondary" onPress={() => navigateToPreview(candidate.publicCode, candidate.payloadVersion)} />)}</View> : null}
+      <AppButton isDark={false} testID="scanner-my-qr" label={activeCapability === 'TRAINER' ? 'Mã QR huấn luyện viên của tôi' : 'Mã QR học viên của tôi'} icon="qr" variant="secondary" onPress={() => { setCameraActive(false); setTorch(false); router.push('/coaching/my-qr' as never); }} />
       {extraContent}
     </ScrollView>
-    {!embedded ? <StudentBottomNav activeTab="coach" variant="qr" /> : null}
+    {!embedded && !tabShell?.hostedInTabs ? <StudentBottomNav activeTab="messages" variant="light" /> : null}
   </SafeAreaView>;
 }
 
 const localStyles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#152526' }, content: { paddingHorizontal: 13, paddingTop: 24, gap: 18 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, title: { ...typography.h2, fontSize: 23, color: '#FFFFFF', flex: 1 },
-  intro: { ...typography.body, color: '#FFFFFF', textAlign: 'center', lineHeight: 26, paddingHorizontal: 12 }, brand: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 }, brandName: { fontFamily: fontFamily.bold, fontSize: 17, color: '#E7ECEC', letterSpacing: 1 }, brandRole: { ...typography.caption, color: '#E7ECEC', flexShrink: 1, borderLeftWidth: 1, borderColor: '#809191', paddingLeft: 12 },
-  cameraBox: { height: 330, borderRadius: 28, overflow: 'hidden', backgroundColor: '#000000' }, cameraEmpty: { padding: 20, flex: 1, gap: 40, justifyContent: 'center' }, pickImage: { position: 'absolute', bottom: 16, left: 30, right: 30 }, note: { ...typography.bodySmall, color: '#C4CECE', textAlign: 'center' }, error: { ...typography.bodySmall, color: '#FFBFC7' },
-  zoomRow: { flexDirection: 'row', alignItems: 'center', gap: 12 }, zoomGlyph: { fontSize: 26, color: '#FFFFFF' }, zoomTrack: { flex: 1, minHeight: 44, justifyContent: 'center' }, zoomLine: { height: 3, backgroundColor: '#6B7979' }, zoomThumb: { position: 'absolute', width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: '#879292' },
+  root: { flex: 1, backgroundColor: palette.canvas }, content: { paddingHorizontal: 16, paddingTop: 20, gap: 18 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center' }, title: { ...typography.h2, fontSize: 23, color: palette.textPrimary, flex: 1 },
+  intro: { ...typography.body, color: palette.textSecondary, textAlign: 'center', lineHeight: 24, paddingHorizontal: 12 }, brand: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 }, brandName: { fontFamily: fontFamily.bold, fontSize: 17, color: palette.primary, letterSpacing: 1 }, brandRole: { ...typography.caption, color: palette.textSecondary, flexShrink: 1, borderLeftWidth: 1, borderColor: palette.borderStrong, paddingLeft: 12 },
+  cameraBox: { height: 330, borderRadius: 28, overflow: 'hidden' }, cameraBoxIdle: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }, cameraBoxLive: { backgroundColor: '#000000' }, cameraEmpty: { padding: 20, paddingBottom: 76, flex: 1, gap: 28, justifyContent: 'center' }, pickImage: { position: 'absolute', bottom: 16, left: 24, right: 24 }, note: { ...typography.bodySmall, color: palette.textSecondary, textAlign: 'center' }, error: { ...typography.bodySmall, color: palette.dangerText },
+  decodingBox: { alignItems: 'center', gap: 6 },
+  zoomRow: { flexDirection: 'row', alignItems: 'center', gap: 12 }, zoomIconButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center' }, zoomGlyph: { fontSize: 24, color: palette.textPrimary }, zoomTrack: { flex: 1, minHeight: 44, justifyContent: 'center' }, zoomLine: { height: 3, backgroundColor: palette.borderStrong }, zoomThumb: { position: 'absolute', width: 20, height: 20, borderRadius: 10, backgroundColor: palette.surface, borderWidth: 3, borderColor: palette.primary },
 });

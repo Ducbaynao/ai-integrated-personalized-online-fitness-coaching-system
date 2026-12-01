@@ -2,7 +2,8 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import React, { useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, TextInput, useColorScheme } from 'react-native';
+import { RefreshControl, ScrollView, Text, TextInput } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -35,7 +36,7 @@ function TrainerDirectoryScreenContent() {
     if (variables.scope.shouldContinue() && result.relationship) router.replace(`/coaching/${result.relationship.id}` as never);
   }, onSettled: (_result, _error, intent) => { if (intent.scope.shouldContinue()) locked.current = false; }});
   return <ScrollView testID="trainer-directory-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}
-    refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}>
+    refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); }} />}>
     <Text style={[styles.title, { color: theme.textPrimary }]}>Tìm huấn luyện viên</Text>
     <Text style={[styles.label, { color: theme.textPrimary }]}>Tên hiển thị</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ liệt kê huấn luyện viên đã được Admin xác minh và đang mở nhận học viên.</Text>

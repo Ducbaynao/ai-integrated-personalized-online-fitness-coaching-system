@@ -12,8 +12,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage, coachingBlockingLabels, trainerActivityLabels, unspecified, verificationLabels } from '@/localization/displayLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,9 +36,12 @@ import { colors, getSemanticColors, semanticColors } from '@/design-system/token
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 
-export function TrainerProfileScreen() {
+export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boolean } = {}) {
   const router = useRouter();
+  const tabShell = useStudentTabShell();
+  const [inputFocused, setInputFocused] = useState(false);
   const { user, activeCapability, refreshUser } = useAuth();
   const isDark = useColorScheme() === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -141,6 +144,14 @@ export function TrainerProfileScreen() {
     docUploadErrorState !== null && docUploadErrorState.fingerprint === sessionFingerprint
       ? docUploadErrorState.message
       : null;
+
+  // The shared Trainer tab must yield horizontal gestures to edits, pickers and uploads.
+  const lockTabSwipe = isTabActive && (inputFocused || isEditing || isUploadingDoc || isSubmitting || isSubmittingApp);
+  useEffect(() => {
+    if (!tabShell || !lockTabSwipe) return;
+    tabShell.acquireSwipeLock('trainer-profile-input');
+    return () => tabShell.releaseSwipeLock('trainer-profile-input');
+  }, [tabShell, lockTabSwipe]);
 
   const isUploadContextCurrent = useCallback(
     (ctx: {
@@ -633,7 +644,7 @@ export function TrainerProfileScreen() {
             testID="trainer-profile-back-button"
             accessibilityRole="button"
             accessibilityLabel="Về Trang chủ"
-            onPress={() => router.replace('/(app)')}
+            onPress={() => router.replace('/(app)/(tabs)')}
             style={styles.backButton}>
             <Text style={[styles.backButtonText, { color: themeColors.primary }]}>
               ← Về Tổng quan
@@ -922,7 +933,7 @@ export function TrainerProfileScreen() {
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
                   Ghi chú hồ sơ / Bằng cấp
                 </Text>
-                <TextInput
+                <TextInput onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
                   testID="trainer-application-note-input"
                   accessibilityLabel="Ghi chú hồ sơ hoặc bằng cấp"
                   style={[
@@ -1105,7 +1116,7 @@ export function TrainerProfileScreen() {
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
                   Ghi chú / Chỉnh sửa hồ sơ đã cập nhật
                 </Text>
-                <TextInput
+                <TextInput onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
                   testID="trainer-application-resubmit-note-input"
                   accessibilityLabel="Ghi chú hoặc chỉnh sửa hồ sơ đã cập nhật"
                   style={[
@@ -1315,7 +1326,7 @@ export function TrainerProfileScreen() {
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
                   Định danh hồ sơ công khai
                 </Text>
-                <TextInput
+                <TextInput onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
                   testID="trainer-profile-slug-input"
                   accessibilityLabel="Định danh hồ sơ công khai"
                   autoCapitalize="none"
@@ -1353,7 +1364,7 @@ export function TrainerProfileScreen() {
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
                   Giới thiệu chuyên môn
                 </Text>
-                <TextInput
+                <TextInput onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
                   testID="trainer-profile-bio-input"
                   accessibilityLabel="Giới thiệu chuyên môn"
                   multiline
@@ -1390,7 +1401,7 @@ export function TrainerProfileScreen() {
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
                   Số năm kinh nghiệm huấn luyện
                 </Text>
-                <TextInput
+                <TextInput onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)}
                   testID="trainer-profile-experience-input"
                   accessibilityLabel="Số năm kinh nghiệm huấn luyện"
                   keyboardType="decimal-pad"

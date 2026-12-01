@@ -7,6 +7,6 @@ import { StudentWorkoutScheduleScreen } from '@/features/workout-schedule/Studen
 export default function WorkoutScheduleRoute() {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   return <StudentWorkoutScheduleScreen />;
 }

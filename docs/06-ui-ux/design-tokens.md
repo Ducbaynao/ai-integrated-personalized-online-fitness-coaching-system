@@ -1,5 +1,7 @@
 # Design Tokens
 
+01/12/2026 — GymStar 3.10 dùng palette sản phẩm mới theo yêu cầu chủ dự án: brand `#7055DB`, canvas `#FAF9FD`, ink `#25223A`, muted `#777488`, border `#EEEDF3`. Toàn app light, kể cả Chatbot/QR; không có theme switch/OS override. Dashboard có accent weight xanh ngọc và kcal cam trong `colors.dashboard`; không dùng chúng làm trạng thái success/warning. Chi tiết và các khác biệt nguồn dữ liệu: [kế hoạch 3.10](../07-development/gymstar-v310-implementation.md). Bảng lịch sử dưới đây cần đọc cùng cập nhật này.
+
 Token triển khai mẫu nằm tại `apps/mobile/src/design-system/tokens`. Mọi component phải lấy giá trị từ token thay vì hardcode.
 
 Các giá trị dưới đây là token sản phẩm đã chuẩn hóa, không phải bản sao 1:1 của SuperFit. Figma MCP xác minh preset dùng `Blue/500 #5B33E6`, `Netral/50 #F8F9FA`, `Netral/100 #F1F3F4` và `Netral/500 #9AA0A6`; sản phẩm cố ý dùng brand/neutral palette bên dưới để có semantic states và consistency riêng. Không đổi token code chỉ để khớp preset nếu chưa có quyết định design-system.
@@ -8,17 +10,17 @@ Các giá trị dưới đây là token sản phẩm đã chuẩn hóa, không p
 
 | Token | Giá trị | Mục đích |
 |---|---:|---|
-| `brand.50` | `#F4F0FF` | Nền AI và brand nhẹ |
+| `brand.50` | `#F4F1FF` | Nền AI và brand nhẹ |
 | `brand.100` | `#E9E0FF` | Selected/AI surface |
-| `brand.500` | `#6D3DF5` | Brand chính |
-| `brand.600` | `#5B2EEA` | Primary action |
-| `brand.700` | `#4720C7` | Pressed/strong brand |
+| `brand.500` | `#7055DB` | Brand chính |
+| `brand.600` | `#7055DB` | Primary action |
+| `brand.700` | `#6043CD` | Pressed/strong brand |
 | `neutral.0` | `#FFFFFF` | Surface |
-| `neutral.50` | `#F8F9FC` | Canvas |
+| `neutral.50` | `#FAF9FD` | Canvas |
 | `neutral.100` | `#F0F2F7` | Subtle surface |
-| `neutral.200` | `#E1E5EC` | Border |
-| `neutral.500` | `#7B8496` | Secondary text |
-| `neutral.900` | `#151822` | Primary text |
+| `neutral.200` | `#EEEDF3` | Border |
+| `neutral.500` | `#777488` | Secondary text |
+| `neutral.900` | `#25223A` | Primary text |
 | `success.600` | `#159A61` | Completed/on-track |
 | `warning.600` | `#D88800` | Review/medium attention |
 | `danger.600` | `#D9434E` | Error/high attention/destructive |

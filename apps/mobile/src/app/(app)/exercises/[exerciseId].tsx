@@ -21,7 +21,7 @@ export default function ExerciseDetailRoute() {
         exerciseId={exerciseId}
         contentBottomInset={showStudentNav ? STUDENT_BOTTOM_NAV_CLEARANCE : 0}
       />
-      {showStudentNav ? <StudentBottomNav activeTab="library" variant="light" /> : null}
+      {showStudentNav ? <StudentBottomNav activeTab="personalize" variant="light" allowActiveTabPress /> : null}
     </View>
   );
 }

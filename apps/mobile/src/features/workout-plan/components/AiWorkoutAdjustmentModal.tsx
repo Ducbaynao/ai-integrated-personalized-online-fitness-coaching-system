@@ -8,8 +8,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { aiRecommendationStatusLabels } from '@/localization/displayLabels';
 import { spacing } from '@/design-system/tokens/spacing';

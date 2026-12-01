@@ -29,3 +29,30 @@ jest.mock('expo-router', () => ({
   }),
   useLocalSearchParams: () => ({}),
 }));
+
+// Mock react-native-gesture-handler safely for Jest tests
+jest.mock('react-native-gesture-handler', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const makePan = () => {
+    const handlers = {};
+    const chain = {
+      runOnJS: () => chain,
+      enabled: () => chain,
+      activeOffsetX: () => chain,
+      failOffsetY: () => chain,
+      onStart: (fn) => { handlers.onStart = fn; return chain; },
+      onUpdate: (fn) => { handlers.onUpdate = fn; return chain; },
+      onEnd: (fn) => { handlers.onEnd = fn; return chain; },
+      onFinalize: (fn) => { handlers.onFinalize = fn; return chain; },
+      __handlers: handlers,
+    };
+    return chain;
+  };
+  return {
+    GestureHandlerRootView: (props) => React.createElement(View, props),
+    GestureDetector: ({ gesture, children }) =>
+      React.createElement(View, { testID: 'gesture-detector', __gesture: gesture }, children),
+    Gesture: { Pan: makePan },
+  };
+});

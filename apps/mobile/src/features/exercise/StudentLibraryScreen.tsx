@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -7,6 +7,8 @@ import { colors, lightSemanticColors as palette } from '@/design-system/tokens/c
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { ExerciseCatalogFilters, ExerciseCatalogItem } from '@/types/exercise';
+import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
+import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { useExerciseCatalog, useExerciseFilterMetadata } from './exerciseQueries';
 import { getExerciseCatalogErrorCopy, isExerciseAccessError } from './exerciseMessages';
 import { ExerciseFilterModal } from './components/ExerciseFilterModal';
@@ -14,11 +16,19 @@ import { ExerciseFilterModal } from './components/ExerciseFilterModal';
 /** Browse presentation only: the workout picker retains its existing catalog content. */
 export function StudentLibraryScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
   const router = useRouter();
+  const tabShell = useStudentTabShell();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
   const [filterOpen, setFilterOpen] = useState(false);
-  const searchInput = useRef<TextInput>(null);
+  useEffect(() => {
+    if (!tabShell) return;
+    if (filterOpen) tabShell.acquireSwipeLock('library-filter');
+    else tabShell.releaseSwipeLock('library-filter');
+    return () => tabShell.releaseSwipeLock('library-filter');
+  }, [tabShell, filterOpen]);
+  const resolvedBottomInset = tabShell?.hostedInTabs ? STUDENT_BOTTOM_NAV_CLEARANCE : contentBottomInset;
+  const searchInput = useRef<ComponentRef<typeof TextInput>>(null);
   const list = useRef<FlatList<ExerciseCatalogItem>>(null);
   useEffect(() => { const timer = setTimeout(() => setQuery(input.trim()), 350); return () => clearTimeout(timer); }, [input]);
   const requestFilters = useMemo(() => ({ ...filters, query: query || undefined }), [filters, query]);
@@ -54,16 +64,16 @@ export function StudentLibraryScreen({ contentBottomInset = 0 }: { contentBottom
     <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `Đã tải ${items.length} / ${total} bài tập`}</Text>
     {error ? <View accessibilityRole="alert"><Text style={styles.error}>{error.title}. {error.message}</Text>{!blocked ? action('Thử tải lại', () => { void catalog.refetch(); }) : null}</View> : null}
   </View>;
-  return <SafeAreaView style={styles.root}>
-    <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: contentBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
+  return <SafeAreaView edges={['top']} style={styles.root}>
+    <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
       renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
         <View testID={'library-media-' + item.id} style={styles.media} accessibilityLabel="Ảnh bài tập chưa khả dụng"><AppIcon name="exercise" color={colors.brand[300]} size={40} /><Text style={styles.mediaText}>Ảnh chưa khả dụng</Text></View>
         <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
       </Pressable>}
-      ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : null}
+      ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
       onEndReachedThreshold={0.4} onEndReached={() => { if (!blocked && catalog.hasNextPage && !catalog.isFetching && !catalog.isFetchNextPageError) void catalog.fetchNextPage(); }}
-      ListFooterComponent={catalog.isFetchingNextPage ? <ActivityIndicator color={palette.primary} /> : catalog.isFetchNextPageError ? action('Tải trang tiếp theo thất bại. Thử lại', () => { void catalog.fetchNextPage(); }) : catalog.hasNextPage ? action('Tải thêm bài tập', () => { if (!catalog.isFetching) void catalog.fetchNextPage(); }) : null} />
+      ListFooterComponent={catalog.isFetchingNextPage ? <ActivityIndicator color={palette.primary} /> : catalog.isFetchNextPageError ? action('Tải trang tiếp theo thất bại. Thử lại', () => { void catalog.fetchNextPage(); }) : catalog.hasNextPage ? action('Tải thêm bài tập', () => { if (!catalog.isFetching) void catalog.fetchNextPage(); }) : undefined} />
     {filterOpen ? <ExerciseFilterModal visible filters={filters} metadata={metadata.data} isLoading={metadata.isPending} isError={metadata.isError} onRetryMetadata={() => { void metadata.refetch(); }} onApply={next => { setFilters(next); setFilterOpen(false); }} onClose={() => setFilterOpen(false)} /> : null}
   </SafeAreaView>;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ActiveCapability } from '@/features/auth/routeGuard';
 import { getSemanticColors } from '@/design-system/tokens/colors';

@@ -188,6 +188,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
@@ -254,6 +255,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     const firstKey = (coachingApi.rotateMyQr as jest.Mock).mock.calls[0][2];
     expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
@@ -272,6 +274,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
 
     await renderer.act(async () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     // Must still send exact original expectedVersion=1 and commandKey
     expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) })]);
@@ -299,6 +302,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       resolvePending({ ...qrV1, qrId: 'qr-stale', version: 100 });
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(qc.getQueryData(['coaching', 'qr', 'me', 'student-2', 'STUDENT'])).toBeUndefined();
     renderer.act(() => tree.unmount());

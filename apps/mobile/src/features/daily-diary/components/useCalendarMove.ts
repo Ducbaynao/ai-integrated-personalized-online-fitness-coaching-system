@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ComponentRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, PointerEvent as NativePointerEvent, Platform, View } from 'react-native';
 import { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
 import { useDiaryScope } from '../useDiaryScope';
@@ -6,10 +6,11 @@ import { useDiaryScope } from '../useDiaryScope';
 type Point = { x: number; y: number };
 type Bounds = Point & { width: number; height: number };
 type Drag = { gridBounds?: Bounds; day: string; items: PlannedWorkoutOccurrence[]; point: Point; target?: string };
+type ViewRef = ComponentRef<typeof View>;
 /** The gesture proposes a destination only. No calendar data is changed until the server confirms. */
 export function useCalendarMove(context: string, month: string, onMonth: (delta: number) => void, onDrop?: (items: PlannedWorkoutOccurrence[], day?: string) => void, onActive?: (active: boolean) => void) {
   const live = useDiaryScope(context); const [drag, setDrag] = useState<Drag | null>(null);
-  const grid = useRef<View>(null); const cells = useRef(new Map<string, View>()); const bounds = useRef(new Map<string, Bounds>());
+  const grid = useRef<ViewRef>(null); const cells = useRef(new Map<string, ViewRef>()); const bounds = useRef(new Map<string, Bounds>());
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null); const edge = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = useRef<Drag | null>(null); const candidate = useRef<Drag | null>(null); const gridBounds = useRef<Bounds | null>(null);
   const generation = useRef(0); const suppress = useRef(false); const edgeDirection = useRef(0);
@@ -60,7 +61,7 @@ export function useCalendarMove(context: string, month: string, onMonth: (delta:
   }, []);
   useEffect(() => () => { generation.current++; clearTimers(); candidate.current = null; active.current = null; setDrag(null); latest.current.onActive?.(false); }, [context]);
   const nativePoint = (event: GestureResponderEvent) => ({ x: event.nativeEvent.pageX, y: event.nativeEvent.pageY });
-  return { drag, measureGrid: measure, attachGrid: (node: View | null) => { grid.current = node; }, attachCell: (day: string, node: View | null) => { if (node) cells.current.set(day, node); else cells.current.delete(day); }, cancel,
+  return { drag, measureGrid: measure, attachGrid: (node: ViewRef | null) => { grid.current = node; }, attachCell: (day: string, node: ViewRef | null) => { if (node) cells.current.set(day, node); else cells.current.delete(day); }, cancel,
     select: (day: string, onSelect: (day: string) => void) => { if (suppress.current) { suppress.current = false; return; } onSelect(day); },
     cellProps: (day: string, items: PlannedWorkoutOccurrence[]) => Platform.OS === 'web' ? { onPointerDown: (event: NativePointerEvent) => { const pointer = event.nativeEvent; if (pointer.button === 0) begin(day, items, { x: pointer.clientX, y: pointer.clientY }); } } : { onTouchStart: (event: GestureResponderEvent) => begin(day, items, nativePoint(event)), onTouchMove: (event: GestureResponderEvent) => move(nativePoint(event)), onTouchEnd: (event: GestureResponderEvent) => finish(nativePoint(event)), onTouchCancel: cancel },
   };

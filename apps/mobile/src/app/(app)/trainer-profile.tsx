@@ -13,7 +13,7 @@ export default function TrainerProfileRoute() {
 
   // Deep-link guard: user must have trainer profile to access trainer profile screen
   if (!canAccessTrainerProfile(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <TrainerProfileScreen />;

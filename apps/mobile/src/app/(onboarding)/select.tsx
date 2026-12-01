@@ -13,7 +13,7 @@ export default function SelectPurposeRoute() {
 
   // If user already has any profile, redirect them to main app
   if (canAccessMainApp(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <ChoosePurposeScreen />;

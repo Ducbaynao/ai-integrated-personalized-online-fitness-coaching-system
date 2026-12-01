@@ -25,9 +25,11 @@ import { CoachProfileModal } from './coach/CoachProfileModal';
 import { createChatDraftStore } from '@/features/chat/ChatScreens';
 import { CoachChatModal } from './coach/CoachChatModal';
 import { CoachSuccess, coachPalette as palette, coachStyles as styles } from './coach/CoachUi';
+import { useStudentTabShell } from './StudentTabShellContext';
 
 export function StudentCoachTabScreen() {
   const { user, activeCapability } = useAuth(); const router = useRouter(); const client = useQueryClient();
+  const tabShell = useStudentTabShell();
   const actor = user?.id ?? ''; const binding = getAuthSessionBinding();
   const allowed = activeCapability === 'STUDENT' && !!user?.capabilities?.hasStudentProfile;
   const isLive = useDiaryScope(actor + ':coach-tab', allowed);
@@ -67,14 +69,14 @@ export function StudentCoachTabScreen() {
     void refresh();
   };
   if (!allowed) return null;
-  if (current.isPending || current.isError || state === 'UNAVAILABLE') return <SafeAreaView style={styles.root}><View style={styles.content}><Text style={styles.title}>Huấn luyện viên</Text>{current.isPending ? <ActivityIndicator color={palette.primary} /> : <><Text accessibilityRole="alert" style={styles.error}>{current.isError ? coachingErrorMessage(current.error) : 'Không có quyền xem trạng thái này.'}</Text><AppButton isDark={false} label="Thử lại trạng thái" onPress={() => { void current.refetch(); }} /></>}</View><StudentBottomNav activeTab="coach" variant="light" /></SafeAreaView>;
-  if (!connected) return <View style={{ flex: 1 }}>
+  if (current.isPending || current.isError || state === 'UNAVAILABLE') return <SafeAreaView style={styles.root}><View style={styles.content}><Text style={styles.title}>Huấn luyện viên</Text>{current.isPending ? <ActivityIndicator color={palette.primary} /> : <><Text accessibilityRole="alert" style={styles.error}>{current.isError ? coachingErrorMessage(current.error) : 'Không có quyền xem trạng thái này.'}</Text><AppButton isDark={false} label="Thử lại trạng thái" onPress={() => { void current.refetch(); }} /></>}</View>{!tabShell?.hostedInTabs ? <StudentBottomNav activeTab="messages" variant="light" /> : null}</SafeAreaView>;
+  if (!connected) return <View style={{ flex: 1, backgroundColor: palette.canvas }}>
     <CoachingQrScannerScreen embedded extraContent={<View style={{ gap: 12 }}>
-      {notice ? <Text accessibilityLiveRegion="polite" style={{ color: '#FFFFFF' }}>{notice}</Text> : null}
-      {pending.isPending ? <ActivityIndicator color="#FFFFFF" /> : pending.isError ? <><Text style={{ color: '#FFFFFF' }}>Chưa tải được lời mời; trạng thái này không có nghĩa là không có lời mời.</Text><AppButton isDark label="Tải lại lời mời" onPress={() => { void pending.refetch(); }} /></> : pending.data?.items.length ? <View testID="coach-pending-state" style={{ gap: 10 }}><Text style={{ color: '#FFFFFF' }}>Đang kết nối · {pending.data.items.length} lời mời đã tải{pending.data.more ? ', còn thêm' : ''}</Text>{pending.data.items.map(item => <AppButton isDark key={item.id} label={item.counterparty.displayName + (item.requestedBy === actor ? ' · Đang chờ phản hồi' : ' · Đang chờ bạn quyết định')} variant="secondary" onPress={() => router.push(`/coaching/${item.id}` as never)} />)}</View> : <Text style={{ color: '#FFFFFF' }}>Chưa kết nối huấn luyện viên. Quét mã không tự gửi lời mời.</Text>}
-      <AppButton isDark testID="coach-tab-open-coaching-hub" label="Lời mời, quan hệ và lịch sử" variant="secondary" onPress={() => router.push('/coaching' as never)} />
+      {notice ? <Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text> : null}
+      {pending.isPending ? <ActivityIndicator color={palette.primary} /> : pending.isError ? <><Text style={styles.error}>Chưa tải được lời mời; trạng thái này không có nghĩa là không có lời mời.</Text><AppButton isDark={false} label="Tải lại lời mời" onPress={() => { void pending.refetch(); }} /></> : pending.data?.items.length ? <View testID="coach-pending-state" style={{ gap: 10 }}><Text style={styles.body}>Đang kết nối · {pending.data.items.length} lời mời đã tải{pending.data.more ? ', còn thêm' : ''}</Text>{pending.data.items.map(item => <AppButton isDark={false} key={item.id} label={item.counterparty.displayName + (item.requestedBy === actor ? ' · Đang chờ phản hồi' : ' · Đang chờ bạn quyết định')} variant="secondary" onPress={() => router.push(`/coaching/${item.id}` as never)} />)}</View> : <Text style={styles.body}>Chưa kết nối huấn luyện viên. Quét mã không tự gửi lời mời.</Text>}
+      <AppButton isDark={false} testID="coach-tab-open-coaching-hub" label="Lời mời, quan hệ và lịch sử" variant="secondary" onPress={() => router.push('/coaching' as never)} />
     </View>} />
-    <StudentBottomNav activeTab="coach" variant="qr" />
+    {!tabShell?.hostedInTabs ? <StudentBottomNav activeTab="messages" variant="light" /> : null}
   </View>;
   const rows = [...new Map((proposals.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.proposalId, item])).values()].filter(item => item.trainerId === rel!.trainerId && item.coachingPeriodId === period?.id && ['PENDING','ACCEPTED'].includes(item.status));
   const nutritionRows = (nutrition.data ?? []).filter(item => item.trainerId === rel!.trainerId && ['PENDING','ACCEPTED'].includes(item.status));
@@ -100,7 +102,7 @@ export function StudentCoachTabScreen() {
       </View>
     </ScrollView>
     {state === 'ACTIVE' ? <Pressable testID="coach-tab-direct-chat" accessibilityRole="button" accessibilityLabel={'Chat với HLV ' + rel!.counterparty.displayName} onPress={() => setChatOpen(true)} style={{ position: 'absolute', right: 20, bottom: STUDENT_BOTTOM_NAV_CLEARANCE + 10, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.primary }}><AppIcon name="chat" color={palette.textOnPrimary} size={28} /></Pressable> : null}
-    <StudentBottomNav activeTab="coach" variant="light" />
+    {!tabShell?.hostedInTabs ? <StudentBottomNav activeTab="messages" variant="light" /> : null}
     {profileOpen ? <CoachProfileModal relationship={rel!} onClose={() => setProfileOpen(false)} onEnded={ended} /> : null}
     {selected && state === 'ACTIVE' && period ? <CoachProposalModal key={selected.kind + selected.id} {...selected} relationshipId={rel!.id} periodId={period.id} trainerId={rel!.trainerId} onClose={() => setSelected(null)} onApplied={applied} /> : null}
     {chatOpen && state === 'ACTIVE' && period ? <CoachChatModal relationship={rel!} periodId={period.id} draftStore={chatDraft} onClose={() => setChatOpen(false)} /> : null}

@@ -14,7 +14,7 @@ export default function GoalProposalDetailRoute() {
 
   // Deep-link guard: user must have student profile to view proposals
   if (!canAccessFitnessGoals(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   if (!proposalId) {

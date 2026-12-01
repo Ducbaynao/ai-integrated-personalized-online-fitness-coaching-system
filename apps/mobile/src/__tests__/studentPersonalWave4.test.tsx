@@ -56,17 +56,22 @@ describe('personal modal and retained hub', () => {
     expect((request as jest.Mock).mock.calls[0][1].body).toBe((request as jest.Mock).mock.calls[1][1].body);
     expect(root.findAllByProps({ testID: 'personal-editor' })).toHaveLength(0);
   });
-  it('keeps Goal lifecycle, legacy profile fields and every former hub entry reachable', () => {
+  it('removes legacy functional hub from StudentPersonalScreen while keeping Goal lifecycle and contextual profile details reachable', () => {
     const root = mount();
     act(() => root.findByProps({ testID: 'personal-goals' }).props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/goals');
+    expect(root.findAllByProps({ testID: 'student-profile-hub' })).toHaveLength(0);
+    for (const entry of ['workout-plans', 'workout-schedule', 'workout-current', 'workout-history', 'goals', 'nutrition', 'measurements', 'progress', 'coaching', 'attention', 'notifications', 'push']) {
+      expect(root.findAllByProps({ testID: 'profile-nav-' + entry })).toHaveLength(0);
+    }
+    expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
+    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
     act(() => root.findByProps({ testID: 'personal-details' }).props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/profile/details');
-    for (const entry of ['workout-plans', 'workout-schedule', 'workout-current', 'workout-history', 'goals', 'nutrition', 'measurements', 'progress', 'coaching', 'attention', 'notifications', 'push']) expect(root.findByProps({ testID: 'profile-nav-' + entry })).toBeTruthy();
+    expect(root.findByProps({ testID: 'logout-button' })).toBeTruthy();
   });
   it('cancels logout without changing the session and prevents simultaneous logout calls', async () => {
-    act(() => { tree = renderer.create(<StudentProfileFooterHub />); });
-    const root = tree.root;
+    const root = mount();
     act(() => root.findByProps({ testID: 'logout-button' }).props.onPress());
     act(() => root.findByProps({ testID: 'logout-cancel-button' }).props.onPress());
     expect(logout).not.toHaveBeenCalled();
@@ -79,5 +84,9 @@ describe('personal modal and retained hub', () => {
       invalidateAuthSession(); complete(); await Promise.all([first, second]);
     });
     expect(logout).toHaveBeenCalledTimes(1);
+    let hubTree!: renderer.ReactTestRenderer;
+    act(() => { hubTree = renderer.create(<StudentProfileFooterHub />); });
+    expect(hubTree.root.findByProps({ testID: 'logout-button' })).toBeTruthy();
+    act(() => hubTree.unmount());
   });
 });

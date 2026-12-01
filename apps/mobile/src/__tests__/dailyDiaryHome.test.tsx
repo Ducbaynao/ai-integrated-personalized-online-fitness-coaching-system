@@ -6,7 +6,7 @@ import {
   getMonthQueryBounds,
   getRecentSevenDayKeys,
 } from '@/features/daily-diary/dailyDiaryCalendar';
-import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryHome';
+import { LegacyDailyDiaryScreen as StudentDailyDiaryHome } from '@/features/daily-diary/LegacyDailyDiaryScreen';
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
 import { useAuth } from '@/features/auth/AuthContext';
 import {
@@ -181,7 +181,7 @@ describe('dailyDiaryCalendar helpers', () => {
 describe('StudentBottomNav', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('renders 5 icon tabs in exact order for Student and hides for Trainer', () => {
+  it('renders the same 5 icon tabs for Student and Trainer', () => {
     (useAuth as jest.Mock).mockReturnValue({
       status: 'AUTHENTICATED',
       activeCapability: 'STUDENT',
@@ -200,7 +200,7 @@ describe('StudentBottomNav', () => {
     expect(tabs[2].props.accessibilityLabel).toBe('Chatbot');
 
     renderer.act(() => tabs[1].props.onPress());
-    expect(mockReplace).toHaveBeenCalledWith('/(app)/exercises');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)/personalize');
 
     (useAuth as jest.Mock).mockReturnValue({
       status: 'AUTHENTICATED',
@@ -211,7 +211,7 @@ describe('StudentBottomNav', () => {
     renderer.act(() => {
       trainerTree = renderer.create(<StudentBottomNav activeTab="home" />);
     });
-    expect(trainerTree.toJSON()).toBeNull();
+    expect(trainerTree.root.findByProps({ testID: 'student-bottom-nav' })).toBeTruthy();
   });
 });
 
