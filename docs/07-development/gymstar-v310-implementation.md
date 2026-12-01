@@ -252,3 +252,7 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 
 - #206 headbf2c940/basee895236 đạt6/6CI run46633860390 và merge11c6b5fce925efc577b6f3c1ca7a48168df83582; không xóa branch. MainCI46640077117 đang theo dõi đúngmergeSHA. #205 mainCI46633286927 đãSUCCESS. #207 đã nhập main11c6b5f, retargetmain; diff11file đúngBack/keyboard/lightpresentation/docs, khôngBackend/API/domain/migration.
 - Ownerapproval chỉ đúngpreview trước; follow-up#207 chưa coi đãđượcduyệt. Agent Browser hiệnkhôngcóquyền saureset; ghiNOTRUN và khôngbypass, khônggiữDraftvìBrowser theo workflow mới. SaufinalCI/merge sẽ cập nhậtpreview mộtlần và gửichecklistBack/keyboard/light ởExpoGo.
+
+### Kết quả chốt nhóm số đo / PR #208
+
+Sau focused36PASS, lint phát hiện setState đồng bộ trong effect của lịch sử. Đã đưa reset/filter/loading vào event handler, giữ sequence và session guard; không tắt rule. Targeted lint cuối toàn patch 0 errors/0 warnings, typecheck PASS, full Mobile tuần tự164suites/1710testsPASS (142.3s). Lint toàn Mobile trước sửa có18warnings require có sẵn và lỗi đã nêu; CI full sẽ xác minh head cuối. Không đổi source preview/DB. Browser/native vẫn NOT RUN.

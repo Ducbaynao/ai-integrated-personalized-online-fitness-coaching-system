@@ -67,7 +67,6 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
 
   const loadData = useCallback(async (page = 0) => {
     if (!live()) return;
-    if (page > 0) { setLoadingMore(true); setMoreError(false); }
     const requestId = ++sequence.current;
     const current = () => live() && requestId === sequence.current;
     const scope = { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: current };
@@ -103,10 +102,15 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
   }, [studentId, selectedMetricCode, live, binding.authEpoch, binding.capabilityEpoch]);
 
   useEffect(() => {
-    setMeasurements([]); setIsLoading(true);
     void loadData();
-    return () => { sequence.current++; };
   }, [loadData]);
+
+  const selectMetric = (code: string | null) => {
+    if (!live() || code === selectedMetricCode) return;
+    sequence.current++;
+    setMeasurements([]); setNextPage(null); setIsLoading(true); setLoadingMore(false); setMoreError(false);
+    setSelectedMetricCode(code);
+  };
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -247,7 +251,7 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
           <Pressable
             testID="filter-all"
-            onPress={() => setSelectedMetricCode(null)}
+            onPress={() => selectMetric(null)}
             style={[
               styles.filterChip,
               {
@@ -270,7 +274,7 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
               <Pressable
                 key={m.code}
                 testID={`filter-${m.code}`}
-                onPress={() => setSelectedMetricCode(m.code)}
+                onPress={() => selectMetric(m.code)}
                 style={[
                   styles.filterChip,
                   {
@@ -326,7 +330,7 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
           contentContainerStyle={styles.listContent}
           ListFooterComponent={nextPage !== null ? <View style={{ gap: spacing.sm }}>
             {moreError ? <Text accessibilityRole="alert" style={[styles.metaText, { color: themeColors.dangerText }]}>Chưa tải được số đo cũ hơn. Các số đo đã tải vẫn được giữ.</Text> : null}
-            <AppButton label={moreError ? 'Thử tải số đo cũ hơn' : 'Xem số đo cũ hơn'} variant="secondary" loading={loadingMore} onPress={() => { if (!loadingMore) void loadData(nextPage); }} />
+            <AppButton label={moreError ? 'Thử tải số đo cũ hơn' : 'Xem số đo cũ hơn'} variant="secondary" loading={loadingMore} onPress={() => { if (!loadingMore) { setLoadingMore(true); setMoreError(false); void loadData(nextPage); } }} />
           </View> : undefined}
           refreshControl={
             <RefreshControl
