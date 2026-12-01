@@ -35,7 +35,7 @@ export function PlannerDayEditor({ date, draft, onChange, onClose, onLibrary, on
       <Text style={styles.title}>Bữa ăn</Text>
       {draft.meals.map((meal, index) => { const update = (patch: Partial<typeof meal>) => onChange({ ...draft, meals: draft.meals.map((row, i) => i === index ? { ...row, ...patch } : row) }); return <View key={meal.name} style={styles.card}><Text style={styles.title}>{meal.name}</Text><PlannerField label={`${meal.name} · món ăn dự kiến`} value={meal.food} multiline onChange={food => update({ food })} /><View style={styles.row}><PlannerField label={`${meal.name} · giờ (HH:mm)`} value={meal.time} onChange={time => update({ time })} /><PlannerField label={`${meal.name} · kcal`} value={meal.kcal} numeric onChange={kcal => update({ kcal })} /></View></View>; })}
       <Text style={styles.note}>Bản soạn chưa lưu, chỉ giữ trong phiên này. Lưu lịch ăn và tập sẽ được hỗ trợ sau. Lịch tập đã lưu vẫn có thể quản lý riêng.</Text>
-      {checking ? <Text accessibilityRole="alert" style={styles.note}>{validatePlannerDay(draft) ?? 'Thông tin hợp lệ. Chưa thể lưu vì thiếu API kế hoạch ăn và tập nguyên khối.'}</Text> : null}
+      {checking ? <Text accessibilityRole="alert" style={styles.note}>{validatePlannerDay(draft) ?? 'Thông tin hợp lệ. Lưu lịch tập và bữa ăn cùng lúc chưa được hỗ trợ.'}</Text> : null}
       <View style={styles.row}><AppButton label="Đóng" variant="secondary" onPress={onClose} /><AppButton label="Lưu kế hoạch" disabled onPress={() => undefined} /></View>
       <AppButton label="Kiểm tra nội dung" variant="secondary" onPress={() => setChecking(true)} />
       <AppButton label="Lưu vào kho giáo án" variant="secondary" onPress={onLibrary} />

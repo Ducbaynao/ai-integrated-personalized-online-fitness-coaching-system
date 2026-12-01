@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
@@ -140,7 +141,7 @@ export function TrainerWorkoutPlanDetailScreen({ studentId, planId, relationship
       {versionsQuery.hasNextPage ? <AppButton label="Tải thêm phiên bản" loading={versionsQuery.isFetchingNextPage} disabled={versionsQuery.isFetchingNextPage} onPress={() => versionsQuery.fetchNextPage()} variant="secondary" icon="history" /> : null}
     </AppCard> : null}
     {selectedId ? <WorkoutPlanVersionContent testID="selected-version-detail" title={canViewHistory ? 'Nội dung phiên bản đã chọn' : 'Nội dung phiên bản hiện tại'} detail={versionQuery.data} isPending={versionQuery.isPending} isError={versionQuery.isError} error={versionQuery.error} onRetry={() => versionQuery.refetch()} /> : null}
-    <AppButton label="Quay lại chương trình" onPress={() => router.back()} variant="secondary" icon="back" />
+    <AppButton label="Quay lại chương trình" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
 
     <AiWorkoutAdjustmentModal
       visible={isAdjustmentModalVisible}

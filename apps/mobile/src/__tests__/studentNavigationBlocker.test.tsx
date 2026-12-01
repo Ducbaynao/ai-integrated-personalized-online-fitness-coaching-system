@@ -9,6 +9,7 @@ import StudentTabsLayout from '@/app/(app)/(tabs)/_layout';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryHome';
 import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
+import ChatInboxRoute from '@/app/(app)/chat';
 
 jest.unmock('expo-router');
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
@@ -73,6 +74,7 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
       '(app)/(tabs)/_layout': StudentTabsLayout,
       ...Object.fromEntries(names.map(name => [`(app)/(tabs)/${name}`, () => <Content name={name} />])),
       '(app)/exercises/[id]': () => <Text testID="detail-content">Exercise detail</Text>,
+      '(app)/chat/index': ChatInboxRoute,
     });
     await act(async () => { tree = renderer.create(<ExpoRoot context={context} location={url} />); });
   }
@@ -100,6 +102,11 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
     await mount(); expectTab(0);
     for (const index of [1, 2, 3, 4]) { await tap(tabs[index]); expectTab(index); }
     await tap('home'); expectTab(0);
+  });
+  it('maps the legacy inbox deep link to the canonical Messages tab without an extra screen', async () => {
+    await mount('/chat'); expectTab(3);
+    await act(async () => router.push('/exercises/42'));
+    await act(async () => router.back()); expectTab(3);
   });
   it('keeps declared order after a far jump, repeated/rapid taps and swipes', async () => {
     await mount();

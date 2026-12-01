@@ -17,7 +17,7 @@ import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
 
 const mockReplace = jest.fn();
 jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(),
   useRouter: () => ({
     replace: mockReplace,
     push: jest.fn(),
@@ -86,7 +86,7 @@ describe('TrainerProfileScreen Component', () => {
     });
   });
 
-  it('places Overview navigation in the safe area and keeps its route during edit', async () => {
+  it('places Back in the safe area with a Profile fallback during edit', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
     (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValueOnce(null);
     let tree!: renderer.ReactTestRenderer;
@@ -98,11 +98,11 @@ describe('TrainerProfileScreen Component', () => {
     expect(overview.props.accessibilityRole).toBe('button');
     expect(StyleSheet.flatten(overview.props.style).minHeight).toBe(layout.minimumTouchTarget);
     renderer.act(() => { overview.props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
+    expect(mockReplace).toHaveBeenCalledWith('/profile');
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-edit-button' }).props.onPress(); });
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    expect(mockReplace).toHaveBeenLastCalledWith('/(app)/(tabs)');
+    expect(mockReplace).toHaveBeenLastCalledWith('/profile');
   }, 15000);
 
   it('locks tab swipes while editing and releases the lock when leaving the Trainer profile tab', async () => {

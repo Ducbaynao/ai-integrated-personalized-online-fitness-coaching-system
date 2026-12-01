@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -117,7 +118,7 @@ export function AppointmentHomeScreen({ studentId }: { studentId?: string }) {
   const appointmentRows = appointments.data?.pages.flatMap(page => page.items) ?? [];
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Lịch hẹn huấn luyện</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => router.back()} />
+    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
     {studentId ? <CoachingButton label="Đề xuất lịch hẹn" onPress={() => router.push(`/appointments/new?studentId=${studentId}` as never)} /> : null}
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ bên còn lại có thể chấp nhận hoặc từ chối yêu cầu. Lịch hẹn không tự tạo hay đổi lịch tập.</Text>
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Yêu cầu</Text>
@@ -206,7 +207,7 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
   };
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-create" style={styles.screen} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{appointmentId ? 'Đề xuất đổi lịch hẹn' : 'Đề xuất lịch hẹn'}</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => router.back()} />
+    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
     {appointmentId && source.isPending ? <CoachingState busy title="Đang tải lịch hẹn hiện tại" message="Vui lòng chờ." /> : null}
     {appointmentId && source.isError ? <CoachingState title="Không thể tải lịch hiện tại" message={message(source.error)} onRetry={() => source.refetch()} /> : null}
     {source.data ? <CoachingCard><Text style={[styles.body, { color: theme.textPrimary }]}>Lịch hiện tại: {localText(source.data)}</Text></CoachingCard> : null}
@@ -293,7 +294,7 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
   };
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-request" style={styles.screen} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Yêu cầu lịch hẹn</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => router.back()} />
+    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
     {query.isPending ? <CoachingState busy title="Đang tải yêu cầu" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem yêu cầu" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>
@@ -349,7 +350,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
   };
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-detail" style={styles.screen} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết lịch hẹn</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => router.back()} />
+    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
     {query.isPending ? <CoachingState busy title="Đang tải lịch hẹn" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem lịch hẹn" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>

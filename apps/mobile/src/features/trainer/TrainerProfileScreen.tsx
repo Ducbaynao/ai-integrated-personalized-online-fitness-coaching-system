@@ -1,6 +1,7 @@
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { AppButton } from '@/design-system/components/AppButton';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 import { BodyMap } from '@/features/measurements/BodyMap';
 import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { personalInitials } from '@/features/student/personalProfileData';
@@ -297,6 +298,26 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
     setEditYears(data.yearsExperience != null ? data.yearsExperience.toString() : '');
     setEditAccepting(Boolean(data.acceptingStudents));
   }, []);
+  const cancelEditing = () => {
+    editorGenerationRef.current += 1;
+    isEditingRef.current = false;
+    if (profileRef.current) {
+      populateForm(profileRef.current);
+    }
+    setFieldErrors({});
+    setSubmitError(null);
+    setIsEditing(false);
+  };
+
+  const profileDirty = Boolean(isEditing && profile && (editSlug !== (profile.publicSlug ?? '') || editBio !== (profile.bio ?? '')
+    || editYears !== (profile.yearsExperience?.toString() ?? '') || editAccepting !== Boolean(profile.acceptingStudents)));
+  const applicationDirty = Boolean(profile && ['NOT_SUBMITTED', 'REJECTED'].includes(profile.verificationStatus)
+    && application?.status !== 'PENDING' && (applicantNote.trim() || uploadedDocs.length));
+  const leavingBusy = isSubmitting || isSubmittingApp || isUploadingDoc;
+  const discardGuard = useDraftDiscard(profileDirty || applicationDirty || leavingBusy, () => {
+    cancelEditing(); setApplicantNote(''); setUploadedDocsState({ fingerprint: sessionFingerprint, items: [] });
+    applicationConfirmRef.current = null; setApplicationConfirm(null);
+  }, `trainer-profile-draft:${sessionFingerprint}`, leavingBusy);
 
   const syncAuthAndCoachingCache = useCallback(async () => {
     try {
@@ -493,17 +514,6 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
     setIsEditing(true);
   };
 
-  const cancelEditing = () => {
-    editorGenerationRef.current += 1;
-    isEditingRef.current = false;
-    if (profileRef.current) {
-      populateForm(profileRef.current);
-    }
-    setFieldErrors({});
-    setSubmitError(null);
-    setIsEditing(false);
-  };
-
   const handleSave = async () => {
     if (isSubmittingRef.current || !profile) return;
 
@@ -660,17 +670,17 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
         keyboardShouldPersistTaps="handled">
         {/* Navigation Bar */}
-        <View style={styles.navBar}>
-          <Pressable
+        <View style={[styles.navBar, tabShell?.hostedInTabs && { justifyContent: 'flex-end' }]}>
+          {!tabShell?.hostedInTabs ? <Pressable
             testID="trainer-profile-back-button"
             accessibilityRole="button"
-            accessibilityLabel="Về Trang chủ"
-            onPress={() => router.replace('/(app)/(tabs)')}
+            accessibilityLabel="Quay lại"
+            onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/profile' as never); }}
             style={styles.backButton}>
             <Text style={[styles.backButtonText, { color: themeColors.primary }]}>
-              ← Về Tổng quan
+              ← Quay lại
             </Text>
-          </Pressable>
+          </Pressable> : null}
 
           {!isEditing ? (
             <Pressable
@@ -1537,7 +1547,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
       </ScrollView>
     </KeyboardAvoidingView>
     {applicationConfirm ? <GymStarSheet title="Gửi hồ sơ xác minh?" onClose={closeApplicationConfirm}><Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>Gửi ghi chú và {applicationConfirm.documentMediaIds?.length ?? 0} tài liệu để quản trị viên xét duyệt. Nộp hồ sơ chưa cấp quyền huấn luyện.</Text><AppButton label="Hủy gửi" testID="trainer-application-confirm-cancel" variant="secondary" disabled={isSubmittingApp} onPress={closeApplicationConfirm} /><AppButton label="Xác nhận gửi" testID="trainer-application-confirm-send" loading={isSubmittingApp} onPress={() => void handleSubmitApplication()} />{appError ? <Text accessibilityRole="alert" style={[typography.bodySmall, { color: themeColors.dangerText }]}>{appError}</Text> : null}</GymStarSheet> : null}
-    </SafeAreaView>
+    <DraftDiscardSheet guard={discardGuard} /></SafeAreaView>
   );
 }
 

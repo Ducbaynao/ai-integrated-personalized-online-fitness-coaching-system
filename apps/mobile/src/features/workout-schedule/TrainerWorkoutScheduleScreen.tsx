@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -135,7 +136,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text></View>
-    <AppButton icon="back" label="Quay lại học viên" variant="ghost" onPress={() => router.back()} />
+    <AppButton icon="back" label="Quay lại học viên" variant="ghost" onPress={() => screenBack(router, '/personalize')} />
     <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch dự kiến của {relationship?.counterparty.displayName || 'học viên này'}. Chỉ xem; Huấn luyện viên không thể bắt đầu, bỏ qua hoặc xem nhật ký tập từ đây.</Text>
     <AppCard>

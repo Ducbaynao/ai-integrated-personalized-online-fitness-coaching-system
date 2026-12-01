@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -147,7 +148,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
             testID="back-to-relationship-button"
             accessibilityRole="button"
             accessibilityLabel="Quay lại chi tiết quan hệ"
-            onPress={() => router.back()}
+            onPress={() => screenBack(router, '/messages')}
             style={[styles.backButton, { borderColor: theme.border }]}>
             <Text style={[styles.backButtonText, { color: theme.textPrimary }]}>← Quay lại</Text>
           </Pressable>

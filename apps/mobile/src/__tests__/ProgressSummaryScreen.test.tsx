@@ -7,7 +7,7 @@ import { F04ProgressSummaryResponse } from '@/types/aiProgressSummary';
 
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack }),
 }));
 
 jest.mock('@/features/auth/AuthContext', () => ({

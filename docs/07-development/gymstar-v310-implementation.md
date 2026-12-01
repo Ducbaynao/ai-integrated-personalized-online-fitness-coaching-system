@@ -23,6 +23,15 @@ Danh mục kiểm kê: 96 route/layout tại `src/app` (kể cả auth/onboardin
 
 Browser chính thức trả `Local browser access is unavailable for this chat` ở lần kiểm mới. Visual 360/390/430 px và native keyboard/swipe/PDF share của agent **NOT RUN**; không dùng callback/Jest/HTTP200 thay visual PASS. Chủ dự án nghiệm thu bản cũ không tự bao phủ các follow-up này.
 
+### Rà cuối các entry, Back và bản nhập
+
+- Đã rà danh mục96route/layout và352module reachable bằng import/caller từ route. Sáu component cũ không có caller trong phép quét tĩnh được giữ nguyên; không xóa dựa riêng vào phép quét. `/chat` chuyển tới inbox `/messages` tương đương trong5tab; detail hội thoại và deep link vẫn giữ. Catalog exercise dùng header Back trong SafeAreaView của màn, bỏ nút trần bên ngoài. Đây là rà source và regression, không phải visual acceptance.
+- Các màn bổ sung chưa có HTML (goal/progress/nutrition/appointment/plan/schedule/proposal/recurrence/execution/catalog) giữ cùng token/card/header và nút Back về stack thật; cold deep link có parent hợp ngữ cảnh. Không đẩy mọi Back về Home hoặc thêm hub dưới Đăng xuất. Notification cũ sau đổi actor/session/capability/unmount không ACK hoặc điều hướng; route từ payload không được tin cậy.
+- Profile Student/Trainer và workout plan builder bảo vệ bản nhập khi Back bằng navigator Expo58 thực; Tiếp tục giữ nội dung, Bỏ chỉ bỏ bản nhập hiện tại. Khi chờ lưu không rời trước kết quả; chỉ authoritative save mới giải phóng guard cho điều hướng thành công. Giữ các diff PATCH, command/retry identity và tài liệu đã upload, không xóa media khi bỏ lựa chọn bản nhập.
+- Body map: chạm InBody mở form, giữ400ms mở xác nhận PDF chung; nhả sau giữ không mở thêm form. Snapshot PDF chỉ từ số đo đã lưu; read/permission lỗi làm confirm cũ vô hiệu, không nhận bản nhập. Gradient `offset=".55"` bị react-native-svg15.16 coi không hợp lệ và trả0; đổi sang số0.55, giữ màu/path/11vùng metric.
+- InBody bổ sung phần tóm tắt và accordion lịch sử tối đa8lần đo đúng bố cục, ghi rõ bản nhập chưa lưu/không PDF. Ngày giờ dùng date picker+giờ rõ ràng, kiểm ngày thật/số hữu hạn/đơn vị; không thêm aggregate persistence. Student hero hiển thị giới tính thật/unknown; đơn HLV tính tuổi từ ngày sinh theo ngày tài khoản và giữ đầy đủ giá trị giới tính API, kinh nghiệm PT vẫn tính bằng năm.
+- Trước đồng bộ dependency cuối: typecheck PASS;21focused suites/275testsPASS. Lint phát hiện2lỗi (render prop mang ref và callback khai báo sau); sửa cấu trúc component/thứ tự khai báo, không tắt rule. Kiểm lại và full Mobile trên source tích hợp cuối được ghi tại checkpoint kế tiếp. Browser360/390/430 và native iPhone/Android vẫn NOT RUN; không tác động DB/API ghi thật.
+
 ### Nhóm InBody/số đo
 
 - Presentation dùng sheet chung có keyboard avoidance, tiêu đề/đóng cố định, nội dung/nút cuộn; label truy cập và mục tiêu bấm >=44, hàng dài được wrap. Sửa số đo giữ nguyên append/correction, prefill cả số 0, lý do bắt buộc; không thêm xóa lịch sử.

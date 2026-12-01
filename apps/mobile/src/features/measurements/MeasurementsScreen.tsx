@@ -29,6 +29,7 @@ import { metricLabel, withUnit } from '@/localization/progressLabels';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { AppButton } from '@/design-system/components/AppButton';
+import { useRouter } from 'expo-router';
 
 interface MeasurementsScreenProps {
   studentId?: string;
@@ -41,6 +42,7 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
 }
 
 function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenProps) {
+  const router = useRouter();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -234,6 +236,7 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((studentId ? '/coaching' : '/profile') as never); }} />
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>Nhật ký số đo</Text>
         {!readOnly && (
           <Pressable

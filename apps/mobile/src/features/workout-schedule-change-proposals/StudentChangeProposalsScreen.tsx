@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -47,7 +48,7 @@ export function StudentChangeProposalsScreen() {
 
   return <ScrollView testID="student-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất đổi hoặc hủy lịch tập</Text>
-    <WorkoutButton label="Quay lại lịch tập" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại lịch tập" secondary onPress={() => screenBack(router, '/personalize')} />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Huấn luyện viên chỉ đề xuất thay đổi một buổi. Bạn quyết định chấp nhận hoặc từ chối; lịch hiện tại chưa thay đổi khi đề xuất còn chờ.</Text>
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất thay đổi lịch" contentContainerStyle={styles.row}>
       {filters.map((filter) => <WorkoutButton key={filter.label} label={filter.label} secondary={status !== filter.status}

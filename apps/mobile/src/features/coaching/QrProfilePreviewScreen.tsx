@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import React, { useEffect, useRef, useState } from 'react';
@@ -281,7 +282,7 @@ export function QrProfilePreviewScreen() {
           testID="qr-preview-rescan-button"
           label="Quét mã khác"
           variant="secondary"
-          onPress={() => router.back()}
+          onPress={() => screenBack(router, '/messages')}
         />
       </ScrollView>
     </SafeAreaView>

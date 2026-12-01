@@ -13,7 +13,7 @@ import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { useExerciseDetail } from '@/features/exercise/exerciseQueries';
 
 const mockPush = jest.fn(); const mockReplace = jest.fn(); const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack }) }));
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(), useRouter: () => ({ push: mockPush, replace: mockReplace, canGoBack: () => true, back: mockBack }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/workout-plan/useWorkoutPlanContext', () => ({ useWorkoutPlanContext: () => ({ ready: true, opened: true, status: 'ready', refresh: jest.fn().mockResolvedValue(true) }) }));
 jest.mock('@/features/workout-plan/workoutPlanQueries', () => {

@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
@@ -185,7 +186,7 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
-        <AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
       </View>
       {/* Scope Selector Bar */}
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>

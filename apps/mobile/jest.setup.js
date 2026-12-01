@@ -1,3 +1,5 @@
+const { jest } = require('@jest/globals');
+
 // Mock expo-secure-store in memory for tests
 const mockStore = new Map();
 
@@ -22,6 +24,7 @@ jest.mock('expo-splash-screen', () => ({
 
 // Mock expo-router
 jest.mock('expo-router', () => ({
+  usePreventRemove: jest.fn(),
   useRouter: () => ({
     push: jest.fn(),
     replace: jest.fn(),

@@ -25,7 +25,7 @@ const mockFileDelete = jest.fn();
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
-    useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack }),
+    useRouter: () => ({ push: mockPush, replace: mockReplace, canGoBack: () => true, back: mockBack }),
     useLocalSearchParams: () => mockParams,
     Redirect: (props: any) => React.createElement('Redirect', props),
     Stack: Object.assign((props: any) => React.createElement('Stack', props), {

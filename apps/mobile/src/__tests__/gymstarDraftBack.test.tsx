@@ -20,9 +20,12 @@ jest.mock('expo-linking', () => ({
 
 function Draft() {
   const [text, setText] = useState('');
-  const guard = useDraftDiscard(Boolean(text), () => setText(''), 'synthetic-draft');
+  const [busy, setBusy] = useState(false);
+  const guard = useDraftDiscard(Boolean(text) || busy, () => setText(''), 'synthetic-draft', busy);
   return <View><Text testID="draft-content">{text}</Text>
     <Pressable testID="edit-draft" onPress={() => setText('Bản nhập chưa lưu')}><Text>Nhập</Text></Pressable>
+    <Pressable testID="saving-draft" onPress={() => setBusy(true)}><Text>Bắt đầu lưu</Text></Pressable>
+    <Pressable testID="saved-draft" onPress={() => guard.release(() => router.replace('/saved' as never))}><Text>Kết quả lưu thành công</Text></Pressable>
     <DraftDiscardSheet guard={guard} />
   </View>;
 }
@@ -33,7 +36,7 @@ describe('draft Back through the real Expo navigator', () => {
     process.env.EXPO_ROUTER_IMPORT_MODE = 'sync';
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     const context = getMockContext({ _layout: () => <Stack screenOptions={{ animation: 'none', headerShown: false }} />,
-      index: () => <Text testID="home-content">Home</Text>, inbody: Draft });
+      index: () => <Text testID="home-content">Home</Text>, inbody: Draft, saved: () => <Text testID="saved-content">Saved</Text> });
     await act(async () => { tree = renderer.create(<ExpoRoot context={context} location="/" />); });
     await act(async () => router.push('/inbody'));
   });
@@ -66,6 +69,18 @@ describe('draft Back through the real Expo navigator', () => {
     let state = navigationRef.getRootState()!;
     while (state.routes[state.index!]?.state) state = state.routes[state.index!].state as typeof state;
     expect(state.routes[state.index!].name).toBe('index');
+    expect(tree.root.findAllByProps({ testID: 'draft-content' })).toHaveLength(0);
+  });
+  it('waits for a pending save and lets its successful result navigate without a discard prompt', async () => {
+    await edit(); await act(async () => router.back());
+    const retained = tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress;
+    await act(async () => tree.root.findByProps({ testID: 'saving-draft' }).props.onPress());
+    await act(async () => retained());
+    expect(tree.root.findByProps({ testID: 'draft-content' }).props.children).toBe('Bản nhập chưa lưu');
+    expect(tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.disabled).toBe(true);
+    await act(async () => tree.root.findByProps({ testID: 'saved-draft' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'saved-content' })).toBeTruthy();
+    await act(async () => retained());
     expect(tree.root.findAllByProps({ testID: 'draft-content' })).toHaveLength(0);
   });
   it('protects the actual InBody Back button on a cold deep link and falls back to Profile after discard', async () => {

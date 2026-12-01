@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -357,7 +358,7 @@ export function NutritionScreen() {
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="nutrition-student-screen" style={styles.screen}
         contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="nutrition" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Nhật ký dinh dưỡng</Text></View>
+    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/personalize')} /><AppIcon name="nutrition" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Nhật ký dinh dưỡng</Text></View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
 <NavigationAction onPress={() => router.push('/nutrition/strategy' as never)} title="Mục tiêu dinh dưỡng và đề xuất" accessibilityLabel="Mục tiêu dinh dưỡng và đề xuất" icon="goal" tile />
     <NavigationAction testID="entry-food-text-analysis" onPress={() => router.push({ pathname: '/nutrition/food-analysis', params: resolvedDayReady ? { day, timezone: activeDayTimezone, mealType } : { mealType } } as never)} title="Ước tính từ mô tả bữa ăn (AI)" accessibilityLabel="Ước tính từ mô tả bữa ăn (AI)" icon="summary" tile />

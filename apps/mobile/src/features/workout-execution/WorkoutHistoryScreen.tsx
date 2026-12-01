@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import React, { useMemo } from 'react';
@@ -49,7 +50,7 @@ export function WorkoutHistoryScreen() {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
         Lịch sử tập luyện
       </Text>
-      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => router.back()} />
+      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
       {query.isPending ? (
         <ExecutionState
           busy

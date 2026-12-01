@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -21,7 +22,7 @@ export function StudentScheduleProposalsScreen() {
 
   return <ScrollView testID="student-schedule-proposals-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất lịch tập</Text>
-    <WorkoutButton label="Quay lại kế hoạch" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Huấn luyện viên có thể đề xuất lịch. Chỉ bạn mới có thể chấp nhận hoặc từ chối toàn bộ đề xuất.</Text>
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <WorkoutState testID="proposals-error" title="Không thể tải đề xuất" message={proposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}

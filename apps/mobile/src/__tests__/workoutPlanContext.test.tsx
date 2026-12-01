@@ -12,7 +12,7 @@ let mockUser = { id: 'student-1', capabilities: { hasStudentProfile: true } };
 let mockCapability = 'STUDENT';
 let mockEpoch = 0;
 let mockKeyCount = 0;
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn() }) }));
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(), useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser, activeCapability: mockCapability }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: mockEpoch, capabilityEpoch: mockEpoch }) }));
 jest.mock('@/services/coachingApi', () => ({ coachingApi: { getCurrentContext: jest.fn(), getPeriods: jest.fn(), startSelfDirected: jest.fn() }, createCommandKey: () => `command-${++mockKeyCount}` }));

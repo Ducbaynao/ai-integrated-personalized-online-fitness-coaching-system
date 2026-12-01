@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 import { apiErrorMessage, experienceLabels, genderLabels, unspecified } from '@/localization/displayLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { studentProfileApi } from '@/services/studentProfileApi';
@@ -54,6 +56,7 @@ export interface StudentProfileScreenProps {
 
 export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: StudentProfileScreenProps = {}) {
   const router = useRouter();
+  const live = useDiaryScope('student-profile-details');
   const isDark = useColorScheme() === 'dark';
 
   const [profile, setProfile] = useState<StudentProfileResponse | null>(null);
@@ -83,37 +86,44 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
     setEditDays(data.availableDaysPerWeek ?? null);
     setEditMinutes(data.preferredSessionMinutes != null ? data.preferredSessionMinutes.toString() : '');
   }, []);
+  const dirty = Boolean(isEditing && profile && (editDob !== (profile.dateOfBirth ?? '') || editGender !== (profile.gender ?? null)
+    || editLevel !== (profile.trainingExperienceLevel ?? null) || editMonths !== (profile.trainingExperienceMonths?.toString() ?? '')
+    || editDays !== (profile.availableDaysPerWeek ?? null) || editMinutes !== (profile.preferredSessionMinutes?.toString() ?? '')));
+  const discardGuard = useDraftDiscard(dirty || isSubmitting, () => { setIsEditing(false); if (profile) populateForm(profile); }, 'profile-details-draft', isSubmitting);
 
   const fetchProfile = useCallback(async () => {
+    if (!live()) return;
     setIsLoading(true);
     setLoadError(null);
     try {
       const data = await studentProfileApi.getMyStudentProfile();
+      if (!live()) return;
       setProfile(data);
       populateForm(data);
     } catch (err) {
+      if (!live()) return;
       if (err instanceof ApiError) {
         setLoadError(apiErrorMessage(err, 'Không thể tải hồ sơ học viên.'));
       } else {
         setLoadError('Không thể tải hồ sơ học viên. Vui lòng thử lại.');
       }
     } finally {
-      setIsLoading(false);
+      if (live()) setIsLoading(false);
     }
-  }, [populateForm]);
+  }, [populateForm, live]);
 
   useEffect(() => {
     let isMounted = true;
     async function load() {
       try {
         const data = await studentProfileApi.getMyStudentProfile();
-        if (isMounted) {
+        if (isMounted && live()) {
           setProfile(data);
           populateForm(data);
           setIsLoading(false);
         }
       } catch (err) {
-        if (isMounted) {
+        if (isMounted && live()) {
           if (err instanceof ApiError) {
             setLoadError(apiErrorMessage(err, 'Không thể tải hồ sơ học viên.'));
           } else {
@@ -127,7 +137,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
     return () => {
       isMounted = false;
     };
-  }, [populateForm]);
+  }, [populateForm, live]);
 
   const handleStartEdit = () => {
     if (profile) {
@@ -140,6 +150,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
   };
 
   const handleCancelEdit = () => {
+    if (!live() || isSubmittingRef.current) return;
     if (profile) {
       populateForm(profile);
     }
@@ -149,7 +160,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
   };
 
   const handleSaveChanges = async () => {
-    if (isSubmittingRef.current || !profile) return;
+    if (!live() || isSubmittingRef.current || !profile) return;
 
     setSubmitError(null);
     setFieldErrors({});
@@ -232,11 +243,13 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
 
     try {
       const updated = await studentProfileApi.updateMyStudentProfile(patchPayload);
+      if (!live()) return;
       setProfile(updated);
       populateForm(updated);
       setIsEditing(false);
       setSuccessMessage('Đã cập nhật hồ sơ.');
     } catch (err) {
+      if (!live()) return;
       if (err instanceof ApiError) {
         if (err.errorResponse?.fieldErrors && err.errorResponse.fieldErrors.length > 0) {
           const map: Record<string, string> = {};
@@ -251,7 +264,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
       }
     } finally {
       isSubmittingRef.current = false;
-      setIsSubmitting(false);
+      if (live()) setIsSubmitting(false);
     }
   };
 
@@ -280,11 +293,11 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
           <Pressable
             testID="back-button"
             accessibilityRole="button"
-            accessibilityLabel="Về Trang chủ"
+            accessibilityLabel="Quay lại"
             style={({ pressed }) => [styles.backButton, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => router.replace('/(app)/(tabs)')}>
+            onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/profile' as never); }}>
             <Text style={[styles.backButtonText, { color: themeColors.primary }]}>
-              ← Trang chủ
+              ← Quay lại
             </Text>
           </Pressable>
         </View>
@@ -713,7 +726,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
         {!isEditing ? footerContent : null}
       </ScrollView>
     </KeyboardAvoidingView>
-    </SafeAreaView>
+    <DraftDiscardSheet guard={discardGuard} /></SafeAreaView>
   );
 }
 

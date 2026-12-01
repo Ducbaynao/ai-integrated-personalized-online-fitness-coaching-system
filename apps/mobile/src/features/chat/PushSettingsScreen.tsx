@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -248,7 +249,7 @@ function PushSettingsSession() {
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="push-settings" contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: theme.textPrimary }]}>Thông báo đẩy</Text>
-        <CoachingButton label="Quay lại thông báo" secondary onPress={() => router.back()} />
+        <CoachingButton label="Quay lại thông báo" secondary onPress={() => screenBack(router, '/notifications')} />
         <Text style={[styles.body, { color: theme.textSecondary }]}>
           Mặc định tắt. Hộp thư trong ứng dụng vẫn hoạt động. Expo xác nhận ticket và nhà cung cấp; chúng không chứng minh thiết bị đã nhận hoặc bạn đã đọc.
         </Text>

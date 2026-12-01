@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -747,7 +748,7 @@ function WorkoutExecutionContent({
         {inProgress ? 'Buổi tập đang diễn ra' : 'Kết quả buổi tập'}
       </Text></View>
       <View style={styles.row}>
-        <AppButton label="Quay lại" onPress={() => router.back()} variant="secondary" icon="back" />
+        <AppButton label="Quay lại" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
         <AppButton label="Lịch sử tập luyện" onPress={() => router.push('/workouts/history' as never)} variant="secondary" icon="history" />
       </View>
       <AppCard testID="workout-execution-summary">

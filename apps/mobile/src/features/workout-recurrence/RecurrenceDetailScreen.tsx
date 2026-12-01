@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -113,7 +114,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
   const series = value as RecurrenceSeries | undefined;
   return <ScrollView testID="recurrence-detail-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết lịch tập lặp</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {!allowed || concealed ? <WorkoutState title="Không thể xem series" message="Quyền xem hiện hành không còn hiệu lực." /> : <>
       {query.isPending ? <WorkoutState busy title="Đang tải series" message="Vui lòng chờ." /> : null}
       {query.isError ? <WorkoutState title="Không thể tải series" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => query.refetch()} /> : null}

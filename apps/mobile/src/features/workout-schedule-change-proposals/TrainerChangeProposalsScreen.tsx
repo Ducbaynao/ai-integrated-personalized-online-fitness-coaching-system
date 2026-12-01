@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -38,7 +39,7 @@ export function TrainerChangeProposalsScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất đổi hoặc hủy lịch</Text>
-    <WorkoutButton label="Quay lại học viên" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại học viên" secondary onPress={() => screenBack(router, '/personalize')} />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ đề xuất bạn đã tạo cho {authority.relationship?.counterparty.displayName || 'học viên này'}. Học viên là người chấp nhận hoặc từ chối.</Text>
     {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập từ lịch để đề xuất" secondary onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất đổi lịch" contentContainerStyle={styles.row}>

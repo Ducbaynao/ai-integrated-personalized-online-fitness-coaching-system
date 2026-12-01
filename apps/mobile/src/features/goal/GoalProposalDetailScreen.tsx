@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -264,7 +265,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                 styles.secondaryButton,
                 { borderColor: themeColors.border, backgroundColor: themeColors.surface },
               ]}
-              onPress={() => router.back()}>
+              onPress={() => screenBack(router, '/profile')}>
               <Text style={[styles.secondaryButtonText, { color: themeColors.textPrimary }]}>
                 Quay lại
               </Text>
@@ -301,7 +302,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
             style={[styles.primaryButton, { backgroundColor: themeColors.primary }]}
-            onPress={() => router.back()}>
+            onPress={() => screenBack(router, '/profile')}>
             <Text style={styles.primaryButtonText}>Quay lại</Text>
           </Pressable>
         </View>
@@ -329,7 +330,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
           style={styles.backButton}
-          onPress={() => router.back()}>
+          onPress={() => screenBack(router, '/profile')}>
           <Text style={[styles.backButtonText, { color: themeColors.primary }]}>← Quay lại</Text>
         </Pressable>
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>

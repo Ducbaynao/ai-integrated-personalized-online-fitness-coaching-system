@@ -5,14 +5,14 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 
-export function GymStarSheet({ title, onClose, children }: {
-  title: string; onClose: () => void; children: React.ReactNode;
+export function GymStarSheet({ title, onClose, children, maxWidth = 420 }: {
+  title: string; onClose: () => void; children: React.ReactNode; maxWidth?: number;
 }) {
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
     <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <SafeAreaView style={styles.overlay}>
       <Pressable testID="gymstar-sheet-backdrop" accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" onPress={onClose} style={StyleSheet.absoluteFill} />
-      <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={styles.sheet}>
+      <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={[styles.sheet, { maxWidth }]}>
         <View style={styles.head}><Text accessibilityRole="header" style={styles.title}>{title}</Text>
           <Pressable testID="gymstar-sheet-close" accessibilityRole="button" accessibilityLabel={`Đóng ${title}`} onPress={onClose} style={styles.close}>
             <AppIcon name="close" color={colors.neutral[700]} size={22} />
