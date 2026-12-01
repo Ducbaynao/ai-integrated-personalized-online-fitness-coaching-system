@@ -58,6 +58,7 @@ describe('body ruler release boundary', () => {
     const props = tree.root.findByType(MetricRuler).props as React.ComponentProps<typeof MetricRuler>;
     renderer.act(() => tree.update(<MetricRuler {...props} disabled />));
     renderer.act(() => tree.update(<MetricRuler {...props} />));
+    expect(ruler().props.accessibilityValue.now).toBe(280.3);
     renderer.act(() => retainedRelease());
     expect(commit).not.toHaveBeenCalled();
     expect(ruler().props.accessibilityValue.now).toBe(280.3);
