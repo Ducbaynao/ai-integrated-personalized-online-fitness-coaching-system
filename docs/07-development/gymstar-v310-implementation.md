@@ -10,24 +10,26 @@ Chủ dự án đã QA và duyệt preview tích hợp `a360e1f`. Quyết địn
 
 Danh mục kiểm kê: 96 route/layout tại `src/app` (kể cả auth/onboarding), ánh xạ tới screen thực; evidence `continuation/remaining-route-inventory.json` ở thư mục QA hiện hành. Đây là rà source, không thay visual/native acceptance. Mọi nhóm đều đối chiếu loading/empty/error/denied/unknown/pending/success và nội dung dài khi áp dụng; trạng thái không thuộc lifecycle không được dựng giả.
 
-| Nhóm màn / trạng thái / thao tác | Kết quả rà và phần đang xử lý |
+| Nhóm màn / trạng thái / thao tác | Kết quả rà source và regression (visual/native tách riêng) |
 | --- | --- |
 | Shell 5 tab, lazy/tap nhanh/swipe, highlight/route | Giữ bản đã duyệt #203–#207 và regression navigation thật; native swipe/animation agent NOT RUN |
 | Home, 2 chart popup, timeline, chọn ngày/tháng | Giữ bản đã duyệt; planned/actual, null, account/record timezone không đổi |
 | Cá nhân hóa, người nhận, calendar/day editor, exercise picker, kho mẫu/preview/rebase, proposal | Bản soạn tách actor/subject/session; combined write và kho mẫu server vẫn disabled theo backlog; giữ các API workout riêng |
-| Chatbot, menu, hỏi đáp/detail/history, summary và preview AI | Rà typography/keyboard/modal và nhãn kỹ thuật còn lẫn; chỉ frontend, F01/F02/F03/F04 presentation, không sửa orchestration/model hoặc payload |
-| Inbox/conversation/composer/linked media, QR scan/my QR/minimal profile | Giữ chat/QR API thật; rà safe area/keyboard/light/Back; friendship/group/call/voice vẫn chưa hỗ trợ |
+| Chatbot, menu, hỏi đáp/detail/history, summary và preview AI | Đã rà typography/keyboard/modal, sửa font và nhãn kỹ thuật; chỉ frontend, F01/F02/F03/F04 presentation, không sửa orchestration/model hoặc payload |
+| Inbox/conversation/composer/linked media, QR scan/my QR/minimal profile | Đã rà safe area/keyboard/light/Back; giữ chat/QR API thật, friendship/group/call/voice vẫn chưa hỗ trợ |
 | Student/Trainer profile/editor/application/upload/confirm/status | Giữ guards và dữ liệu; sửa face font còn sót, giữ bản soạn mở rộng khác hồ sơ đã lưu |
 | Body map/rulers/hold/manual input, lịch sử và correction | Rulers giữ nguồn/units; đồng bộ modal vào GymStarSheet, lịch sử phân trang, chặn callback/response cũ, prefill correction từ đúng số đo |
 | InBody 92 trường/discard/validation/PDF confirm/export/cancel/error | Bổ sung xác nhận theo HTML; snapshot chỉ số đã lưu; Hủy vô hiệu callback, lỗi giữ popup để thử lại cùng snapshot; chưa có full aggregate persistence |
-| Diary/workout execution/history/exercise catalog/detail/filter và Nutrition/food analysis | Thiết kế bổ sung theo cùng tokens/cards; giữ route/writers; rà typography/keyboard/vùng bấm và trạng thái API |
+| Diary/workout execution/history/exercise catalog/detail/filter và Nutrition/food analysis | Đã rà và đồng bộ thiết kế bổ sung theo cùng tokens/cards; giữ route/writers, typography/keyboard/vùng bấm và trạng thái API |
 | Plan/builder/version/history, schedule/batch, proposals/change/recurrence và appointments | Thiết kế bổ sung; đồng bộ component dùng chung/kích thước nội dung, không thay command/retry/authority |
 | Goal/version/transition/proposal, progress/photos/attention | Thiết kế bổ sung; bổ sung safe area/keyboard cho popup cũ, giữ lịch sử và human confirmation |
-| Redirect cũ/deep link/Back/notification và auth/onboarding | Giữ entry tương thích có nghiệp vụ; đối chiếu caller, không xóa route chỉ vì prototype không vẽ; sẽ chạy navigation/notification regression trên final source |
+| Redirect cũ/deep link/Back/notification và auth/onboarding | Đã đối chiếu caller, giữ entry tương thích; chat inbox chuyển về Messages, detail routes giữ nguyên; regression navigator thật/notification PASS trên source tích hợp; không xóa route chỉ vì prototype không vẽ |
 
 Browser chính thức trả `Local browser access is unavailable for this chat` ở lần kiểm mới. Visual 360/390/430 px và native keyboard/swipe/PDF share của agent **NOT RUN**; không dùng callback/Jest/HTTP200 thay visual PASS. Chủ dự án nghiệm thu bản cũ không tự bao phủ các follow-up này.
 
 ### Rà cuối các entry, Back và bản nhập
+
+Source tích hợp dependency#209 head5a60396: focused13suites/94PASS; fullMobile167suites/1724PASS (116.5s); typecheckPASS; lint toànMobile0errors/18warnings require có sẵn; UXdocs18requiredfilesPASS và diffcheckPASS. Không chạy song song các lượt local nặng. Hai lỗi lint component đã sửa, Jest setup khai báo import globals thật thay vì tắt no-undef. Không có warning gradient `.55` trong focused body/ruler sau sửa.
 
 - Đã rà danh mục96route/layout và352module reachable bằng import/caller từ route. Sáu component cũ không có caller trong phép quét tĩnh được giữ nguyên; không xóa dựa riêng vào phép quét. `/chat` chuyển tới inbox `/messages` tương đương trong5tab; detail hội thoại và deep link vẫn giữ. Catalog exercise dùng header Back trong SafeAreaView của màn, bỏ nút trần bên ngoài. Đây là rà source và regression, không phải visual acceptance.
 - Các màn bổ sung chưa có HTML (goal/progress/nutrition/appointment/plan/schedule/proposal/recurrence/execution/catalog) giữ cùng token/card/header và nút Back về stack thật; cold deep link có parent hợp ngữ cảnh. Không đẩy mọi Back về Home hoặc thêm hub dưới Đăng xuất. Notification cũ sau đổi actor/session/capability/unmount không ACK hoặc điều hướng; route từ payload không được tin cậy.
