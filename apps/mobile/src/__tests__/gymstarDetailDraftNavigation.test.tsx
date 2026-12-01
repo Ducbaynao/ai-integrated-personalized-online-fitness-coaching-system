@@ -9,8 +9,12 @@ import { StudentProfileScreen } from '@/features/student/StudentProfileScreen';
 import { WorkoutPlanBuilderScreen } from '@/features/workout-plan/WorkoutPlanBuilderScreen';
 import { studentProfileApi } from '@/services/studentProfileApi';
 import { workoutPlanApi } from '@/services/workoutPlanApi';
+import { InbodyScreen } from '@/features/measurements/InbodyScreen';
+import { exportInbodyPdf } from '@/features/measurements/exportInbodyPdf';
 
 jest.unmock('expo-router');
+jest.mock('@/features/measurements/useBodySnapshot', () => ({ useBodySnapshot: () => ({ catalog: { isPending: false, isError: false }, queries: [], rows: {} }) }));
+jest.mock('@/features/measurements/exportInbodyPdf', () => ({ exportInbodyPdf: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'synthetic-draft-owner', capabilities: { hasStudentProfile: true } }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/studentProfileApi', () => ({ studentProfileApi: { getMyStudentProfile: jest.fn(), updateMyStudentProfile: jest.fn() } }));
 jest.mock('@/services/workoutPlanApi', () => ({ workoutPlanApi: { create: jest.fn() } }));
@@ -30,10 +34,30 @@ describe('actual supplemental forms through the real Expo stack', () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     const context = getMockContext({ _layout: () => <QueryClientProvider client={client}><Stack screenOptions={{ animation: 'none', headerShown: false }} /></QueryClientProvider>,
       index: () => <Text>Home</Text>, profile: () => <Text testID="profile-parent">Profile</Text>, 'profile/details': StudentProfileScreen,
-      builder: () => <WorkoutPlanBuilderScreen mode="create" /> });
+      inbody: InbodyScreen, builder: () => <WorkoutPlanBuilderScreen mode="create" /> });
     await act(async () => { tree = renderer.create(<ExpoRoot context={context} location="/profile" />); });
   });
   afterEach(async () => { await act(async () => tree?.unmount()); client.clear(); });
+  it('uses the real InBody form: fixed header Back, repeat Continue, discarded draft and inert old callbacks', async () => {
+    await act(async () => router.push('/inbody'));
+    const back = () => tree.root.findByProps({ testID: 'inbody-fixed-header' }).findByProps({ label: 'Quay lại' }).props.onPress();
+    await act(async () => back());
+    expect(tree.root.findByProps({ testID: 'profile-parent' })).toBeTruthy();
+    await act(async () => router.push('/inbody'));
+    await act(async () => tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.onChangeText('18.5'));
+    await act(async () => back());
+    const obsolete = tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress;
+    await act(async () => tree.root.findByProps({ label: 'Tiếp tục nhập' }).props.onPress());
+    await act(async () => obsolete());
+    expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('18.5');
+    await act(async () => router.back());
+    await act(async () => tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'profile-parent' })).toBeTruthy();
+    await act(async () => router.push('/inbody'));
+    await act(async () => obsolete());
+    expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('');
+    expect(exportInbodyPdf).not.toHaveBeenCalled();
+  });
   it('keeps profile edits on Continue and discards only this draft on confirmed Back', async () => {
     await act(async () => router.push('/profile/details'));
     await act(async () => tree.root.findByProps({ testID: 'edit-button' }).props.onPress());

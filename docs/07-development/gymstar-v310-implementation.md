@@ -1,5 +1,22 @@
 ## Tiếp tục sau nghiệm thu #203–#207 — 01/12/2026
 
+### Phản hồi QA mobile sau #210: Back InBody / thước cân
+
+Owner báo lỗi nút Back InBody và thước không giống mẫu; chưa mô tả đủ để chốt nguyên nhân iPhone. Tiếp nhận source sạch2840272 trên nhánh sửa riêng. Browser chính thức bị từ chối cả trước/sau reset phiên (`Local browser access is unavailable for this chat`); không dùng native Chrome/headless đi vòng. **Chưa tái hiện thao tác thật trên Web/iPhone/Android**, không có ảnh app/prototype360/390/430 và không coi regression là visual PASS.
+
+Kiểm tra tự động: focused5suites/22PASS trước field-grid follow-up; fullMobile cuối167suites/1728PASS (134.9s), gồm geometry0.1kg, disabled-cycle cancellation, error1write/restoreunknown và InBody thực trên navigator; typecheckPASS, UXdocs18filesPASS, diffcheckPASS. Không tăng timeout/giảm assertions. Patch lint0errors/0warnings sau bỏ warning dependency bằng owner identity có dữ liệu thật. Runtime vẫn giữ nguyên trong lúc kiểm; không DB/migration/media/credentials/businesswrites.
+
+| Phân loại | Bằng chứng / xử lý |
+| --- | --- |
+| Owner-observed defect | Back InBody: chưa xác nhận biểu hiện hoặc nguyên nhân trên thiết bị. Tách layout/hit testing (NOT RUN) khỏi route/draft regression. Đưa Back vào header cố định trong SafeAreaView, ngoài ScrollView; dismiss bàn phím rồi request rời form có guard trực tiếp. Native Back vẫn qua usePreventRemove; Continue giữ draft, Discard không save/export, old intent không replay lên form mới. |
+| Sai khác thiết kế xác minh từ source | HTML index dòng24–25/371/393: thước70px/radius14, kim đỏ ở giữa, vạch0.5kg/major5kg và16px/kg. Bản cũ78px/kim tím,11số cách đều và làm tròn tâm nên hình không theo giá trị0.1kg. Dựng lại dải vạch di chuyển theo số thực dưới kim cố định, nền gradient và fade theo mẫu; readout bên phải bấm để nhập chính xác. Không thumb/range slider. |
+| Defect cancellation xác minh bằng regression | Vòng đời disabled→enabled có thể giữ gesture cũ. Hủy timer/gesture theo owner(value/disabled/sessioncallback); stale preview không sống lại. Hold400ms không ghi khi release, cross-axis/cancel/unmount0write, drag chỉ preview và release1write; mất kết nối giữ reading server/unknown và chặn ghi trùng khi kết quả bất định. |
+| Sai khác bổ sung | InBody field grid trong HTML2cột, app1cột. Dùng2cột co giãn cho numeric/text, ngày giờ/select rộng cả hàng; header luôn tới được, không thêm chức năng lưu phiếu. |
+| Khác biệt có chủ đích | Dải lấy min/max metric catalog thật; không clamp250kg theo mẫu khi catalog cho giá trị lớn hơn. Unknown vẫn“—”, vị trí mặc định70 không thành measurement. All light kể cả QR/Chatbot thay dark HTML. Nguồn saved/authority/API/history giữ nguyên. |
+| Gap Backend | Giữ backlog BE310 đã chốt, không thêm combined plan, social, avatar, SMM/forearm/calf, clear hoặc aggregate InBody persistence; Chatbot frontend only. QA JAR/V66 không mặc định có AgentV67–V69. |
+
+Rà source bổ sung toàn nhóm Home/chart/timeline/day popup, planner/editor/library/proposal, inbox/composer/QR, Student/Trainer/application, body/rulers/measurement input và các detail/modal từ5tab dựa inventory96route của#210. Không tự sửa phần chưa có evidence sai khác; đối chiếu visual cùng viewport và hit testing/keyboard/native Back/swipe vẫn **NOT RUN** vì Browser bị chặn. Đây là giới hạn kiểm chứng, chưa có kết luận “y hệt mẫu”. Không ghi measurement lên tài khoản thật; mutation count/error dùng synthetic mocks.
+
 Checkpoint tích hợp: #208 exacthead346ea234 đạt6/6CI run46664101197, merge commit b217882f5eafca840e9fefe77f166e6e0d060212; giữ branch nguồn. Final local Mobile của#208 gồm164suites/1711PASS sau regression403 ở trang tiếp theo: denied phải giấu toàn bộ số đo, lỗi mạng vẫn giữ trang đã tải. Preview vẫn a360e1f, không đổi dữ liệu QA.
 
 #209 đã nhập mainb217882 và chuyển basemain. CI head006584c có1testFAIL/1713PASS: danh sách ngoại lệ system font cũ vẫn chờ5file đã chuyển sang font thật. Xóa đúng5ngoại lệ đã hết, giữ AST guard cấm synthetic face và kiểm mọi registeredface; không tắt test/rule hoặc khôi phục font cũ. Sau sửa: fontfocused2suites/7PASS, typecheckPASS, linttest0/0, fullMobile165suites/1714PASS (104s), chạy tuần tự. Chờ CI head mới trước Ready/merge; visual/native vẫn NOT RUN.

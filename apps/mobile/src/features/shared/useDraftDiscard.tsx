@@ -47,7 +47,13 @@ export function useDraftDiscard(dirty: boolean, discard: () => void, scope: stri
     releasedImmediately.current = true; setReleased(true);
     action();
   };
-  return { open: Boolean(intent), cancel, confirm, release, busy };
+  const request = (action: () => void) => {
+    if (!live() || busyNow.current || current.current) return;
+    if (!dirty || releasedImmediately.current) { action(); return; }
+    const next = { resume: action };
+    current.current = next; setIntent(next);
+  };
+  return { open: Boolean(intent), cancel, confirm, release, request, busy };
 }
 
 export function DraftDiscardSheet({ guard }: { guard: ReturnType<typeof useDraftDiscard> }) {
