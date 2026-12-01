@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { MetricRuler } from '@/features/measurements/MetricRuler';
 import { BodyFigure } from '@/features/measurements/BodyFigure';
 
@@ -33,6 +33,35 @@ describe('body ruler release boundary', () => {
   it('a stationary hold opens manual entry and release performs no write', () => {
     const ruler = mount(65); renderer.act(() => ruler().props.onResponderGrant(event(100, 100))); renderer.act(() => jest.advanceTimersByTime(400)); renderer.act(() => ruler().props.onResponderRelease());
     expect(manual).toHaveBeenCalledTimes(1); expect(commit).not.toHaveBeenCalled();
+  });
+  it('moves the mechanical tape at 16px/kg, preserves fractions and never jumps on grant', () => {
+    const ruler = mount(70.5);
+    const tick = () => StyleSheet.flatten(tree.root.findByProps({ testID: 'weight-tick-70' }).props.style);
+    expect(StyleSheet.flatten(ruler().props.style).height).toBe(70);
+    expect(tick().transform).toEqual([{ translateX: -8.5 }]);
+    renderer.act(() => ruler().props.onResponderGrant(event(300, 100)));
+    expect(ruler().props.accessibilityValue.now).toBe(70.5);
+    renderer.act(() => ruler().props.onResponderMove(event(284, 100)));
+    expect(ruler().props.accessibilityValue.now).toBe(71.5);
+    expect(tick().transform).toEqual([{ translateX: -24.5 }]);
+    expect(commit).not.toHaveBeenCalled();
+    renderer.act(() => ruler().props.onResponderRelease());
+    expect(commit).toHaveBeenCalledTimes(1); expect(commit).toHaveBeenCalledWith(71.5);
+    renderer.act(() => { ruler().props.onResponderGrant(event(300, 100)); ruler().props.onResponderMove(event(316, 100)); ruler().props.onResponderRelease(); });
+    expect(commit).toHaveBeenLastCalledWith(69.5);
+  });
+  it('keeps valid readings beyond the prototype range and discards a disabled retained gesture', () => {
+    const ruler = mount(280.3);
+    expect(ruler().props.accessibilityValue.now).toBe(280.3);
+    renderer.act(() => { ruler().props.onResponderGrant(event(100, 100)); ruler().props.onResponderMove(event(84, 100)); });
+    const retainedRelease = ruler().props.onResponderRelease;
+    const props = tree.root.findByType(MetricRuler).props as React.ComponentProps<typeof MetricRuler>;
+    renderer.act(() => tree.update(<MetricRuler {...props} disabled />));
+    renderer.act(() => tree.update(<MetricRuler {...props} />));
+    expect(ruler().props.accessibilityValue.now).toBe(280.3);
+    renderer.act(() => retainedRelease());
+    expect(commit).not.toHaveBeenCalled();
+    expect(ruler().props.accessibilityValue.now).toBe(280.3);
   });
 });
 it('each SVG region opens its anatomical metric rather than a neighboring region', () => {

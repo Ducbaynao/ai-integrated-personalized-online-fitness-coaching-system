@@ -47,6 +47,23 @@ it('does not request another history page or retry under a new session', async (
   expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(1);
 });
 
+it('a failed release writes once, restores the server reading and never claims success', async () => {
+  (measurementApi.recordMeasurement as jest.Mock).mockClear().mockRejectedValueOnce(new Error('synthetic timeout'));
+  const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
+  const ruler = () => tree.root.findByProps({ testID: 'weight-ruler' });
+  const event = (pageX: number) => ({ nativeEvent: { pageX, pageY: 100 } });
+  renderer.act(() => { ruler().props.onResponderGrant(event(100)); ruler().props.onResponderMove(event(84)); });
+  expect(ruler().props.accessibilityValue.now).toBe(71);
+  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
+  await renderer.act(async () => { ruler().props.onResponderRelease(); ruler().props.onResponderRelease(); });
+  expect(measurementApi.recordMeasurement).toHaveBeenCalledTimes(1);
+  expect(ruler().props.accessibilityValue.text).toBe('Chưa có số đo');
+  expect(JSON.stringify(tree.toJSON())).toContain('Chưa xác định được kết quả lưu');
+  expect(ruler().props.accessibilityState.disabled).toBe(true);
+  renderer.act(() => tree.unmount()); client.clear();
+});
+
 it('holds InBody to confirm saved-source export and suppresses the following tap navigation', async () => {
   const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
   (measurementApi.recordMeasurement as jest.Mock).mockClear();
