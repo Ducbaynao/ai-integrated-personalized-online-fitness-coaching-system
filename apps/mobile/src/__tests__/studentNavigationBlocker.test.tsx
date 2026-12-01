@@ -133,6 +133,14 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
     expect(tree.root.findByProps({ testID: 'detail-content' })).toBeTruthy();
     await act(async () => router.back()); expectTab(1);
   });
+  it('resolves the parent app and explicit tab Home entries to the same URL and preserves detail Back', async () => {
+    await mount('/profile'); expectTab(4);
+    await act(async () => router.replace('/(app)')); expectTab(0);
+    await act(async () => router.push('/exercises/42'));
+    expect(tree.root.findByProps({ testID: 'detail-content' })).toBeTruthy();
+    await act(async () => router.back()); expectTab(0);
+    await act(async () => router.replace('/(app)/(tabs)')); expectTab(0);
+  });
   it('opens a cold deep link and uses declared order to return Home', async () => {
     await mount('/profile'); expectTab(4);
     await tap('home'); expectTab(0);
