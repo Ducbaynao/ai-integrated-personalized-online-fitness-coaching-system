@@ -75,3 +75,6 @@ Không sử dụng body text nhỏ hơn 14 px trên mobile cho nội dung cần 
 
 
 Component sizing triển khai trong `spacing.ts`: button 48/54 px (min-height), icon 20/24/32 px, feature icon container 64 px, content Home tối đa 640 px trên viewport rộng. Nội dung dài được tự xuống dòng và tăng chiều cao.
+
+
+GymStar3.10 coach ring tokens (`colors.coachRing`): top gold `#FFCF64`, right pink `#FF85BD`, bottom green `#A7E287`, left teal `#72D8D5`. Native borders use four colored sides to retain the owner-provided multicolor HLV cue without a Web-only conic gradient. The ring is decorative; the eligibility label comes from actual canCoach and grants no relationship authority. Browser/native comparison remains pending.

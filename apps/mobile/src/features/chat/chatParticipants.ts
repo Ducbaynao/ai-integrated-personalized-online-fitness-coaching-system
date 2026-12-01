@@ -3,6 +3,7 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import { coachingApi } from '@/services/coachingApi';
 import { ChatConversation } from '@/services/chatApi';
 import { CoachingRelationship } from '@/types/coaching';
+import { queryReadScope, assertQueryReadScope } from '@/features/shared/queryReadScope';
 
 export function conversationRelationship(row: ChatConversation, relationships: CoachingRelationship[], actor: string, role: string) {
   if ((role === 'TRAINER' && row.trainerId !== actor) || (role === 'STUDENT' && row.studentId !== actor)) return undefined;
@@ -16,9 +17,10 @@ export function participantSearch(value: string) { return value.normalize('NFD')
 export function useChatRelationships(actor: string, role: string) {
   const binding = getAuthSessionBinding();
   return useQuery({ queryKey: ['chat-participants', actor, role, binding.authEpoch, binding.capabilityEpoch], enabled: !!actor && ['STUDENT', 'TRAINER'].includes(role), gcTime: 0,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
+      const scope = queryReadScope(binding, signal);
       const rows: CoachingRelationship[] = [];
-      for (let page = 0; ; page++) { const result = await coachingApi.getRelationships(page, 20); rows.push(...result.items); if (result.items.length < 20) break; }
+      for (let page = 0; ; page++) { assertQueryReadScope(scope); const result = await coachingApi.getRelationships(page, 20, scope); assertQueryReadScope(scope); rows.push(...result.items); if (result.items.length < 20) break; }
       return rows.filter(row => role === 'TRAINER' ? row.trainerId === actor : row.studentId === actor);
     },
   });

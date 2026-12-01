@@ -1,3 +1,9 @@
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { AppButton } from '@/design-system/components/AppButton';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
+import { personalInitials } from '@/features/student/personalProfileData';
+import { StudentLogoutAction } from '@/features/student/StudentLogoutAction';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -26,6 +32,7 @@ import { trainerProfileApi } from '@/services/trainerProfileApi';
 import { trainerApplicationApi } from '@/services/trainerApplicationApi';
 import { ApiError } from '@/types/auth';
 import {
+  SubmitTrainerApplicationRequest,
   TrainerApplicationResponse,
   TrainerDocumentUploadResponse,
   TrainerProfileResponse,
@@ -38,7 +45,12 @@ import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 
-export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boolean } = {}) {
+export function TrainerProfileScreen(props: { isTabActive?: boolean } = {}) {
+  const { user, activeCapability } = useAuth();
+  const binding = getAuthSessionBinding();
+  return <TrainerProfileContent key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}`} {...props} />;
+}
+function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }) {
   const router = useRouter();
   const tabShell = useStudentTabShell();
   const [inputFocused, setInputFocused] = useState(false);
@@ -121,6 +133,12 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
   const application = applicationState?.actorKey === actorKey ? applicationState.data : null;
   const [applicantNote, setApplicantNote] = useState('');
   const [isSubmittingApp, setIsSubmittingApp] = useState(false);
+  const appSubmitting = useRef(false);
+  const isProfileLive = useDiaryScope(sessionFingerprint);
+  const [applicationConfirm, setApplicationConfirm] = useState<SubmitTrainerApplicationRequest | null>(null);
+  const applicationConfirmRef = useRef<SubmitTrainerApplicationRequest | null>(null);
+  const closeApplicationConfirm = () => { if (appSubmitting.current || applicationConfirmRef.current !== applicationConfirm) return; applicationConfirmRef.current = null; setApplicationConfirm(null); };
+  const prepareApplication = () => { if (!isProfileLive() || appSubmitting.current || activeUploadRef.current || applicationConfirmRef.current) return; const intent = { applicantNote: applicantNote.trim() || undefined, documentMediaIds: uploadedDocs.length ? uploadedDocs.map(doc => doc.id) : undefined }; applicationConfirmRef.current = intent; setApplicationConfirm(intent); };
   const [appError, setAppError] = useState<string | null>(null);
   const [appSuccess, setAppSuccess] = useState<string | null>(null);
   const [uploadedDocsState, setUploadedDocsState] = useState<{
@@ -146,7 +164,7 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
       : null;
 
   // The shared Trainer tab must yield horizontal gestures to edits, pickers and uploads.
-  const lockTabSwipe = isTabActive && (inputFocused || isEditing || isUploadingDoc || isSubmitting || isSubmittingApp);
+  const lockTabSwipe = isTabActive && (inputFocused || isEditing || isUploadingDoc || isSubmitting || isSubmittingApp || Boolean(applicationConfirm));
   useEffect(() => {
     if (!tabShell || !lockTabSwipe) return;
     tabShell.acquireSwipeLock('trainer-profile-input');
@@ -179,6 +197,7 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
   );
 
   const handlePickAndUploadDocument = async () => {
+    if (!isProfileLive() || appSubmitting.current || applicationConfirmRef.current) return;
     if (activeUploadRef.current && isUploadContextCurrent(activeUploadRef.current)) {
       return;
     }
@@ -410,18 +429,17 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
   }, [actorKey, loadProfileState]);
 
   const handleSubmitApplication = async () => {
-    if (isSubmittingApp || isUploadingDoc) return;
+    if (!applicationConfirm || applicationConfirmRef.current !== applicationConfirm || !isProfileLive() || appSubmitting.current || activeUploadRef.current) return;
+    appSubmitting.current = true;
     const startedActorKey = actorKeyRef.current;
     const submitFingerprint = sessionFingerprint;
     setIsSubmittingApp(true);
     setAppError(null);
     setAppSuccess(null);
     try {
-      const res = await trainerApplicationApi.submitApplication({
-        applicantNote: applicantNote.trim() || undefined,
-        documentMediaIds: uploadedDocs.length > 0 ? uploadedDocs.map((d) => d.id) : undefined,
-      });
-      if (!isMountedRef.current || actorKeyRef.current !== startedActorKey) return;
+      const res = await trainerApplicationApi.submitApplication(applicationConfirm, { sessionBinding: getAuthSessionBinding(), shouldContinue: isProfileLive });
+      if (!isProfileLive() || !isMountedRef.current || actorKeyRef.current !== startedActorKey) return;
+      applicationConfirmRef.current = null; setApplicationConfirm(null);
       setApplicationState({ actorKey: startedActorKey, data: res });
       setApplicantNote('');
       setUploadedDocsState({ fingerprint: submitFingerprint, items: [] });
@@ -444,17 +462,19 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
       setProfileState({ actorKey: startedActorKey, data: updatedProfile });
       await syncAuthAndCoachingCache();
     } catch (err) {
-      if (!isMountedRef.current || actorKeyRef.current !== startedActorKey) return;
+      if (!isProfileLive() || !isMountedRef.current || actorKeyRef.current !== startedActorKey) return;
       if (err instanceof ApiError) {
         setAppError(apiErrorMessage(err, 'Không thể nộp đơn.'));
         if (err.status === 409 && err.errorResponse?.errorCode === 'TRAINER_APPLICATION_ALREADY_ACTIVE') {
           await loadProfileState({ mode: 'sync', syncAuthMode: 'always' });
+          if (isProfileLive()) { applicationConfirmRef.current = null; setApplicationConfirm(null); }
         }
       } else {
         setAppError('Không thể nộp đơn. Vui lòng thử lại.');
       }
     } finally {
-      if (isMountedRef.current) {
+      appSubmitting.current = false;
+      if (isProfileLive() && isMountedRef.current) {
         setIsSubmittingApp(false);
       }
     }
@@ -635,7 +655,7 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
       style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <ScrollView
         testID="trainer-profile-screen"
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, tabShell?.hostedInTabs && { width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center', paddingHorizontal: 22 }]}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
         keyboardShouldPersistTaps="handled">
         {/* Navigation Bar */}
@@ -694,11 +714,21 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
         </View>
 
         <View style={styles.header}>
-          <Text style={[styles.title, { color: themeColors.textPrimary }]}>Hồ sơ huấn luyện viên</Text>
+          <Text style={[styles.title, { color: themeColors.textPrimary }]}>{tabShell?.hostedInTabs ? 'Cá nhân' : 'Hồ sơ huấn luyện viên'}</Text>
           <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
             Thông tin chuyên môn và điều kiện được huấn luyện
           </Text>
         </View>
+
+        <View style={[styles.sectionCard, { backgroundColor: themeColors.brandSoft, borderColor: themeColors.border, alignItems: 'center', gap: 12 }]}>
+          <View style={{ width: 98, height: 98, borderRadius: 49, borderWidth: 4, borderColor: themeColors.surface, ...(canCoach ? { borderTopColor: colors.coachRing.top, borderRightColor: colors.coachRing.right, borderBottomColor: colors.coachRing.bottom, borderLeftColor: colors.coachRing.left } : {}), backgroundColor: themeColors.aiSurface, alignItems: 'center', justifyContent: 'center' }}><Text style={[typography.h1, { color: themeColors.primary }]}>{personalInitials(user?.displayName ?? '')}</Text></View>
+          <Text style={[typography.h2, { color: themeColors.textPrimary, textAlign: 'center' }]}>{user?.displayName || 'Chưa cập nhật tên'}</Text>
+          <Text style={[typography.label, { color: themeColors.primary }]}>{canCoach ? 'Huấn luyện viên đủ điều kiện' : 'Hồ sơ huấn luyện viên'}</Text>
+          <Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>{profile?.yearsExperience == null ? 'Chưa có kinh nghiệm PT' : `${profile.yearsExperience} năm kinh nghiệm PT`}</Text>
+          <Text style={[typography.caption, { color: themeColors.textSecondary }]}>Ảnh đại diện và liên kết social chưa được hỗ trợ.</Text>
+        </View>
+
+        {user?.capabilities?.hasStudentProfile ? <CapabilitySwitcher isDark={false} /> : <AppButton label="Thêm hồ sơ Học viên" variant="secondary" onPress={() => router.push('/(onboarding)/student' as never)} />}
 
         {successMessage && (
           <View
@@ -1027,7 +1057,7 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
                 accessibilityRole="button"
                 accessibilityLabel="Nộp hồ sơ xác minh"
                 disabled={isSubmittingApp || isUploadingDoc}
-                onPress={handleSubmitApplication}
+                onPress={prepareApplication}
                 style={[
                   styles.primaryButton,
                   {
@@ -1210,7 +1240,7 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
                 accessibilityRole="button"
                 accessibilityLabel="Gửi lại hồ sơ xác minh"
                 disabled={isSubmittingApp || isUploadingDoc}
-                onPress={handleSubmitApplication}
+                onPress={prepareApplication}
                 style={[
                   styles.primaryButton,
                   {
@@ -1501,8 +1531,10 @@ export function TrainerProfileScreen({ isTabActive = true }: { isTabActive?: boo
             </View>
           )}
         </View>
+        <StudentLogoutAction isDark={false} />
       </ScrollView>
     </KeyboardAvoidingView>
+    {applicationConfirm ? <GymStarSheet title="Gửi hồ sơ xác minh?" onClose={closeApplicationConfirm}><Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>Gửi ghi chú và {applicationConfirm.documentMediaIds?.length ?? 0} tài liệu để quản trị viên xét duyệt. Nộp hồ sơ chưa cấp quyền huấn luyện.</Text><AppButton label="Hủy gửi" testID="trainer-application-confirm-cancel" variant="secondary" disabled={isSubmittingApp} onPress={closeApplicationConfirm} /><AppButton label="Xác nhận gửi" testID="trainer-application-confirm-send" loading={isSubmittingApp} onPress={() => void handleSubmitApplication()} />{appError ? <Text accessibilityRole="alert" style={[typography.bodySmall, { color: themeColors.dangerText }]}>{appError}</Text> : null}</GymStarSheet> : null}
     </SafeAreaView>
   );
 }

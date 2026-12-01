@@ -1,4 +1,5 @@
 import React from 'react';
+import { TextInput } from 'react-native';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChatInboxScreen, ChatLinkedResourceScreen, ConversationScreen, NotificationsScreen } from '@/features/chat/ChatScreens';
@@ -141,6 +142,7 @@ describe('B08 chat screens', () => {
     (chatApi.sendAttachment as jest.Mock).mockRejectedValueOnce(new ApiError(0, 'offline'))
       .mockResolvedValueOnce({ id: 'message-file', conversationId: 'conversation-1' });
     const tree = render(<ConversationScreen studentId="student-1" />);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đính kèm và chia sẻ' }).props.onPress());
     await renderer.act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Chọn JPEG, PNG hoặc PDF' }).props.onPress();
       await Promise.resolve();
@@ -203,10 +205,18 @@ describe('B08 chat screens', () => {
     renderer.act(() => submit()); await settle(); expect(chatApi.send).toHaveBeenCalledTimes(1);
     finish({ conversationId: 'old', id: 'message' }); await settle();
   });
+  it('keeps the composer outside scrolling messages and hides tools until explicitly opened', () => {
+    const tree = render(<ConversationScreen studentId="student-1" />);
+    expect(tree.root.findByProps({ testID: 'chat-conversation' }).findAllByProps({ testID: 'chat-draft' })).toHaveLength(0);
+    expect(tree.root.findAllByType(TextInput).filter(input => input.props.testID === 'chat-draft')).toHaveLength(1);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Chọn JPEG, PNG hoặc PDF' })).toHaveLength(0);
+    expect(DocumentPicker.getDocumentAsync).not.toHaveBeenCalled();
+  });
   it('discards a late picker result after route unmount without sending through a newer session', async () => {
     let finish!: (value: any) => void;
     (DocumentPicker.getDocumentAsync as jest.Mock).mockReturnValue(new Promise(resolve => { finish = resolve; }));
     const tree = render(<ConversationScreen studentId="student-1" expectedCoachingPeriodId="period-A" />);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đính kèm và chia sẻ' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chọn JPEG, PNG hoặc PDF' }).props.onPress());
     renderer.act(() => tree.unmount());
     finish({ canceled: false, assets: [{ uri: 'file:///private/cache/DocumentPicker/late.pdf', name: 'late.pdf', mimeType: 'application/pdf', size: 42 }] }); await settle();

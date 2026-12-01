@@ -16,11 +16,12 @@ export const trainerApplicationApi = {
    * Submit an initial or resubmitted Trainer verification application.
    * Path: /trainer-applications (API base URL includes /api/v1).
    */
-  async submitApplication(data: SubmitTrainerApplicationRequest): Promise<TrainerApplicationResponse> {
+  async submitApplication(data: SubmitTrainerApplicationRequest, options?: UploadDocumentOptions): Promise<TrainerApplicationResponse> {
     return apiClient.request<TrainerApplicationResponse>('/trainer-applications', {
       method: 'POST',
       requiresAuth: true,
       body: data,
+      ...(options ? { expectedAuthEpoch: options.sessionBinding?.authEpoch, expectedCapabilityEpoch: options.sessionBinding?.capabilityEpoch, shouldContinue: options.shouldContinue, retryOn401: false } : {}),
     });
   },
 

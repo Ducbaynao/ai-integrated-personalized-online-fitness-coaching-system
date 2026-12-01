@@ -64,8 +64,8 @@ export const coachingApi = {
   lookupStudent(email: string) {
     return request<StudentLookup>(`/coaching/students/lookup?email=${encodeURIComponent(email.trim())}`, { method: 'GET' });
   },
-  getRelationships(page = 0, size = COACHING_PAGE_SIZE) {
-    return request<Page<CoachingRelationship>>(`/coaching/relationships/me?${pageQuery(page, size)}`, { method: 'GET' });
+  getRelationships(page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope) {
+    return request<Page<CoachingRelationship>>(`/coaching/relationships/me?${pageQuery(page, size)}`, { method: 'GET', ...requestScope(scope) });
   },
   getPending(direction: 'INCOMING' | 'OUTGOING', page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope) {
     return request<Page<CoachingRelationship>>(`/coaching/relationships/me/pending?direction=${direction}&${pageQuery(page, size)}`, { method: 'GET', ...requestScope(scope) });

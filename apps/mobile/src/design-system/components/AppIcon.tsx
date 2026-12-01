@@ -7,6 +7,8 @@ import { colors } from '../tokens/colors';
 const symbols = {
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
   compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },
+  phone: { ios: 'phone', android: 'call', web: 'call' },
+  video: { ios: 'video', android: 'videocam', web: 'videocam' },
   microphone: { ios: 'mic', android: 'mic', web: 'mic' },
   send: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
   voice: { ios: 'waveform', android: 'graphic_eq', web: 'graphic_eq' },

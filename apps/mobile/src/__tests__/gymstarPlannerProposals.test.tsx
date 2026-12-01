@@ -1,0 +1,38 @@
+import React from 'react';
+import renderer from 'react-test-renderer';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PlannerProposals, readPlannerProposals } from '@/features/daily-diary/components/PlannerProposals';
+import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalApi';
+const mockPush = jest.fn();
+const mockBinding = { authEpoch: 1, capabilityEpoch: 2 };
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ ...mockBinding }) }));
+jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { listMine: jest.fn(), decide: jest.fn() } }));
+const proposal = (id: string, studentId: string, status = 'PENDING') => ({ proposalId: id, studentId, status, trainerDisplayName: 'HLV QA', sourcePlanName: 'Giáo án QA', sourcePlanVersionNumber: 2, timezone: 'Asia/Ho_Chi_Minh', items: [{ localStart: '2026-12-03T08:00', startUtcOffset: '+07:00' }] });
+beforeEach(() => { jest.clearAllMocks(); mockBinding.authEpoch = 1; mockBinding.capabilityEpoch = 2; });
+it('shows only the current Student proposals, filters history and opens the real decision detail without applying', async () => {
+  (workoutScheduleProposalApi.listMine as jest.Mock).mockResolvedValue({ items: [proposal('pending', 'owner'), proposal('history', 'owner', 'ACCEPTED'), proposal('foreign', 'other')], totalPages: 1 });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><PlannerProposals actor="owner" enabled /></QueryClientProvider>); });
+  await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+  expect(tree.root.findAllByProps({ testID: 'planner-proposal-foreign' })).toHaveLength(0);
+  renderer.act(() => tree.root.findByProps({ testID: 'planner-proposal-pending' }).props.onPress());
+  expect(mockPush).toHaveBeenCalledWith('/workout-schedule-proposals/pending');
+  renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đã xử lý', accessibilityRole: 'button' }).props.onPress());
+  expect(tree.root.findByProps({ testID: 'planner-proposal-history' })).toBeTruthy();
+  expect(tree.root.findAllByProps({ testID: 'planner-proposal-pending' })).toHaveLength(0);
+  expect(workoutScheduleProposalApi.decide).not.toHaveBeenCalled();
+  renderer.act(() => tree.unmount()); client.clear();
+});
+it('cannot fetch another page with a new capability/session after a late first-page response', async () => {
+  let resolve!: (value: unknown) => void;
+  (workoutScheduleProposalApi.listMine as jest.Mock).mockReturnValue(new Promise(done => { resolve = done; }));
+  const reading = readPlannerProposals('owner', { ...mockBinding }); const rejected = expect(reading).rejects.toMatchObject({ name: 'AbortError' });
+  mockBinding.capabilityEpoch += 1; resolve({ items: [proposal('pending', 'owner')], totalPages: 2 }); await rejected;
+  expect(workoutScheduleProposalApi.listMine).toHaveBeenCalledTimes(1);
+});
+it('does not query Student proposal data when disabled for another capability', async () => {
+  const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><PlannerProposals actor="trainer" enabled={false} /></QueryClientProvider>); });
+  expect(workoutScheduleProposalApi.listMine).not.toHaveBeenCalled(); renderer.act(() => tree.unmount()); client.clear();
+});

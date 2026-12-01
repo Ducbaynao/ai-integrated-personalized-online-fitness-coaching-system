@@ -58,4 +58,9 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Home hai chart và lịch chỉ đọc | index #home-page; home-dashboard.js | StudentDailyDiaryHome, HomeMetricCards/Detail, HomeScheduleTimeline, ReadOnlyScheduleCalendar | Unit/component checks; no actual/plan merge; visual NOT RUN |
 | Giữ quyền và luồng cũ | Session + domain contracts | Student-only diary queries, Trainer-only general F01, `/diary`, catalog/coach Stack | Guard/legacy logger/navigation/chat tests; no QA data mutation |
 | Theme cuối cùng | Chủ dự án 01/12 | Existing light lock + controlled product palette | Source/tests; no dark Chatbot/QR implementation |
-| Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-02..06 chưa triển khai; dừng gate 01 |
+| Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-01 đã được chủ dự án duyệt; 02..06 tự triển khai/QA/CI, visual/native chưa kiểm |
+
+| Planner draft / library preview | personal-planner.js / plan-library.js | Scoped memory draft, catalog selection, rebase snapshot; existing workout commands stay separate | Scope/rebase/validation tests; combined domain unsupported |
+| Coaching inbox / chat → planner | student-messenger.js / unified-role.js | Exact participant identity/search, relationship revalidation, preserved real chat writers | Chat/participant regressions; no social backend |
+| Personal / application | unified-role.js / coach-application.js | Profile contracts retained; full unsupported draft + real verification confirmation/upload | Profile/upload/session guards; no role grant from submit |
+| Body / InBody | native SVG /92field schema/PDF sample | Canonical metrics, one-write rulers, saved-only PDF with provenance | Scope/cancel/geometry/PDF tests; Browser/native NOT RUN |
