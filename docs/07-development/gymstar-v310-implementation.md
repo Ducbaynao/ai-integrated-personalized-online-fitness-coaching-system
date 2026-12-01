@@ -15,9 +15,10 @@ Ngày 01/12/2026. Nguồn duy nhất: `fitness-home-prototype (1)`, bàn giao 3.
 
 | Đợt | Trạng thái hiện hành |
 |---|---|
-| V310-01 / foundation | Chủ dự án đã duyệt; đang kiểm tương thích main/SDK58 và chuẩn bị PR focused |
-| V310-02 | Khảo sát editor/kho và contract thực tế; chưa triển khai tiếp |
-| V310-03–06 | Chờ triển khai; Browser QA chưa chạy; native NOT RUN |
+| V310-01 / foundation | Chủ dự án đã duyệt; commit `1510f98`, draft PR #203 trên main `9cf17fc`; CI đang chạy, Browser blocked |
+| V310-02 | Đã dựng editor bản soạn/ngày, bài từ catalog, hiệp/lần/giây/tạ, bữa dự kiến và library preview/rebase; lưu combined bị khóa do thiếu contract |
+| V310-03 | Inbox search/initials/tên từ quan hệ thật, connection sheet, chat bubbles, chat → planner theo relationship; composer còn cần đối chiếu Browser |
+| V310-04–06 | Đang triển khai; Browser QA chưa chạy; native NOT RUN |
 
 Đây là tài liệu tiến độ chung. Evidence kỹ thuật nằm ngoài Git ở `qa-reports/gymstar-v310-20261201/continuation`; không tạo handoff riêng cho từng lỗi.
 
@@ -82,3 +83,29 @@ QA 7A trước chưa được chủ dự án duyệt. V310-01 cũng chưa duyệ
 - Preview Web `http://localhost:18781`; static mẫu `http://localhost:18790` chỉ bind `127.0.0.1`. Backend 18782/proxy 18780 được khôi phục khi thiếu, DB đang chạy được giữ nguyên. Backend tiếp tục dùng JAR preview có sẵn từ checkout Wave6, không build Backend mới. Metro CI=1, heap1536MB/1 worker; cần restart Metro sau sửa source vì tắt watch.
 - Launcher riêng ngoài repo `qa-reports/gymstar-v310-20261201/start-v310-preview.ps1` sửa cách quote đường dẫn proxy có dấu cách; không đổi launcher/prototype gốc hoặc credentials. Dùng `-RestartMetro` để nạp thay đổi; kiểm PID/port trước khi chỉ dừng Metro của preview.
 - Báo cáo, status trước/sau, backup 149 file dirty có sẵn, incremental diff riêng của task, source hashes, logs, PDF nguồn đã render và blocker tại `qa-reports/gymstar-v310-20261201/`. **Không có ảnh app before/after** vì Browser bị chặn. Native/iPhone/Android đều NOT RUN. HTTP/bundle/test không đóng gate visual; chưa được gọi V310-01 hoàn tất QA.
+
+## Checkpoint tiếp tục V310-02/03 (chưa visual QA)
+
+- Planner thêm Kho giáo án đúng vị trí trước calendar; chọn ngày đã qua chỉ đọc. Ngày hiện tại/tương lai mở bản soạn với catalog thật, hiệp/lần hoặc giây/tạ, giờ tập, ba bữa dự kiến, kcal chưa biết để trống, kiểm tra nội dung, xác nhận bỏ bản soạn. Draft tạm trong memory phân tách actor/capability/authEpoch/capabilityEpoch/recipient/date; không localStorage, không ghi actual.
+- Kho có form tên/ngày bắt đầu và xem trước snapshot deep copy giữ khoảng cách ngày qua tháng/năm; chưa có mẫu giả. Lưu mẫu/áp dụng combined bị khóa, lý do cạnh nút. Lịch/workout plan/proposal hiện có vẫn mở bằng route thật, không đổi HUMAN_COACH thành personal. Chưa hỗ trợ kéo dời whole-day thiếu atomic command; không gọi nhiều POST giả nguyên khối.
+- Trainer chọn từ quan hệ ACTIVE có trainerId đúng actor; query lịch đúng subject qua endpoint Trainer hiện có, backend giữ authority. relationshipId từ chat chỉ là lựa chọn; phải tìm lại trong list của actor. Không suy quyền từ avatar.
+- Inbox search theo tên đã xác minh từ đúng studentId/trainerId/counterparty; không raw UUID, online/unread/last-message giả. Chỉ timestamp và sendAllowed từ API; tên không tải được dùng “Hội thoại huấn luyện”. Connection sheet giữ QR coaching, My QR và quan hệ thật; friend/group disabled. Chat giữ callback gửi/receipt/attachment/linked resource và toàn bộ session guards; thêm bubbles, avatar initials, nút vào planner chỉ Trainer đủ capability + relation ACTIVE + conversation sendAllowed.
+- Typecheck PASS. Focused 3 suites / 22 tests PASS (chat screens, shared tabs, scope/rebase/validation/participant isolation). Focused lint 7 files PASS 0 warning/error; lần gọi đầu từ repo root thiếu ESLint config, đã gọi lại đúng cwd Mobile. Không chạy full test/build, migration hoặc ghi QA data.
+- Browser 360/390/430, gesture/keyboard/modal thực, ảnh prototype/app và iOS/Android vẫn NOT RUN/BLOCKED. Chưa Ready/merge. Màn editor/kho này là UI có giới hạn tích hợp rõ ràng; không tuyên bố combined domain đã hoạt động.
+
+
+## Ưu tiên sửa CI PR #204 — 01/12/2026
+
+Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #204 head `412a73bd06c11bbfff9d6d7a62719ec54757fe6b` thiếu commit foundation `17305e0b647dce7bb34f744c62557fab8c9bf926`; run `46602630599` có5suite/10test FAIL và1669PASS. Đã merge foundation vào **đúng nhánh** `codex/gymstar-v310-planner-messages` trong worktree CI riêng; phần 04–06 đang làm dở được giữ nguyên ở integration worktree, không lẫn vào patch CI.
+
+- Xác minh bằng source + real ExpoRoot/Navigator regression: Stack chứa child `(tabs)`; các nút Profile/onboarding chủ đích vào `/(app)/(tabs)`, URL công khai vẫn `/`. Regression mới kiểm cả `/(app)` lẫn explicit `(tabs)` đều về Home, detail rồi Back đúng; cold `/profile` deep link và tab/route/highlight vẫn được bảo vệ. Các expectation route nội bộ trong8test lỗi được cập nhật; các assertion payload, refresh capability, duplicate submit, conflict, permission và lỗi giữ nguyên.
+- Hai assertion timezone không bị bỏ/giảm: khôi phục nhãn ngắn cho tài khoản có múi giờ ngoài mặc định ngay dưới ngày Home. `resolveDiaryTimezone(user.timezone)` và query day/month bounds giữ timezone tài khoản; dữ liệu lịch đã lưu vẫn render timezone của record qua `formatRecordedScheduleTime`, missing timezone được đánh dấu rõ thay vì giả đoán. Không đổi nguồn actual/calories/completion.
+- Focused cuối: **8 suites /67 tests PASS** gồm5suiteCIđỏ, routeGuard, shared tabs và real navigation/Back/deep link. Không nâng timeout/tắt rule/bỏ test/khôi phục dashboard cũ. Đã chạy đúng một full Mobile Jest tuần tự heap1536MB sau sửa source cuối: **155 suites /1680 tests PASS**. Lint toàn Mobile **0 errors/18 warnings require có sẵn** và typecheck **PASS**, chạy tuần tự. Diff check PASS. Fetch origin mới xác nhận main vẫn `9cf17fc`, foundation vẫn `17305e0`; không có main mới bị bỏ qua. Browser route/gesture/visual vẫn NOT RUN do quyền truy cập, không dùng Jest thay browser PASS.
+- Foundation #203 run475 (`46605963804`) đã **PASS cả6jobs**, gồm Backend và Mobile full test/lint/typecheck trên head17305e0. #203/#204 vẫn draft, chưa merge; chỉ theo dependency khi CI đúng head cuối xanh và các điều kiện QA còn lại được đáp ứng.
+
+## Chủ dự án duyệt preview và cho tích hợp theo nhóm — 01/12/2026
+
+- Chủ dự án đã tự QA và duyệt bản Expo Go đang phục vụ: integration branchcodex/gymstar-v310-body-inbody HEAD3e7fa81 cộng31filelocal; kiểm lại toàn bộ SHA256 khớp manifest trước hành động. Không yêu cầu duyệt lại. Đây là nghiệm thu của chủ dự án; không biến các ca browser/native chưa tự chạy thành agent PASS.
+- Workflow mới thay gate cũ: tự review/test/PR/CI/merge theo dependency; Browser bổ sung, không chặn Ready chỉ vì công cụ. Sau2–3PR hoặc một luồng lớn mới gửi checklist nhóm. Backend gaps và Chatbot frontend-only giữ nguyên.
+- Foundation #203 merge commit21555acaae4cc8a79f5c87d6b1dba975b2e817b3 sau6/6CIgreen exacthead17305e0, main trướcmerge9cf17fc. Main CI đúngmergeSHA đang theo dõi. #204 được cập nhật main và base main, không dựa CI context cũ.
+- Hai thay đổi đã nằm trong preview được duyệt: AI conversation unauthorized redirect về public Home `/` (không sửa AI core), legacy parent-group regression có Href cast có chú thích vì generated leaf routes Expo58 không khai báo alias cũ. Runtime regression vẫn chạy chính alias `/(app)` và kiểm content/Back; không giảm assertion. Typecheck với generated route declaration PASS, focused3suites/42PASS; fulltest cũ bị ngắt khi chủ dự án muốn tựQA, không tính PASS, chạy lại tuần tự trên source cuối trướcpush.
