@@ -205,3 +205,11 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - #206 validation trước main sync:49focusedtests/9suitesPASS; source UI/dependency/test30file khớp approvedmanifest, chỉdocstiếnđộthay. Finalchecks sau main sync chạy tuần tự trướcpush. Không cập nhật Metro, Backend hay dữ liệu QA trong lúc tích hợp. Browser bổ sung hiệnunavailable saufreshreset; theo workflow mới không giữDraft vìBrowser, nghiệmthuowner và agentchecks ghi riêng.
 
 - Follow-up #207 đã merge source dependency #206 bf2c940 local; không thay source preview. Conflict chỉ tài liệu, giữ cả checkpoint ownerapproved và follow-up. #205 đã6/6CImergee895236; #206 chốtCI contextmain cuối trước tích hợp; #207 vẫn kiểm CI lại sau cập nhậtbase cuối.
+
+## Khoảng thiếu tên trong màn bổ sung AI proposal (không mở rộng contract)
+
+| Backlog | Luồng / API hiện có | Contract / quyết định còn thiếu | Quyền / persistence / nghiệm thu | Ưu tiên / người phụ trách cần thống nhất |
+| --- | --- | --- | --- | --- |
+| BE310-08 | Người dùng cần nhận diện tên bài khi xem/sửa đề xuất tập AI. WorkoutProposalPrescription chỉ có exerciseVariationId; Exercise GET detail cần exerciseId, chưa có read lookup variationId→canonical exercise/variation names. Một số nhãn legacy dùng ID rút gọn để tham chiếu, không được tính đối chiếu1:1. | Bổ sung read projection/lookup tên theo variationId từ nguồn catalog hợp lệ hoặc snapshot tên có provenance; chốt xử lý archived/missing/renamed variations. Không suy tên bằng model hoặc scan toàn catalog/detail hàng loạt từ frontend, không inventendpoint. | Read-only không đổi Accept/Apply authority, commandKey/revision hoặc payload. Tên phải đúng identityvariation và không bỏ prescription chưaresolve; giữ lịch sử snapshots, kiểm unknown/archive/permission và stale response. Màn/chức năng hiện có không bị vô hiệu hóa chỉ vì thiếu nameprojection. | P2; Backend Content/Workout + AI Assistance projection + Mobile/chủ sản phẩm cần thống nhất, không tự giao mới cho Dev A. |
+
+- Nhãn Agent ngữ cảnh đã bỏ rawsubjectID trong follow-up; requestsubject/actor giữ nguyên. Missing-name fallback trong màn chọn học viên và legacy AIworkout được ghi rõ là hạn chế bổ sung; không gọi UI toàn bộ1:1 hoặc tên được resolve khi contract chưa có. Không triển khai core/contract mới trong lượt này.
