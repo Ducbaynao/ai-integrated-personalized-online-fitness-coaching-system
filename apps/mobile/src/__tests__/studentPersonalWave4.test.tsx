@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useFocu
 jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQuery: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/apiClient', () => ({ ...jest.requireActual('@/services/apiClient'), request: jest.fn() }));
+// Body mutation/scoping is covered separately in gymstarBodyScope and MetricRuler regressions.
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
 jest.mock('@/components/CapabilitySwitcher', () => ({ CapabilitySwitcher: () => null }));
 jest.mock('@/components/ui/DateInputField', () => ({ DateInputField: (props: unknown) => mockReact.createElement('DateInputField', props as object) }));
@@ -55,6 +56,15 @@ describe('personal modal and retained hub', () => {
     await act(async () => root.findByProps({ testID: 'personal-save' }).props.onPress());
     expect((request as jest.Mock).mock.calls[0][1].body).toBe((request as jest.Mock).mock.calls[1][1].body);
     expect(root.findAllByProps({ testID: 'personal-editor' })).toHaveLength(0);
+  });
+  it('updates gender through the existing Student profile PATCH without replacing other profile fields', async () => {
+    (request as jest.Mock).mockResolvedValueOnce({ ...profile, gender: 'FEMALE' });
+    const root = mount();
+    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    act(() => root.findByProps({ accessibilityLabel: 'Giới tính: Nữ', accessibilityRole: 'radio' }).props.onPress());
+    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
+    expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({ method: 'PATCH', body: { gender: 'FEMALE' } }));
+    expect((request as jest.Mock).mock.calls).toHaveLength(1);
   });
   it('removes legacy functional hub from StudentPersonalScreen while keeping Goal lifecycle and contextual profile details reachable', () => {
     const root = mount();

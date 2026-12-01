@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getAuthSessionBinding } from '@/services/apiClient';
+import { queryReadScope, assertQueryReadScope } from '@/features/shared/queryReadScope';
 import { coachingApi } from '@/services/coachingApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
 import { CoachingRelationship } from '@/types/coaching';
@@ -22,6 +23,7 @@ import { GymStarSheet } from './components/GymStarSheet';
 import { HomeScheduleTimeline } from './components/HomeScheduleTimeline';
 import { emptyPlannerDay, PlannerDayDraft, plannerDraftKey } from './plannerDraft';
 import { PlannerDayEditor } from './components/PlannerDayEditor';
+import { PlannerProposals } from './components/PlannerProposals';
 import { PlannerLibrary } from './components/PlannerLibrary';
 import { useStudentTabShell } from './StudentTabShellContext';
 
@@ -39,9 +41,10 @@ export function PersonalizationTabScreen() {
   const { user, activeCapability } = useAuth();
   const self = activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile);
   const trainer = activeCapability === 'TRAINER' && Boolean(user?.capabilities?.canCoach);
-  const relationships = useQuery({ queryKey: ['planner-relationships', user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch], enabled: trainer, gcTime: 0, queryFn: async () => {
+  const relationships = useQuery({ queryKey: ['planner-relationships', user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch], enabled: trainer, gcTime: 0, queryFn: async ({ signal }) => {
+    const scope = queryReadScope(binding, signal);
     const rows: CoachingRelationship[] = [];
-    for (let page = 0; ; page++) { const result = await coachingApi.getRelationships(page, 20); rows.push(...result.items); if (result.items.length < 20) break; }
+    for (let page = 0; ; page++) { assertQueryReadScope(scope); const result = await coachingApi.getRelationships(page, 20, scope); assertQueryReadScope(scope); rows.push(...result.items); if (result.items.length < 20) break; }
     return rows.filter(row => row.trainerId === user?.id && row.status === 'ACTIVE');
   } });
   const recipient = !relationships.isError ? relationships.data?.find(row => row.id === (relationshipId ?? params.relationshipId)) : undefined;
@@ -52,9 +55,10 @@ export function PersonalizationTabScreen() {
   const [browse, setBrowse] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 }));
   const query = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, self);
   const bounds = getMonthQueryBounds(browse.year, browse.month, timezone);
-  const trainerSchedule = useQuery({ queryKey: ['planner-trainer-month', owner, browse.year, browse.month, timezone], gcTime: 0, enabled: trainer && !!recipient, queryFn: async () => {
+  const trainerSchedule = useQuery({ queryKey: ['planner-trainer-month', owner, browse.year, browse.month, timezone], gcTime: 0, enabled: trainer && !!recipient, queryFn: async ({ signal }) => {
+    const scope = queryReadScope(binding, signal);
     const rows: PlannedWorkoutOccurrence[] = [];
-    for (let page = 0; ; page++) { const result = await workoutScheduleApi.listForTrainer(subject, bounds.fromIso, bounds.untilIso, page, 100); rows.push(...result.items); if (page + 1 >= result.totalPages || !result.items.length) break; } return rows;
+    for (let page = 0; ; page++) { assertQueryReadScope(scope); const result = await workoutScheduleApi.listForTrainer(subject, bounds.fromIso, bounds.untilIso, page, 100, scope); assertQueryReadScope(scope); rows.push(...result.items); if (page + 1 >= result.totalPages || !result.items.length) break; } return rows;
   } });
   const schedule = self ? query : trainerSchedule;
   const buckets = useMemo(() => buildMonthDayBuckets(browse.year, browse.month, schedule.data ?? [], [], timezone), [browse, schedule.data, timezone]);
@@ -83,6 +87,7 @@ export function PersonalizationTabScreen() {
         <Text style={styles.note}>Chọn học viên trong quan hệ huấn luyện để xem và thiết kế giáo án theo quyền được chia sẻ.</Text>
         <AppButton label="Học viên và quan hệ huấn luyện" icon="coaching" onPress={() => router.push('/coaching' as never)} />
       </>}
+      {self ? <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} /> : null}
       <NavigationAction icon="knowledge" title="Danh mục bài tập" accessibilityLabel="Danh mục bài tập" onPress={() => router.push('/exercises' as never)} />
     </View>
   </ScrollView>{library && subject ? <PlannerLibrary key={owner} date={selectedDay ?? today} days={snapshot} onClose={() => setLibrary(false)} onWorkoutPlans={manage} /> : selectedDay && subject ? editing && selectedDay >= today ? <PlannerDayEditor key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => setSelectedDay(null)} onLibrary={() => setLibrary(true)} onManage={manage} /> : <GymStarSheet title={`Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}><HomeScheduleTimeline actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={new Date()} occurrences={buckets[selectedDay]?.plannedOccurrences ?? []} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} />{selectedDay >= today ? <AppButton label="Soạn kế hoạch ngày" variant="secondary" onPress={() => setEditing(true)} /> : <Text style={styles.note}>Ngày đã qua · Chỉ xem</Text>}<AppButton label="Quản lý lịch tập đã lưu" variant="secondary" onPress={manage} /></GymStarSheet> : null}</SafeAreaView>;

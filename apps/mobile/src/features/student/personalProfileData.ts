@@ -1,9 +1,9 @@
 import { ApiError, CurrentUserResponse } from '@/types/auth';
 import { request } from '@/services/apiClient';
-import { StudentProfileResponse, UpdateStudentProfileRequest } from '@/types/student';
+import { Gender, StudentProfileResponse, UpdateStudentProfileRequest } from '@/types/student';
 import { validateDateOfBirth } from './studentValidation';
 
-export interface PersonalDraft { name: string; dob: string; months: string }
+export interface PersonalDraft { name: string; dob: string; months: string; gender?: Gender | null }
 export function personalInitials(name: string): string {
   return (name.match(/[\p{L}\p{N}]+/gu) ?? []).slice(-2).map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
 }
@@ -15,11 +15,12 @@ export interface PersonalSaveIntent {
 }
 
 export function personalDraft(name: string, profile: StudentProfileResponse): PersonalDraft {
-  return { name, dob: profile.dateOfBirth ?? '', months: profile.trainingExperienceMonths?.toString() ?? '' };
+  return { name, dob: profile.dateOfBirth ?? '', months: profile.trainingExperienceMonths?.toString() ?? '', gender: profile.gender ?? null };
 }
 
 export function validatePersonalDraft(draft: PersonalDraft): string | null {
   if (!draft.name.trim() || draft.name.trim().length > 160) return 'Tên cần từ 1 đến 160 ký tự.';
+  if (draft.gender != null && !['MALE', 'FEMALE', 'NON_BINARY', 'OTHER', 'PREFER_NOT_TO_SAY'].includes(draft.gender)) return 'Giới tính chưa hợp lệ.';
   const dateError = validateDateOfBirth(draft.dob);
   if (dateError) return dateError;
   // Database nonnegative_numeric is numeric(18,6): reject silent rounding/overflow.
@@ -35,6 +36,7 @@ export function createPersonalSaveIntent(draft: PersonalDraft, name: string, pro
   const dob = draft.dob.trim() || null;
   const months = draft.months.trim() ? Number(draft.months) : null;
   if (dob !== profile.dateOfBirth) student.dateOfBirth = dob;
+  if (draft.gender !== undefined && draft.gender !== (profile.gender ?? null)) student.gender = draft.gender;
   if (months !== profile.trainingExperienceMonths) student.trainingExperienceMonths = months;
   const nextName = draft.name.trim() !== name ? draft.name.trim() : undefined;
   return { name: nextName, student: Object.keys(student).length ? student : undefined, nameDone: !nextName, studentDone: !Object.keys(student).length };

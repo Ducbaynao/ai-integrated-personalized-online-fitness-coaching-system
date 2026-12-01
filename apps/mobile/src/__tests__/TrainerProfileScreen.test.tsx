@@ -120,6 +120,17 @@ describe('TrainerProfileScreen Component', () => {
     renderer.act(() => tree.unmount());
   });
 
+  it('never opens a picker from a callback whose profile instance has unmounted', async () => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValue({ ...mockProfile, verificationStatus: 'NOT_SUBMITTED' });
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValue(null);
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<TrainerProfileScreen />); });
+    const oldPicker = tree.root.findByProps({ testID: 'trainer-document-upload-button' }).props.onPress;
+    renderer.act(() => tree.unmount());
+    await renderer.act(async () => { await oldPicker(); });
+    expect(DocumentPicker.getDocumentAsync).not.toHaveBeenCalled();
+    expect(trainerApplicationApi.uploadDocument).not.toHaveBeenCalled();
+  });
   it('renders loading state initially and then displays loaded trainer profile details', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
 
@@ -404,10 +415,24 @@ describe('TrainerProfileScreen Component', () => {
     await renderer.act(async () => {
       submitBtn.props.onPress();
     });
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    const retainedConfirm = root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress;
+    renderer.act(() => root.findByProps({ testID: 'trainer-application-confirm-cancel' }).props.onPress());
+    renderer.act(() => retainedConfirm());
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    renderer.act(() => root.findByProps({ testID: 'trainer-application-note-input' }).props.onChangeText('Experienced coach with certifications'));
+    renderer.act(() => submitBtn.props.onPress());
+    renderer.act(() => retainedConfirm());
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    await renderer.act(async () => {
+      const confirm = root.findByProps({ testID: 'trainer-application-confirm-send' });
+      confirm.props.onPress(); confirm.props.onPress();
+    });
+    expect(trainerApplicationApi.submitApplication).toHaveBeenCalledTimes(1);
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       applicantNote: 'Experienced coach with certifications',
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
     expect(root.findByProps({ testID: 'trainer-application-success-banner' })).toBeDefined();
   });
 
@@ -462,10 +487,14 @@ describe('TrainerProfileScreen Component', () => {
     await renderer.act(async () => {
       resubmitBtn.props.onPress();
     });
+    await renderer.act(async () => {
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
+    });
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       applicantNote: 'Uploaded renewed certificate valid through 2028',
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
   });
 
   it('displays verified banner when VERIFIED', async () => {
@@ -614,12 +643,15 @@ describe('TrainerProfileScreen Component', () => {
     // Submit
     const submitBtn = root.findByProps({ testID: 'trainer-application-submit-button' });
     await renderer.act(async () => {
-      await submitBtn.props.onPress();
+      submitBtn.props.onPress();
+    });
+    await renderer.act(async () => {
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
     });
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       documentMediaIds: ['doc-uuid-1'],
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
   });
 
   it('displays error and does not upload when document exceeds 10MB limit', async () => {
@@ -783,7 +815,10 @@ describe('TrainerProfileScreen Component', () => {
     expect(uploadErr.findAll((n) => typeof n.props.children === 'string' && n.props.children.includes('quét an toàn')).length).toBeGreaterThan(0);
 
     await renderer.act(async () => {
-      await root.findByProps({ testID: 'trainer-application-submit-button' }).props.onPress();
+      root.findByProps({ testID: 'trainer-application-submit-button' }).props.onPress();
+    });
+    await renderer.act(async () => {
+      await root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
     });
 
     expect(root.findByProps({ testID: 'trainer-application-pending-banner' })).toBeDefined();

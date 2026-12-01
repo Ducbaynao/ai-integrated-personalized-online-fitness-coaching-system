@@ -1,4 +1,5 @@
 export const colors = {
+  coachRing: { top: '#FFCF64', right: '#FF85BD', bottom: '#A7E287', left: '#72D8D5' },
   brand: {
     50: '#F4F1FF',
     100: '#E9E0FF',
