@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -127,7 +128,7 @@ export function ExerciseFilterModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardSafeOverlay style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: colors.canvas }]}>
           <View style={styles.header}>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Bộ lọc bài tập</Text>
@@ -204,7 +205,7 @@ export function ExerciseFilterModal({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }

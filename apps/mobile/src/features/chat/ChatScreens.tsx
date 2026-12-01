@@ -273,7 +273,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       {!conversationId ? <Text style={{ color: '#746B80' }}>Gửi tin đầu tiên cho {coachName}. Hội thoại được tạo sau khi gửi thành công.</Text> : null}
       {!concealed && !messages.isError && [...visibleMessages].reverse().map(message => <View key={message.id} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: 12, borderRadius: 16, backgroundColor: message.senderId === actor ? theme.primary : theme.brandSoft }}>
         <Text style={{ fontFamily: 'BeVietnamPro_400Regular', color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body || (message.attachmentId ? 'Tệp đính kèm · mở trong lịch sử' : 'Tài nguyên được chia sẻ · mở trong lịch sử')}</Text>
-        <Text style={{ fontSize: 11, marginTop: 6, color: message.senderId === actor ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+        <Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: message.senderId === actor ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
         {message.senderId !== actor && !message.readAt ? <AppButton isDark={false} label="Đánh dấu đã đọc" variant="secondary" onPress={() => { if (isLive()) receipt.mutate({ id: message.id, kind: 'READ', scope }); }} /> : null}
       </View>)}
       {messages.hasNextPage ? <AppButton isDark={false} label="Tải tin cũ" variant="secondary" onPress={() => { void messages.fetchNextPage(); }} /> : null}
