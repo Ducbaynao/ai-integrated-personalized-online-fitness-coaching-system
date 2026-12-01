@@ -9,14 +9,49 @@ jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 
 jest.mock('@/features/measurements/exportInbodyPdf', () => ({ exportInbodyPdf: jest.fn(async () => 'exported') }));
 jest.mock('@/features/measurements/useBodySnapshot', () => ({ useBodySnapshot: () => ({ catalog: { isPending: false, isError: false }, queries: [], rows: { BODY_FAT_PERCENTAGE: { metricCode: 'BODY_FAT_PERCENTAGE', numericValue: 17.2, unitCode: 'PERCENT', validationStatus: 'VALID', measuredAt: '2026-12-01T00:00:00Z', methodName: 'Số đo QA đã lưu' } } }) }));
 
-it('exports saved sources even while the visible form contains an unsaved draft', async () => {
+beforeEach(() => jest.clearAllMocks());
+
+it('requires confirmation and exports saved sources even while the visible form contains an unsaved draft', async () => {
   let tree!: renderer.ReactTestRenderer;
   renderer.act(() => { tree = renderer.create(<InbodyScreen />); });
   renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.onChangeText('10'));
   expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('10');
   await renderer.act(async () => { await tree.root.findByProps({ label: 'Xuất PDF từ số đo đã lưu' }).props.onPress(); });
+  expect(exportInbodyPdf).not.toHaveBeenCalled();
+  await renderer.act(async () => { await tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress(); });
   expect(exportInbodyPdf).toHaveBeenCalledTimes(1);
   expect((exportInbodyPdf as jest.Mock).mock.calls[0][0].values.bodyFatPercent).toBe(17.2);
   expect((exportInbodyPdf as jest.Mock).mock.calls[0][0].values.score).toBeNull();
   renderer.act(() => tree.unmount());
+});
+
+it('cancel invalidates retained confirmation; retry keeps the saved snapshot and draft', async () => {
+  let tree!: renderer.ReactTestRenderer;
+  renderer.act(() => { tree = renderer.create(<InbodyScreen />); });
+  const open = () => renderer.act(() => tree.root.findByProps({ label: 'Xuất PDF từ số đo đã lưu' }).props.onPress());
+  open();
+  const oldConfirm = tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress;
+  renderer.act(() => tree.root.findByProps({ label: 'Hủy' }).props.onPress());
+  await renderer.act(async () => { await oldConfirm(); });
+  expect(exportInbodyPdf).not.toHaveBeenCalled();
+  open();
+  (exportInbodyPdf as jest.Mock).mockRejectedValueOnce(new Error('internal path/token must never be shown'));
+  await renderer.act(async () => { await tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress(); });
+  expect(JSON.stringify(tree.toJSON())).not.toContain('internal path/token');
+  expect(tree.root.findByProps({ label: 'Thử xuất lại' })).toBeDefined();
+  const first = (exportInbodyPdf as jest.Mock).mock.calls[0][0];
+  await renderer.act(async () => { await tree.root.findByProps({ label: 'Thử xuất lại' }).props.onPress(); });
+  expect((exportInbodyPdf as jest.Mock).mock.calls[1][0]).toBe(first);
+  expect(tree.root.findAllByProps({ label: 'Thử xuất lại' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
+});
+
+it('retained confirm after unmount cannot export', async () => {
+  let tree!: renderer.ReactTestRenderer;
+  renderer.act(() => { tree = renderer.create(<InbodyScreen />); });
+  renderer.act(() => tree.root.findByProps({ label: 'Xuất PDF từ số đo đã lưu' }).props.onPress());
+  const confirm = tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress;
+  renderer.act(() => tree.unmount());
+  await confirm();
+  expect(exportInbodyPdf).not.toHaveBeenCalled();
 });
