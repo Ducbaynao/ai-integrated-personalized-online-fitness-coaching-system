@@ -1,5 +1,9 @@
 ## Tiếp tục sau nghiệm thu #203–#207 — 01/12/2026
 
+Checkpoint tích hợp: #208 exacthead346ea234 đạt6/6CI run46664101197, merge commit b217882f5eafca840e9fefe77f166e6e0d060212; giữ branch nguồn. Final local Mobile của#208 gồm164suites/1711PASS sau regression403 ở trang tiếp theo: denied phải giấu toàn bộ số đo, lỗi mạng vẫn giữ trang đã tải. Preview vẫn a360e1f, không đổi dữ liệu QA.
+
+#209 đã nhập mainb217882 và chuyển basemain. CI head006584c có1testFAIL/1713PASS: danh sách ngoại lệ system font cũ vẫn chờ5file đã chuyển sang font thật. Xóa đúng5ngoại lệ đã hết, giữ AST guard cấm synthetic face và kiểm mọi registeredface; không tắt test/rule hoặc khôi phục font cũ. Sau sửa: fontfocused2suites/7PASS, typecheckPASS, linttest0/0, fullMobile165suites/1714PASS (104s), chạy tuần tự. Chờ CI head mới trước Ready/merge; visual/native vẫn NOT RUN.
+
 Chủ dự án đã QA và duyệt preview tích hợp `a360e1f`. Quyết định mới thay các gate tạm dừng và nhãn chưa duyệt #207 trong lịch sử bên dưới. Remote main đúng SHA này, CI `46642893539` completed SUCCESS 6/6; không có PR mở khi tiếp nhận. Preview vẫn giữ nguyên source được duyệt trong lúc code trên checkout riêng. Không sửa Backend/AI core/migrations hoặc dữ liệu QA.
 
 ### Checklist rà phần còn lại
@@ -265,3 +269,11 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 ### Kết quả chốt nhóm số đo / PR #208
 
 Sau focused36PASS, lint phát hiện setState đồng bộ trong effect của lịch sử. Đã đưa reset/filter/loading vào event handler, giữ sequence và session guard; không tắt rule. Targeted lint cuối toàn patch 0 errors/0 warnings, typecheck PASS, full Mobile tuần tự164suites/1710testsPASS (142.3s). Lint toàn Mobile trước sửa có18warnings require có sẵn và lỗi đã nêu; CI full sẽ xác minh head cuối. Không đổi source preview/DB. Browser/native vẫn NOT RUN.
+
+### Nhóm màn nghiệp vụ bổ sung — presentation
+
+- Đã rà entry tới Goal/version/transition/proposal, ảnh tiến độ, bộ lọc bài tập, preview/điều chỉnh/đổi lịch AI và các màn nghiệp vụ còn dùng. Thêm ModalSurface/KeyboardSafeOverlay để giữ safe area, keyboard và cột handset440; giữ nguyên onRequestClose, busy guards, API và payload. Đây là thiết kế bổ sung theo pattern chung cho màn không có HTML riêng.
+- Hoàn tất Be Vietnam Pro face thật trong preview đề xuất tập, session gate, label món ăn, dấu kiểm và thao tác hồ sơ HLV; không dùng fontWeight/fontStyle giả trên face đã nạp. Các hàng nút/chips wrap, mục tiêu bấm44; shared Coaching/Workout/Execution buttons khóa cả callback khi busy.
+- Bỏ mã kỹ thuật chỉ dùng làm presentation ở ngữ cảnh học viên, readback, kết quả apply và biên lai. Tên biến thể chưa có projection vẫn ghi chưa có tên theo thứ tự bài, không suy tên hoặc bỏ prescription. Giữ lookup mã nâng cao khi đó là đầu vào thật cần thiết của chức năng cũ; API/subject/revision/receipt/commandKey không đổi.
+- Focused12suites/252testsPASS, giữ các guards và bổ sung assert hai lượt xác nhận món vẫn gửi đúng từng item/revision dù không hiện mã biên lai. Hai assertion UI đợi rawID cũ được thay bởi nhãn lịch sử/lượt cùng negative assertion không lộ mã; request ID/payload vẫn kiểm đúng. Typecheck PASS; lint/docs đang chốt. Backend gaps BE310-01..08 giữ nguyên; agent visual/native NOT RUN do Browser bị từ chối.
+Chốt nhóm presentation: typecheck sau đồng bộ #208 PASS; targeted lint toàn patch 0 errors/0 warnings; UX docs/diff PASS. Focused12suites/252PASS, không thay assertions về quyền, lifecycle hoặc command body.

@@ -81,11 +81,6 @@ const { overrides, familyRefs } = scan();
  */
 const SYSTEM_FONT_SITES: Record<string, number> = {
   'components/themed-text.tsx': 6, // starter leftover, not imported by any screen
-  'components/ui/MealTypeSelector.tsx': 1, // "✓" glyph
-  'features/auth/SessionGateScreen.tsx': 2, // gate title and retry button, no typography token
-  'features/nutrition/FoodAnalysisScreen.tsx': 2, // "✓ Đã ghi nhật ký" and the food picker row
-  'features/trainer/TrainerProfileScreen.tsx': 1, // "✕" glyph
-  'features/workout-plan/components/AiWorkoutProposalModal.tsx': 20, // whole modal uses system text
 };
 
 describe('weight and italic come from the registered Be Vietnam Pro faces', () => {

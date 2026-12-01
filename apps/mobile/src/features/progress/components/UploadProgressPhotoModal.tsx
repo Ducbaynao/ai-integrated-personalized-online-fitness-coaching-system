@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -141,11 +142,11 @@ export function UploadProgressPhotoModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!isSubmitting && !busy.current && !isPicking) onClose(); }}>
-      <View style={styles.overlay}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>Tải ảnh tiến độ</Text>
 
-          <ScrollView style={styles.scroll}>
+          <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={[styles.label, { color: themeColors.textSecondary }]}>Góc chụp:</Text>
             <View style={styles.viewTypeGrid}>
               {viewTypeOptions.map(opt => {
@@ -257,7 +258,7 @@ export function UploadProgressPhotoModal({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }
@@ -303,6 +304,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   viewTypeChip: {
+    minHeight: 44, justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,

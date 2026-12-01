@@ -270,6 +270,19 @@ describe('MeasurementsScreen', () => {
     expect(tree.root.findByProps({ testID: 'measurement-item-m-2' })).toBeDefined();
     renderer.act(() => tree.unmount());
   });
+  it('conceals previously loaded readings when the next page denies access', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [sampleMeasurements[0]], hasMore: true })
+      .mockRejectedValueOnce({ status: 403, message: 'private server diagnostic' });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" readOnly />); });
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-1' })).toBeDefined();
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(tree.root.findAllByProps({ testID: 'measurement-item-m-1' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'measurements-error' })).toBeDefined();
+    expect(JSON.stringify(tree.toJSON())).not.toContain('private server diagnostic');
+    renderer.act(() => tree.unmount());
+  });
   it.each([TIME_BOUNDARY, null, '2026-11-26T16:59:00Z', '', 'not-a-date', '2026-11-27', '2026-11-27T08:00:00'])('time display: measurement list and correction agree for %s', async (measuredAt) => {
     (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
     (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [{ ...sampleMeasurements[0], measuredAt }] });

@@ -148,7 +148,7 @@ export function AiKnowledgeScreen({
         );
         const newStudents: ManagedStudent[] = activeRels.map((r: CoachingRelationship) => ({
           studentId: r.studentId,
-          displayName: r.counterparty?.displayName || `Học viên (${r.studentId.slice(0, 8)})`,
+          displayName: r.counterparty?.displayName || 'Học viên chưa cập nhật tên',
         }));
 
         setManagedStudents((prev) => {
@@ -511,7 +511,7 @@ export function AiKnowledgeScreen({
                     testID="ai-knowledge-locked-student-badge"
                     style={[styles.studentLockedBadge, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
                     <Text style={[styles.studentLockedText, { color: theme.textPrimary }]}>
-                      Học viên ID: {propStudentId}
+                      Ngữ cảnh học viên được chọn
                     </Text>
                   </View>
                 ) : isLoadingStudents && managedStudents.length === 0 ? (
@@ -592,7 +592,7 @@ export function AiKnowledgeScreen({
               style={[styles.stateCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <ActivityIndicator size="small" color={theme.primary} />
               <Text style={[styles.stateBody, { color: theme.textSecondary }]}>
-                Đang xác thực thông tin tra cứu lịch sử ({initialRunId})...
+                Đang xác thực thông tin tra cứu lịch sử…
               </Text>
             </View>
           )}
@@ -609,7 +609,7 @@ export function AiKnowledgeScreen({
                 {aiRequestTypeLabel(readbackRun.requestType)}
               </Text>
               <Text style={[styles.charCount, { color: theme.textSecondary }]}>
-                Mã lần xử lý: {readbackRun.runId}
+                Kết quả được lưu trong lịch sử tra cứu
               </Text>
               {readbackRun.completedAt && (
                 <Text style={[styles.charCount, { color: theme.textSecondary }]}>

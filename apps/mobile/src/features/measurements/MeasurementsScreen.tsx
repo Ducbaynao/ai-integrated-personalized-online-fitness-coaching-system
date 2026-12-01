@@ -91,6 +91,11 @@ function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenP
       })
       .catch((err: { status?: number }) => {
         if (!current()) return;
+        if (err?.status === 403 || err?.status === 404) {
+          setMeasurements([]); setNextPage(null); setEditingMeasurement(null); setIsAddModalOpen(false);
+          setErrorMessage('Bạn không còn quyền xem số đo này.');
+          return;
+        }
         if (page > 0) { setMoreError(true); return; }
         setErrorMessage(err?.status === 403 ? 'Bạn chưa có quyền xem số đo này.' : 'Không thể tải dữ liệu số đo. Vui lòng thử lại.');
       })

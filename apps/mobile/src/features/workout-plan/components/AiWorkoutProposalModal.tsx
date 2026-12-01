@@ -1,3 +1,5 @@
+import { ModalSurface } from '@/design-system/components/ModalSurface';
+import { fontFamily } from '@/design-system/tokens/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -408,7 +410,7 @@ export function AiWorkoutProposalModal({
       transparent={false}
       onRequestClose={onClose}
     >
-      <View style={[styles.container, { backgroundColor: theme.canvas }]}>
+      <ModalSurface style={[styles.container, { backgroundColor: theme.canvas }]}>
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
             Đề xuất giáo án 1 tuần bằng AI
@@ -423,7 +425,7 @@ export function AiWorkoutProposalModal({
           </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={styles.scrollContent}>
           {errorMessage ? (
             <WorkoutCard testID="ai-proposal-error-banner">
               <Text style={[styles.errorTitle, { color: theme.dangerText }]}>Lỗi xử lý</Text>
@@ -978,7 +980,7 @@ export function AiWorkoutProposalModal({
                       {session.prescriptions.map((p, pIdx) => (
                         <View key={pIdx} style={[styles.editPrescriptionRow, { borderTopColor: theme.border }]}>
                           <Text style={[styles.prescriptionTitle, { color: theme.textPrimary }]}>
-                            Bài {pIdx + 1} (ID: {p.exerciseVariationId.slice(0, 8)}...)
+                            Bài {pIdx + 1} · Chưa có tên biến thể
                           </Text>
                           <View style={styles.prescriptionInputRow}>
                             <View style={styles.halfInput}>
@@ -1116,7 +1118,7 @@ export function AiWorkoutProposalModal({
                       {session.prescriptions.map((p, pIdx) => (
                         <View key={pIdx} style={styles.prescriptionRow}>
                           <Text style={[styles.prescriptionText, { color: theme.textPrimary }]}>
-                            {pIdx + 1}. Bài tập (ID: {p.exerciseVariationId.slice(0, 8)}...): {p.targetSets} hiệp
+                            {pIdx + 1}. Bài tập · Chưa có tên biến thể: {p.targetSets} hiệp
                             {p.targetRepsMin ? ` x ${p.targetRepsMin}-${p.targetRepsMax ?? p.targetRepsMin} lần` : ''}
                             {p.restSeconds ? ` (Nghỉ ${p.restSeconds}s)` : ''}
                           </Text>
@@ -1138,17 +1140,17 @@ export function AiWorkoutProposalModal({
                       <Text style={[styles.subLabel, { color: theme.textSecondary }]}>
                         Kế hoạch hiện tại (Trước):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontWeight: '600' }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
                         {currentActivePlan.plan.name} (Phiên bản công bố: {currentActivePlan.currentVersion?.versionNumber ? `v${currentActivePlan.currentVersion.versionNumber}` : 'Chưa có phiên bản'}) · Chủ thể: {currentActivePlan.plan.decisionOwnerType === 'TRAINER' ? 'Huấn luyện viên' : 'Học viên tự quản'}
                       </Text>
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 2, fontSize: 12 }]}>
-                        [ID: {currentActivePlan.plan.id.slice(0, 8)}... · Phiên bản tổng hợp: {currentActivePlan.plan.aggregateVersion}]
+                        Phiên bản tổng hợp: {currentActivePlan.plan.aggregateVersion}
                       </Text>
 
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 8 }]}>
                         Kế hoạch đề xuất (Sau khi áp dụng):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontWeight: '600' }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
                         {proposal.title} (Phiên bản xuất bản mới: v{(currentActivePlan.currentVersion?.versionNumber ?? 0) + 1}{proposal.structuredPayload?.plan?.sessions ? ` · ${proposal.structuredPayload.plan.sessions.length} buổi/tuần` : ''})
                       </Text>
 
@@ -1165,7 +1167,7 @@ export function AiWorkoutProposalModal({
                         </>
                       ) : null}
 
-                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontStyle: 'italic' }]}>
+                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic }]}>
                         • Phạm vi tác động lịch tập: Toàn bộ buổi tập đã lên lịch sẵn (materialized) và lịch sử tập luyện đã thực hiện được giữ nguyên vẹn không bị ghi đè. Các đợt tạo lịch tập mới tiếp theo sẽ áp dụng theo cấu trúc của phiên bản xuất bản mới này.
                       </Text>
                     </View>
@@ -1181,7 +1183,7 @@ export function AiWorkoutProposalModal({
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 8 }]}>
                         Kế hoạch đề xuất (Sau khi áp dụng):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontWeight: '600' }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
                         {proposal.title} (Kích hoạt mới v1{proposal.structuredPayload?.plan?.sessions ? ` · ${proposal.structuredPayload.plan.sessions.length} buổi/tuần` : ''})
                       </Text>
 
@@ -1198,7 +1200,7 @@ export function AiWorkoutProposalModal({
                         </>
                       ) : null}
 
-                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontStyle: 'italic' }]}>
+                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic }]}>
                         • Kế hoạch mới sẽ được kích hoạt ngay sau khi chấp thuận.
                       </Text>
                     </View>
@@ -1276,7 +1278,7 @@ export function AiWorkoutProposalModal({
             </View>
           )}
         </ScrollView>
-      </View>
+      </ModalSurface>
     </Modal>
   );
 }
@@ -1294,15 +1296,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   title: {
+    flex: 1,
     fontSize: 18,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   closeBtn: {
+    minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center',
     padding: 8,
   },
   closeText: {
     fontSize: 20,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   scrollContent: {
     padding: 16,
@@ -1310,41 +1314,45 @@ const styles = StyleSheet.create({
   },
   h2: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: 4,
   },
   h3: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: 6,
   },
   body: {
     fontSize: 14,
+    fontFamily: fontFamily.regular,
     lineHeight: 20,
   },
   label: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginBottom: 4,
   },
   subLabel: {
     fontSize: 12,
+    fontFamily: fontFamily.regular,
     lineHeight: 16,
     marginBottom: 4,
   },
   daysSelector: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 8,
     marginVertical: 6,
   },
   dayOption: {
+    minHeight: 44, justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 8,
   },
   dayOptionText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   textInput: {
     borderWidth: 1,
@@ -1366,13 +1374,15 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   metaText: {
     fontSize: 12,
+    fontFamily: fontFamily.regular,
   },
   bulletItem: {
     fontSize: 13,
+    fontFamily: fontFamily.regular,
     lineHeight: 18,
     marginBottom: 4,
   },
@@ -1383,10 +1393,11 @@ const styles = StyleSheet.create({
   },
   sessionTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   sessionMeta: {
     fontSize: 12,
+    fontFamily: fontFamily.regular,
     marginTop: 2,
   },
   prescriptionRow: {
@@ -1394,28 +1405,33 @@ const styles = StyleSheet.create({
   },
   prescriptionText: {
     fontSize: 13,
+    fontFamily: fontFamily.regular,
     lineHeight: 18,
   },
   decisionActions: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 8,
     marginTop: 12,
   },
   errorTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: 4,
   },
   errorBody: {
     fontSize: 13,
+    fontFamily: fontFamily.regular,
     lineHeight: 18,
   },
   draftControlsRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 8,
     marginTop: 10,
   },
   smallActionBtn: {
+    minHeight: 44, justifyContent: 'center',
     borderWidth: 1,
     borderRadius: 6,
     paddingHorizontal: 10,
@@ -1423,7 +1439,7 @@ const styles = StyleSheet.create({
   },
   smallActionBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   editSessionBlock: {
     borderWidth: 1,
@@ -1438,7 +1454,7 @@ const styles = StyleSheet.create({
   },
   prescriptionTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginBottom: 4,
   },
   prescriptionInputRow: {
@@ -1463,6 +1479,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   chip: {
+    minHeight: 44, justifyContent: 'center',
     borderWidth: 1,
     borderRadius: 16,
     paddingHorizontal: 12,
@@ -1470,7 +1487,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   limitationChoiceRow: {
     flexDirection: 'row',
@@ -1478,22 +1495,22 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   limitationChoiceBtn: {
+    minHeight: 44, justifyContent: 'center',
     flex: 1,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 8,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   choiceBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   fieldErrorText: {
     fontSize: 12,
     marginTop: 4,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   alertBox: {
     borderWidth: 1,
@@ -1504,11 +1521,12 @@ const styles = StyleSheet.create({
   },
   alertTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: 4,
   },
   alertBody: {
     fontSize: 12,
+    fontFamily: fontFamily.regular,
     lineHeight: 16,
     marginTop: 2,
   },

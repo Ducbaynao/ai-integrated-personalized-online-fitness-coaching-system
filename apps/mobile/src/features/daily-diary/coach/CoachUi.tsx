@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -8,7 +9,7 @@ import { typography } from '@/design-system/tokens/typography';
 export const coachPalette = palette;
 export function CoachModal({ title, subtitle, onClose, busy = false, children, footer, testID }: { title: string; subtitle?: string; onClose: () => void; busy?: boolean; children: React.ReactNode; footer?: React.ReactNode; testID?: string }) {
   return <Modal visible transparent animationType="fade" onRequestClose={() => { if (!busy) onClose(); }}>
-    <View style={coachStyles.backdrop}>
+    <KeyboardSafeOverlay style={coachStyles.backdrop}>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" disabled={busy} style={StyleSheet.absoluteFill} onPress={onClose} />
       <View testID={testID} accessibilityViewIsModal style={coachStyles.modal}>
         <View style={coachStyles.modalHead}>
@@ -18,7 +19,7 @@ export function CoachModal({ title, subtitle, onClose, busy = false, children, f
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={coachStyles.modalBody}>{children}</ScrollView>
         {footer ? <View style={coachStyles.footer}>{footer}</View> : null}
       </View>
-    </View>
+    </KeyboardSafeOverlay>
   </Modal>;
 }
 

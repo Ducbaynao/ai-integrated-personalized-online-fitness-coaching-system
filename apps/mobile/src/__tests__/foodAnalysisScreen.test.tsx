@@ -1440,7 +1440,8 @@ describe('F06 FoodAnalysisScreen (Student Mobile UI)', () => {
     expect(refetchDraft).toHaveBeenCalledTimes(2);
     expect(foodTextAnalysisApi.confirm).toHaveBeenCalledTimes(1); // Never auto-confirms
     expect(JSON.stringify(tree.toJSON())).toContain('Đã xác nhận một phần');
-    expect(JSON.stringify(tree.toJSON())).toContain('receipt-round-1');
+    expect(JSON.stringify(tree.toJSON())).toContain('Lượt 1');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('receipt-round-1');
     expect(JSON.stringify(tree.toJSON())).toContain('✓ Đã ghi nhật ký');
 
     const item2Checkbox = tree.root.findByProps({ accessibilityLabel: 'Chọn món Trứng luộc' });
@@ -1450,10 +1451,14 @@ describe('F06 FoodAnalysisScreen (Student Mobile UI)', () => {
 
     expect(foodTextAnalysisApi.confirm).toHaveBeenCalledTimes(2);
     const jsonAfterRound2 = JSON.stringify(tree.toJSON());
-    expect(jsonAfterRound2).toContain('receipt-round-1');
-    expect(jsonAfterRound2).toContain('receipt-round-2');
+    expect(jsonAfterRound2).not.toContain('receipt-round-1');
+    expect(jsonAfterRound2).not.toContain('receipt-round-2');
     expect(jsonAfterRound2).toContain('Lượt 1');
     expect(jsonAfterRound2).toContain('Lượt 2');
+    const rounds = (foodTextAnalysisApi.confirm as jest.Mock).mock.calls.map(call => call[1]);
+    expect(rounds[0].selectedItems.map((item: { itemId: string }) => item.itemId)).toEqual([mockDraftItem.itemId]);
+    expect(rounds[1].selectedItems.map((item: { itemId: string }) => item.itemId)).toEqual(['item-2']);
+    expect(rounds[1].expectedDraftRevision).toBe(1);
     renderer.act(() => tree.unmount());
   });
   it('R3 retained new Preview/Confirm handlers are inert after the meal day changes; saved Confirm retry stays exact', async () => {
