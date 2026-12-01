@@ -12,6 +12,7 @@ jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/rea
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/apiClient', () => ({ ...jest.requireActual('@/services/apiClient'), request: jest.fn() }));
 // Body mutation/scoping is covered separately in gymstarBodyScope and MetricRuler regressions.
+jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
 jest.mock('@/components/CapabilitySwitcher', () => ({ CapabilitySwitcher: () => null }));
 jest.mock('@/components/ui/DateInputField', () => ({ DateInputField: (props: unknown) => mockReact.createElement('DateInputField', props as object) }));

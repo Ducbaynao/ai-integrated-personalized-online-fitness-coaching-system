@@ -155,6 +155,23 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 
 - PR #205 head4d1b444 run46618192761:1test personalDraft còn kỳ vọng object chưa có gender;1685test PASS. Đã cập nhật expectation có gender:null theo form mới và thêm regression chỉ PATCH gender thay đổi, explicit null, undefined không xóa field, giữ DOB/months và no-op. Không giảm assertion hay đổi nghiệp vụ. Focused4suites/43tests PASS; full Mobile sau sửa cuối **156 suites/1687tests PASS**, typecheck PASS, lint0errors/18warnings có sẵn. Theo dõi CI head mới, không rerun mù.
 - Browser đã kết nối lại qua API hỗ trợ. App preview đang chạy checkout integration (có body/InBody candidate), cùng backend/proxy/DB QA cũ. Đã thao tác Home/Cá nhân hóa/Chatbot/Tin nhắn/Cá nhân, QR light và Back; chưa hoàn thành toàn matrix. Web reload reset session là security constraint có sẵn của tokenStorage (memory-only), không chuyển token sang browser persistence. Native vẫn NOT RUN.
+
+## Tạm dừng triển khai để chủ dự án tự QA — 01/12/2026
+
+- Theo yêu cầu mới: giữ nguyên UI từ lúc bàn giao; không merge các PR còn mở, không tiếp tục full tests/build nặng trong lúc chủ dự án QA. Lượt full Mobile bổ sung ở worktree CI sau navigation typing fix đã bị ngắt theo yêu cầu; **không tính PASS**. Focused trước đó3suites/42tests PASS và typecheck với generated routes PASS. Hai thay đổi navigation typing chưa commit được đưa cùng vào preview; không đổi logic AI/backend.
+- Preview thực tế: `devb-gymstar-v310-integration`, branch `codex/gymstar-v310-body-inbody`, HEAD `3e7fa81636a05d162fd9b24d2849098636dcdabe` + patch local BodyMap/InBody/PDF và hai navigation typing fixes. Gồm source #203→#204→#205; body/report chưa PR/merge. Hash manifest ngoài repo định danh phần local. Typecheck toàn candidate PASS sau cập nhật generated-route compatibility. SVG Web dùng pointer hold400ms/cancel; regression2suites/7tests PASS, targeted lint PASS. Bản preview mới đã mở profile và không còn console error SVG; chưa kết luận visual QA PASS.
+- #203 head17305e0 và #204 head0b8ae49 đều draft/open,6/6CI PASS. #205 head3e7fa81 Mobile và4checks khác PASS, Backend pending tại checkpoint. Không Ready/merge, không hoàn tác PR nào. Main remote9cf17fc.
+- Một Metro PID7432,18781,1536MB/1worker,CI1/no watch. Launcher đã thoát nhưng Metro vẫn sống qua các lệnh kiểm độc lập; không cần giữ terminal cho phiên hiện tại. Prototype18790 origin riêng, nguồn mẫu không đổi. Backend43356/proxy42552 giữ nguyên JAR wave6 SHA25629c512abcbb8d08ffc3f919708e57ffa7521468de7db810d36563160f9f9534a, DBfitness_preview_wave6_20261129 ởV66. Source V67–V69 Agent/search chưa áp dụng; Agent conversation backend mới không thuộc khả năng preview này. Không tác động migration/DB/credentials/media.
+- Môi trường: appHTTP200,entrybundle4088450bytes/200 có APIbase http://192.168.1.7:18780/api/v1; proxy/backend health200; CORS OPTIONS200 Allow-Origin http://localhost:18781. Đăng nhập QA qua Browser và đọc Home/profile/measurements thành công. SQL transactionREAD ONLY xác nhận dữ liệu hiện có17workout/108food/43measurement (không ép số lượng), food/measurement31/10–29/11/2026. Không business POST/PATCH trong lượt dựng môi trường; chỉ login và API/SQL đọc. Web reload mất phiên theo memory-only token storage có sẵn.
+- Đường dẫn và cách vận hành: `qa-reports/gymstar-v310-20261201/QA-SERVING.md`. Dừng ở trạng thái phục vụ QA, chờ phản hồi của chủ dự án; không sửa tiếp UI khi chưa báo trước.
+
+- Chủ dự án xác nhận tự QA trên **Expo Go điện thoại**, không phải Web: app exp://192.168.1.7:18781; prototype http://192.168.1.7:18790/index.html (static server đã bindLAN, file mẫu không đổi). Manifest iOS/Android200 runtimeexposdk:58.0.0, đúng source integration/API LAN; QR mở app đã tạo/đối chiếu decode ngoài Git. Chưa cấp quyền hoặc tự coi native PASS. Helpers start/stop riêng kiểm đúng owner; giữ Backend/proxy/DB.
+
+## Chốt source body/report đã được chủ dự án duyệt
+
+- Quyết định mới của chủ dự án: đã QA/duyệt preview hiện tại và cho tự tích hợp theo nhóm. Trước tách patch,31filelocal khớp toàn bộ manifest SHA256. BodyMap/InBody/PDF giữ đúng source được xem, không đổi UI ở checkpoint commit này; hai navigation typing changes thuộc #204 được để riêng. Body/report là frontend/measurement adapter hiện có, không thêm domain/contract/migration/AI core.
+- #203 đã merge21555ac, mainCI46625887905 đang theo dõi. #201 được đối chiếu đầy đủ và đóng vì superseded #203; không xóa branch. #204 đang cập nhật main/base/CI cuối; #205 sẽ theo sau. Body/report mở PR phụ thuộc rõbase, không merge vượt chuỗi.
+- Chưa tự chạy native device; nghiệm thu vừa nêu là của chủ dự án cho đúng bản preview. Các thay đổi tiếp theo cần ghi riêng, không tự suy đã được duyệt. Giữ preview Expo Go cũ ổn định trong lúc phát triển ở checkout khác.
 ## Chủ dự án duyệt preview và cho tích hợp theo nhóm — 01/12/2026
 
 - Chủ dự án đã tự QA và duyệt bản Expo Go đang phục vụ: integration branchcodex/gymstar-v310-body-inbody HEAD3e7fa81 cộng31filelocal; kiểm lại toàn bộ SHA256 khớp manifest trước hành động. Không yêu cầu duyệt lại. Đây là nghiệm thu của chủ dự án; không biến các ca browser/native chưa tự chạy thành agent PASS.
@@ -168,3 +185,10 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 
 - #204 đã đạt6/6CI run46626999275 trên17125c4/base21555ac và merge9e1a128afc084adf9c6d07db129595d0cdcb349d. MainCI46629392093 đang theo dõi exactmergeSHA. Nhánh #205 đã merge main9e1a128; diff còn đúng29file profile/messages/proposal read safeguards, không lẫn body/PDF. Chuỗi #203→#204→#205→#206 được giữ; branch nguồn không xóa. #203 mainCI46625887905 completedSUCCESS.
 - #206 source9f4b9f9 đã6/6CIgreen trên baseprofilecũ; sẽ cập nhật main/base sau #205 rồi chạy CI head cuối, không dùng kết quả cũ thay context tích hợp. Focused body/profile mới9suites/49testsPASS.
+
+- Body branch đã bảo toàn hai file local navigation được duyệt bằng commit029393b sau kiểm hash bằng manifest và nội dung bằng dependency #205; merge dependency giữ source UI giống preview. Hai file này không tạo diff độc lập sau khi dependency tích hợp. Chỉ conflict tài liệu tiến độ, giữ cả lịch sử và checkpoint mới; không sửa prototype/DB/runtime.
+
+## #205 đã tích hợp; chốt #206 theo main cuối
+
+- #205 exacthead926196b/base9e1a128 đạt6/6CI run46630867549; merge commit e895236754bb131731a6dfe6e3de8eb7eac59719, giữbranch. MainCI exactmergeSHA đang theo dõi. #206 đã merge main này, diff chỉ29file body/report/dependencies/documentation; không đổi code đã được chủ dự án xem. Hai navigation compatibility files đã nằm main nên không còn diff độc lập. #203 và#204 mainCI đềuSUCCESS.
+- #206 validation trước main sync:49focusedtests/9suitesPASS; source UI/dependency/test30file khớp approvedmanifest, chỉdocstiếnđộthay. Finalchecks sau main sync chạy tuần tự trướcpush. Không cập nhật Metro, Backend hay dữ liệu QA trong lúc tích hợp. Browser bổ sung hiệnunavailable saufreshreset; theo workflow mới không giữDraft vìBrowser, nghiệmthuowner và agentchecks ghi riêng.

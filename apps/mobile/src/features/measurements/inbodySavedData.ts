@@ -1,0 +1,37 @@
+import { Measurement } from '@/types/measurement';
+import { validMetricValue } from './bodyMetricData';
+import { inbodyFields } from './inbodySchema';
+
+export type SavedInbodyData = { name: string; values: Record<string, number | string | null>; sources: { label: string; measuredAt: string; method: string }[] };
+/** Explicit identities only. MASS, fat-free mass and SMM are never aliases. */
+export function savedInbodyData(name: string, rows: Record<string, Measurement | undefined>): SavedInbodyData {
+  const values: Record<string, number | string | null> = Object.fromEntries(inbodyFields.map(field => [field.key, null]));
+  const mapping = [
+    ['weightKg', 'WEIGHT', 'KG', 'Cân nặng'], ['heightCm', 'HEIGHT', 'CM', 'Chiều cao'],
+    ['bodyFatPercent', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'Tỷ lệ mỡ'], ['bmi', 'BMI', 'SCORE', 'BMI đã lưu'],
+  ];
+  const sources: SavedInbodyData['sources'] = [];
+  for (const [key, code, unit, label] of mapping) {
+    values[key] = validMetricValue(rows[code], unit);
+    const row = rows[code];
+    if (row && values[key] !== null) sources.push({ label, measuredAt: row.measuredAt, method: row.methodName || row.sourceName || 'Chưa rõ nguồn' });
+  }
+  return { name, values, sources };
+}
+export function validateInbodyDraft(values: Record<string, string>): string | null {
+  for (const field of inbodyFields) {
+    const value = values[field.key]?.trim();
+    if (!value) continue;
+    if (field.type === 'number') {
+      const number = Number(value.replace(',', '.'));
+      if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(value) || !Number.isFinite(number) || (!field.signed && number < 0) || (field.positive && number <= 0) || (field.max != null && number > field.max)) return `${field.label}: giá trị chưa hợp lệ.`;
+    } else if (field.type === 'select' && !field.options?.some(option => option[0] === value)) return `${field.label}: chọn trong danh sách.`;
+    else if (field.type === 'datetime-local') { const parsed = new Date(value); if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.getFullYear() !== Number(value.slice(0, 4)) || parsed.getMonth() + 1 !== Number(value.slice(5, 7)) || parsed.getDate() !== Number(value.slice(8, 10)) || parsed.getHours() !== Number(value.slice(11, 13)) || parsed.getMinutes() !== Number(value.slice(14, 16))) return `${field.label}: nhập ngày giờ hợp lệ theo dạng YYYY-MM-DDTHH:mm.`; }
+    else if (value.length > (field.maxLength ?? 100)) return `${field.label}: nội dung quá dài.`;
+  }
+  for (const field of inbodyFields.filter(field => field.key.startsWith('ref_') && field.key.endsWith('_low'))) {
+    const lower = values[field.key], upper = values[field.key.replace(/_low$/, '_high')];
+    if (lower?.trim() && upper?.trim() && Number(lower.replace(',', '.')) > Number(upper.replace(',', '.'))) return 'Khoảng tham chiếu thấp không được lớn hơn khoảng cao.';
+  }
+  return null;
+}

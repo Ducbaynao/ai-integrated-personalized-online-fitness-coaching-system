@@ -16,6 +16,7 @@ import { queryClient } from '@/services/queryClient';
 import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
 
 const mockReplace = jest.fn();
+jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     replace: mockReplace,

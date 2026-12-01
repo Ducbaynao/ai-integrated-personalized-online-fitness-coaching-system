@@ -20,6 +20,7 @@ import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { shouldRetryQuery } from '@/services/queryClient';
 import { ApiError } from '@/types/auth';
 import { StudentProfileResponse } from '@/types/student';
+import { BodyMap } from '@/features/measurements/BodyMap';
 import { StudentLogoutAction } from './StudentLogoutAction';
 import { createPersonalSaveIntent, executePersonalSave, isDefinitiveProfileFailure, personalDraft, personalInitials, PersonalSaveIntent, validatePersonalDraft } from './personalProfileData';
 
@@ -118,6 +119,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
     <View style={styles.goal}><View style={styles.goalHeading}><AppIcon name="goal" color={palette.primary} /><Text style={styles.sectionTitle}>Mục tiêu tập luyện</Text></View>{goal.isPending ? <ActivityIndicator color={palette.primary} /> : goal.isError && !missingGoal ? <View accessibilityRole="alert"><Text style={styles.error}>Chưa tải được mục tiêu.</Text><AppButton isDark={false} label="Thử lại mục tiêu" variant="secondary" onPress={() => { void goal.refetch(); }} /></View> : <Text style={styles.body}>{goal.data?.title ?? 'Chưa có mục tiêu hiện tại.'}{goal.data?.status === 'PAUSED' ? ' · Đang tạm dừng' : ''}</Text>}<AppButton isDark={false} testID="personal-goals" label="Quản lý mục tiêu và phiên bản" variant="secondary" onPress={() => router.push('/goals' as never)} /></View>
     {isDualRole ? <CapabilitySwitcher isDark={false} /> : null}
     {canCrossActivateTrainer ? <AppButton isDark={false} testID="personal-activate-trainer" label="Đăng ký làm huấn luyện viên" variant="secondary" icon="coaching" onPress={() => router.push('/coach-application' as never)} /> : null}
+    <BodyMap />
     <StudentLogoutAction isDark={false} />
   </ScrollView>{editing && profile.data && user ? <PersonalEditor name={name} profile={profile.data} actorId={user.id} onClose={() => setEditing(false)} onOpenDetails={() => { setEditing(false); router.push('/profile/details' as never); }} onSaved={async () => { await profile.refetch({ throwOnError: true }); }} /> : null}</SafeAreaView>;
 }
