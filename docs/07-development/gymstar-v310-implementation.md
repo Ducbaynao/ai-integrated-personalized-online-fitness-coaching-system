@@ -150,3 +150,8 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 ## Checkpoint profile/messages sau đồng bộ #204
 
 - Patch profile/messages tách khỏi BodyMap/InBody; focused cuối trên profile-only source: **6 suites/69 tests PASS**. Source tách đã lưu manifest SHA256 bên ngoài Git để khôi phục đúng phần body integration, không mất thay đổi. Đồng bộ regression navigation của #204; main origin vẫn9cf17fc. CI mới của profile sẽ được theo dõi đúng head; chưa merge, Browser/native NOT RUN.
+
+## CI #205 và Browser tiếp tục
+
+- PR #205 head4d1b444 run46618192761:1test personalDraft còn kỳ vọng object chưa có gender;1685test PASS. Đã cập nhật expectation có gender:null theo form mới và thêm regression chỉ PATCH gender thay đổi, explicit null, undefined không xóa field, giữ DOB/months và no-op. Không giảm assertion hay đổi nghiệp vụ. Focused4suites/43tests PASS; full Mobile sau sửa cuối **156 suites/1687tests PASS**, typecheck PASS, lint0errors/18warnings có sẵn. Theo dõi CI head mới, không rerun mù.
+- Browser đã kết nối lại qua API hỗ trợ. App preview đang chạy checkout integration (có body/InBody candidate), cùng backend/proxy/DB QA cũ. Đã thao tác Home/Cá nhân hóa/Chatbot/Tin nhắn/Cá nhân, QR light và Back; chưa hoàn thành toàn matrix. Web reload reset session là security constraint có sẵn của tokenStorage (memory-only), không chuyển token sang browser persistence. Native vẫn NOT RUN.

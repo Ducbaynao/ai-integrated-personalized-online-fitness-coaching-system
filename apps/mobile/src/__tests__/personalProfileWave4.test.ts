@@ -12,10 +12,19 @@ describe('personal profile real PATCH and retry boundaries', () => {
     expect(personalInitials('   ')).toBe('?');
   });
   it('keeps absent months unknown and preserves fractional months without converting to years', () => {
-    expect(personalDraft('An', profile)).toEqual({ name: 'An', dob: '', months: '' });
+    expect(personalDraft('An', profile)).toEqual({ name: 'An', dob: '', months: '', gender: null });
     expect(personalDraft('An', { ...profile, trainingExperienceMonths: 18.25 }).months).toBe('18.25');
     expect(createPersonalSaveIntent({ name: 'An', dob: '', months: '0' }, 'An', profile).student).toEqual({ trainingExperienceMonths: 0 });
     expect(createPersonalSaveIntent({ name: 'An', dob: '', months: '' }, 'An', profile).student).toBeUndefined();
+  });
+  it('patches only a changed gender and preserves explicit null without clearing other profile fields', () => {
+    const current = { ...profile, dateOfBirth: '2000-02-29', trainingExperienceMonths: 18.25, gender: 'FEMALE' as const };
+    const draft = personalDraft('An', current);
+    expect(createPersonalSaveIntent(draft, 'An', current).student).toBeUndefined();
+    expect(createPersonalSaveIntent({ ...draft, gender: 'NON_BINARY' }, 'An', current).student).toEqual({ gender: 'NON_BINARY' });
+    expect(createPersonalSaveIntent({ ...draft, gender: null }, 'An', current).student).toEqual({ gender: null });
+    expect(createPersonalSaveIntent({ ...draft, gender: undefined }, 'An', current).student).toBeUndefined();
+    expect(createPersonalSaveIntent(personalDraft('An', profile), 'An', profile).student).toBeUndefined();
   });
   it('validates the real 160 character name, calendar and numeric(18,6) constraints', () => {
     for (const months of ['Infinity', '-1', '1e3', '1.1234567', '1000000000000']) expect(validatePersonalDraft({ name: 'An', dob: '', months })).toBeTruthy();
