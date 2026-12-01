@@ -183,3 +183,25 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - Rà source96routes phát hiện AiAgentConversationScreen của main mới còn importuseColorScheme từreact-native. Follow-up chỉ đổi import sanghooklightchung; không sửa aiAgentApi/AI state/payload/authority. Regression OSdark vẫncanvaslight và0create/send khi mount. Agent conversation/API + Back/InBody4suites17testsPASS, typecheck/targetedlintPASS. FullMobile tuần tự đang chạy trước finalpush.
 
 - Follow-up fullMobile163suites/1704testsPASS (165.8s) sau Back/keyboard + Agent light import. Sau đó thay nhãn rawsubjectID bằng nhãn ngữ cảnh học viên được chọn, giữ nguyên request subject/actor/filter;4focused17PASS và typecheckPASS trên source cuối. Agent core/API không thay. Không nâng timeout/skip test để xanh; CI full sẽ xác minh exacthead mới. #204 mainCI46629392093 đã completedSUCCESS trênmerge9e1a128.
+## Chủ dự án duyệt preview và cho tích hợp theo nhóm — 01/12/2026
+
+- Chủ dự án đã tự QA và duyệt bản Expo Go đang phục vụ: integration branchcodex/gymstar-v310-body-inbody HEAD3e7fa81 cộng31filelocal; kiểm lại toàn bộ SHA256 khớp manifest trước hành động. Không yêu cầu duyệt lại. Đây là nghiệm thu của chủ dự án; không biến các ca browser/native chưa tự chạy thành agent PASS.
+- Workflow mới thay gate cũ: tự review/test/PR/CI/merge theo dependency; Browser bổ sung, không chặn Ready chỉ vì công cụ. Sau2–3PR hoặc một luồng lớn mới gửi checklist nhóm. Backend gaps và Chatbot frontend-only giữ nguyên.
+- Foundation #203 merge commit21555acaae4cc8a79f5c87d6b1dba975b2e817b3 sau6/6CIgreen exacthead17305e0, main trướcmerge9cf17fc. Main CI đúngmergeSHA đang theo dõi. #204 được cập nhật main và base main, không dựa CI context cũ.
+- Hai thay đổi đã nằm trong preview được duyệt: AI conversation unauthorized redirect về public Home `/` (không sửa AI core), legacy parent-group regression có Href cast có chú thích vì generated leaf routes Expo58 không khai báo alias cũ. Runtime regression vẫn chạy chính alias `/(app)` và kiểm content/Back; không giảm assertion. Typecheck với generated route declaration PASS, focused3suites/42PASS; fulltest cũ bị ngắt khi chủ dự án muốn tựQA, không tính PASS, chạy lại tuần tự trên source cuối trướcpush.
+
+- Sau đồng bộ main21555ac, #204 final source17125c4: fullMobile155suites/1680PASS, typecheckgeneratedroutesPASS, lint0errors/18warnings. #205 đã merge source này local, chờ #204 merge rồi cập nhật main/base trước push CI context cuối.
+
+## Tích hợp profile sau #204
+
+- #204 đã đạt6/6CI run46626999275 trên17125c4/base21555ac và merge9e1a128afc084adf9c6d07db129595d0cdcb349d. MainCI46629392093 đang theo dõi exactmergeSHA. Nhánh #205 đã merge main9e1a128; diff còn đúng29file profile/messages/proposal read safeguards, không lẫn body/PDF. Chuỗi #203→#204→#205→#206 được giữ; branch nguồn không xóa. #203 mainCI46625887905 completedSUCCESS.
+- #206 source9f4b9f9 đã6/6CIgreen trên baseprofilecũ; sẽ cập nhật main/base sau #205 rồi chạy CI head cuối, không dùng kết quả cũ thay context tích hợp. Focused body/profile mới9suites/49testsPASS.
+
+- Body branch đã bảo toàn hai file local navigation được duyệt bằng commit029393b sau kiểm hash bằng manifest và nội dung bằng dependency #205; merge dependency giữ source UI giống preview. Hai file này không tạo diff độc lập sau khi dependency tích hợp. Chỉ conflict tài liệu tiến độ, giữ cả lịch sử và checkpoint mới; không sửa prototype/DB/runtime.
+
+## #205 đã tích hợp; chốt #206 theo main cuối
+
+- #205 exacthead926196b/base9e1a128 đạt6/6CI run46630867549; merge commit e895236754bb131731a6dfe6e3de8eb7eac59719, giữbranch. MainCI exactmergeSHA đang theo dõi. #206 đã merge main này, diff chỉ29file body/report/dependencies/documentation; không đổi code đã được chủ dự án xem. Hai navigation compatibility files đã nằm main nên không còn diff độc lập. #203 và#204 mainCI đềuSUCCESS.
+- #206 validation trước main sync:49focusedtests/9suitesPASS; source UI/dependency/test30file khớp approvedmanifest, chỉdocstiếnđộthay. Finalchecks sau main sync chạy tuần tự trướcpush. Không cập nhật Metro, Backend hay dữ liệu QA trong lúc tích hợp. Browser bổ sung hiệnunavailable saufreshreset; theo workflow mới không giữDraft vìBrowser, nghiệmthuowner và agentchecks ghi riêng.
+
+- Follow-up #207 đã merge source dependency #206 bf2c940 local; không thay source preview. Conflict chỉ tài liệu, giữ cả checkpoint ownerapproved và follow-up. #205 đã6/6CImergee895236; #206 chốtCI contextmain cuối trước tích hợp; #207 vẫn kiểm CI lại sau cập nhậtbase cuối.
