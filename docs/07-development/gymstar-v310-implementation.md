@@ -15,9 +15,10 @@ Ngày 01/12/2026. Nguồn duy nhất: `fitness-home-prototype (1)`, bàn giao 3.
 
 | Đợt | Trạng thái hiện hành |
 |---|---|
-| V310-01 / foundation | Chủ dự án đã duyệt; đang kiểm tương thích main/SDK58 và chuẩn bị PR focused |
-| V310-02 | Khảo sát editor/kho và contract thực tế; chưa triển khai tiếp |
-| V310-03–06 | Chờ triển khai; Browser QA chưa chạy; native NOT RUN |
+| V310-01 / foundation | Chủ dự án đã duyệt; commit `1510f98`, draft PR #203 trên main `9cf17fc`; CI đang chạy, Browser blocked |
+| V310-02 | Đã dựng editor bản soạn/ngày, bài từ catalog, hiệp/lần/giây/tạ, bữa dự kiến và library preview/rebase; lưu combined bị khóa do thiếu contract |
+| V310-03 | Inbox search/initials/tên từ quan hệ thật, connection sheet, chat bubbles, chat → planner theo relationship; composer còn cần đối chiếu Browser |
+| V310-04–06 | Đang triển khai; Browser QA chưa chạy; native NOT RUN |
 
 Đây là tài liệu tiến độ chung. Evidence kỹ thuật nằm ngoài Git ở `qa-reports/gymstar-v310-20261201/continuation`; không tạo handoff riêng cho từng lỗi.
 
@@ -82,3 +83,12 @@ QA 7A trước chưa được chủ dự án duyệt. V310-01 cũng chưa duyệ
 - Preview Web `http://localhost:18781`; static mẫu `http://localhost:18790` chỉ bind `127.0.0.1`. Backend 18782/proxy 18780 được khôi phục khi thiếu, DB đang chạy được giữ nguyên. Backend tiếp tục dùng JAR preview có sẵn từ checkout Wave6, không build Backend mới. Metro CI=1, heap1536MB/1 worker; cần restart Metro sau sửa source vì tắt watch.
 - Launcher riêng ngoài repo `qa-reports/gymstar-v310-20261201/start-v310-preview.ps1` sửa cách quote đường dẫn proxy có dấu cách; không đổi launcher/prototype gốc hoặc credentials. Dùng `-RestartMetro` để nạp thay đổi; kiểm PID/port trước khi chỉ dừng Metro của preview.
 - Báo cáo, status trước/sau, backup 149 file dirty có sẵn, incremental diff riêng của task, source hashes, logs, PDF nguồn đã render và blocker tại `qa-reports/gymstar-v310-20261201/`. **Không có ảnh app before/after** vì Browser bị chặn. Native/iPhone/Android đều NOT RUN. HTTP/bundle/test không đóng gate visual; chưa được gọi V310-01 hoàn tất QA.
+
+## Checkpoint tiếp tục V310-02/03 (chưa visual QA)
+
+- Planner thêm Kho giáo án đúng vị trí trước calendar; chọn ngày đã qua chỉ đọc. Ngày hiện tại/tương lai mở bản soạn với catalog thật, hiệp/lần hoặc giây/tạ, giờ tập, ba bữa dự kiến, kcal chưa biết để trống, kiểm tra nội dung, xác nhận bỏ bản soạn. Draft tạm trong memory phân tách actor/capability/authEpoch/capabilityEpoch/recipient/date; không localStorage, không ghi actual.
+- Kho có form tên/ngày bắt đầu và xem trước snapshot deep copy giữ khoảng cách ngày qua tháng/năm; chưa có mẫu giả. Lưu mẫu/áp dụng combined bị khóa, lý do cạnh nút. Lịch/workout plan/proposal hiện có vẫn mở bằng route thật, không đổi HUMAN_COACH thành personal. Chưa hỗ trợ kéo dời whole-day thiếu atomic command; không gọi nhiều POST giả nguyên khối.
+- Trainer chọn từ quan hệ ACTIVE có trainerId đúng actor; query lịch đúng subject qua endpoint Trainer hiện có, backend giữ authority. relationshipId từ chat chỉ là lựa chọn; phải tìm lại trong list của actor. Không suy quyền từ avatar.
+- Inbox search theo tên đã xác minh từ đúng studentId/trainerId/counterparty; không raw UUID, online/unread/last-message giả. Chỉ timestamp và sendAllowed từ API; tên không tải được dùng “Hội thoại huấn luyện”. Connection sheet giữ QR coaching, My QR và quan hệ thật; friend/group disabled. Chat giữ callback gửi/receipt/attachment/linked resource và toàn bộ session guards; thêm bubbles, avatar initials, nút vào planner chỉ Trainer đủ capability + relation ACTIVE + conversation sendAllowed.
+- Typecheck PASS. Focused 3 suites / 22 tests PASS (chat screens, shared tabs, scope/rebase/validation/participant isolation). Focused lint 7 files PASS 0 warning/error; lần gọi đầu từ repo root thiếu ESLint config, đã gọi lại đúng cwd Mobile. Không chạy full test/build, migration hoặc ghi QA data.
+- Browser 360/390/430, gesture/keyboard/modal thực, ảnh prototype/app và iOS/Android vẫn NOT RUN/BLOCKED. Chưa Ready/merge. Màn editor/kho này là UI có giới hạn tích hợp rõ ràng; không tuyên bố combined domain đã hoạt động.
