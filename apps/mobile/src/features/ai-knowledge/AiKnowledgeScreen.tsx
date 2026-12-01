@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -357,7 +358,7 @@ export function AiKnowledgeScreen({
     if (onBack) {
       onBack();
     } else {
-      router.back();
+      screenBack(router, '/chatbot');
     }
   };
 

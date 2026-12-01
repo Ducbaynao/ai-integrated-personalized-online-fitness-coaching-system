@@ -9,7 +9,7 @@ import { ApiError } from '@/types/auth';
 import { StudentProfileResponse } from '@/types/student';
 
 const mockReplace = jest.fn();
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(),
   useRouter: () => ({
     replace: mockReplace,
     push: jest.fn(),
@@ -43,7 +43,7 @@ describe('StudentProfileScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('keeps Home reachable inside the safe area while loading, viewing, and editing', async () => {
+  it('keeps Back reachable inside the safe area while loading, viewing, and editing', async () => {
     let resolveProfile!: (profile: StudentProfileResponse) => void;
     (studentProfileApi.getMyStudentProfile as jest.Mock).mockReturnValueOnce(
       new Promise((resolve) => { resolveProfile = resolve; })
@@ -58,12 +58,12 @@ describe('StudentProfileScreen', () => {
 
     const home = safeArea.findByProps({ testID: 'back-button' });
     expect(home.props.accessibilityRole).toBe('button');
-    expect(home.props.accessibilityLabel).toBe('Về Trang chủ');
+    expect(home.props.accessibilityLabel).toBe('Quay lại');
     expect(StyleSheet.flatten(home.props.style({ pressed: false }))).toEqual(
       expect.objectContaining({ minHeight: layout.minimumTouchTarget, minWidth: layout.minimumTouchTarget })
     );
     renderer.act(() => { home.props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
+    expect(mockReplace).toHaveBeenCalledWith('/profile');
 
     await renderer.act(async () => { resolveProfile(sampleProfile); });
     expect(root.findByProps({ testID: 'view-dob' })).toBeDefined();
@@ -71,16 +71,16 @@ describe('StudentProfileScreen', () => {
     expect(root.findByProps({ testID: 'edit-dob-input' })).toBeDefined();
     renderer.act(() => { root.findByProps({ testID: 'back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    expect(mockReplace).toHaveBeenLastCalledWith('/(app)/(tabs)');
+    expect(mockReplace).toHaveBeenLastCalledWith('/profile');
   });
 
-  it('keeps Home reachable when loading fails', async () => {
+  it('keeps Back reachable when loading fails', async () => {
     (studentProfileApi.getMyStudentProfile as jest.Mock).mockRejectedValueOnce(new Error('offline'));
     let tree!: renderer.ReactTestRenderer;
     await renderer.act(async () => { tree = renderer.create(<StudentProfileScreen />); });
     expect(tree.root.findByProps({ testID: 'profile-error' })).toBeDefined();
     renderer.act(() => { tree.root.findByType(SafeAreaView).findByProps({ testID: 'back-button' }).props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
+    expect(mockReplace).toHaveBeenCalledWith('/profile');
   });
 
   it('displays loading state initially and renders profile details on load', async () => {

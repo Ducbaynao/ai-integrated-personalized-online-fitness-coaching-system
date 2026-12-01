@@ -14,7 +14,7 @@ import { CurrentUserResponse, TokenPairResponse } from '@/types/auth';
 import { TrainerProfileResponse } from '@/types/trainer';
 
 jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
-jest.mock('expo-router', () => ({
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(),
   useRouter: () => ({
     replace: jest.fn(),
     push: jest.fn(),

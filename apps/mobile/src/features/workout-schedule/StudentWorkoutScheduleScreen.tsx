@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
@@ -116,7 +117,7 @@ export function StudentWorkoutScheduleScreen() {
 
   return <ScrollView testID="student-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập dự kiến</Text></View>
-    <AppButton icon="back" label="Quay lại kế hoạch" variant="ghost" onPress={() => router.back()} />
+    <AppButton icon="back" label="Quay lại kế hoạch" variant="ghost" onPress={() => screenBack(router, '/personalize')} />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
 <NavigationAction testID="open-student-change-proposals" onPress={() => router.push('/workout-change-proposals' as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" tile />
     <NavigationAction testID="open-student-recurrence" onPress={() => router.push('/planned-workout-series' as never)} title="Xem lịch tập lặp và kết quả từng kỳ" accessibilityLabel="Xem lịch tập lặp và kết quả từng kỳ" icon="history" tile />

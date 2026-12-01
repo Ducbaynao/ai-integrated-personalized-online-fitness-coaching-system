@@ -71,7 +71,7 @@ function BodyRegion({ code, d, onSelect }: { code: string; d: string; onSelect: 
 }
 export function BodyFigure({ onSelect }: { onSelect: (code: string) => void }) {
   return <Svg width="100%" height="100%" viewBox="0 0 340 470" accessibilityLabel="Mô hình cơ thể. Giữ một vùng để nhập số đo.">
-    <Defs><LinearGradient id="body-surface" x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#e6deee" /><Stop offset=".55" stopColor="#d2c6df" /><Stop offset="1" stopColor="#c6b7d5" /></LinearGradient></Defs>
+    <Defs><LinearGradient id="body-surface" x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#e6deee" /><Stop offset={0.55} stopColor="#d2c6df" /><Stop offset="1" stopColor="#c6b7d5" /></LinearGradient></Defs>
     <Ellipse cx="170" cy="447" rx="46" ry="4" fill="#dfd6e8" opacity=".35" />
     <G fill="url(#body-surface)" stroke="#faf9fd" strokeWidth={2} strokeLinejoin="round">
       <Ellipse cx="170" cy="43" rx="18" ry="24" /><Path d="M160 69h20l4 13h-28Z" />

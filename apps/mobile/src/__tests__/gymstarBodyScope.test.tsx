@@ -6,13 +6,17 @@ import { StudentTabShellProvider } from '@/features/daily-diary/StudentTabShellC
 import { measurementApi } from '@/services/measurementApi';
 import { MetricRuler } from '@/features/measurements/MetricRuler';
 import { latestValidMeasurement } from '@/features/measurements/useBodySnapshot';
+import { exportInbodyPdf } from '@/features/measurements/exportInbodyPdf';
+const mockBodyPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockBodyPush }) }));
+jest.mock('@/features/measurements/exportInbodyPdf', () => ({ exportInbodyPdf: jest.fn(async () => 'exported') }));
 const mockBinding = { authEpoch: 1, capabilityEpoch: 1 };
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ ...mockBinding }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'synthetic-body-owner', capabilities: { hasStudentProfile: true } }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/measurementApi', () => ({ measurementApi: { recordMeasurement: jest.fn(), getMeasurements: jest.fn() } }));
 jest.mock('@/features/measurements/BodyFigure', () => ({ BodyFigure: () => null }));
 jest.mock('@/features/measurements/useBodySnapshot', () => ({ ...jest.requireActual('@/features/measurements/useBodySnapshot'), useBodySnapshot: () => ({
-  catalog: { isPending: false, isError: false }, definitions: [{ code: 'WEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'KG', validMin: 20, validMax: 500 }, { code: 'HEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'CM', validMin: 50, validMax: 260 }], queries: [{ isPending: false, isError: false }, { isPending: false, isError: false }], rows: {}, value: () => null, prefix: ['body-snapshot', 'synthetic-body-owner', 1, 1],
+  catalog: { isPending: false, isError: false }, definitions: [{ code: 'WEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'KG', validMin: 20, validMax: 500 }, { code: 'HEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'CM', validMin: 50, validMax: 260 }], queries: [{ isPending: false, isError: false }, { isPending: false, isError: false }], rows: { WEIGHT: { metricCode: 'WEIGHT', numericValue: 72, unitCode: 'KG', validationStatus: 'VALID', measuredAt: '2026-12-01T00:00:00Z' } }, value: () => null, prefix: ['body-snapshot', 'synthetic-body-owner', 1, 1],
 }) }));
 it('settles a single write after leaving the retained tab and does not leave the returning owner busy', async () => {
   let resolve!: (value: unknown) => void;
@@ -41,4 +45,20 @@ it('does not request another history page or retry under a new session', async (
   expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(1);
   await expect(latestValidMeasurement('WEIGHT', captured)).rejects.toMatchObject({ name: 'AbortError' });
   expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(1);
+});
+
+it('holds InBody to confirm saved-source export and suppresses the following tap navigation', async () => {
+  const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
+  (measurementApi.recordMeasurement as jest.Mock).mockClear();
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
+  const button = tree.root.findByProps({ accessibilityLabel: 'InBody' });
+  renderer.act(() => { button.props.onPressIn(); button.props.onLongPress(); button.props.onPress(); });
+  expect(mockBodyPush).not.toHaveBeenCalled();
+  expect(exportInbodyPdf).not.toHaveBeenCalled();
+  await renderer.act(async () => tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress());
+  expect((exportInbodyPdf as jest.Mock).mock.calls[0][0].values.weightKg).toBe(72);
+  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
+  renderer.act(() => { const next = tree.root.findByProps({ accessibilityLabel: 'InBody' }); next.props.onPressIn(); next.props.onPress(); });
+  expect(mockBodyPush).toHaveBeenCalledWith('/inbody');
+  renderer.act(() => tree.unmount()); client.clear();
 });

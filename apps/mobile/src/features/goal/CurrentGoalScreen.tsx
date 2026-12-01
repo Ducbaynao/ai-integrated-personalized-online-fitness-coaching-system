@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -721,7 +722,7 @@ export function CurrentGoalScreen({ goalId }: CurrentGoalScreenProps) {
       <View style={[styles.header, { borderBottomColor: themeColors.border }]}>
         <AppButton testID="goal-screen-back-button" accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => {
             if (router.canGoBack()) {
-              router.back();
+              screenBack(router, '/profile');
             } else {
               router.replace('/' as any);
             }

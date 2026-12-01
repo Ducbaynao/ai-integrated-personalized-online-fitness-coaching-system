@@ -11,7 +11,7 @@ import { syntheticFaceOffenders } from '@/test-utils/textFaces';
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
 }));
 
 jest.mock('@/features/auth/AuthContext', () => ({

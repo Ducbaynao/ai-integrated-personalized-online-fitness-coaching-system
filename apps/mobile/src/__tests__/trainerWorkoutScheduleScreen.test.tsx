@@ -11,7 +11,7 @@ import { calendarWindow } from '@/features/workout-schedule/scheduleDisplay';
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
   useFocusEffect: (callback: () => void | (() => void)) => jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));

@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -455,7 +456,7 @@ export function ProgressSummaryScreen({
     if (onBack) {
       onBack();
     } else {
-      router.back();
+      screenBack(router, '/profile');
     }
   };
 

@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -81,7 +82,7 @@ export function TrainerScheduleProposalDetailScreen({ relationshipId, proposalId
 
   return <ScrollView testID="trainer-schedule-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết đề xuất lịch</Text>
-    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => screenBack(router, '/personalize')} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError || concealed ? <WorkoutState testID="trainer-proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied || concealed ? undefined : () => query.refetch()} /> : null}
     {proposal && !query.isError && !concealed ? <>

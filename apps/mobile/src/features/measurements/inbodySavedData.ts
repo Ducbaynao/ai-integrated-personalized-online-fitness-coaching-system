@@ -35,3 +35,20 @@ export function validateInbodyDraft(values: Record<string, string>): string | nu
   }
   return null;
 }
+
+export type InbodyHistoryDraft = { at: string; weightKg: string; smmKg: string; pbf: string };
+/** Draft-only history validation; these rows never become saved measurement provenance. */
+export function validateInbodyHistory(rows: InbodyHistoryDraft[]): string | null {
+  if (rows.length > 8) return 'Lịch sử bản nhập tối đa 8 lần đo.';
+  for (const [index, row] of rows.entries()) {
+    if (!row.at && !row.weightKg && !row.smmKg && !row.pbf) continue;
+    if (!row.at || validateInbodyDraft({ measuredAt: row.at })) return `Lần ${index + 1}: chọn đủ ngày giờ đo hợp lệ.`;
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'at' || !value.trim()) continue;
+      const number = Number(value.replace(',', '.'));
+      if (!/^[+]?\d+(?:[.,]\d+)?$/.test(value.trim()) || !Number.isFinite(number) || (key === 'pbf' ? number < 0 || number > 100 : number <= 0))
+        return `Lần ${index + 1}: kiểm tra số đo và đơn vị.`;
+    }
+  }
+  return null;
+}

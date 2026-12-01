@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
+import { AppButton } from '@/design-system/components/AppButton';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
@@ -14,7 +15,7 @@ import { getExerciseCatalogErrorCopy, isExerciseAccessError } from './exerciseMe
 import { ExerciseFilterModal } from './components/ExerciseFilterModal';
 
 /** Browse presentation only: the workout picker retains its existing catalog content. */
-export function StudentLibraryScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
+export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { contentBottomInset?: number; onBack?: () => void }) {
   const router = useRouter();
   const tabShell = useStudentTabShell();
   const [input, setInput] = useState('');
@@ -42,6 +43,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0 }: { contentBottom
   const error = catalog.isError ? getExerciseCatalogErrorCopy(catalog.error) : null;
   const action = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}><Text style={styles.link}>{label}</Text></Pressable>;
   const header = <View style={styles.header}>
+    {onBack ? <AppButton label="Quay lại" icon="back" variant="ghost" onPress={onBack} /> : null}
     <Text style={styles.eyebrow}>KHÁM PHÁ CHUYỂN ĐỘNG</Text>
     <Text accessibilityRole="header" style={styles.title}>Thư viện</Text>
     <Text style={styles.muted}>Tìm bài tập phù hợp với bạn.</Text>

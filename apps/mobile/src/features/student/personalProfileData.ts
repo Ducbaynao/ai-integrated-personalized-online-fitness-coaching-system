@@ -2,10 +2,17 @@ import { ApiError, CurrentUserResponse } from '@/types/auth';
 import { request } from '@/services/apiClient';
 import { Gender, StudentProfileResponse, UpdateStudentProfileRequest } from '@/types/student';
 import { validateDateOfBirth } from './studentValidation';
+import { parseDateOnly } from '@/features/shared/dateInputUtils';
 
 export interface PersonalDraft { name: string; dob: string; months: string; gender?: Gender | null }
 export function personalInitials(name: string): string {
   return (name.match(/[\p{L}\p{N}]+/gu) ?? []).slice(-2).map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
+}
+export function personalAge(birthDate: string, today: string): number | null {
+  const birth = parseDateOnly(birthDate), at = parseDateOnly(today);
+  if (!birth || !at || birth.year < 1) return null;
+  const age = at.year - birth.year - (at.month < birth.month || at.month === birth.month && at.day < birth.day ? 1 : 0);
+  return age < 0 ? null : age;
 }
 export interface PersonalSaveIntent {
   name?: string;

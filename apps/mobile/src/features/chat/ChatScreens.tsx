@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
@@ -381,7 +382,7 @@ export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
     <ScrollView testID="chat-linked-resource" contentContainerStyle={styles.content}>
       <Text style={[styles.title, { color: theme.textPrimary }]}>Tài nguyên được chia sẻ</Text>
-      <CoachingButton label="Quay lại" secondary onPress={() => router.back()} />
+      <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
       {link.isPending || source.isPending && !link.isError ? <CoachingState busy title="Đang kiểm tra quyền" message="Vui lòng chờ." /> : null}
       {denied ? <CoachingState title="Không còn quyền xem" message="Tài nguyên không còn khả dụng trong kỳ huấn luyện hiện hành." /> : null}
       {!denied && (link.isError || source.isError) ? <CoachingState title="Không thể mở tài nguyên" message="Kiểm tra kết nối và thử lại."
@@ -434,7 +435,7 @@ export function NotificationsScreen() {
     }
   };
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-notifications" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="bell" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Thông báo trong ứng dụng</Text></View>
+    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/messages')} /><AppIcon name="bell" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Thông báo trong ứng dụng</Text></View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
 <NavigationAction onPress={() => router.push('/chat' as never)} title="Mở tin nhắn" accessibilityLabel="Mở tin nhắn" icon="chat" tile />
     <NavigationAction onPress={() => router.push('/notifications/push' as never)} title="Tùy chọn thông báo đẩy" accessibilityLabel="Tùy chọn thông báo đẩy" icon="bell" tile />

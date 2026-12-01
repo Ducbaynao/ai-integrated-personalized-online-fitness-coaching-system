@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -182,7 +183,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
   if (!allowed || concealed || relationshipQuery.isError || sharingQuery.isError) return <WorkoutState title="Không thể tạo đề xuất" message="Quan hệ hoặc quyền Đóng góp kế hoạch không còn hiệu lực." onRetry={() => { relationshipQuery.refetch(); sharingQuery.refetch(); }} />;
   return <ScrollView testID="trainer-create-proposal" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Tạo đề xuất lịch tập</Text>
-    <WorkoutButton label="Quay lại đề xuất" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại đề xuất" secondary onPress={() => screenBack(router, '/personalize')} />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên sẽ chấp nhận hoặc từ chối toàn bộ. Tạo đề xuất chưa tạo buổi tập hay giữ chỗ trên lịch.</Text>
     {planQuery.isPending || versionQuery.isPending ? <WorkoutState busy title="Đang tải kế hoạch" message="Vui lòng chờ." /> : null}
     {planQuery.isError || versionQuery.isError ? <WorkoutState title="Không thể tải kế hoạch" message={proposalErrorMessage(planQuery.error ?? versionQuery.error)} onRetry={() => { planQuery.refetch(); versionQuery.refetch(); }} /> : null}

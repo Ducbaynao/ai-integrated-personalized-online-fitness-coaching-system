@@ -11,7 +11,7 @@ export function ExerciseCatalogScreen({ contentBottomInset = 0 }: { contentBotto
       title="Thư viện bài tập"
       subtitle="Tìm bài tập phù hợp theo nhóm cơ, thiết bị và độ khó."
       backLabel="Quay lại"
-      onBack={() => router.back()}
+      onBack={() => { if (router.canGoBack?.()) router.back(); else router.replace('/personalize' as never); }}
       contentBottomInset={contentBottomInset}
       renderExercise={(exercise, isDark) => (
         <ExerciseListItem

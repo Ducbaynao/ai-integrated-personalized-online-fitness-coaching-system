@@ -10,7 +10,7 @@ import { createCommandKey } from '@/services/coachingApi';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: mockBack }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, canGoBack: () => true, back: mockBack }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/workout-schedule/workoutScheduleQueries', () => {
   const actual = jest.requireActual('@/features/workout-schedule/workoutScheduleQueries');

@@ -4,7 +4,7 @@ import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, AccessibilityInfo, Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, AccessibilityInfo, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -28,6 +28,7 @@ import { isWorkoutAuthorityLoss, isWorkoutStaleConflict, workoutPlanErrorMessage
 import { useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from './workoutPlanQueries';
 import { useWorkoutPlanContext, WorkoutPlanContext } from './useWorkoutPlanContext';
 import { WorkoutPlanContextNotice } from './components/WorkoutPlanContextNotice';
+import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 
 type Mode = 'create' | 'draft' | 'publish';
 type Actor = 'STUDENT' | 'TRAINER';
@@ -113,6 +114,7 @@ function WorkoutPlanEditor({ mode, actor, studentId, relationshipId, plan, versi
   const router = useRouter(); const client = useQueryClient(); const theme = getSemanticColors(useColorScheme() === 'dark');
   const [name, setName] = useState(plan?.name ?? ''); const [description, setDescription] = useState(plan?.description ?? '');
   const [reason, setReason] = useState(''); const [summary, setSummary] = useState(''); const [sessions, setSessions] = useState<EditorSession[]>(() => mapVersion(version));
+  const [initialDraft] = useState(() => JSON.stringify({ name, description, reason, summary, sessions }));
   const [pickerSession, setPickerSession] = useState<number | null>(null); const [selectedExercise, setSelectedExercise] = useState<ExerciseSummary | null>(null); const [variationExercise, setVariationExercise] = useState<ExerciseSummary | null>(null);
   const exerciseDetail = useExerciseDetail(variationExercise?.id); const commandKey = useRef<string | null>(null);
   const mounted = useRef(true);
@@ -159,24 +161,31 @@ function WorkoutPlanEditor({ mode, actor, studentId, relationshipId, plan, versi
       await client.invalidateQueries({ queryKey: workoutPlanQueryKeys.student(studentId) });
       if (!isCurrentEditor()) return;
       AccessibilityInfo.announceForAccessibility(mode === 'publish' ? 'Phiên bản chiến lược mới đã được phát hành.' : 'Bản nháp đã được lưu.');
-      router.replace(actor === 'TRAINER' ? `/students/${studentId}/workout-plans/${result.planId}?relationshipId=${relationshipId}` as never : `/workout-plans/${result.planId}` as never);
+      discardGuard.release(() => router.replace(actor === 'TRAINER' ? `/students/${studentId}/workout-plans/${result.planId}?relationshipId=${relationshipId}` as never : `/workout-plans/${result.planId}` as never));
     },
     onError: async (error) => {
       if (!isCurrentEditor()) return;
       if (context && error instanceof ApiError && ['COACHING_PERIOD_REQUIRED', 'WORKOUT_PLAN_ACCESS_DENIED'].includes(error.errorResponse?.errorCode ?? '')) {
         await context.refresh();
       }
+      if (!isCurrentEditor()) return;
       if (actor === 'TRAINER' && isWorkoutAuthorityLoss(error)) {
         removeStudentWorkoutPlanCache(client, studentId);
-        router.replace('/coaching' as never);
+        discardGuard.release(() => router.replace('/coaching' as never));
       } else if (isWorkoutStaleConflict(error) && plan) {
         commandKey.current = null;
         await client.invalidateQueries({ queryKey: workoutPlanQueryKeys.detail(studentId, plan.id) });
       }
     },
   });
+  const discardGuard = useDraftDiscard(initialDraft !== JSON.stringify({ name, description, reason, summary, sessions }) || mutation.isPending,
+    () => undefined, `workout-plan-editor:${actor}:${studentId}:${plan?.id ?? ''}`, mutation.isPending);
   const addVariation = (variationId: string, variationName: string) => { if (pickerSession === null || !variationExercise) return; const item: EditorPrescription = { exerciseVariationId: variationId, sequenceNumber: sessions[pickerSession].prescriptions.length + 1, targetSets: 3, targetRepsMin: 8, targetRepsMax: 12, targetLoad: null, restSeconds: 60, durationSeconds: null, instructions: null, exerciseId: variationExercise.id, exerciseName: variationExercise.name, variationName, exerciseState: 'ACTIVE' }; updateSession(pickerSession, { prescriptions: [...sessions[pickerSession].prescriptions, item] }); AccessibilityInfo.announceForAccessibility(`Đã thêm ${variationExercise.name}, ${variationName}`); setPickerSession(null); setVariationExercise(null); setSelectedExercise(null); };
-  const discard = () => Alert.alert('Bỏ thay đổi?', 'Các thay đổi chưa lưu sẽ bị mất.', [{ text: 'Tiếp tục chỉnh sửa', style: 'cancel' }, { text: 'Bỏ thay đổi', style: 'destructive', onPress: () => router.back() }]);
+  const discard = () => {
+    if (mutation.isPending) return;
+    if (router.canGoBack?.()) router.back();
+    else router.replace((actor === 'TRAINER' ? `/coaching/${relationshipId}/program` : '/workout-plans') as never);
+  };
 
   return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="workout-plan-builder-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="workout" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>{mode === 'create' ? actor === 'TRAINER' ? 'Tạo kế hoạch cho Học viên' : 'Tạo kế hoạch tự tập' : mode === 'draft' ? 'Chỉnh sửa bản nháp' : 'Tạo phiên bản chiến lược mới'}</Text></View>
@@ -191,7 +200,7 @@ function WorkoutPlanEditor({ mode, actor, studentId, relationshipId, plan, versi
     {mutation.isError ? <AppCard testID="builder-error" title="Chưa thể lưu kế hoạch" message={workoutPlanErrorMessage(mutation.error)} state="error" /> : null}<View style={styles.row}><AppButton label="Hủy" disabled={mutation.isPending} onPress={discard} variant="secondary" /><AppButton testID={actor === 'TRAINER' ? 'save-plan-button' : 'save-workout-plan-button'} label={mutation.isPending ? 'Đang lưu' : mode === 'publish' ? 'Phát hành phiên bản' : 'Lưu bản nháp'} loading={mutation.isPending} disabled={!valid || mutation.isPending || Boolean(context && !context.ready)} onPress={() => { if (!context || context.ready) mutation.mutate(); }} icon="check" /></View>
     <Modal visible={pickerSession !== null && !variationExercise} animationType="slide" accessibilityViewIsModal onRequestClose={() => { setPickerSession(null); setSelectedExercise(null); }}><ExercisePicker selectedExercise={selectedExercise} onSelectionChange={setSelectedExercise} onConfirm={setVariationExercise} onCancel={() => { setPickerSession(null); setSelectedExercise(null); }} /></Modal>
     <Modal visible={variationExercise !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => setVariationExercise(null)}><SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}><KeyboardAvoidingView style={[local.backdrop, { backgroundColor: theme.canvas }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView style={local.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets><AppCard testID="variation-picker"><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Chọn biến thể của {variationExercise?.name}</Text>{exerciseDetail.isPending ? <AppCard title="Đang tải biến thể" message="Vui lòng chờ trong giây lát." state="loading" /> : null}{exerciseDetail.isError ? <AppCard title="Không thể tải biến thể" message="Hãy thử lại." onRetry={() => exerciseDetail.refetch()} state="error" /> : null}{exerciseDetail.data?.variations.map((variation) => <NavigationAction key={variation.id} title={variation.name} icon="exercise" description={variation.defaultVariation ? 'Biến thể mặc định' : undefined} accessibilityLabel={`Chọn biến thể ${variation.name}`} onPress={() => addVariation(variation.id, variation.name)} />)}<AppButton label="Quay lại chọn bài tập" onPress={() => setVariationExercise(null)} variant="secondary" icon="back" /></AppCard></ScrollView></KeyboardAvoidingView></SafeAreaView></Modal>
-  </ScrollView></SafeAreaView>;
+  </ScrollView><DraftDiscardSheet guard={discardGuard} /></SafeAreaView>;
 }
 
 function Field({ inputTestID, label, value, onChange, maxLength, multiline = false }: { inputTestID?: string; label: string; value: string; onChange: (value: string) => void; maxLength?: number; multiline?: boolean }) { const theme = getSemanticColors(useColorScheme() === 'dark'); return <View style={local.field}><Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text><TextInput testID={inputTestID} accessibilityLabel={label} value={value} onChangeText={onChange} maxLength={maxLength} multiline={multiline} style={[styles.input, multiline && local.multiline, { color: theme.textPrimary, borderColor: theme.border, backgroundColor: theme.surface }]} /></View>; }

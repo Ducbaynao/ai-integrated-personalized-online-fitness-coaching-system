@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
 import { ScrollView, Text } from 'react-native';
@@ -75,7 +76,7 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
     {canManage && relationship.status === 'ACTIVE' ? <CoachingButton testID="trainer-ai-proposal-button" label="Đề xuất giáo án 1 tuần (AI)" secondary onPress={() => setIsAiProposalVisible(true)} /> : null}
     {canManage && relationship.status === 'ACTIVE' ? <CoachingButton testID="create-plan-button" label="Tạo kế hoạch mới" onPress={() => router.push(`/coaching/${relationshipId}/workout-plans/new` as never)} /> : null}
     {plansQuery.hasNextPage ? <CoachingButton label={plansQuery.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm kế hoạch'} busy={plansQuery.isFetchingNextPage} disabled={plansQuery.isFetchingNextPage} secondary onPress={() => plansQuery.fetchNextPage()} /> : null}
-    <CoachingButton label="Quay lại quan hệ" secondary onPress={() => router.back()} />
+    <CoachingButton label="Quay lại quan hệ" secondary onPress={() => screenBack(router, '/personalize')} />
       <AiWorkoutProposalModal
       visible={isAiProposalVisible}
       studentId={studentId}

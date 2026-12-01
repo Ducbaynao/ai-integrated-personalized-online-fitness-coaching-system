@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -136,7 +137,7 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
 
   return <ScrollView testID="recurrence-create-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{relationshipId ? 'Đề xuất lịch lặp' : 'Tự động lên lịch tập'}</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {parentBusy || versionQuery.isPending && sourceReady ? <WorkoutState busy title="Đang tải kế hoạch" message="Vui lòng chờ." /> : null}
     {parentError || versionQuery.isError && !concealed ? <WorkoutState title="Không thể tải kế hoạch" message="Kiểm tra kết nối hoặc quyền xem." onRetry={() => { refreshParent(); versionQuery.refetch(); }} /> : null}
     {!published || concealed ? <WorkoutState title="Chưa thể tạo series" message={concealed ? 'Quyền xem kế hoạch đã thay đổi.' : 'Cần kế hoạch đang hoạt động và phiên bản đã xuất bản hiện hành cùng quyền phù hợp.'} /> : <>
