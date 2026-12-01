@@ -4,7 +4,7 @@ import renderer, { act } from 'react-test-renderer';
 import { ExpoRoot } from 'expo-router/build/ExpoRoot';
 import { getMockContext } from 'expo-router/build/testing-library/mock-config';
 import { navigationRef } from 'expo-router/build/global-state/navigationRef';
-import { router, Stack, usePathname } from 'expo-router';
+import { router, Stack, usePathname, type Href } from 'expo-router';
 import StudentTabsLayout from '@/app/(app)/(tabs)/_layout';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryHome';
@@ -135,7 +135,9 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
   });
   it('resolves the parent app and explicit tab Home entries to the same URL and preserves detail Back', async () => {
     await mount('/profile'); expectTab(4);
-    await act(async () => router.replace('/(app)')); expectTab(0);
+    // Runtime compatibility with the old parent-group alias remains protected,
+    // although Expo 58 generated Href types only expose concrete leaf routes.
+    await act(async () => router.replace('/(app)' as Href)); expectTab(0);
     await act(async () => router.push('/exercises/42'));
     expect(tree.root.findByProps({ testID: 'detail-content' })).toBeTruthy();
     await act(async () => router.back()); expectTab(0);
