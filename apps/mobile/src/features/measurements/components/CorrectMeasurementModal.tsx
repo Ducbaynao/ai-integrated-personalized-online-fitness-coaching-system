@@ -1,15 +1,15 @@
 import { formatInstantVietnam } from '@/localization/instantDisplay';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -45,10 +45,13 @@ export function CorrectMeasurementModal({
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const themeColors = getSemanticColors(isDark);
+  const live = useDiaryScope(`correct-measurement:${measurement?.id ?? ''}`, visible);
+  const submitting = useRef(false);
 
   if (!measurement) return null;
 
   const handleSubmit = async () => {
+    if (!live() || submitting.current || isSubmitting) return;
     setValidationError(null);
 
     if (!reason.trim()) {
@@ -62,14 +65,15 @@ export function CorrectMeasurementModal({
         setValidationError('Vui lòng nhập giá trị số điều chỉnh');
         return;
       }
-      const val = parseFloat(numericValue.trim());
-      if (isNaN(val)) {
+      const val = /^[+-]?\d+(?:[.,]\d+)?$/.test(numericValue.trim()) ? Number(numericValue.trim().replace(',', '.')) : NaN;
+      if (!Number.isFinite(val)) {
         setValidationError('Giá trị số không hợp lệ');
         return;
       }
       parsedNumeric = val;
     }
 
+    submitting.current = true;
     try {
       await onSubmit(measurement.id, {
         numericValue: parsedNumeric,
@@ -78,19 +82,17 @@ export function CorrectMeasurementModal({
         notes: notes.trim() || undefined,
       });
 
-      onClose();
-    } catch (err: any) {
-      setValidationError(err?.message || 'Không thể điều chỉnh số đo');
-    }
+      if (live()) onClose();
+    } catch {
+      if (live()) setValidationError('Không thể điều chỉnh số đo');
+    } finally { submitting.current = false; }
   };
 
+  if (!visible) return null;
+  const close = () => { if (!submitting.current && !isSubmitting && live()) onClose(); };
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
-          <Text style={[styles.title, { color: themeColors.textPrimary }]}>Điều chỉnh số đo</Text>
-
-          <ScrollView style={styles.scroll}>
+    <GymStarSheet title="Điều chỉnh số đo" onClose={close}>
+          <View style={styles.scroll}>
             <View style={[styles.infoBox, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
               <Text style={[styles.infoLabel, { color: themeColors.textSecondary }]}>
                 Chỉ số: <Text style={{ color: themeColors.textPrimary, fontFamily: fontFamily.bold }}>{metricLabel(measurement.metricCode, measurement.metricDisplayName)}</Text>
@@ -117,7 +119,7 @@ export function CorrectMeasurementModal({
                   )}
                 </Text>
                 <TextInput
-                  testID="input-correct-numeric-value"
+                  testID="input-correct-numeric-value" accessibilityLabel="Giá trị số đo mới"
                   style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                   keyboardType="numeric"
                   value={numericValue}
@@ -130,7 +132,7 @@ export function CorrectMeasurementModal({
               <View style={styles.inputGroup}>
                 <Text style={[styles.label, { color: themeColors.textSecondary }]}>Nội dung mới:</Text>
                 <TextInput
-                  testID="input-correct-text-value"
+                  testID="input-correct-text-value" accessibilityLabel="Nội dung số đo mới"
                   style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                   value={textValue}
                   onChangeText={setTextValue}
@@ -141,7 +143,7 @@ export function CorrectMeasurementModal({
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: themeColors.textSecondary }]}>Lý do điều chỉnh (bắt buộc):</Text>
               <TextInput
-                testID="input-correct-reason"
+                testID="input-correct-reason" accessibilityLabel="Lý do điều chỉnh"
                 style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                 placeholder="Ví dụ: Nhập nhầm số cân sáng nay..."
                 placeholderTextColor={themeColors.textSecondary}
@@ -153,7 +155,7 @@ export function CorrectMeasurementModal({
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: themeColors.textSecondary }]}>Ghi chú thêm:</Text>
               <TextInput
-                testID="input-correct-notes"
+                testID="input-correct-notes" accessibilityLabel="Ghi chú điều chỉnh"
                 style={[styles.input, styles.textArea, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                 placeholder="Ghi chú chi tiết..."
                 placeholderTextColor={themeColors.textSecondary}
@@ -169,19 +171,19 @@ export function CorrectMeasurementModal({
                 {validationError}
               </Text>
             )}
-          </ScrollView>
+          </View>
 
           <View style={styles.buttonRow}>
             <Pressable
-              testID="btn-cancel-correct"
-              onPress={onClose}
+              accessibilityRole="button" accessibilityLabel="Hủy" testID="btn-cancel-correct"
+              onPress={close}
               disabled={isSubmitting}
               style={[styles.btn, styles.btnCancel, { borderColor: themeColors.border }]}>
               <Text style={[styles.btnText, { color: themeColors.textPrimary }]}>Hủy</Text>
             </Pressable>
 
             <Pressable
-              testID="btn-submit-correct"
+              testID="btn-submit-correct" accessibilityRole="button" accessibilityLabel="Xác nhận sửa"
               onPress={handleSubmit}
               disabled={isSubmitting}
               style={[styles.btn, styles.btnSubmit, { backgroundColor: themeColors.primary }]}>
@@ -192,32 +194,11 @@ export function CorrectMeasurementModal({
               )}
             </Pressable>
           </View>
-        </View>
-      </View>
-    </Modal>
+    </GymStarSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.md,
-  },
-  card: {
-    width: '100%',
-    maxHeight: '85%',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
-  },
-  title: {
-    ...typography.h2,
-    fontFamily: fontFamily.bold,
-    marginBottom: spacing.md,
-  },
   scroll: {
     marginBottom: spacing.md,
   },
@@ -255,11 +236,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   buttonRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: spacing.sm,
   },
   btn: {
+    minHeight: 48,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.md,

@@ -1,3 +1,37 @@
+## Tiếp tục sau nghiệm thu #203–#207 — 01/12/2026
+
+Chủ dự án đã QA và duyệt preview tích hợp `a360e1f`. Quyết định mới thay các gate tạm dừng và nhãn chưa duyệt #207 trong lịch sử bên dưới. Remote main đúng SHA này, CI `46642893539` completed SUCCESS 6/6; không có PR mở khi tiếp nhận. Preview vẫn giữ nguyên source được duyệt trong lúc code trên checkout riêng. Không sửa Backend/AI core/migrations hoặc dữ liệu QA.
+
+### Checklist rà phần còn lại
+
+Danh mục kiểm kê: 96 route/layout tại `src/app` (kể cả auth/onboarding), ánh xạ tới screen thực; evidence `continuation/remaining-route-inventory.json` ở thư mục QA hiện hành. Đây là rà source, không thay visual/native acceptance. Mọi nhóm đều đối chiếu loading/empty/error/denied/unknown/pending/success và nội dung dài khi áp dụng; trạng thái không thuộc lifecycle không được dựng giả.
+
+| Nhóm màn / trạng thái / thao tác | Kết quả rà và phần đang xử lý |
+| --- | --- |
+| Shell 5 tab, lazy/tap nhanh/swipe, highlight/route | Giữ bản đã duyệt #203–#207 và regression navigation thật; native swipe/animation agent NOT RUN |
+| Home, 2 chart popup, timeline, chọn ngày/tháng | Giữ bản đã duyệt; planned/actual, null, account/record timezone không đổi |
+| Cá nhân hóa, người nhận, calendar/day editor, exercise picker, kho mẫu/preview/rebase, proposal | Bản soạn tách actor/subject/session; combined write và kho mẫu server vẫn disabled theo backlog; giữ các API workout riêng |
+| Chatbot, menu, hỏi đáp/detail/history, summary và preview AI | Rà typography/keyboard/modal và nhãn kỹ thuật còn lẫn; chỉ frontend, F01/F02/F03/F04 presentation, không sửa orchestration/model hoặc payload |
+| Inbox/conversation/composer/linked media, QR scan/my QR/minimal profile | Giữ chat/QR API thật; rà safe area/keyboard/light/Back; friendship/group/call/voice vẫn chưa hỗ trợ |
+| Student/Trainer profile/editor/application/upload/confirm/status | Giữ guards và dữ liệu; sửa face font còn sót, giữ bản soạn mở rộng khác hồ sơ đã lưu |
+| Body map/rulers/hold/manual input, lịch sử và correction | Rulers giữ nguồn/units; đồng bộ modal vào GymStarSheet, lịch sử phân trang, chặn callback/response cũ, prefill correction từ đúng số đo |
+| InBody 92 trường/discard/validation/PDF confirm/export/cancel/error | Bổ sung xác nhận theo HTML; snapshot chỉ số đã lưu; Hủy vô hiệu callback, lỗi giữ popup để thử lại cùng snapshot; chưa có full aggregate persistence |
+| Diary/workout execution/history/exercise catalog/detail/filter và Nutrition/food analysis | Thiết kế bổ sung theo cùng tokens/cards; giữ route/writers; rà typography/keyboard/vùng bấm và trạng thái API |
+| Plan/builder/version/history, schedule/batch, proposals/change/recurrence và appointments | Thiết kế bổ sung; đồng bộ component dùng chung/kích thước nội dung, không thay command/retry/authority |
+| Goal/version/transition/proposal, progress/photos/attention | Thiết kế bổ sung; bổ sung safe area/keyboard cho popup cũ, giữ lịch sử và human confirmation |
+| Redirect cũ/deep link/Back/notification và auth/onboarding | Giữ entry tương thích có nghiệp vụ; đối chiếu caller, không xóa route chỉ vì prototype không vẽ; sẽ chạy navigation/notification regression trên final source |
+
+Browser chính thức trả `Local browser access is unavailable for this chat` ở lần kiểm mới. Visual 360/390/430 px và native keyboard/swipe/PDF share của agent **NOT RUN**; không dùng callback/Jest/HTTP200 thay visual PASS. Chủ dự án nghiệm thu bản cũ không tự bao phủ các follow-up này.
+
+### Nhóm InBody/số đo
+
+- Presentation dùng sheet chung có keyboard avoidance, tiêu đề/đóng cố định, nội dung/nút cuộn; label truy cập và mục tiêu bấm >=44, hàng dài được wrap. Sửa số đo giữ nguyên append/correction, prefill cả số 0, lý do bắt buộc; không thêm xóa lịch sử.
+- Lịch sử tải trang tiếp theo qua API sẵn có, giữ các trang đã đọc; lỗi trang sau cho thử tải lại, không thay lịch sử bằng empty. Request filter/refresh có sequence và actor/session/capability scope; unmount/đổi subject không nhận response cũ. Mutation dùng expected epochs, không replay POST qua refresh401.
+- PDF có bước “Xuất phiếu InBody?” đúng mẫu, giải thích dữ liệu thiếu và bản nhập chưa lưu. Confirm chỉ xuất snapshot số đo đã lưu; cancel/unmount/duplicate không xuất thêm. Lỗi adapter giữ popup và cùng snapshot khi thử lại, không lộ diagnostic.
+- Focused 5 suites/36 tests PASS; typecheck/lint/full đang chốt tuần tự. Không có API write lên QA thật trong lượt này.
+
+---
+
 # GymStar 3.10 — khảo sát và kế hoạch triển khai
 
 Ngày 01/12/2026. Nguồn duy nhất: `fitness-home-prototype (1)`, bàn giao 3.10 ngày 30/11. Không sửa prototype. Checkout `devb-ui-v19-wave7a`, branch `codex/ui-v19-wave7a`, HEAD `4d9314b5688e80fc18bb49fecd370b0366744144`. SDK cài thực tế Expo 58.1.0 / Router 58.0.33 / RN 0.88.1; giữ nguyên. Inventory/backup các thay đổi có sẵn nằm ngoài repo ở `qa-reports/gymstar-v310-20261201/`; chúng không phải patch mới của lượt này. Không thấy chat khác đang chạy công việc trên checkout này trong inventory chat lúc tiếp nhận.

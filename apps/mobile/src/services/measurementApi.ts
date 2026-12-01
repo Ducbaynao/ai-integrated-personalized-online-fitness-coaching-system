@@ -15,10 +15,11 @@ export const measurementApi = {
   /**
    * List all active metric definitions with canonical units and bounds.
    */
-  async getMetricDefinitions(): Promise<MetricDefinition[]> {
+  async getMetricDefinitions(scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<MetricDefinition[]> {
     return request<MetricDefinition[]>('/metrics', {
       method: 'GET',
       requiresAuth: true,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}),
     });
   },
 
@@ -83,11 +84,12 @@ export const measurementApi = {
   /**
    * Correct an erroneous measurement preserving history and audit.
    */
-  async correctMeasurement(id: string, data: CorrectMeasurementRequest): Promise<Measurement> {
+  async correctMeasurement(id: string, data: CorrectMeasurementRequest, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<Measurement> {
     return request<Measurement>(`/measurements/${id}/correction`, {
       method: 'POST',
       requiresAuth: true,
       body: data,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
     });
   },
 

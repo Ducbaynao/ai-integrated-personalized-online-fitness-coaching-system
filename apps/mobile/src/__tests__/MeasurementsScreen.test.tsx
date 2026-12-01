@@ -1,5 +1,6 @@
 import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_MOMENT } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
+import { FlatList } from 'react-native';
 import renderer from 'react-test-renderer';
 import { MeasurementsScreen } from '@/features/measurements/MeasurementsScreen';
 import { measurementApi } from '@/services/measurementApi';
@@ -73,7 +74,7 @@ describe('MeasurementsScreen', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
   });
 
   const settle = async () => {
@@ -216,7 +217,7 @@ describe('MeasurementsScreen', () => {
       expect.objectContaining({
         studentId: 'student-1',
         metricCode: 'WAIST',
-      })
+      }), expect.objectContaining({ shouldContinue: expect.any(Function) })
     );
   });
 
@@ -241,6 +242,33 @@ describe('MeasurementsScreen', () => {
     // Correct buttons should not exist
     const correctBtns = tree.root.findAllByProps({ testID: 'btn-correct-m-1' });
     expect(correctBtns).toHaveLength(0);
+  });
+  it('ignores the previous filter response and keeps newer rows', async () => {
+    let finishOld!: (value: unknown) => void;
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: sampleMeasurements, hasMore: false })
+      .mockReturnValueOnce(new Promise(resolve => { finishOld = resolve; }))
+      .mockResolvedValueOnce({ content: [{ ...sampleMeasurements[0], id: 'waist', metricCode: 'WAIST' }], hasMore: false });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+    renderer.act(() => tree.root.findByType(FlatList).props.refreshControl.props.onRefresh());
+    await renderer.act(async () => tree.root.findByProps({ testID: 'filter-WAIST' }).props.onPress());
+    await renderer.act(async () => finishOld({ content: sampleMeasurements, hasMore: true }));
+    expect(tree.root.findByProps({ testID: 'measurement-item-waist' })).toBeDefined();
+    expect(tree.root.findAllByProps({ testID: 'measurement-item-m-1' })).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+  });
+  it('pages through older history without replacing newer readings', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [sampleMeasurements[0]], hasMore: true })
+      .mockResolvedValueOnce({ content: [sampleMeasurements[1]], hasMore: false });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(measurementApi.getMeasurements).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, sort: 'desc' }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-1' })).toBeDefined();
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-2' })).toBeDefined();
+    renderer.act(() => tree.unmount());
   });
   it.each([TIME_BOUNDARY, null, '2026-11-26T16:59:00Z', '', 'not-a-date', '2026-11-27', '2026-11-27T08:00:00'])('time display: measurement list and correction agree for %s', async (measuredAt) => {
     (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
