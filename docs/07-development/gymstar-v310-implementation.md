@@ -187,3 +187,8 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - #206 source9f4b9f9 đã6/6CIgreen trên baseprofilecũ; sẽ cập nhật main/base sau #205 rồi chạy CI head cuối, không dùng kết quả cũ thay context tích hợp. Focused body/profile mới9suites/49testsPASS.
 
 - Body branch đã bảo toàn hai file local navigation được duyệt bằng commit029393b sau kiểm hash bằng manifest và nội dung bằng dependency #205; merge dependency giữ source UI giống preview. Hai file này không tạo diff độc lập sau khi dependency tích hợp. Chỉ conflict tài liệu tiến độ, giữ cả lịch sử và checkpoint mới; không sửa prototype/DB/runtime.
+
+## #205 đã tích hợp; chốt #206 theo main cuối
+
+- #205 exacthead926196b/base9e1a128 đạt6/6CI run46630867549; merge commit e895236754bb131731a6dfe6e3de8eb7eac59719, giữbranch. MainCI exactmergeSHA đang theo dõi. #206 đã merge main này, diff chỉ29file body/report/dependencies/documentation; không đổi code đã được chủ dự án xem. Hai navigation compatibility files đã nằm main nên không còn diff độc lập. #203 và#204 mainCI đềuSUCCESS.
+- #206 validation trước main sync:49focusedtests/9suitesPASS; source UI/dependency/test30file khớp approvedmanifest, chỉdocstiếnđộthay. Finalchecks sau main sync chạy tuần tự trướcpush. Không cập nhật Metro, Backend hay dữ liệu QA trong lúc tích hợp. Browser bổ sung hiệnunavailable saufreshreset; theo workflow mới không giữDraft vìBrowser, nghiệmthuowner và agentchecks ghi riêng.
