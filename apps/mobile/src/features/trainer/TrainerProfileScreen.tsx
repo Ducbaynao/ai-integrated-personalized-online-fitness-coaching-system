@@ -1822,6 +1822,6 @@ const styles = StyleSheet.create({
   },
   removeDocText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
 });

@@ -60,7 +60,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
         setGoal(null);
         setError('Học viên chưa có mục tiêu thể chất đang hoạt động.');
       } else {
-        setError(err?.message || 'Không thể tải mục tiêu thể chất của học viên.');
+        setError('Không thể tải mục tiêu thể chất của học viên. Vui lòng thử lại.');
       }
     }).finally(() => {
       setIsLoading(false);
@@ -113,7 +113,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
       if (err instanceof ApiError && err.status === 409) {
         Alert.alert('Xung đột', 'Không thể gửi đề xuất do mục tiêu đã thay đổi trạng thái.');
       } else {
-        Alert.alert('Gửi đề xuất thất bại', err?.message || 'Đã có lỗi xảy ra.');
+        Alert.alert('Gửi đề xuất thất bại', 'Chưa gửi được đề xuất. Vui lòng kiểm tra kết nối và thử lại.');
       }
       throw err;
     } finally {

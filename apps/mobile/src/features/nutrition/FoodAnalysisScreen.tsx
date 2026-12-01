@@ -1,3 +1,4 @@
+import { fontFamily } from '@/design-system/tokens/typography';
 import React, { useRef, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -929,7 +930,7 @@ function FoodAnalysisSession() {
             const roundNumber = activeRoundIndex >= 0 ? activeRoundIndex + 1 : 1;
             return (
               <Text style={[styles.body, { color: theme.textSecondary }]}>
-                {`Lượt ${roundNumber} · Mã biên lai: ${receipt.receiptId}`}
+                {`Lượt ${roundNumber}`}
               </Text>
             );
           })()}
@@ -959,7 +960,7 @@ function FoodAnalysisSession() {
               </Text>
               {priorReceipts.map((prevReceipt, index) => (
                 <Text key={prevReceipt.receiptId} style={[styles.body, { color: theme.textSecondary, fontSize: 13 }]}>
-                  {`Lượt ${index + 1} · Mã biên lai: ${prevReceipt.receiptId} · Bản nháp #${prevReceipt.resultingDraftRevision} · ${prevReceipt.confirmedItems.length} món`}
+                  {`Lượt ${index + 1} · Bản nháp #${prevReceipt.resultingDraftRevision} · ${prevReceipt.confirmedItems.length} món`}
                 </Text>
               ))}
             </View>
@@ -1039,7 +1040,7 @@ function FoodAnalysisSession() {
               </Text>
               {priorReceipts.map((prevReceipt, index) => (
                 <Text key={prevReceipt.receiptId} style={[styles.body, { color: theme.textSecondary, fontSize: 13 }]}>
-                  {`Lượt ${index + 1} · Mã biên lai: ${prevReceipt.receiptId} · ${prevReceipt.confirmedItems.length} món · ${moment(prevReceipt.committedAt).format('HH:mm:ss')}`}
+                  {`Lượt ${index + 1} · ${prevReceipt.confirmedItems.length} món · ${moment(prevReceipt.committedAt).format('HH:mm:ss')}`}
                 </Text>
               ))}
             </View>
@@ -1089,7 +1090,7 @@ function FoodAnalysisSession() {
                       {item.detectedName ?? 'Món chưa rõ tên'}
                     </Text>
                     {isConfirmed ? (
-                      <Text style={{ color: theme.primary, fontSize: 13, fontWeight: 'bold' }}>✓ Đã ghi nhật ký</Text>
+                      <Text style={{ color: theme.primary, fontSize: 13, fontFamily: fontFamily.bold }}>✓ Đã ghi nhật ký</Text>
                     ) : (
                       <Pressable
                         accessibilityRole="checkbox"
@@ -1201,7 +1202,7 @@ function FoodAnalysisSession() {
                   borderBottomColor: theme.border,
                   backgroundColor: editFoodId === food.id ? theme.surfaceSubtle : 'transparent',
                 }}>
-                <Text style={{ color: theme.textPrimary, fontWeight: editFoodId === food.id ? 'bold' : 'normal' }}>
+                <Text style={{ color: theme.textPrimary, fontFamily: editFoodId === food.id ? fontFamily.bold : fontFamily.regular }}>
                   {food.name}
                 </Text>
               </Pressable>

@@ -174,3 +174,9 @@ AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerMo
 ### Draft navigation and keyboard follow-up
 
 `GymStarSheet` uses the native iOS keyboard avoidance container without changing backdrop/request-close behavior. InBody and the extended Coach application draft use Expo58 `usePreventRemove` for hardware Back, stack gestures and in-app Back; cancel keeps the draft, confirmed discard resumes the exact blocked action once. Retained confirmation cannot navigate after unmount/session invalidation. A clean cold deep link returns to Profile when no prior route exists. InBody export still uses saved values exclusively; this guard adds no persistence or new Backend contract. This follow-up is separate from the preview already approved by the owner.
+
+## Modal bổ sung GymStar 3.10
+
+`ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
+
+Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.

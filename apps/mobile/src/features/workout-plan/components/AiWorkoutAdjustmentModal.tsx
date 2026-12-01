@@ -1,3 +1,4 @@
+import { ModalSurface } from '@/design-system/components/ModalSurface';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
@@ -1326,7 +1327,7 @@ export function AiWorkoutAdjustmentModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={handleClose}>
-      <View
+      <ModalSurface
         testID="ai-workout-adjustment-modal"
         style={[styles.container, { backgroundColor: theme.canvas }]}
       >
@@ -1347,7 +1348,7 @@ export function AiWorkoutAdjustmentModal({
           </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content}>
           {/* Error Message */}
           {errorMessage ? (
             <WorkoutCard testID="adjustment-error-message">
@@ -1877,7 +1878,7 @@ export function AiWorkoutAdjustmentModal({
                     Đã áp dụng điều chỉnh thành công!
                   </Text>
                   <Text style={[styles.appliedBody, { color: theme.textSecondary }]}>
-                    Đối tượng cập nhật: {appliedResult.resultingEntityType} (ID: {appliedResult.resultingEntityId})
+                    Thay đổi đã được áp dụng vào kế hoạch tập luyện.
                   </Text>
                 </WorkoutCard>
               ) : null}
@@ -1966,7 +1967,7 @@ export function AiWorkoutAdjustmentModal({
                             {editReplacementExerciseName || 'Chưa có tên biến thể'}
                           </Text>
                           <Text style={[styles.selectedVariationSub, { color: theme.textSecondary }]}>
-                            ID: {editReplacementVariationId}
+                            Biến thể đã chọn từ danh mục
                           </Text>
                         </View>
                       ) : null}
@@ -2374,7 +2375,7 @@ export function AiWorkoutAdjustmentModal({
           animationType="slide"
           onRequestClose={() => setIsCatalogPickerOpen(false)}
         >
-          <View testID="adjustment-catalog-picker-modal" style={[styles.container, { backgroundColor: theme.canvas }]}>
+          <ModalSurface testID="adjustment-catalog-picker-modal" style={[styles.container, { backgroundColor: theme.canvas }]}>
             <View style={[styles.header, { borderBottomColor: theme.border }]}>
               <Text accessibilityRole="header" style={[styles.headerTitle, { color: theme.textPrimary }]}>
                 Chọn biến thể từ danh mục
@@ -2390,7 +2391,7 @@ export function AiWorkoutAdjustmentModal({
               </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content}>
               {/* Search Bar */}
               <WorkoutCard>
                 <Text style={[styles.label, { color: theme.textPrimary }]}>Tìm kiếm bài tập</Text>
@@ -2482,9 +2483,9 @@ export function AiWorkoutAdjustmentModal({
                 </WorkoutCard>
               )}
             </ScrollView>
-          </View>
+          </ModalSurface>
         </Modal>
-      </View>
+      </ModalSurface>
     </Modal>
   );
 }

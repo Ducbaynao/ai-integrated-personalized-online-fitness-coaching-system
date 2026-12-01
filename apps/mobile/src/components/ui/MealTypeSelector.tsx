@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   checkMark: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     lineHeight: 13,
   },
   optionLabel: {
