@@ -170,3 +170,7 @@ AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerMo
 
 
 `PlannerProposals` shows actual schedule proposal cards with pending/history filters and exact Student identity; it reads all pages with captured session/signal, then opens the existing decision detail. `ConversationScreen` keeps its full composer outside message scroll, max440content, with a44px plus/send action and bounded tools area; no camera/mic grant or simulated call. `TrainerProfileScreen` confirmation stores one frozen intent identity; cancel clears it synchronously and stale confirms/pickers cannot dispatch. Personal gender uses the existing nullable enum PATCH with frozen retry. Colored coach ring uses shared tokens and is not coaching authority.
+
+### Draft navigation and keyboard follow-up
+
+`GymStarSheet` uses the native iOS keyboard avoidance container without changing backdrop/request-close behavior. InBody and the extended Coach application draft use Expo58 `usePreventRemove` for hardware Back, stack gestures and in-app Back; cancel keeps the draft, confirmed discard resumes the exact blocked action once. Retained confirmation cannot navigate after unmount/session invalidation. A clean cold deep link returns to Profile when no prior route exists. InBody export still uses saved values exclusively; this guard adds no persistence or new Backend contract. This follow-up is separate from the preview already approved by the owner.

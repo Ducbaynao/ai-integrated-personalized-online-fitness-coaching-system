@@ -7,8 +7,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
@@ -236,7 +236,7 @@ function AiAgentConversationInner({
         </Text>
         <Text testID="ai-agent-context-badge" style={[typography.caption, { color: theme.textSecondary }]}>
           {effectiveActorRole === 'TRAINER' && effectiveSubjectId
-            ? `Ngữ cảnh học viên (${effectiveSubjectId.slice(0, 8)}…)`
+            ? 'Ngữ cảnh học viên được chọn'
             : 'Ngữ cảnh kiến thức chung / cá nhân'}
         </Text>
         <View style={styles.headerRow}>

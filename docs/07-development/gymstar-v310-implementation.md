@@ -172,6 +172,17 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - Quyết định mới của chủ dự án: đã QA/duyệt preview hiện tại và cho tự tích hợp theo nhóm. Trước tách patch,31filelocal khớp toàn bộ manifest SHA256. BodyMap/InBody/PDF giữ đúng source được xem, không đổi UI ở checkpoint commit này; hai navigation typing changes thuộc #204 được để riêng. Body/report là frontend/measurement adapter hiện có, không thêm domain/contract/migration/AI core.
 - #203 đã merge21555ac, mainCI46625887905 đang theo dõi. #201 được đối chiếu đầy đủ và đóng vì superseded #203; không xóa branch. #204 đang cập nhật main/base/CI cuối; #205 sẽ theo sau. Body/report mở PR phụ thuộc rõbase, không merge vượt chuỗi.
 - Chưa tự chạy native device; nghiệm thu vừa nêu là của chủ dự án cho đúng bản preview. Các thay đổi tiếp theo cần ghi riêng, không tự suy đã được duyệt. Giữ preview Expo Go cũ ổn định trong lúc phát triển ở checkout khác.
+
+## Follow-up detail safety (chưa nằm trong bản preview đã duyệt)
+
+- Checkout tách biệt `devb-gymstar-v310-detail-safety`, base9f4b9f9/#206; không đổi Metro đang phục vụ. Rà phát hiện Back/stack gesture có thể bỏ bản nhập InBody/Coach application mà không đi qua nút Hủy của UI. Dùng native API Expo58 usePreventRemove, xác nhận theo identity intent+session; cancel giữ nhập, double/retained confirm không replay, auth invalidation vẫn thoát được. Cold deep link sạch fallback/profile. GymStarSheet hỗ trợ iOS keyboard avoidance, hai form bật native scroll keyboard insets. Không sửa Backend/AI/contracts/QAdata.
+- Regression đang chạy với ExpoRoot/Stack thật và các test InBody saved-PDF hiện có. Browser/native cho source follow-up chưa chạy; không suy nghiệm thu cũ bao phủ patch mới.
+
+- Follow-up checks:6focused suites/42tests PASS, gồm real ExpoRoot coldInBody→edit→Back→continue giữ giá trị→Back→discard về Profile, dirty/clean Back, cancel retained confirm, double confirm1replay, auth epoch stale không replay/không kẹt auth gate, và toàn Trainer upload/confirmation guards + planner/proposal. Harness ban đầu đếm rootHome trùng và chưa đi xuống Expo __root đã sửa để assert leaf route đúng; không giảm assertion mất draft/oldconfirm. Typecheck PASS, targetedlintPASS, UXdocsPASS/diffPASS. Chưa sửa source preview và chưa tuyên bố native keyboard/swipe PASS.
+
+- Rà source96routes phát hiện AiAgentConversationScreen của main mới còn importuseColorScheme từreact-native. Follow-up chỉ đổi import sanghooklightchung; không sửa aiAgentApi/AI state/payload/authority. Regression OSdark vẫncanvaslight và0create/send khi mount. Agent conversation/API + Back/InBody4suites17testsPASS, typecheck/targetedlintPASS. FullMobile tuần tự đang chạy trước finalpush.
+
+- Follow-up fullMobile163suites/1704testsPASS (165.8s) sau Back/keyboard + Agent light import. Sau đó thay nhãn rawsubjectID bằng nhãn ngữ cảnh học viên được chọn, giữ nguyên request subject/actor/filter;4focused17PASS và typecheckPASS trên source cuối. Agent core/API không thay. Không nâng timeout/skip test để xanh; CI full sẽ xác minh exacthead mới. #204 mainCI46629392093 đã completedSUCCESS trênmerge9e1a128.
 ## Chủ dự án duyệt preview và cho tích hợp theo nhóm — 01/12/2026
 
 - Chủ dự án đã tự QA và duyệt bản Expo Go đang phục vụ: integration branchcodex/gymstar-v310-body-inbody HEAD3e7fa81 cộng31filelocal; kiểm lại toàn bộ SHA256 khớp manifest trước hành động. Không yêu cầu duyệt lại. Đây là nghiệm thu của chủ dự án; không biến các ca browser/native chưa tự chạy thành agent PASS.
@@ -192,3 +203,18 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 
 - #205 exacthead926196b/base9e1a128 đạt6/6CI run46630867549; merge commit e895236754bb131731a6dfe6e3de8eb7eac59719, giữbranch. MainCI exactmergeSHA đang theo dõi. #206 đã merge main này, diff chỉ29file body/report/dependencies/documentation; không đổi code đã được chủ dự án xem. Hai navigation compatibility files đã nằm main nên không còn diff độc lập. #203 và#204 mainCI đềuSUCCESS.
 - #206 validation trước main sync:49focusedtests/9suitesPASS; source UI/dependency/test30file khớp approvedmanifest, chỉdocstiếnđộthay. Finalchecks sau main sync chạy tuần tự trướcpush. Không cập nhật Metro, Backend hay dữ liệu QA trong lúc tích hợp. Browser bổ sung hiệnunavailable saufreshreset; theo workflow mới không giữDraft vìBrowser, nghiệmthuowner và agentchecks ghi riêng.
+
+- Follow-up #207 đã merge source dependency #206 bf2c940 local; không thay source preview. Conflict chỉ tài liệu, giữ cả checkpoint ownerapproved và follow-up. #205 đã6/6CImergee895236; #206 chốtCI contextmain cuối trước tích hợp; #207 vẫn kiểm CI lại sau cập nhậtbase cuối.
+
+## Khoảng thiếu tên trong màn bổ sung AI proposal (không mở rộng contract)
+
+| Backlog | Luồng / API hiện có | Contract / quyết định còn thiếu | Quyền / persistence / nghiệm thu | Ưu tiên / người phụ trách cần thống nhất |
+| --- | --- | --- | --- | --- |
+| BE310-08 | Người dùng cần nhận diện tên bài khi xem/sửa đề xuất tập AI. WorkoutProposalPrescription chỉ có exerciseVariationId; Exercise GET detail cần exerciseId, chưa có read lookup variationId→canonical exercise/variation names. Một số nhãn legacy dùng ID rút gọn để tham chiếu, không được tính đối chiếu1:1. | Bổ sung read projection/lookup tên theo variationId từ nguồn catalog hợp lệ hoặc snapshot tên có provenance; chốt xử lý archived/missing/renamed variations. Không suy tên bằng model hoặc scan toàn catalog/detail hàng loạt từ frontend, không inventendpoint. | Read-only không đổi Accept/Apply authority, commandKey/revision hoặc payload. Tên phải đúng identityvariation và không bỏ prescription chưaresolve; giữ lịch sử snapshots, kiểm unknown/archive/permission và stale response. Màn/chức năng hiện có không bị vô hiệu hóa chỉ vì thiếu nameprojection. | P2; Backend Content/Workout + AI Assistance projection + Mobile/chủ sản phẩm cần thống nhất, không tự giao mới cho Dev A. |
+
+- Nhãn Agent ngữ cảnh đã bỏ rawsubjectID trong follow-up; requestsubject/actor giữ nguyên. Missing-name fallback trong màn chọn học viên và legacy AIworkout được ghi rõ là hạn chế bổ sung; không gọi UI toàn bộ1:1 hoặc tên được resolve khi contract chưa có. Không triển khai core/contract mới trong lượt này.
+
+## #206 đã merge; final context #207
+
+- #206 headbf2c940/basee895236 đạt6/6CI run46633860390 và merge11c6b5fce925efc577b6f3c1ca7a48168df83582; không xóa branch. MainCI46640077117 đang theo dõi đúngmergeSHA. #205 mainCI46633286927 đãSUCCESS. #207 đã nhập main11c6b5f, retargetmain; diff11file đúngBack/keyboard/lightpresentation/docs, khôngBackend/API/domain/migration.
+- Ownerapproval chỉ đúngpreview trước; follow-up#207 chưa coi đãđượcduyệt. Agent Browser hiệnkhôngcóquyền saureset; ghiNOTRUN và khôngbypass, khônggiữDraftvìBrowser theo workflow mới. SaufinalCI/merge sẽ cập nhậtpreview mộtlần và gửichecklistBack/keyboard/light ởExpoGo.
