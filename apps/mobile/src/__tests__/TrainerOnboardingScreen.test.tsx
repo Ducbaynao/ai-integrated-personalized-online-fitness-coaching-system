@@ -151,7 +151,7 @@ describe('TrainerOnboardingScreen Flow', () => {
     });
 
     expect(mockRefreshUser).toHaveBeenCalledWith('TRAINER');
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('handles skip button by sending empty payload and activating trainer capability', async () => {
@@ -177,7 +177,7 @@ describe('TrainerOnboardingScreen Flow', () => {
 
     expect(trainerProfileApi.createTrainerProfile).toHaveBeenCalledWith({});
     expect(mockRefreshUser).toHaveBeenCalledWith('TRAINER');
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('displays field error when backend returns TRAINER_SLUG_ALREADY_EXISTS', async () => {
