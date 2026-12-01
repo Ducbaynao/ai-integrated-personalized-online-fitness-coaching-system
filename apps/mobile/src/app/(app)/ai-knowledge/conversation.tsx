@@ -17,7 +17,7 @@ export default function AiAgentConversationRoute() {
   }
 
   if (!canAccessAiKnowledge(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/" />;
   }
 
   const studentId =
