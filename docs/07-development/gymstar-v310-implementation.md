@@ -1,5 +1,9 @@
 ## Tiếp tục sau nghiệm thu #203–#207 — 01/12/2026
 
+Checkpoint tích hợp: #208 exacthead346ea234 đạt6/6CI run46664101197, merge commit b217882f5eafca840e9fefe77f166e6e0d060212; giữ branch nguồn. Final local Mobile của#208 gồm164suites/1711PASS sau regression403 ở trang tiếp theo: denied phải giấu toàn bộ số đo, lỗi mạng vẫn giữ trang đã tải. Preview vẫn a360e1f, không đổi dữ liệu QA.
+
+#209 đã nhập mainb217882 và chuyển basemain. CI head006584c có1testFAIL/1713PASS: danh sách ngoại lệ system font cũ vẫn chờ5file đã chuyển sang font thật. Xóa đúng5ngoại lệ đã hết, giữ AST guard cấm synthetic face và kiểm mọi registeredface; không tắt test/rule hoặc khôi phục font cũ. Sau sửa: fontfocused2suites/7PASS, typecheckPASS, linttest0/0, fullMobile165suites/1714PASS (104s), chạy tuần tự. Chờ CI head mới trước Ready/merge; visual/native vẫn NOT RUN.
+
 Chủ dự án đã QA và duyệt preview tích hợp `a360e1f`. Quyết định mới thay các gate tạm dừng và nhãn chưa duyệt #207 trong lịch sử bên dưới. Remote main đúng SHA này, CI `46642893539` completed SUCCESS 6/6; không có PR mở khi tiếp nhận. Preview vẫn giữ nguyên source được duyệt trong lúc code trên checkout riêng. Không sửa Backend/AI core/migrations hoặc dữ liệu QA.
 
 ### Checklist rà phần còn lại
