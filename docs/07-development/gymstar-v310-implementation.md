@@ -172,3 +172,18 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - Quyết định mới của chủ dự án: đã QA/duyệt preview hiện tại và cho tự tích hợp theo nhóm. Trước tách patch,31filelocal khớp toàn bộ manifest SHA256. BodyMap/InBody/PDF giữ đúng source được xem, không đổi UI ở checkpoint commit này; hai navigation typing changes thuộc #204 được để riêng. Body/report là frontend/measurement adapter hiện có, không thêm domain/contract/migration/AI core.
 - #203 đã merge21555ac, mainCI46625887905 đang theo dõi. #201 được đối chiếu đầy đủ và đóng vì superseded #203; không xóa branch. #204 đang cập nhật main/base/CI cuối; #205 sẽ theo sau. Body/report mở PR phụ thuộc rõbase, không merge vượt chuỗi.
 - Chưa tự chạy native device; nghiệm thu vừa nêu là của chủ dự án cho đúng bản preview. Các thay đổi tiếp theo cần ghi riêng, không tự suy đã được duyệt. Giữ preview Expo Go cũ ổn định trong lúc phát triển ở checkout khác.
+## Chủ dự án duyệt preview và cho tích hợp theo nhóm — 01/12/2026
+
+- Chủ dự án đã tự QA và duyệt bản Expo Go đang phục vụ: integration branchcodex/gymstar-v310-body-inbody HEAD3e7fa81 cộng31filelocal; kiểm lại toàn bộ SHA256 khớp manifest trước hành động. Không yêu cầu duyệt lại. Đây là nghiệm thu của chủ dự án; không biến các ca browser/native chưa tự chạy thành agent PASS.
+- Workflow mới thay gate cũ: tự review/test/PR/CI/merge theo dependency; Browser bổ sung, không chặn Ready chỉ vì công cụ. Sau2–3PR hoặc một luồng lớn mới gửi checklist nhóm. Backend gaps và Chatbot frontend-only giữ nguyên.
+- Foundation #203 merge commit21555acaae4cc8a79f5c87d6b1dba975b2e817b3 sau6/6CIgreen exacthead17305e0, main trướcmerge9cf17fc. Main CI đúngmergeSHA đang theo dõi. #204 được cập nhật main và base main, không dựa CI context cũ.
+- Hai thay đổi đã nằm trong preview được duyệt: AI conversation unauthorized redirect về public Home `/` (không sửa AI core), legacy parent-group regression có Href cast có chú thích vì generated leaf routes Expo58 không khai báo alias cũ. Runtime regression vẫn chạy chính alias `/(app)` và kiểm content/Back; không giảm assertion. Typecheck với generated route declaration PASS, focused3suites/42PASS; fulltest cũ bị ngắt khi chủ dự án muốn tựQA, không tính PASS, chạy lại tuần tự trên source cuối trướcpush.
+
+- Sau đồng bộ main21555ac, #204 final source17125c4: fullMobile155suites/1680PASS, typecheckgeneratedroutesPASS, lint0errors/18warnings. #205 đã merge source này local, chờ #204 merge rồi cập nhật main/base trước push CI context cuối.
+
+## Tích hợp profile sau #204
+
+- #204 đã đạt6/6CI run46626999275 trên17125c4/base21555ac và merge9e1a128afc084adf9c6d07db129595d0cdcb349d. MainCI46629392093 đang theo dõi exactmergeSHA. Nhánh #205 đã merge main9e1a128; diff còn đúng29file profile/messages/proposal read safeguards, không lẫn body/PDF. Chuỗi #203→#204→#205→#206 được giữ; branch nguồn không xóa. #203 mainCI46625887905 completedSUCCESS.
+- #206 source9f4b9f9 đã6/6CIgreen trên baseprofilecũ; sẽ cập nhật main/base sau #205 rồi chạy CI head cuối, không dùng kết quả cũ thay context tích hợp. Focused body/profile mới9suites/49testsPASS.
+
+- Body branch đã bảo toàn hai file local navigation được duyệt bằng commit029393b sau kiểm hash bằng manifest và nội dung bằng dependency #205; merge dependency giữ source UI giống preview. Hai file này không tạo diff độc lập sau khi dependency tích hợp. Chỉ conflict tài liệu tiến độ, giữ cả lịch sử và checkpoint mới; không sửa prototype/DB/runtime.
