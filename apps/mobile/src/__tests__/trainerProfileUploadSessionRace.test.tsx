@@ -13,6 +13,7 @@ import { trainerProfileApi } from '@/services/trainerProfileApi';
 import { CurrentUserResponse, TokenPairResponse } from '@/types/auth';
 import { TrainerProfileResponse } from '@/types/trainer';
 
+jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     replace: jest.fn(),

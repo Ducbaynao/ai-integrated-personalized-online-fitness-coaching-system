@@ -36,7 +36,7 @@ export const measurementApi = {
     page?: number;
     size?: number;
     sort?: 'asc' | 'desc';
-  }): Promise<MeasurementPageResponse> {
+  }, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<MeasurementPageResponse> {
     const query = new URLSearchParams();
     if (params?.studentId) query.set('studentId', params.studentId);
     if (params?.metricCode) query.set('metricCode', params.metricCode);
@@ -54,6 +54,7 @@ export const measurementApi = {
     return request<MeasurementPageResponse>(path, {
       method: 'GET',
       requiresAuth: true,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}),
     });
   },
 
@@ -70,11 +71,12 @@ export const measurementApi = {
   /**
    * Record a new body measurement.
    */
-  async recordMeasurement(data: RecordMeasurementRequest): Promise<Measurement> {
+  async recordMeasurement(data: RecordMeasurementRequest, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<Measurement> {
     return request<Measurement>('/measurements', {
       method: 'POST',
       requiresAuth: true,
       body: data,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
     });
   },
 

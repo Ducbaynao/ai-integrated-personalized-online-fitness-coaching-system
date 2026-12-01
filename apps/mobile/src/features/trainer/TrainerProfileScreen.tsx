@@ -1,6 +1,7 @@
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { AppButton } from '@/design-system/components/AppButton';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { BodyMap } from '@/features/measurements/BodyMap';
 import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { personalInitials } from '@/features/student/personalProfileData';
 import { StudentLogoutAction } from '@/features/student/StudentLogoutAction';
@@ -1531,6 +1532,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
             </View>
           )}
         </View>
+        <BodyMap />
         <StudentLogoutAction isDark={false} />
       </ScrollView>
     </KeyboardAvoidingView>
