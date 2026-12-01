@@ -40,3 +40,22 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Coach proposals | Published Workout source version and whole schedule decision; strategic Nutrition decision is separate | CoachProposalModal; no actual workout or Food Log on accept |
 | Home reschedule | Recorded timezone/offsets, optimistic version, server conflicts and supervision | MonthlyDiaryCalendar, CoachRescheduleModal; tap alternative and pointer/timer ownership |
 | Human Chat / QR | Actual period/participant, session guards, real codec/scanner, existing reconnect | CoachChatModal / ChatScreens, CoachingQrScannerScreen; web preview evidence is not native-device PASS |
+
+### Wave 6 frontend trace
+
+| Surface / interaction | Contract and invariant | Verification boundary |
+|---|---|---|
+| Student Chatbot / F01 question | POST /ai/knowledge/query; 5–1000 Unicode code points; general-only payload; no Apply | Session/request/conversation guards, explicit retry, no automatic POST replay |
+| Answer and sources | F01 INFORMATION / INSUFFICIENT_DATA / BLOCKED, run status and metadata | No fixture answers; simulated labelled; only validated HTTPS URLs supplied by API become links |
+| Draft/history/new conversation | Authenticated app-layout memory scope; GET AI Run is metadata only | Tabs retain draft; logout/capability epoch clears; confirmed local reset preserves server records |
+| Cross-wave navigation | Existing five-tab navigation and AI-tool routes retained | Focused Home/Workout/Nutrition/Personal/Coach/AI regressions; runtime layers reported separately |
+
+## GymStar 3.10 — V310-01 (01/12/2026)
+
+| Yêu cầu | Source / màn | Implementation | Verification |
+|---|---|---|---|
+| 5 tab mới, shell chung | index.html/unified-role.js; ST-01/TR-01 | TabRouter/StudentTabPager/StudentBottomNav; `/personalize`, `/messages` | Focused real Navigator tests; browser/native NOT RUN |
+| Home hai chart và lịch chỉ đọc | index #home-page; home-dashboard.js | StudentDailyDiaryHome, HomeMetricCards/Detail, HomeScheduleTimeline, ReadOnlyScheduleCalendar | Unit/component checks; no actual/plan merge; visual NOT RUN |
+| Giữ quyền và luồng cũ | Session + domain contracts | Student-only diary queries, Trainer-only general F01, `/diary`, catalog/coach Stack | Guard/legacy logger/navigation/chat tests; no QA data mutation |
+| Theme cuối cùng | Chủ dự án 01/12 | Existing light lock + controlled product palette | Source/tests; no dark Chatbot/QR implementation |
+| Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-02..06 chưa triển khai; dừng gate 01 |

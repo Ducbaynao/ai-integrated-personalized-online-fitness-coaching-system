@@ -1,319 +1,116 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { getAuthSessionBinding } from '@/services/apiClient';
-import type { NutritionDraftStore } from './components/DayNutritionLogger';
+import moment from 'moment-timezone';
 import { useAuth } from '@/features/auth/AuthContext';
 import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import {
-  STUDENT_BOTTOM_NAV_CLEARANCE,
-  StudentBottomNav,
-} from '@/design-system/components/StudentBottomNav';
+import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { colors } from '@/design-system/tokens/colors';
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { layout } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { buildMonthDayBuckets, getTodayInTimezone, resolveDiaryTimezone } from './dailyDiaryCalendar';
+import { dailyDiaryQueryKeys, useDiaryMonthSchedule, useSevenDayEnergy, useSevenDayWeight } from './dailyDiaryQueries';
+import { useStudentTabShell } from './StudentTabShellContext';
 import { DEFAULT_APP_TIMEZONE, formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
-import {
-  buildMonthDayBuckets,
-  getTodayInTimezone,
-  resolveDiaryTimezone,
-} from './dailyDiaryCalendar';
-import {
-  dailyDiaryQueryKeys,
-  useDiaryExecutions,
-  useDiaryMonthSchedule,
-  useDiaryMonthNutrition,
-  useSevenDayEnergy,
-  useSevenDayWeight,
-} from './dailyDiaryQueries';
-import { WeightSummaryCard } from './components/WeightSummaryCard';
-import { EnergySummaryCard } from './components/EnergySummaryCard';
-import { MonthlyDiaryCalendar } from './components/MonthlyDiaryCalendar';
-import { CoachRescheduleModal } from './coach/CoachRescheduleModal';
-import { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
-import { DayDiaryModal } from './components/DayDiaryModal';
+import { GymStarSheet } from './components/GymStarSheet';
+import { ReadOnlyScheduleCalendar } from './components/ReadOnlyScheduleCalendar';
+import { HomeMetricCards, HomeMetricDetail } from './components/HomeMetricCards';
+import { HomeScheduleTimeline } from './components/HomeScheduleTimeline';
 
-export function StudentDailyDiaryHome() {
-  const router = useRouter();
-  const client = useQueryClient();
-  const { user } = useAuth();
-  const studentId = user?.id ?? '';
-  const binding = getAuthSessionBinding();
-  const draftSession = studentId + ':' + binding.authEpoch + ':' + binding.capabilityEpoch;
-  const drafts = useMemo(() => ({ session: draftSession, store: new Map() as NutritionDraftStore }), [draftSession]);
-
-  const hasStudent = Boolean(user?.capabilities?.hasStudentProfile);
-  // Existing Nutrition/F06 and Measurements writers retain their own flows. Refetch this
-  // actor's diary on return so those successful writes appear without waiting for staleTime.
-  useFocusEffect(useCallback(() => {
-    if (hasStudent && studentId) {
-      void client.invalidateQueries({
-        queryKey: dailyDiaryQueryKeys.all,
-        predicate: (query) => query.queryKey.includes(studentId),
-      });
-    }
-  }, [client, hasStudent, studentId]));
-  const isDualRole =
-    Boolean(user?.capabilities?.hasStudentProfile) &&
-    Boolean(user?.capabilities?.hasTrainerProfile);
-
-  const diaryTimezone = resolveDiaryTimezone(user?.timezone);
-  const todayKey = useMemo(() => getTodayInTimezone(diaryTimezone), [diaryTimezone]);
-  const [initialYear, initialMonth] = useMemo(() => {
-    const [y, m] = todayKey.split('-').map(Number);
-    return [y || new Date().getFullYear(), (m ? m - 1 : new Date().getMonth())];
-  }, [todayKey]);
-
-  const [year, setYear] = useState(initialYear);
-  const [monthIndex, setMonthIndex] = useState(initialMonth);
-  const [moving, setMoving] = useState(false);
-  const [moveRequest, setMoveRequest] = useState<{ items: PlannedWorkoutOccurrence[]; destinationDay?: string } | null>(null);
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-
-  const weightQuery = useSevenDayWeight(studentId, todayKey, diaryTimezone, hasStudent);
-  const energyQuery = useSevenDayEnergy(studentId, todayKey, diaryTimezone, hasStudent);
-  const scheduleQuery = useDiaryMonthSchedule(studentId, year, monthIndex, diaryTimezone, hasStudent);
-  const monthNutritionQuery = useDiaryMonthNutrition(studentId, year, monthIndex, diaryTimezone, hasStudent);
-  const executionsQuery = useDiaryExecutions(studentId, hasStudent);
-
-  const monthBuckets = useMemo(() => {
-    const base = buildMonthDayBuckets(
-      year,
-      monthIndex,
-      scheduleQuery.data ?? [],
-      executionsQuery.data ?? [],
-      diaryTimezone
-    );
-    for (const date of monthNutritionQuery.data ?? []) {
-      if (base[date]) base[date].hasLoggedWorkout = true;
-    }
-    return base;
-  }, [year, monthIndex, scheduleQuery.data, executionsQuery.data, monthNutritionQuery.data, diaryTimezone]);
-
-  const handleChangeMonth = (delta: number) => {
-    const d = new Date(year, monthIndex + delta, 1);
-    setYear(d.getFullYear());
-    setMonthIndex(d.getMonth());
-  };
-
-  const handleJumpToday = () => {
-    const [y, m] = todayKey.split('-').map(Number);
-    if (y && m) {
-      setYear(y);
-      setMonthIndex(m - 1);
-    }
-  };
-
-  return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <ScrollView
-        testID="student-daily-diary-home"
-        scrollEnabled={!moving}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
-        ]}
-      >
-        <View style={[styles.content, { maxWidth: layout.mobileContentMaxWidth }]}>
-          {isDualRole ? <CapabilitySwitcher /> : null}
-
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <Text style={styles.eyebrow}>NHỊP TẬP</Text>
-              <Text testID="home-greeting" accessibilityRole="header" style={styles.title}>
-                Chào {user?.displayName || 'bạn'}!
-              </Text>
-              <Text style={styles.subtitle}>Mỗi ngày, tốt hơn.</Text>
-              {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? (
-                <Text style={styles.timezoneNote}>
-                  Múi giờ tài khoản: {formatTimezoneDisplay(user.timezone)}
-                </Text>
-              ) : null}
-            </View>
-
-            <View style={styles.headerActions}>
-              <Pressable
-                testID="home-notifications-button"
-                accessibilityRole="button"
-                accessibilityLabel="Thông báo"
-                onPress={() => router.push('/notifications' as never)}
-                style={styles.headerIconBtn}
-              >
-                <AppIcon name="bell" size={22} color={colors.brand[700]} />
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.statsSection}>
-            <View style={styles.sectionHead}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>
-                Nhịp độ của bạn
-              </Text>
-              <View style={styles.tag}>
-                <Text style={styles.tagText}>7 ngày gần nhất</Text>
-              </View>
-            </View>
-
-            <WeightSummaryCard
-              summary={weightQuery.data}
-              isLoading={weightQuery.isPending}
-              isError={weightQuery.isError}
-              onRetry={() => void weightQuery.refetch()}
-              onPress={() => router.push('/measurements' as never)}
-            />
-
-            <EnergySummaryCard
-              energy={energyQuery.data}
-              todayKey={todayKey}
-              isLoading={energyQuery.isPending}
-              isError={energyQuery.isError}
-              onRetry={() => void energyQuery.refetch()}
-              onPress={() => router.push('/nutrition' as never)}
-            />
-          </View>
-
-          <MonthlyDiaryCalendar
-            key={draftSession}
-            moveContext={draftSession + ':' + diaryTimezone}
-            onMoveActive={setMoving}
-            onMove={(items, destinationDay) => setMoveRequest({ items, destinationDay })}
-            year={year}
-            monthIndex={monthIndex}
-            todayKey={todayKey}
-            buckets={monthBuckets}
-            isLoading={scheduleQuery.isPending || executionsQuery.isPending || monthNutritionQuery.isPending}
-            isError={scheduleQuery.isError || executionsQuery.isError || monthNutritionQuery.isError}
-            onRetry={() => {
-              void scheduleQuery.refetch();
-              void executionsQuery.refetch();
-              void monthNutritionQuery.refetch();
-            }}
-            onChangeMonth={handleChangeMonth}
-            onJumpToday={handleJumpToday}
-            onSelectDay={(dateKey) => setSelectedDay(dateKey)}
-          />
-
-          <Text style={styles.footerHint}>
-            Một ngày, một nơi cho tập luyện và ăn uống.
-          </Text>
-        </View>
-      </ScrollView>
-
-      {moveRequest ? <CoachRescheduleModal studentId={studentId} {...moveRequest} onClose={() => setMoveRequest(null)} onApplied={() => { setMoveRequest(null); void scheduleQuery.refetch(); }} /> : null}
-      {selectedDay ? (
-        <DayDiaryModal
-          visible
-          nutritionDraftStore={drafts.store}
-          dateKey={selectedDay}
-          todayKey={todayKey}
-          studentId={studentId}
-          timezone={diaryTimezone}
-          userTimezone={user?.timezone}
-          bucket={monthBuckets[selectedDay]}
-          onClose={() => setSelectedDay(null)}
-          onOpenOccurrence={(occurrenceId) => {
-            setSelectedDay(null);
-            router.push(`/workouts/schedule/${occurrenceId}` as never);
-          }}
-          onOpenExecution={(executionId) => {
-            setSelectedDay(null);
-            router.push(`/workouts/${executionId}` as never);
-          }}
-          onOpenWorkoutPlans={() => {
-            setSelectedDay(null);
-            router.push('/workout-plans' as never);
-          }}
-          onOpenNutritionDay={(day, tz) => {
-            setSelectedDay(null);
-            router.push({ pathname: '/nutrition', params: { day, timezone: tz } } as never);
-          }}
-          onOpenMeasurements={() => {
-            setSelectedDay(null);
-            router.push('/measurements' as never);
-          }}
-        />
-      ) : null}
-
-      <StudentBottomNav activeTab="home" variant="light" />
-    </SafeAreaView>
-  );
+export function homeDateLabel(day: string, today: string) {
+  const label = day === today ? 'Hôm nay' : day === moment(today).subtract(1, 'day').format('YYYY-MM-DD') ? 'Hôm qua' : null;
+  return label ? `${label} · ${moment(day).format('DD/MM')}` : moment(day).format('DD/MM/YYYY');
 }
 
+export function StudentDailyDiaryHome() {
+  const { user, activeCapability } = useAuth();
+  const client = useQueryClient();
+  const shell = useStudentTabShell();
+  // Sharing the shell never grants Student authority to a Trainer.
+  const canReadOwnDiary = activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile);
+  const timezone = resolveDiaryTimezone(user?.timezone);
+  const [now, setNow] = useState(() => new Date());
+  const today = getTodayInTimezone(timezone, now);
+  const [day, setDay] = useState(today);
+  const [followToday, setFollowToday] = useState(true);
+  const selectedDay = followToday ? today : day;
+  const [sheet, setSheet] = useState<'calendar' | 'weight' | 'energy' | null>(null);
+  const [browse, setBrowse] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 }));
+  const weightOpener = useRef<React.ComponentRef<typeof View>>(null);
+  const dateOpener = useRef<React.ComponentRef<typeof View>>(null);
+  const origin = useRef<'calendar' | 'weight' | 'energy' | null>(null);
+  const metricOpener = useRef<React.ComponentRef<typeof View>>(null);
+
+  useFocusEffect(useCallback(() => {
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, [setNow]));
+  useFocusEffect(useCallback(() => {
+    if (canReadOwnDiary) void client.invalidateQueries({ queryKey: dailyDiaryQueryKeys.all, predicate: q => q.queryKey.includes(user?.id ?? '') });
+  }, [canReadOwnDiary, client, user?.id]));
+  useEffect(() => {
+    if (!shell || !sheet) return;
+    shell.acquireSwipeLock('home-v310-sheet');
+    return () => shell.releaseSwipeLock('home-v310-sheet');
+  }, [shell, sheet]);
+  const open = (kind: 'calendar' | 'weight' | 'energy') => {
+    origin.current = kind;
+    if (kind === 'calendar') setBrowse({ year: Number(selectedDay.slice(0, 4)), month: Number(selectedDay.slice(5, 7)) - 1 });
+    setSheet(kind);
+  };
+  const close = () => {
+    setSheet(null);
+    const ref = origin.current === 'calendar' ? dateOpener : origin.current === 'weight' ? weightOpener : metricOpener;
+    // RN Web host refs expose focus; native accessibility is managed by Modal.
+    (ref.current as unknown as { focus?: () => void } | null)?.focus?.();
+  };
+  const chooseDay = (key: string) => { setDay(key); setFollowToday(key === today); };
+  const year = Number(selectedDay.slice(0, 4)), month = Number(selectedDay.slice(5, 7)) - 1;
+  const schedule = useDiaryMonthSchedule(user?.id ?? '', year, month, timezone, canReadOwnDiary);
+  const calendar = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, canReadOwnDiary && sheet === 'calendar');
+  const weight = useSevenDayWeight(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
+  const energy = useSevenDayEnergy(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
+  const buckets = useMemo(() => buildMonthDayBuckets(year, month, schedule.data ?? [], [], timezone), [year, month, schedule.data, timezone]);
+  const calendarBuckets = useMemo(() => buildMonthDayBuckets(browse.year, browse.month, calendar.data ?? [], [], timezone), [browse, calendar.data, timezone]);
+  // Disabled queries are not loading forever on Trainer-only accounts.
+  const unavailable = { data: undefined, isPending: false, isError: false, refetch: () => {} };
+
+  return <SafeAreaView edges={['top']} style={styles.screen}>
+    <ScrollView testID="student-daily-diary-home" contentContainerStyle={styles.scroll}>
+      <View style={styles.phone}>
+        <View pointerEvents="none" style={styles.gradient} />
+        <Text testID="home-greeting" accessibilityRole="header" style={styles.brand}>GymStar</Text>
+        {user?.capabilities?.hasStudentProfile && user?.capabilities?.hasTrainerProfile ? <CapabilitySwitcher /> : null}
+        <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} />
+        <View style={styles.section}>
+          <View style={styles.dateNav}>
+            <Pressable testID="home-prev-day" accessibilityRole="button" accessibilityLabel="Ngày trước" onPress={() => chooseDay(moment(selectedDay).subtract(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>
+            <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={() => open('calendar')} style={styles.dateButton}><AppIcon name="calendar" size={16} color={colors.neutral[700]} /><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text></Pressable>
+            <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
+          </View>
+          {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
+          <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now} occurrences={buckets[selectedDay]?.plannedOccurrences ?? []} loading={schedule.isPending} error={schedule.isError} enabled={canReadOwnDiary} onRetry={() => void schedule.refetch()} />
+        </View>
+      </View>
+    </ScrollView>
+    {sheet ? <GymStarSheet title={sheet === 'calendar' ? 'Chọn ngày' : sheet === 'weight' ? 'Cân nặng' : 'Năng lượng đã ghi'} onClose={close}>
+      {sheet === 'calendar' ? <ReadOnlyScheduleCalendar year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && calendar.isPending} error={canReadOwnDiary && calendar.isError} onRetry={() => void calendar.refetch()} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+        : <HomeMetricDetail kind={sheet} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} />}
+    </GymStarSheet> : null}
+    {!shell?.hostedInTabs ? <StudentBottomNav activeTab="home" /> : null}
+  </SafeAreaView>;
+}
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#FAF9FD',
-  },
-  scrollContent: {
-    padding: layout.mobileScreenPadding,
-    alignItems: 'center',
-  },
-  content: {
-    width: '100%',
-    gap: spacing.lg,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-  },
-  headerText: { flex: 1, gap: 2 },
-  eyebrow: {
-    fontFamily: fontFamily.bold,
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 1.5,
-    color: '#7055DB',
-  },
-  title: {
-    ...typography.h1,
-    color: '#25223A',
-  },
-  subtitle: {
-    ...typography.bodySmall,
-    color: '#777488',
-  },
-  timezoneNote: {
-    ...typography.caption,
-    color: '#59458C',
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  headerIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 16,
-    backgroundColor: colors.brand[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statsSection: { gap: spacing.md },
-  sectionHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sectionTitle: { ...typography.h3, color: '#25223A' },
-  tag: {
-    backgroundColor: '#EEEBF8',
-    borderRadius: 6,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  tagText: { ...typography.caption, color: '#6F638C' },
-  footerHint: {
-    ...typography.caption,
-    color: '#777488',
-    textAlign: 'center',
-    marginTop: spacing.xs,
-  },
+  screen: { flex: 1, backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
+  phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, paddingHorizontal: layout.prototypeScreenPadding, paddingTop: 25, minHeight: 500 },
+  gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 260, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientMid} 32%, ${colors.dashboard.gradientEnd} 68%, ${colors.neutral[50]} 100%)` },
+  brand: { fontFamily: fontFamily.bold, color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },
+  section: { marginTop: 22 }, dateNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
+  timezone: { ...typography.caption, color: colors.neutral[500], textAlign: 'center', marginBottom: 8 },
+  arrow: { minWidth: 44, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200] },
+  arrowText: { color: colors.neutral[700], fontSize: 24 }, dateButton: { flexDirection: 'row', flex: 1, justifyContent: 'center', alignItems: 'center', gap: 6, minHeight: 44 }, date: { ...typography.caption, color: colors.neutral[700], flexShrink: 1, textAlign: 'center' },
 });

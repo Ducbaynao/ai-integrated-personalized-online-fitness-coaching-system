@@ -7,6 +7,6 @@ import { StudentChangeProposalsScreen } from '@/features/workout-schedule-change
 export default function WorkoutChangeProposalsRoute() {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   return <StudentChangeProposalsScreen />;
 }

@@ -12,7 +12,7 @@ export default function TrainerOnboardingRoute() {
 
   // If user already has trainer profile, redirect to (app)
   if (user?.capabilities?.hasTrainerProfile) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <TrainerOnboardingScreen />;

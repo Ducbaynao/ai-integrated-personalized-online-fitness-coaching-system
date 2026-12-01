@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppButton } from '@/design-system/components/AppButton';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';

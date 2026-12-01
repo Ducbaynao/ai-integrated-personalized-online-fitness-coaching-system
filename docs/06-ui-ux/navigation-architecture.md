@@ -1,5 +1,13 @@
 # Navigation Architecture
 
+## GymStar 3.10 — V310-01, 01/12/2026 (chưa QA duyệt)
+
+Mapping hiện hành của checkout này thay các danh sách bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend, không thêm hồ sơ Student cho Trainer. Trainer Home không mở dashboard riêng.
+
+Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Các route ghi nhật ký/nutrition/workout giữ nguyên; `/diary` giữ màn ngày cũ, điểm vào UI còn chờ chủ dự án chốt. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
+
+Giữ UI19-006: `routeNames` xác định thứ tự; `routes[index]` xác định route/content; JUMP_TO tạo lazy destination và giải quyết queued intent, kể cả same-tab; pager không tạo Stack cho mỗi tab. Web capture chặn click sau swipe, nhả lại cho tap/keyboard mới. Calendar/modal, Chatbot input và Trainer profile edit/upload giữ swipe lock có cleanup; bar vẫn bấm được. Focused tests không chứng minh browser hit-testing/animation. Browser của chat bị từ chối quyền; Web visual/native đều NOT RUN. [Ma trận/gate đầy đủ](../07-development/gymstar-v310-implementation.md).
+
 ## F12 Coaching QR — Phase 2 design approved 25/11/2026 (PLANNED)
 
 ST-17 “Tìm PT” và TR-01/TR-02 “Tìm học viên” mở shared `/(app)/coaching/qr` (SH-07), camera/ảnh → backend resolve → `/(app)/coaching/qr-profile` (SH-09) → explicit B03 request/invitation. `/(app)/coaching/my-qr` (SH-08) hiển thị/lưu QR backend thật theo tư cách. Đây là route dự kiến. Giữ tương thích entry `/coaching/trainers` và `/coaching/invite` khi thay UI tên/email. Link QR ngoài app đi qua auth/context/resolve, không tự gửi/accept hoặc mở health-data scope; logout/đổi account xóa preview. [Kế hoạch F12 Dev A](../07-development/features/phase-2-dev-a-coaching-qr.md).

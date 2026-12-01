@@ -9,8 +9,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage, experienceLabels, genderLabels } from '@/localization/displayLabels';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -124,7 +124,7 @@ export function StudentOnboardingScreen() {
 
       await studentProfileApi.createStudentProfile(payload);
       await refreshUser('STUDENT');
-      router.replace('/(app)');
+      router.replace('/(app)/(tabs)');
     } catch (err) {
       if (err instanceof ApiError) {
         // Recovery logic for 409 Conflict: single refreshUser() check
@@ -132,7 +132,7 @@ export function StudentOnboardingScreen() {
           try {
             const refreshed = await refreshUser('STUDENT');
             if (refreshed?.capabilities?.hasStudentProfile) {
-              router.replace('/(app)');
+              router.replace('/(app)/(tabs)');
               return;
             }
           } catch {

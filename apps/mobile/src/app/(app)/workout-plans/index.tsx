@@ -7,6 +7,6 @@ import { StudentWorkoutPlansScreen } from '@/features/workout-plan/StudentWorkou
 export default function WorkoutPlansRoute() {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   return <StudentWorkoutPlansScreen />;
 }

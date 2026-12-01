@@ -1,10 +1,12 @@
+import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View, Platform, useColorScheme } from 'react-native';
+import { ScrollView, Text, TextInput, View, Platform, Pressable } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +18,7 @@ import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
 import { appointmentApi } from '@/services/appointmentApi';
 import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
-import { getSemanticColors } from '@/design-system/tokens/colors';
+import { colors, getSemanticColors } from '@/design-system/tokens/colors';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useChatUpdates } from './useChatUpdates';
@@ -57,7 +59,7 @@ function useActor() {
   return { actor: user?.id ?? '', role: activeCapability ?? '' };
 }
 
-export function ChatInboxScreen() {
+export function ChatInboxScreen({ tabPresentation = false }: { tabPresentation?: boolean } = {}) {
   const { actor, role } = useActor();
   useChatUpdates(actor, role);
   const router = useRouter();
@@ -73,9 +75,9 @@ export function ChatInboxScreen() {
   const concealed = query.isError && query.error instanceof ApiError && [403, 404].includes(query.error.status);
   const cache = useQueryClient();
   useEffect(() => { if (concealed) cache.removeQueries({ queryKey: ['chat', actor, role] }); }, [concealed, actor, role, cache]);
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-inbox" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="chat" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Tin nhắn</Text></View>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch sử được kiểm tra quyền khi tải. Tin nhắn mới chỉ đến từ kỳ huấn luyện hiện hành.</Text>
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-inbox" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: tabPresentation ? layout.prototypeContentMaxWidth : layout.mobileContentMaxWidth, alignSelf: 'center', paddingBottom: tabPresentation ? STUDENT_BOTTOM_NAV_CLEARANCE : spacing.xl, ...(tabPresentation ? { backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0px, ${colors.dashboard.gradientMid} 100px, ${colors.neutral[50]} 290px)` } : {}) }]}>
+    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><Text accessibilityRole="header" style={[styles.title, { color: tabPresentation ? theme.textOnPrimary : theme.textPrimary, flex: 1 }]}>Tin nhắn</Text>{tabPresentation ? <><Pressable accessibilityRole="button" accessibilityLabel="Quét QR huấn luyện" onPress={() => router.push('/coaching/qr' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="qr" color={theme.textOnPrimary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Quan hệ huấn luyện" onPress={() => router.push('/coaching' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="coaching" color={theme.textOnPrimary} /></Pressable></> : null}</View>
+    {!tabPresentation ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch sử được kiểm tra quyền khi tải. Tin nhắn mới chỉ đến từ kỳ huấn luyện hiện hành.</Text> : null}
     <NavigationAction onPress={() => router.push('/notifications' as never)} title="Thông báo" accessibilityLabel="Thông báo" icon="bell" />
     {query.isPending ? <AppCard state="loading" title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" title="Không thể tải hội thoại" message={errorText(query.error)} onRetry={() => query.refetch()} /> : null}

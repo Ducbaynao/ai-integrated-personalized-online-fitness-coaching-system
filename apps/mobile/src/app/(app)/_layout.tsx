@@ -1,4 +1,6 @@
 import React from 'react';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
 import { Redirect, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
@@ -6,7 +8,8 @@ import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
 import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
 
 export default function AppLayout() {
-  const { status, user, isLoading } = useAuth();
+  const { status, user, isLoading, activeCapability } = useAuth();
+  const binding = getAuthSessionBinding();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ c?: string; v?: string; targetRole?: string }>();
 
@@ -32,19 +35,16 @@ export default function AppLayout() {
   }
 
   return (
+    <ChatbotSessionProvider key={[user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':')}>
     <Stack
       screenOptions={{
         headerShown: false,
       }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="chatbot" />
-      <Stack.Screen name="coach" />
-      <Stack.Screen name="profile" />
+      <Stack.Screen name="(tabs)" />
       <Stack.Screen name="trainer-profile" />
       <Stack.Screen name="goals/index" />
       <Stack.Screen name="goals/[goalId]" />
       <Stack.Screen name="goal-proposals/[proposalId]" />
-      <Stack.Screen name="exercises/index" />
       <Stack.Screen name="exercises/[exerciseId]" />
       <Stack.Screen name="coaching/index" />
       <Stack.Screen name="coaching/trainers" />
@@ -111,6 +111,6 @@ export default function AppLayout() {
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
-    </Stack>
+    </Stack></ChatbotSessionProvider>
   );
 }

@@ -3,12 +3,17 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
+import {
+  STUDENT_TAB_ROUTES,
+  useStudentTabShell,
+  type StudentTabKey,
+} from '@/features/daily-diary/StudentTabShellContext';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { colors } from '../tokens/colors';
 import { radius } from '../tokens/radius';
 import { layout, spacing } from '../tokens/spacing';
 
-export type StudentTabKey = 'home' | 'library' | 'chatbot' | 'coach' | 'profile';
+export type { StudentTabKey };
 
 export const STUDENT_BOTTOM_NAV_CLEARANCE = 112;
 
@@ -21,45 +26,50 @@ type StudentBottomNavItem = {
 };
 
 export const STUDENT_NAV_ITEMS: readonly StudentBottomNavItem[] = [
-  { key: 'home', label: 'Trang chủ', route: '/(app)', icon: 'home', testID: 'student-tab-home' },
-  { key: 'library', label: 'Thư viện bài tập', route: '/(app)/exercises', icon: 'workout', testID: 'student-tab-library' },
-  { key: 'chatbot', label: 'Chatbot', route: '/(app)/chatbot', icon: 'chatbot', testID: 'student-tab-chatbot' },
-  { key: 'coach', label: 'Huấn luyện viên', route: '/(app)/coach', icon: 'coaching', testID: 'student-tab-coach' },
-  { key: 'profile', label: 'Cá nhân', route: '/(app)/profile', icon: 'profile', testID: 'student-tab-profile' },
+  { key: 'home', label: 'Trang chủ', route: STUDENT_TAB_ROUTES.home, icon: 'home', testID: 'student-tab-home' },
+  { key: 'personalize', label: 'Cá nhân hóa lịch tập và bữa ăn', route: STUDENT_TAB_ROUTES.personalize, icon: 'calendarAdd', testID: 'student-tab-personalize' },
+  { key: 'chatbot', label: 'Chatbot', route: STUDENT_TAB_ROUTES.chatbot, icon: 'chatbot', testID: 'student-tab-chatbot' },
+  { key: 'messages', label: 'Tin nhắn', route: STUDENT_TAB_ROUTES.messages, icon: 'chat', testID: 'student-tab-messages' },
+  { key: 'profile', label: 'Cá nhân', route: STUDENT_TAB_ROUTES.profile, icon: 'profile', testID: 'student-tab-profile' },
 ];
 
 export type StudentBottomNavProps = {
   activeTab: StudentTabKey;
-  variant?: 'light' | 'dark' | 'qr';
+  variant?: 'light';
+  allowActiveTabPress?: boolean;
 };
 
-export function StudentBottomNav({ activeTab, variant = 'light' }: StudentBottomNavProps) {
+export function StudentBottomNav({ activeTab, allowActiveTabPress = false }: StudentBottomNavProps) {
   const router = useRouter();
+  const tabShell = useStudentTabShell();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, right: 0, bottom: 0, left: 0 };
   const { status, user, activeCapability } = useAuth();
 
   if (
     status !== 'AUTHENTICATED' ||
-    activeCapability !== 'STUDENT' ||
-    !user?.capabilities?.hasStudentProfile
+    !(activeCapability === 'STUDENT' ? user?.capabilities?.hasStudentProfile
+      : activeCapability === 'TRAINER' && user?.capabilities?.hasTrainerProfile)
   ) {
     return null;
   }
 
-  const isDarkNav = variant === 'dark';
-  const isQrNav = variant === 'qr';
-  const barBackground = isDarkNav ? '#080808' : isQrNav ? '#263536' : '#FFFFFF';
-  const barBorder = isDarkNav ? '#232323' : isQrNav ? '#526060' : colors.neutral[200];
-  const inactiveIcon = isDarkNav ? '#888888' : isQrNav ? '#C4CECE' : '#8D889D';
-  const activeIcon = isQrNav ? colors.neutral[0] : colors.brand[600];
-  const activeSurface = isDarkNav ? '#202020' : isQrNav ? '#FFFFFF20' : colors.brand[50];
-  const chatbotBg = isDarkNav ? '#315EFB' : colors.brand[500];
-  const chatbotBorder = isDarkNav ? '#000000' : isQrNav ? '#304040' : colors.neutral[50];
+  // Đợt 7A UI19-002: Unified Light Mode across all 5 Student tabs & nav.
+  const barBackground = colors.neutral[0];
+  const barBorder = colors.neutral[200];
+  const inactiveIcon = '#8D889D';
+  const activeIcon = colors.brand[600];
+  const activeSurface = colors.brand[50];
+  const chatbotBg = colors.brand[500];
+  const chatbotBorder = colors.neutral[50];
 
   const handleNavigate = (item: StudentBottomNavItem) => {
-    if (item.key === activeTab && item.key !== 'library' && item.key !== 'coach') {
+    if (tabShell?.hostedInTabs) {
+      // Let TabRouter resolve queued taps, including the currently rendered tab.
+      // A render-time same-tab guard can drop the final tap in a rapid sequence.
+      tabShell.navigateToTab(item.key);
       return;
     }
+    if (item.key === activeTab && !allowActiveTabPress) return;
     router.replace(item.route as never);
   };
 
@@ -81,7 +91,7 @@ export function StudentBottomNav({ activeTab, variant = 'light' }: StudentBottom
           {
             backgroundColor: barBackground,
             borderColor: barBorder,
-            maxWidth: layout.mobileContentMaxWidth,
+            maxWidth: layout.prototypeContentMaxWidth,
           },
         ]}
       >
@@ -133,8 +143,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     alignItems: 'center',
-    paddingHorizontal: spacing.sm,
     paddingTop: spacing.xs,
+    backgroundColor: colors.neutral[0],
+    borderTopWidth: 1,
+    borderColor: colors.neutral[200],
     pointerEvents: 'box-none',
   },
   bar: {
@@ -142,9 +154,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderWidth: 1,
-    borderRadius: radius.xl,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     shadowColor: '#302542',
     shadowOffset: { width: 0, height: -4 },

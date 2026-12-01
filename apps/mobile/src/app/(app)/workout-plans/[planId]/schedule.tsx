@@ -8,6 +8,6 @@ export default function StudentConfirmBatchRoute() {
   const { user, isLoading } = useAuth();
   const { planId } = useLocalSearchParams<{ planId: string }>();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user) || !planId || typeof planId !== 'string') return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user) || !planId || typeof planId !== 'string') return <Redirect href="/(app)/(tabs)" />;
   return <StudentConfirmBatchScreen key={`${user?.id}:${planId}`} planId={planId} />;
 }

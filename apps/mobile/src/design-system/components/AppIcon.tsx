@@ -2,8 +2,14 @@ import React from 'react';
 import { View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { iconSize } from '../tokens/spacing';
+import { colors } from '../tokens/colors';
 
 const symbols = {
+  menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
+  compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },
+  microphone: { ios: 'mic', android: 'mic', web: 'mic' },
+  send: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
+  voice: { ios: 'waveform', android: 'graphic_eq', web: 'graphic_eq' },
   like: { ios: 'hand.thumbsup', android: 'thumb_up', web: 'thumb_up' },
   qr: { ios: 'qrcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' },
   flash: { ios: 'bolt', android: 'flash_on', web: 'flash_on' },
@@ -12,6 +18,7 @@ const symbols = {
   down: { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' },
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   calendar: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
+  calendarAdd: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
   back: { ios: 'arrow.left', android: 'arrow_back', web: 'arrow_back' },
   refresh: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
   chat: { ios: 'bubble.left.and.bubble.right', android: 'chat_bubble_outline', web: 'chat_bubble_outline' },
@@ -51,7 +58,13 @@ export type AppIconName = keyof typeof symbols;
 export function AppIcon({ name, color, size = iconSize.medium }: { name: AppIconName; color: string; size?: number }) {
   return (
     <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ pointerEvents: 'none' }}>
-      <SymbolView name={symbols[name]} size={size} tintColor={color} weight="regular" />
+      {name === 'calendarAdd' ? <View style={{ width: size, height: size }}>
+        <SymbolView name={symbols.calendarAdd} size={size} tintColor={color} weight="regular" />
+        <View style={{ position: 'absolute', right: -1, bottom: -1, width: size * 0.5, height: size * 0.5, borderRadius: 3, backgroundColor: colors.neutral[0], alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', width: size * 0.36, height: 1.8, backgroundColor: color }} />
+          <View style={{ position: 'absolute', width: 1.8, height: size * 0.36, backgroundColor: color }} />
+        </View>
+      </View> : <SymbolView name={symbols[name]} size={size} tintColor={color} weight="regular" />}
     </View>
   );
 }

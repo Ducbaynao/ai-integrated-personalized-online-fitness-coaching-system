@@ -7,8 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -271,7 +271,7 @@ export function ExerciseCatalogContent({
         refreshControl={
           <RefreshControl
             refreshing={catalog.isRefetching && !catalog.isFetchingNextPage}
-            onRefresh={() => catalog.refetch()}
+            onRefresh={() => { void catalog.refetch(); }}
             tintColor={colors.primary}
           />
         }

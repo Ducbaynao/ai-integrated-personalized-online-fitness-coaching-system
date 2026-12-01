@@ -8,7 +8,7 @@ export default function PlannedWorkoutDetailRoute() {
   const { user, isLoading } = useAuth();
   const { occurrenceId, recommendationId } = useLocalSearchParams<{ occurrenceId: string; recommendationId?: string }>();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   const id = typeof occurrenceId === 'string' ? occurrenceId : '';
   const recId = typeof recommendationId === 'string' ? recommendationId : undefined;
   return <StudentWorkoutScheduleDetailScreen key={`${user?.id}:${id}`} occurrenceId={id} initialRecommendationId={recId} />;

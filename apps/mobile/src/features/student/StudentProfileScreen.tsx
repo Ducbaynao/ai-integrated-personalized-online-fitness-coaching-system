@@ -9,8 +9,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage, experienceLabels, genderLabels, unspecified } from '@/localization/displayLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -282,7 +282,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
             accessibilityRole="button"
             accessibilityLabel="Về Trang chủ"
             style={({ pressed }) => [styles.backButton, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => router.replace('/(app)')}>
+            onPress={() => router.replace('/(app)/(tabs)')}>
             <Text style={[styles.backButtonText, { color: themeColors.primary }]}>
               ← Trang chủ
             </Text>

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, Text, TextInput, View, useColorScheme } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';

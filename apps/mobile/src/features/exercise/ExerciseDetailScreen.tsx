@@ -7,8 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -167,7 +167,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
       router.back();
       return;
     }
-    router.replace('/(app)/exercises');
+    router.replace('/(app)/exercises' as never);
   };
 
   const shell = (content: React.ReactNode) => (
@@ -231,18 +231,18 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   const equipment = uniqueEquipment(detail);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={contentBottomInset > 0 ? ['top'] : undefined} style={[styles.container, { backgroundColor: colors.canvas }]}>
       <DetailHeader colors={colors} onBack={handleBack} />
       <ScrollView
         testID="exercise-detail-scroll"
         contentContainerStyle={[
           styles.content,
-          contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
+          contentBottomInset > 0 ? { paddingBottom: contentBottomInset + spacing.xl } : null,
         ]}
         refreshControl={
           <RefreshControl
             refreshing={detailQuery.isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={() => { void refetch(); }}
             tintColor={colors.primary}
           />
         }>
@@ -444,6 +444,8 @@ const styles = StyleSheet.create({
   },
   backButton: {
     minHeight: layout.minimumTouchTarget,
+    minWidth: layout.minimumTouchTarget,
+    paddingHorizontal: spacing.xs,
     alignSelf: 'flex-start',
     justifyContent: 'center',
   },

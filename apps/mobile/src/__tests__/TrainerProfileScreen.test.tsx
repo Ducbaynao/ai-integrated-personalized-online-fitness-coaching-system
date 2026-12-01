@@ -1,7 +1,8 @@
 import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_DAY } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { StudentTabShellProvider, useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TrainerProfileScreen } from '@/features/trainer/TrainerProfileScreen';
 import { layout } from '@/design-system/tokens/spacing';
@@ -96,12 +97,28 @@ describe('TrainerProfileScreen Component', () => {
     expect(overview.props.accessibilityRole).toBe('button');
     expect(StyleSheet.flatten(overview.props.style).minHeight).toBe(layout.minimumTouchTarget);
     renderer.act(() => { overview.props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-edit-button' }).props.onPress(); });
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    expect(mockReplace).toHaveBeenLastCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenLastCalledWith('/(app)/(tabs)');
   }, 15000);
+
+  it('locks tab swipes while editing and releases the lock when leaving the Trainer profile tab', async () => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValue(mockProfile);
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValue(null);
+    function LockProbe() { return <Text testID="trainer-swipe-lock">{String(useStudentTabShell()?.swipeLocked)}</Text>; }
+    function SharedProfile({ active }: { active: boolean }) {
+      return <StudentTabShellProvider activeTab={active ? 'profile' : 'home'} navigateToTab={jest.fn()}><TrainerProfileScreen isTabActive={active} /><LockProbe /></StudentTabShellProvider>;
+    }
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<SharedProfile active />); });
+    renderer.act(() => tree.root.findByProps({ testID: 'trainer-profile-edit-button' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'trainer-swipe-lock' }).props.children).toBe('true');
+    renderer.act(() => tree.update(<SharedProfile active={false} />));
+    expect(tree.root.findByProps({ testID: 'trainer-swipe-lock' }).props.children).toBe('false');
+    renderer.act(() => tree.unmount());
+  });
 
   it('renders loading state initially and then displays loaded trainer profile details', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);

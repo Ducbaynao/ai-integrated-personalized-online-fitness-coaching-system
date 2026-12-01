@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { Linking, Platform } from 'react-native';
+import { Appearance, Linking, Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -20,7 +22,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { status, user, isLoading, restoreError, retrySessionRestore } = useAuth();
 
   useEffect(() => {
-    const captureUrl = (url: string | null) => {
+    const captureUrl = (url: string | null | undefined) => {
       if (!url || status === 'AUTHENTICATED') return;
       const parsed = parseCoachingQrUri(url);
       if (parsed.ok) {
@@ -75,11 +77,22 @@ export default function RootLayout() {
   // A load error must not block the app: text then falls back to the system font.
   const [fontsLoaded, fontError] = useFonts(appFontAssets);
 
+  useEffect(() => {
+    try {
+      Appearance?.setColorScheme?.('light');
+    } catch {
+      // Ignore in environments where Appearance override is unsupported
+    }
+  }, []);
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RootNavigator fontsReady={fontsLoaded || Boolean(fontError)} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <StatusBar style="dark" />
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RootNavigator fontsReady={fontsLoaded || Boolean(fontError)} />
+        </AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

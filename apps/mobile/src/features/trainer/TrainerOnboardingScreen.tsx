@@ -10,8 +10,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage } from '@/localization/displayLabels';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -83,7 +83,7 @@ export function TrainerOnboardingScreen() {
 
       await trainerProfileApi.createTrainerProfile(payload);
       await refreshUser('TRAINER');
-      router.replace('/(app)');
+      router.replace('/(app)/(tabs)');
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 409) {
@@ -104,7 +104,7 @@ export function TrainerOnboardingScreen() {
           try {
             const refreshed = await refreshUser('TRAINER');
             if (refreshed?.capabilities?.hasTrainerProfile) {
-              router.replace('/(app)');
+              router.replace('/(app)/(tabs)');
               return;
             }
           } catch {

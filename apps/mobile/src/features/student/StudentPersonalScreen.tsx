@@ -1,11 +1,13 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
-import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
+import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
+import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
+import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { AppButton } from '@/design-system/components/AppButton';
 import { DateInputField } from '@/components/ui/DateInputField';
@@ -18,9 +20,10 @@ import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { shouldRetryQuery } from '@/services/queryClient';
 import { ApiError } from '@/types/auth';
 import { StudentProfileResponse } from '@/types/student';
+import { StudentLogoutAction } from './StudentLogoutAction';
 import { createPersonalSaveIntent, executePersonalSave, isDefinitiveProfileFailure, personalDraft, personalInitials, PersonalSaveIntent, validatePersonalDraft } from './personalProfileData';
 
-function PersonalEditor({ name, profile, actorId, onClose, onSaved }: { name: string; profile: StudentProfileResponse; actorId: string; onClose: () => void; onSaved: () => Promise<void> }) {
+function PersonalEditor({ name, profile, actorId, onClose, onSaved, onOpenDetails }: { name: string; profile: StudentProfileResponse; actorId: string; onClose: () => void; onSaved: () => Promise<void>; onOpenDetails: () => void }) {
   const { refreshUser } = useAuth();
   const [draft, setDraft] = useState(() => personalDraft(name, profile));
   const [baselineName, setBaselineName] = useState(name);
@@ -76,6 +79,7 @@ function PersonalEditor({ name, profile, actorId, onClose, onSaved }: { name: st
           <DateInputField isDark={false} testID="personal-dob" label="Ngày sinh" value={draft.dob} onChange={value => setDraft(previous => ({ ...previous, dob: value }))} allowClear disabled={disabled} maxDate={getTodayDateOnly()} />
           <Text style={styles.label}>Kinh nghiệm tập luyện (tháng)</Text><TextInput testID="personal-months" accessibilityLabel="Kinh nghiệm tập luyện (tháng)" style={styles.input} value={draft.months} placeholder="Chưa cập nhật" keyboardType="decimal-pad" editable={!disabled} onChangeText={value => setDraft(previous => ({ ...previous, months: value }))} />
           <Text style={styles.note}>Để trống nếu chưa có dữ liệu. Mục tiêu được quản lý tại mục Mục tiêu tập luyện, với lịch sử phiên bản riêng.</Text>
+          <AppButton isDark={false} testID="personal-details" label="Thông tin hồ sơ chi tiết" variant="secondary" disabled={busy} onPress={onOpenDetails} />
         </ScrollView>
         {error ? <Text testID="personal-save-error" accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         <View style={styles.actions}><View style={styles.action}><AppButton isDark={false} label="Hủy" testID="personal-cancel" variant="secondary" disabled={busy} onPress={close} /></View><View style={styles.action}><AppButton isDark={false} label={uncertain ? 'Thử lại' : 'Lưu'} testID="personal-save" loading={busy} onPress={save} /></View></View>
@@ -87,22 +91,34 @@ function PersonalEditor({ name, profile, actorId, onClose, onSaved }: { name: st
 export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
   const { user } = useAuth();
   const router = useRouter();
+  const tabShell = useStudentTabShell();
   const [editing, setEditing] = useState(false);
   const profile = useQuery({ queryKey: ['personal-profile', user?.id], queryFn: () => studentProfileApi.getMyStudentProfile(), enabled: !!user?.id, retry: shouldRetryQuery });
   const goal = useQuery({ queryKey: ['personal-current-goal', user?.id], queryFn: () => fitnessGoalApi.getCurrentGoal(), enabled: !!user?.id, retry: shouldRetryQuery });
   const refetchProfile = profile.refetch;
   const refetchGoal = goal.refetch;
   useFocusEffect(useCallback(() => { void refetchProfile(); void refetchGoal(); }, [refetchProfile, refetchGoal]));
+  useEffect(() => {
+    if (!tabShell) return;
+    if (editing) tabShell.acquireSwipeLock('personal-editor');
+    else tabShell.releaseSwipeLock('personal-editor');
+    return () => tabShell.releaseSwipeLock('personal-editor');
+  }, [tabShell, editing]);
   const name = user?.displayName ?? '';
   const missingGoal = goal.error instanceof ApiError && goal.error.status === 404;
-  return <SafeAreaView style={styles.root}><ScrollView contentContainerStyle={[styles.content, { paddingBottom: contentBottomInset + spacing.xl }]}>
+  const isDualRole = Boolean(user?.capabilities?.hasStudentProfile) && Boolean(user?.capabilities?.hasTrainerProfile);
+  const canCrossActivateTrainer = Boolean(user?.capabilities?.hasStudentProfile) && !user?.capabilities?.hasTrainerProfile;
+  const resolvedBottomInset = tabShell?.hostedInTabs ? STUDENT_BOTTOM_NAV_CLEARANCE : contentBottomInset;
+  return <SafeAreaView edges={['top']} style={styles.root}><ScrollView testID="student-personal-screen" contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]}>
     <Text style={styles.eyebrow}>HÀNH TRÌNH CỦA BẠN</Text>
     <View style={styles.heading}><Text accessibilityRole="header" style={styles.title}>Cá nhân</Text><Pressable testID="personal-edit" accessibilityRole="button" accessibilityLabel="Chỉnh sửa hồ sơ" disabled={!profile.data || profile.isError} onPress={() => setEditing(true)} style={styles.edit}><AppIcon name="edit" color={palette.primary} size={18} /><Text style={styles.link}>Chỉnh sửa</Text></Pressable></View>
     <View style={styles.hero}><View style={styles.avatar}><Text style={styles.initials}>{personalInitials(name)}</Text></View><Text style={styles.name}>{name || 'Chưa cập nhật tên'}</Text><Text style={styles.note}>Học viên · Nhịp tập</Text><View style={styles.socials}>{[['Zalo', 'Z'], ['Facebook', 'f'], ['Instagram', '◎']].map(([label, glyph]) => <View key={label} accessibilityLabel={label + ': chưa hỗ trợ liên kết'} accessibilityState={{ disabled: true }} style={styles.social}><Text style={styles.socialGlyph}>{glyph}</Text></View>)}</View><Text style={styles.note}>Chưa hỗ trợ ảnh đại diện và liên kết social.</Text></View>
     {profile.isPending ? <ActivityIndicator accessibilityLabel="Đang tải hồ sơ" color={palette.primary} /> : profile.isError ? <View accessibilityRole="alert"><Text style={styles.error}>Không tải được hồ sơ.</Text><AppButton isDark={false} label="Thử lại hồ sơ" variant="secondary" onPress={() => { void profile.refetch(); }} /></View> : profile.data ? <View style={styles.facts}><View style={styles.fact}><Text style={styles.note}>Ngày sinh</Text><Text style={styles.factValue}>{profile.data.dateOfBirth?.split('-').reverse().join('/') ?? 'Chưa cập nhật'}</Text></View><View style={styles.fact}><Text style={styles.note}>Kinh nghiệm tập luyện</Text><Text testID="personal-experience" style={styles.factValue}>{profile.data.trainingExperienceMonths === null ? 'Chưa cập nhật' : profile.data.trainingExperienceMonths + ' tháng'}</Text></View></View> : null}
     <View style={styles.goal}><View style={styles.goalHeading}><AppIcon name="goal" color={palette.primary} /><Text style={styles.sectionTitle}>Mục tiêu tập luyện</Text></View>{goal.isPending ? <ActivityIndicator color={palette.primary} /> : goal.isError && !missingGoal ? <View accessibilityRole="alert"><Text style={styles.error}>Chưa tải được mục tiêu.</Text><AppButton isDark={false} label="Thử lại mục tiêu" variant="secondary" onPress={() => { void goal.refetch(); }} /></View> : <Text style={styles.body}>{goal.data?.title ?? 'Chưa có mục tiêu hiện tại.'}{goal.data?.status === 'PAUSED' ? ' · Đang tạm dừng' : ''}</Text>}<AppButton isDark={false} testID="personal-goals" label="Quản lý mục tiêu và phiên bản" variant="secondary" onPress={() => router.push('/goals' as never)} /></View>
-    <StudentProfileFooterHub isDark={false} logoutFirst headerContent={<AppButton isDark={false} testID="personal-details" label="Thông tin hồ sơ chi tiết" variant="secondary" onPress={() => router.push('/profile/details' as never)} />} />
-  </ScrollView>{editing && profile.data && user ? <PersonalEditor name={name} profile={profile.data} actorId={user.id} onClose={() => setEditing(false)} onSaved={async () => { await profile.refetch({ throwOnError: true }); }} /> : null}</SafeAreaView>;
+    {isDualRole ? <CapabilitySwitcher isDark={false} /> : null}
+    {canCrossActivateTrainer ? <AppButton isDark={false} testID="personal-activate-trainer" label="Đăng ký làm huấn luyện viên" variant="secondary" icon="coaching" onPress={() => router.push('/(onboarding)/trainer' as never)} /> : null}
+    <StudentLogoutAction isDark={false} />
+  </ScrollView>{editing && profile.data && user ? <PersonalEditor name={name} profile={profile.data} actorId={user.id} onClose={() => setEditing(false)} onOpenDetails={() => { setEditing(false); router.push('/profile/details' as never); }} onSaved={async () => { await profile.refetch({ throwOnError: true }); }} /> : null}</SafeAreaView>;
 }
 
 const styles = StyleSheet.create({

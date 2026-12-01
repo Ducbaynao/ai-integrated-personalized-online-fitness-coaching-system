@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors, getSemanticColors } from '../tokens/colors';
 import { radius } from '../tokens/radius';
 import { layout, spacing, iconSize } from '../tokens/spacing';

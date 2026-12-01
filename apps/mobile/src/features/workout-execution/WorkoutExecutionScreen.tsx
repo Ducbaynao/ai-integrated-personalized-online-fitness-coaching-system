@@ -15,8 +15,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -858,7 +858,7 @@ function WorkoutExecutionContent({
         visible={writable && substitutionTarget !== null}
         animationType="slide"
         accessibilityViewIsModal
-        onRequestClose={() => !substitutionMutation.isPending && setSubstitutionTarget(null)}>
+        onRequestClose={() => { if (!substitutionMutation.isPending) setSubstitutionTarget(null); }}>
         <SafeAreaView style={[local.modalScreen, { backgroundColor: theme.canvas }]}>
           {!selectedExercise ? (
             <ExercisePicker
@@ -905,7 +905,7 @@ function WorkoutExecutionContent({
         </SafeAreaView>
       </Modal>
 
-      <Modal visible={writable && terminal !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => !terminalMutation.isPending && setTerminal(null)}>
+      <Modal visible={writable && terminal !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => { if (!terminalMutation.isPending) setTerminal(null); }}>
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}><KeyboardAvoidingView style={[local.backdrop, { backgroundColor: theme.canvas }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView style={local.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <AppCard testID="workout-terminal-confirmation">

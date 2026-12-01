@@ -102,3 +102,11 @@ Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses Stude
 ### Daily Diary Wave 5 local implementation (QA pending)
 
 Existing Student Coach tab now opens scoped public profile, whole-proposal calendar/detail, strategic Nutrition proposal, human Chat and end-confirmation dialogs. No new authority or demo status selector. Home calendar adds a proposed-date move dialog and non-drag alternative. Existing QR, relationship, sharing, Trainer workspace, proposal history, occurrence, appointment and full Chat routes remain entry points. Exact API mapping and verification: `../07-development/daily-diary-wave5-backend-mapping.md`. Native camera/gesture verification remains a separate device gate.
+
+### Student central Chatbot / F01 — Wave 6 (local QA)
+
+Existing `/chatbot` route now hosts prototype-based single-turn F01 questions, response/source states, draft suggestions and local new-conversation confirmation. Menu preserves `/ai-knowledge`, `/progress-summary`, `/nutrition/food-analysis`, `/workout-plans` and Home. No new AI/Backend endpoint or authority. Session history is not server conversation storage; full answer readback, attachment, microphone and streaming are not supported by current F01 contract. Verification and limits: `../07-development/daily-diary-wave6-chatbot-mapping.md`.
+
+## GymStar 3.10 / V310-01 — 01/12/2026 (chưa QA duyệt)
+
+Shared Student/Trainer shell: `/` (Home chỉ đọc), `/personalize` (Cá nhân hóa), `/chatbot`, `/messages` (inbox huấn luyện thật), `/profile`. ST-01/TR-01 không chuyển tới dashboard HLV riêng. `/exercises` và `/coach` chuyển ra Stack để giữ deep links; detail/back vẫn tồn tại. `/diary` giữ màn ghi nhật ký ngày cũ; điểm vào trong UI còn chờ chủ dự án chốt. Cá nhân hóa editor/kho, Messenger social, Cá nhân/application, body map và InBody thuộc V310-02..06, chưa hoàn tất. Toàn app light theo quyết định 01/12. Xem [ma trận nguồn/API và gate](../07-development/gymstar-v310-implementation.md). Browser visual QA 360/390/430 và native NOT RUN do Browser không có quyền; QA 7A và V310-01 đều chưa được chủ dự án duyệt.

@@ -9,8 +9,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -667,7 +667,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
         visible={decisionModalVisible && isMatchingProposal && !isDisplayLoading}
         transparent
         animationType="fade"
-        onRequestClose={() => !isSubmitting && setDecisionModalVisible(false)}>
+        onRequestClose={() => { if (!isSubmitting) setDecisionModalVisible(false); }}>
         <View style={styles.modalOverlay}>
           <View
             style={[

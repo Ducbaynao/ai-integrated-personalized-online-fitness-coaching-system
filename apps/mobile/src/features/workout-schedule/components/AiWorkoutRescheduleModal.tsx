@@ -7,8 +7,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors, getSemanticColors } from '@/design-system/tokens/colors';
 import { spacing, layout } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
