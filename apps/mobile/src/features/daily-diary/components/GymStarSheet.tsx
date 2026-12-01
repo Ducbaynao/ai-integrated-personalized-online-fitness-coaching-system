@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
@@ -9,6 +9,7 @@ export function GymStarSheet({ title, onClose, children }: {
   title: string; onClose: () => void; children: React.ReactNode;
 }) {
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <SafeAreaView style={styles.overlay}>
       <Pressable testID="gymstar-sheet-backdrop" accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" onPress={onClose} style={StyleSheet.absoluteFill} />
       <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={styles.sheet}>
@@ -20,9 +21,11 @@ export function GymStarSheet({ title, onClose, children }: {
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       </View>
     </SafeAreaView>
+    </KeyboardAvoidingView>
   </Modal>;
 }
 const styles = StyleSheet.create({
+  keyboard: { flex: 1 },
   overlay: { flex: 1, backgroundColor: '#25203880', justifyContent: 'center', alignItems: 'center', padding: 12 },
   sheet: { width: '100%', maxWidth: 420, maxHeight: '90%', borderRadius: 26, overflow: 'hidden', backgroundColor: colors.neutral[0] },
   head: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: colors.neutral[200] },

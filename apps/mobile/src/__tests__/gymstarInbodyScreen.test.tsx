@@ -3,6 +3,8 @@ import renderer from 'react-test-renderer';
 import { InbodyScreen } from '@/features/measurements/InbodyScreen';
 import { exportInbodyPdf } from '@/features/measurements/exportInbodyPdf';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
+
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'synthetic-inbody-owner', displayName: 'Synthetic QA' } }) }));
 jest.mock('@/features/measurements/exportInbodyPdf', () => ({ exportInbodyPdf: jest.fn(async () => 'exported') }));
 jest.mock('@/features/measurements/useBodySnapshot', () => ({ useBodySnapshot: () => ({ catalog: { isPending: false, isError: false }, queries: [], rows: { BODY_FAT_PERCENTAGE: { metricCode: 'BODY_FAT_PERCENTAGE', numericValue: 17.2, unitCode: 'PERCENT', validationStatus: 'VALID', measuredAt: '2026-12-01T00:00:00Z', methodName: 'Số đo QA đã lưu' } } }) }));
