@@ -63,7 +63,7 @@ describe('StudentProfileScreen', () => {
       expect.objectContaining({ minHeight: layout.minimumTouchTarget, minWidth: layout.minimumTouchTarget })
     );
     renderer.act(() => { home.props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
 
     await renderer.act(async () => { resolveProfile(sampleProfile); });
     expect(root.findByProps({ testID: 'view-dob' })).toBeDefined();
@@ -71,7 +71,7 @@ describe('StudentProfileScreen', () => {
     expect(root.findByProps({ testID: 'edit-dob-input' })).toBeDefined();
     renderer.act(() => { root.findByProps({ testID: 'back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    expect(mockReplace).toHaveBeenLastCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenLastCalledWith('/(app)/(tabs)');
   });
 
   it('keeps Home reachable when loading fails', async () => {
@@ -80,7 +80,7 @@ describe('StudentProfileScreen', () => {
     await renderer.act(async () => { tree = renderer.create(<StudentProfileScreen />); });
     expect(tree.root.findByProps({ testID: 'profile-error' })).toBeDefined();
     renderer.act(() => { tree.root.findByType(SafeAreaView).findByProps({ testID: 'back-button' }).props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('displays loading state initially and renders profile details on load', async () => {

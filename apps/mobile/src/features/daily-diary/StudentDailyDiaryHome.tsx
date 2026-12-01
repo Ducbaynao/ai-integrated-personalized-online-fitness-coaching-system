@@ -14,6 +14,7 @@ import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { buildMonthDayBuckets, getTodayInTimezone, resolveDiaryTimezone } from './dailyDiaryCalendar';
 import { dailyDiaryQueryKeys, useDiaryMonthSchedule, useSevenDayEnergy, useSevenDayWeight } from './dailyDiaryQueries';
 import { useStudentTabShell } from './StudentTabShellContext';
+import { DEFAULT_APP_TIMEZONE, formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { GymStarSheet } from './components/GymStarSheet';
 import { ReadOnlyScheduleCalendar } from './components/ReadOnlyScheduleCalendar';
 import { HomeMetricCards, HomeMetricDetail } from './components/HomeMetricCards';
@@ -91,6 +92,7 @@ export function StudentDailyDiaryHome() {
             <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={() => open('calendar')} style={styles.dateButton}><AppIcon name="calendar" size={16} color={colors.neutral[700]} /><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text></Pressable>
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
+          {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
           <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now} occurrences={buckets[selectedDay]?.plannedOccurrences ?? []} loading={schedule.isPending} error={schedule.isError} enabled={canReadOwnDiary} onRetry={() => void schedule.refetch()} />
         </View>
       </View>
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
   gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 260, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientMid} 32%, ${colors.dashboard.gradientEnd} 68%, ${colors.neutral[50]} 100%)` },
   brand: { fontFamily: fontFamily.bold, color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },
   section: { marginTop: 22 }, dateNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
+  timezone: { ...typography.caption, color: colors.neutral[500], textAlign: 'center', marginBottom: 8 },
   arrow: { minWidth: 44, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200] },
   arrowText: { color: colors.neutral[700], fontSize: 24 }, dateButton: { flexDirection: 'row', flex: 1, justifyContent: 'center', alignItems: 'center', gap: 6, minHeight: 44 }, date: { ...typography.caption, color: colors.neutral[700], flexShrink: 1, textAlign: 'center' },
 });
