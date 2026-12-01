@@ -163,3 +163,8 @@ Theo chỉ dẫn chủ dự án, tạm chưa tạo PR phụ thuộc mới. PR #2
 - Hai thay đổi đã nằm trong preview được duyệt: AI conversation unauthorized redirect về public Home `/` (không sửa AI core), legacy parent-group regression có Href cast có chú thích vì generated leaf routes Expo58 không khai báo alias cũ. Runtime regression vẫn chạy chính alias `/(app)` và kiểm content/Back; không giảm assertion. Typecheck với generated route declaration PASS, focused3suites/42PASS; fulltest cũ bị ngắt khi chủ dự án muốn tựQA, không tính PASS, chạy lại tuần tự trên source cuối trướcpush.
 
 - Sau đồng bộ main21555ac, #204 final source17125c4: fullMobile155suites/1680PASS, typecheckgeneratedroutesPASS, lint0errors/18warnings. #205 đã merge source này local, chờ #204 merge rồi cập nhật main/base trước push CI context cuối.
+
+## Tích hợp profile sau #204
+
+- #204 đã đạt6/6CI run46626999275 trên17125c4/base21555ac và merge9e1a128afc084adf9c6d07db129595d0cdcb349d. MainCI46629392093 đang theo dõi exactmergeSHA. Nhánh #205 đã merge main9e1a128; diff còn đúng29file profile/messages/proposal read safeguards, không lẫn body/PDF. Chuỗi #203→#204→#205→#206 được giữ; branch nguồn không xóa. #203 mainCI46625887905 completedSUCCESS.
+- #206 source9f4b9f9 đã6/6CIgreen trên baseprofilecũ; sẽ cập nhật main/base sau #205 rồi chạy CI head cuối, không dùng kết quả cũ thay context tích hợp. Focused body/profile mới9suites/49testsPASS.
