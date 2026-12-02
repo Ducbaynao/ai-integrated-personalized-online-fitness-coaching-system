@@ -1,7 +1,13 @@
 package com.fitnesscoaching.platform.modules.workout.application.port.in;
 import java.util.*; import java.time.*; import java.math.BigDecimal;
 public interface WorkoutDayPort {
- record Exercise(UUID variationId,String name,int sets,String kind,int count,BigDecimal load) {}
+ record Prescription(Integer sets,Integer repsMin,Integer repsMax,Integer durationSeconds) {}
+ record Exercise(UUID variationId,String name,int sets,String kind,int count,BigDecimal load,
+                 @com.fasterxml.jackson.annotation.JsonIgnore Prescription prescription) {
+  public Exercise(UUID variationId,String name,int sets,String kind,int count,BigDecimal load) {
+   this(variationId,name,sets,kind,count,load,null);
+  }
+ }
  record Draft(String name,String time,String endTime,List<Exercise> exercises) {}
  record Saved(UUID id,long version,String name,String time,String endTime,UUID planVersionId,List<Exercise> exercises,boolean editable) {}
  record Window(String source,List<Saved> workouts) {}

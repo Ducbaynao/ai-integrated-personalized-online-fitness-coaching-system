@@ -38,7 +38,7 @@ class ChatSnapshotSource {
                             String name=ex.name();
                             if (name==null && ex.variationId()!=null) name=exercises.resolveHistorical(ex.variationId())
                                     .map(ref->Objects.equals(ref.exerciseName(),ref.variationName()) ? ref.exerciseName() : join(ref.exerciseName(),ref.variationName())).orElse(null);
-                            items.add(join(name==null?"Bài tập chưa có tên":name,ex.sets()>0?ex.sets()+" hiệp":null,ex.count()>0?ex.count()+("seconds".equals(ex.kind())?" giây":" lần"):null,ex.load()==null?null:ex.load()+" kg"));
+                            items.add(join(name==null?"Bài tập chưa có tên":name,prescriptionText(ex),ex.load()==null?null:ex.load()+" kg"));
                         }
                     }
                     lines.add(new Line(date+" · Lịch tập",items));
@@ -62,6 +62,17 @@ class ChatSnapshotSource {
         } else throw invalid();
         var snapshot=new Snapshot(s.kind(),actor,s.timezone(),lines);
         return new Preview(snapshot,ChatContentService.hash(json.writeValueAsBytes(List.of(s,versions,snapshot))));
+    }
+    static String prescriptionText(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutDayPort.Exercise exercise) {
+        var p=exercise.prescription();
+        if(p==null) return join(exercise.sets()>0?exercise.sets()+" hiệp":null,
+                exercise.count()>0?exercise.count()+("seconds".equals(exercise.kind())?" giây":" lần"):null);
+        String reps=null;
+        if(p.repsMin()!=null && p.repsMax()!=null) {
+            reps=p.repsMin().equals(p.repsMax())?p.repsMin()+" lần":p.repsMin()+"–"+p.repsMax()+" lần";
+        } else if(p.repsMin()!=null) reps="Từ "+p.repsMin()+" lần";
+        else if(p.repsMax()!=null) reps="Đến "+p.repsMax()+" lần";
+        return join(p.sets()==null?null:p.sets()+" hiệp",reps,p.durationSeconds()==null?null:p.durationSeconds()+" giây");
     }
     private static String join(String... parts) { return String.join(" · ",Arrays.stream(parts).filter(Objects::nonNull).filter(v->!v.isBlank()).toList()); }
     private static ChatFailure invalid() { return new ChatFailure("CHAT_SELECTION_INVALID",400); }

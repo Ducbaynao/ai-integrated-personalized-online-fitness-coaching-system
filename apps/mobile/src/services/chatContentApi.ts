@@ -59,25 +59,32 @@ function scope(t: Target) {
 export const contentApi = {
   async media(t: Target, draft: MediaDraft) {
     const options = scope(t);
-    let blob: Blob;
-    if (Platform.OS === "web") {
+    const body = new FormData();
+    body.append('commandKey', draft.key);
+    if (Platform.OS === 'web') {
       const response = await fetch(draft.uri);
-      if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
-      blob = await response.blob();
+      if (!response.ok) throw new Error('Không đọc được tệp đã chọn.');
+      const blob = await response.blob();
+      check(t);
+      if (!blob.size || blob.size > MAX_BYTES) throw new Error('Tệp phải có nội dung và tối đa 10 MiB.');
+      body.append('file', blob.slice(0, blob.size, draft.mime), draft.name);
     } else {
       const file = new File(draft.uri);
-      if (!file.exists || file.size > MAX_BYTES)
-        throw new Error("Tệp không có sẵn hoặc vượt 10 MiB.");
-      blob = new Blob([new Uint8Array(await file.bytes())], {
+      if (!file.exists || !file.size || file.size > MAX_BYTES) throw new Error('Tệp không có sẵn hoặc vượt 10 MiB.');
+      // Expo 58 multipart accepts bytes() file parts. RN Blob rejects typed-array construction.
+      const part = {
+        name: draft.name,
         type: draft.mime,
-      });
+        bytes: async () => {
+          check(t);
+          const bytes = await file.bytes();
+          check(t);
+          return bytes;
+        },
+      };
+      body.append('file', part as unknown as Blob, draft.name);
     }
     check(t);
-    if (!blob.size || blob.size > MAX_BYTES)
-      throw new Error("Tệp phải có nội dung và tối đa 10 MiB.");
-    const body = new FormData();
-    body.append("commandKey", draft.key);
-    body.append("file", blob.slice(0, blob.size, draft.mime), draft.name);
     return request<{ messageId: string }>(base(t) + "/media", {
       ...options,
       method: "POST",
