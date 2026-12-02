@@ -136,7 +136,7 @@ class ChatContentService {
         String snapshot=(String)r.get("snapshot");
         if(revoked) throw new ChatFailure("CHAT_CONTENT_REVOKED",410);
         return new Detail((String)r.get("content_kind"),((java.sql.Timestamp)r.get("sent_at")).toInstant().toString(),r.get("sender_id").toString(),false,
-                (Integer)r.get("duration_ms"),(String)r.get("content_type"),snapshot==null?null:json.readValue(snapshot,ChatSnapshotSource.Snapshot.class));
+                (Integer)r.get("duration_ms"),"audio/webm".equals(r.get("content_type"))?"audio/mp4":(String)r.get("content_type"),snapshot==null?null:json.readValue(snapshot,ChatSnapshotSource.Snapshot.class));
     }
     @Transactional(readOnly=true)
     public ChatService.AttachmentContent bytes(UUID actor,Channel channel,UUID thread,UUID id) {
@@ -144,6 +144,11 @@ class ChatContentService {
         if(r.get("content_revoked_at")!=null||r.get("object_key")==null) throw denied();
         byte[] bytes=storage.get((String)r.get("object_key"));
         if(bytes.length!=((Number)r.get("size_bytes")).longValue()||bytes.length>ChatAttachmentPolicy.MAX_BYTES) throw new ChatFailure("CHAT_ATTACHMENT_STORAGE_UNAVAILABLE",503);
+        if ("audio/webm".equals(r.get("content_type"))) {
+            byte[] playable=inspector.playbackMp4(bytes);
+            scanner.requireClean(playable);
+            return new ChatService.AttachmentContent(playable,"audio/mp4","voice.m4a");
+        }
         return new ChatService.AttachmentContent(bytes,(String)r.get("content_type"),"media");
     }
     @Transactional

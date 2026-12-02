@@ -79,6 +79,31 @@ class ChatMediaInspector {
             slots.release();
         }
     }
+    byte[] playbackMp4(byte[] webm) {
+        if (!slots.tryAcquire()) throw new ChatFailure("CHAT_MEDIA_BUSY",503);
+        Path dir=null;
+        try {
+            dir=Files.createTempDirectory("gymstar-playback-");
+            Path input=dir.resolve("input.webm");
+            Path output=dir.resolve("voice.m4a");
+            Files.write(input,webm);
+            run(List.of("ffmpeg","-nostdin","-v","error","-xerror","-threads","1",
+                    "-protocol_whitelist","file,pipe","-format_whitelist","matroska,webm",
+                    "-max_alloc","67108864","-i",input.toString(),"-map","0:a:0",
+                    "-c:a","aac","-b:a","128k","-ar","44100","-ac","1",
+                    "-movflags","+faststart","-f","mp4",output.toString()),dir.resolve("progress"));
+            if (Files.size(output)==0 || Files.size(output)>ChatAttachmentPolicy.MAX_BYTES) throw invalid();
+            return Files.readAllBytes(output);
+        } catch (IOException e) {
+            throw new ChatFailure("CHAT_MEDIA_INSPECTOR_UNAVAILABLE",503);
+        } finally {
+            if(dir!=null) for(String name:List.of("voice.m4a","input.webm","progress","")) {
+                Path path=dir.resolve(name);
+                try { Files.deleteIfExists(path); } catch(IOException ignored) { path.toFile().deleteOnExit(); }
+            }
+            slots.release();
+        }
+    }
     private static String run(List<String> command,Path output) throws IOException {
         Process process = new ProcessBuilder(command).redirectOutput(output.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
         try {

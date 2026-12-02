@@ -665,7 +665,7 @@ paths:
       tags:
       - Chat
       operationId: downloadPrivateChatContent
-      summary: Read private binary with current authority and send-time audience verification.
+      summary: Read private binary with current authority and send-time audience verification. WebM voice is served as AAC/MP4 for native playback.
       security:
       - bearerAuth: []
       parameters:
