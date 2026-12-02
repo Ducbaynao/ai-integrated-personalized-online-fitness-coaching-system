@@ -33,7 +33,7 @@ import {
   parseExactInstant,
 } from '@/localization/instantDisplay';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn() }));
 jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));

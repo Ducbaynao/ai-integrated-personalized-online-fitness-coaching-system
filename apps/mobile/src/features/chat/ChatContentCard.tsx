@@ -1,3 +1,4 @@
+import { typography } from '@/design-system/tokens/typography';
 import React, { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -18,7 +19,7 @@ export function SnapshotSections({ snapshot }: { snapshot: Snapshot }) {
     <View style={{ gap: 10 }}>
       {snapshot.sections.map((section, i) => (
         <View key={i}>
-          <Text style={{ fontWeight: "700" }}>{section.heading}</Text>
+          <Text style={typography.label}>{section.heading}</Text>
           {(section.items.length
             ? section.items
             : ["Chưa có mục đã lên lịch"]
