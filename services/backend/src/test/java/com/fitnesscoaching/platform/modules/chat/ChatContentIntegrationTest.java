@@ -21,6 +21,10 @@ class ChatContentIntegrationTest {
         r.add("spring.datasource.driver-class-name",()->"org.postgresql.Driver");r.add("spring.flyway.enabled",()->true);
         r.add("spring.flyway.schemas",()->"fitness");r.add("spring.flyway.default-schema",()->"fitness");r.add("spring.jpa.hibernate.ddl-auto",()->"validate");
     }
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ChatMediaInspector inspector;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ClamdAttachmentScanner scanner;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ChatObjectStorage storage;
+    @Autowired ChatUploadCleanup cleanup;
     @Autowired ChatContentService content;
     @Autowired SocialChatService social;
     @Autowired JdbcTemplate db;
@@ -75,5 +79,53 @@ class ChatContentIntegrationTest {
             .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(409));
         assertThat(social.messages(b,thread,0,null).items()).hasSize(1);
         assertThat(db.queryForObject("SELECT count(*) FROM fitness.planned_meals WHERE student_id=?",Integer.class,b)).isZero();
+    }
+    @Test void scanFailureRollsBackMessageAndReceiptBeforeSafeRetry() {
+        UUID author=user(),reader=user();connect(author,reader);
+        UUID thread=social.open(author,new SocialChatService.Open(reader,key())).id();
+        UUID command=UUID.randomUUID();byte[] bytes={1,2,3};
+        org.mockito.Mockito.doReturn(new ChatMediaInspector.Media("PHOTO","image/png","photo.png",null))
+            .when(inspector).inspect(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doReturn("fixture-private").when(storage).bucket();
+        org.mockito.Mockito.doNothing().when(storage).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doThrow(new ChatFailure("CHAT_ATTACHMENT_SCANNER_UNAVAILABLE",503)).doNothing()
+            .when(scanner).requireClean(org.mockito.ArgumentMatchers.any());
+        assertThatThrownBy(()->content.media(author,channel,thread,command,bytes,"image/png")).isInstanceOf(ChatFailure.class);
+        assertThat(social.messages(reader,thread,0,null).items()).isEmpty();
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.social_chat_commands WHERE actor_id=? AND command_key=?",Integer.class,author,command.toString())).isZero();
+        org.mockito.Mockito.verify(storage,org.mockito.Mockito.never()).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        UUID message=content.media(author,channel,thread,command,bytes,"image/png").messageId();
+        assertThat(content.media(author,channel,thread,command,bytes,"image/png").messageId()).isEqualTo(message);
+        assertThat(social.messages(reader,thread,0,null).items()).hasSize(1);
+        org.mockito.Mockito.verify(storage,org.mockito.Mockito.times(1)).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+    }
+    @Test void lostStorageResponseRetainsDurableReservationUntilCleanupRetrySucceeds() {
+        UUID author=user(),reader=user();connect(author,reader);
+        UUID thread=social.open(author,new SocialChatService.Open(reader,key())).id();
+        var objects=new java.util.HashMap<String,byte[]>();
+        var firstDelete=new java.util.concurrent.atomic.AtomicBoolean(true);
+        org.mockito.Mockito.doReturn(new ChatMediaInspector.Media("PHOTO","image/png","photo.png",null))
+            .when(inspector).inspect(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doNothing().when(scanner).requireClean(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.doReturn("fixture-private").when(storage).bucket();
+        org.mockito.Mockito.doAnswer(call->{
+            objects.put(call.getArgument(0,String.class),call.getArgument(1,byte[].class));
+            throw new ChatFailure("CHAT_ATTACHMENT_STORAGE_UNAVAILABLE",503);
+        }).when(storage).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doAnswer(call->{
+            if(firstDelete.getAndSet(false))throw new ChatFailure("CHAT_ATTACHMENT_STORAGE_UNAVAILABLE",503);
+            objects.remove(call.getArgument(0,String.class));return null;
+        }).when(storage).deleteReserved(org.mockito.ArgumentMatchers.anyString());
+        assertThatThrownBy(()->content.media(author,channel,thread,UUID.randomUUID(),new byte[]{1,2,3},"image/png")).isInstanceOf(ChatFailure.class);
+        assertThat(social.messages(reader,thread,0,null).items()).isEmpty();
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.media_files WHERE owner_user_id=?",Integer.class,author)).isZero();
+        String object=objects.keySet().iterator().next();
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.chat_upload_cleanup WHERE object_key=?",Integer.class,object)).isEqualTo(1);
+        db.update("UPDATE fitness.chat_upload_cleanup SET queued_at=now()-interval '2 hours' WHERE object_key=?",object);
+        assertThatThrownBy(cleanup::reconcile).isInstanceOf(ChatFailure.class);
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.chat_upload_cleanup WHERE object_key=?",Integer.class,object)).isEqualTo(1);
+        cleanup.reconcile();
+        assertThat(objects).isEmpty();
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.chat_upload_cleanup WHERE object_key=?",Integer.class,object)).isZero();
     }
 }

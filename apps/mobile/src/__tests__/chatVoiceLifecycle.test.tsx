@@ -31,3 +31,18 @@ it('stopping creates a preview draft and never sends it',async()=>{
  expect(preview).toHaveBeenCalledTimes(1);
  expect(preview).toHaveBeenCalledWith(expect.objectContaining({uri:mockRecorder.uri,key:expect.any(String),mime:'audio/mp4'}));
 });
+
+it('stops at the duration limit and leaves an unsent preview', async () => {
+  jest.useFakeTimers();
+  const preview=jest.fn();
+  const api=jest.requireActual('@/services/chatContentApi').contentApi;
+  const send=jest.spyOn(api,'media').mockResolvedValue({messageId:'unexpected'});
+  try {
+    act(()=>{tree=renderer.create(<ChatVoiceRecorder live={()=>true} ready={preview} cancel={jest.fn()}/>);});
+    await act(async()=>button('Bắt đầu ghi').props.onPress());
+    await act(async()=>{jest.advanceTimersByTime(120000);});
+    expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+    expect(preview).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+  } finally {send.mockRestore();}
+});
