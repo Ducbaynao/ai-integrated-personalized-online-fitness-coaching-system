@@ -16,6 +16,15 @@ jest.mock('expo-secure-store', () => ({
   __getStore: () => mockStore,
 }));
 
+// Jest has no native audio module. Recorder lifecycle tests supply a controlled recorder.
+jest.mock('expo-audio', () => ({
+  RecordingPresets: { HIGH_QUALITY: {} },
+  createAudioPlayer: jest.fn(),
+  useAudioRecorder: jest.fn(),
+  requestRecordingPermissionsAsync: jest.fn(),
+  setAudioModeAsync: jest.fn(async () => {}),
+}));
+
 // Mock expo-splash-screen
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn().mockResolvedValue(true),

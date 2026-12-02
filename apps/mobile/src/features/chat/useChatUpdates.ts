@@ -28,11 +28,13 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
         socket?.send(JSON.stringify(conversationId
           ? { type: 'SUBSCRIBE', conversationId } : { type: 'SUBSCRIBE_INBOX' }));
         void cache.invalidateQueries({ queryKey: ['chat', actor, role] });
+        void cache.invalidateQueries({ queryKey: ['social', actor] });
       };
       socket.onmessage = event => {
         if (!live()) return;
         try {
           const signal = JSON.parse(String(event.data));
+          if (signal.type === 'SOCIAL_UPDATED') void cache.invalidateQueries({ queryKey: ['social', actor] });
           if (signal.type === 'CHAT_UPDATED' && (!conversationId || signal.conversationId === conversationId))
             void cache.invalidateQueries({ queryKey: ['chat', actor, role] });
         } catch { /* An invalid hint cannot become authoritative data. */ }
@@ -41,6 +43,7 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
         if (live()) {
           if (event.code === 1008) {
             cache.removeQueries({ queryKey: ['chat', actor, role] });
+            cache.removeQueries({ queryKey: ['social', actor] });
           } else {
             void cache.invalidateQueries({ queryKey: ['chat', actor, role] });
             reconnect = setTimeout(() => void connect(), 5000);

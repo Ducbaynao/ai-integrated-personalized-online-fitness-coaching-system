@@ -93,3 +93,19 @@ it('Web SVG uses pointer holds and cancels release, movement, cancellation and u
     renderer.act(() => jest.runOnlyPendingTimers()); expect(select).toHaveBeenCalledTimes(1);
   } finally { renderer.act(() => tree?.unmount()); Platform.OS = platform; jest.useRealTimers(); }
 });
+
+it.each([175, 103.6, 70.3, null])('publishes the displayed Web value without an invented unknown (%s)', value => {
+  const previous = Platform.OS;
+  Object.defineProperty(Platform, 'OS', {configurable:true, value:'web'});
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    renderer.act(() => { tree=renderer.create(<MetricRuler label="Metric" value={value} min={20} max={500} disabled={false} isCurrent={() => true} onPreviewLock={jest.fn()} onManual={jest.fn()} onCommit={jest.fn()} />); });
+    const ruler=tree.root.findByProps({testID:'weight-ruler'});
+    expect(ruler.props['aria-valuenow']).toBe(value ?? undefined);
+    if(value===null) expect(ruler.props.accessibilityRole).toBe('text');
+    else expect(ruler.props['aria-valuetext']).toBe(String(value).replace('.', ',')+' kg');
+  } finally {
+    renderer.act(() => tree?.unmount());
+    Object.defineProperty(Platform, 'OS', {configurable:true, value:previous});
+  }
+});

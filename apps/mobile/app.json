@@ -47,16 +47,17 @@
       "expo-secure-store",
       "expo-notifications",
       "expo-sharing",
+      ["expo-audio", {"microphonePermission": "Cho phép GymStar ghi tin nhắn âm thanh khi bạn bấm micro.", "enableBackgroundRecording": false, "enableBackgroundPlayback": false}],
       [
         "expo-camera",
         {
-          "cameraPermission": "Ứng dụng cần quyền máy ảnh để quét mã QR huấn luyện."
+          "cameraPermission": "Ứng dụng cần quyền máy ảnh để chụp ảnh hoặc quét mã QR."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Ứng dụng cần quyền thư viện ảnh để chọn ảnh chứa mã QR."
+          "photosPermission": "Ứng dụng cần quyền thư viện ảnh để chọn ảnh gửi trong cuộc trò chuyện hoặc ảnh chứa mã QR."
         }
       ],
       [

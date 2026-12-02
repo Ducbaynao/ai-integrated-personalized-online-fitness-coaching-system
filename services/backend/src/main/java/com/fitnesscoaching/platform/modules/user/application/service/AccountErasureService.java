@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.modules.auth.application.port.in.AccountEras
 import com.fitnesscoaching.platform.modules.auth.application.port.in.AccountErasureCredentialMinimizer;
 import com.fitnesscoaching.platform.modules.audit.AuditAccountErasure;
 import com.fitnesscoaching.platform.modules.chat.ChatAccountErasure;
+import com.fitnesscoaching.platform.modules.measurement.InbodyReportErasure;
 import com.fitnesscoaching.platform.modules.notification.AccountNotificationErasure;
 import com.fitnesscoaching.platform.modules.nutrition.NutritionAccountErasure;
 import com.fitnesscoaching.platform.modules.progress.ProgressAccountErasure;
@@ -41,6 +42,7 @@ public class AccountErasureService {
     private final AccountErasureCredentialMinimizer credentials;
     private final StudentProfileAccountErasure studentProfile;
     private final TrainerProfileAccountErasure trainerProfile;
+    private final InbodyReportErasure inbodyReports;
     private final boolean requestEnabled;
 
     public AccountErasureService(JdbcTemplate jdbc, PlatformTransactionManager manager,
@@ -50,7 +52,7 @@ public class AccountErasureService {
                                  NutritionAccountErasure nutrition, ProgressAccountErasure progress,
                                  AccountErasureCredentialMinimizer credentials,
                                  StudentProfileAccountErasure studentProfile,
-                                 TrainerProfileAccountErasure trainerProfile,
+                                 TrainerProfileAccountErasure trainerProfile, InbodyReportErasure inbodyReports,
                                  @Value("${account.erasure.request-enabled:false}") boolean requestEnabled) {
         this.jdbc = jdbc;
         this.transactions = new TransactionTemplate(manager);
@@ -64,6 +66,7 @@ public class AccountErasureService {
         this.credentials = credentials;
         this.studentProfile = studentProfile;
         this.trainerProfile = trainerProfile;
+        this.inbodyReports = inbodyReports;
         this.requestEnabled = requestEnabled;
     }
 
@@ -154,6 +157,7 @@ public class AccountErasureService {
                 return false;
             }
             chat.redactSentMessages(userId);
+            inbodyReports.minimizeReports(userId);
             notifications.minimizeAfterCleanup(userId, id);
             audit.redactForAccount(userId, id);
             // The request lease and hold are fenced above; all owner ports run in
@@ -178,6 +182,10 @@ public class AccountErasureService {
                     UPDATE fitness.user_settings SET accessibility_preferences='{}'::jsonb,
                       privacy_preferences='{}'::jsonb WHERE user_id=?
                     """, userId);
+            jdbc.update("DELETE FROM fitness.user_social_link_commands WHERE user_id=?", userId);
+            jdbc.update("DELETE FROM fitness.user_social_links WHERE user_id=?", userId);
+            jdbc.update("DELETE FROM fitness.user_caption_commands WHERE user_id=?", userId);
+            jdbc.update("DELETE FROM fitness.user_profile_captions WHERE user_id=?", userId);
             jdbc.update("DELETE FROM fitness.auth_identities WHERE user_id=?", userId);
             jdbc.update("DELETE FROM fitness.one_time_tokens WHERE user_id=?", userId);
             jdbc.update("UPDATE fitness.user_devices SET push_token=NULL,device_identifier=NULL WHERE user_id=?", userId);

@@ -22,6 +22,11 @@ public class ChatController {
     private final ChatService chat;
     public ChatController(ChatService chat) { this.chat = chat; }
 
+    @PostMapping("/students/{studentId}/conversation")
+    public ChatService.Conversation openCurrent(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID studentId,@RequestParam UUID expectedCoachingPeriodId) {
+        return chat.openCurrent(actor(jwt),studentId,expectedCoachingPeriodId);
+    }
+
     @GetMapping("/conversations")
     public ChatService.Page<ChatService.Conversation> conversations(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {

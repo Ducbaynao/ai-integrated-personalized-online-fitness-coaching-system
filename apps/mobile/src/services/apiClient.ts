@@ -281,10 +281,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 /** Authenticated binary read. Never expose a public storage URL or cache the response. */
-export async function downloadAuthenticated(path: string, retried = false): Promise<Uint8Array> {
+export async function downloadAuthenticated(path: string, retried = false, live: () => boolean = () => true): Promise<Uint8Array> {
   const requestEpoch = tokenEpoch;
   const accessToken = await tokenStorage.getAccessToken();
-  if (requestEpoch !== tokenEpoch) {
+  if (!live() || requestEpoch !== tokenEpoch) {
     throw staleAuthSessionError();
   }
   let response: Response;
@@ -296,7 +296,7 @@ export async function downloadAuthenticated(path: string, retried = false): Prom
     throw new ApiError(0, 'Không thể kết nối mạng.');
   }
   if (response.status === 401 && !retried) {
-    if (requestEpoch !== tokenEpoch) {
+    if (!live() || requestEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
     }
     if (!refreshPromise) {
@@ -308,16 +308,18 @@ export async function downloadAuthenticated(path: string, retried = false): Prom
       refreshPromise = activeRefresh;
     }
     await refreshPromise;
-    if (requestEpoch !== tokenEpoch) {
+    if (!live() || requestEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
     }
-    return downloadAuthenticated(path, true);
+    return downloadAuthenticated(path, true, live);
   }
   if (!response.ok) {
     await parseResponse(response);
     throw new ApiError(response.status, 'Không thể tải tệp đính kèm.');
   }
-  return new Uint8Array(await response.arrayBuffer());
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!live() || requestEpoch !== tokenEpoch) throw staleAuthSessionError();
+  return bytes;
 }
 
 /**

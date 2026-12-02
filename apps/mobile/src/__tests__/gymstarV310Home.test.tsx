@@ -64,12 +64,17 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     (useSevenDayWeight as jest.Mock).mockReturnValue({ ...empty(), isError: true, refetch: retryWeight, data: { latestValue: 88.8, points: [] } });
     (useDiaryMonthSchedule as jest.Mock).mockReturnValue({ ...empty(), isError: true, refetch: retrySchedule, data: [] });
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
-    expect(tree.root.findByProps({ testID: 'home-weight-card', accessibilityRole: 'button' }).props.accessibilityLabel).not.toContain('88,8');
+    expect(text(tree)).not.toMatch(/88[,.]8/);
+    expect(tree.root.findAllByProps({ testID: 'home-weight-value' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'home-weight-card', accessibilityRole: 'button' })).toHaveLength(0);
     expect(text(tree)).toContain('Không thể tải lịch dự kiến');
     const retry = tree.root.findAll(n => n.props.accessibilityLabel === 'Thử tải lại biểu đồ' && n.props.accessibilityRole === 'button')[0];
     act(() => retry.props.onPress({ stopPropagation: jest.fn() }));
     expect(retryWeight).toHaveBeenCalledTimes(1);
     expect(retrySchedule).not.toHaveBeenCalled();
+    expect(tree.root.findAllByType(Modal)).toHaveLength(0);
+    act(() => tree.root.findByProps({ testID: 'home-energy-card', accessibilityRole: 'button' }).props.onPress());
+    expect(tree.root.findByType(Modal).props.visible).toBe(true);
   });
   it('renders the same 5 tabs for Trainer without enabling own-Student diary queries, even on a dual-profile account', () => {
     (useAuth as jest.Mock).mockReturnValue({ status: 'AUTHENTICATED', activeCapability: 'TRAINER', user: { id: 'trainer', capabilities: { hasTrainerProfile: true, hasStudentProfile: true } } });

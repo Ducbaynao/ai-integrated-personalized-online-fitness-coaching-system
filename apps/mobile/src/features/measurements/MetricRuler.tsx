@@ -7,13 +7,14 @@ import { bodyValueLabel } from './bodyMetricData';
 const dial = colors.weightDial;
 
 /** Responder termination and a stationary hold both cancel the release write. */
-export function MetricRuler({ label, value, min, max, vertical = false, disabled, isCurrent, onPreviewLock, onManual, onCommit }: {
+export function MetricRuler({ label, value, pendingValue, min, max, vertical = false, disabled, isCurrent, onPreviewLock, onManual, onCommit }: {
   label: string; value: number | null; min: number; max: number; vertical?: boolean; disabled: boolean;
+  pendingValue?: number;
   isCurrent: () => boolean; onPreviewLock: (locked: boolean) => void; onManual: () => void; onCommit: (value: number) => void;
 }) {
   const owner = useMemo(() => ({ value, disabled, isCurrent }), [value, disabled, isCurrent]);
   const [preview, setPreview] = useState<{ value: number; owner: object } | null>(null);
-  const gesture = useRef<{ x: number; y: number; start: number; changed: boolean; value: number; manual: boolean } | null>(null);
+  const gesture = useRef<{ owner: object; x: number; y: number; start: number; changed: boolean; value: number; manual: boolean } | null>(null);
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimer = () => { if (hold.current) clearTimeout(hold.current); hold.current = null; };
   const cancel = () => { clearTimer(); gesture.current = null; setPreview(null); onPreviewLock(false); };
@@ -21,15 +22,17 @@ export function MetricRuler({ label, value, min, max, vertical = false, disabled
   const begin = (event: GestureResponderEvent) => {
     if (disabled || !isCurrent()) return;
     const start = value ?? Math.max(min, Math.min(max, vertical ? 170 : 70));
-    gesture.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, start, changed: false, value: start, manual: false };
+    if (!Number.isFinite(event.nativeEvent.pageX) || !Number.isFinite(event.nativeEvent.pageY)) return;
+    gesture.current = { owner, x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, start, changed: false, value: start, manual: false };
     onPreviewLock(true);
     const captured = gesture.current;
     hold.current = setTimeout(() => { hold.current = null; if (gesture.current !== captured || captured.changed || !isCurrent()) return; captured.manual = true; setPreview(null); onPreviewLock(false); onManual(); }, 400);
   };
   const move = (event: GestureResponderEvent) => {
     const current = gesture.current;
-    if (!current || current.manual || !isCurrent()) return;
+    if (!current || current.owner !== owner || current.manual || !isCurrent()) return;
     const dx = event.nativeEvent.pageX - current.x, dy = event.nativeEvent.pageY - current.y;
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) { cancel(); return; }
     if (!current.changed && Math.hypot(dx, dy) <= 8) return;
     if (!current.changed && Math.abs(vertical ? dy : dx) <= Math.abs(vertical ? dx : dy)) { cancel(); return; }
     clearTimer(); current.changed = true;
@@ -38,16 +41,27 @@ export function MetricRuler({ label, value, min, max, vertical = false, disabled
   };
   const release = () => {
     const current = gesture.current;
+    if (current?.owner !== owner) return;
     cancel();
     if (current && !current.manual && current.changed && isCurrent() && (value === null || current.value !== value)) onCommit(current.value);
   };
-  const shown = !disabled && preview?.owner === owner ? preview.value : value;
+  const shown = pendingValue ?? (!disabled && preview?.owner === owner ? preview.value : value);
+  const valueText = shown == null ? 'Chưa có số đo' : `${bodyValueLabel(shown)} ${vertical ? 'cm' : 'kg'}`;
   const centre = Math.round(shown ?? (vertical ? 170 : 70));
   const selected = shown ?? 70;
   const ticks = Array.from({ length: 55 }, (_, index) => (Math.floor(selected * 2) - 27 + index) / 2).filter(kg => kg >= min && kg <= max);
   return <View style={vertical ? styles.verticalContainer : styles.container}>
     <View style={!vertical && styles.readout}><Text style={[styles.caption, vertical && styles.heightLabel]}>{label}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Nhập chính xác ${label}`} disabled={disabled} onPress={() => { if (!disabled && isCurrent()) onManual(); }} style={styles.readoutButton}><Text accessibilityLiveRegion="polite" style={[styles.value, vertical && styles.heightValue]}>{bodyValueLabel(shown)}<Text style={[styles.caption, vertical && styles.heightLabel]}>{vertical ? '\ncm' : ' kg'}</Text></Text></Pressable></View>
-    <View testID={vertical ? 'height-ruler' : 'weight-ruler'} accessibilityRole="adjustable" accessibilityLabel={`${label}. Trượt để chọn; giữ để nhập chính xác.`} accessibilityValue={shown == null ? { min, max, text: 'Chưa có số đo' } : { min, max, now: shown ?? undefined }} accessibilityState={{ disabled }}
+    <View testID={vertical ? 'height-ruler' : 'weight-ruler'} accessibilityRole={Platform.OS === 'web' && shown == null ? 'text' : 'adjustable'}
+      {...(Platform.OS === 'web' && shown != null ? { 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': shown, 'aria-valuetext': valueText,
+        tabIndex: disabled ? -1 : 0,
+        onKeyDown: ((event) => {
+          if (disabled || !isCurrent()) return;
+          const key = event.nativeEvent.key;
+          if (key === 'Enter') { event.preventDefault(); onManual(); return; }
+          const step = ['ArrowUp', 'ArrowRight'].includes(key) ? 0.1 : ['ArrowDown', 'ArrowLeft'].includes(key) ? -0.1 : 0;
+          if (step && shown != null) { event.preventDefault(); onCommit(Math.max(min, Math.min(max, Math.round((shown + step) * 10) / 10))); }
+        }) as NonNullable<React.ComponentProps<typeof View>['onKeyDown']> } : {})} accessibilityLabel={`${label} · ${valueText}. Trượt để chọn; giữ để nhập chính xác.`} accessibilityValue={Platform.OS === 'web' ? undefined : shown == null ? { text: valueText } : { min, max, now: shown, text: valueText }} accessibilityState={{ disabled }}
       onAccessibilityAction={event => { if (disabled || !isCurrent()) return; if (event.nativeEvent.actionName === 'activate') onManual(); }} accessibilityActions={[{ name: 'activate', label: 'Nhập chính xác' }]}
       onStartShouldSetResponder={() => !disabled && isCurrent()} onResponderGrant={begin} onResponderMove={move} onResponderRelease={release} onResponderTerminate={cancel} onResponderTerminationRequest={() => true}
       style={[vertical ? styles.vertical : styles.dial, Platform.OS === 'web' && webRulerStyle, disabled && { opacity: 0.5 }]}>

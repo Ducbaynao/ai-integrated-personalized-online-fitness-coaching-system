@@ -1,0 +1,119 @@
+import { CHAT_MEDIA_LIMITS } from '@/config/chatMedia';
+import { File } from "expo-file-system";
+import { Platform } from "react-native";
+import {
+  downloadAuthenticated,
+  getAuthSessionBinding,
+  request,
+} from "./apiClient";
+
+export type Channel = "SOCIAL" | "COACHING";
+export type Kind = "PHOTO" | "VOICE" | "PLAN" | "METRICS";
+export type Target = { channel: Channel; thread: string; live: () => boolean };
+export type MediaDraft = {
+  uri: string;
+  mime: string;
+  name: string;
+  key: string;
+  cleanup?: () => void;
+};
+export type Selection = {
+  kind: "PLAN" | "METRICS";
+  from?: string;
+  until?: string;
+  timezone: string;
+  workouts?: boolean;
+  meals?: boolean;
+  measurements?: string[];
+};
+export type Snapshot = {
+  kind: Kind;
+  timezone: string;
+  sections: { heading: string; items: string[] }[];
+};
+export type Preview = { snapshot: Snapshot; version: string };
+export type Detail = {
+  kind: Kind;
+  sharedAt: string;
+  durationMs: number | null;
+  mime: string | null;
+  snapshot: Snapshot | null;
+};
+export const MAX_BYTES = CHAT_MEDIA_LIMITS.maxBytes;
+export const MAX_PHOTOS = CHAT_MEDIA_LIMITS.maxPhotos;
+export const MAX_SECONDS = CHAT_MEDIA_LIMITS.maxSeconds;
+const base = (t: Target) =>
+  `/chat-content/${t.channel}/${encodeURIComponent(t.thread)}`;
+function check(t: Target) {
+  if (!t.live()) throw new Error("Phiên hội thoại đã thay đổi.");
+}
+function scope(t: Target) {
+  check(t);
+  const b = getAuthSessionBinding();
+  return {
+    expectedAuthEpoch: b.authEpoch,
+    expectedCapabilityEpoch: b.capabilityEpoch,
+    shouldContinue: t.live,
+  };
+}
+export const contentApi = {
+  async media(t: Target, draft: MediaDraft) {
+    const options = scope(t);
+    let blob: Blob;
+    if (Platform.OS === "web") {
+      const response = await fetch(draft.uri);
+      if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
+      blob = await response.blob();
+    } else {
+      const file = new File(draft.uri);
+      if (!file.exists || file.size > MAX_BYTES)
+        throw new Error("Tệp không có sẵn hoặc vượt 10 MiB.");
+      blob = new Blob([new Uint8Array(await file.bytes())], {
+        type: draft.mime,
+      });
+    }
+    check(t);
+    if (!blob.size || blob.size > MAX_BYTES)
+      throw new Error("Tệp phải có nội dung và tối đa 10 MiB.");
+    const body = new FormData();
+    body.append("commandKey", draft.key);
+    body.append("file", blob.slice(0, blob.size, draft.mime), draft.name);
+    return request<{ messageId: string }>(base(t) + "/media", {
+      ...options,
+      method: "POST",
+      body,
+    });
+  },
+  preview: (t: Target, selection: Selection) =>
+    request<Preview>(base(t) + "/preview", {
+      ...scope(t),
+      method: "POST",
+      body: selection,
+    }),
+  share: (
+    t: Target,
+    selection: Selection,
+    version: string,
+    commandKey: string,
+  ) =>
+    request<{ messageId: string }>(base(t) + "/shares", {
+      ...scope(t),
+      method: "POST",
+      body: { selection, version, commandKey },
+    }),
+  detail: (t: Target, id: string) =>
+    request<Detail>(base(t) + "/" + encodeURIComponent(id), scope(t)),
+  bytes: (t: Target, id: string) => {
+    check(t);
+    return downloadAuthenticated(
+      base(t) + "/" + encodeURIComponent(id) + "/content",
+      false,
+      t.live,
+    );
+  },
+  revoke: (t: Target, id: string) =>
+    request<void>(base(t) + "/" + encodeURIComponent(id), {
+      ...scope(t),
+      method: "DELETE",
+    }),
+};
