@@ -68,6 +68,7 @@ async def model(request: Request):
         for m in body.get("messages", [])
     )
     if has_vision_image:
+        control["vision_calls"] = control.get("vision_calls", 0) + 1
         if not control["release"]:
             control["waiting"] = True
             while not control["release"]:

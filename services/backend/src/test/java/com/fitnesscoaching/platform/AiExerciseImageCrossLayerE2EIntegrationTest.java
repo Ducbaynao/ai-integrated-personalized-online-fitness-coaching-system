@@ -214,6 +214,8 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
         pb.environment().put("E2E_MODEL_URL", "http://127.0.0.1:" + fastApiPort + "/test/model");
         pb.environment().put("E2E_RERANK_URL", "http://127.0.0.1:" + fastApiPort + "/test/rerank");
         pb.environment().put("AI_EXERCISE_IMAGE_ENABLED", "true");
+        // Exercise the local HTTP Vision replay regardless of developer .env / F01 defaults.
+        pb.environment().put("EXERCISE_IMAGE_VISION_PROVIDER", "openai");
         pb.environment().put("PYTHONPATH", service.toString());
         pb.redirectErrorStream(true).redirectOutput(Path.of("target/img08-fastapi-e2e.log").toFile());
         fastApiProcess = pb.start();
@@ -285,6 +287,7 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
     @Test
     void springToFastApiVisionReplayPersistenceAndMidFlightDeletionRejection() throws Exception {
         startFastApiWithOfflineVisionReplay();
+        controlRequest("/test/control", "{\"vision_case_index\":0,\"vision_calls\":0,\"release\":true}");
 
         String token = bearer();
         var imageBytes = new java.io.ByteArrayOutputStream();
@@ -329,7 +332,10 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
                 .doesNotContain("gpt-4.1")
                 .doesNotContain("IMAGE-001")
                 .doesNotContain("uncalibrated_softmax");
+        assertThat(objectMapper.readTree(controlRequest("/test/control", null).body())
+                .get("vision_calls").asInt()).as("Vision must call the local HTTP provider").isEqualTo(1);
 
+        // Replay historical provider decisions to test persistence/rendering, not current-prompt accuracy.
         // Persist and reload both out-of-scope and ASK through the public Backend API.
         String clarification = null;
         for (int caseIndex = 1; caseIndex <= 2; caseIndex++) {
@@ -346,13 +352,16 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
             assertThat(replay.get("status").asText()).isEqualTo("SUCCEEDED");
             if (caseIndex == 1) {
                 assertThat(replay.get("resultType").asText()).isEqualTo("INFORMATION");
-                assertThat(replay.get("assistantMessage").asText()).contains("ngoài phạm vi hỗ trợ");
+                assertThat(replay.get("assistantMessage").asText()).contains("không cho thấy hoạt động tập luyện");
             } else {
                 assertThat(replay.get("resultType").asText()).isEqualTo("CLARIFICATION_REQUIRED");
                 assertThat(replay.get("reasonCode").asText()).isEqualTo("CLARIFICATION_REQUIRED");
                 clarification = replay.get("clarificationQuestion").asText();
                 assertThat(clarification).contains("Bạn có thể gửi ảnh khác", "vị trí tay, chân");
             }
+            assertThat(objectMapper.readTree(controlRequest("/test/control", null).body())
+                    .get("vision_calls").asInt()).as("Each case must reach the local Vision replay")
+                    .isEqualTo(caseIndex + 1);
             JsonNode saved = objectMapper.readTree(mockMvc.perform(get("/api/v1/ai/conversations/" + convId)
                             .header("Authorization", token))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
@@ -362,7 +371,7 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
             assertThat(saved.get("clarificationQuestion")).isEqualTo(replay.get("clarificationQuestion"));
         }
 
-        // 4. Mid-flight media deletion regression: delete media while FastAPI holds after tool inference
+        // 4. Mid-flight media deletion: revoke while the local Vision HTTP response is held.
         controlRequest("/test/control", "{\"waiting\":false,\"release\":false}");
         var pool = Executors.newSingleThreadExecutor();
         try {
