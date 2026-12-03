@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +14,7 @@ import { apiErrorMessage } from '@/localization/displayLabels';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { GOAL_TYPE_OPTIONS } from '@/features/goal/goalTypeOptions';
 
 /** Map goal mutation rejections into safe, actionable Vietnamese inline feedback for modal forms. */
@@ -282,7 +283,7 @@ export function CreateGoalModal({
       transparent
       animationType="fade"
       onRequestClose={handleClose}>
-      <View style={styles.overlay}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View
           style={[
             styles.dialog,
@@ -291,7 +292,7 @@ export function CreateGoalModal({
               borderColor: themeColors.border,
             },
           ]}>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={[styles.title, { color: themeColors.textPrimary }]}>
               Tạo mục tiêu thể chất
             </Text>
@@ -373,7 +374,7 @@ export function CreateGoalModal({
                           styles.typeChipText,
                           {
                             color: isSelected ? '#ffffff' : themeColors.textPrimary,
-                            fontWeight: isSelected ? '700' : '400',
+                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular,
                           },
                         ]}>
                         {opt.label}
@@ -473,7 +474,7 @@ export function CreateGoalModal({
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }

@@ -13,7 +13,7 @@ export default function GoalsRoute() {
 
   // Deep-link guard: user must have student profile to manage goals
   if (!canAccessFitnessGoals(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <CurrentGoalScreen />;

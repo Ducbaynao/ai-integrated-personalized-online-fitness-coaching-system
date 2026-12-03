@@ -6,11 +6,12 @@ import { coachingApi } from '@/services/coachingApi';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
 import { F01KnowledgeQueryResponse, AiRunResponse } from '@/types/aiKnowledge';
+import { syntheticFaceOffenders } from '@/test-utils/textFaces';
 
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
 }));
 
 jest.mock('@/features/auth/AuthContext', () => ({
@@ -136,6 +137,7 @@ describe('AiKnowledgeScreen', () => {
 
     const exampleChip = tree.root.findByProps({ testID: 'ai-knowledge-example-0' });
     expect(exampleChip).toBeDefined();
+    expect(syntheticFaceOffenders(tree)).toEqual([]);
   });
 
   it('navigates back when back button is pressed', () => {
@@ -437,6 +439,22 @@ describe('AiKnowledgeScreen', () => {
     expect(aiKnowledgeApi.getRun).toHaveBeenCalledWith('run-history-1111', expect.any(Object));
     const readbackCard = tree.root.findByProps({ testID: 'ai-knowledge-readback-card' });
     expect(readbackCard).toBeDefined();
+
+    // P7-016: run status / request type are labelled; unknown request type is neutral, raw codes hidden.
+    const flat = (c: any): string =>
+      Array.isArray(c) ? c.map(flat).join('') : typeof c === 'string' || typeof c === 'number' ? String(c) : '';
+    const cardText = readbackCard
+      .findAll((n) => typeof n.type === 'string')
+      .map((n) => flat(n.props.children))
+      .join(' | ');
+    expect(cardText).toContain('Đã hoàn tất');
+    expect(cardText).toContain('Loại yêu cầu khác');
+    expect(cardText).toContain('Kết quả được lưu trong lịch sử tra cứu');
+    expect(cardText).not.toContain('run-history-1111');
+    expect(cardText).not.toMatch(/SUCCEEDED|F01_KNOWLEDGE_QUERY|Run ID/);
+    // P7-016: completedAt is an Instant without timezone context → labelled UTC, not raw ISO.
+    expect(cardText).toMatch(/Thời gian hoàn tất: .*10:05.*· UTC/);
+    expect(cardText).not.toContain('2026-10-22T10:05:00Z');
   });
 
   it('Readback / History: handles 403 AI_FORBIDDEN when permissions are revoked', async () => {

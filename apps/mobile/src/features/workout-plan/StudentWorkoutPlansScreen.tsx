@@ -1,18 +1,23 @@
+import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo, useState } from 'react';
 import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
-import { ScrollView, Text, useColorScheme } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from './components/WorkoutUi';
 import { useCurrentWorkoutPlan, useWorkoutPlans, useWorkoutPlanVersion } from './workoutPlanQueries';
 import { isCurrentPlanMissing, workoutOwnerLabels, workoutPlanErrorMessage, workoutStatusLabels } from './workoutPlanMessages';
+import { useWorkoutPlanContext } from './useWorkoutPlanContext';
+import { WorkoutPlanContextNotice } from './components/WorkoutPlanContextNotice';
 
 export function StudentWorkoutPlansScreen() {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const studentId = user?.id ?? '';
+  const context = useWorkoutPlanContext(studentId, activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile));
   const [isAiProposalVisible, setIsAiProposalVisible] = useState(false);
   const currentQuery = useCurrentWorkoutPlan(studentId);
   const listQuery = useWorkoutPlans(studentId);
@@ -42,7 +47,7 @@ export function StudentWorkoutPlansScreen() {
       {current ? <>
         <Text style={[styles.h2, { color: theme.textPrimary }]}>{current.plan.name}</Text>
         <Text style={[styles.label, { color: theme.textPrimary }]}>{workoutStatusLabels[current.plan.status]} · {workoutOwnerLabels[current.plan.decisionOwnerType]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {current.currentVersion?.versionNumber ?? '—'}{current.currentVersion?.effectiveFrom ? ` · hiệu lực ${new Date(current.currentVersion.effectiveFrom).toLocaleString('vi-VN')}` : ''}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {current.currentVersion?.versionNumber ?? '—'}{current.currentVersion?.effectiveFrom ? ` · hiệu lực ${(formatInstantVietnam(current.currentVersion.effectiveFrom) ?? 'Chưa rõ thời điểm')}` : ''}</Text>
         {currentVersionQuery.isPending ? <Text style={[styles.body, { color: theme.textSecondary }]}>Đang tải tóm tắt buổi tập…</Text> : null}
         {currentVersionQuery.isError ? <WorkoutState testID="current-plan-content-error" title="Không thể tải tóm tắt buổi tập" message={workoutPlanErrorMessage(currentVersionQuery.error)} onRetry={() => currentVersionQuery.refetch()} /> : null}
         {currentVersionQuery.data ? <Text style={[styles.body, { color: theme.textSecondary }]}>{currentVersionQuery.data.sessions.length} buổi trong phiên bản hiện tại</Text> : null}
@@ -51,7 +56,8 @@ export function StudentWorkoutPlansScreen() {
     </WorkoutCard>
 
     <WorkoutButton testID="ai-workout-proposal-button" label="Đề xuất giáo án 1 tuần (AI)" secondary onPress={() => setIsAiProposalVisible(true)} hint="AI hỗ trợ thiết kế giáo án phù hợp mục tiêu" />
-    <WorkoutButton testID="create-workout-plan-button" label="Tạo kế hoạch mới" onPress={() => router.push('/workout-plans/new' as never)} hint="Hệ thống sẽ kiểm tra chế độ tự tập khi lưu" />
+    <WorkoutPlanContextNotice key={context.scope} context={context} />
+    <WorkoutButton testID="create-workout-plan-button" label="Tạo kế hoạch mới" disabled={!context.ready} onPress={() => { if (context.ready) router.push('/workout-plans/new' as never); }} hint="Cần chế độ Tự tập đang có hiệu lực" />
 
     <WorkoutCard testID="workout-plan-list">
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Kế hoạch khác và lịch sử</Text>

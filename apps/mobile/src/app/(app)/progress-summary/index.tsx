@@ -13,7 +13,7 @@ export default function StudentProgressSummaryRoute() {
   }
 
   if (!canAccessProgressSummary(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <ProgressSummaryScreen studentId={studentId} />;

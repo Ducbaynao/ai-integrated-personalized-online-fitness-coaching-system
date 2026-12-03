@@ -1,6 +1,8 @@
+import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_DAY } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { StudentTabShellProvider, useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TrainerProfileScreen } from '@/features/trainer/TrainerProfileScreen';
 import { layout } from '@/design-system/tokens/spacing';
@@ -14,7 +16,8 @@ import { queryClient } from '@/services/queryClient';
 import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
 
 const mockReplace = jest.fn();
-jest.mock('expo-router', () => ({
+jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
+jest.mock('expo-router', () => ({ usePreventRemove: jest.fn(),
   useRouter: () => ({
     replace: mockReplace,
     push: jest.fn(),
@@ -83,7 +86,7 @@ describe('TrainerProfileScreen Component', () => {
     });
   });
 
-  it('places Overview navigation in the safe area and keeps its route during edit', async () => {
+  it('places Back in the safe area with a Profile fallback during edit', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
     (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValueOnce(null);
     let tree!: renderer.ReactTestRenderer;
@@ -95,13 +98,40 @@ describe('TrainerProfileScreen Component', () => {
     expect(overview.props.accessibilityRole).toBe('button');
     expect(StyleSheet.flatten(overview.props.style).minHeight).toBe(layout.minimumTouchTarget);
     renderer.act(() => { overview.props.onPress(); });
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/profile');
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-edit-button' }).props.onPress(); });
     renderer.act(() => { root.findByProps({ testID: 'trainer-profile-back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    expect(mockReplace).toHaveBeenLastCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenLastCalledWith('/profile');
   }, 15000);
 
+  it('locks tab swipes while editing and releases the lock when leaving the Trainer profile tab', async () => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValue(mockProfile);
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValue(null);
+    function LockProbe() { return <Text testID="trainer-swipe-lock">{String(useStudentTabShell()?.swipeLocked)}</Text>; }
+    function SharedProfile({ active }: { active: boolean }) {
+      return <StudentTabShellProvider activeTab={active ? 'profile' : 'home'} navigateToTab={jest.fn()}><TrainerProfileScreen isTabActive={active} /><LockProbe /></StudentTabShellProvider>;
+    }
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<SharedProfile active />); });
+    renderer.act(() => tree.root.findByProps({ testID: 'trainer-profile-edit-button' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'trainer-swipe-lock' }).props.children).toBe('true');
+    renderer.act(() => tree.update(<SharedProfile active={false} />));
+    expect(tree.root.findByProps({ testID: 'trainer-swipe-lock' }).props.children).toBe('false');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('never opens a picker from a callback whose profile instance has unmounted', async () => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValue({ ...mockProfile, verificationStatus: 'NOT_SUBMITTED' });
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValue(null);
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<TrainerProfileScreen />); });
+    const oldPicker = tree.root.findByProps({ testID: 'trainer-document-upload-button' }).props.onPress;
+    renderer.act(() => tree.unmount());
+    await renderer.act(async () => { await oldPicker(); });
+    expect(DocumentPicker.getDocumentAsync).not.toHaveBeenCalled();
+    expect(trainerApplicationApi.uploadDocument).not.toHaveBeenCalled();
+  });
   it('renders loading state initially and then displays loaded trainer profile details', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
 
@@ -386,10 +416,24 @@ describe('TrainerProfileScreen Component', () => {
     await renderer.act(async () => {
       submitBtn.props.onPress();
     });
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    const retainedConfirm = root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress;
+    renderer.act(() => root.findByProps({ testID: 'trainer-application-confirm-cancel' }).props.onPress());
+    renderer.act(() => retainedConfirm());
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    renderer.act(() => root.findByProps({ testID: 'trainer-application-note-input' }).props.onChangeText('Experienced coach with certifications'));
+    renderer.act(() => submitBtn.props.onPress());
+    renderer.act(() => retainedConfirm());
+    expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();
+    await renderer.act(async () => {
+      const confirm = root.findByProps({ testID: 'trainer-application-confirm-send' });
+      confirm.props.onPress(); confirm.props.onPress();
+    });
+    expect(trainerApplicationApi.submitApplication).toHaveBeenCalledTimes(1);
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       applicantNote: 'Experienced coach with certifications',
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
     expect(root.findByProps({ testID: 'trainer-application-success-banner' })).toBeDefined();
   });
 
@@ -444,10 +488,14 @@ describe('TrainerProfileScreen Component', () => {
     await renderer.act(async () => {
       resubmitBtn.props.onPress();
     });
+    await renderer.act(async () => {
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
+    });
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       applicantNote: 'Uploaded renewed certificate valid through 2028',
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
   });
 
   it('displays verified banner when VERIFIED', async () => {
@@ -596,12 +644,15 @@ describe('TrainerProfileScreen Component', () => {
     // Submit
     const submitBtn = root.findByProps({ testID: 'trainer-application-submit-button' });
     await renderer.act(async () => {
-      await submitBtn.props.onPress();
+      submitBtn.props.onPress();
+    });
+    await renderer.act(async () => {
+      root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
     });
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
       documentMediaIds: ['doc-uuid-1'],
-    });
+    }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
   });
 
   it('displays error and does not upload when document exceeds 10MB limit', async () => {
@@ -765,7 +816,10 @@ describe('TrainerProfileScreen Component', () => {
     expect(uploadErr.findAll((n) => typeof n.props.children === 'string' && n.props.children.includes('quét an toàn')).length).toBeGreaterThan(0);
 
     await renderer.act(async () => {
-      await root.findByProps({ testID: 'trainer-application-submit-button' }).props.onPress();
+      root.findByProps({ testID: 'trainer-application-submit-button' }).props.onPress();
+    });
+    await renderer.act(async () => {
+      await root.findByProps({ testID: 'trainer-application-confirm-send' }).props.onPress();
     });
 
     expect(root.findByProps({ testID: 'trainer-application-pending-banner' })).toBeDefined();
@@ -884,5 +938,14 @@ describe('TrainerProfileScreen Component', () => {
     expect(
       root.findAll((n) => typeof n.props.children === 'string' && n.props.children === 'initial bio'),
     ).toHaveLength(0);
+  });
+  it.each(['PENDING', 'VERIFIED'])('time display: application submission and verification day are Vietnam (%s)', async (verificationStatus) => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValue({ ...mockProfile, verificationStatus, verifiedAt: TIME_BOUNDARY });
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValue({ id: 'app-1', status: 'APPROVED', submittedAt: TIME_BOUNDARY, documents: [] });
+    await expectTimeDisplay(async () => {
+      let tree!: renderer.ReactTestRenderer;
+      await renderer.act(async () => { tree = renderer.create(<TrainerProfileScreen />); });
+      return tree;
+    }, [`${verificationStatus === 'PENDING' ? 'Đã gửi:' : 'Xác minh ngày:'} ${VIETNAM_DAY}`]);
   });
 });

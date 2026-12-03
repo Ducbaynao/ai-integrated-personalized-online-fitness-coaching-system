@@ -1,3 +1,4 @@
+import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_MOMENT, VIETNAM_DAY } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
 import { Alert } from 'react-native';
 import renderer from 'react-test-renderer';
@@ -5,6 +6,7 @@ import { CurrentGoalScreen, isGoalActionAllowed } from '@/features/goal/CurrentG
 import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { ApiError } from '@/types/auth';
 import { FitnessGoal } from '@/types/goal';
+import { syntheticFaceOffenders } from '@/test-utils/textFaces';
 
 let mockActiveFocusCleanup: (() => void) | void = undefined;
 let mockActiveFocusCallback: (() => (() => void) | void) | null = null;
@@ -154,6 +156,8 @@ describe('CurrentGoalScreen', () => {
     expect(fitnessGoalApi.getCurrentGoal).toHaveBeenCalledWith(true);
     expect(root.findByProps({ testID: 'pause-goal-button' })).toBeDefined();
     expect(root.findAllByProps({ testID: 'resume-goal-button' }).length).toBe(0);
+    // Tabs, labels and values ask for weight through the matching Be Vietnam Pro face, not fontWeight.
+    expect(syntheticFaceOffenders(tree!)).toEqual([]);
   });
 
   it('allows student to pause an active goal with mandatory reason and confirmation', async () => {
@@ -2373,5 +2377,13 @@ describe('CurrentGoalScreen', () => {
         })
       );
     });
+  });
+  it('time display: pause and update use Vietnam while goal dates stay date-only', async () => {
+    (fitnessGoalApi.getCurrentGoal as jest.Mock).mockResolvedValue({ ...activeGoal, status: 'PAUSED', pausedAt: TIME_BOUNDARY, updatedAt: TIME_BOUNDARY });
+    await expectTimeDisplay(async () => {
+      let tree!: renderer.ReactTestRenderer;
+      await renderer.act(async () => { tree = renderer.create(<CurrentGoalScreen />); });
+      return tree;
+    }, [VIETNAM_MOMENT, VIETNAM_DAY, '2026-09-01', '2026-12-01']);
   });
 });

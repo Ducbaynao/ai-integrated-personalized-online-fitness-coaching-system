@@ -9,8 +9,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage, experienceLabels, genderLabels } from '@/localization/displayLabels';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -23,7 +23,7 @@ import { getTodayDateOnly } from '@/features/shared/dateInputUtils';
 import { colors, getSemanticColors, semanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 const GENDER_OPTIONS: { label: string; value: Gender }[] = [
   { label: genderLabels.MALE, value: 'MALE' },
@@ -124,7 +124,7 @@ export function StudentOnboardingScreen() {
 
       await studentProfileApi.createStudentProfile(payload);
       await refreshUser('STUDENT');
-      router.replace('/(app)');
+      router.replace('/(app)/(tabs)');
     } catch (err) {
       if (err instanceof ApiError) {
         // Recovery logic for 409 Conflict: single refreshUser() check
@@ -132,7 +132,7 @@ export function StudentOnboardingScreen() {
           try {
             const refreshed = await refreshUser('STUDENT');
             if (refreshed?.capabilities?.hasStudentProfile) {
-              router.replace('/(app)');
+              router.replace('/(app)/(tabs)');
               return;
             }
           } catch {
@@ -508,7 +508,7 @@ export function StudentOnboardingScreen() {
             onPress={handleLogout}>
             <Text style={[styles.switchAccountText, { color: subtextColor }]}>
               Không phải tài khoản của bạn?{' '}
-              <Text style={{ color: themeColors.primary, fontWeight: '600' }}>
+              <Text style={{ color: themeColors.primary, fontFamily: fontFamily.semiBold }}>
                 Đăng xuất
               </Text>
             </Text>
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     ...typography.bodySmall,
     color: semanticColors.dangerText,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   inputGroup: {
     gap: spacing.xs,

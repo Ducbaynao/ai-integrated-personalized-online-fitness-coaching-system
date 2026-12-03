@@ -61,8 +61,7 @@ function pickDate(tree: renderer.ReactTestRenderer, testID: string, isoDate: str
   renderer.act(() => { tree.root.findByProps({ testID: 'date-picker-confirm-button' }).props.onPress(); });
 }
 async function fill(tree: renderer.ReactTestRenderer, count = 1, monday = moment.utc().add(7, 'days').startOf('isoWeek').format('YYYY-MM-DD'), review = true) {
-  input(tree, 'timezone-search', 'Ho_Chi_Minh');
-  await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Asia/Ho_Chi_Minh' }).props.onPress(); });
+  expect(JSON.stringify(tree.root.findByProps({ testID: 'batch-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
   pickDate(tree, 'week-anchor-trigger', monday);
   for (let n = 1; n <= count; n++) {
     const id = `session-${n}`;
@@ -161,7 +160,9 @@ describe('Student direct scheduling', () => {
     const tree = render();
     await fill(tree);
     await press(tree, 'confirm-batch');
-    expect(JSON.stringify(tree.toJSON())).toContain('Upper body (giờ bắt đầu): Giờ không hợp lệ');
+    // P7-016: item errors are mapped by `code`; the server message is not shown even when it is Vietnamese.
+    expect(JSON.stringify(tree.toJSON())).toContain('Upper body (giờ bắt đầu): Dữ liệu buổi tập chưa hợp lệ. Vui lòng kiểm tra lại.');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Giờ không hợp lệ');
     expect(tree.root.findAllByProps({ testID: 'confirm-batch' })).toHaveLength(0);
     renderer.act(() => tree.unmount());
     (workoutScheduleApi.confirmBatch as jest.Mock).mockRejectedValueOnce(new ApiError(403, 'denied'));

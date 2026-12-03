@@ -1,11 +1,14 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, useColorScheme, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
 import type { RecurrenceSeries, RecurrenceStatus } from '@/types/workoutRecurrence';
 import { recurrenceKeys, useStudentSeries, useTrainerSeries } from './workoutRecurrenceQueries';
@@ -65,7 +68,7 @@ function RecurrenceList({ allowed, title, items, pending, error, hasNext, loadin
   const visible = useMemo(() => items.filter(item => !status || item.status === status), [items, status]);
   return <ScrollView testID="recurrence-list-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {!allowed ? <WorkoutState title="Không thể xem lịch lặp" message="Quyền xem học viên hoặc kế hoạch không còn hiệu lực." /> : <>
       {create ? <WorkoutButton testID="recurrence-new-proposal" label="Đề xuất series mới" onPress={create} /> : null}
       {setStatus ? <View style={styles.row}>{([undefined, 'PENDING', 'ACTIVE', 'PAUSED_SOURCE', 'STOPPED', 'REJECTED', 'WITHDRAWN'] as const)
@@ -75,7 +78,7 @@ function RecurrenceList({ allowed, title, items, pending, error, hasNext, loadin
       {!pending && !error && visible.length === 0 ? <WorkoutState testID="recurrence-empty" title="Chưa có series" message="Khi có lịch lặp hoặc đề xuất, dữ liệu sẽ xuất hiện ở đây." /> : null}
       {!error && visible.map(item => <WorkoutCard key={item.seriesId} testID={`recurrence-${item.seriesId}`}>
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[item.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate} · {item.timezone}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate} · {formatTimezoneDisplay(item.timezone)}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.length} buổi được chọn · block {item.planWeeks} tuần · phiên bản nguồn {item.sourcePlanVersionNumber}</Text>
         <WorkoutButton label="Xem series và từng kỳ" onPress={() => open(item)} />
       </WorkoutCard>)}

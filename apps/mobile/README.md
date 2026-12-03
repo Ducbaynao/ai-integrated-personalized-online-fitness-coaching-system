@@ -14,26 +14,12 @@ Mobile calls only the Spring Boot API. It never calls PostgreSQL or the FastAPI 
 
 ## Technology baseline
 
-- Expo SDK 58 (`expo ~58.1.1`) and React Native 0.88.1
+- Expo SDK 57 and React Native 0.86
 - TypeScript and Expo Router
-- React 19.3.0; Jest 30 with the matching React test renderer
+- React 19
 - Repository design tokens in `src/design-system/tokens`
 
-Before changing Expo code, read `AGENTS.md` and the exact Expo 58 documentation linked there. Add state, data-fetching, form, validation, secure-storage, and test dependencies deliberately as Phase 1 features are implemented; do not assume a package is installed because it appears in architecture documentation.
-
-Use Node.js 22.13+ in the 22.x line, 24.3+ in the 24.x line, or 26+. This upgrade was checked with Node.js 24.14.1. Install the locked dependency set with `npm ci`.
-
-### SDK 58 native builds on Windows
-
-Regenerate Android with `npx expo prebuild --platform android --no-install` after installing dependencies. The `with-short-cmake-path` config plugin normalizes absolute Windows glob patterns used by Expo's native mods, selects CMake 3.31.6 on Windows and preserves a short CMake staging path; no patch inside `node_modules` is required. Install CMake 3.31.6 in Android SDK Tools on Windows and ensure long paths are enabled. Other operating systems retain Expo's default CMake selection. Native `android/` and `ios/` remain generated and ignored by Git.
-
-When the IDE holds the project Gradle cache, use a separate cache for a local build. For example, from this directory in PowerShell:
-
-```powershell
-.\android\gradlew.bat -p android --project-cache-dir D:/Projects/sdk58-gradle-project-cache :app:assembleDebug '-PreactNativeArchitectures=x86_64' '-Pfitness.cmakeStagingRoot=D:/Projects/sdk58-cxx' --max-workers=1
-```
-
-The `D:/Projects` paths are local examples, not requirements for other machines. Quote the complete `-P` argument in PowerShell. SDK 57's Expo Go cannot run this SDK 58 project; use an SDK 58-compatible client or rebuild the native app. See the [upgrade verification record](../../docs/07-development/mobile-sdk-58-upgrade-20261203.md).
+Before changing Expo code, read `AGENTS.md` and the exact Expo 57 documentation linked there. Add state, data-fetching, form, validation, secure-storage, and test dependencies deliberately as Phase 1 features are implemented; do not assume a package is installed because it appears in architecture documentation.
 
 ## Run locally
 

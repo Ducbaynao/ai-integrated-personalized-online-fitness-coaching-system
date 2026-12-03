@@ -3,23 +3,25 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
-    "@expo-google-fonts/dm-sans": "^0.4.2",
-    "@expo/ui": "~58.1.0",
+    "@expo-google-fonts/be-vietnam-pro": "^0.4.1",
+    "@expo/ui": "~58.0.30",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@tanstack/react-query": "^5.104.0",
-    "expo": "~58.1.1",
+    "expo": "^58.1.0",
+    "expo-asset": "~58.0.21",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
-    "expo-file-system": "~58.0.16",
+    "expo-file-system": "~58.0.15",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-media-library": "~58.0.14",
-    "expo-notifications": "~58.1.11",
-    "expo-router": "~58.0.34",
+    "expo-notifications": "~58.1.10",
+    "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
     "expo-sharing": "~58.0.24",
     "expo-splash-screen": "~58.0.15",
@@ -28,6 +30,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
     "moment-timezone": "^0.6.5",
+    "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -36,14 +39,16 @@
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
-    "react-native-web": "~0.21.4",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
-    "@types/jest": "^30.0.0",
+    "@types/jest": "30.0.0",
     "@types/pngjs": "^6.0.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "~19.3.0",
+    "@types/react-test-renderer": "^19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
@@ -51,7 +56,6 @@
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "react-test-renderer": "19.3.0",
-    "tinyglobby": "0.2.17",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -66,8 +70,5 @@
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },
-  "private": true,
-  "engines": {
-    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
-  }
+  "private": true
 }

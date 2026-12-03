@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { formatInstantVietnam } from '@/localization/instantDisplay';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,13 +9,13 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { AddMeasurementModal } from '@/features/measurements/components/AddMeasurementModal';
 import { CorrectMeasurementModal } from '@/features/measurements/components/CorrectMeasurementModal';
 import { measurementApi } from '@/services/measurementApi';
@@ -24,16 +25,31 @@ import {
   MetricDefinition,
   RecordMeasurementRequest,
 } from '@/types/measurement';
+import { metricLabel, withUnit } from '@/localization/progressLabels';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { AppButton } from '@/design-system/components/AppButton';
+import { useRouter } from 'expo-router';
 
 interface MeasurementsScreenProps {
   studentId?: string;
   readOnly?: boolean;
 }
 
-export function MeasurementsScreen({ studentId, readOnly = false }: MeasurementsScreenProps) {
+export function MeasurementsScreen(props: MeasurementsScreenProps) {
+  const binding = getAuthSessionBinding();
+  return <MeasurementHistory key={`${props.studentId ?? 'self'}:${props.readOnly}:${binding.authEpoch}:${binding.capabilityEpoch}`} {...props} />;
+}
+
+function MeasurementHistory({ studentId, readOnly = false }: MeasurementsScreenProps) {
+  const router = useRouter();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
+  const live = useDiaryScope(`measurement-history:${studentId ?? 'self'}:${readOnly}`);
+  const binding = getAuthSessionBinding();
+  const sequence = useRef(0);
+  const writing = useRef(false);
 
   const [metrics, setMetrics] = useState<MetricDefinition[]>([]);
   const [selectedMetricCode, setSelectedMetricCode] = useState<string | null>(null);
@@ -41,6 +57,9 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [nextPage, setNextPage] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
@@ -48,41 +67,57 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
   const [editingMeasurement, setEditingMeasurement] = useState<Measurement | null>(null);
   const [isSubmittingCorrect, setIsSubmittingCorrect] = useState(false);
 
-  const loadData = useCallback(() => {
-    let active = true;
-    Promise.all([
-      measurementApi.getMetricDefinitions(),
+  const loadData = useCallback(async (page = 0) => {
+    if (!live()) return;
+    const requestId = ++sequence.current;
+    const current = () => live() && requestId === sequence.current;
+    const scope = { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: current };
+    return Promise.all([
+      measurementApi.getMetricDefinitions(scope),
       measurementApi.getMeasurements({
         studentId,
         metricCode: selectedMetricCode || undefined,
         size: 50,
+        page,
         sort: 'desc',
-      }),
+      }, scope),
     ])
       .then(([metricDefs, history]) => {
-        if (!active) return;
+        if (!current()) return;
         setErrorMessage(null);
         setMetrics(metricDefs);
-        setMeasurements(history.content);
+        setMeasurements(previous => page ? [...previous, ...history.content.filter(row => !previous.some(old => old.id === row.id))] : history.content);
+        setNextPage(history.hasMore ? page + 1 : null);
       })
-      .catch((err: any) => {
-        if (!active) return;
-        setErrorMessage(err?.message || 'Không thể tải dữ liệu số đo');
+      .catch((err: { status?: number }) => {
+        if (!current()) return;
+        if (err?.status === 403 || err?.status === 404) {
+          setMeasurements([]); setNextPage(null); setEditingMeasurement(null); setIsAddModalOpen(false);
+          setErrorMessage('Bạn không còn quyền xem số đo này.');
+          return;
+        }
+        if (page > 0) { setMoreError(true); return; }
+        setErrorMessage(err?.status === 403 ? 'Bạn chưa có quyền xem số đo này.' : 'Không thể tải dữ liệu số đo. Vui lòng thử lại.');
       })
       .finally(() => {
-        if (!active) return;
+        if (!current()) return;
         setIsLoading(false);
         setIsRefreshing(false);
+        setLoadingMore(false);
       });
 
-    return () => {
-      active = false;
-    };
-  }, [studentId, selectedMetricCode]);
+  }, [studentId, selectedMetricCode, live, binding.authEpoch, binding.capabilityEpoch]);
 
   useEffect(() => {
-    return loadData();
+    void loadData();
   }, [loadData]);
+
+  const selectMetric = (code: string | null) => {
+    if (!live() || code === selectedMetricCode) return;
+    sequence.current++;
+    setMeasurements([]); setNextPage(null); setIsLoading(true); setLoadingMore(false); setMoreError(false);
+    setSelectedMetricCode(code);
+  };
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -90,25 +125,31 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
   };
 
   const handleAddMeasurement = async (request: RecordMeasurementRequest) => {
+    if (!live() || readOnly || writing.current) return;
+    writing.current = true;
     setIsSubmittingAdd(true);
     try {
       await measurementApi.recordMeasurement({
         ...request,
         studentId: studentId || request.studentId,
-      });
+      }, { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: live });
       await loadData();
     } finally {
-      setIsSubmittingAdd(false);
+      writing.current = false;
+      if (live()) setIsSubmittingAdd(false);
     }
   };
 
   const handleCorrectMeasurement = async (id: string, request: CorrectMeasurementRequest) => {
+    if (!live() || readOnly || writing.current) return;
+    writing.current = true;
     setIsSubmittingCorrect(true);
     try {
-      await measurementApi.correctMeasurement(id, request);
+      await measurementApi.correctMeasurement(id, request, { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: live });
       await loadData();
     } finally {
-      setIsSubmittingCorrect(false);
+      writing.current = false;
+      if (live()) setIsSubmittingCorrect(false);
     }
   };
 
@@ -154,7 +195,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
         ]}>
         <View style={styles.itemHeader}>
           <Text style={[styles.metricTitle, { color: themeColors.textPrimary }]}>
-            {item.metricDisplayName}
+            {metricLabel(item.metricCode, item.metricDisplayName)}
           </Text>
           {renderStatusBadge(item.validationStatus)}
         </View>
@@ -169,7 +210,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
               },
             ]}>
             {item.numericValue !== null && item.numericValue !== undefined
-              ? `${item.numericValue} ${item.unitSymbol || item.unitCode || ''}`
+              ? withUnit(item.numericValue, item.unitCode, { metricCode: item.metricCode, symbol: item.unitSymbol })
               : item.textValue || '—'}
           </Text>
 
@@ -185,7 +226,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
 
         <View style={styles.metaRow}>
           <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
-            {new Date(item.measuredAt).toLocaleDateString('vi-VN')} {new Date(item.measuredAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+            {formatInstantVietnam(item.measuredAt) ?? 'Chưa rõ thời điểm'}
           </Text>
           {item.notes ? (
             <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={1}>
@@ -200,6 +241,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((studentId ? '/coaching' : '/profile') as never); }} />
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>Nhật ký số đo</Text>
         {!readOnly && (
           <Pressable
@@ -217,7 +259,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
           <Pressable
             testID="filter-all"
-            onPress={() => setSelectedMetricCode(null)}
+            onPress={() => selectMetric(null)}
             style={[
               styles.filterChip,
               {
@@ -240,7 +282,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
               <Pressable
                 key={m.code}
                 testID={`filter-${m.code}`}
-                onPress={() => setSelectedMetricCode(m.code)}
+                onPress={() => selectMetric(m.code)}
                 style={[
                   styles.filterChip,
                   {
@@ -253,7 +295,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
                     styles.filterChipText,
                     { color: isSelected ? '#FFFFFF' : themeColors.textPrimary },
                   ]}>
-                  {m.displayName}
+                  {metricLabel(m.code, m.displayName)}
                 </Text>
               </Pressable>
             );
@@ -294,6 +336,10 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
           keyExtractor={item => item.id}
           renderItem={renderMeasurementItem}
           contentContainerStyle={styles.listContent}
+          ListFooterComponent={nextPage !== null ? <View style={{ gap: spacing.sm }}>
+            {moreError ? <Text accessibilityRole="alert" style={[styles.metaText, { color: themeColors.dangerText }]}>Chưa tải được số đo cũ hơn. Các số đo đã tải vẫn được giữ.</Text> : null}
+            <AppButton label={moreError ? 'Thử tải số đo cũ hơn' : 'Xem số đo cũ hơn'} variant="secondary" loading={loadingMore} onPress={() => { if (!loadingMore) { setLoadingMore(true); setMoreError(false); void loadData(nextPage); } }} />
+          </View> : undefined}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -316,6 +362,7 @@ export function MeasurementsScreen({ studentId, readOnly = false }: Measurements
       />
 
       <CorrectMeasurementModal
+        key={editingMeasurement?.id ?? 'closed'}
         visible={editingMeasurement !== null}
         measurement={editingMeasurement}
         isSubmitting={isSubmittingCorrect}
@@ -342,7 +389,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     ...typography.h3,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   topBar: {
     flexDirection: 'row',
@@ -356,6 +403,8 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   filterChip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.full,
@@ -364,7 +413,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   btnAdd: {
     minHeight: 44,
@@ -378,7 +427,7 @@ const styles = StyleSheet.create({
   btnAddText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   listContent: {
     padding: spacing.md,
@@ -390,14 +439,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   itemHeader: {
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.xs,
   },
   metricTitle: {
+    flexShrink: 1,
     ...typography.h3,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   statusBadge: {
     paddingHorizontal: spacing.sm,
@@ -406,9 +458,11 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   valueRow: {
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -416,9 +470,13 @@ const styles = StyleSheet.create({
   },
   itemValue: {
     ...typography.h1,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   btnCorrect: {
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
@@ -426,7 +484,7 @@ const styles = StyleSheet.create({
   },
   btnCorrectText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   metaRow: {
     flexDirection: 'row',
@@ -440,7 +498,7 @@ const styles = StyleSheet.create({
   notesText: {
     ...typography.bodySmall,
     maxWidth: '50%',
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   centerContainer: {
     flex: 1,
@@ -455,12 +513,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...typography.h2,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing.xs,
   },
   errorTitle: {
     ...typography.body,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -472,6 +530,6 @@ const styles = StyleSheet.create({
   btnRetryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
 });

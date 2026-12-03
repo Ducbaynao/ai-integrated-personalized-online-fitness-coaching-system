@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,19 +10,20 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { FitnessGoal, FitnessGoalVersion, GoalProposal, ProposalDecision } from '@/types/goal';
 import { apiErrorMessage, goalProposalStatusLabels } from '@/localization/displayLabels';
 import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { ApiError } from '@/services/apiClient';
 import { GoalScreenSkeleton } from '@/features/goal/components/GoalScreenSkeleton';
+import { metricLabel, withUnit } from '@/localization/progressLabels';
 
 interface GoalProposalDetailScreenProps {
   proposalId: string;
@@ -263,7 +265,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                 styles.secondaryButton,
                 { borderColor: themeColors.border, backgroundColor: themeColors.surface },
               ]}
-              onPress={() => router.back()}>
+              onPress={() => screenBack(router, '/profile')}>
               <Text style={[styles.secondaryButtonText, { color: themeColors.textPrimary }]}>
                 Quay lại
               </Text>
@@ -300,7 +302,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
             style={[styles.primaryButton, { backgroundColor: themeColors.primary }]}
-            onPress={() => router.back()}>
+            onPress={() => screenBack(router, '/profile')}>
             <Text style={styles.primaryButtonText}>Quay lại</Text>
           </Pressable>
         </View>
@@ -328,7 +330,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
           style={styles.backButton}
-          onPress={() => router.back()}>
+          onPress={() => screenBack(router, '/profile')}>
           <Text style={[styles.backButtonText, { color: themeColors.primary }]}>← Quay lại</Text>
         </Pressable>
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>
@@ -444,7 +446,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                       proposal.proposedTitle !== (baseVersion?.title || currentGoal?.title)
                         ? themeColors.primary
                         : themeColors.textPrimary,
-                    fontWeight: proposal.proposedTitle ? '700' : '400',
+                    fontFamily: proposal.proposedTitle ? fontFamily.bold : fontFamily.regular,
                   },
                 ]}>
                 {proposal.proposedTitle || baseVersion?.title || currentGoal?.title || 'Không đổi'}
@@ -476,10 +478,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                       proposal.proposedDurationDays || proposal.proposedTargetDate
                         ? themeColors.primary
                         : themeColors.textPrimary,
-                    fontWeight:
-                      proposal.proposedDurationDays || proposal.proposedTargetDate
-                        ? '700'
-                        : '400',
+                    fontFamily: proposal.proposedDurationDays || proposal.proposedTargetDate ? fontFamily.bold : fontFamily.regular,
                   },
                 ]}>
                 {proposal.proposedDurationDays
@@ -582,7 +581,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                   },
                 ]}>
                 <Text style={[styles.itemTitle, { color: themeColors.textPrimary }]}>
-                  {tgt.metricDisplayName || tgt.metricCode}
+                  {metricLabel(tgt.metricCode, tgt.metricDisplayName)}
                 </Text>
                 <View style={styles.targetGrid}>
                   <View style={styles.targetGridItem}>
@@ -591,7 +590,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                     </Text>
                     <Text style={[styles.metaVal, { color: themeColors.textPrimary }]}>
                       {tgt.startValue !== null && tgt.startValue !== undefined
-                        ? `${tgt.startValue} ${tgt.unitSymbol}`
+                        ? withUnit(tgt.startValue, tgt.unitCode, { metricCode: tgt.metricCode, symbol: tgt.unitSymbol })
                         : '—'}
                     </Text>
                   </View>
@@ -602,12 +601,12 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                     <Text
                       style={[
                         styles.metaVal,
-                        { color: themeColors.primary, fontWeight: '700' },
+                        { color: themeColors.primary, fontFamily: fontFamily.bold },
                       ]}>
                       {tgt.targetValue !== null && tgt.targetValue !== undefined
-                        ? `${tgt.targetValue} ${tgt.unitSymbol}`
+                        ? withUnit(tgt.targetValue, tgt.unitCode, { metricCode: tgt.metricCode, symbol: tgt.unitSymbol })
                         : tgt.targetMinValue !== null && tgt.targetMaxValue !== null
-                        ? `${tgt.targetMinValue} - ${tgt.targetMaxValue} ${tgt.unitSymbol}`
+                        ? withUnit(`${tgt.targetMinValue} - ${tgt.targetMaxValue}`, tgt.unitCode, { metricCode: tgt.metricCode, symbol: tgt.unitSymbol })
                         : '—'}
                     </Text>
                   </View>
@@ -819,7 +818,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   screenTitle: {
     ...typography.h3,
@@ -855,18 +854,18 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   sourceBadge: {
     ...typography.caption,
   },
   reasonText: {
     ...typography.bodySmall,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   decisionNoteText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
     marginTop: spacing.xxs,
   },
   card: {
@@ -899,14 +898,14 @@ const styles = StyleSheet.create({
   },
   columnLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   columnValue: {
     ...typography.bodySmall,
   },
   emptySectionText: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   itemCard: {
     borderRadius: radius.md,
@@ -921,7 +920,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     ...typography.bodySmall,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   priorityBadge: {
     paddingHorizontal: spacing.xs,
@@ -930,7 +929,7 @@ const styles = StyleSheet.create({
   },
   priorityText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   itemNotes: {
     ...typography.caption,
@@ -964,7 +963,7 @@ const styles = StyleSheet.create({
   acceptButtonText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   rejectButton: {
     minHeight: layout.minimumTouchTarget,
@@ -975,7 +974,7 @@ const styles = StyleSheet.create({
   },
   rejectButtonText: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   primaryButton: {
     minHeight: layout.minimumTouchTarget,
@@ -987,7 +986,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   modalOverlay: {
     flex: 1,
@@ -1018,11 +1017,11 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   charCount: {
     ...typography.caption,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   noteInput: {
     borderWidth: 1,
@@ -1063,7 +1062,7 @@ const styles = StyleSheet.create({
   modalConfirmText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   errorActionRow: {
     flexDirection: 'row',
@@ -1080,6 +1079,6 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

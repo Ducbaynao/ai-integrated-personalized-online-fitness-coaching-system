@@ -12,15 +12,15 @@ export const workoutScheduleApi = {
     const params = new URLSearchParams({ from, until, page: String(page), size: String(size) });
     return request<PlannedWorkoutOccurrencePage>(`/planned-workouts?${params}`, { method: 'GET' });
   },
-  listForTrainer(studentId: string, from: string, until: string, page = 0, size = WORKOUT_SCHEDULE_PAGE_SIZE) {
+  listForTrainer(studentId: string, from: string, until: string, page = 0, size = WORKOUT_SCHEDULE_PAGE_SIZE, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
     const params = new URLSearchParams({ from, until, page: String(page), size: String(size) });
-    return request<PlannedWorkoutOccurrencePage>(`/students/${encodeURIComponent(studentId)}/planned-workouts?${params}`, { method: 'GET' });
+    return request<PlannedWorkoutOccurrencePage>(`/students/${encodeURIComponent(studentId)}/planned-workouts?${params}`, { method: 'GET', ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}) });
   },
   detail(occurrenceId: string) {
     return request<PlannedWorkoutOccurrence>(`/planned-workouts/${encodeURIComponent(occurrenceId)}`, { method: 'GET' });
   },
-  reschedule(occurrenceId: string, body: ReschedulePlannedWorkoutRequest) {
-    return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/reschedule`, { method: 'POST', body });
+  reschedule(occurrenceId: string, body: ReschedulePlannedWorkoutRequest, shouldContinue?: () => boolean) {
+    return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/reschedule`, { method: 'POST', body, ...(shouldContinue ? { shouldContinue } : {}) });
   },
   cancel(occurrenceId: string, body: CancelPlannedWorkoutRequest) {
     return request<PlannedWorkoutChangeResult>(`/planned-workouts/${encodeURIComponent(occurrenceId)}/cancel`, { method: 'POST', body });

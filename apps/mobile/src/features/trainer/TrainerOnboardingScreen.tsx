@@ -10,8 +10,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage } from '@/localization/displayLabels';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -21,7 +21,7 @@ import { validateTrainerProfileForm } from './trainerValidation';
 import { colors, getSemanticColors, semanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 export function TrainerOnboardingScreen() {
   const router = useRouter();
@@ -83,7 +83,7 @@ export function TrainerOnboardingScreen() {
 
       await trainerProfileApi.createTrainerProfile(payload);
       await refreshUser('TRAINER');
-      router.replace('/(app)');
+      router.replace('/(app)/(tabs)');
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 409) {
@@ -104,7 +104,7 @@ export function TrainerOnboardingScreen() {
           try {
             const refreshed = await refreshUser('TRAINER');
             if (refreshed?.capabilities?.hasTrainerProfile) {
-              router.replace('/(app)');
+              router.replace('/(app)/(tabs)');
               return;
             }
           } catch {
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     ...typography.bodySmall,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
     textDecorationLine: 'underline',
   },
 });

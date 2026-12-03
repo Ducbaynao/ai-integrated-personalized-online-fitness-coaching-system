@@ -1,11 +1,14 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, useColorScheme } from 'react-native';
+import { AccessibilityInfo, ScrollView, Text } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createCommandKey } from '@/services/coachingApi';
 import { workoutScheduleChangeProposalApi } from '@/services/workoutScheduleChangeProposalApi';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
 import type { WithdrawWorkoutScheduleChangeProposalRequest } from '@/types/workoutScheduleChangeProposal';
 import { changeProposalErrorMessage, changeProposalStatusLabels, changeTypeLabels, formatChangeTime } from './changeProposalPresentation';
@@ -67,7 +70,7 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
 
   return <ScrollView testID="trainer-change-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết đề xuất thay đổi lịch</Text>
-    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => screenBack(router, '/personalize')} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError && !denied ? <WorkoutState testID="change-proposal-detail-error" title="Không thể tải đề xuất" message={changeProposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {proposal && !query.isError ? <>
@@ -91,7 +94,7 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Giờ mới được đề xuất</Text>
         <Text style={[styles.body, { color: theme.textPrimary }]}>Bắt đầu: {proposal.destination.localStart} UTC{proposal.destination.startUtcOffset}</Text>
         <Text style={[styles.body, { color: theme.textPrimary }]}>Kết thúc: {proposal.destination.localEnd} UTC{proposal.destination.endUtcOffset}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Múi giờ IANA: {proposal.destination.timezone}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Khung giờ áp dụng: {formatTimezoneDisplay(proposal.destination.timezone)}</Text>
       </WorkoutCard> : null}
       {proposal.status === 'PENDING' ? <WorkoutCard>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất chưa đổi occurrence. Chỉ Học viên có thể chấp nhận hoặc từ chối.</Text>

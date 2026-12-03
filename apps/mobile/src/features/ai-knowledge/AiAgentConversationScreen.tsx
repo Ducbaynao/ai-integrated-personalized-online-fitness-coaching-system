@@ -8,8 +8,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -48,12 +48,22 @@ function generateClientUuid(): string {
 
 export function AiAgentConversationScreen(props: AiAgentConversationScreenProps = {}) {
   const { user, activeCapability } = useAuth();
+  const canUseStudentImageFeature =
+    Boolean(user?.capabilities?.hasStudentProfile) && activeCapability === 'STUDENT';
   const scopeKey = `${user?.id ?? 'anon'}:${activeCapability ?? 'none'}:${props.actorRole ?? 'STUDENT'}:${props.subjectId ?? 'self'}:${props.initialConversationId ?? 'new'}`;
-  return <AiAgentConversationInner key={scopeKey} currentUserId={user?.id} {...props} />;
+  return (
+    <AiAgentConversationInner
+      key={scopeKey}
+      currentUserId={user?.id}
+      canUseStudentImageFeature={canUseStudentImageFeature}
+      {...props}
+    />
+  );
 }
 
 interface AiAgentConversationInnerProps extends AiAgentConversationScreenProps {
   currentUserId?: string;
+  canUseStudentImageFeature: boolean;
 }
 
 interface SelectedExerciseImage {
@@ -138,6 +148,7 @@ function AiAgentConversationInner({
   subjectId,
   actorRole = 'STUDENT',
   currentUserId,
+  canUseStudentImageFeature,
   onBack,
   onReviewProposal,
 }: AiAgentConversationInnerProps) {
@@ -148,7 +159,8 @@ function AiAgentConversationInner({
       ? 'TRAINER'
       : 'STUDENT';
   const effectiveSubjectId = effectiveActorRole === 'TRAINER' ? subjectId : undefined;
-  const canAttachExerciseImage = effectiveActorRole === 'STUDENT' && !effectiveSubjectId;
+  const canAttachExerciseImage =
+    effectiveActorRole === 'STUDENT' && !effectiveSubjectId && canUseStudentImageFeature;
 
   const [conversationId, setConversationId] = useState<string | null>(
     initialConversationId ?? null,
@@ -452,7 +464,7 @@ function AiAgentConversationInner({
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <View style={styles.headerRow}>
           {onBack && (
-            <Pressable accessibilityRole="button" onPress={onBack}>
+            <Pressable accessibilityRole="button" onPress={onBack} style={styles.historyButton}>
               <Text style={[typography.caption, { color: theme.primary }]}>Quay lại</Text>
             </Pressable>
           )}
@@ -465,7 +477,7 @@ function AiAgentConversationInner({
         </Text>
         <Text testID="ai-agent-context-badge" style={[typography.caption, { color: theme.textSecondary }]}>
           {effectiveActorRole === 'TRAINER' && effectiveSubjectId
-            ? `Ngữ cảnh học viên (${effectiveSubjectId.slice(0, 8)}…)`
+            ? 'Ngữ cảnh học viên được chọn'
             : 'Ngữ cảnh kiến thức chung / cá nhân'}
         </Text>
         <View style={styles.headerRow}>

@@ -1,4 +1,4 @@
-import { request } from '@/services/apiClient';
+import { AuthSessionBinding, request } from '@/services/apiClient';
 import { ApiError } from '@/types/auth';
 import {
   AiRunResponse,
@@ -126,6 +126,8 @@ export function getAiKnowledgeErrorMessage(error: unknown): string {
 }
 
 export interface QueryKnowledgeOptions {
+  scope?: AuthSessionBinding & { shouldContinue: () => boolean };
+  retryOn401?: boolean;
   timeoutMs?: number;
   signal?: AbortSignal;
 }
@@ -195,6 +197,8 @@ export const aiKnowledgeApi = {
         method: 'POST',
         body: payload,
         signal: controller.signal,
+        ...(options.scope ? { expectedAuthEpoch: options.scope.authEpoch, expectedCapabilityEpoch: options.scope.capabilityEpoch, shouldContinue: options.scope.shouldContinue } : {}),
+        ...(options.retryOn401 !== undefined ? { retryOn401: options.retryOn401 } : {}),
       });
     } catch (err: unknown) {
       if (externalSignal?.aborted) {
@@ -222,7 +226,7 @@ export const aiKnowledgeApi = {
    */
   async getRun(runId: string, signal?: AbortSignal): Promise<AiRunResponse> {
     if (!runId || !runId.trim()) {
-      throw new AiKnowledgeValidationError('Run ID không được để trống.');
+      throw new AiKnowledgeValidationError('Mã lần xử lý không được để trống.');
     }
     return await request<AiRunResponse>(`/ai/runs/${encodeURIComponent(runId.trim())}`, {
       method: 'GET',

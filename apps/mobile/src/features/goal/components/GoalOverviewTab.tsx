@@ -1,9 +1,12 @@
+import { AppCard } from '@/design-system/components/AppCard';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { formatInstantDateVietnam, formatInstantVietnam } from '@/localization/instantDisplay';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { FitnessGoal } from '@/types/goal';
 import { GoalStatusBadge } from '@/features/goal/components/GoalStatusBadge';
 
@@ -34,15 +37,15 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
               borderColor: themeColors.warningText,
             },
           ]}>
-          <Text style={[styles.bannerTitle, { color: themeColors.warningText }]}>
-            ⏸ Mục tiêu hiện đang bị tạm dừng
+          <AppIcon name="pause" color={themeColors.warningText} /><Text style={[styles.bannerTitle, { color: themeColors.warningText }]}>
+            Mục tiêu hiện đang bị tạm dừng
           </Text>
           <Text style={[styles.bannerBody, { color: themeColors.textPrimary }]}>
             Thời gian tập luyện tích lũy tạm dừng. Ngày mục tiêu và lịch sử vẫn được giữ nguyên.
           </Text>
           {goal.pausedAt && (
             <Text style={[styles.bannerDate, { color: themeColors.textSecondary }]}>
-              Tạm dừng lúc: {new Date(goal.pausedAt).toLocaleString('vi-VN')}
+              Tạm dừng lúc: {(formatInstantVietnam(goal.pausedAt) ?? 'Chưa rõ thời điểm')}
             </Text>
           )}
           {goal.statusReason && (
@@ -54,7 +57,7 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
       )}
 
       {/* Main Info Card */}
-      <View
+      <AppCard isDark={isDark}
         style={[
           styles.card,
           {
@@ -62,8 +65,8 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
             borderColor: themeColors.border,
           },
         ]}>
-        <View style={styles.headerRow}>
-          <Text testID="goal-title" style={[styles.title, { color: themeColors.textPrimary }]}>{goal.title}</Text>
+        <View style={styles.headerRow}><AppIcon name="goal" color={themeColors.primary} />
+          <Text testID="goal-title" style={[styles.title, { color: themeColors.textPrimary, flex: 1 }]}>{goal.title}</Text>
           <GoalStatusBadge status={goal.status} />
         </View>
 
@@ -98,7 +101,7 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
         <View style={styles.row}>
           <Text style={[styles.label, { color: themeColors.textSecondary }]}>Cập nhật lần cuối</Text>
           <Text style={[styles.value, { color: themeColors.textPrimary }]}>
-            {goal.updatedAt ? new Date(goal.updatedAt).toLocaleDateString('vi-VN') : 'Chưa rõ'}
+            {goal.updatedAt ? (formatInstantDateVietnam(goal.updatedAt) ?? 'Chưa rõ thời điểm') : 'Chưa rõ'}
           </Text>
         </View>
 
@@ -110,10 +113,10 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
             </Text>
           </View>
         )}
-      </View>
+      </AppCard>
 
       {/* Objectives Card */}
-      <View
+      <AppCard isDark={isDark}
         style={[
           styles.card,
           {
@@ -176,7 +179,7 @@ export function GoalOverviewTab({ goal, isDark }: GoalOverviewTabProps) {
             )}
           </View>
         ))}
-      </View>
+      </AppCard>
     </View>
   );
 }
@@ -193,7 +196,7 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   bannerBody: {
     ...typography.bodySmall,
@@ -204,7 +207,7 @@ const styles = StyleSheet.create({
   },
   bannerReason: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
     marginTop: spacing.xxs,
   },
   card: {
@@ -214,10 +217,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   headerRow: {
+    flexWrap: 'wrap', gap: spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: spacing.sm,
     marginBottom: spacing.xs,
   },
   title: {
@@ -229,14 +232,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   row: {
+    flexWrap: 'wrap', gap: spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   label: {
+    flexShrink: 1,
     ...typography.bodySmall,
   },
   value: {
+    flexShrink: 1, maxWidth: '100%', textAlign: 'right',
     ...typography.label,
   },
   reasonRow: {
@@ -245,7 +251,7 @@ const styles = StyleSheet.create({
   },
   noteText: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   objectiveItem: {
     paddingVertical: spacing.xs,
@@ -268,13 +274,13 @@ const styles = StyleSheet.create({
   },
   priorityText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   objectiveNotes: {
     ...typography.bodySmall,
   },
   emptyText: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
 });

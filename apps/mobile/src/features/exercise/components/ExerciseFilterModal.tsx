@@ -1,9 +1,10 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import {
   EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION,
   ExerciseCatalogFilters,
@@ -127,7 +128,7 @@ export function ExerciseFilterModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardSafeOverlay style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: colors.canvas }]}>
           <View style={styles.header}>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Bộ lọc bài tập</Text>
@@ -204,7 +205,7 @@ export function ExerciseFilterModal({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typography.h3 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   option: { minHeight: layout.minimumTouchTarget, borderWidth: 1, borderRadius: radius.full, justifyContent: 'center', paddingHorizontal: spacing.md },
-  optionText: { ...typography.bodySmall, fontWeight: '600' },
+  optionText: { ...typography.bodySmall, fontFamily: fontFamily.semiBold },
   limitMessage: { ...typography.bodySmall },
   messageBlock: { padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
   message: { ...typography.bodySmall, textAlign: 'center', padding: spacing.lg },

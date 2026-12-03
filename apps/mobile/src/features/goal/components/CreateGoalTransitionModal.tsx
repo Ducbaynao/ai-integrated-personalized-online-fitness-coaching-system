@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,7 +13,7 @@ import {
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { GOAL_TYPE_OPTIONS } from '@/features/goal/goalTypeOptions';
 import {
   resolveGoalModalErrorMessage,
@@ -152,7 +153,7 @@ export function CreateGoalTransitionModal({
       transparent
       animationType="fade"
       onRequestClose={handleClose}>
-      <View style={styles.overlay}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View
           style={[
             styles.dialog,
@@ -161,7 +162,7 @@ export function CreateGoalTransitionModal({
               borderColor: themeColors.border,
             },
           ]}>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={[styles.title, { color: themeColors.textPrimary }]}>
               Chuyển sang hành trình mới
             </Text>
@@ -270,7 +271,7 @@ export function CreateGoalTransitionModal({
                           styles.typeChipText,
                           {
                             color: isSelected ? '#ffffff' : themeColors.textPrimary,
-                            fontWeight: isSelected ? '700' : '400',
+                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular,
                           },
                         ]}>
                         {opt.label}
@@ -370,7 +371,7 @@ export function CreateGoalTransitionModal({
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }

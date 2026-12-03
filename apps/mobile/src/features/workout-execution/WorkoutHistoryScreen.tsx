@@ -1,5 +1,9 @@
+import { screenBack } from '@/features/shared/screenBack';
+import { formatInstantVietnam } from '@/localization/instantDisplay';
+import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import React, { useMemo } from 'react';
-import { ScrollView, Text, useColorScheme } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -17,11 +21,6 @@ import {
   workoutExecutionErrorMessage,
   workoutExecutionStatusLabels,
 } from './workoutExecutionMessages';
-
-function formatDate(value: string | null, timezone?: string): string {
-  if (!value) return 'Chưa có dữ liệu';
-  return new Date(value).toLocaleString('vi-VN', timezone ? { timeZone: timezone } : undefined);
-}
 
 export function WorkoutHistoryScreen() {
   const { user, activeCapability } = useAuth();
@@ -51,7 +50,7 @@ export function WorkoutHistoryScreen() {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
         Lịch sử tập luyện
       </Text>
-      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => router.back()} />
+      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
       {query.isPending ? (
         <ExecutionState
           busy
@@ -80,10 +79,10 @@ export function WorkoutHistoryScreen() {
             {workoutExecutionStatusLabels[item.status]}
           </Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Bắt đầu thực tế: {formatDate(item.performedStartedAt, user?.timezone)}
+            Bắt đầu thực tế: {item.performedStartedAt ? (formatInstantVietnam(item.performedStartedAt) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
           </Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Thời gian dự kiến: {formatDate(item.plannedStartAt, user?.timezone)}
+            Thời gian dự kiến: {item.plannedStartAt ? (formatRecordedScheduleTime(item.plannedStartAt, null) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
           </Text>
           {item.supervisionRequirement ? (
             <Text style={[styles.body, { color: theme.textSecondary }]}>

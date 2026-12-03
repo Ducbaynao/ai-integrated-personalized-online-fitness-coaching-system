@@ -9,7 +9,7 @@ export default function WorkoutScheduleProposalDetailRoute() {
   const { user, isLoading } = useAuth();
   const { proposalId } = useLocalSearchParams<{ proposalId: string }>();
   if (isLoading) return null;
-  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)" />;
+  if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   const normalized = normalizeCoachingId(proposalId);
   if (!normalized) return <Redirect href="/(app)/workout-schedule-proposals" />;
   return <StudentScheduleProposalDetailScreen proposalId={normalized} />;

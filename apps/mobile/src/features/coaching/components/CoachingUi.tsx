@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
@@ -9,9 +10,9 @@ export function CoachingButton({ label, onPress, disabled = false, busy = false,
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const backgroundColor = secondary ? 'transparent' : danger ? theme.dangerText : theme.primary;
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label}
-    accessibilityState={{ disabled, busy }} disabled={disabled} onPress={onPress}
+    accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={() => { if (!disabled && !busy) onPress(); }}
     style={({ pressed }) => [styles.button, { backgroundColor, borderColor: danger ? theme.dangerText : theme.primary, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }]}>
-    <Text style={[styles.buttonText, { color: secondary ? (danger ? theme.dangerText : theme.primary) : theme.textOnPrimary }]}>{label}</Text>
+    {busy ? <ActivityIndicator color={secondary ? theme.primary : theme.textOnPrimary} /> : null}<Text style={[styles.buttonText, { color: secondary ? (danger ? theme.dangerText : theme.primary) : theme.textOnPrimary }]}>{label}</Text>
   </Pressable>;
 }
 
@@ -32,7 +33,7 @@ export function CoachingCard({ children, testID }: { children: React.ReactNode; 
 
 export const coachingUiStyles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: layout.mobileScreenPadding, paddingBottom: spacing.xxl, gap: spacing.lg },
+  content: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center', padding: layout.mobileScreenPadding, paddingBottom: spacing.xxl, gap: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   title: typography.h1,
   h2: typography.h3,
@@ -42,8 +43,8 @@ export const coachingUiStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  button: { minHeight: layout.minimumTouchTarget, minWidth: layout.minimumTouchTarget, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  buttonText: typography.label,
+  button: { flexDirection: 'row', gap: spacing.sm, minHeight: layout.minimumTouchTarget, minWidth: layout.minimumTouchTarget, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, maxWidth: '100%', borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { ...typography.label, flexShrink: 1, textAlign: 'center' },
   state: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, alignItems: 'center' },
   title: { ...typography.h3, textAlign: 'center' },
   body: { ...typography.bodySmall, textAlign: 'center' },

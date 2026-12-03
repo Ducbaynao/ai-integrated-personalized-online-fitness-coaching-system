@@ -5,8 +5,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -39,9 +39,9 @@ export function ExecutionButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ disabled, busy }}
-      disabled={disabled}
-      onPress={onPress}
+      accessibilityState={{ disabled: disabled || busy, busy }}
+      disabled={disabled || busy}
+      onPress={() => { if (!disabled && !busy) onPress(); }}
       style={({ pressed }) => [
         styles.button,
         {
@@ -112,6 +112,7 @@ export function ExecutionState({
 export const executionStyles = StyleSheet.create({
   screen: { flex: 1 },
   content: {
+    width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center',
     padding: layout.mobileScreenPadding,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: layout.minimumTouchTarget,
     minWidth: layout.minimumTouchTarget,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, maxWidth: '100%',
     borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  buttonText: typography.label,
+  buttonText: { ...typography.label, flexShrink: 1, textAlign: 'center' },
   card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   state: {
     borderWidth: 1,

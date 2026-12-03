@@ -1,16 +1,17 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ActiveCapability } from '@/features/auth/routeGuard';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
-export function CapabilitySwitcher() {
+export function CapabilitySwitcher({ isDark: darkOverride }: { isDark?: boolean } = {}) {
   const { user, activeCapability, setActiveCapability } = useAuth();
   const isDark = useColorScheme() === 'dark';
-  const themeColors = getSemanticColors(isDark);
+  const themeColors = getSemanticColors(darkOverride ?? isDark);
 
   const isDualRole =
     Boolean(user?.capabilities?.hasStudentProfile) &&
@@ -60,7 +61,7 @@ export function CapabilitySwitcher() {
               color: isStudentActive
                 ? themeColors.textOnPrimary
                 : themeColors.textSecondary,
-              fontWeight: isStudentActive ? '700' : '500',
+              fontFamily: isStudentActive ? fontFamily.bold : fontFamily.medium,
             },
           ]}>
           Học viên
@@ -86,7 +87,7 @@ export function CapabilitySwitcher() {
               color: isTrainerActive
                 ? themeColors.textOnPrimary
                 : themeColors.textSecondary,
-              fontWeight: isTrainerActive ? '700' : '500',
+              fontFamily: isTrainerActive ? fontFamily.bold : fontFamily.medium,
             },
           ]}>
           Huấn luyện viên

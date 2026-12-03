@@ -3,7 +3,7 @@ import { Href, useRouter } from 'expo-router';
 import { ExerciseCatalogContent } from './components/ExerciseCatalogContent';
 import { ExerciseListItem } from './components/ExerciseListItem';
 
-export function ExerciseCatalogScreen() {
+export function ExerciseCatalogScreen({ contentBottomInset = 0 }: { contentBottomInset?: number } = {}) {
   const router = useRouter();
 
   return (
@@ -11,7 +11,8 @@ export function ExerciseCatalogScreen() {
       title="Thư viện bài tập"
       subtitle="Tìm bài tập phù hợp theo nhóm cơ, thiết bị và độ khó."
       backLabel="Quay lại"
-      onBack={() => router.back()}
+      onBack={() => { if (router.canGoBack?.()) router.back(); else router.replace('/personalize' as never); }}
+      contentBottomInset={contentBottomInset}
       renderExercise={(exercise, isDark) => (
         <ExerciseListItem
           exercise={exercise}

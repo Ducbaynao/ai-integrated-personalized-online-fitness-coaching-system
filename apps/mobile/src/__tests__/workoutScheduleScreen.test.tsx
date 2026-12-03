@@ -10,7 +10,7 @@ import { createCommandKey } from '@/services/coachingApi';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: mockBack }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, canGoBack: () => true, back: mockBack }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/workout-schedule/workoutScheduleQueries', () => {
   const actual = jest.requireActual('@/features/workout-schedule/workoutScheduleQueries');
@@ -62,7 +62,7 @@ describe('Student Planned Workout calendar', () => {
     expect(tree.root.findAllByProps({ testID: 'schedule-start-occurrence-1' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'schedule-skip-occurrence-1' })).toHaveLength(0);
     renderer.act(() => tree.unmount());
-    expect(formatScheduleTime(occurrence.plannedStartAt, 'Etc/UTC', student.timezone)).toContain('Etc/UTC');
+    expect(formatScheduleTime(occurrence.plannedStartAt, 'Etc/UTC', student.timezone)).toContain('Giờ chuẩn quốc tế (UTC)');
   });
 
   it('opens the real occurrence detail even for terminal history', () => {
@@ -132,7 +132,7 @@ describe('Student Planned Workout calendar', () => {
   it('handles loading, empty, server error and pagination without showing phantom actions', () => {
     schedule([], { data: undefined, isPending: true });
     let view = render();
-    expect(view.tree.root.findAllByProps({ busy: true }).length).toBeGreaterThan(0);
+    expect(view.tree.root.findAll(node => node.props.accessibilityRole === 'progressbar' && node.props['aria-busy'] === true).length).toBeGreaterThan(0);
     renderer.act(() => view.tree.unmount());
     schedule([]);
     view = render();

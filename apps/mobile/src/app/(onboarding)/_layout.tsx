@@ -15,7 +15,7 @@ export default function OnboardingLayout() {
 
   // If user already has both profiles, redirect to (app)
   if (user?.capabilities?.hasStudentProfile && user?.capabilities?.hasTrainerProfile) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return (

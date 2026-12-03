@@ -1,5 +1,7 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, useColorScheme } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -49,7 +51,7 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
 
   return <ScrollView testID="trainer-schedule-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất lịch tập</Text>
-    <WorkoutButton label="Quay lại học viên" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại học viên" secondary onPress={() => screenBack(router, '/personalize')} />
     {canCreate ? <WorkoutButton testID="open-create-proposal" label="Tạo đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals/new` as never)} /> : null}
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ hiển thị đề xuất bạn đã tạo cho {relationship.counterparty.displayName}.</Text>
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất" contentContainerStyle={styles.row}>

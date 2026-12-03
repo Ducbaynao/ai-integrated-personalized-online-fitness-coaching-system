@@ -116,7 +116,7 @@ describe('Student Onboarding Flow', () => {
     expect(validateDateOfBirth('2099-01-01')).toContain('không được ở tương lai');
   });
 
-  it('successfully creates profile, calls refreshUser, and redirects to /(app)', async () => {
+  it('successfully creates profile, calls refreshUser, and redirects to /(app)/(tabs)', async () => {
     (studentProfileApi.createStudentProfile as jest.Mock).mockResolvedValueOnce({
       userId: 'test-user-id',
       dateOfBirth: '1995-06-15',
@@ -164,7 +164,7 @@ describe('Student Onboarding Flow', () => {
     });
 
     expect(mockRefreshUser).toHaveBeenCalledTimes(1);
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('Continue without details submits onboardingCompleted: true, refreshes user and redirects', async () => {
@@ -194,7 +194,7 @@ describe('Student Onboarding Flow', () => {
       onboardingCompleted: true,
     });
     expect(mockRefreshUser).toHaveBeenCalledTimes(1);
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('prevents duplicate submissions when submit button is pressed repeatedly before first request resolves', async () => {
@@ -239,7 +239,7 @@ describe('Student Onboarding Flow', () => {
     });
 
     expect(mockRefreshUser).toHaveBeenCalledTimes(1);
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('displays network error banner and does not redirect when request fails with unexpected network error', async () => {
@@ -291,7 +291,7 @@ describe('Student Onboarding Flow', () => {
     });
 
     expect(mockRefreshUser).toHaveBeenCalledTimes(1);
-    expect(mockReplace).toHaveBeenCalledWith('/(app)');
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)');
   });
 
   it('displays fieldErrors returned from backend API', async () => {

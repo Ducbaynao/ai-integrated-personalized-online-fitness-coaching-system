@@ -6,9 +6,11 @@ import { SignInScreen } from '@/features/auth/SignInScreen';
 import { RegisterScreen } from '@/features/auth/RegisterScreen';
 import { VerifyEmailScreen } from '@/features/auth/VerifyEmailScreen';
 import { HomeScreen } from '@/features/auth/HomeScreen';
+import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
 import { SessionGateScreen } from '@/features/auth/SessionGateScreen';
 import { ChoosePurposeScreen } from '@/features/onboarding/ChoosePurposeScreen';
 import { TrainerOnboardingScreen } from '@/features/trainer/TrainerOnboardingScreen';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // Mock AuthContext for rendering screens
 jest.mock('@/features/auth/AuthContext', () => ({
@@ -175,18 +177,33 @@ describe('Accessibility Attributes on Auth Screens', () => {
     expect(backLink.props.accessibilityRole).toBe('link');
   });
 
-  it('HomeScreen defines proper accessibility role and state for logout action', () => {
+  it('StudentProfileFooterHub defines proper accessibility role and state for logout action', () => {
     let tree: renderer.ReactTestRenderer;
     renderer.act(() => {
-      tree = renderer.create(<HomeScreen />);
+      tree = renderer.create(<StudentProfileFooterHub />);
     });
     const root = tree!.root;
 
-    const logoutBtn = root.findByProps({ testID: 'logout-button' });
+    const logoutBtn = root.findByProps({ testID: 'logout-button' }).findByProps({ accessibilityRole: 'button' });
     expect(logoutBtn.props.accessibilityRole).toBe('button');
     expect(logoutBtn.props.accessibilityLabel).toBe('Đăng xuất');
     expect(logoutBtn.props.accessibilityState).toEqual({ disabled: false, busy: false });
     expect(JSON.stringify(tree!.toJSON())).not.toContain('Tùy chọn');
+  });
+
+  it('HomeScreen renders without crashing for authenticated profile', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let tree: renderer.ReactTestRenderer;
+    renderer.act(() => {
+      tree = renderer.create(
+        <QueryClientProvider client={client}>
+          <HomeScreen />
+        </QueryClientProvider>
+      );
+    });
+    expect(tree!.root).toBeDefined();
+    renderer.act(() => tree!.unmount());
+    client.clear();
   });
 
   it('ChoosePurposeScreen defines proper accessibility roles and labels', () => {

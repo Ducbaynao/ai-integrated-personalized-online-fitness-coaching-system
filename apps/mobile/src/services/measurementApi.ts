@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '@/config/env';
-import { request } from '@/services/apiClient';
+import { getAuthSessionBinding, request } from '@/services/apiClient';
 import {
   CorrectMeasurementRequest,
   Measurement,
@@ -15,10 +15,11 @@ export const measurementApi = {
   /**
    * List all active metric definitions with canonical units and bounds.
    */
-  async getMetricDefinitions(): Promise<MetricDefinition[]> {
+  async getMetricDefinitions(scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<MetricDefinition[]> {
     return request<MetricDefinition[]>('/metrics', {
       method: 'GET',
       requiresAuth: true,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}),
     });
   },
 
@@ -30,15 +31,21 @@ export const measurementApi = {
     metricCode?: string;
     from?: string;
     to?: string;
+    fromDate?: string;
+    toDate?: string;
+    timezone?: string;
     page?: number;
     size?: number;
     sort?: 'asc' | 'desc';
-  }): Promise<MeasurementPageResponse> {
+  }, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<MeasurementPageResponse> {
     const query = new URLSearchParams();
     if (params?.studentId) query.set('studentId', params.studentId);
     if (params?.metricCode) query.set('metricCode', params.metricCode);
     if (params?.from) query.set('from', params.from);
     if (params?.to) query.set('to', params.to);
+    if (params?.fromDate) query.set('fromDate', params.fromDate);
+    if (params?.toDate) query.set('toDate', params.toDate);
+    if (params?.timezone) query.set('timezone', params.timezone);
     if (params?.page !== undefined) query.set('page', params.page.toString());
     if (params?.size !== undefined) query.set('size', params.size.toString());
     if (params?.sort) query.set('sort', params.sort);
@@ -48,6 +55,7 @@ export const measurementApi = {
     return request<MeasurementPageResponse>(path, {
       method: 'GET',
       requiresAuth: true,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}),
     });
   },
 
@@ -64,22 +72,24 @@ export const measurementApi = {
   /**
    * Record a new body measurement.
    */
-  async recordMeasurement(data: RecordMeasurementRequest): Promise<Measurement> {
+  async recordMeasurement(data: RecordMeasurementRequest, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<Measurement> {
     return request<Measurement>('/measurements', {
       method: 'POST',
       requiresAuth: true,
       body: data,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
     });
   },
 
   /**
    * Correct an erroneous measurement preserving history and audit.
    */
-  async correctMeasurement(id: string, data: CorrectMeasurementRequest): Promise<Measurement> {
+  async correctMeasurement(id: string, data: CorrectMeasurementRequest, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<Measurement> {
     return request<Measurement>(`/measurements/${id}/correction`, {
       method: 'POST',
       requiresAuth: true,
       body: data,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
     });
   },
 
@@ -113,7 +123,8 @@ export const measurementApi = {
   /**
    * Upload a new progress photo with antivirus scan and validation.
    */
-  async uploadProgressPhoto(params: UploadProgressPhotoParams): Promise<ProgressPhoto> {
+  async uploadProgressPhoto(params: UploadProgressPhotoParams, shouldContinue?: () => boolean): Promise<ProgressPhoto> {
+    const binding = getAuthSessionBinding();
     const formData = new FormData();
     // Expo SDK 57 fetch serializes Blob bytes, not React Native's legacy URI object.
     const localResponse = await fetch(params.fileUri);
@@ -131,6 +142,10 @@ export const measurementApi = {
     return request<ProgressPhoto>('/measurements/progress-photos', {
       method: 'POST',
       requiresAuth: true,
+      expectedAuthEpoch: binding.authEpoch,
+      expectedCapabilityEpoch: binding.capabilityEpoch,
+      shouldContinue,
+      retryOn401: false,
       body: formData,
     });
   },

@@ -9,9 +9,11 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
+import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 import { apiErrorMessage, experienceLabels, genderLabels, unspecified } from '@/localization/displayLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { studentProfileApi } from '@/services/studentProfileApi';
@@ -28,7 +30,7 @@ import { getTodayDateOnly } from '@/features/shared/dateInputUtils';
 import { colors, getSemanticColors, semanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 const GENDER_OPTIONS: { label: string; value: Gender }[] = [
   { label: genderLabels.MALE, value: 'MALE' },
@@ -47,8 +49,14 @@ const EXPERIENCE_OPTIONS: { label: string; value: TrainingExperienceLevel }[] = 
 const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 const DURATION_PRESETS = [30, 45, 60, 90];
 
-export function StudentProfileScreen() {
+export interface StudentProfileScreenProps {
+  footerContent?: React.ReactNode;
+  contentBottomInset?: number;
+}
+
+export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: StudentProfileScreenProps = {}) {
   const router = useRouter();
+  const live = useDiaryScope('student-profile-details');
   const isDark = useColorScheme() === 'dark';
 
   const [profile, setProfile] = useState<StudentProfileResponse | null>(null);
@@ -78,37 +86,44 @@ export function StudentProfileScreen() {
     setEditDays(data.availableDaysPerWeek ?? null);
     setEditMinutes(data.preferredSessionMinutes != null ? data.preferredSessionMinutes.toString() : '');
   }, []);
+  const dirty = Boolean(isEditing && profile && (editDob !== (profile.dateOfBirth ?? '') || editGender !== (profile.gender ?? null)
+    || editLevel !== (profile.trainingExperienceLevel ?? null) || editMonths !== (profile.trainingExperienceMonths?.toString() ?? '')
+    || editDays !== (profile.availableDaysPerWeek ?? null) || editMinutes !== (profile.preferredSessionMinutes?.toString() ?? '')));
+  const discardGuard = useDraftDiscard(dirty || isSubmitting, () => { setIsEditing(false); if (profile) populateForm(profile); }, 'profile-details-draft', isSubmitting);
 
   const fetchProfile = useCallback(async () => {
+    if (!live()) return;
     setIsLoading(true);
     setLoadError(null);
     try {
       const data = await studentProfileApi.getMyStudentProfile();
+      if (!live()) return;
       setProfile(data);
       populateForm(data);
     } catch (err) {
+      if (!live()) return;
       if (err instanceof ApiError) {
         setLoadError(apiErrorMessage(err, 'Không thể tải hồ sơ học viên.'));
       } else {
         setLoadError('Không thể tải hồ sơ học viên. Vui lòng thử lại.');
       }
     } finally {
-      setIsLoading(false);
+      if (live()) setIsLoading(false);
     }
-  }, [populateForm]);
+  }, [populateForm, live]);
 
   useEffect(() => {
     let isMounted = true;
     async function load() {
       try {
         const data = await studentProfileApi.getMyStudentProfile();
-        if (isMounted) {
+        if (isMounted && live()) {
           setProfile(data);
           populateForm(data);
           setIsLoading(false);
         }
       } catch (err) {
-        if (isMounted) {
+        if (isMounted && live()) {
           if (err instanceof ApiError) {
             setLoadError(apiErrorMessage(err, 'Không thể tải hồ sơ học viên.'));
           } else {
@@ -122,7 +137,7 @@ export function StudentProfileScreen() {
     return () => {
       isMounted = false;
     };
-  }, [populateForm]);
+  }, [populateForm, live]);
 
   const handleStartEdit = () => {
     if (profile) {
@@ -135,6 +150,7 @@ export function StudentProfileScreen() {
   };
 
   const handleCancelEdit = () => {
+    if (!live() || isSubmittingRef.current) return;
     if (profile) {
       populateForm(profile);
     }
@@ -144,7 +160,7 @@ export function StudentProfileScreen() {
   };
 
   const handleSaveChanges = async () => {
-    if (isSubmittingRef.current || !profile) return;
+    if (!live() || isSubmittingRef.current || !profile) return;
 
     setSubmitError(null);
     setFieldErrors({});
@@ -227,11 +243,13 @@ export function StudentProfileScreen() {
 
     try {
       const updated = await studentProfileApi.updateMyStudentProfile(patchPayload);
+      if (!live()) return;
       setProfile(updated);
       populateForm(updated);
       setIsEditing(false);
       setSuccessMessage('Đã cập nhật hồ sơ.');
     } catch (err) {
+      if (!live()) return;
       if (err instanceof ApiError) {
         if (err.errorResponse?.fieldErrors && err.errorResponse.fieldErrors.length > 0) {
           const map: Record<string, string> = {};
@@ -246,7 +264,7 @@ export function StudentProfileScreen() {
       }
     } finally {
       isSubmittingRef.current = false;
-      setIsSubmitting(false);
+      if (live()) setIsSubmitting(false);
     }
   };
 
@@ -263,17 +281,23 @@ export function StudentProfileScreen() {
       testID="student-profile-screen"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Navigation Bar */}
         <View style={styles.navBar}>
           <Pressable
             testID="back-button"
             accessibilityRole="button"
-            accessibilityLabel="Về Trang chủ"
+            accessibilityLabel="Quay lại"
             style={({ pressed }) => [styles.backButton, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => router.replace('/(app)')}>
+            onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/profile' as never); }}>
             <Text style={[styles.backButtonText, { color: themeColors.primary }]}>
-              ← Trang chủ
+              ← Quay lại
             </Text>
           </Pressable>
         </View>
@@ -698,9 +722,11 @@ export function StudentProfileScreen() {
             </Pressable>
           </View>
         )}
+
+        {!isEditing ? footerContent : null}
       </ScrollView>
     </KeyboardAvoidingView>
-    </SafeAreaView>
+    <DraftDiscardSheet guard={discardGuard} /></SafeAreaView>
   );
 }
 
@@ -778,7 +804,7 @@ const styles = StyleSheet.create({
   badgeText: {
     ...typography.caption,
     color: colors.brand[700],
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   editButton: {
     borderWidth: 1,
@@ -870,7 +896,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     ...typography.bodySmall,
     color: semanticColors.dangerText,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   successBanner: {
     backgroundColor: colors.brand[50],
@@ -882,6 +908,6 @@ const styles = StyleSheet.create({
   successBannerText: {
     ...typography.bodySmall,
     color: colors.brand[700],
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

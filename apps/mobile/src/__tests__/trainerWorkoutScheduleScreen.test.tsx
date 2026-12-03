@@ -11,7 +11,7 @@ import { calendarWindow } from '@/features/workout-schedule/scheduleDisplay';
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
   useFocusEffect: (callback: () => void | (() => void)) => jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
@@ -79,7 +79,7 @@ describe('Trainer read-only Planned Workout calendar', () => {
     expect(output.indexOf('occurrence-legacy')).toBeLessThan(output.indexOf('occurrence-new'));
     expect(output).toContain('Chưa có tên kế hoạch trong bản ghi cũ');
     expect(output).toContain('múi giờ của bản ghi cũ chưa xác định');
-    expect(output).toContain('Asia/Ho_Chi_Minh');
+    expect(output).toContain('Giờ Việt Nam');
     expect(output).toContain('UTC+07:00');
     expect(output).toContain('Upper body');
     expect(output).not.toContain('Bắt đầu tập');

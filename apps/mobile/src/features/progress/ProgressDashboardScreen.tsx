@@ -1,21 +1,41 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { screenBack } from '@/features/shared/screenBack';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppButton } from '@/design-system/components/AppButton';
+import { AppCard } from '@/design-system/components/AppCard';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { router } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
-import { spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { layout, spacing } from '@/design-system/tokens/spacing';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { UploadProgressPhotoModal } from '@/features/progress/components/UploadProgressPhotoModal';
+import { useAuth } from '@/features/auth/AuthContext';
+import { apiErrorMessage, goalStatusLabels } from '@/localization/displayLabels';
+import { formatContextFreeInstant } from '@/localization/instantDisplay';
+import {
+  CONTINUITY_SECTION_TITLE,
+  continuityExplanation,
+  continuityStateLabel,
+  daysSinceLastWorkoutText,
+  metricLabel,
+  photoViewLabel,
+  sectionNotice,
+  trendLabel,
+  unitLabel,
+  withUnit,
+} from '@/localization/progressLabels';
 import { measurementApi } from '@/services/measurementApi';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import {
   MetricDelta,
@@ -30,7 +50,14 @@ interface ProgressDashboardScreenProps {
   readOnly?: boolean;
 }
 
-export function ProgressDashboardScreen({ studentId, readOnly = false }: ProgressDashboardScreenProps) {
+export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
+  const { user, activeCapability } = useAuth();
+  const binding = getAuthSessionBinding();
+  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.studentId ?? 'me'}:${props.readOnly ?? false}`;
+  return <ProgressDashboardContent key={key} {...props} />;
+}
+
+function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashboardScreenProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -44,6 +71,18 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
 
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const binding = getAuthSessionBinding();
+  const contextKey = `${binding.authEpoch}:${binding.capabilityEpoch}:${studentId ?? 'me'}:${readOnly}`;
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const isCurrentContext = useCallback(() => {
+    const current = getAuthSessionBinding();
+    return mounted.current &&
+      current.authEpoch === binding.authEpoch && current.capabilityEpoch === binding.capabilityEpoch;
+  }, [binding.authEpoch, binding.capabilityEpoch]);
 
   const loadData = useCallback(() => {
     let active = true;
@@ -58,17 +97,17 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
       }),
     ])
       .then(([sum, photoPage]) => {
-        if (!active) return;
+        if (!active || !isCurrentContext()) return;
         setErrorMessage(null);
         setSummary(sum);
         setPhotos(photoPage.content);
       })
       .catch((err: any) => {
-        if (!active) return;
-        setErrorMessage(err?.message || 'Không thể tải bảng tiến độ');
+        if (!active || !isCurrentContext()) return;
+        setErrorMessage(apiErrorMessage(err, 'Không thể tải bảng tiến độ. Vui lòng thử lại.'));
       })
       .finally(() => {
-        if (!active) return;
+        if (!active || !isCurrentContext()) return;
         setIsLoading(false);
         setIsRefreshing(false);
       });
@@ -76,7 +115,7 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
     return () => {
       active = false;
     };
-  }, [studentId, scope]);
+  }, [studentId, scope, isCurrentContext]);
 
   useEffect(() => {
     return loadData();
@@ -93,10 +132,10 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
       await measurementApi.uploadProgressPhoto({
         ...params,
         studentId: studentId || params.studentId,
-      });
-      await loadData();
+      }, isCurrentContext);
+      if (isCurrentContext()) loadData();
     } finally {
-      setIsUploadingPhoto(false);
+      if (isCurrentContext()) setIsUploadingPhoto(false);
     }
   };
 
@@ -105,42 +144,54 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
       await measurementApi.deleteProgressPhoto(photoId);
       setPhotos(prev => prev.filter(p => p.id !== photoId));
     } catch (err: any) {
-      alert(err?.message || 'Không thể xóa ảnh');
+      alert(apiErrorMessage(err, 'Không thể xóa ảnh. Vui lòng thử lại.'));
     }
   };
 
   const renderTrendChip = (direction?: string) => {
-    let text = 'Ổn định';
+    const trend = trendLabel(direction);
     let color = '#4B5563';
     let bg = '#F3F4F6';
 
-    if (direction === 'INCREASED') {
-      text = '▲ Tăng';
+    if (trend.tone === 'up') {
       color = '#1D4ED8';
       bg = '#EFF6FF';
-    } else if (direction === 'DECREASED') {
-      text = '▼ Giảm';
+    } else if (trend.tone === 'down') {
       color = '#047857';
       bg = '#ECFDF5';
-    } else if (direction === 'INSUFFICIENT_DATA') {
-      text = 'Chưa đủ dữ liệu';
-      color = '#9CA3AF';
+    } else if (trend.tone === 'unknown') {
+      color = '#6B7280';
       bg = '#F9FAFB';
     }
 
     return (
       <View style={[styles.trendChip, { backgroundColor: bg }]}>
-        <Text style={[styles.trendText, { color }]}>{text}</Text>
+        <Text style={[styles.trendText, { color }]}>
+          {trend.tone === 'unknown' ? trend.label : `${trend.symbol} ${trend.label}`}
+        </Text>
       </View>
     );
   };
 
+  const formatValue = (value?: number | null) => (value !== null && value !== undefined ? `${value}` : '—');
+  /** Missing stays "—" without a unit; a present value (including 0) gets its unit without a dangling space. */
+  const formatWithUnit = (value: number | null | undefined, unitCode?: string | null, metricCode?: string | null) =>
+    value !== null && value !== undefined ? withUnit(value, unitCode, { metricCode }) : '—';
+  const measurementNotice = summary
+    ? sectionNotice('measurement', summary.measurement.availability, (summary.measurement.metricDeltas?.length ?? 0) > 0)
+    : null;
+  const workoutNotice = summary ? sectionNotice('workout', summary.workout.availability, true) : null;
+  const daysSinceText = summary ? daysSinceLastWorkoutText(summary.continuity.daysSinceLastWorkout) : null;
+
   return (
-    <View style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
+      </View>
       {/* Scope Selector Bar */}
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
-          testID="scope-tab-current-goal"
+          testID="scope-tab-current-goal" accessibilityRole="tab" accessibilityState={{ selected: scope === 'CURRENT_GOAL' }}
           onPress={() => setScope('CURRENT_GOAL')}
           style={[
             styles.scopeTab,
@@ -156,7 +207,7 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
         </Pressable>
 
         <Pressable
-          testID="scope-tab-lifetime"
+          testID="scope-tab-lifetime" accessibilityRole="tab" accessibilityState={{ selected: scope === 'LIFETIME' }}
           onPress={() => setScope('LIFETIME')}
           style={[
             styles.scopeTab,
@@ -167,7 +218,7 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
               styles.scopeTabText,
               { color: scope === 'LIFETIME' ? themeColors.primary : themeColors.textSecondary },
             ]}>
-            Toàn thời gian (Lifetime)
+            Toàn bộ thời gian
           </Text>
         </Pressable>
       </View>
@@ -175,21 +226,16 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
       {/* Main Content Area */}
       {isLoading ? (
         <View testID="progress-loading" style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={themeColors.primary} />
-          <Text style={[styles.centerText, { color: themeColors.textSecondary }]}>Đang phân tích tiến độ...</Text>
+          <AppCard state="loading" title="Đang phân tích tiến độ..." />
         </View>
       ) : errorMessage ? (
         <View testID="progress-error" style={styles.centerContainer}>
-          <Text style={[styles.errorTitle, { color: themeColors.dangerText }]}>{errorMessage}</Text>
-          <Pressable
-            testID="progress-retry-btn"
-            onPress={() => {
+          <AppCard state="error" title={errorMessage}>
+          <AppButton testID="progress-retry-btn" onPress={() => {
               setIsLoading(true);
               loadData();
-            }}
-            style={[styles.btnRetry, { backgroundColor: themeColors.primary }]}>
-            <Text style={styles.btnRetryText}>Thử lại</Text>
-          </Pressable>
+            }} label="Thử lại" icon="refresh" variant="secondary" />
+          </AppCard>
         </View>
       ) : summary ? (
         <ScrollView
@@ -204,13 +250,15 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
           }>
           {/* Goal Info Card (when in CURRENT_GOAL scope) */}
           {scope === 'CURRENT_GOAL' && summary.goal && (
-            <View
+            <AppCard
               testID="current-goal-card"
-              style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
+              style={{ marginBottom: spacing.md }}>
               <View style={styles.cardHeader}>
                 <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>{summary.goal.title}</Text>
                 <View style={[styles.badge, { backgroundColor: '#DEF7EC' }]}>
-                  <Text style={[styles.badgeText, { color: '#03543F' }]}>{summary.goal.status}</Text>
+                  <Text style={[styles.badgeText, { color: '#03543F' }]}>
+                    {(goalStatusLabels as Record<string, string>)[summary.goal.status] ?? 'Chưa xác định trạng thái'}
+                  </Text>
                 </View>
               </View>
 
@@ -223,33 +271,27 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                   <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu mục tiêu:</Text>
                   {summary.goal.targets.map((tgt, i) => (
                     <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
-                      • {tgt.metricCode}: {tgt.targetNumericValue} {tgt.unitCode || ''}
+                      • {metricLabel(tgt.metricCode)}: {formatWithUnit(tgt.targetNumericValue, tgt.unitCode, tgt.metricCode)}
                     </Text>
                   ))}
                 </View>
               )}
-            </View>
+            </AppCard>
           )}
 
           {/* Measurements Progress & Deltas Card */}
-          <View
+          <AppCard
             testID="measurement-progress-card"
-            style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
+            style={{ marginBottom: spacing.md }}>
             <View style={styles.cardHeader}>
-              <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể & Thay đổi</Text>
-              <Pressable
-                testID="nav-to-measurements-btn"
-                onPress={() => router.push('/(app)/measurements' as any)}>
-                <Text style={[styles.linkText, { color: themeColors.primary }]}>Chi tiết số đo →</Text>
-              </Pressable>
+              <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể và thay đổi</Text>
+              <AppButton testID="nav-to-measurements-btn" onPress={() => router.push('/(app)/measurements' as any)} label="Chi tiết số đo" icon="measurement" variant="secondary" />
             </View>
 
-            {summary.measurement.availability === 'NO_DATA' ||
-            !summary.measurement.metricDeltas ||
-            summary.measurement.metricDeltas.length === 0 ? (
-              <View style={styles.emptyMetricBox}>
+            {measurementNotice || !summary.measurement.metricDeltas ? (
+              <View testID="measurement-section-notice" style={styles.emptyMetricBox}>
                 <Text style={[styles.emptySubText, { color: themeColors.textSecondary }]}>
-                  Chưa có dữ liệu số đo trong giai đoạn này.
+                  {measurementNotice}
                 </Text>
               </View>
             ) : (
@@ -262,18 +304,20 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                       style={[styles.deltaRow, { borderBottomColor: themeColors.border }]}>
                       <View style={styles.deltaLeft}>
                         <Text style={[styles.metricCodeText, { color: themeColors.textPrimary }]}>
-                          {delta.metricCode}
+                          {metricLabel(delta.metricCode)}
                         </Text>
                         <Text style={[styles.baselineLatestText, { color: themeColors.textSecondary }]}>
-                          Ban đầu: {delta.baselineValue !== null && delta.baselineValue !== undefined ? delta.baselineValue : '—'} → Hiện tại:{' '}
-                          {delta.latestValue !== null && delta.latestValue !== undefined ? delta.latestValue : '—'} {delta.unitCode || ''}
+                          Ban đầu: {formatValue(delta.baselineValue)} → Hiện tại:{' '}
+                          {formatWithUnit(delta.latestValue, delta.unitCode, delta.metricCode)}
                         </Text>
                       </View>
 
                       <View style={styles.deltaRight}>
                         {delta.deltaValue !== null && delta.deltaValue !== undefined ? (
                           <Text style={[styles.deltaValueText, { color: themeColors.textPrimary }]}>
-                            {delta.deltaValue > 0 ? `+${delta.deltaValue}` : `${delta.deltaValue}`} {delta.unitCode || ''}
+                            {withUnit(delta.deltaValue > 0 ? `+${delta.deltaValue}` : `${delta.deltaValue}`, delta.unitCode, {
+                              metricCode: delta.metricCode,
+                            })}
                           </Text>
                         ) : (
                           <Text style={[styles.deltaValueText, { color: themeColors.textSecondary }]}>—</Text>
@@ -285,19 +329,17 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                 })}
               </View>
             )}
-          </View>
+          </AppCard>
 
           {/* Workout Adherence & Volume Card */}
-          <View
+          <AppCard
             testID="workout-progress-card"
-            style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
-            <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Tuân thủ & Khối lượng tập luyện</Text>
+            style={{ marginBottom: spacing.md }}>
+            <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Tuân thủ và khối lượng tập luyện</Text>
 
-            {summary.workout.availability === 'NO_DATA' ? (
-              <View style={styles.emptyMetricBox}>
-                <Text style={[styles.emptySubText, { color: themeColors.textSecondary }]}>
-                  Chưa có lịch tập hoặc buổi tập nào hoàn thành trong giai đoạn này.
-                </Text>
+            {workoutNotice ? (
+              <View testID="workout-section-notice" style={styles.emptyMetricBox}>
+                <Text style={[styles.emptySubText, { color: themeColors.textSecondary }]}>{workoutNotice}</Text>
               </View>
             ) : (
               <View style={styles.statsGrid}>
@@ -315,7 +357,7 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                   <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
                     {summary.workout.volumeAndIntensity?.workingSetsCompleted ?? '—'}
                   </Text>
-                  <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Số hiệp chính (Sets)</Text>
+                  <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Số hiệp chính</Text>
                 </View>
 
                 <View style={styles.statCol}>
@@ -329,42 +371,38 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                 </View>
               </View>
             )}
-          </View>
+          </AppCard>
 
           {/* Training Continuity Card */}
-          <View
+          <AppCard
             testID="continuity-card"
-            style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
-            <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Tính liên tục tập luyện</Text>
+            style={{ marginBottom: spacing.md }}>
+            <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>{CONTINUITY_SECTION_TITLE}</Text>
             <View style={styles.continuityRow}>
               <View style={[styles.badge, { backgroundColor: '#EFF6FF' }]}>
-                <Text style={[styles.badgeText, { color: '#1E40AF' }]}>{summary.continuity.state}</Text>
-              </View>
-              {summary.continuity.daysSinceLastWorkout !== null && summary.continuity.daysSinceLastWorkout !== undefined && (
-                <Text style={[styles.daysSinceText, { color: themeColors.textSecondary }]}>
-                  {summary.continuity.daysSinceLastWorkout} ngày từ buổi tập gần nhất
+                <Text testID="continuity-state-label" style={[styles.badgeText, { color: '#1E40AF' }]}>
+                  {continuityStateLabel(summary.continuity.state)}
                 </Text>
-              )}
+              </View>
+              {daysSinceText ? (
+                <Text style={[styles.daysSinceText, { color: themeColors.textSecondary }]}>{daysSinceText}</Text>
+              ) : null}
             </View>
-            {summary.continuity.rationale ? (
-              <Text style={[styles.continuityRationale, { color: themeColors.textSecondary }]}>
-                {summary.continuity.rationale}
-              </Text>
-            ) : null}
-          </View>
+            <Text
+              testID="continuity-explanation"
+              style={[styles.continuityRationale, { color: themeColors.textSecondary }]}>
+              {continuityExplanation(summary.continuity)}
+            </Text>
+          </AppCard>
 
           {/* Progress Photos Gallery */}
-          <View
+          <AppCard
             testID="photos-gallery-card"
-            style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
+            style={{ marginBottom: spacing.md }}>
             <View style={styles.cardHeader}>
-              <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Hình ảnh tiến độ</Text>
+              <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Hình ảnh tiến độ</Text>
               {!readOnly && (
-                <Pressable
-                  testID="upload-photo-btn"
-                  onPress={() => setIsUploadModalOpen(true)}>
-                  <Text style={[styles.linkText, { color: themeColors.primary }]}>+ Thêm ảnh</Text>
-                </Pressable>
+                <AppButton testID="upload-photo-btn" onPress={() => setIsUploadModalOpen(true)} label="Thêm ảnh" icon="plus" variant="secondary" />
               )}
             </View>
 
@@ -383,52 +421,45 @@ export function ProgressDashboardScreen({ studentId, readOnly = false }: Progres
                     style={[styles.photoCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
                     <View style={styles.photoPlaceholder}>
                       <Text style={[styles.photoViewTypeText, { color: themeColors.textSecondary }]}>
-                        {p.viewType}
+                        {photoViewLabel(p.viewType)}
                       </Text>
                       {p.weightAtTime ? (
                         <Text style={[styles.photoWeightText, { color: themeColors.textPrimary }]}>
-                          {p.weightAtTime} {p.weightUnitCode || 'kg'}
+                          {p.weightAtTime} {unitLabel(p.weightUnitCode) || 'kg'}
                         </Text>
                       ) : null}
                     </View>
-                    <Text style={[styles.photoDateText, { color: themeColors.textSecondary }]}>{p.takenAt}</Text>
+                    <Text testID={`photo-taken-at-${p.id}`} style={[styles.photoDateText, { color: themeColors.textSecondary }]}>
+                      {formatContextFreeInstant(p.takenAt) ?? 'Chưa rõ thời điểm chụp'}
+                    </Text>
                     {!readOnly && (
-                      <Pressable
-                        testID={`btn-delete-photo-${p.id}`}
-                        onPress={() => handleDeletePhoto(p.id)}
-                        style={styles.btnDeletePhoto}>
-                        <Text style={styles.deletePhotoText}>Xóa</Text>
-                      </Pressable>
+                      <AppButton testID={`btn-delete-photo-${p.id}`} onPress={() => handleDeletePhoto(p.id)} label="Xóa" icon="trash" variant="danger" />
                     )}
                   </View>
                 ))}
               </ScrollView>
             )}
-          </View>
+          </AppCard>
 
           {/* AI Progress Summary banner (Optional F04 integration) */}
-          <View style={[styles.aiNoticeCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
+          <AppCard style={[styles.aiNoticeCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
             <Text style={[styles.aiNoticeText, { color: themeColors.textSecondary }]}>
-              ℹ️ Dữ liệu trên được trích xuất hoàn toàn tự động từ Progress Engine. AI không can thiệp thay đổi số liệu gốc.
+              Số liệu trên do hệ thống tính từ dữ liệu đã ghi nhận. AI không thay đổi số liệu gốc.
             </Text>
-            <Pressable
-              testID="btn-open-ai-summary"
-              onPress={() => router.push('/(app)/progress-summary' as any)}
-              style={[styles.btnAiSummary, { backgroundColor: themeColors.primary }]}>
-              <Text style={styles.btnAiSummaryText}>Xem tóm tắt phân tích bằng AI (F04) →</Text>
-            </Pressable>
-          </View>
+            <AppButton testID="btn-open-ai-summary" onPress={() => router.push('/(app)/progress-summary' as any)} label="Xem tóm tắt phân tích bằng AI" icon="summary" variant="secondary" />
+          </AppCard>
         </ScrollView>
       ) : null}
 
-      <UploadProgressPhotoModal
+      {isUploadModalOpen && <UploadProgressPhotoModal
+        key={contextKey}
         visible={isUploadModalOpen}
         isSubmitting={isUploadingPhoto}
         isDark={isDark}
         onClose={() => setIsUploadModalOpen(false)}
         onSubmit={handleUploadPhoto}
-      />
-    </View>
+      />}
+    </SafeAreaView>
   );
 }
 
@@ -441,6 +472,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   scopeTab: {
+    minHeight: layout.minimumTouchTarget, paddingHorizontal: spacing.sm,
     flex: 1,
     paddingVertical: spacing.md,
     alignItems: 'center',
@@ -451,9 +483,10 @@ const styles = StyleSheet.create({
   activeScopeTab: {},
   scopeTabText: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   scrollContent: {
+    width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center',
     padding: spacing.md,
   },
   card: {
@@ -463,18 +496,20 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   cardHeader: {
+    flexWrap: 'wrap', gap: spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
   cardTitle: {
+    flexShrink: 1,
     ...typography.h3,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   linkText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   badge: {
     paddingHorizontal: spacing.sm,
@@ -483,7 +518,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   dateRangeText: {
     ...typography.body,
@@ -494,7 +529,7 @@ const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginBottom: 2,
   },
   targetItem: {
@@ -507,7 +542,7 @@ const styles = StyleSheet.create({
   },
   emptySubText: {
     ...typography.body,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   deltasTable: {
     marginTop: spacing.xs,
@@ -524,7 +559,7 @@ const styles = StyleSheet.create({
   },
   metricCodeText: {
     ...typography.body,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   baselineLatestText: {
     ...typography.bodySmall,
@@ -535,7 +570,7 @@ const styles = StyleSheet.create({
   },
   deltaValueText: {
     ...typography.h3,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   trendChip: {
     paddingHorizontal: spacing.sm,
@@ -545,7 +580,7 @@ const styles = StyleSheet.create({
   },
   trendText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -558,7 +593,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     ...typography.h2,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   statLabel: {
     ...typography.caption,
@@ -577,7 +612,7 @@ const styles = StyleSheet.create({
   continuityRationale: {
     ...typography.bodySmall,
     marginTop: spacing.xs,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   photosScroll: {
     flexDirection: 'row',
@@ -602,11 +637,11 @@ const styles = StyleSheet.create({
   },
   photoViewTypeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   photoWeightText: {
     ...typography.bodySmall,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginTop: 2,
   },
   photoDateText: {
@@ -641,7 +676,7 @@ const styles = StyleSheet.create({
   btnAiSummaryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   centerContainer: {
     flex: 1,
@@ -656,7 +691,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.body,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -668,6 +703,6 @@ const styles = StyleSheet.create({
   btnRetryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
 });

@@ -1,10 +1,13 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, useColorScheme } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
 import type { WorkoutScheduleChangeProposalStatus } from '@/types/workoutScheduleChangeProposal';
 import { changeProposalErrorMessage, changeTypeLabels, formatChangeTime, studentChangeProposalStatusLabels } from './changeProposalPresentation';
@@ -45,7 +48,7 @@ export function StudentChangeProposalsScreen() {
 
   return <ScrollView testID="student-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất đổi hoặc hủy lịch tập</Text>
-    <WorkoutButton label="Quay lại lịch tập" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại lịch tập" secondary onPress={() => screenBack(router, '/personalize')} />
     <Text style={[styles.body, { color: theme.textSecondary }]}>Huấn luyện viên chỉ đề xuất thay đổi một buổi. Bạn quyết định chấp nhận hoặc từ chối; lịch hiện tại chưa thay đổi khi đề xuất còn chờ.</Text>
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất thay đổi lịch" contentContainerStyle={styles.row}>
       {filters.map((filter) => <WorkoutButton key={filter.label} label={filter.label} secondary={status !== filter.status}
@@ -59,7 +62,7 @@ export function StudentChangeProposalsScreen() {
       <Text style={[styles.label, { color: theme.textPrimary }]}>{changeTypeLabels[proposal.changeType]} · {studentChangeProposalStatusLabels[proposal.status]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Từ: {proposal.trainerDisplayName?.trim() || 'Huấn luyện viên chưa có tên hiển thị'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch hiện tại: {formatChangeTime(proposal.oldPlannedStartAt, proposal.oldTimezone)}</Text>
-      {proposal.destination ? <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ đề xuất: {proposal.destination.localStart.replace('T', ' ')} UTC{proposal.destination.startUtcOffset} · {proposal.destination.timezone}</Text> : null}
+      {proposal.destination ? <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ đề xuất: {proposal.destination.localStart.replace('T', ' ')} UTC{proposal.destination.startUtcOffset} · {formatTimezoneDisplay(proposal.destination.timezone)}</Text> : null}
       <WorkoutButton testID={`student-open-change-proposal-${proposal.proposalId}`} label="Xem chi tiết đề xuất"
         onPress={() => router.push(`/workout-change-proposals/${proposal.proposalId}` as never)} />
     </WorkoutCard>) : null}

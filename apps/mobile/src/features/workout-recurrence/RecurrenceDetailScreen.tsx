@@ -1,11 +1,14 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, useColorScheme, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { createCommandKey } from '@/services/coachingApi';
 import { workoutRecurrenceApi } from '@/services/workoutRecurrenceApi';
 import { ApiError } from '@/types/auth';
@@ -111,14 +114,14 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
   const series = value as RecurrenceSeries | undefined;
   return <ScrollView testID="recurrence-detail-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết lịch tập lặp</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {!allowed || concealed ? <WorkoutState title="Không thể xem series" message="Quyền xem hiện hành không còn hiệu lực." /> : <>
       {query.isPending ? <WorkoutState busy title="Đang tải series" message="Vui lòng chờ." /> : null}
       {query.isError ? <WorkoutState title="Không thể tải series" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => query.refetch()} /> : null}
       {series && !query.isError ? <>
         <WorkoutCard>
           <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[series.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Thứ Hai bắt đầu: {series.mondayAnchorDate} · {series.timezone}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Thứ Hai bắt đầu: {series.mondayAnchorDate} · {formatTimezoneDisplay(series.timezone)}</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Lặp block {series.planWeeks} tuần không giới hạn; chỉ các buổi đã chọn được tạo. Nguồn phiên bản {series.sourcePlanVersionNumber}.</Text>
           {series.items.map(item => <Text key={item.planSessionId} style={[styles.body, { color: theme.textPrimary }]}>
             Tuần {item.weekNumber}, ngày {item.dayNumber}, thứ tự {item.sequenceNumber}: {item.firstLocalStart} → {item.firstLocalEnd}
@@ -147,7 +150,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
         {!periods.isPending && !periods.isError && !periods.data?.pages.some(page => page.items.length) ? <WorkoutState title="Chưa có kỳ được xử lý" message="Job hằng ngày chỉ xét giờ bắt đầu trong 30 ngày tới." /> : null}
         {periods.data?.pages.flatMap(page => page.items).map(period => <WorkoutCard key={period.periodId} testID={`series-period-${period.periodId}`}>
           <Text style={[styles.label, { color: theme.textPrimary }]}>Chặn {period.blockIteration + 1} · {outcomeLabels[period.outcome]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>{period.localStart} → {period.localEnd} · {period.timezone}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>{period.localStart} → {period.localEnd} · {formatTimezoneDisplay(period.timezone)}</Text>
           {period.startUtcOffset ? <Text style={[styles.body, { color: theme.textSecondary }]}>UTC {period.startUtcOffset} → {period.endUtcOffset}</Text> : null}
           {period.occurrenceId && !relationshipId ? <WorkoutButton label="Xem buổi đã tạo" secondary onPress={() => router.push(`/workouts/schedule/${period.occurrenceId}` as never)} /> : null}
           {!relationshipId && ['DST_GAP', 'DST_AMBIGUOUS'].includes(period.outcome) ? <WorkoutButton

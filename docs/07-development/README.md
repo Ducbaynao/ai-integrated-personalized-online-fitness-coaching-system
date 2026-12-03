@@ -4,6 +4,7 @@ This section explains how to run, understand, plan, change, and verify the monor
 
 - [Development setup](setup.md)
 - [Mobile Expo SDK 58 upgrade and verification — 03/12/2026](mobile-sdk-58-upgrade-20261203.md)
+- [PR #215 Mobile main adoption handoff — 03/12/2026](pr-215-mobile-main-adoption-20261203.md)
 - [Project structure](project-structure.md)
 - [Phase 1 implementation plan](phase-1-implementation-plan.md)
 - [Phase 2 implementation plan — APPROVED](phase-2-implementation-plan.md)

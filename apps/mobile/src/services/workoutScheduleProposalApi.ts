@@ -16,9 +16,9 @@ export const workoutScheduleProposalApi = {
   create(studentId: string, body: CreateWorkoutScheduleProposalRequest) {
     return request<WorkoutScheduleProposalCommandResult>(`/students/${encodeURIComponent(studentId)}/planned-workout-schedule-proposals`, { method: 'POST', body });
   },
-  listMine(page = 0, size = WORKOUT_SCHEDULE_PROPOSAL_PAGE_SIZE) {
+  listMine(page = 0, size = WORKOUT_SCHEDULE_PROPOSAL_PAGE_SIZE, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
-    return request<WorkoutScheduleProposalPage>(`/planned-workout-schedule-proposals/me?${params}`, { method: 'GET' });
+    return request<WorkoutScheduleProposalPage>(`/planned-workout-schedule-proposals/me?${params}`, { method: 'GET', ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}) });
   },
   listTrainer(studentId: string, page = 0, status?: WorkoutScheduleProposalStatus, size = WORKOUT_SCHEDULE_PROPOSAL_PAGE_SIZE) {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
@@ -28,10 +28,10 @@ export const workoutScheduleProposalApi = {
   detail(proposalId: string) {
     return request<WorkoutScheduleProposal>(`/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}`, { method: 'GET' });
   },
-  decide(proposalId: string, body: DecideWorkoutScheduleProposalRequest) {
+  decide(proposalId: string, body: DecideWorkoutScheduleProposalRequest, shouldContinue?: () => boolean) {
     return request<WorkoutScheduleProposalDecisionResult>(
       `/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}/decisions`,
-      { method: 'POST', body },
+      { method: 'POST', body, ...(shouldContinue ? { shouldContinue } : {}) },
     );
   },
   withdraw(proposalId: string, body: WithdrawWorkoutScheduleProposalRequest) {

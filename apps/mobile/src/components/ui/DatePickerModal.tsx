@@ -6,14 +6,14 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
   useWindowDimensions,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import {
   daysInMonth,
   formatDateOnly,
@@ -26,6 +26,7 @@ import {
 } from '@/features/shared/dateInputUtils';
 
 export interface DatePickerModalProps {
+  isDark?: boolean;
   visible: boolean;
   title: string;
   value: string;
@@ -57,6 +58,7 @@ function clampYearMonth(
 }
 
 export function DatePickerModal({
+  isDark,
   visible,
   title,
   value,
@@ -71,7 +73,8 @@ export function DatePickerModal({
   onClear,
   onCancel,
 }: DatePickerModalProps) {
-  const theme = getSemanticColors(useColorScheme() === 'dark');
+  const systemDark = useColorScheme() === 'dark';
+  const theme = getSemanticColors(isDark ?? systemDark);
   const { width: rawViewportWidth } = useWindowDimensions();
   const viewportWidth = rawViewportWidth > 0 ? rawViewportWidth : 360;
 
@@ -488,7 +491,7 @@ export function DatePickerModal({
                                 styles.dayCellText,
                                 {
                                   color: selected ? theme.textOnPrimary : theme.textPrimary,
-                                  fontWeight: selected ? '700' : '400',
+                                  fontFamily: selected ? fontFamily.bold : fontFamily.regular,
                                 },
                               ]}>
                               {day}
@@ -710,7 +713,7 @@ const styles = StyleSheet.create({
   },
   weekHeaderText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   daysRowsWrap: {
     gap: spacing.xs,

@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,7 +12,7 @@ import {
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 interface PauseResumeGoalModalProps {
   visible: boolean;
@@ -85,7 +86,7 @@ export function PauseResumeGoalModal({
       transparent
       animationType="fade"
       onRequestClose={handleClose}>
-      <View style={styles.overlay}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View
           style={[
             styles.dialog,
@@ -247,7 +248,7 @@ export function PauseResumeGoalModal({
             </>
           )}
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   },
   goalName: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   instruction: {
     ...typography.bodySmall,
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
   },
   reasonValue: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
   },
   buttonRow: {
     flexDirection: 'row',

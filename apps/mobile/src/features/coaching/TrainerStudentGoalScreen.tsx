@@ -1,3 +1,5 @@
+import { screenBack } from '@/features/shared/screenBack';
+import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -8,14 +10,14 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { useRelationshipDetail } from './coachingQueries';
 import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { FitnessGoal, GoalProposal } from '@/types/goal';
@@ -59,7 +61,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
         setGoal(null);
         setError('Học viên chưa có mục tiêu thể chất đang hoạt động.');
       } else {
-        setError(err?.message || 'Không thể tải mục tiêu thể chất của học viên.');
+        setError('Không thể tải mục tiêu thể chất của học viên. Vui lòng thử lại.');
       }
     }).finally(() => {
       setIsLoading(false);
@@ -112,7 +114,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
       if (err instanceof ApiError && err.status === 409) {
         Alert.alert('Xung đột', 'Không thể gửi đề xuất do mục tiêu đã thay đổi trạng thái.');
       } else {
-        Alert.alert('Gửi đề xuất thất bại', err?.message || 'Đã có lỗi xảy ra.');
+        Alert.alert('Gửi đề xuất thất bại', 'Chưa gửi được đề xuất. Vui lòng kiểm tra kết nối và thử lại.');
       }
       throw err;
     } finally {
@@ -146,7 +148,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
             testID="back-to-relationship-button"
             accessibilityRole="button"
             accessibilityLabel="Quay lại chi tiết quan hệ"
-            onPress={() => router.back()}
+            onPress={() => screenBack(router, '/messages')}
             style={[styles.backButton, { borderColor: theme.border }]}>
             <Text style={[styles.backButtonText, { color: theme.textPrimary }]}>← Quay lại</Text>
           </Pressable>
@@ -327,7 +329,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
                     )}
 
                     <Text style={[styles.captionText, { color: theme.textSecondary, marginTop: spacing.xs }]}>
-                      Gửi ngày: {new Date(prop.createdAt).toLocaleDateString('vi-VN')}
+                      Gửi ngày: {(formatInstantDateVietnam(prop.createdAt) ?? 'Chưa rõ thời điểm')}
                     </Text>
                   </View>
                 ))
@@ -416,7 +418,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   detailsBlock: {
     marginTop: spacing.sm,
@@ -446,7 +448,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     color: '#ffffff',
   },
   proposalsSection: {
@@ -458,7 +460,7 @@ const styles = StyleSheet.create({
   },
   proposalTitle: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   captionText: {
     ...typography.caption,

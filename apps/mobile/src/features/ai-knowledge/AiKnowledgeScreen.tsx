@@ -1,3 +1,4 @@
+import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,8 +10,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -18,7 +19,7 @@ import { coachingApi } from '@/services/coachingApi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import {
   aiKnowledgeApi,
   countCodePoints,
@@ -32,6 +33,8 @@ import {
   KnowledgeCitation,
 } from '@/types/aiKnowledge';
 import { CoachingRelationship } from '@/types/coaching';
+import { aiRequestTypeLabel, aiRunStatusLabel } from '@/localization/aiRunLabels';
+import { formatContextFreeInstant } from '@/localization/instantDisplay';
 
 /**
  * Example questions aligned with the ACTIVE knowledge corpus (WHO & ISSN guidelines).
@@ -145,7 +148,7 @@ export function AiKnowledgeScreen({
         );
         const newStudents: ManagedStudent[] = activeRels.map((r: CoachingRelationship) => ({
           studentId: r.studentId,
-          displayName: r.counterparty?.displayName || `Học viên (${r.studentId.slice(0, 8)})`,
+          displayName: r.counterparty?.displayName || 'Học viên chưa cập nhật tên',
         }));
 
         setManagedStudents((prev) => {
@@ -355,7 +358,7 @@ export function AiKnowledgeScreen({
     if (onBack) {
       onBack();
     } else {
-      router.back();
+      screenBack(router, '/chatbot');
     }
   };
 
@@ -508,7 +511,7 @@ export function AiKnowledgeScreen({
                     testID="ai-knowledge-locked-student-badge"
                     style={[styles.studentLockedBadge, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
                     <Text style={[styles.studentLockedText, { color: theme.textPrimary }]}>
-                      Học viên ID: {propStudentId}
+                      Ngữ cảnh học viên được chọn
                     </Text>
                   </View>
                 ) : isLoadingStudents && managedStudents.length === 0 ? (
@@ -517,7 +520,7 @@ export function AiKnowledgeScreen({
                   <Text
                     testID="ai-knowledge-no-students-warning"
                     style={[styles.noStudentsText, { color: theme.dangerText }]}>
-                    Bạn chưa có học viên nào đang trong kỳ huấn luyện hoạt động (ACTIVE).
+                    Bạn chưa có học viên nào trong kỳ huấn luyện đang hoạt động.
                   </Text>
                 ) : (
                   <>
@@ -589,7 +592,7 @@ export function AiKnowledgeScreen({
               style={[styles.stateCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <ActivityIndicator size="small" color={theme.primary} />
               <Text style={[styles.stateBody, { color: theme.textSecondary }]}>
-                Đang xác thực thông tin tra cứu lịch sử ({initialRunId})...
+                Đang xác thực thông tin tra cứu lịch sử…
               </Text>
             </View>
           )}
@@ -599,14 +602,18 @@ export function AiKnowledgeScreen({
               testID="ai-knowledge-readback-card"
               style={[styles.card, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
               <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
-                Lịch sử tra cứu (Run ID: {readbackRun.runId})
+                Lịch sử tra cứu
               </Text>
               <Text style={[styles.stateBody, { color: theme.textSecondary }]}>
-                Trạng thái: {readbackRun.runStatus} • Loại yêu cầu: {readbackRun.requestType}
+                Trạng thái: {aiRunStatusLabel(readbackRun.runStatus)} • Loại yêu cầu:{' '}
+                {aiRequestTypeLabel(readbackRun.requestType)}
+              </Text>
+              <Text style={[styles.charCount, { color: theme.textSecondary }]}>
+                Kết quả được lưu trong lịch sử tra cứu
               </Text>
               {readbackRun.completedAt && (
                 <Text style={[styles.charCount, { color: theme.textSecondary }]}>
-                  Thời gian hoàn tất: {readbackRun.completedAt}
+                  Thời gian hoàn tất: {formatContextFreeInstant(readbackRun.completedAt) ?? 'Chưa rõ'}
                 </Text>
               )}
             </View>
@@ -1089,11 +1096,11 @@ const styles = StyleSheet.create({
   },
   loadMoreButtonText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   subLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   studentChipsRow: {
     flexDirection: 'row',
@@ -1108,7 +1115,7 @@ const styles = StyleSheet.create({
   },
   studentChipText: {
     ...typography.bodySmall,
-    fontWeight: '500',
+    fontFamily: fontFamily.medium,
   },
   studentLockedBadge: {
     borderWidth: 1,
@@ -1118,18 +1125,18 @@ const styles = StyleSheet.create({
   },
   studentLockedText: {
     ...typography.bodySmall,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   noStudentsText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
   },
   personalScopeNote: {
     marginTop: spacing.xxs,
   },
   personalScopeNoteText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
     lineHeight: 16,
   },
   textInput: {
@@ -1173,7 +1180,7 @@ const styles = StyleSheet.create({
   },
   examplesLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   exampleChip: {
     borderWidth: 1,
@@ -1202,7 +1209,7 @@ const styles = StyleSheet.create({
   },
   retryQuestionPreview: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
     textAlign: 'center',
   },
   errorButtonsRow: {
@@ -1230,7 +1237,7 @@ const styles = StyleSheet.create({
   },
   refreshStudentsErrorButtonText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   resultContainer: {
     gap: spacing.lg,
@@ -1243,7 +1250,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     letterSpacing: 0.5,
   },
   asOfRow: {
@@ -1252,11 +1259,11 @@ const styles = StyleSheet.create({
   },
   asOfText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
   },
   missingDataTitle: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   missingDataHint: {
     ...typography.caption,
@@ -1267,7 +1274,7 @@ const styles = StyleSheet.create({
   },
   answeredQuestionText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
   },
   answerText: {
     ...typography.body,
@@ -1293,14 +1300,14 @@ const styles = StyleSheet.create({
   },
   citationTagText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   citationSource: {
     ...typography.caption,
   },
   citationHeading: {
     ...typography.bodySmall,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   citationPageRange: {
     ...typography.caption,
@@ -1313,7 +1320,7 @@ const styles = StyleSheet.create({
   },
   excerptText: {
     ...typography.bodySmall,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.regularItalic,
     lineHeight: 18,
   },
   bulletItem: {
@@ -1332,7 +1339,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
     textAlign: 'center',
     lineHeight: 16,
   },

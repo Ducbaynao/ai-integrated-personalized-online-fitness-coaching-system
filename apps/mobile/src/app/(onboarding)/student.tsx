@@ -12,7 +12,7 @@ export default function StudentOnboardingRoute() {
 
   // If user already has student profile, redirect to (app)
   if (user?.capabilities?.hasStudentProfile) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return <StudentOnboardingScreen />;

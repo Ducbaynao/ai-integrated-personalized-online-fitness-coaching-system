@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -14,7 +15,10 @@ import * as DocumentPicker from 'expo-document-picker';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { PHOTO_VIEW_OPTIONS } from '@/localization/progressLabels';
+import { progressPhotoUploadErrorMessage } from '@/localization/progressPhotoErrors';
+import { getAuthSessionBinding } from '@/services/apiClient';
 import { PhotoViewType, UploadProgressPhotoParams } from '@/types/measurement';
 
 interface UploadProgressPhotoModalProps {
@@ -38,19 +42,26 @@ export function UploadProgressPhotoModal({
   const [weightAtTime, setWeightAtTime] = useState('');
   const [notes, setNotes] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const mounted = useRef(false);
+  const busy = useRef(false);
+  const [isSending, setIsSending] = useState(false);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const binding = getAuthSessionBinding();
+  const isCurrent = () => {
+    const current = getAuthSessionBinding();
+    return mounted.current && current.authEpoch === binding.authEpoch && current.capabilityEpoch === binding.capabilityEpoch;
+  };
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const themeColors = getSemanticColors(isDark);
 
-  const viewTypeOptions: { type: PhotoViewType; label: string }[] = [
-    { type: 'FRONT', label: 'Chính diện (Front)' },
-    { type: 'BACK', label: 'Phía sau (Back)' },
-    { type: 'SIDE_LEFT', label: 'Nghiêng trái' },
-    { type: 'SIDE_RIGHT', label: 'Nghiêng phải' },
-    { type: 'OTHER', label: 'Khác' },
-  ];
+  const viewTypeOptions: { type: PhotoViewType; label: string }[] = PHOTO_VIEW_OPTIONS;
 
   const handlePickPhoto = async () => {
-    if (isPicking || isSubmitting) return;
+    if (isPicking || isSubmitting || busy.current) return;
     setIsPicking(true);
     setValidationError(null);
     try {
@@ -59,6 +70,7 @@ export function UploadProgressPhotoModal({
         copyToCacheDirectory: true,
         multiple: false,
       });
+      if (!isCurrent()) return;
       if (result.canceled || !result.assets[0]) return;
       const asset = result.assets[0];
       if (asset.size !== undefined && asset.size > 10 * 1024 * 1024) {
@@ -71,15 +83,16 @@ export function UploadProgressPhotoModal({
         return;
       }
       setPhoto({ uri: asset.uri, name: asset.name, mimeType });
+      setUploadFailed(false);
     } catch {
-      setValidationError('Không thể đọc ảnh. Vui lòng chọn lại ảnh từ thiết bị.');
+      if (isCurrent()) setValidationError('Không thể đọc ảnh. Vui lòng chọn lại ảnh từ thiết bị.');
     } finally {
-      setIsPicking(false);
+      if (isCurrent()) setIsPicking(false);
     }
   };
 
   const handleSubmit = async () => {
-    if (isSubmitting || isPicking) return;
+    if (isSubmitting || isPicking || busy.current) return;
     setValidationError(null);
 
     if (!photo) {
@@ -97,6 +110,9 @@ export function UploadProgressPhotoModal({
       weightNum = parsed;
     }
 
+    busy.current = true;
+    setIsSending(true);
+    setUploadFailed(false);
     try {
       await onSubmit({
         fileUri: photo.uri,
@@ -108,23 +124,29 @@ export function UploadProgressPhotoModal({
         takenAt: new Date().toISOString(),
         notes: notes.trim() || undefined,
       });
-
+      if (!isCurrent()) return;
       setPhoto(null);
       setWeightAtTime('');
       setNotes('');
       onClose();
-    } catch (err: any) {
-      setValidationError(err?.message || 'Không thể tải ảnh lên');
+    } catch (err: unknown) {
+      if (isCurrent()) {
+        setUploadFailed(true);
+        setValidationError(progressPhotoUploadErrorMessage(err));
+      }
+    } finally {
+      busy.current = false;
+      if (isCurrent()) setIsSending(false);
     }
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!isSubmitting && !busy.current && !isPicking) onClose(); }}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>Tải ảnh tiến độ</Text>
 
-          <ScrollView style={styles.scroll}>
+          <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={[styles.label, { color: themeColors.textSecondary }]}>Góc chụp:</Text>
             <View style={styles.viewTypeGrid}>
               {viewTypeOptions.map(opt => {
@@ -159,7 +181,7 @@ export function UploadProgressPhotoModal({
                 testID="btn-select-photo"
                 accessibilityRole="button"
                 accessibilityLabel="Chọn ảnh từ thiết bị"
-                disabled={isSubmitting || isPicking}
+                disabled={isSubmitting || isPicking || isSending}
                 onPress={handlePickPhoto}
                 style={[styles.input, { borderColor: themeColors.border }]}>
                 <Text style={{ color: themeColors.primary }}>
@@ -208,7 +230,7 @@ export function UploadProgressPhotoModal({
             </View>
 
             {validationError && (
-              <Text testID="upload-error-text" style={[styles.errorText, { color: themeColors.dangerText }]}>
+              <Text testID="upload-error-text" accessibilityRole="alert" style={[styles.errorText, { color: themeColors.dangerText }]}>
                 {validationError}
               </Text>
             )}
@@ -218,7 +240,7 @@ export function UploadProgressPhotoModal({
             <Pressable
               testID="btn-cancel-upload"
               onPress={onClose}
-              disabled={isSubmitting || isPicking}
+              disabled={isSubmitting || isPicking || isSending}
               style={[styles.btn, styles.btnCancel, { borderColor: themeColors.border }]}>
               <Text style={[styles.btnText, { color: themeColors.textPrimary }]}>Hủy</Text>
             </Pressable>
@@ -226,17 +248,17 @@ export function UploadProgressPhotoModal({
             <Pressable
               testID="btn-submit-upload"
               onPress={handleSubmit}
-              disabled={isSubmitting || isPicking}
+              disabled={isSubmitting || isPicking || isSending}
               style={[styles.btn, styles.btnSubmit, { backgroundColor: themeColors.primary }]}>
-              {isSubmitting ? (
+              {isSubmitting || isSending ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={[styles.btnText, { color: '#FFFFFF' }]}>Tải ảnh lên</Text>
+                <Text style={[styles.btnText, { color: '#FFFFFF' }]}>{uploadFailed ? 'Thử tải lại' : 'Tải ảnh lên'}</Text>
               )}
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }
@@ -264,7 +286,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.h2,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
     marginBottom: spacing.md,
   },
   scroll: {
@@ -272,7 +294,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginBottom: spacing.xs,
   },
   viewTypeGrid: {
@@ -282,6 +304,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   viewTypeChip: {
+    minHeight: 44, justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
@@ -289,7 +312,7 @@ const styles = StyleSheet.create({
   },
   viewTypeText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   inputGroup: {
     marginBottom: spacing.md,
@@ -316,7 +339,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.bodySmall,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginTop: spacing.xs,
   },
   buttonRow: {
@@ -338,6 +361,6 @@ const styles = StyleSheet.create({
   btnSubmit: {},
   btnText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

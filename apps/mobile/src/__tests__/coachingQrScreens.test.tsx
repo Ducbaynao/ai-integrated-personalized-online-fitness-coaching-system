@@ -25,7 +25,7 @@ const mockFileDelete = jest.fn();
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
-    useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack }),
+    useRouter: () => ({ push: mockPush, replace: mockReplace, canGoBack: () => true, back: mockBack }),
     useLocalSearchParams: () => mockParams,
     Redirect: (props: any) => React.createElement('Redirect', props),
     Stack: Object.assign((props: any) => React.createElement('Stack', props), {
@@ -103,8 +103,11 @@ const studentUser = {
   capabilities: { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false },
 };
 
+const queryClients: QueryClient[] = [];
 function makeClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } } });
+  queryClients.push(client);
+  return client;
 }
 
 describe('F12 Coaching QR mobile screens and messages', () => {
@@ -119,6 +122,8 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       activeCapability: 'STUDENT',
     });
   });
+
+  afterEach(() => { queryClients.splice(0).forEach(client => client.clear()); });
 
   it('maps QR errors including 429 Retry-After', () => {
     const rateLimited = new ApiError(
@@ -183,6 +188,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(tree.root.findByProps({ testID: 'rotate-qr-success' })).toBeTruthy();
@@ -212,7 +218,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
       version: 1,
     });
     const issued = await qc.fetchQuery(myCoachingQrOptions('student-1', 'STUDENT'));
-    expect(coachingApi.issueMyQr).toHaveBeenCalledWith('STUDENT');
+    expect(coachingApi.issueMyQr).toHaveBeenCalledWith('STUDENT', expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect(issued.qrId).toBe('qr-new');
     qc.clear();
   });
@@ -249,6 +255,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     const firstKey = (coachingApi.rotateMyQr as jest.Mock).mock.calls[0][2];
     expect(coachingApi.rotateMyQr).toHaveBeenCalledWith('STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
@@ -267,6 +274,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
 
     await renderer.act(async () => {
       await tree.root.findByProps({ testID: 'rotate-qr-confirm-button' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     // Must still send exact original expectedVersion=1 and commandKey
     expect((coachingApi.rotateMyQr as jest.Mock).mock.calls[1]).toEqual(['STUDENT', 1, firstKey, expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) })]);
@@ -294,6 +302,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
     await renderer.act(async () => {
       resolvePending({ ...qrV1, qrId: 'qr-stale', version: 100 });
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(qc.getQueryData(['coaching', 'qr', 'me', 'student-2', 'STUDENT'])).toBeUndefined();
     renderer.act(() => tree.unmount());
@@ -399,7 +408,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     expect(tree.root.findByProps({ testID: 'qr-preview-avatar-placeholder' })).toBeTruthy();
 
     await renderer.act(async () => {
-      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).props.onPress();
+      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123 } });
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
     const firstKey = (coachingApi.requestTrainer as jest.Mock).mock.calls[0][1];
@@ -407,7 +416,7 @@ describe('F12 Coaching QR mobile screens and messages', () => {
 
     // Retry reuses the exact same commandKey
     await renderer.act(async () => {
-      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).props.onPress();
+      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123 } });
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
     expect((coachingApi.requestTrainer as jest.Mock).mock.calls[1][1]).toBe(firstKey);
@@ -452,10 +461,14 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     });
 
     await renderer.act(async () => {
-      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).props.onPress();
-      await Promise.resolve();
+      tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123 } });
+      await new Promise(resolve => setTimeout(resolve, 0));
     });
-    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-2', expect.any(String));
+    expect(coachingApi.inviteStudent).toHaveBeenCalledWith('student-2', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
+    const pending = tree.root.findByProps({ testID: 'qr-initiate-coaching-button' }).findByProps({ accessibilityRole: 'button' });
+    expect(pending.props.accessibilityState).toEqual({ disabled: true, busy: true });
+    renderer.act(() => pending.props.onPress({ nativeEvent: { timestamp: 124 } }));
+    expect(coachingApi.inviteStudent).toHaveBeenCalledTimes(1);
 
     // Switch capability mid-flight
     (useAuth as jest.Mock).mockReturnValue({
@@ -649,4 +662,31 @@ describe('F12 Coaching QR mobile screens and messages', () => {
     clearPendingCoachingQrIntent();
     renderer.act(() => tree.unmount());
   });
+
+  it.each([
+    { verificationStatus: 'VERIFIED', isAcceptingStudents: true, yearsExperience: 0, verificationText: 'Đã xác minh', availabilityText: 'Đang nhận học viên' },
+    { verificationStatus: 'PENDING', isAcceptingStudents: false, yearsExperience: null, verificationText: 'Đang chờ xác minh', availabilityText: 'Hiện không nhận học viên' },
+  ])('SH-09 presents actual verification/availability and unknown experience ($verificationStatus)', ({ verificationStatus, isAcceptingStudents, yearsExperience, verificationText, availabilityText }) => {
+    mockParams = { publicCode: sampleCode, targetRole: 'TRAINER', payloadVersion: '1' };
+    (useResolveCoachingQr as jest.Mock).mockReturnValue({ isPending: false, isError: false, data: {
+      counterpartyId: 'trainer-1', targetRole: 'TRAINER', displayName: 'Huấn luyện viên có tên dài để xuống dòng', avatarUrl: null,
+      trainerSummary: { verificationStatus, isAcceptingStudents, yearsExperience, specialties: [] },
+      relationshipState: { status: 'NONE', relationshipId: null, direction: null, version: null, canInitiate: false },
+    }, refetch: jest.fn() });
+    const qc = makeClient();
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<QueryClientProvider client={qc}><QrProfilePreviewScreen /></QueryClientProvider>); });
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).toContain(verificationText);
+    expect(rendered).toContain(availabilityText);
+    expect(rendered).toContain('Chưa cập nhật');
+    if (yearsExperience === null) expect(rendered).not.toContain('Kinh nghiệm: ');
+    else expect(tree.root.findAll(node => node.children.join('') === 'Kinh nghiệm: 0 năm')).not.toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'qr-initiate-coaching-button' })).toHaveLength(0);
+    expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+    expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+    renderer.act(() => tree.unmount());
+    qc.clear();
+  });
+
 });

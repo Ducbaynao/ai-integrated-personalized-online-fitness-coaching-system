@@ -17,7 +17,7 @@ export default function AiKnowledgeRoute() {
   }
 
   if (!canAccessAiKnowledge(user)) {
-    return <Redirect href="/(app)" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   return (

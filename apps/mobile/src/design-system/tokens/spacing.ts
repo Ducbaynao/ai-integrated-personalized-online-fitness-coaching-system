@@ -17,6 +17,8 @@ export const layout = {
   largeButtonHeight: 54,
   featureIconContainer: 64,
   mobileContentMaxWidth: 640,
+  prototypeContentMaxWidth: 440,
+  prototypeScreenPadding: 22,
 } as const;
 
 export const iconSize = { small: 20, medium: 24, large: 32 } as const;

@@ -1,4 +1,6 @@
+import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_MOMENT } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
+import { FlatList } from 'react-native';
 import renderer from 'react-test-renderer';
 import { MeasurementsScreen } from '@/features/measurements/MeasurementsScreen';
 import { measurementApi } from '@/services/measurementApi';
@@ -72,7 +74,7 @@ describe('MeasurementsScreen', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
   });
 
   const settle = async () => {
@@ -103,6 +105,42 @@ describe('MeasurementsScreen', () => {
     const item2 = tree.root.findByProps({ testID: 'measurement-item-m-2' });
     expect(item1).toBeDefined();
     expect(item2).toBeDefined();
+  });
+
+  it('P7-016: labels units by metric — bare BMI, "điểm" for other SCORE, neutral COUNT', async () => {
+    const base = sampleMeasurements[0];
+    const rows: Measurement[] = [
+      { ...base, id: 'bmi', metricCode: 'BMI', metricDisplayName: 'Body Mass Index', numericValue: 24.5, unitCode: 'SCORE', unitSymbol: 'score' },
+      { ...base, id: 'vf', metricCode: 'VISCERAL_FAT', metricDisplayName: 'Visceral Fat', numericValue: 9, unitCode: 'SCORE', unitSymbol: 'score' },
+      { ...base, id: 'hr', metricCode: 'RESTING_HEART_RATE', metricDisplayName: 'Resting Heart Rate', numericValue: 62, unitCode: 'COUNT', unitSymbol: 'count' },
+      { ...base, id: 'cx', metricCode: 'CUSTOM_STEPS', metricDisplayName: 'Bước chân', numericValue: 7, unitCode: 'COUNT', unitSymbol: 'count' },
+    ];
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValueOnce(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: rows, totalElements: rows.length });
+
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => {
+      tree = renderer.create(<MeasurementsScreen studentId="student-1" />);
+    });
+    await settle();
+
+    const flat = (c: any): string =>
+      Array.isArray(c) ? c.map(flat).join('') : typeof c === 'string' || typeof c === 'number' ? String(c) : '';
+    const itemTexts = (id: string) =>
+      tree.root
+        .findByProps({ testID: `measurement-item-${id}` })
+        .findAll((n) => typeof n.type === 'string')
+        .map((n) => flat(n.props.children));
+
+    expect(itemTexts('bmi')).toContain('24.5');
+    expect(itemTexts('bmi').join(' ')).not.toMatch(/điểm|score/);
+    expect(itemTexts('vf')).toContain('9 điểm');
+    expect(itemTexts('hr')).toContain('62');
+    expect(itemTexts('hr').join(' ')).not.toMatch(/nhịp|phút|lần|count/);
+    expect(itemTexts('cx')).toContain('7');
+    expect(itemTexts('cx').join(' ')).not.toMatch(/lần|count/);
+    // custom metric name is kept as provided
+    expect(itemTexts('cx')).toContain('Bước chân');
   });
 
   it('renders empty state when measurement content is empty', async () => {
@@ -179,7 +217,7 @@ describe('MeasurementsScreen', () => {
       expect.objectContaining({
         studentId: 'student-1',
         metricCode: 'WAIST',
-      })
+      }), expect.objectContaining({ shouldContinue: expect.any(Function) })
     );
   });
 
@@ -204,5 +242,57 @@ describe('MeasurementsScreen', () => {
     // Correct buttons should not exist
     const correctBtns = tree.root.findAllByProps({ testID: 'btn-correct-m-1' });
     expect(correctBtns).toHaveLength(0);
+  });
+  it('ignores the previous filter response and keeps newer rows', async () => {
+    let finishOld!: (value: unknown) => void;
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: sampleMeasurements, hasMore: false })
+      .mockReturnValueOnce(new Promise(resolve => { finishOld = resolve; }))
+      .mockResolvedValueOnce({ content: [{ ...sampleMeasurements[0], id: 'waist', metricCode: 'WAIST' }], hasMore: false });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+    renderer.act(() => tree.root.findByType(FlatList).props.refreshControl.props.onRefresh());
+    await renderer.act(async () => tree.root.findByProps({ testID: 'filter-WAIST' }).props.onPress());
+    await renderer.act(async () => finishOld({ content: sampleMeasurements, hasMore: true }));
+    expect(tree.root.findByProps({ testID: 'measurement-item-waist' })).toBeDefined();
+    expect(tree.root.findAllByProps({ testID: 'measurement-item-m-1' })).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+  });
+  it('pages through older history without replacing newer readings', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [sampleMeasurements[0]], hasMore: true })
+      .mockResolvedValueOnce({ content: [sampleMeasurements[1]], hasMore: false });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(measurementApi.getMeasurements).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, sort: 'desc' }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-1' })).toBeDefined();
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-2' })).toBeDefined();
+    renderer.act(() => tree.unmount());
+  });
+  it('conceals previously loaded readings when the next page denies access', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [sampleMeasurements[0]], hasMore: true })
+      .mockRejectedValueOnce({ status: 403, message: 'private server diagnostic' });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" readOnly />); });
+    expect(tree.root.findByProps({ testID: 'measurement-item-m-1' })).toBeDefined();
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(tree.root.findAllByProps({ testID: 'measurement-item-m-1' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'measurements-error' })).toBeDefined();
+    expect(JSON.stringify(tree.toJSON())).not.toContain('private server diagnostic');
+    renderer.act(() => tree.unmount());
+  });
+  it.each([TIME_BOUNDARY, null, '2026-11-26T16:59:00Z', '', 'not-a-date', '2026-11-27', '2026-11-27T08:00:00'])('time display: measurement list and correction agree for %s', async (measuredAt) => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [{ ...sampleMeasurements[0], measuredAt }] });
+    const expected = measuredAt === TIME_BOUNDARY ? VIETNAM_MOMENT : measuredAt === '2026-11-26T16:59:00Z' ? '23:59 26 thg 11, 2026' : 'Chưa rõ thời điểm';
+    await expectTimeDisplay(async () => {
+      let tree!: renderer.ReactTestRenderer;
+      await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+      expect(tree.root.findByProps({ testID: 'measurement-item-m-1' }).findAll((node) => (node.type as unknown) === 'Text').map((node) => node.children.join('')).join(' ')).toContain(expected);
+      await renderer.act(async () => { tree.root.findByProps({ testID: 'btn-correct-m-1' }).props.onPress(); });
+      return tree;
+    }, [`Thời điểm đo: ${expected}`]);
   });
 });

@@ -1,3 +1,4 @@
+import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -157,7 +158,7 @@ export function CreateGoalVersionModal({
       transparent
       animationType="fade"
       onRequestClose={handleClose}>
-      <View style={styles.overlay}>
+      <KeyboardSafeOverlay style={styles.overlay}>
         <View
           style={[
             styles.dialog,
@@ -166,7 +167,7 @@ export function CreateGoalVersionModal({
               borderColor: themeColors.border,
             },
           ]}>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={[styles.title, { color: themeColors.textPrimary }]}>
               Điều chỉnh mục tiêu (Phiên bản mới)
             </Text>
@@ -369,7 +370,7 @@ export function CreateGoalVersionModal({
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardSafeOverlay>
     </Modal>
   );
 }

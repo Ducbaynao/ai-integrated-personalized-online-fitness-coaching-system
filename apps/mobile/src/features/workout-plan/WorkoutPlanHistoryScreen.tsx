@@ -1,5 +1,8 @@
+import { screenBack } from '@/features/shared/screenBack';
+import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Modal, ScrollView, Text, TextInput, View, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -61,7 +64,7 @@ export function WorkoutPlanHistoryScreen({ planId }: { planId: string }) {
 
     {selectedId ? <WorkoutCard testID="history-version-detail">
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Phiên bản {selected?.versionNumber}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{selected?.current ? 'Phiên bản đang dùng' : 'Phiên bản lịch sử chỉ để xem'} · hiệu lực {selected?.effectiveFrom ? new Date(selected.effectiveFrom).toLocaleString('vi-VN') : '—'}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{selected?.current ? 'Phiên bản đang dùng' : 'Phiên bản lịch sử chỉ để xem'} · hiệu lực {selected?.effectiveFrom ? (formatInstantVietnam(selected.effectiveFrom) ?? 'Chưa rõ thời điểm') : '—'}</Text>
       {selected?.changeReason ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {selected.changeReason}</Text> : null}
       {selected?.changeSummary ? <Text style={[styles.body, { color: theme.textSecondary }]}>Tóm tắt: {selected.changeSummary}</Text> : null}
       {versionQuery.isPending ? <WorkoutState busy title="Đang tải nội dung phiên bản" message="Vui lòng chờ trong giây lát." /> : null}
@@ -70,7 +73,7 @@ export function WorkoutPlanHistoryScreen({ planId }: { planId: string }) {
       <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản đã phát hành không có thao tác chỉnh sửa trực tiếp.</Text>
       {plan.decisionOwnerType === 'TRAINER' && selected?.lockedAt ? <WorkoutButton testID="history-successor-button" label="Tạo kế hoạch tự tập từ phiên bản này" onPress={openSuccessor} /> : null}
     </WorkoutCard> : null}
-    <WorkoutButton label="Quay lại kế hoạch" secondary onPress={() => router.back()} />
+    <WorkoutButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
 
     <Modal visible={successorOpen} transparent animationType="fade" accessibilityViewIsModal onRequestClose={closeSuccessor}>
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: '#00000066' }}><WorkoutCard testID="history-successor-confirmation"><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận kế hoạch kế nhiệm</Text><Text style={[styles.body, { color: theme.textSecondary }]}>Bản kế hoạch do huấn luyện viên tạo vẫn được giữ nguyên. Hệ thống sẽ tạo bản nháp mới do học viên sở hữu và ghi rõ nguồn gốc.</Text><TextInput accessibilityLabel="Tên kế hoạch kế nhiệm" value={successorName} onChangeText={(value) => { commandKey.current = null; setSuccessorName(value); }} maxLength={200} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />{successorMutation.isError ? <WorkoutState title="Chưa thể tạo kế hoạch" message={workoutPlanErrorMessage(successorMutation.error)} /> : null}<View style={styles.row}><WorkoutButton label="Hủy" secondary disabled={successorMutation.isPending} onPress={closeSuccessor} /><WorkoutButton testID="confirm-history-successor" label={successorMutation.isPending ? 'Đang tạo' : 'Tạo kế hoạch mới'} busy={successorMutation.isPending} disabled={!successorName.trim() || successorMutation.isPending} onPress={() => successorMutation.mutate()} /></View></WorkoutCard></View>

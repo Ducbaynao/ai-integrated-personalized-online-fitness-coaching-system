@@ -1,29 +1,39 @@
 export const colors = {
+  // Mechanical weight dial from GymStar prototype 3.10 (decoration, not alert semantics).
+  weightDial: { border: '#dfd9e5', top: '#e5e0e9', highlight: '#f9f7fb', base: '#ece7f1', tick: '#b8adbf', major: '#8e8099', number: '#897b95', needle: '#d3768a', needleTip: '#cf6c82' },
+  coachRing: { top: '#FFCF64', right: '#FF85BD', bottom: '#A7E287', left: '#72D8D5' },
   brand: {
-    50: '#F4F0FF',
+    50: '#F4F1FF',
     100: '#E9E0FF',
     300: '#B9A1FF',
-    500: '#6D3DF5',
-    600: '#5B2EEA',
-    700: '#4720C7',
+    500: '#7055DB',
+    600: '#7055DB',
+    700: '#6043CD',
   },
   neutral: {
     0: '#FFFFFF',
-    50: '#F8F9FC',
+    50: '#FAF9FD',
     100: '#F0F2F7',
-    200: '#E1E5EC',
+    200: '#EEEDF3',
     300: '#CBD1DC',
-    500: '#7B8496',
+    500: '#777488',
     600: '#8E95A5',
     700: '#3B4252',
     800: '#2D323F',
     850: '#1C1F26',
-    900: '#151822',
+    900: '#25223A',
     950: '#12141A',
   },
   success: { 100: '#DDF7EA', 600: '#159A61' },
   warning: { 100: '#FFF3D6', 600: '#D88800' },
   danger: { 100: '#FFE2E3', 600: '#D9434E', 700: '#B82E38' },
+  // GymStar 3.10 dashboard accents; these are not success/warning statuses.
+  dashboard: {
+    weight: '#2F9F96', weightSoft: '#EFFAF6', weightBorder: '#DAEEE6',
+    energy: '#EAA361', energyText: '#9C622D', energySoft: '#FFF4E6', energyBorder: '#F1E0CB',
+    timeline: '#F4EFFC', timelineBorder: '#E5DAF4', planned: '#CE3345', plannedSoft: '#FFF0F1',
+    gradientMid: '#AA94EB', gradientEnd: '#E5DCF8',
+  },
 } as const;
 
 export interface SemanticColorScheme {

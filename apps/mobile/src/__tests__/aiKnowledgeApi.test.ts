@@ -189,7 +189,7 @@ describe('aiKnowledgeApi', () => {
   describe('getRun readback API', () => {
     it('throws validation error when runId is empty', async () => {
       await expect(aiKnowledgeApi.getRun('')).rejects.toThrow(AiKnowledgeValidationError);
-      await expect(aiKnowledgeApi.getRun('   ')).rejects.toThrow('Run ID không được để trống.');
+      await expect(aiKnowledgeApi.getRun('   ')).rejects.toThrow('Mã lần xử lý không được để trống.');
       expect(request).not.toHaveBeenCalled();
     });
 
@@ -304,4 +304,11 @@ describe('aiKnowledgeApi', () => {
       expect(getAiKnowledgeErrorMessage(err)).toBe('Lỗi tùy biến');
     });
   });
+});
+
+it('binds a chatbot dispatch to its captured session and disables automatic POST replay without changing the F01 payload', async () => {
+  (request as jest.Mock).mockResolvedValue({ runStatus: 'SUCCEEDED' });
+  const live = jest.fn(() => true);
+  await aiKnowledgeApi.queryKnowledge({ question: 'Câu hỏi một lượt', language: 'vi', includePersonalContext: false }, { scope: { authEpoch: 7, capabilityEpoch: 9, shouldContinue: live }, retryOn401: false });
+  expect(request).toHaveBeenLastCalledWith('/ai/knowledge/query', expect.objectContaining({ expectedAuthEpoch: 7, expectedCapabilityEpoch: 9, shouldContinue: live, retryOn401: false, body: { question: 'Câu hỏi một lượt', language: 'vi', includePersonalContext: false } }));
 });

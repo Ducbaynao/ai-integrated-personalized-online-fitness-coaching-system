@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ai-fitness-coaching",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -36,7 +36,6 @@
     },
     "plugins": [
       "expo-router",
-      "./plugins/with-short-cmake-path",
       [
         "expo-splash-screen",
         {

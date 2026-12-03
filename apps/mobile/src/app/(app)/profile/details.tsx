@@ -4,17 +4,10 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessStudentProfile } from '@/features/auth/routeGuard';
 import { StudentProfileScreen } from '@/features/student/StudentProfileScreen';
 
-export default function ProfileRoute() {
+/** Retains the full legacy editor (gender, level, days/week and session duration). */
+export default function ProfileDetailsRoute() {
   const { user, isLoading } = useAuth();
-
-  if (isLoading) {
-    return null;
-  }
-
-  // Deep-link guard: user must have student profile to access student profile screen
-  if (!canAccessStudentProfile(user)) {
-    return <Redirect href="/(app)" />;
-  }
-
+  if (isLoading) return null;
+  if (!canAccessStudentProfile(user)) return <Redirect href="/(app)/(tabs)" />;
   return <StudentProfileScreen />;
 }

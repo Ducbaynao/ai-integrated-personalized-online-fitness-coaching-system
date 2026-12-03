@@ -74,7 +74,6 @@ describe('B07 nutrition strategy Mobile', () => {
     renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen />); });
     type(tree, 'Tên mục tiêu', 'Cân bằng');
     chooseRadio(tree, 'Cân bằng');
-    type(tree, 'Múi giờ IANA của lịch chỉ tiêu', 'Asia/Ho_Chi_Minh');
     pickDate(tree, 'strategy-effective-from-input-trigger', '2026-10-17');
     type(tree, 'Energy · Ngày mặc định (kcal)', '1800');
     renderer.act(() => press(tree, 'Xem trước toàn bộ mục tiêu'));
@@ -82,11 +81,31 @@ describe('B07 nutrition strategy Mobile', () => {
     await renderer.act(async () => { press(tree, 'Xác nhận và áp dụng'); });
     expect(nutritionApi.changeStrategy).toHaveBeenCalledWith(expect.objectContaining({ confirmed: true,
       goalTypeId: 12, timezone: 'Asia/Ho_Chi_Minh', commandKey: 'stable-key',
-      targets: [{ nutrientId: 41, unitId: 93, dayType: 'DEFAULT', targetAmount: 1800 }] }));
+      targets: [{ nutrientId: 41, unitId: 93, dayType: 'DEFAULT', targetAmount: 1800 }] }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
     await renderer.act(async () => { press(tree, 'Thử lại cùng lệnh'); });
-    expect((nutritionApi.changeStrategy as jest.Mock).mock.calls[1]).toEqual((nutritionApi.changeStrategy as jest.Mock).mock.calls[0]);
+    expect((nutritionApi.changeStrategy as jest.Mock).mock.calls[1].slice(0, -1)).toEqual((nutritionApi.changeStrategy as jest.Mock).mock.calls[0].slice(0, -1));
     renderer.act(() => tree.unmount());
   }, 15000);
+
+  it('P7-016: names V39 system nutrients in Vietnamese by code (catalog names are English)', () => {
+    const systemNutrients = [
+      { id: 41, code: 'B07_ENERGY_KCAL', name: 'Energy', defaultUnitId: 93, unitCode: 'B07_KCAL', unitSymbol: 'kcal', dimension: 'ENERGY' },
+      { id: 42, code: 'B07_PROTEIN_G', name: 'Protein', defaultUnitId: 94, unitCode: 'B07_GRAM', unitSymbol: 'g', dimension: 'MASS' },
+    ];
+    (useQuery as jest.Mock).mockImplementation(({ queryKey }: { queryKey: string[] }) => ({
+      data: queryKey.includes('frozen-corrections') ? [] : queryKey.includes('types') ? catalog : queryKey.includes('nutrients') ? systemNutrients
+        : queryKey.includes('day') ? undefined : { goal: null, proposals: [proposal] },
+      isPending: false, isError: false, error: null, refetch: jest.fn(),
+    }));
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen />); });
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Năng lượng · Ngày mặc định (kcal)' }).length).toBeGreaterThan(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Energy · Ngày mặc định (kcal)' })).toHaveLength(0);
+    const text = JSON.stringify(tree.toJSON());
+    expect(text).toContain('Năng lượng');
+    expect(text).not.toContain('Energy');
+    renderer.act(() => tree.unmount());
+  });
 
   it('requires current CONTRIBUTE for Trainer proposal rather than deriving it from VIEW', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-id' }, activeCapability: 'TRAINER' });
@@ -108,7 +127,7 @@ describe('B07 nutrition strategy Mobile', () => {
     await renderer.act(async () => { press(tree, 'Xác nhận quyết định'); });
     expect(nutritionApi.decideStrategy).toHaveBeenCalledWith('proposal-id', {
       decision: 'ACCEPT', expectedProposalVersion: 2, commandKey: 'stable-key',
-    });
+    }, expect.objectContaining({ shouldContinue: expect.any(Function) }));
     expect(tree.root.findAll((node) => node.props.label === 'Thử lại cùng lệnh')).toHaveLength(0);
     expect(refresh).toHaveBeenCalled();
     renderer.act(() => tree.unmount());
@@ -141,10 +160,10 @@ describe('B07 nutrition strategy Mobile', () => {
     await renderer.act(async () => { press(tree, 'Xác nhận điều chỉnh'); });
     expect(nutritionApi.correctFrozenTarget).toHaveBeenCalledWith('2026-10-16',
       expect.objectContaining({ nutrientId: 41, targetAmount: 1700, expectedVersion: 1,
-        reason: 'Đánh giá lại', commandKey: 'stable-key' }));
+        reason: 'Đánh giá lại', commandKey: 'stable-key' }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
     await renderer.act(async () => { press(tree, 'Thử lại cùng lệnh'); });
-    expect((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[1])
-      .toEqual((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[0]);
+    expect((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[1].slice(0, -1))
+      .toEqual((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[0].slice(0, -1));
     renderer.act(() => tree.unmount());
   });
 });

@@ -65,8 +65,7 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
   const monday = moment.utc().add(7, 'days').startOf('isoWeek').format('YYYY-MM-DD');
   const localStart = `${monday}T18:30`;
   const localEnd = `${monday}T19:30`;
-  input(tree, 'timezone-search', 'Ho_Chi_Minh');
-  await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Asia/Ho_Chi_Minh' }).props.onPress(); });
+  expect(JSON.stringify(tree.root.findByProps({ testID: 'proposal-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
   pickDate(tree, 'week-anchor-trigger', monday);
   await press(tree, 'select-session-session-1');
   pickDate(tree, 'start-session-1-date-trigger', monday);
@@ -147,6 +146,24 @@ describe('Trainer proposal create', () => {
     await renderer.act(async () => { tree.root.findByProps({ testID: 'create-proposal-error' }).findByProps({ accessibilityLabel: 'Thử lại' }).props.onPress(); });
     expect((workoutScheduleProposalApi.create as jest.Mock).mock.calls[1][1]).toBe(body);
     expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/proposal-1');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('P7-016: shows item errors by code, never the server message, and keeps the 409 stale handling', async () => {
+    (workoutScheduleProposalApi.create as jest.Mock).mockImplementationOnce((_studentId, body) => Promise.reject(new ApiError(409, 'stale', {
+      errorCode: 'WORKOUT_SCHEDULE_OVERLAP', message: 'Workout schedule proposal could not be processed', timestamp: '', requestId: '',
+      fieldErrors: [],
+      // Backend sends a fixed English message; a Vietnamese one here proves diacritics no longer unlock display.
+      itemErrors: [{ clientItemId: body.items[0].clientItemId, field: null, code: 'WORKOUT_SCHEDULE_OVERLAP', message: 'Trùng lịch với buổi riêng tư của học viên B' }],
+    })));
+    const tree = render();
+    await fillValid(tree);
+    await press(tree, 'confirm-create-proposal');
+    const text = JSON.stringify(tree.toJSON());
+    expect(text).toContain('Upper body: Trùng thời gian với một buổi tập khác.');
+    expect(text).not.toContain('học viên B');
+    expect(tree.root.findAllByProps({ testID: 'confirm-create-proposal' })).toHaveLength(0);
+    expect((useCurrentWorkoutPlan as jest.Mock).mock.results.some((result) => result.value.refetch.mock.calls.length > 0)).toBe(true);
     renderer.act(() => tree.unmount());
   });
 

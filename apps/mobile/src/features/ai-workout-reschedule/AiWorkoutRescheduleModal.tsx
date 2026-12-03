@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, useColorScheme, View } from 'react-native';
+import { ModalSurface } from '@/design-system/components/ModalSurface';
+import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
@@ -199,7 +201,7 @@ export function AiWorkoutRescheduleModal({ visible, actorId, capability, student
     acceptIntent && ((detail.data?.status === 'PENDING' && matchesSourceTarget) || matchesAppliedReplay);
 
   return <Modal visible={visible} animationType="slide" onRequestClose={close}>
-    <ScrollView testID="f05-modal" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
+    <ModalSurface><ScrollView testID="f05-modal" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>AI đề xuất xếp lại buổi tập</Text>
       <WorkoutButton label="Đóng" secondary onPress={close} />
       {!authorized || concealed ? <WorkoutState testID="f05-concealed" title="Không còn quyền xem đề xuất"
@@ -290,6 +292,6 @@ export function AiWorkoutRescheduleModal({ visible, actorId, capability, student
           message={`Buổi tập đã được cập nhật${receipt.replayed ? ' (biên nhận gửi lại)' : ''}. Xem lịch mới để kiểm tra; lịch hẹn không tự thay đổi.`} /> : null}
         {error ? <WorkoutState testID="f05-error" title="Chưa thể xử lý đề xuất" message={error} /> : null}
       </>}
-    </ScrollView>
+    </ScrollView></ModalSurface>
   </Modal>;
 }

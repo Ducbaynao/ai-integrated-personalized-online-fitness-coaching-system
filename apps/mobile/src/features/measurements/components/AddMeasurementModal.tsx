@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,11 +8,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { MetricDefinition, RecordMeasurementRequest } from '@/types/measurement';
+import { metricLabel, unitTypeLabel, valueFieldLabel } from '@/localization/progressLabels';
 
 interface AddMeasurementModalProps {
   visible: boolean;
@@ -40,6 +42,8 @@ export function AddMeasurementModal({
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const themeColors = getSemanticColors(isDark);
+  const live = useDiaryScope('add-measurement', visible);
+  const submitting = useRef(false);
   const activeMetric = metrics.find(m => m.code === selectedMetricCode) || metrics[0];
 
   const handleMetricSelect = (code: string) => {
@@ -51,6 +55,7 @@ export function AddMeasurementModal({
   };
 
   const handleSubmit = async () => {
+    if (!live() || submitting.current || isSubmitting) return;
     setValidationError(null);
 
     if (!activeMetric) {
@@ -64,8 +69,8 @@ export function AddMeasurementModal({
         setValidationError('Vui lòng nhập giá trị số');
         return;
       }
-      const val = parseFloat(numericValue.trim());
-      if (isNaN(val)) {
+      const val = /^[+-]?\d+(?:[.,]\d+)?$/.test(numericValue.trim()) ? Number(numericValue.trim().replace(',', '.')) : NaN;
+      if (!Number.isFinite(val)) {
         setValidationError('Giá trị số không hợp lệ');
         return;
       }
@@ -77,6 +82,7 @@ export function AddMeasurementModal({
       }
     }
 
+    submitting.current = true;
     try {
       await onSubmit({
         metricCode: activeMetric.code,
@@ -87,22 +93,21 @@ export function AddMeasurementModal({
         notes: notes.trim() || undefined,
       });
 
+      if (!live()) return;
       setNumericValue('');
       setTextValue('');
       setNotes('');
       onClose();
-    } catch (err: any) {
-      setValidationError(err?.message || 'Không thể lưu số đo');
-    }
+    } catch {
+      if (live()) setValidationError('Không thể lưu số đo');
+    } finally { submitting.current = false; }
   };
 
+  if (!visible) return null;
+  const close = () => { if (!submitting.current && !isSubmitting && live()) onClose(); };
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
-          <Text style={[styles.title, { color: themeColors.textPrimary }]}>Ghi nhận số đo mới</Text>
-
-          <ScrollView style={styles.scroll}>
+    <GymStarSheet title="Ghi nhận số đo mới" onClose={close}>
+          <View style={styles.scroll}>
             <Text style={[styles.label, { color: themeColors.textSecondary }]}>Chỉ số:</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
               {metrics.map(m => {
@@ -110,7 +115,7 @@ export function AddMeasurementModal({
                 return (
                   <Pressable
                     key={m.code}
-                    testID={`metric-chip-${m.code}`}
+                    testID={`metric-chip-${m.code}`} accessibilityRole="radio" accessibilityLabel={metricLabel(m.code, m.displayName)} accessibilityState={{ selected: isSelected }}
                     onPress={() => handleMetricSelect(m.code)}
                     style={[
                       styles.chip,
@@ -124,7 +129,7 @@ export function AddMeasurementModal({
                         styles.chipText,
                         { color: isSelected ? '#FFFFFF' : themeColors.textPrimary },
                       ]}>
-                      {m.displayName}
+                      {metricLabel(m.code, m.displayName)}
                     </Text>
                   </Pressable>
                 );
@@ -134,10 +139,18 @@ export function AddMeasurementModal({
             {activeMetric?.valueType === 'NUMERIC' ? (
               <View style={styles.inputGroup}>
                 <Text style={[styles.label, { color: themeColors.textSecondary }]}>
-                  Giá trị ({unitCode || activeMetric.defaultUnitCode || 'đơn vị'}):
+                  {valueFieldLabel(
+                    'Giá trị',
+                    unitCode || activeMetric.defaultUnitCode
+                      ? unitTypeLabel(unitCode || activeMetric.defaultUnitCode, {
+                          metricCode: activeMetric.code,
+                          symbol: unitCode ? undefined : activeMetric.defaultUnitSymbol,
+                        })
+                      : 'đơn vị'
+                  )}
                 </Text>
                 <TextInput
-                  testID="input-numeric-value"
+                  testID="input-numeric-value" accessibilityLabel="Giá trị số đo"
                   style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                   placeholder="Ví dụ: 75.5"
                   placeholderTextColor={themeColors.textSecondary}
@@ -150,7 +163,7 @@ export function AddMeasurementModal({
               <View style={styles.inputGroup}>
                 <Text style={[styles.label, { color: themeColors.textSecondary }]}>Nội dung:</Text>
                 <TextInput
-                  testID="input-text-value"
+                  testID="input-text-value" accessibilityLabel="Nội dung số đo"
                   style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                   placeholder="Nhập giá trị"
                   placeholderTextColor={themeColors.textSecondary}
@@ -163,7 +176,7 @@ export function AddMeasurementModal({
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: themeColors.textSecondary }]}>Ghi chú (tuỳ chọn):</Text>
               <TextInput
-                testID="input-notes"
+                testID="input-notes" accessibilityLabel="Ghi chú số đo"
                 style={[styles.input, styles.textArea, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
                 placeholder="Ghi chú buổi cân/đo..."
                 placeholderTextColor={themeColors.textSecondary}
@@ -179,19 +192,19 @@ export function AddMeasurementModal({
                 {validationError}
               </Text>
             )}
-          </ScrollView>
+          </View>
 
           <View style={styles.buttonRow}>
             <Pressable
-              testID="btn-cancel-add"
-              onPress={onClose}
+              accessibilityRole="button" accessibilityLabel="Hủy" testID="btn-cancel-add"
+              onPress={close}
               disabled={isSubmitting}
               style={[styles.btn, styles.btnCancel, { borderColor: themeColors.border }]}>
               <Text style={[styles.btnText, { color: themeColors.textPrimary }]}>Hủy</Text>
             </Pressable>
 
             <Pressable
-              testID="btn-submit-add"
+              testID="btn-submit-add" accessibilityRole="button" accessibilityLabel="Lưu số đo"
               onPress={handleSubmit}
               disabled={isSubmitting}
               style={[styles.btn, styles.btnSubmit, { backgroundColor: themeColors.primary }]}>
@@ -202,38 +215,17 @@ export function AddMeasurementModal({
               )}
             </Pressable>
           </View>
-        </View>
-      </View>
-    </Modal>
+    </GymStarSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.md,
-  },
-  card: {
-    width: '100%',
-    maxHeight: '85%',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.lg,
-  },
-  title: {
-    ...typography.h2,
-    fontWeight: '700',
-    marginBottom: spacing.md,
-  },
   scroll: {
     marginBottom: spacing.md,
   },
   label: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginBottom: spacing.xs,
   },
   chipRow: {
@@ -241,6 +233,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
@@ -249,7 +243,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   inputGroup: {
     marginBottom: spacing.md,
@@ -266,15 +260,17 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.bodySmall,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
     marginTop: spacing.xs,
   },
   buttonRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: spacing.sm,
   },
   btn: {
+    minHeight: 48,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
@@ -288,6 +284,6 @@ const styles = StyleSheet.create({
   btnSubmit: {},
   btnText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

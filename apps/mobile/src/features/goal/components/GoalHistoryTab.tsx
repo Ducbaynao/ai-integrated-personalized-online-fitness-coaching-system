@@ -1,3 +1,4 @@
+import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,7 +10,7 @@ import {
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { FitnessGoalVersion, GoalTransition } from '@/types/goal';
 import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 
@@ -163,7 +164,7 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                   activeSubTab === 'versions'
                     ? themeColors.primary
                     : themeColors.textSecondary,
-                fontWeight: activeSubTab === 'versions' ? '700' : '500',
+                fontFamily: activeSubTab === 'versions' ? fontFamily.bold : fontFamily.medium,
               },
             ]}>
             Phiên bản mục tiêu ({versions.length})
@@ -191,7 +192,7 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                   activeSubTab === 'transitions'
                     ? themeColors.primary
                     : themeColors.textSecondary,
-                fontWeight: activeSubTab === 'transitions' ? '700' : '500',
+                fontFamily: activeSubTab === 'transitions' ? fontFamily.bold : fontFamily.medium,
               },
             ]}>
             Chuyển tiếp ({transitions.length})
@@ -281,9 +282,9 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                       Có hiệu lực:
                     </Text>
                     <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>
-                      {new Date(ver.effectiveFrom).toLocaleDateString('vi-VN')}
+                      {(formatInstantDateVietnam(ver.effectiveFrom) ?? 'Chưa rõ thời điểm')}
                       {ver.effectiveUntil
-                        ? ` – ${new Date(ver.effectiveUntil).toLocaleDateString('vi-VN')}`
+                        ? ` – ${(formatInstantDateVietnam(ver.effectiveUntil) ?? 'Chưa rõ thời điểm')}`
                         : ' (Present)'}
                     </Text>
                   </View>
@@ -420,7 +421,7 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                     Ngày:
                   </Text>
                   <Text style={[styles.metaValue, { color: themeColors.textPrimary }]}>
-                    {new Date(trans.transitionedAt).toLocaleDateString('vi-VN')}
+                    {(formatInstantDateVietnam(trans.transitionedAt) ?? 'Chưa rõ thời điểm')}
                   </Text>
                 </View>
 
@@ -512,7 +513,7 @@ const styles = StyleSheet.create({
   },
   conceptDescription: {
     ...typography.caption,
-    fontStyle: 'italic',
+    fontFamily: fontFamily.mediumItalic,
     paddingHorizontal: spacing.xs,
   },
   listContainer: {
@@ -531,7 +532,7 @@ const styles = StyleSheet.create({
   },
   versionTitle: {
     ...typography.label,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   currentBadge: {
     paddingHorizontal: spacing.xs,
@@ -540,7 +541,7 @@ const styles = StyleSheet.create({
   },
   currentBadgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontFamily: fontFamily.bold,
   },
   row: {
     flexDirection: 'row',
@@ -548,7 +549,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
   metaValue: {
     ...typography.caption,
@@ -577,6 +578,6 @@ const styles = StyleSheet.create({
   },
   loadMoreText: {
     ...typography.label,
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

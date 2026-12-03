@@ -1,5 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Appearance, StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { lightSemanticColors } from '@/design-system/tokens/colors';
 import * as ImagePicker from 'expo-image-picker';
 import renderer, { act } from 'react-test-renderer';
 import { AiAgentConversationScreen } from '@/features/ai-knowledge/AiAgentConversationScreen';
@@ -37,6 +39,17 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       user: { id: 'user-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
       activeCapability: 'STUDENT',
     });
+  });
+
+  it('keeps the Agent frontend light when the operating system reports dark mode', async () => {
+    const systemTheme = jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('dark');
+    let tree!: renderer.ReactTestRenderer;
+    try {
+      await act(async () => { tree = renderer.create(<AiAgentConversationScreen />); });
+      expect(StyleSheet.flatten(tree.root.findByType(SafeAreaView).props.style).backgroundColor).toBe(lightSemanticColors.canvas);
+      expect(aiAgentApi.createConversation).not.toHaveBeenCalled();
+      expect(aiAgentApi.sendTurn).not.toHaveBeenCalled();
+    } finally { await act(async () => tree?.unmount()); systemTheme.mockRestore(); }
   });
 
   it.each(['Hi', 'x'.repeat(1001)])('explains invalid question length without sending: %.10s', async (message) => {
@@ -357,6 +370,24 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       subjectId: undefined,
       title: 'Nguyên tắc phục hồi chung?',
     });
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' }),
+    ).toHaveLength(0);
+
+    // Dual-role account currently in TRAINER capability also keeps Student image upload hidden
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'dual-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: true } },
+      activeCapability: 'TRAINER',
+    });
+    await act(async () => {
+      tree.update(<AiAgentConversationScreen />);
+    });
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' }),
+    ).toHaveLength(0);
+    await act(async () => {
+      tree.unmount();
+    });
   });
 
   it('scopes Trainer student conversations by subjectId and clears turns when switching student', async () => {
@@ -418,9 +449,8 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       tree = renderer.create(<AiAgentConversationScreen actorRole="TRAINER" subjectId="stu-A-1111" />);
     });
 
-    expect(tree.root.findByProps({ testID: 'ai-agent-context-badge' }).props.children).toContain(
-      'stu-A-11'
-    );
+    expect(tree.root.findByProps({ testID: 'ai-agent-context-badge' }).props.children).toBe('Ngữ cảnh học viên được chọn');
+    expect(tree.root.findAllByType(Text).some(node => String(node.props.children).includes('stu-A-11'))).toBe(false);
 
     const historyBtn = tree.root
       .findAllByProps({ accessibilityRole: 'button' })

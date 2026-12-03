@@ -9,8 +9,8 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
@@ -18,7 +18,7 @@ import { getAuthErrorMessage } from '@/features/auth/authMessages';
 import { colors, getSemanticColors, semanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 export function VerifyEmailScreen() {
   const router = useRouter();
@@ -298,6 +298,6 @@ const styles = StyleSheet.create({
   },
   linkTextBold: {
     color: colors.brand[600],
-    fontWeight: '600',
+    fontFamily: fontFamily.semiBold,
   },
 });

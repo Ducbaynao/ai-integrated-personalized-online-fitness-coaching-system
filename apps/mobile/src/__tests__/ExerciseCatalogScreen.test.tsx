@@ -10,7 +10,7 @@ import { layout } from '@/design-system/tokens/spacing';
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
 }));
 jest.mock('@/hooks/use-debounced-value', () => ({ useDebouncedValue: (value: string) => value }));
 jest.mock('@/features/exercise/exerciseQueries', () => ({
