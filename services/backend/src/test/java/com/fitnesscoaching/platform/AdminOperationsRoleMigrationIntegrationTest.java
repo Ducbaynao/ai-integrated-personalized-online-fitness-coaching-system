@@ -20,8 +20,10 @@ class AdminOperationsRoleMigrationIntegrationTest {
             migrate(source, "15");
             var jdbc = new JdbcTemplate(source);
             UUID existingAdmin = UUID.randomUUID();
+            // Default ADMIN reference data is introduced at V17, after this legacy fixture.
+            jdbc.update("INSERT INTO fitness.roles(code,name) VALUES('ADMIN','Existing legacy administrator')");
             jdbc.update("INSERT INTO fitness.users(id,email,password_hash,display_name,status) VALUES(?,?,'fixture-hash','Existing Admin','ACTIVE')", existingAdmin, existingAdmin + "@example.test");
-            jdbc.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='ADMIN'", existingAdmin);
+            assertThat(jdbc.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='ADMIN'", existingAdmin)).isEqualTo(1);
             // The permission is introduced by V16 after the first repeatable run.
             migrate(source, "16");
             migrate(source, "16");
