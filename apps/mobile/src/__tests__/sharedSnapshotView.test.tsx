@@ -9,7 +9,7 @@ it('renders old immutable snapshot in chronological order without losing rep ran
  let t!:renderer.ReactTestRenderer;act(()=>{t=renderer.create(<SharedSnapshotView snapshot={old}/>);});
  const text=JSON.stringify(t.toJSON());
  expect(text.indexOf('07:00')).toBeLessThan(text.indexOf('17:30'));expect(text.indexOf('17:30')).toBeLessThan(text.indexOf('19:00'));
- expect(text).toContain('8–12 lần');expect(text).toContain('0 kg');expect(text).not.toContain('0 kcal');expect(text).not.toContain('Squat · Squat');
+ expect(text).toContain('QA · Chân và hông');expect(text).toContain('8–12 lần');expect(text).toContain('0 kg');expect(text).not.toContain('0 kcal');expect(text).not.toContain('Squat · Squat');
  expect(snapshotSummary(old)).toContain('1 buổi · 2 bữa');act(()=>t.unmount());
 });
 it('prefers v2 structured snapshot and keeps unknown time last without a fabricated time',()=>{

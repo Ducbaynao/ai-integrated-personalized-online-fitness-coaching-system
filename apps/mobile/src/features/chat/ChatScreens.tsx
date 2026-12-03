@@ -294,7 +294,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     : <View style={{flexDirection:'row',alignItems:'flex-end',padding:4}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Đính kèm và chia sẻ" onPress={()=>setShowTools(v=>!v)} style={messenger.icon}><AppIcon name="plus" color={theme.primary}/></Pressable>{entry}
       </View>;
-  const card = (message: ChatMessage) => message.contentKind ? <ChatContentCard target={contentTarget} id={message.id} kind={message.contentKind} mine={message.senderId===actor} revoked={message.revoked} onChange={refreshContent}/> : null;
+  const card = (message: ChatMessage) => message.contentKind ? <ChatContentCard target={contentTarget} id={message.id} kind={message.contentKind} mine={message.senderId===actor} senderName={detail.data?.counterpartyName||coachName||'Đối phương'} revoked={message.revoked} onChange={refreshContent}/> : null;
   if (coachName) return <View style={{ flex: 1, minHeight: 0, backgroundColor: theme.canvas }}>
     <ScrollView testID="coach-chat-messages" contentContainerStyle={{ padding: 16, gap: 12 }}>
       {detail.isPending && conversationId || messages.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
