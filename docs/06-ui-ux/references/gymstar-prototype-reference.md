@@ -80,3 +80,14 @@ Theo [workflow](../../../.agent/skills/digital-fitness-ui/references/implementat
 Ghi source/commit/dirty delta, prototype entry/import/hash nếu dùng, runtime API/JAR/DB, actor/fixture, steps, ảnh và PASS/FAIL/NOT RUN theo layer. Geometry/unit/HTTP hoặc component render không thay Browser/native visual PASS. Không có capability/device hoặc bị policy/upload chặn thì ghi NOT RUN, không lách quyền. Không viết lại evidence cũ hay nâng NOT RUN thành VERIFIED bằng cập nhật tài liệu.
 
 Liên quan: [nguyên tắc](../design-principles.md), [tokens](../design-tokens.md), [components](../component-specifications.md), [navigation](../navigation-architecture.md), [traceability](traceability-matrix.md), [checkpoint triển khai lịch sử](../../07-development/gymstar-v310-implementation.md).
+
+
+### Điều chỉnh chat trực tiếp của owner — 03/12/2026
+Áp dụng cho direct/group/coaching, thay hình ảnh chat cũ tương ứng:
+- Header surface trắng/sáng, viền dưới mảnh; quay lại → avatar → tên đậm tối/quan hệ thật → ⓘ. Tên truncate, không dựng online. Bỏ nút gọi thoại/video và khoảng trống; không khôi phục header tím hoặc fade/gradient nền hội thoại.
+- Bubble gửi tím GymStar, nhận surface sáng; media/snapshot sở hữu một lớp trình bày, không bọc khung tím lớn hoặc bubble kép. Ảnh giữ tỷ lệ. Metadata gửi/đọc chỉ từ server.
+- Voice là pill inline, play/pause trái và tiến trình/thời lượng từ playback engine; không sheet chọn Phát/Tải âm thanh và không download voice. Không tự phát tin nhận, chỉ một player; retry chỉ GET, recheck quyền khi resume/replay, hủy request/resource/listener khi đổi thread/session. Bản ghi nháp vẫn nghe trước/gửi/hủy, không tự gửi sau dừng.
+- Composer giữ +/camera/album/mic/field có emoji/like hoặc send trên một hàng, vùng chạm44px. Empty trở40px sau multiline/clear/send/code; tăng tới104px rồi cuộn bên trong. Kiểm CSS360/390/430, focus/disabled/draft/emoji.
+- Shared snapshot vẫn read-only theo Home, giữ unknown/time/count/revoke. Riêng tên bữa14px/700; không đổi font PDF.
+- ⓘ mở “Chi tiết cuộc trò chuyện”: danh tính/quan hệ thật, profile chỉ khi route/quyền hiện có, nhóm có thành viên. Bốn danh mục Ảnh/Tin nhắn thoại/Lịch ăn & tập/Chỉ số cơ thể dùng metadata keyset20mục từ GET /chat-content/{channel}/{thread}/items, không tải lịch sử/binary để lọc. Chọn mục recheck quyền qua viewer/player/snapshot. Error che dữ liệu cũ; có empty/loading/retry/tải thêm; không suy count toàn bộ.
+Implementation và test source không phải Browser/native acceptance. Native và các ca lịch sử NOT RUN chỉ đổi trạng thái khi có evidence mới.

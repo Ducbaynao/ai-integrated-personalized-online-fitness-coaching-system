@@ -281,7 +281,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 /** Authenticated binary read. Never expose a public storage URL or cache the response. */
-export async function downloadAuthenticated(path: string, retried = false, live: () => boolean = () => true): Promise<Uint8Array> {
+export async function downloadAuthenticated(path: string, retried = false, live: () => boolean = () => true, signal?: AbortSignal): Promise<Uint8Array> {
   const requestEpoch = tokenEpoch;
   const accessToken = await tokenStorage.getAccessToken();
   if (!live() || requestEpoch !== tokenEpoch) {
@@ -292,6 +292,7 @@ export async function downloadAuthenticated(path: string, retried = false, live:
     response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Authorization: `Bearer ${accessToken ?? ''}` },
       cache: 'no-store',
+      signal,
     });
   } catch {
     throw new ApiError(0, 'Không thể kết nối mạng.');
@@ -312,7 +313,7 @@ export async function downloadAuthenticated(path: string, retried = false, live:
     if (!live() || requestEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
     }
-    return downloadAuthenticated(path, true, live);
+    return downloadAuthenticated(path, true, live, signal);
   }
   if (!response.ok) {
     await parseResponse(response);

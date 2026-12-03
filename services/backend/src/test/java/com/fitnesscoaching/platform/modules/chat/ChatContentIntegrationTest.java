@@ -41,6 +41,31 @@ class ChatContentIntegrationTest {
         var c=social.request(a,new SocialChatService.Contact(b,key()));
         return social.decide(b,c.id(),new SocialChatService.Decision("ACCEPT",c.version(),key()));
     }
+    @Test void filteredMetadataPagesKeepAudienceCurrentRightsAndStableCursor() {
+        UUID a=user(),b=user(),c=user(),late=user(); connect(a,b);connect(a,c);
+        UUID thread=social.group(a,new SocialChatService.Group("Content pages",List.of(b,c),key())).id();
+        var selection=new ChatSnapshotSource.Selection("PLAN",LocalDate.of(2026,12,3),LocalDate.of(2026,12,3),"Asia/Ho_Chi_Minh",false,true,null);
+        var preview=content.preview(a,channel,thread,selection);
+        var sent=new ArrayList<UUID>();
+        for(int n=0;n<23;n++) sent.add(content.share(a,channel,thread,new ChatContentService.Share(selection,preview.version(),UUID.randomUUID())).messageId());
+        var first=content.items(b,channel,thread,"PLAN",null);
+        assertThat(first.items()).hasSize(20);assertThat(first.nextCursor()).isNotNull();
+        var second=content.items(b,channel,thread,"PLAN",first.nextCursor());
+        assertThat(second.items()).hasSize(3);assertThat(second.nextCursor()).isNull();
+        assertThat(second.items()).extracting(ChatContentService.ContentItem::id).doesNotContainAnyElementsOf(first.items().stream().map(ChatContentService.ContentItem::id).toList());
+        assertThat(content.items(b,channel,thread,"VOICE",null).items()).isEmpty();
+        assertThatThrownBy(()->content.items(b,channel,thread,"VOICE",first.nextCursor())).isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(400));
+        UUID outsider=user();
+        assertThatThrownBy(()->content.items(outsider,channel,thread,"PLAN",null)).isInstanceOf(ChatFailure.class);
+        db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",thread,late);
+        assertThat(content.items(late,channel,thread,"PLAN",null).items()).isEmpty();
+        content.revoke(a,channel,thread,sent.getLast());
+        assertThat(content.items(b,channel,thread,"PLAN",null).items()).extracting(ChatContentService.ContentItem::id).doesNotContain(sent.getLast());
+        social.leave(c,thread,new SocialChatService.Leave(key()));
+        assertThatThrownBy(()->content.items(c,channel,thread,"PLAN",null)).isInstanceOf(ChatFailure.class);
+        db.update("INSERT INTO fitness.social_connections(id,user_low,user_high,status,requested_by,blocked_by) VALUES (?,least(?::uuid,?::uuid),greatest(?::uuid,?::uuid),'BLOCKED',?,?) ON CONFLICT(user_low,user_high) DO UPDATE SET status='BLOCKED',blocked_by=EXCLUDED.blocked_by",UUID.randomUUID(),a,b,a,b,a,b);
+        assertThat(content.items(b,channel,thread,"PLAN",null).items()).isEmpty();
+    }
     @Test void audienceIsFrozenAtSendAndRecipientMustStillBelong(){
         UUID a=user(),b=user(),c=user(),late=user();
         connect(a,b);connect(a,c);

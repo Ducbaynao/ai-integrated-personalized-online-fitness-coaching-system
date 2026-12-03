@@ -123,7 +123,7 @@ export function SharedSnapshotView({ snapshot }: { snapshot: Snapshot }) {
               {item.kind === "WORKOUT" ? "TẬP LUYỆN" : "BỮA ĂN"}
               {!clock(item.time) ? " · Chưa rõ giờ" : ""}
             </Text>
-            <Text style={s.title}>
+            <Text style={[s.title, item.kind === "MEAL" && { fontWeight: "700" }]}>
               {item.title || (item.kind === "WORKOUT" ? "Buổi tập" : "Bữa ăn")}
             </Text>
             {item.lines.map((line, n) => {
