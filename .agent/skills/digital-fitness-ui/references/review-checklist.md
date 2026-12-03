@@ -43,3 +43,9 @@ Use the [canonical GymStar reference](../../../../docs/06-ui-ux/references/gymst
 - [ ] Multiline→empty/code clear/send/emoji/draft đo lại, empty40px; một hàng CSS360/390/430 và vùng chạm44px.
 - [ ] Tên bữa shared timeline14px/700 đo computed; PDF giữ riêng.
 - [ ] Chi tiết hội thoại tải metadata theo loại có keyset, empty/error/retry; mở mục recheck current access+frozen audience, revoked không dùng cache cũ.
+
+
+### Recorder inline — bổ sung owner03/12/2026
+Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
+Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
+Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.

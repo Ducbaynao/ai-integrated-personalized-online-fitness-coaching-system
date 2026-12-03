@@ -177,7 +177,7 @@ function SocialConversationSession({ id }: { id: string }) {
   const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: thread.isSuccess, gcTime: 0, refetchInterval: 15000 });
   const rows = [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse();
   const target = {channel:'SOCIAL' as const,thread:id,live};
-  const refreshContent = () => { void cache.invalidateQueries({queryKey:['social',actor]}); };
+  const refreshContent = useCallback(() => { void cache.invalidateQueries({queryKey:['social',actor]}); }, [cache,actor]);
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
   useEffect(() => { if (thread.isSuccess && !thread.isError && lastIncoming && live()) void api.markRead(id, live).catch(() => {}); }, [lastIncoming, id, live, thread.isSuccess, thread.isError]);
   const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scroll.current?.scrollToEnd({ animated: true }); } }); };
@@ -193,7 +193,7 @@ function SocialConversationSession({ id }: { id: string }) {
       {!messages.isPending && !rows.length ? <Text style={s.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     </ScrollView> : <View style={s.grow} />}
     <ActionNotice action={action} />
-    {thread.data?.sendAllowed && !thread.isError ? <ChatContentComposer target={target} recipient={thread.data.title} refresh={refreshContent}
+    {thread.data?.sendAllowed && !thread.isError ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
         onEmoji={() => setEmoji(true)} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
       : thread.data ? <Text style={s.emptyText}>Hiện chưa thể gửi tin. Kiểm tra kết nối bạn bè.</Text> : null}
