@@ -317,7 +317,7 @@ export function ChatContentComposer({
                         try {
                           if (playing) stopPlayback();
                           else {
-                            playLocal(d.uri, () => setPlaying(false));
+                            playLocal(d.uri, () => setPlaying(false), () => { setPlaying(false); setError("Đã đọc bản ghi nhưng không phát được trên thiết bị."); });
                             setPlaying(true);
                           }
                         } catch {

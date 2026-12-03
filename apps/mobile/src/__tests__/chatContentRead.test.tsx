@@ -35,3 +35,12 @@ it('does not save a binary resolved after the viewer closes',async()=>{
  await act(async()=>{finish(new Uint8Array([3]));});
  expect(saveMedia).not.toHaveBeenCalled();expect(releaseLocal).toHaveBeenCalled();
 });
+
+it('an old failed save cannot overwrite a reopened viewer or keep the new viewer busy',async()=>{
+ mount();await press('Mở ảnh đã nhận');
+ let fail!:(error:Error)=>void;(contentApi.bytes as jest.Mock).mockImplementationOnce(()=>new Promise((_resolve,reject)=>{fail=reject;}));
+ await press('Tải ảnh');await press('Đóng Ảnh');await press('Mở ảnh đã nhận');
+ await act(async()=>{fail(new Error('old network response'));});
+ expect(JSON.stringify(tree.toJSON())).not.toContain('Chưa tải xuống được');
+ expect(button('Tải ảnh').props.disabled).not.toBe(true);
+});
