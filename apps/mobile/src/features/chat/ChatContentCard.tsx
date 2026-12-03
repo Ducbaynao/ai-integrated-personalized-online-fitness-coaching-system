@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Dimensions,
   Image,
   Platform,
   Pressable,
@@ -66,8 +67,21 @@ export function ChatContentCard({
   const media = kind === "PHOTO" || kind === "VOICE",
     gone = removed || revoked;
   useEffect(() => {
-    if (Platform.OS !== "web" || typeof IntersectionObserver === "undefined")
-      return;
+    if (visible) return;
+    if (Platform.OS !== "web") {
+      let watching = true;
+      const timer = setInterval(() => {
+        if (!active.current || !live()) return;
+        node.current?.measureInWindow((_x, y, width, height) => {
+          if (watching && active.current && live() && width > 0 && height > 0 && y + height > 0 && y < Dimensions.get("window").height) {
+            setVisible(true);
+            clearInterval(timer);
+          }
+        });
+      }, 750);
+      return () => { watching = false; clearInterval(timer); };
+    }
+    if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         setVisible(true);
@@ -76,7 +90,7 @@ export function ChatContentCard({
     });
     if (node.current) observer.observe(node.current as unknown as Element);
     return () => observer.disconnect();
-  }, []);
+  }, [live, visible]);
   useFocusEffect(
     useCallback(() => {
       active.current = true;
@@ -103,7 +117,7 @@ export function ChatContentCard({
             if (media && (kind === "PHOTO" || open)) {
               const bytes = await contentApi.bytes(t, id);
               if (!allowed()) return;
-              resource = localCopy(bytes, d.mime!, id);
+              resource = localCopy(bytes, d.mime!, `${id}-${retry}`);
             }
             if (allowed()) {
               setDetail(d);
