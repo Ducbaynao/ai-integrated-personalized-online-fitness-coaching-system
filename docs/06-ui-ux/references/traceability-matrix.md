@@ -1,5 +1,7 @@
 # UX Requirement Traceability Matrix
 
+> Nguồn visual hiện hành: [GymStar canonical](gymstar-prototype-reference.md), cập nhật03/12/2026. Các hàng B/Wave/V310 bên dưới là trace theo checkpoint/source được nêu; “no social backend”, “combined unsupported” hoặc NOT RUN không được áp cho mọi checkout hiện tại. Đọc yêu cầu, implementation và verification thành ba cột riêng; không nâng trạng thái nhờ prose.
+
 | Nghiệp vụ | Bề mặt UI bắt buộc | Actor | Tài liệu chi tiết |
 |---|---|---|---|
 | Common account và multi-role | Onboarding, role switcher, Become a Trainer | Student/Trainer | `student/student-screens.md` |

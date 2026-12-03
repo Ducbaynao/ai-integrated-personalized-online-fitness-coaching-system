@@ -1,5 +1,7 @@
 # Screen Inventory
 
+> Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
+
 ## Shared and onboarding
 
 | ID | Màn hình | Ghi chú |
@@ -19,7 +21,7 @@
 | SH-08 | Mã QR của tôi | `/(app)/coaching/my-qr`; QR thật theo tư cách, lưu ảnh/tạo lại mã |
 | SH-09 | Hồ sơ từ QR | `/(app)/coaching/qr-profile`; minimal profile và lời mời B03, không tự accept |
 
-Các route này chưa triển khai. [F12 Dev A và QR01–QR10](../07-development/features/phase-2-dev-a-coaching-qr.md) thay UI tìm tên/email, giữ relationship/history/sharing; không friendship.
+Tại checkpoint thiết kế F12 ngày25/11/2026, các route này được ghi PLANNED; cần đối chiếu source/evidence hiện tại trước khi kết luận implementation. [F12 Dev A và QR01–QR10](../07-development/features/phase-2-dev-a-coaching-qr.md) thay UI tìm tên/email, giữ relationship/history/sharing; không friendship.
 
 ## Student Mobile
 

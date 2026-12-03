@@ -1,5 +1,7 @@
 # SuperFit Visual Reference
 
+> **Reference lịch sử/bổ sung — cập nhật điều hướng03/12/2026.** [GymStar canonical](gymstar-prototype-reference.md) thay phần visual hiện hành: UI font hệ thống, toàn app light, shell/composer và các surface đã map. Audit/node/token/font/NOT FOUND bên dưới giữ nguyên theo thời điểm26/09/2026 và baseline P7-012; không là yêu cầu font/layout UI mới, không chứng minh coverage GymStar hoặc Browser/native PASS. Chỉ tham khảo bổ sung khi chưa có mẫu GymStar tương ứng.
+
 Nguồn tham khảo: `SuperFit Workout Mobile App UI Kit` trên Figma, file key `ONFwRWdC9bj4Z6mPSe6yr4`, page `UI Template` (`86:2234`). Đây là visual preset, không phải product contract.
 
 ## Phạm vi đã xác minh qua Figma MCP
