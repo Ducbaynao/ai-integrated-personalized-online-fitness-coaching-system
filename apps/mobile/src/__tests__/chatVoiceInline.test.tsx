@@ -31,7 +31,7 @@ it('does not autoplay; one tap reads and plays inline, and pause/resume rechecks
   expect(contentApi.bytes).not.toHaveBeenCalled(); expect(playback.play).not.toHaveBeenCalled();
   await press('Phát tin nhắn thoại'); expect(playback.play).toHaveBeenCalledTimes(1);
   act(() => update({playing:true,position:3,duration:12,ended:false}));
-  expect(tree.root.findAll(n => n.props?.accessibilityLabel === 'Tiến trình phát')[0].props.accessibilityValue).toEqual({min:0,max:12,now:3});
+  expect(tree.root.findAll(n => n.props?.accessibilityLabel === 'Tiến trình phát')[0].props.accessibilityValue).toEqual(expect.objectContaining({min:0,max:12,now:3}));
   await press('Tạm dừng bản ghi'); expect(playback.pause).toHaveBeenCalledTimes(1);
   act(() => update({playing:false,position:3,duration:12,ended:false}));
   await press('Phát tin nhắn thoại');

@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
@@ -68,7 +68,9 @@ export function ChatVoicePlayer({ target, id, mine = false, draftUri }: { target
     {loading ? <ActivityIndicator color={ink} /> : <AppIcon name={state.playing ? 'pause' : 'play'} color={ink} size={22} />}
     <View style={s.content}>
       <Text style={[s.time, { color: ink }]}>{draftUri ? 'Bản nháp · ' : ''}{clock(state.position)} / {state.duration ? clock(state.duration) : '—:—'}</Text>
-      <View accessibilityRole="progressbar" accessibilityLabel="Tiến trình phát" accessibilityValue={{ min: 0, max: state.duration || 1, now: state.position }} style={s.track}>
+      <View accessibilityRole="progressbar" accessibilityLabel="Tiến trình phát" accessibilityValue={{ min: 0, max: state.duration || 1, now: state.position, text: clock(state.position) + " / " + (state.duration ? clock(state.duration) : "chưa rõ thời lượng") }}
+        {...(Platform.OS === 'web' ? { 'aria-valuemin': 0, 'aria-valuemax': state.duration || 1, 'aria-valuenow': state.position,
+          'aria-valuetext': clock(state.position) + " / " + (state.duration ? clock(state.duration) : "chưa rõ thời lượng") } : {})} style={s.track}>
         <View style={[s.fill, { width: `${state.duration ? Math.min(100, state.position / state.duration * 100) : 0}%`, backgroundColor: ink }]} />
       </View>
       {error ? <Text accessibilityRole="alert" style={[s.error, { color: ink }]}>{error}</Text> : null}
