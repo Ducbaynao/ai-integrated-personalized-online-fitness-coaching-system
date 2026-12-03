@@ -96,6 +96,6 @@ const styles = StyleSheet.create({
   },
   text: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
 });

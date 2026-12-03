@@ -1,5 +1,5 @@
 /**
- * P7 follow-up C — caller regression: a requested weight reaches the renderer as the matching real face.
+ * GymStar caller regression: selected system-font weight reaches the renderer.
  * Style composition (arrays, state-dependent styles) is flattened the way React Native does it.
  */
 import React from 'react';
@@ -25,13 +25,15 @@ function tabFamilies(active: 'STUDENT' | 'TRAINER') {
   const families = tree.root
     .findAll((n) => (n.type as unknown) === 'Text')
     .map((n) => (StyleSheet.flatten(n.props.style) as { fontFamily?: string }).fontFamily);
+  const weights = tree.root.findAll((n) => (n.type as unknown) === 'Text').map(n => StyleSheet.flatten(n.props.style).fontWeight);
+  expect(weights).toEqual(active === 'STUDENT' ? ['700', '500'] : ['500', '700']);
   const offenders = syntheticFaceOffenders(tree);
   renderer.act(() => tree.unmount());
   return { families, offenders };
 }
 
-describe('state-dependent weight picks the matching real face', () => {
-  it('selected tab uses Bold and the other tab uses Medium, never fontWeight on a regular face', () => {
+describe('state-dependent system-font weight', () => {
+  it('selected tab uses700 and the other500 with the system family', () => {
     const student = tabFamilies('STUDENT');
     expect(student.families).toEqual([fontFamily.bold, fontFamily.medium]);
     expect(student.offenders).toEqual([]);
@@ -40,7 +42,7 @@ describe('state-dependent weight picks the matching real face', () => {
     expect(trainer.offenders).toEqual([]);
   });
 
-  it('keeps size and line height of the token while swapping only the face', () => {
+  it('keeps size and line height while changing selected weight', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: dualUser, activeCapability: 'STUDENT', setActiveCapability: jest.fn() });
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => { tree = renderer.create(<CapabilitySwitcher />); });
@@ -49,7 +51,7 @@ describe('state-dependent weight picks the matching real face', () => {
       expect(flat.fontSize).toBe(typography.bodySmall.fontSize);
       expect(flat.lineHeight).toBe(typography.bodySmall.lineHeight);
     }
-    expect(renderedFamilies(tree).size).toBe(2);
+    expect(renderedFamilies(tree).size).toBe(1);
     renderer.act(() => tree.unmount());
   });
 });

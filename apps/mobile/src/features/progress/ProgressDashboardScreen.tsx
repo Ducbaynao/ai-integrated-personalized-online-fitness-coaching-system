@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
   activeScopeTab: {},
   scopeTabText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   scrollContent: {
     width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center',
@@ -505,11 +505,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     flexShrink: 1,
     ...typography.h3,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   linkText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   badge: {
     paddingHorizontal: spacing.sm,
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   dateRangeText: {
     ...typography.body,
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginBottom: 2,
   },
   targetItem: {
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   },
   emptySubText: {
     ...typography.body,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   deltasTable: {
     marginTop: spacing.xs,
@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
   },
   metricCodeText: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   baselineLatestText: {
     ...typography.bodySmall,
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   deltaValueText: {
     ...typography.h3,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   trendChip: {
     paddingHorizontal: spacing.sm,
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   },
   trendText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statsGrid: {
     flexDirection: 'row',
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     ...typography.h2,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statLabel: {
     ...typography.caption,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   continuityRationale: {
     ...typography.bodySmall,
     marginTop: spacing.xs,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   photosScroll: {
     flexDirection: 'row',
@@ -637,11 +637,11 @@ const styles = StyleSheet.create({
   },
   photoViewTypeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   photoWeightText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginTop: 2,
   },
   photoDateText: {
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
   btnAiSummaryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   centerContainer: {
     flex: 1,
@@ -691,7 +691,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -703,6 +703,6 @@ const styles = StyleSheet.create({
   btnRetryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
 });

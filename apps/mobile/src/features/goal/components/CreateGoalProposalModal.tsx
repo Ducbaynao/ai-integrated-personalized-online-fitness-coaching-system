@@ -205,7 +205,7 @@ export function CreateGoalProposalModal({
                           styles.chipText,
                           {
                             color: isSelected ? '#ffffff' : themeColors.textPrimary,
-                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular,
+                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular, fontWeight: isSelected ? '700' : '400',
                           },
                         ]}>
                         {opt.label}
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   fieldGroup: {
     marginBottom: spacing.md,
@@ -371,12 +371,12 @@ const styles = StyleSheet.create({
   primaryButton: {},
   primaryButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#ffffff',
   },
   secondaryButton: {},
   secondaryButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

@@ -1317,7 +1317,7 @@ const styles = StyleSheet.create({
   listGap: { gap: spacing.sm },
   subHeading: { ...typography.label, color: '#59458C' },
   cardHeading: { ...typography.label, color: '#25223A' },
-  questionText: { ...typography.bodySmall, fontFamily: fontFamily.semiBold, color: '#25223A' },
+  questionText: { ...typography.bodySmall, fontFamily: fontFamily.semiBold, fontWeight: '600', color: '#25223A' },
   plannedCard: {
     backgroundColor: colors.brand[50],
     borderRadius: radius.md,
@@ -1348,7 +1348,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  composerHeading: { ...typography.label, fontFamily: fontFamily.semiBold, color: '#25223A' },
+  composerHeading: { ...typography.label, fontFamily: fontFamily.semiBold, fontWeight: '600', color: '#25223A' },
   exerciseCard: {
     backgroundColor: colors.neutral[0],
     borderWidth: 1,
@@ -1358,8 +1358,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowTitle: { ...typography.bodySmall, fontFamily: fontFamily.semiBold, color: '#25223A', flex: 1 },
-  removeText: { ...typography.caption, fontFamily: fontFamily.semiBold, color: colors.danger[600] },
+  rowTitle: { ...typography.bodySmall, fontFamily: fontFamily.semiBold, fontWeight: '600', color: '#25223A', flex: 1 },
+  removeText: { ...typography.caption, fontFamily: fontFamily.semiBold, fontWeight: '600', color: colors.danger[600] },
   inlineInputs: { flexDirection: 'row', gap: spacing.xs, flexWrap: 'wrap' },
   fieldCol: { flex: 1, minWidth: 84, gap: 4 },
   fieldLabel: { ...typography.caption, color: '#5D5770' },
@@ -1382,7 +1382,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFEBF9',
   },
   modePillActive: { backgroundColor: colors.brand[600] },
-  modePillText: { ...typography.caption, fontFamily: fontFamily.medium, color: '#59458C' },
+  modePillText: { ...typography.caption, fontFamily: fontFamily.medium, fontWeight: '500', color: '#59458C' },
   modePillTextActive: { color: colors.neutral[0] },
   choiceRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   subPanel: {
@@ -1410,7 +1410,7 @@ const styles = StyleSheet.create({
   captionNote: { ...typography.caption, color: '#777488' },
   mutedText: { ...typography.bodySmall, color: '#777488' },
   errorText: { ...typography.bodySmall, color: colors.danger[600] },
-  successText: { ...typography.bodySmall, fontFamily: fontFamily.medium, color: '#20744A' },
+  successText: { ...typography.bodySmall, fontFamily: fontFamily.medium, fontWeight: '500', color: '#20744A' },
   pickerScreen: {
     flex: 1,
     backgroundColor: colors.neutral[50],

@@ -121,7 +121,7 @@ export function MonthlyDiaryCalendar({
         <View ref={attachGrid} onLayout={measureGrid} style={[styles.grid, drag && { zIndex: 10 }]}>
           {drag ? <>
             {[{ top: -2000, left: -2000, right: -2000, height: 2000 }, { bottom: -2000, left: -2000, right: -2000, height: 2000 }, { top: 0, bottom: 0, left: -2000, width: 2000 }, { top: 0, bottom: 0, right: -2000, width: 2000 }].map((position, index) => <View key={index} pointerEvents="none" style={[{ position: 'absolute', backgroundColor: '#211B2C44', zIndex: 8 }, position, Platform.OS === 'web' ? { backdropFilter: 'blur(3px)' } as ViewStyle : null]} />)}
-            <View pointerEvents="none" style={{ position: 'absolute', zIndex: 14, left: drag.point.x - (drag.gridBounds?.x ?? 0) - 22, top: drag.point.y - (drag.gridBounds?.y ?? 0) - 22, width: 44, height: 44, borderRadius: 11, backgroundColor: '#7446C8', alignItems: 'center', justifyContent: 'center', transform: [{ scale: 1.1 }] }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.bold }}>{drag.day.slice(-2)}</Text></View>
+            <View pointerEvents="none" style={{ position: 'absolute', zIndex: 14, left: drag.point.x - (drag.gridBounds?.x ?? 0) - 22, top: drag.point.y - (drag.gridBounds?.y ?? 0) - 22, width: 44, height: 44, borderRadius: 11, backgroundColor: '#7446C8', alignItems: 'center', justifyContent: 'center', transform: [{ scale: 1.1 }] }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontWeight: '700' }}>{drag.day.slice(-2)}</Text></View>
           </> : null}
           {weeks.map((week, wIdx) => (
             <View key={wIdx} style={styles.weekRow}>
@@ -169,7 +169,7 @@ export function MonthlyDiaryCalendar({
         </View>
       )}
 
-      {drag ? <View pointerEvents="none" style={{ position: 'absolute', left: 30, right: 30, top: 62, zIndex: 12, borderRadius: 14, backgroundColor: '#7446C8', padding: 10 }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.medium }}>Đang chuyển ngày {drag.day.slice(-2)} · giữ ở mép để sang tháng</Text></View> : null}
+      {drag ? <View pointerEvents="none" style={{ position: 'absolute', left: 30, right: 30, top: 62, zIndex: 12, borderRadius: 14, backgroundColor: '#7446C8', padding: 10 }}><Text style={{ color: '#FFFFFF', fontFamily: fontFamily.medium, fontWeight: '500' }}>Đang chuyển ngày {drag.day.slice(-2)} · giữ ở mép để sang tháng</Text></View> : null}
       {onMove ? <><Text style={styles.sub}>{chooseSource ? 'Chọn ngày đỏ rồi chọn buổi cần đổi. Ngày mới được xác nhận trong cửa sổ tiếp theo.' : 'Giữ ngày đỏ 0,4 giây để kéo lịch dự kiến; giữ mép 0,7 giây để sang tháng.'}</Text><AppButton isDark={false} variant="secondary" label={chooseSource ? 'Hủy chọn buổi đổi lịch' : 'Đổi lịch bằng chọn ngày'} onPress={() => { cancel(); setChooseSource(value => !value); }} /></> : null}
       <View style={styles.legend}>
         <View style={styles.legendItem}>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  todayChipText: { ...typography.caption, fontFamily: fontFamily.semiBold, color: colors.brand[700] },
+  todayChipText: { ...typography.caption, fontFamily: fontFamily.semiBold, fontWeight: '600', color: colors.brand[700] },
   navButton: {
     width: 44,
     height: 44,
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  navIcon: { fontFamily: fontFamily.semiBold, fontSize: 20, lineHeight: 24, color: '#25223A' },
+  navIcon: { fontFamily: fontFamily.semiBold, fontWeight: '600', fontSize: 20, lineHeight: 24, color: '#25223A' },
   weekdaysRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs },
   weekdayText: {
     ...typography.caption,
@@ -257,13 +257,13 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   dayNumber: {
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
     fontSize: 14,
     lineHeight: 18,
     color: '#494557',
   },
   dayNumberPlanned: {
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#CE3345',
   },
   loggedDot: {

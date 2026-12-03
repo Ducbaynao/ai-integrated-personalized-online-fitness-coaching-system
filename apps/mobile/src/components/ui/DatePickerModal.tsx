@@ -491,7 +491,7 @@ export function DatePickerModal({
                                 styles.dayCellText,
                                 {
                                   color: selected ? theme.textOnPrimary : theme.textPrimary,
-                                  fontFamily: selected ? fontFamily.bold : fontFamily.regular,
+                                  fontFamily: selected ? fontFamily.bold : fontFamily.regular, fontWeight: selected ? '700' : '400',
                                 },
                               ]}>
                               {day}
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
   },
   weekHeaderText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   daysRowsWrap: {
     gap: spacing.xs,

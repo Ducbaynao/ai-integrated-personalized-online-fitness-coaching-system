@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: layout.mobileContentMaxWidth, gap: layout.sectionGap },
   header: { gap: spacing.sm },
   roleTag: { alignSelf: 'flex-start', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  roleTagText: { ...typography.caption, fontFamily: fontFamily.bold },
+  roleTagText: { ...typography.caption, fontFamily: fontFamily.bold, fontWeight: '700' },
   title: typography.h1,
   subtitle: typography.bodySmall,
   sectionTitle: typography.h3,

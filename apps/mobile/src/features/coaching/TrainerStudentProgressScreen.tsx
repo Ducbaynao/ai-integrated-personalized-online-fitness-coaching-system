@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     textAlign: 'center',
   },
 });

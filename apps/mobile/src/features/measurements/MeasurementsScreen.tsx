@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     ...typography.h3,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   topBar: {
     flexDirection: 'row',
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   btnAdd: {
     minHeight: 44,
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   btnAddText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   listContent: {
     padding: spacing.md,
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
   metricTitle: {
     flexShrink: 1,
     ...typography.h3,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   statusBadge: {
     paddingHorizontal: spacing.sm,
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   valueRow: {
     flexWrap: 'wrap',
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   },
   itemValue: {
     ...typography.h1,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   btnCorrect: {
     minHeight: 44,
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   btnCorrectText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   metaRow: {
     flexDirection: 'row',
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   notesText: {
     ...typography.bodySmall,
     maxWidth: '50%',
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   centerContainer: {
     flex: 1,
@@ -513,12 +513,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...typography.h2,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: spacing.xs,
   },
   errorTitle: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -530,6 +530,6 @@ const styles = StyleSheet.create({
   btnRetryText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
 });
