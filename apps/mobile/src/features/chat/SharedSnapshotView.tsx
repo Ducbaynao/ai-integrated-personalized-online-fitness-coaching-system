@@ -26,8 +26,8 @@ export function snapshotDays(snapshot: Snapshot): Day[] {
         current = {
           kind: match[2] === "Lịch tập" ? "WORKOUT" : "MEAL",
           time,
-          title: time ? parts[1] : parts[0],
-          lines: parts.slice(time ? 2 : 1),
+          title: match[2] === "Lịch tập" && time ? parts.slice(1).join(" · ") : time ? parts[1] : parts[0],
+          lines: match[2] === "Lịch tập" ? [] : parts.slice(time ? 2 : 1),
         };
         day.items.push(current);
       } else if (current) current.lines.push(line);

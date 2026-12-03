@@ -185,3 +185,9 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 
 Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
+
+
+## Chat composer and immutable shared plan — 03/12/2026
+Direct/group/coaching reuse one presentation row: four 44px media tools, growing text input with trailing emoji, transparent outlined like/send action. Media preview/recording expands intentionally in a sheet; send and retry authority stays in each conversation command handler.
+
+Shared plan preview/detail reuse SharedSnapshotView, with snapshot-only day selection, chronological meal/workout cards and ordered prescriptions. Version2 adds structured days; version1 display sections remain readable without fetching live plans. Unknown time stays unknown, missing kcal is not summed as zero. Revoke is a secondary confirmed action available only to the sender. Browser/source/platform evidence is recorded separately.
