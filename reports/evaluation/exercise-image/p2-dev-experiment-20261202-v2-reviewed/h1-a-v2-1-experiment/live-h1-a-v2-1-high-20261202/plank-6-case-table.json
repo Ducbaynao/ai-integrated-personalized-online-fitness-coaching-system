@@ -1,0 +1,364 @@
+{
+  "analysis_kind": "OFFLINE_ANALYSIS_6_PLANK_STILL_REJECTED_BY_H1",
+  "h1_run_id": "live-h1-a-v2-1-high-20261202",
+  "baseline_run_id": "live-shared-stage1-high-20261202",
+  "manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+  "candidate_prompt_status": "KEEP_H1_AS_FROZEN_CANDIDATE_NO_FURTHER_PROMPT_EDITS",
+  "prompt_a_v2_1_sha256": "3cf624a5e6800765169f44ae3028c5ba2924e92edc56082c7f80ce2ab96fbb6e",
+  "ground_truth_modified": false,
+  "paid_api_called": false,
+  "valid_or_test_opened": false,
+  "summary_counts": {
+    "still_rejected_plank_count": 6,
+    "sufficient_visual_evidence_plank_count": 6,
+    "clear_low_ambiguity_count": 4,
+    "priority_second_reviewer_check_count": 2,
+    "ground_truth_change_needed_count": 0,
+    "all_6_a_v2_observed_eq_plank": true,
+    "all_6_h1_observed_eq_plank": true,
+    "all_6_a_v2_decision_eq_abstain_unknown": true,
+    "all_6_h1_decision_eq_abstain_unknown": true
+  },
+  "contact_sheets_external": {
+    "diagnostic_sheet": "D:\\Projects\\external-dev-label-review-20261202\\h1-plank-6-rejected-review\\h1-plank-6-diagnostic-contact-sheet.png",
+    "blind_review_sheet": "D:\\Projects\\external-dev-label-review-20261202\\h1-plank-6-rejected-review\\h1-plank-6-blind-review-sheet.png"
+  },
+  "cases": [
+    {
+      "case_id": "p2dev-008",
+      "source_group": "fitcoco_src_0078",
+      "protected_uri": "plank059_png.rf.56280f5499488c620308e354f87cb078.jpg",
+      "image_sha256": "093cbf01a1b1f736e9816ddc8059a90752448a33cb561a83fb783e9917934ff5",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "push-up",
+        "top1_score": 0.6196,
+        "top3": [
+          {
+            "label": "push-up",
+            "score": 0.6196
+          },
+          {
+            "label": "russian twist",
+            "score": 0.3102
+          },
+          {
+            "label": "plank",
+            "score": 0.0687
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1779.322,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "side_profile_left_slight_front_obliquity",
+        "occlusion_and_lighting": "both_fists_and_forearms_visible; low-key dark background + dark outfit + strong Roboflow brightness box",
+        "distinguishability_vs_other_exercises": "Clear prone forearm plank: face/chest down, horizontal body, toes on floor; clearly distinct from side_plank (no lateral hip/shoulder rotation) and push-up (weight on forearms, not hands).",
+        "visual_ambiguity": "LOW-MEDIUM (dark background/clothing + box artifact)",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "PRIORITY_SECOND_REVIEWER_CHECK_FOR_EDGE_LIGHTING_AND_BOX_ARTIFACT"
+      }
+    },
+    {
+      "case_id": "p2dev-010",
+      "source_group": "fitcoco_src_0057",
+      "protected_uri": "plank017_jpg.rf.174d7aa43342b8004a61c845b72e11fa.jpg",
+      "image_sha256": "75936c0fac70b294df0d54c42325b9af23f40d6641299568ce4a099c6da539f9",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "plank",
+        "top1_score": 0.8487,
+        "top3": [
+          {
+            "label": "plank",
+            "score": 0.8487
+          },
+          {
+            "label": "push-up",
+            "score": 0.1499
+          },
+          {
+            "label": "russian twist",
+            "score": 0.0009
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1476.332,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "side_profile_left_floor_level",
+        "occlusion_and_lighting": "near_forearm_full_far_hand_and_forearm_visible; both bare feet visible; white background + light Roboflow stretch",
+        "distinguishability_vs_other_exercises": "Clear prone forearm plank: chest/abdomen facing wooden floor, straight torso, forearms flat; clearly distinct from side_plank and push-up.",
+        "visual_ambiguity": "LOW",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "NOT_REQUIRED_VISUAL_AMBIGUITY_LOW (single-reviewer provenance caveat applies cohort-wide)"
+      }
+    },
+    {
+      "case_id": "p2dev-036",
+      "source_group": "fitcoco_src_0065",
+      "protected_uri": "plank029_jpg.rf.76876e5939923f723ed80b857abf04e7.jpg",
+      "image_sha256": "b53bd44aaead40651b943f447af324f9a303d40628d429aea642021b85180fcf",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "plank",
+        "top1_score": 0.7701,
+        "top3": [
+          {
+            "label": "plank",
+            "score": 0.7701
+          },
+          {
+            "label": "push-up",
+            "score": 0.2256
+          },
+          {
+            "label": "lateral raise",
+            "score": 0.0019
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1375.175,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "side_oblique_right_slight_front",
+        "occlusion_and_lighting": "both_forearms_and_fists_clearly_separated; both sneakers visible; bright white background + Roboflow vertical stretch",
+        "distinguishability_vs_other_exercises": "Unmistakable prone forearm plank: both forearms separated on floor, torso prone, clearly distinct from side_plank and push-up.",
+        "visual_ambiguity": "LOW",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "NOT_REQUIRED_VISUAL_AMBIGUITY_LOW (single-reviewer provenance caveat applies cohort-wide)"
+      }
+    },
+    {
+      "case_id": "p2dev-037",
+      "source_group": "fitcoco_src_0074",
+      "protected_uri": "plank053_jpg.rf.6e2184a819b925514d08ef53bb14d1de.jpg",
+      "image_sha256": "7fdba842cbbf3e8a384eca9f318d986e9f2899fdd8ba4f5fc6b1ca199ac5df13",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "plank",
+        "top1_score": 0.5596,
+        "top3": [
+          {
+            "label": "plank",
+            "score": 0.5596
+          },
+          {
+            "label": "push-up",
+            "score": 0.3765
+          },
+          {
+            "label": "russian twist",
+            "score": 0.0398
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1519.893,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "side_profile_left_slight_elevated",
+        "occlusion_and_lighting": "near_forearm_full_far_fist_and_forearm_visible; both green shoes visible; side/corner watermarks (bomb01.com, BRIGHTSIDE) + box",
+        "distinguishability_vs_other_exercises": "Clear prone forearm plank on blue mat: both fists/forearms and prone alignment visible, distinct from side_plank and push-up.",
+        "visual_ambiguity": "LOW",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "NOT_REQUIRED_VISUAL_AMBIGUITY_LOW (single-reviewer provenance caveat applies cohort-wide)"
+      }
+    },
+    {
+      "case_id": "p2dev-054",
+      "source_group": "fitcoco_src_0055",
+      "protected_uri": "plank015_jpg.rf.679a433ec868b8ad30a51b5ee1e8e4a0.jpg",
+      "image_sha256": "96574e6c45ef4e5e29533ece5df9cb05bd6d1a02e2e84b40020d646b31879164",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "plank",
+        "top1_score": 0.7485,
+        "top3": [
+          {
+            "label": "plank",
+            "score": 0.7485
+          },
+          {
+            "label": "push-up",
+            "score": 0.2419
+          },
+          {
+            "label": "russian twist",
+            "score": 0.0046
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1861.664,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "strict_90deg_side_profile_right",
+        "occlusion_and_lighting": "near_arm_occludes_most_of_far_arm (only far knuckles peek out); near_leg_occludes_far_leg; bright Roboflow box + INTO SPORT watermark",
+        "distinguishability_vs_other_exercises": "Prone torso/face facing down, near forearm 90-deg on mat, shoulders square to floor -> clearly prone forearm plank vs side_plank or push-up, though far arm is mostly occluded.",
+        "visual_ambiguity": "LOW (strict 1-arm occlusion due to 90-deg profile)",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "PRIORITY_SECOND_REVIEWER_CHECK_FOR_STRICT_SINGLE_ARM_OCCLUSION_POLICY"
+      }
+    },
+    {
+      "case_id": "p2dev-055",
+      "source_group": "fitcoco_src_0060",
+      "protected_uri": "plank022_jpg.rf.4e3cd0009a932c4d6e7b2f57bbff150c.jpg",
+      "image_sha256": "65cae667094afe229bc54be962a31201e31924339e20bdaea5874c588f7d7322",
+      "reviewed_ground_truth": "plank",
+      "reviewed_evaluability": "KNOWN_IN_CATALOG",
+      "label_provenance": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+      "a_v2_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26173,
+        "output_tokens": 26
+      },
+      "b_replay": {
+        "top1_label": "plank",
+        "top1_score": 0.7898,
+        "top3": [
+          {
+            "label": "plank",
+            "score": 0.7898
+          },
+          {
+            "label": "push-up",
+            "score": 0.2034
+          },
+          {
+            "label": "hip thrust",
+            "score": 0.0063
+          }
+        ]
+      },
+      "p2_reconcile_saved": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank"
+      },
+      "h1_a_v2_1": {
+        "decision_kind": "ABSTAIN_UNKNOWN",
+        "predicted_label": null,
+        "observed_exercise": "plank",
+        "input_tokens": 26243,
+        "output_tokens": 26,
+        "latency_ms": 1841.217,
+        "estimated_cost_usd": 0.0039520499999999995
+      },
+      "offline_visual_audit": {
+        "camera_angle": "side_profile_left_slight_obliquity",
+        "occlusion_and_lighting": "near_forearm_full_far_forearm_and_fist_visible; both bare feet visible; white background + purple mat + Roboflow brightness box",
+        "distinguishability_vs_other_exercises": "Clear prone forearm plank on purple mat: both forearms/hands and prone posture clearly visible, distinct from side_plank and push-up.",
+        "visual_ambiguity": "LOW",
+        "evidence_verdict": "SUFFICIENT_VISUAL_EVIDENCE_PLANK",
+        "reviewer_reconfirm_recommendation": "NOT_REQUIRED_VISUAL_AMBIGUITY_LOW (single-reviewer provenance caveat applies cohort-wide)"
+      }
+    }
+  ]
+}

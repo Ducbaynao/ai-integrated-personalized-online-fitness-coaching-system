@@ -1,0 +1,75 @@
+{
+  "MINIO_CLAMD_JPEG_UPLOAD": {
+    "status": "PASS",
+    "mediaId": "c6cac79a-149b-435b-bc94-c0b17a006169",
+    "sha256": "86a076f47ab4bee30a0239560014f706c0b53e5a2d9212cda781851b56b7e519",
+    "minioObjectKey": "ai-exercise-images/a1111111-1111-4000-8100-000000000001/c6cac79a-149b-435b-bc94-c0b17a006169.jpg",
+    "minioBytes": 50034
+  },
+  "MINIO_CLAMD_PNG_UPLOAD": {
+    "status": "PASS",
+    "mediaId": "1b04c254-16cf-405e-a3a9-9fba8122642a",
+    "sha256": "261a6190c6ea01f0e1e771c1cf40dbd74af99a8c346346e17c25614cb93dddb2",
+    "minioObjectKey": "ai-exercise-images/a1111111-1111-4000-8100-000000000001/1b04c254-16cf-405e-a3a9-9fba8122642a.png"
+  },
+  "REAL_CLAMD_SCAN_REJECTION": {
+    "status": "PASS",
+    "directEicarVerdict": "stream: Eicar-Test-Signature FOUND",
+    "httpStatusOnValidPngWithCustomTestSig": 400,
+    "response": {
+      "errorCode": "VALIDATION_FAILED",
+      "message": "Malware detected in uploaded image",
+      "timestamp": "2026-12-01T13:58:44.874651300Z",
+      "requestId": "8b0938d6-98e2-420b-b116-aeb838229a4c",
+      "fieldErrors": [
+        {
+          "field": "file",
+          "code": "MALWARE_DETECTED",
+          "message": "Malware detected in uploaded image"
+        }
+      ]
+    },
+    "dbCountUnchanged": true
+  },
+  "CLAMD_UNAVAILABLE_FAIL_CLOSED": {
+    "status": "PASS",
+    "httpStatus": 503,
+    "response": {
+      "errorCode": "SCANNER_UNAVAILABLE",
+      "message": "Antivirus scanner is currently unavailable",
+      "timestamp": "2026-12-01T13:59:12.088025Z",
+      "requestId": "287abcd0-ec48-490a-9b39-50e1c7fb7ae0",
+      "fieldErrors": []
+    },
+    "dbCountUnchanged": true
+  },
+  "UPLOAD_VALIDATION_AND_TRAINER_DENY": {
+    "status": "PASS",
+    "fakeHeicHttp": 400,
+    "trainerUploadHttp": 403
+  },
+  "E2E_CONVERSATION_AND_IMAGE001_CPU": {
+    "status": "PASS",
+    "conversationId": "a622e294-a3d1-4ed9-a59a-42e3ee2ff46c",
+    "turnId": "f5f41405-f860-4470-84af-fcae153540b6",
+    "aiRunId": "b2e80e6b-82be-4285-a9f1-1087245c7e14",
+    "resultType": "INFORMATION",
+    "assistantPreview": "Ứng viên nhận diện bài tập từ model IMAGE-001 (hash d03ac6524cf1): bench press (điểm softmax chưa hiệu chuẩn 0.784), squat (điểm softmax chưa hiệu chuẩn 0.092), incline bench press (điểm softmax chưa ",
+    "idempotentReplayHttp": 200,
+    "operationKeyConflictHttp": 409,
+    "textOnlyTurnHttp": 200
+  },
+  "AUTH_AND_LIFECYCLE_GUARDS": {
+    "status": "PASS",
+    "crossUserTurnHttp": 403,
+    "internalBadKeyHttp": 401,
+    "terminalRunInternalHttp": 403,
+    "internalCrossActorHttp": 403,
+    "internalUnboundMediaHttp": 403,
+    "deletedMediaTurnHttp": 403,
+    "deletedMediaInternalHttp": 403,
+    "nonCleanMediaTurnHttp": 403,
+    "nonCleanMediaInternalHttp": 403,
+    "cancelledRunInternalHttp": 403
+  }
+}

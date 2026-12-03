@@ -79,6 +79,39 @@ tags:
     description: Scoped AI conversations, bounded tool execution and pending proposals with no autonomous domain application.
 
 paths:
+  /ai/media/exercise-images:
+    post:
+      tags: [AI Agent]
+      operationId: uploadAiExerciseImage
+      summary: Upload a Student-own exercise image for an AI Agent conversation turn (IMG-07)
+      description: Validates JPEG/PNG magic bytes, 10 MB limit, 4096x4096 / 16 MP decompression bounds, ClamAV scan, and stores privately in S3 with media_purpose AI_EXERCISE_IMAGE. Requires AI_EXERCISE_IMAGE_ENABLED=true.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Uploaded clean exercise image metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mediaId, sha256, contentType, sizeBytes]
+                properties:
+                  mediaId: { type: string, format: uuid }
+                  sha256: { type: string }
+                  contentType: { type: string, enum: [image/jpeg, image/png] }
+                  sizeBytes: { type: integer, format: int64 }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /ai/conversations:
     get:
       tags: [AI Agent]
@@ -164,6 +197,7 @@ paths:
                 message: { type: string, minLength: 1, maxLength: 2000 }
                 turnId: { type: [string, 'null'], format: uuid }
                 operationKey: { type: [string, 'null'], maxLength: 120 }
+                mediaId: { type: [string, 'null'], format: uuid, description: Optional Student-owned AI_EXERCISE_IMAGE mediaId bound to this turn. }
       responses:
         '200':
           description: Persisted turn, including pending idempotent replay or terminal failure
@@ -7239,6 +7273,7 @@ components:
         proposalDraft: { type: [object, 'null'], description: Pending proposal reference; never an application receipt. }
         status: { type: string, enum: [PENDING, SUCCEEDED, FAILED, CANCELLED] }
         createdAt: { type: string, format: date-time }
+        attachedMediaId: { type: [string, 'null'], format: uuid }
     AppointmentLocalInterval:
       type: object
       required: [localStart, localEnd, timezone, startUtcOffset, endUtcOffset]

@@ -1,0 +1,33 @@
+{
+  "runId": "dryrun-shared-stage1-offline",
+  "generatedAtUtc": "2026-12-01T18:20:23.075728+00:00",
+  "gitHead": "521a77d",
+  "manifestPath": "reports\\evaluation\\exercise-image\\p2-dev-experiment-20261202-v2-reviewed\\unseen-train-holdaside-75-manifest-v2-reviewed.json",
+  "manifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "protocolMode": "SHARED_STAGE1_AS_A_V2",
+  "reuseStage1AsAv2": true,
+  "taxonomySha256": "e62f83da641c048fc7c06a124532f3e08585d3416171001b7bcd1f9523a8d929",
+  "promptAv2Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+  "promptP2Stage1Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+  "promptP2ReconcileTemplateSha256": "96666d835372746e6dd6dbad8c5b52a2341d04e92bfd12d52a88212389009c82",
+  "responseSchemaV2Sha256": "aa0564998e3aea0f76f6bd103c6cd65a9617d411067ba4089c07dfe61ff4cca5",
+  "liveApiEnabled": false,
+  "modelId": "mock-p2-offline",
+  "modelCheck": {
+    "checked": false
+  },
+  "imageDetail": "high",
+  "disjointnessCheck": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "budget": {
+    "maxBudgetUsd": 1.25,
+    "maxRequests": 259,
+    "totalRequestsMade": 150,
+    "measuredUsageCostUsd": 0.0
+  }
+}

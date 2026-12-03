@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "pilot-3class-v2_1-holdout-plan-v1",
+  "generatedAtUtc": "2026-12-02T16:58:13.573339+00:00",
+  "paidApiCalled": false,
+  "validAndTestTouched": false,
+  "productPolicyModified": false,
+  "lockedCandidates": [
+    "A2_v2_1",
+    "C_v2_1"
+  ],
+  "execV2CompositeSha256": "cb5fbe2c7d834643be8fd3cf0ac973ae4214c54fddaae51442ebacc7779dfaec",
+  "targetHoldoutComposition": {
+    "totalTargetImages": 145,
+    "activeTargetImages": 145,
+    "fullPlanWithDeferredAskImages": 160,
+    "supportedKnownTarget": {
+      "total": 90,
+      "plank": 30,
+      "push-up": 30,
+      "squat": 30,
+      "coverageNotes": "Cover prone forearm/high plank + side-camera + wall plank; standard/incline/knee/wall push-up; bodyweight/goblet/barbell/sumo squat."
+    },
+    "outOfScopeTarget": {
+      "total": 55,
+      "side_plank": 15,
+      "lunge_or_split_squat": 12,
+      "jumping_jacks": 6,
+      "crunches_or_sit_up": 6,
+      "reverse_plank": 4,
+      "yoga_cobra_child_superman": 6,
+      "other_gym_or_non_exercise": 6
+    },
+    "askDedicatedSliceTarget": {
+      "total": 0,
+      "deferredPriorTarget": 15,
+      "askEvaluationStatus": "DEFERRED_NOT_REQUESTED",
+      "notes": "ASK slice deferred per owner directive (0 ASK requested). Prior 15-image ASK slice remains deferred until >= 15 owner/dual-reviewer-verified genuine ASK images exist."
+    }
+  },
+  "proposedAcceptanceCriteriaPreRegistered": {
+    "status": "PROPOSED_BEFORE_HOLDOUT_LOCK_NEEDS_OWNER_SIGNOFF",
+    "knownTop1AccuracyMin": 0.85,
+    "macroF1InclOocFpMin": 0.88,
+    "perClassKnownRecallMin": {
+      "plank": 0.82,
+      "push-up": 0.82,
+      "squat": 0.82
+    },
+    "perClassF1InclOocFpMin": {
+      "plank": 0.85,
+      "push-up": 0.85,
+      "squat": 0.85
+    },
+    "oocFalseAcceptanceRateMax": 0.05,
+    "sidePlankFalseAcceptanceCountMax": 0,
+    "lungeOocFalseAcceptanceWatchMax": 0.167,
+    "promotionRuleCvsA2": "Both A2_v2_1 and C_v2_1 run on the exact same frozen holdout with Stage1 shared. Promote C_v2_1 over A2_v2_1 ONLY if C outperforms A2 positively on Known Accuracy without worsening OOC FA (CI95 lower bound > 0 or net positive fixes justifying extra B latency+tokens); otherwise select A2_v2_1 if A2 meets all thresholds, or reject both back to dev."
+  },
+  "mandatoryLimitationsAndWatchItems": {
+    "askLimitation": {
+      "v5DevAskTotal": 1,
+      "status": "INSUFFICIENT_SINGLE_ASK_SAMPLE_CANNOT_CLAIM_ASK_QUALITY",
+      "requirement": "Neither A2_v2_1 nor C_v2_1 has verified ASK defer capability yet; release gate G-IMG2 for ASK remains OPEN until >= 15 verified ASK cases are evaluated."
+    },
+    "disputedOrientationCase": {
+      "caseId": "c2cand-006",
+      "storedDevGroundTruth": "OUT_OF_SCOPE:handstand",
+      "devBehavior": "A=SUPPORTED:plank, A2=OUT_OF_SCOPE:None, C=SUPPORTED:plank (sole cause of C_minus_A2=-1 on N=134; disappears at N=133).",
+      "holdoutConventionAction": "Owner/adjudicator must settle raw-orientation vs posture-upright normalization policy BEFORE freezing holdout labels; report holdout BOTH with raw orientation and separately if any rotated images occur."
+    }
+  },
+  "deduplicationAndProvenanceGates": {
+    "tuningExclusionIndexCounts": {
+      "uniqueTuningImageSha256": 1209,
+      "uniqueTuningSourceGroups": 550,
+      "uniqueTuningRfBases": 390,
+      "uniqueTuningVideoClusters": 20,
+      "resolvedDhash8Vectors": 953
+    },
+    "requiredChecks": [
+      "0 EXACT SHA-256 overlap with tuning-exclusion-index.json",
+      "0 near-duplicate 8-way dihedral dHash <= 6 with tuning-exclusion-index.json",
+      "0 .rf. base / video-cluster / person_code / source_group leak between dev and holdout",
+      "All images sharing person_code or near-duplicate cluster stay in ONE group when computing cluster-bootstrap CI95",
+      "Must record trainProvenanceStatus honestly (UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST unless full train manifest supplied)",
+      "Independent dual reviewer (R1, R2) + adjudicator blind to ALL A/B/A2/C outputs"
+    ]
+  }
+}

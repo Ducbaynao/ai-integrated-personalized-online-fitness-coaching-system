@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": "exercise-image-benchmark-manifest-v1",
+  "fixtureKind": "INTERNAL_PILOT_NOT_NEW_HOLDOUT",
+  "generatedAtUtc": "2026-12-01T16:07:40.689250+00:00",
+  "sourceDatasetSha256": "763babf7732cba62c8b7c605ba96f62644f7c5b4ac46b8e643d04148ac8b2aa6",
+  "samplingSeed": "pilot-20261201-v1",
+  "perClass": 3,
+  "blindToModelOutcomes": true,
+  "cases": [
+    {
+      "case_id": "pilot-001",
+      "image_sha256": "1522e45400025aceb14f7dfd206fb195236574a1e5fa4f6eea95b801c3003087",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_g17.jpg",
+      "source_group": "similarity_00693",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_barbell_biceps_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-002",
+      "image_sha256": "5026f82f681cc77c8d15aeee6682d85dd874bc8e1d1febef3fe180b7701340cb",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_2900041.jpg",
+      "source_group": "similarity_00154",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_barbell_biceps_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-003",
+      "image_sha256": "db7c5b3ee859abf2ac8bc559d752f200d976e11389c6d02a6071995789b01356",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_g12.jpg",
+      "source_group": "similarity_00688",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_barbell_biceps_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-004",
+      "image_sha256": "3a3fdc27d5fbf13096cb35117a55f2387132c0cafdd797ff59b57f60109394c8",
+      "protected_uri": "images/bench press/bench press_5700021.jpg",
+      "source_group": "similarity_01228",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-005",
+      "image_sha256": "a1226b1486cd3d41262e38bea1f8235fa85ab8f6194ce7437b029b8ba68746f0",
+      "protected_uri": "images/bench press/bench press_g17.jpg",
+      "source_group": "similarity_01318",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-006",
+      "image_sha256": "1bd2263a39163258003484d3b98457d968d36f8b47486575a46543cbbad3522a",
+      "protected_uri": "images/bench press/bench press_g13.jpg",
+      "source_group": "similarity_01314",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-007",
+      "image_sha256": "2370de3571b3665f4e5b3adcad0b5ae52f81829b5285d850791a11c1e89a7389",
+      "protected_uri": "images/chest fly machine/cfm_g28.jpg",
+      "source_group": "similarity_01849",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_chest_fly_machine"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-008",
+      "image_sha256": "d32807d5207ec74afdfbb325307dcf1d48d967675b96e55fcaec2a0430118a4d",
+      "protected_uri": "images/chest fly machine/cfm_2500251.jpg",
+      "source_group": "similarity_01653",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_chest_fly_machine"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-009",
+      "image_sha256": "0fb9fa8dbbd65866860b274679349da56f4af84e336a05f53c3a3ed28d33d18c",
+      "protected_uri": "images/chest fly machine/cfm_g4.jpg",
+      "source_group": "similarity_01851",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_chest_fly_machine"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-010",
+      "image_sha256": "43d5b9ea2e55dfc8176488b364320c3a8992e43ca4ba9601012c32fdf2c0d4ed",
+      "protected_uri": "images/deadlift/deadlift_2500091.jpg",
+      "source_group": "similarity_02069",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-011",
+      "image_sha256": "adbe9bcff3f8d50fd6862b18c6fec31a1f0e5366bf8d1b35a15c124f250f3471",
+      "protected_uri": "images/deadlift/deadlift_g21.jpg",
+      "source_group": "similarity_02379",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-012",
+      "image_sha256": "4f04bc0ad0a0b3eedf3d646f889136f84886bb2732eed999d60b6054d3c9965d",
+      "protected_uri": "images/deadlift/deadlift_g1.jpg",
+      "source_group": "similarity_02366",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-013",
+      "image_sha256": "21476a92a741e38f718de05362c84078ea4cfa89284bd156e5f5576867d0ce21",
+      "protected_uri": "images/decline bench press/dbp_500341.jpg",
+      "source_group": "similarity_02680",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_decline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-014",
+      "image_sha256": "18e8bf6673293597e51faf4a4e68953dd426fd7282d8f9fe2d5f06d689ad7f30",
+      "protected_uri": "images/decline bench press/dbp_g4.jpg",
+      "source_group": "similarity_02895",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_decline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-015",
+      "image_sha256": "7d5f18fd1cc8217e0851ae1f28cee17957a629c0f1dc39fbc6461c9b2291649d",
+      "protected_uri": "images/decline bench press/dbp_g16.jpg",
+      "source_group": "similarity_02886",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_decline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-016",
+      "image_sha256": "a26d58362429b248049740debb5b09f83bbb58a26909ea7b8dc51351d0ce0542",
+      "protected_uri": "images/hammer curl/hammer curl_200331.jpg",
+      "source_group": "similarity_03194",
+      "split": "dev",
+      "ground_truth": "hammer curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hammer_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-017",
+      "image_sha256": "1602a0233b610f0ad146e9c8402b1aa125b6c9d0a4e8a6457b651293c7df7825",
+      "protected_uri": "images/hammer curl/hammer curl_g15.jpg",
+      "source_group": "similarity_03427",
+      "split": "dev",
+      "ground_truth": "hammer curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hammer_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-018",
+      "image_sha256": "14a92bef3ed4101245aa307435769214293245dd02c2a7d39a34feda9b45aacb",
+      "protected_uri": "images/hammer curl/hammer curl_g20.jpg",
+      "source_group": "similarity_03433",
+      "split": "dev",
+      "ground_truth": "hammer curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hammer_curl"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-019",
+      "image_sha256": "0d5a579e21785e28b83271398526696eb23bb9666cb2753770622bf3f77acefd",
+      "protected_uri": "images/hip thrust/hip thrust_600031.jpg",
+      "source_group": "similarity_03892",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hip_thrust"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-020",
+      "image_sha256": "06bc1a84f93bfc3b818f6c662832fb4be0be0a5dface2479d09d30aefd463dac",
+      "protected_uri": "images/hip thrust/hip thrust_1400311.jpg",
+      "source_group": "similarity_03602",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hip_thrust"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-021",
+      "image_sha256": "f307db7fbbb772d048958a3c7c9abe713be46596a83142dd00033e204df64642",
+      "protected_uri": "images/hip thrust/hip thrust_900221.jpg",
+      "source_group": "similarity_03967",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_hip_thrust"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-022",
+      "image_sha256": "e81ba40113001c4cff0ce65baa5eb93dbe450603415380f0ad393563eb221651",
+      "protected_uri": "images/incline bench press/incline bench press_2300031.jpg",
+      "source_group": "similarity_04116",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_incline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-023",
+      "image_sha256": "8ec6f238b6d8fb462c74c60d37ceb76012c583f20074ddb20ce09512ad125ab1",
+      "protected_uri": "images/incline bench press/incline bench press_g20.jpg",
+      "source_group": "similarity_04713",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_incline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-024",
+      "image_sha256": "0a95bb2048e76735d671b8139f67516383ff5735d01e447ddea35f226405d8f5",
+      "protected_uri": "images/incline bench press/incline bench press_1300011.jpg",
+      "source_group": "similarity_04034",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_incline_bench_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-025",
+      "image_sha256": "e9800427bf576352e803d799242c1b53b94ba9f236efa86d372bd0528daa8bac",
+      "protected_uri": "images/lat pulldown/lat pulldown_4100131.jpg",
+      "source_group": "similarity_05124",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lat_pulldown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-026",
+      "image_sha256": "43e0e5398c40bcf6c5501bbfaa9a90bf5fd405e10f545b3a70af9e53f73ce1ff",
+      "protected_uri": "images/lat pulldown/lat pulldown_2200001.jpg",
+      "source_group": "similarity_04859",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lat_pulldown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-027",
+      "image_sha256": "d218615966b54d1f753d78de60a1d283daa180ebabe3900b5733ab9618525984",
+      "protected_uri": "images/lat pulldown/lat pulldown_4600161.jpg",
+      "source_group": "similarity_05205",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lat_pulldown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-028",
+      "image_sha256": "e213639f7b2f4d020b3dd6862e514d6a1fca769e97eea7dad8394b8a03e0666f",
+      "protected_uri": "images/lateral raises/lateral raise_1700071.jpg",
+      "source_group": "similarity_05531",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lateral_raise"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-029",
+      "image_sha256": "0a7ff06962a3c712626f02eedd2a1cb86b65cae7cb2ac03f3a6ec88de2e455ce",
+      "protected_uri": "images/lateral raises/lateral raise_300031.jpg",
+      "source_group": "similarity_05787",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lateral_raise"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-030",
+      "image_sha256": "8a6a8f722eaaec8ede7046f8c1861e8d0e18520c34616a32163d0630e2583cc1",
+      "protected_uri": "images/lateral raises/lateral raise_200371.jpg",
+      "source_group": "similarity_05610",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_lateral_raise"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-031",
+      "image_sha256": "0ae487bfb3dd4faab8d14c18d603f14ca921214f6aa297349967e3e610e4e950",
+      "protected_uri": "images/leg extension/leg extension_2200001.jpg",
+      "source_group": "similarity_06534",
+      "split": "dev",
+      "ground_truth": "leg extension",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_extension"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-032",
+      "image_sha256": "1f74b167c98f4a122693e1bf15b39da8e4d31baf90dbd4a91ac2a20a9220b415",
+      "protected_uri": "images/leg extension/leg extension_300261.jpg",
+      "source_group": "similarity_06639",
+      "split": "dev",
+      "ground_truth": "leg extension",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_extension"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-033",
+      "image_sha256": "4af5854eb08be9376b73e735b8c73af11ef73f924f6bacefd47a940136052057",
+      "protected_uri": "images/leg extension/leg extension_1200011.jpg",
+      "source_group": "similarity_06284",
+      "split": "dev",
+      "ground_truth": "leg extension",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_extension"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-034",
+      "image_sha256": "5e8fab588399d2b62ad1707990b3e61dffbe53d96b54b60672121f068bff5c97",
+      "protected_uri": "images/leg raises/leg raises_1800041.jpg",
+      "source_group": "similarity_07025",
+      "split": "dev",
+      "ground_truth": "leg raises",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_raises"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-035",
+      "image_sha256": "050155025f6099877d4dce409565cbc52b43cfb072da440c6af81afa96ed1bb1",
+      "protected_uri": "images/leg raises/leg raises_500261.jpg",
+      "source_group": "similarity_07162",
+      "split": "dev",
+      "ground_truth": "leg raises",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_raises"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-036",
+      "image_sha256": "ebf497ebd7ca67e8ba3f012b736835fe5e20187f6269aa463ab3cdd96b532f28",
+      "protected_uri": "images/leg raises/leg raises_1900161.jpg",
+      "source_group": "similarity_07052",
+      "split": "dev",
+      "ground_truth": "leg raises",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_leg_raises"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-037",
+      "image_sha256": "1674d631af76523b00b6940bf06c7116a5deefc7cc6328bd442b98a5281aa345",
+      "protected_uri": "images/plank/plank_703051.jpg",
+      "source_group": "similarity_07909",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_plank"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-038",
+      "image_sha256": "312f705a6a74c9ed8f8e977293a7992b1a04a3786df1b6a56e0b2c2a3144b99d",
+      "protected_uri": "images/plank/plank_703101.jpg",
+      "source_group": "similarity_07927",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_plank"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-039",
+      "image_sha256": "2d57a1e3d21c9ca0c2dd60871155dad2e32c990a8650ec7ec66aa8c7da569ce1",
+      "protected_uri": "images/plank/plank_600491.jpg",
+      "source_group": "similarity_07601",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_plank"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-040",
+      "image_sha256": "e7bff292f52feb6ab55f828e5ce9ca7a0f21d283757d36d5dcf2290810b23c2a",
+      "protected_uri": "images/pull up/pull up_500031.jpg",
+      "source_group": "similarity_08789",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_pull_up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-041",
+      "image_sha256": "1546e8d1ae00def33a7fa33daccbd09679cb482a68b4f1b5c4667408da49492a",
+      "protected_uri": "images/pull up/pull up_2400081.jpg",
+      "source_group": "similarity_08661",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_pull_up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-042",
+      "image_sha256": "b0755f524ec7eb7dcc5b9bb80b891e41d5920e1751720fc11873aec39e34b85c",
+      "protected_uri": "images/pull up/pull up_200331.jpg",
+      "source_group": "similarity_08586",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_pull_up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-043",
+      "image_sha256": "15353c00c0eecb391fb791d14bb3b7fd321144abac8437b33e42ed4d7a18a8d4",
+      "protected_uri": "images/push up/push up_5100041.jpg",
+      "source_group": "similarity_09236",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_push-up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-044",
+      "image_sha256": "e0d88c9186e303b5c7472e6ea66e89bcc79e5dff5c8102b3f21b72e655f27f7e",
+      "protected_uri": "images/push up/push up_g6.jpg",
+      "source_group": "similarity_09527",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_push-up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-045",
+      "image_sha256": "20d7346114df98f5c22f89956a8f0c55026200dbd69a533677f20854851e983f",
+      "protected_uri": "images/push up/push up_1600061.jpg",
+      "source_group": "similarity_08987",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_push-up"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-046",
+      "image_sha256": "a77d0b8a67cfc20070c603b40f08c42b49b8712545768e85d0ca10499a610585",
+      "protected_uri": "images/romanian deadlift/romanian deadlift_801491.jpg",
+      "source_group": "similarity_09958",
+      "split": "dev",
+      "ground_truth": "romanian deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_romanian_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-047",
+      "image_sha256": "5e2f39a39c3e7d903ae4ce3f200290310007570afab16c61b3abd5780c769bae",
+      "protected_uri": "images/romanian deadlift/romanian deadlift_801861.jpg",
+      "source_group": "similarity_09990",
+      "split": "dev",
+      "ground_truth": "romanian deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_romanian_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-048",
+      "image_sha256": "0a98e172f6e4804143dda5994f3be5c27bdd06e368be09177b2a675cd12d1599",
+      "protected_uri": "images/romanian deadlift/romanian deadlift_801101.jpg",
+      "source_group": "similarity_09919",
+      "split": "dev",
+      "ground_truth": "romanian deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_romanian_deadlift"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-049",
+      "image_sha256": "5cbb712fc9b464a9efeca74fd5925fc7cf92a07e4a69e028e85528c8b0969475",
+      "protected_uri": "images/russian twist/russian twist_100361.jpg",
+      "source_group": "similarity_10136",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_russian_twist"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-050",
+      "image_sha256": "7990e960b837ca361d5dfb4332eef01544a8fe929fdc208812c8cfed44cbb458",
+      "protected_uri": "images/russian twist/russian twist_100471.jpg",
+      "source_group": "similarity_10147",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_russian_twist"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-051",
+      "image_sha256": "e8e52d1f55260e7c5f2cd9e5733de9876a72baa322e608b213e760f3245b0702",
+      "protected_uri": "images/russian twist/russian twist_700211.jpg",
+      "source_group": "similarity_10528",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_russian_twist"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-052",
+      "image_sha256": "b456f47277c45d7464bb54521b6e0ce761a3ced53875dc9005bcd453fc74f983",
+      "protected_uri": "images/shoulder press/shoulder press_300291.jpg",
+      "source_group": "similarity_10927",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_shoulder_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-053",
+      "image_sha256": "564af82aff38ff20dc0f07502021ce2e80ebef7951e44275d2d5f518e5bb1c82",
+      "protected_uri": "images/shoulder press/shoulder press_200491.jpg",
+      "source_group": "similarity_10893",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_shoulder_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-054",
+      "image_sha256": "5b28531f0a665bcfa93dfdf1027a817dc389ee6ceb322fe3aa89ab2fa69bf0c1",
+      "protected_uri": "images/shoulder press/shoulder press_100231.jpg",
+      "source_group": "similarity_10665",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_shoulder_press"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-055",
+      "image_sha256": "2cff208ae44bc6e59c6a9c588de842dc3ce163423791133a1c81381778dce039",
+      "protected_uri": "images/squat/squat_800101.jpg",
+      "source_group": "similarity_11852",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_squat"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-056",
+      "image_sha256": "2bb5f60d1d12821553ce3261c938239a1c33b635079fec8eb769370be4d68eb7",
+      "protected_uri": "images/squat/squat_500361.jpg",
+      "source_group": "similarity_11773",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_squat"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-057",
+      "image_sha256": "942b0c7597ce73fb83137d7877ee631895ab45059c701991bb0e1a63cbd842f6",
+      "protected_uri": "images/squat/squat_2000181.jpg",
+      "source_group": "similarity_11326",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_squat"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-058",
+      "image_sha256": "8fdc2d06a3a28d36563786ae3465484ed3bc779b5d90074eb05f65e4e0ad3314",
+      "protected_uri": "images/t bar row/t bar row_1900081.jpg",
+      "source_group": "similarity_12109",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_t_bar_row"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-059",
+      "image_sha256": "585920038dc8c4333f28b9007568959930645a380d2fc7cde3aaadead112a3c5",
+      "protected_uri": "images/t bar row/t bar row_2000301.jpg",
+      "source_group": "similarity_12186",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_t_bar_row"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-060",
+      "image_sha256": "3915245319a871846e07b67e09dba947a2d8a89052fdbd0ed0ae3a82a03c9dd4",
+      "protected_uri": "images/t bar row/t bar row_g14.jpg",
+      "source_group": "similarity_12514",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_t_bar_row"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-061",
+      "image_sha256": "15a1a64874c4921576562bd6a951d258fbb8997c1130209887a60b454911a556",
+      "protected_uri": "images/tricep dips/tricep dips_1900371.jpg",
+      "source_group": "similarity_12909",
+      "split": "dev",
+      "ground_truth": "tricep dips",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_dips"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-062",
+      "image_sha256": "454ec8a66d53bf0cd498eb5329f87275aa23a94d9d50d0ab2c2d1f793ca75a79",
+      "protected_uri": "images/tricep dips/tricep dips_1800331.jpg",
+      "source_group": "similarity_12844",
+      "split": "dev",
+      "ground_truth": "tricep dips",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_dips"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-063",
+      "image_sha256": "45e89fb6a4d841107af515e4cf3e3696b381ebef0efad05b78b90f7ce9af67bd",
+      "protected_uri": "images/tricep dips/tricep dips_200381.jpg",
+      "source_group": "similarity_12967",
+      "split": "dev",
+      "ground_truth": "tricep dips",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_dips"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-064",
+      "image_sha256": "f85b6f75194ac19482053aac835d0db34d3d68e51405d20bf2f14c06e164a106",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g22.jpg",
+      "source_group": "similarity_13832",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_pushdown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-065",
+      "image_sha256": "f0e13b3337d54d04ffb5dc70f8b3360518199994ad567268fd61e477cc11c2c5",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g6.jpg",
+      "source_group": "similarity_13849",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_pushdown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "pilot-066",
+      "image_sha256": "22b26621b879c99300d550fdf723c5d661ec6cc0d363c38217294a65da5cfdaa",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_4200381.jpg",
+      "source_group": "similarity_13595",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "internal_pilot_stratified",
+        "class_tricep_pushdown"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1"
+    }
+  ]
+}

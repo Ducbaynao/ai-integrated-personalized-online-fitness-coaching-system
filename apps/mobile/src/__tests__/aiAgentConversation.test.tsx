@@ -1,23 +1,34 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import renderer, { act } from 'react-test-renderer';
 import { AiAgentConversationScreen } from '@/features/ai-knowledge/AiAgentConversationScreen';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
+import { ApiError } from '@/services/apiClient';
 
 jest.mock('@/features/auth/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
 
-jest.mock('@/services/aiAgentApi', () => ({
-  aiAgentApi: {
-    createConversation: jest.fn(),
-    sendTurn: jest.fn(),
-    listConversations: jest.fn(),
-    getConversation: jest.fn(),
-    cancelTurn: jest.fn(),
-  },
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(),
 }));
+
+jest.mock('@/services/aiAgentApi', () => {
+  const actual = jest.requireActual('@/services/aiAgentApi');
+  return {
+    ...actual,
+    aiAgentApi: {
+      createConversation: jest.fn(),
+      uploadExerciseImage: jest.fn(),
+      sendTurn: jest.fn(),
+      listConversations: jest.fn(),
+      getConversation: jest.fn(),
+      cancelTurn: jest.fn(),
+    },
+  };
+});
 
 describe('AiAgentConversationScreen (AG-M4)', () => {
   beforeEach(() => {
@@ -463,5 +474,414 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
     );
     expect(historyTextsB).toContain('Theo dõi học viên B');
     expect(historyTextsB).not.toContain('Theo dõi học viên A');
+  });
+
+  it('Student picks, previews, uploads, sends exercise image turn, and renders scope limitations (IMG-09)', async () => {
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [
+        {
+          uri: 'file:///tmp/bench.jpg',
+          fileName: 'bench.jpg',
+          mimeType: 'image/jpeg',
+          fileSize: 2048,
+          width: 640,
+          height: 480,
+        },
+      ],
+    });
+    (aiAgentApi.uploadExerciseImage as jest.Mock).mockResolvedValue({
+      mediaId: 'media-bench-1',
+      sha256: 'deadbeef',
+      contentType: 'image/jpeg',
+      sizeBytes: 2048,
+    });
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-img-1',
+      actorRole: 'STUDENT',
+      subjectId: 'user-1',
+      title: 'Đây là bài tập gì?',
+      status: 'ACTIVE',
+      updatedAt: '2026-12-01T10:00:00Z',
+    });
+    (aiAgentApi.sendTurn as jest.Mock).mockResolvedValue({
+      turnId: 'turn-img-1',
+      turnIndex: 1,
+      aiRunId: 'run-img-1',
+      userMessage: 'Đây là bài tập gì trong ảnh?',
+      assistantMessage: 'Ảnh cho thấy bài plank.',
+      clarificationQuestion: null,
+      resultType: 'INFORMATION',
+      reasonCode: 'NONE',
+      citations: [],
+      proposalDraft: null,
+      attachedMediaId: 'media-bench-1',
+      status: 'SUCCEEDED',
+      createdAt: '2026-12-01T10:00:01Z',
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen />);
+    });
+
+    const attachBtn = tree.root.findByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' });
+    expect(StyleSheet.flatten(attachBtn.props.style).minHeight).toBeGreaterThanOrEqual(44);
+    await act(async () => {
+      await attachBtn.props.onPress();
+    });
+
+    expect(tree.root.findByProps({ testID: 'exercise-image-preview-card' })).toBeTruthy();
+
+    const quickChip = tree.root.findByProps({ accessibilityLabel: 'Điền nhanh câu hỏi nhận diện bài tập' });
+    await act(async () => {
+      quickChip.props.onPress();
+    });
+
+    const sendBtn = tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' });
+    expect(StyleSheet.flatten(sendBtn.props.style).minHeight).toBeGreaterThanOrEqual(44);
+    await act(async () => {
+      await sendBtn.props.onPress();
+    });
+
+    expect(aiAgentApi.uploadExerciseImage).toHaveBeenCalledWith(
+      { fileUri: 'file:///tmp/bench.jpg', fileName: 'bench.jpg', mimeType: 'image/jpeg' },
+      expect.any(AbortSignal),
+    );
+    expect(aiAgentApi.sendTurn).toHaveBeenCalledWith(
+      'conv-img-1',
+      'Đây là bài tập gì trong ảnh?',
+      expect.any(AbortSignal),
+      expect.objectContaining({ mediaId: 'media-bench-1' }),
+    );
+    expect(tree.root.findByProps({ testID: 'turn-attached-media-turn-img-1' })).toBeTruthy();
+    const limitsBox = tree.root.findByProps({ testID: 'image-recognition-limits-turn-img-1' });
+    const limitTexts = limitsBox.findAllByType(Text).map((t) => String(t.props.children)).join(' ');
+    expect(limitTexts).toContain('nhận diện tên bài tập và biến thể');
+    expect(limitTexts).toContain('trợ lý sẽ đề nghị bạn gửi ảnh khác');
+    expect(limitTexts).toContain('Không đánh giá kỹ thuật, đếm số lần tập');
+  });
+
+  it('rejects HEIC, oversize, and pixel-bomb images without calling upload API', async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen />);
+    });
+    const attachBtn = tree.root.findByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' });
+
+    // HEIC must be rejected without renaming to JPEG
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///photo.heic', fileName: 'photo.heic', mimeType: 'image/heic', fileSize: 1000 }],
+    });
+    await act(async () => {
+      await attachBtn.props.onPress();
+    });
+    expect(aiAgentApi.uploadExerciseImage).not.toHaveBeenCalled();
+    expect(tree.root.findAllByType(Text).some((t) => String(t.props.children).includes('HEIC'))).toBe(true);
+
+    // > 10 MB rejected
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///big.jpg', fileName: 'big.jpg', mimeType: 'image/jpeg', fileSize: 11 * 1024 * 1024 }],
+    });
+    await act(async () => {
+      await attachBtn.props.onPress();
+    });
+    expect(tree.root.findAllByType(Text).some((t) => String(t.props.children).includes('10 MB'))).toBe(true);
+
+    // > 4096 dimension rejected
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///bomb.png', fileName: 'bomb.png', mimeType: 'image/png', fileSize: 1024, width: 5000, height: 5000 }],
+    });
+    await act(async () => {
+      await attachBtn.props.onPress();
+    });
+    expect(tree.root.findAllByType(Text).some((t) => String(t.props.children).includes('4096'))).toBe(true);
+  });
+
+  it('handles feature-off 503 cleanly while allowing user to remove image and continue text-only', async () => {
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///tmp/squat.png', fileName: 'squat.png', mimeType: 'image/png', fileSize: 1024 }],
+    });
+    (aiAgentApi.uploadExerciseImage as jest.Mock).mockRejectedValueOnce(
+      new ApiError(503, 'Tính năng hiện đang tắt'),
+    );
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-text-fallback',
+      actorRole: 'STUDENT',
+      subjectId: 'user-1',
+      title: 'Kỹ thuật squat cơ bản?',
+      status: 'ACTIVE',
+      updatedAt: '2026-12-01T10:00:00Z',
+    });
+    (aiAgentApi.sendTurn as jest.Mock).mockResolvedValue({
+      turnId: 'turn-text-1',
+      turnIndex: 1,
+      aiRunId: 'run-text-1',
+      userMessage: 'Kỹ thuật squat cơ bản?',
+      assistantMessage: 'Giữ lưng trung tính và kiểm soát biên độ.',
+      clarificationQuestion: null,
+      resultType: 'INFORMATION',
+      reasonCode: 'NONE',
+      citations: [],
+      proposalDraft: null,
+      status: 'SUCCEEDED',
+      createdAt: '2026-12-01T10:00:02Z',
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen />);
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' }).props.onChangeText('Kỹ thuật squat cơ bản?');
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' }).props.onPress();
+    });
+
+    expect(aiAgentApi.sendTurn).not.toHaveBeenCalled();
+    expect(
+      tree.root.findAllByType(Text).some((t) => String(t.props.children).includes('bỏ ảnh để tiếp tục')),
+    ).toBe(true);
+
+    // Remove image and continue text-only
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Bỏ ảnh bài tập đã chọn' }).props.onPress();
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' }).props.onPress();
+    });
+    expect(aiAgentApi.sendTurn).toHaveBeenCalledWith(
+      'conv-text-fallback',
+      'Kỹ thuật squat cơ bản?',
+      expect.any(AbortSignal),
+      expect.not.objectContaining({ mediaId: expect.anything() }),
+    );
+  });
+
+  it('preserves operationKey and mediaId on retry, creates fresh identity on image swap, and handles 409/recovery/Trainer isolation', async () => {
+    // Trainer scoping hides exercise-image attachment
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'trainer-1', capabilities: { hasStudentProfile: false, hasTrainerProfile: true } },
+      activeCapability: 'TRAINER',
+    });
+    let trainerTree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      trainerTree = renderer.create(<AiAgentConversationScreen actorRole="TRAINER" subjectId="stu-1" />);
+    });
+    expect(
+      trainerTree.root.findAllByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' }),
+    ).toHaveLength(0);
+    await act(async () => {
+      trainerTree.unmount();
+    });
+
+    // Switch back to Student for retry, 409, image swap, and account switch tests
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'student-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
+      activeCapability: 'STUDENT',
+    });
+    (ImagePicker.launchImageLibraryAsync as jest.Mock)
+      .mockResolvedValueOnce({
+        canceled: false,
+        assets: [{ uri: 'file:///img1.jpg', fileName: 'img1.jpg', mimeType: 'image/jpeg', fileSize: 1000 }],
+      })
+      .mockResolvedValueOnce({
+        canceled: false,
+        assets: [{ uri: 'file:///img2.jpg', fileName: 'img2.jpg', mimeType: 'image/jpeg', fileSize: 1000 }],
+      });
+    (aiAgentApi.uploadExerciseImage as jest.Mock)
+      .mockResolvedValueOnce({ mediaId: 'media-1', sha256: 's1', contentType: 'image/jpeg', sizeBytes: 1000 })
+      .mockResolvedValueOnce({ mediaId: 'media-2', sha256: 's2', contentType: 'image/jpeg', sizeBytes: 1000 });
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-retry',
+      actorRole: 'STUDENT',
+      subjectId: 'student-1',
+      title: 'Nhận diện bài tập',
+      status: 'ACTIVE',
+      updatedAt: '2026-12-01T10:00:00Z',
+    });
+    (aiAgentApi.sendTurn as jest.Mock)
+      .mockRejectedValueOnce(new Error('network timeout'))
+      .mockRejectedValueOnce(new ApiError(409, 'Conflict'))
+      .mockResolvedValueOnce({
+        turnId: 'turn-swapped',
+        turnIndex: 1,
+        aiRunId: 'run-swapped',
+        userMessage: 'Nhận diện bài tập này',
+        assistantMessage: 'Ứng viên: squat',
+        clarificationQuestion: null,
+        resultType: 'INFORMATION',
+        reasonCode: 'NONE',
+        citations: [],
+        proposalDraft: null,
+        attachedMediaId: 'media-2',
+        status: 'SUCCEEDED',
+        createdAt: '2026-12-01T10:00:03Z',
+      });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen />);
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Chọn ảnh bài tập JPEG hoặc PNG' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' }).props.onChangeText('Nhận diện bài tập này');
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' }).props.onPress();
+    });
+
+    // Retry keeps exact same operationKey, turnId, and mediaId (does not re-upload media-1)
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Thử lại lượt hỏi đáp' }).props.onPress();
+    });
+    const [call1, call2] = (aiAgentApi.sendTurn as jest.Mock).mock.calls;
+    expect(call2[3]).toEqual(call1[3]);
+    expect(call2[3].mediaId).toBe('media-1');
+    expect(aiAgentApi.uploadExerciseImage).toHaveBeenCalledTimes(1);
+
+    // 409 cleared retry button; swapping image creates new operationKey and uploads media-2
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Thử lại lượt hỏi đáp' })).toHaveLength(0);
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Đổi ảnh bài tập khác' }).props.onPress();
+    });
+    await act(async () => {
+      await tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' }).props.onPress();
+    });
+    const call3 = (aiAgentApi.sendTurn as jest.Mock).mock.calls[2];
+    expect(call3[3].mediaId).toBe('media-2');
+    expect(call3[3].operationKey).not.toBe(call1[3].operationKey);
+    expect(call3[3].turnId).not.toBe(call1[3].turnId);
+
+    // Switching account clears previous turns and selected state
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'student-2', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
+      activeCapability: 'STUDENT',
+    });
+    await act(async () => {
+      tree.update(<AiAgentConversationScreen />);
+    });
+    expect(tree.root.findAllByType(Text).some((t) => String(t.props.children).includes('Ứng viên: squat'))).toBe(false);
+  });
+
+  it.each(['new turn', 'saved history'])('shows the image clarification question from %s', async (mode) => {
+    const question = 'Ảnh này chưa cho thấy đủ dấu hiệu để xác định bài tập. Bạn có thể gửi ảnh khác chụp rõ toàn thân và vị trí tay, chân không?';
+    const turn = {
+      turnId: 'ask-image', turnIndex: 1, userMessage: 'Nhận diện ảnh bài tập',
+      assistantMessage: '', clarificationQuestion: question,
+      resultType: 'CLARIFICATION_REQUIRED', reasonCode: 'CLARIFICATION_REQUIRED',
+      citations: [], attachedMediaId: 'ask-media', status: 'SUCCEEDED',
+    };
+    (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({ conversationId: 'ask-conv', turns: [turn] });
+    (aiAgentApi.createConversation as jest.Mock).mockResolvedValue({ conversationId: 'ask-conv' });
+    (aiAgentApi.sendTurn as jest.Mock).mockResolvedValue(turn);
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen initialConversationId={mode === 'saved history' ? 'ask-conv' : undefined} />);
+    });
+    if (mode === 'new turn') {
+      await act(async () => {
+        tree.root.findByProps({ placeholder: 'Nhập câu hỏi...' }).props.onChangeText('Nhận diện ảnh bài tập');
+      });
+      await act(async () => { await tree.root.findByProps({ accessibilityLabel: 'Gửi câu hỏi' }).props.onPress(); });
+      expect(aiAgentApi.sendTurn).toHaveBeenCalledTimes(1);
+    } else {
+      expect(aiAgentApi.getConversation).toHaveBeenCalled();
+      expect(aiAgentApi.sendTurn).not.toHaveBeenCalled();
+    }
+    const texts = tree.root.findAllByType(Text).map((node) => String(node.props.children));
+    expect(texts).toContain(question);
+    expect(texts.join(' ')).not.toContain('Chưa đủ dữ liệu hoặc bằng chứng hợp lệ');
+    expect(texts.join(' ')).not.toContain('gián đoạn kỹ thuật');
+    expect(texts.join(' ')).not.toContain('gpt-4.1');
+    await act(async () => { tree.unmount(); });
+  });
+
+  it('distinguishes operational overload and timeout failures from missing evidence copy', async () => {
+    (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-ops',
+      actorRole: 'STUDENT',
+      subjectId: null,
+      title: 'Kiểm tra trạng thái lỗi vận hành',
+      status: 'ACTIVE',
+      turns: [
+        {
+          turnId: 't-overload',
+          turnIndex: 1,
+          aiRunId: 'run-overload',
+          userMessage: 'Nhận diện ảnh 1',
+          assistantMessage: '',
+          clarificationQuestion: null,
+          resultType: 'INSUFFICIENT_DATA',
+          reasonCode: 'PROVIDER_ERROR',
+          citations: [],
+          proposalDraft: null,
+          attachedMediaId: 'media-1',
+          status: 'FAILED',
+          createdAt: '2026-12-01T10:00:00Z',
+        },
+        {
+          turnId: 't-timeout',
+          turnIndex: 2,
+          aiRunId: 'run-timeout',
+          userMessage: 'Nhận diện ảnh 2',
+          assistantMessage: '',
+          clarificationQuestion: null,
+          resultType: 'INSUFFICIENT_DATA',
+          reasonCode: 'TIMEOUT',
+          citations: [],
+          proposalDraft: null,
+          attachedMediaId: 'media-2',
+          status: 'FAILED',
+          createdAt: '2026-12-01T10:01:00Z',
+        },
+        {
+          turnId: 't-missing',
+          turnIndex: 3,
+          aiRunId: 'run-missing',
+          userMessage: 'Câu hỏi thiếu dữ liệu',
+          assistantMessage: '',
+          clarificationQuestion: null,
+          resultType: 'INSUFFICIENT_DATA',
+          reasonCode: 'NO_RELEVANT_EVIDENCE',
+          citations: [],
+          proposalDraft: null,
+          status: 'SUCCEEDED',
+          createdAt: '2026-12-01T10:02:00Z',
+        },
+        {
+          turnId: 't-quota', turnIndex: 4, userMessage: 'Nhận diện ảnh 4',
+          assistantMessage: 'Không thể chạy dịch vụ nhận diện ảnh bài tập do lỗi kỹ thuật.',
+          clarificationQuestion: null, resultType: 'INSUFFICIENT_DATA', reasonCode: 'PROVIDER_ERROR',
+          citations: [], proposalDraft: null, attachedMediaId: 'media-4', status: 'FAILED',
+          createdAt: '2026-12-01T10:03:00Z',
+        },
+      ],
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiAgentConversationScreen initialConversationId="conv-ops" />);
+    });
+
+    const texts = tree.root.findAllByType(Text).map((t) => String(t.props.children));
+    expect(
+      texts.some((text) =>
+        text.includes('Hệ thống phân tích đang quá tải hoặc gặp gián đoạn kỹ thuật. Vui lòng thử lại sau.'),
+      ),
+    ).toBe(true);
+    expect(texts.some((text) => text.includes('Hết thời gian xử lý yêu cầu. Vui lòng thử lại sau.'))).toBe(true);
+    expect(texts.some((text) => text.includes('Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.'))).toBe(true);
+    expect(texts).toContain('Không thể chạy dịch vụ nhận diện ảnh bài tập do lỗi kỹ thuật.');
   });
 });

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "exercise-image-h1-a-v2-1-freeze-v1",
+  "freezeStatus": "FROZEN_H1_SINGLE_FACTOR_AWAITING_APPROVAL_LIVE_OFF",
+  "frozenAtUtc": "2026-12-01T18:52:04.250144+00:00",
+  "gitHead": "521a77d",
+  "experimentType": "H1_SINGLE_FACTOR_DEV_TUNING_A_V2_1_ONLY",
+  "isDevTuningOnAnalyzedCohort": true,
+  "datasetRole": "SUPPLEMENTAL_DEV_SET_NOT_UNSEEN_HOLDOUT",
+  "liveApiDefaultEnabled": false,
+  "reconcileCalled": false,
+  "h2Executed": false,
+  "singleFactorChanged": "plank/occlusion boundary rule ONLY in _taxonomy_v2_boundary_text",
+  "sharedModelParams": {
+    "modelId": "gpt-4o-mini-2024-07-18",
+    "imageDetail": "high",
+    "temperature": 0.0,
+    "maxCompletionTokens": 300,
+    "caseCount": 75
+  },
+  "budget": {
+    "inheritancePolicy": "NONE_SEPARATE_BUDGET_REQUIRED",
+    "maxBudgetUsd": 0.5,
+    "maxRequests": 90,
+    "nominalRequests": 75,
+    "retryAllowanceRequests": 15,
+    "detailHighApproxExpectedUsd": 0.296,
+    "detailHighWorstCaseAtMaxRequestsUsd": 0.3713,
+    "detailLowApproxExpectedUsd": 0.041,
+    "detailLowWorstCaseAtMaxRequestsUsd": 0.0652
+  },
+  "frozenHashes": {
+    "cohort1ReviewedManifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+    "baselineSavedStage1Sha256": "41266449ad59538a014029b3447e9e692e75916d37e7e85bfcc47af118b0f913",
+    "promptAv2Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+    "promptAv21Sha256": "3cf624a5e6800765169f44ae3028c5ba2924e92edc56082c7f80ce2ab96fbb6e",
+    "promptDiffSha256": "733fee1852cae1ad80507956d00a1661aa9fecff8b9238ae01d910bcb5e5ceaf",
+    "systemPromptSha256": "287663f7f7ed5442e0ee94cca55256639c9a4b3be7d4df7ef13b2cb32891d448",
+    "responseSchemaV2Sha256": "aa0564998e3aea0f76f6bd103c6cd65a9617d411067ba4089c07dfe61ff4cca5"
+  },
+  "epistemicCaveats": [
+    "Dev tuning on already-analyzed 75-image Cohort 1 (valid/test UNOPENED).",
+    "Comparing a new A-v2.1 run against saved A-v2 reflects run-to-run variance even at temperature=0.0; not all diffs prove prompt causality.",
+    "Do NOT compare 70-image pilot v1 against 75-image Cohort 1 to attribute changes solely to prompt.",
+    "Separate MockTransport / offline dry-run evidence strictly from live OpenAI evidence."
+  ]
+}

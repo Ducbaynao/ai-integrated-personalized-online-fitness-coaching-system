@@ -1,0 +1,36 @@
+{
+  "runId": "internal-test-replay-20261201",
+  "runKind": "INTERNAL_TEST_REPLAY",
+  "generatedAtUtc": "2026-12-01T16:01:25.615421+00:00",
+  "gitHead": "521a77d",
+  "dataset": {
+    "fixtureKind": "INTERNAL_TEST_REPLAY",
+    "groundTruthSha256": "763babf7732cba62c8b7c605ba96f62644f7c5b4ac46b8e643d04148ac8b2aa6",
+    "testManifestSha256": "196f4566809d1c9350b9605120490477098f80c4077f118566b016616553990f",
+    "exportSummarySha256": "356e6700bc568657e38c43478ef79c4226c89a94a6ca0dbba9e4e793894e3095",
+    "labelsSha256": "4107042c9c6d0f388549b35481e6474080c4a7270802d25776d93e3ec7ec0eab",
+    "imageCount": 2775,
+    "declaredImageBytes": 185231740,
+    "sourceGroupCount": 1159,
+    "usedForTrainingTrueCount": 2775,
+    "datasetHandle": "hasyimabdillah/workoutexercises-images/versions/15",
+    "splitClaim": "AUTOMATIC_SIMILARITY_GROUPS; SOURCE/PERSON INDEPENDENCE NOT VERIFIED"
+  },
+  "model": {
+    "modelVersion": "IMAGE-001",
+    "architecture": "efficientnet_b0",
+    "device": "cpu",
+    "modelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "loadCount": 1,
+    "loadMs": 4366.273,
+    "abstentionPolicy": "NONE (top1 argmax)"
+  },
+  "runtime": {
+    "python": "3.12.10",
+    "osCpuCount": 16,
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "pillow": "11.3.0",
+    "torchThreads": 8
+  }
+}

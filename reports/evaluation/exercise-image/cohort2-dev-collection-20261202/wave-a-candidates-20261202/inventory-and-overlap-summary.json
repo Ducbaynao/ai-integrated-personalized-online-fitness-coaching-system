@@ -1,0 +1,342 @@
+{
+  "schemaVersion": "cohort2-wave-a-inventory-v1",
+  "generatedAtUtc": "2026-12-01T20:09:23.900013+00:00",
+  "scope": "TRAIN_ONLY (valid and test UNOPENED; 0 model calls; 0 paid APIs)",
+  "rawCountsByDatasetAndSourceCategory": {
+    "D1/lunge": 1245,
+    "D1/push up": 1263,
+    "D1/squat": 1266,
+    "D2/NO_ANNOTATION": 36,
+    "D2/crunches": 48,
+    "D2/jumping jacks": 72,
+    "D2/lungees": 120,
+    "D2/plank": 336,
+    "D2/pushdown": 90,
+    "D2/pushups": 237,
+    "D2/squats": 162,
+    "D2/standing": 6
+  },
+  "totalRawTrainImagesD1D2": 4881,
+  "totalRawTrainImagesD1": 3774,
+  "totalRawTrainImagesD2": 1107,
+  "prevCocoTrainImagesChecked": 851,
+  "overlaps": {
+    "exactSha256_D1_and_D2": 1,
+    "exactSha256_D1_and_PrevCocoTrain": 0,
+    "exactSha256_D2_and_PrevCocoTrain": 0,
+    "perceptualLinks_D1_vs_D2_count": 1,
+    "perceptualLinks_vs_PrevCocoTrain_count": 5,
+    "clustersExcludedDueToPrevOverlap": 281,
+    "sampleCrossD1D2Links": [
+      {
+        "d1_ref": "D1/lunge/Lunge_048_png",
+        "d2_ref": "D2/lungees/SideLunge_L_png",
+        "d_upright": 1,
+        "d_rot": 15
+      }
+    ],
+    "sampleCrossPrevLinks": [
+      {
+        "candidate_ref": "D1/lunge/lunge85_jpeg",
+        "prev_ref": "Baby/Baby_47_jpg",
+        "d_upright": 5,
+        "d_rot": 9
+      },
+      {
+        "candidate_ref": "D1/lunge/Lunge_048_png",
+        "prev_ref": "Baby/Baby_47_jpg",
+        "d_upright": 3,
+        "d_rot": 12
+      },
+      {
+        "candidate_ref": "D2/lungees/SideLunge_L_png",
+        "prev_ref": "Baby/Baby_47_jpg",
+        "d_upright": 4,
+        "d_rot": 14
+      },
+      {
+        "candidate_ref": "D1/lunge/lunge30_jpeg",
+        "prev_ref": "Squat/squat51_jpeg",
+        "d_upright": 4,
+        "d_rot": 10
+      },
+      {
+        "candidate_ref": "D1/squat/fitness-woman-doing-deep-squat-600nw-2259538399_jpg",
+        "prev_ref": "Squat/squat57_jpg",
+        "d_upright": 5,
+        "d_rot": 15
+      }
+    ]
+  },
+  "cleanSourceGroupsByProposedLabel": {
+    "OUT_OF_CATALOG:crunches": 16,
+    "OUT_OF_CATALOG:jumping_jacks": 24,
+    "OUT_OF_CATALOG:lunge": 360,
+    "OUT_OF_CATALOG:standing": 2,
+    "plank": 112,
+    "push-up": 75,
+    "squat": 416
+  },
+  "selectedCandidatesTotal": 67,
+  "selectedCandidatesByLabel": {
+    "OUT_OF_CATALOG:crunches": 6,
+    "OUT_OF_CATALOG:jumping_jacks": 6,
+    "OUT_OF_CATALOG:lunge": 8,
+    "OUT_OF_CATALOG:standing": 2,
+    "plank": 15,
+    "push-up": 15,
+    "squat": 15
+  },
+  "reviewedLabelsCount": 0,
+  "confirmedLabelsCount": 0,
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+  "originProvenanceStatus": "ROBOFLOW_UNIVERSE_CC_BY_4_0_ORIGINAL_CAPTURE_UNVERIFIED",
+  "externalReviewUiPath": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\review-ui.html",
+  "externalReviewPagesDir": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\pages",
+  "manifestPath": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\reports\\evaluation\\exercise-image\\cohort2-dev-collection-20261202\\wave-a-candidates-20261202\\candidate-manifest-67-provisional.json",
+  "manifestSha256": "ad488fb7c46fa9afadc88a61ae14140c001d76e36fee5b3e161060720da6411e",
+  "progressTable22Classes": [
+    {
+      "label": "barbell biceps curl",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "bench press",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "chest fly machine",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "deadlift",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "decline bench press",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "hammer curl",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "hip thrust",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "incline bench press",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "lat pulldown",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "lateral raise",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "leg extension",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "leg raises",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "plank",
+      "target_dev_groups": 10,
+      "raw_train_images": 336,
+      "clean_source_groups": 112,
+      "candidates_selected_for_review": 15,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Available in D1/D2 train; pushdown verified 0/30 tricep pushdown (all rooftop push-up)."
+    },
+    {
+      "label": "pull up",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "push-up",
+      "target_dev_groups": 10,
+      "raw_train_images": 1590,
+      "clean_source_groups": 75,
+      "candidates_selected_for_review": 15,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Available in D1/D2 train; pushdown verified 0/30 tricep pushdown (all rooftop push-up)."
+    },
+    {
+      "label": "romanian deadlift",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "russian twist",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "shoulder press",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "squat",
+      "target_dev_groups": 10,
+      "raw_train_images": 1428,
+      "clean_source_groups": 416,
+      "candidates_selected_for_review": 15,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Available in D1/D2 train; pushdown verified 0/30 tricep pushdown (all rooftop push-up)."
+    },
+    {
+      "label": "t bar row",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "tricep dips",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "Missing from both datasets (0 raw images)."
+    },
+    {
+      "label": "tricep pushdown",
+      "target_dev_groups": 10,
+      "raw_train_images": 0,
+      "clean_source_groups": 0,
+      "candidates_selected_for_review": 0,
+      "reviewed_count": 0,
+      "confirmed_count": 0,
+      "remaining_gap_to_target_10": 10,
+      "note": "0/30 D2 pushdown were tricep pushdown (all rooftop push-up)."
+    }
+  ]
+}

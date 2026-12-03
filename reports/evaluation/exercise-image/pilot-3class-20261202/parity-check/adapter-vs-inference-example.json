@@ -1,0 +1,538 @@
+{
+  "schemaVersion": "pilot-3class-parity-check-v1",
+  "generatedAtUtc": "2026-12-01T20:49:20.398171+00:00",
+  "manifestFile": "pilot-3class-manifest-v1.json",
+  "manifestSha256": "b97c841860bada66b5e9d8162dda8db87bc8e42190b8c267bbc62a9bdddfd0d8",
+  "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+  "referenceLabelsSha256": "4107042c9c6d0f388549b35481e6474080c4a7270802d25776d93e3ec7ec0eab",
+  "referencePreprocessSha256": "44ab46fe2da9cf3cd6c547d51a56f7cc7f9db5e9e8dd7991442b578b1b445b44",
+  "preprocessVerifiedEqual": true,
+  "labelsOrderVerifiedEqual": true,
+  "adapterLoadCount": 1,
+  "adapterLoadMs": 2657.036,
+  "sampleSize": 12,
+  "sampleCountsByClass": {
+    "plank": 4,
+    "push-up": 4,
+    "squat": 4
+  },
+  "labelAndTop3Mismatches": 0,
+  "maxAbsTensorDiff": 0.0,
+  "maxAbsTop3ScoreDiff": 0.0,
+  "conclusion": "EXACT_PARITY_VERIFIED: ExerciseImageAdapter produces identical preprocessed tensors, label order, top-1 prediction, and top-3 scores to reference inference_example.py. Low accuracy on Wave A is NOT caused by runner/mapping/preprocessing bugs.",
+  "preprocessConfig": {
+    "mode": "RGB",
+    "exif_transpose": true,
+    "resize": "preserve aspect ratio and pad to 224 square",
+    "fill": [
+      0,
+      0,
+      0
+    ],
+    "interpolation": "bilinear",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "c2cand-002",
+      "ground_truth": "plank",
+      "image_sha256": "b51d14cc10a5e17e07bd72c56758ecd406504ecb2cc9071e007bbde4a13a96e3",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "push-up",
+      "adapter_top1_score": 0.933682,
+      "reference_top1": "push-up",
+      "reference_top1_score": 0.933682,
+      "adapter_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9336819052696228
+        },
+        {
+          "label": "plank",
+          "score": 0.06449354439973831
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.001432244898751378
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9336819052696228
+        },
+        {
+          "label": "plank",
+          "score": 0.06449354439973831
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.001432244898751378
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-005",
+      "ground_truth": "plank",
+      "image_sha256": "46f81c783fd49e3ab0426dab1cddcd1a247ef5f04040c406ed628c183aedf0b2",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "leg raises",
+      "adapter_top1_score": 0.991756,
+      "reference_top1": "leg raises",
+      "reference_top1_score": 0.991756,
+      "adapter_top3": [
+        {
+          "label": "leg raises",
+          "score": 0.9917557239532471
+        },
+        {
+          "label": "plank",
+          "score": 0.003517787903547287
+        },
+        {
+          "label": "push-up",
+          "score": 0.003091157414019108
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "leg raises",
+          "score": 0.9917557239532471
+        },
+        {
+          "label": "plank",
+          "score": 0.003517787903547287
+        },
+        {
+          "label": "push-up",
+          "score": 0.003091157414019108
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-009",
+      "ground_truth": "plank",
+      "image_sha256": "567e95f76582ce0648f303d4bbca4478b6c3bbd477de177149d98bd9e3a834b6",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "push-up",
+      "adapter_top1_score": 0.700186,
+      "reference_top1": "push-up",
+      "reference_top1_score": 0.700186,
+      "adapter_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7001861929893494
+        },
+        {
+          "label": "plank",
+          "score": 0.23111532628536224
+        },
+        {
+          "label": "russian twist",
+          "score": 0.02541101537644863
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7001861929893494
+        },
+        {
+          "label": "plank",
+          "score": 0.23111532628536224
+        },
+        {
+          "label": "russian twist",
+          "score": 0.02541101537644863
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-014",
+      "ground_truth": "plank",
+      "image_sha256": "f39d62d440a5e9a448c8adc83b67f0e5bf7f076af06666d58a34067addc5270a",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "push-up",
+      "adapter_top1_score": 0.997957,
+      "reference_top1": "push-up",
+      "reference_top1_score": 0.997957,
+      "adapter_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9979568719863892
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0011557445395737886
+        },
+        {
+          "label": "plank",
+          "score": 0.0008732810965739191
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9979568719863892
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0011557445395737886
+        },
+        {
+          "label": "plank",
+          "score": 0.0008732810965739191
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-015",
+      "ground_truth": "push-up",
+      "image_sha256": "a0ae199f9cf134550a1500f1e41bf460ad2d924b7c0a4ed1784a09a87b88eb02",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "tricep dips",
+      "adapter_top1_score": 0.818508,
+      "reference_top1": "tricep dips",
+      "reference_top1_score": 0.818508,
+      "adapter_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.8185080885887146
+        },
+        {
+          "label": "plank",
+          "score": 0.07267080247402191
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.03795972093939781
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.8185080885887146
+        },
+        {
+          "label": "plank",
+          "score": 0.07267080247402191
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.03795972093939781
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-018",
+      "ground_truth": "push-up",
+      "image_sha256": "58cb83e136f6789792dc3eb048a2dd32cfd4f821c8f05847a6dc3fc6a2fafc89",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "plank",
+      "adapter_top1_score": 0.966789,
+      "reference_top1": "plank",
+      "reference_top1_score": 0.966789,
+      "adapter_top3": [
+        {
+          "label": "plank",
+          "score": 0.9667887091636658
+        },
+        {
+          "label": "push-up",
+          "score": 0.03311693295836449
+        },
+        {
+          "label": "russian twist",
+          "score": 5.983140363241546e-05
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "plank",
+          "score": 0.9667887091636658
+        },
+        {
+          "label": "push-up",
+          "score": 0.03311693295836449
+        },
+        {
+          "label": "russian twist",
+          "score": 5.983140363241546e-05
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-022",
+      "ground_truth": "push-up",
+      "image_sha256": "7641f82ebd34c8eca49ad0e8af3129b42ab5ecd92789dc98447a11c783f8773e",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "plank",
+      "adapter_top1_score": 0.919234,
+      "reference_top1": "plank",
+      "reference_top1_score": 0.919234,
+      "adapter_top3": [
+        {
+          "label": "plank",
+          "score": 0.919234037399292
+        },
+        {
+          "label": "push-up",
+          "score": 0.07060729712247849
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.009290691465139389
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "plank",
+          "score": 0.919234037399292
+        },
+        {
+          "label": "push-up",
+          "score": 0.07060729712247849
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.009290691465139389
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-030",
+      "ground_truth": "push-up",
+      "image_sha256": "8a6c956255fab27471289c237980ea456a7c13340efdac98a9d17b45a86ef7ff",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "plank",
+      "adapter_top1_score": 0.705976,
+      "reference_top1": "plank",
+      "reference_top1_score": 0.705976,
+      "adapter_top3": [
+        {
+          "label": "plank",
+          "score": 0.7059755921363831
+        },
+        {
+          "label": "push-up",
+          "score": 0.29007723927497864
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.0021681415382772684
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "plank",
+          "score": 0.7059755921363831
+        },
+        {
+          "label": "push-up",
+          "score": 0.29007723927497864
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.0021681415382772684
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-031",
+      "ground_truth": "squat",
+      "image_sha256": "6a805e03a7513d190391a41d73a84abe7346202b224dd7732b93dbf3651266a1",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "t bar row",
+      "adapter_top1_score": 0.765389,
+      "reference_top1": "t bar row",
+      "reference_top1_score": 0.765389,
+      "adapter_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7653890252113342
+        },
+        {
+          "label": "leg raises",
+          "score": 0.07344959676265717
+        },
+        {
+          "label": "push-up",
+          "score": 0.06422745436429977
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7653890252113342
+        },
+        {
+          "label": "leg raises",
+          "score": 0.07344959676265717
+        },
+        {
+          "label": "push-up",
+          "score": 0.06422745436429977
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-034",
+      "ground_truth": "squat",
+      "image_sha256": "354bcc5fa5ce06d37552b851cfe327368b024d5f6a30bfb5917cdd7fa0e4b62d",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "plank",
+      "adapter_top1_score": 0.531944,
+      "reference_top1": "plank",
+      "reference_top1_score": 0.531944,
+      "adapter_top3": [
+        {
+          "label": "plank",
+          "score": 0.531943678855896
+        },
+        {
+          "label": "push-up",
+          "score": 0.19974319636821747
+        },
+        {
+          "label": "russian twist",
+          "score": 0.17699863016605377
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "plank",
+          "score": 0.531943678855896
+        },
+        {
+          "label": "push-up",
+          "score": 0.19974319636821747
+        },
+        {
+          "label": "russian twist",
+          "score": 0.17699863016605377
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-038",
+      "ground_truth": "squat",
+      "image_sha256": "7a4299335ed5d0b7aa09344f9ab123b65840e9cf51d88d7f653a090e2b42cd60",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "lat pulldown",
+      "adapter_top1_score": 0.833911,
+      "reference_top1": "lat pulldown",
+      "reference_top1_score": 0.833911,
+      "adapter_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.8339110612869263
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.08668003976345062
+        },
+        {
+          "label": "bench press",
+          "score": 0.07228629291057587
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.8339110612869263
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.08668003976345062
+        },
+        {
+          "label": "bench press",
+          "score": 0.07228629291057587
+        }
+      ]
+    },
+    {
+      "case_id": "c2cand-067",
+      "ground_truth": "squat",
+      "image_sha256": "eb783ad203a8e87d8351d760bd34e8ebb123d5bcc3d029a172b97724fc337ba9",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top1_match": true,
+      "top3_labels_match": true,
+      "adapter_top1": "deadlift",
+      "adapter_top1_score": 0.578217,
+      "reference_top1": "deadlift",
+      "reference_top1_score": 0.578217,
+      "adapter_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.5782174468040466
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.35407954454421997
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.029190793633461
+        }
+      ],
+      "reference_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.5782174468040466
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.35407954454421997
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.029190793633461
+        }
+      ]
+    }
+  ]
+}

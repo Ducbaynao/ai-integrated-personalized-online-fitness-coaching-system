@@ -24,7 +24,7 @@ export function TrainerDirectoryScreen() {
     if (result.relationship) router.replace(`/coaching/${result.relationship.id}` as never);
   }});
   return <ScrollView testID="trainer-directory-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}
-    refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}>
+    refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={async () => { await query.refetch(); }} />}>
     <Text style={[styles.title, { color: theme.textPrimary }]}>Tìm huấn luyện viên</Text>
     <Text style={[styles.label, { color: theme.textPrimary }]}>Tên hiển thị</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ liệt kê huấn luyện viên đã được Admin xác minh và đang mở nhận học viên.</Text>

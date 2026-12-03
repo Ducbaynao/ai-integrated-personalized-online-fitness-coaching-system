@@ -669,7 +669,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
         visible={decisionModalVisible && isMatchingProposal && !isDisplayLoading}
         transparent
         animationType="fade"
-        onRequestClose={() => !isSubmitting && setDecisionModalVisible(false)}>
+        onRequestClose={() => { if (!isSubmitting) setDecisionModalVisible(false); }}>
         <View style={styles.modalOverlay}>
           <View
             style={[

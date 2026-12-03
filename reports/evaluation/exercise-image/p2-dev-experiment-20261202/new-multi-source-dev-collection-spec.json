@@ -1,0 +1,38 @@
+{
+  "specVersion": "new-multi-source-dev-v2",
+  "purpose": "Expand beyond 2/22 classes and Roboflow 640x640 stretch before production threshold or holdout freeze",
+  "targetTotalImages": 280,
+  "knownTarget": {
+    "classes": 22,
+    "perClass": 10,
+    "total": 220,
+    "requirements": [
+      "natural phone aspect ratios (non-stretched)",
+      "barbell + bodyweight squat",
+      "multi-angle plank (front/45deg/side-view prone)",
+      "explicit consent_reference",
+      "independent dual-specialist labels"
+    ]
+  },
+  "unknownAndAmbiguousTarget": {
+    "total": 60,
+    "breakdown": {
+      "OUT_OF_CATALOG:side_plank_multi_angle": 15,
+      "OUT_OF_CATALOG:gym_near_variants": 25,
+      "AMBIGUOUS_OR_UNREADABLE": 20
+    },
+    "gymNearVariantExamples": [
+      "dumbbell fly",
+      "cable fly",
+      "lunges",
+      "bulgarian split squat",
+      "leg press",
+      "kettlebell swing",
+      "glute bridge",
+      "seated cable row",
+      "bicycle crunch",
+      "bent-over dumbbell row"
+    ]
+  },
+  "hardExclusionConstraint": "Disjoint source_group and image_sha256 from fitness.v1i.coco AND IMAGE-001_test_set."
+}

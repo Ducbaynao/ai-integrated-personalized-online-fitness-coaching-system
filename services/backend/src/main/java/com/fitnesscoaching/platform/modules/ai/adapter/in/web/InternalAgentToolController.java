@@ -5,7 +5,9 @@ import com.fitnesscoaching.platform.modules.ai.adapter.out.client.AiServicePrope
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentToolGatewayService;
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentToolGatewayService.ToolCallInput;
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentToolGatewayService.ToolCallOutput;
+import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort.AuthorizedMediaBytes;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -109,5 +111,20 @@ public class InternalAgentToolController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(gatewayService.prepareReschedule(input));
+    }
+
+    @PostMapping("/exercise-image-bytes")
+    public ResponseEntity<byte[]> exerciseImageBytes(
+            @RequestHeader(value = "X-Internal-Service-Key", required = false) String internalKey,
+            @RequestBody ToolCallInput input
+    ) {
+        if (!isAuthorizedKey(internalKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        AuthorizedMediaBytes media = gatewayService.getExerciseImageBytes(input);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(media.contentType()))
+                .header("X-Media-Sha256", media.sha256())
+                .body(media.bytes());
     }
 }

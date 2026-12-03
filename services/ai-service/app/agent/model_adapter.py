@@ -18,6 +18,7 @@ from app.agent.schemas import (
 )
 from app.agent.tools import READ_TOOLS, TOOL_OPENAI_DEFINITIONS
 from app.core.config import settings
+from app.services.exercise_image_vision import is_valid_exercise_label
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +39,13 @@ AGENT_FINAL_RESPONSE_SCHEMA: dict[str, Any] = {
             },
             "answerBasis": {
                 "type": "string",
-                "enum": ["KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE", "NONE"],
+                "enum": [
+                    "KNOWLEDGE_CITATIONS",
+                    "DOMAIN_DATA_OBSERVED",
+                    "EXERCISE_IMAGE_OBSERVED",
+                    "DATA_UNAVAILABLE_NOTICE",
+                    "NONE",
+                ],
             },
             "answer": {
                 "type": "string",
@@ -82,7 +89,13 @@ class AgentDecision:
     clarification_question: str | None = None
     answer: str = ""
     result_type: Literal["INFORMATION", "PROPOSAL_DRAFT", "INSUFFICIENT_DATA", "BLOCKED"] = "INFORMATION"
-    answer_basis: Literal["KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE", "NONE"] = "NONE"
+    answer_basis: Literal[
+        "KNOWLEDGE_CITATIONS",
+        "DOMAIN_DATA_OBSERVED",
+        "EXERCISE_IMAGE_OBSERVED",
+        "DATA_UNAVAILABLE_NOTICE",
+        "NONE",
+    ] = "NONE"
     reason_code: str = "NONE"
     cited_chunk_keys: list[str] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
@@ -92,7 +105,13 @@ class AgentDecision:
 class AgentFinalOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     resultType: Literal["INFORMATION", "CLARIFICATION_REQUIRED", "INSUFFICIENT_DATA", "BLOCKED"]
-    answerBasis: Literal["KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE", "NONE"] = "NONE"
+    answerBasis: Literal[
+        "KNOWLEDGE_CITATIONS",
+        "DOMAIN_DATA_OBSERVED",
+        "EXERCISE_IMAGE_OBSERVED",
+        "DATA_UNAVAILABLE_NOTICE",
+        "NONE",
+    ] = "NONE"
     answer: str = Field(max_length=4000)
     clarificationQuestion: str | None = Field(max_length=4000)
     citedChunkKeys: list[str] = Field(max_length=40)
@@ -168,6 +187,20 @@ class SimulatedAgentModelAdapter:
         allowed = set(request.binding.allowedActions)
 
         if (
+            settings.ai_exercise_image_enabled
+            and request.binding.attachedMediaId is not None
+            and "recognize_exercise_image" in allowed
+            and "recognize_exercise_image" not in called_tools
+        ):
+            return AgentDecision(
+                kind="TOOL_CALL",
+                tool_call=ToolCallRequest(
+                    toolName="recognize_exercise_image",
+                    arguments={"mediaId": str(request.binding.attachedMediaId)},
+                ),
+            )
+
+        if (
             any(k in lower for k in ("tiến độ", "progress", "tuần qua", "tập được"))
             and "get_progress_summary" not in called_tools
             and (not allowed or "get_progress_summary" in allowed)
@@ -199,6 +232,7 @@ class SimulatedAgentModelAdapter:
 
         if (
             "search_knowledge" not in called_tools
+            and "recognize_exercise_image" not in called_tools
             and (
                 not observations
                 or any(k in lower for k in ("kỹ thuật", "nguyên tắc", "creatine", "protein", "who", "issn", "tập"))
@@ -209,6 +243,17 @@ class SimulatedAgentModelAdapter:
                 kind="TOOL_CALL",
                 tool_call=ToolCallRequest(toolName="search_knowledge", arguments={"query": msg[:300], "limit": 5}),
             )
+
+        image_obs = next(
+            (o for o in observations if o.toolName == "recognize_exercise_image" and o.status == "OK"),
+            None,
+        )
+        if image_obs:
+            return _build_decision_from_image_observation(image_obs)
+
+        image_err = _find_operational_image_failure(observations)
+        if image_err is not None:
+            return _build_decision_from_image_error(image_err)
 
         search_obs = next((o for o in observations if o.toolName == "search_knowledge" and o.status == "OK"), None)
         if search_obs:
@@ -246,6 +291,90 @@ class SimulatedAgentModelAdapter:
             missing_data=["Chưa tìm thấy bằng chứng hoặc dữ liệu đủ điều kiện trong phạm vi được phép."],
             limitations=["Không tự suy đoán khi thiếu dữ liệu."],
         )
+
+
+def _build_decision_from_image_observation(image_obs: ToolObservation) -> AgentDecision:
+    """Convert single-turn LLM Vision ToolObservation into safe final AgentDecision."""
+    decision = str(image_obs.data.get("decision") or "")
+    label = image_obs.data.get("predictedLabel")
+    base_limits = [
+        "Tên bài tập được nhận diện từ ảnh; chưa đối chiếu với danh mục bài tập của hệ thống.",
+        "Không đánh giá kỹ thuật, đếm số lần tập hoặc xác nhận hoàn thành buổi tập từ ảnh này.",
+    ]
+    display_labels = {"plank": "plank", "push-up": "chống đẩy (push-up)", "squat": "squat"}
+
+    if decision == "SUPPORTED" and is_valid_exercise_label(label):
+        return AgentDecision(
+            kind="FINAL",
+            result_type="INFORMATION",
+            answer_basis="EXERCISE_IMAGE_OBSERVED",
+            reason_code="NONE",
+            answer=f"Ảnh cho thấy bài {display_labels.get(label, label)}.",
+            limitations=base_limits,
+        )
+
+    if decision == "OUT_OF_SCOPE":
+        return AgentDecision(
+            kind="FINAL",
+            result_type="INFORMATION",
+            answer_basis="EXERCISE_IMAGE_OBSERVED",
+            reason_code="NONE",
+            answer=(
+                "Ảnh này không cho thấy hoạt động tập luyện có thể nhận diện. "
+                "Bạn có thể gửi ảnh người đang thực hiện bài tập."
+            ),
+            limitations=base_limits,
+        )
+
+    # Use the existing persisted clarification contract, rather than dropping the
+    # visual uncertainty into missingData (which conversation history does not store).
+    # Provider diagnostics remain in the observation; never expose raw English or
+    # assume that an uncertain image is blurry or necessarily a particular exercise.
+    return AgentDecision(
+        kind="CLARIFY",
+        clarification_question=(
+            "Ảnh này chưa cho thấy đủ dấu hiệu để xác định bài tập. "
+            "Bạn có thể gửi ảnh khác chụp rõ toàn thân và vị trí tay, chân ở góc ngang, "
+            "ưu tiên tư thế đặc trưng của động tác không?"
+        ),
+    )
+
+
+def _build_decision_from_image_error(image_err: ToolObservation) -> AgentDecision:
+    """Convert operational recognize_exercise_image error into fail-closed INSUFFICIENT_DATA."""
+    reason = "TIMEOUT" if image_err.data.get("reasonCode") == "TIMEOUT" else "PROVIDER_ERROR"
+    retryable = bool(image_err.data.get("retryable", False))
+    missing_msg = (
+        "Hết thời gian chờ hoặc xử lý nhận diện ảnh bài tập; hệ thống chưa thể hoàn tất phân tích."
+        if reason == "TIMEOUT"
+        else (
+            "Dịch vụ nhận diện ảnh bài tập đang quá tải; vui lòng thử lại sau."
+            if retryable
+            else "Không thể chạy dịch vụ nhận diện ảnh bài tập do lỗi kỹ thuật."
+        )
+    )
+    return AgentDecision(
+        kind="FINAL",
+        result_type="INSUFFICIENT_DATA",
+        reason_code=reason,
+        answer=missing_msg,
+        missing_data=[missing_msg],
+        limitations=["Không suy đoán nhãn bài tập khi công cụ nhận diện ảnh gặp sự cố vận hành."],
+    )
+
+
+def _find_operational_image_failure(observations: list[ToolObservation]) -> ToolObservation | None:
+    """Return latest operational ERROR observation for recognize_exercise_image if no OK prediction succeeded."""
+    if any(o.toolName == "recognize_exercise_image" and o.status == "OK" for o in observations):
+        return None
+    for obs in reversed(observations):
+        if (
+            obs.toolName == "recognize_exercise_image"
+            and obs.status == "ERROR"
+            and bool(obs.data.get("operationalFailure"))
+        ):
+            return obs
+    return None
 
 
 def _extract_allowed_citation_keys(observations: list[ToolObservation]) -> list[str]:
@@ -362,6 +491,32 @@ class OpenAiAgentModelAdapter:
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY is not configured")
 
+        # Single-turn LLM Vision default in production (when no test transport overrides decide_next):
+        # route directly to recognize_exercise_image on turn 0 and synthesize FINAL directly from its observation.
+        if self._transport is None:
+            image_obs = next(
+                (o for o in observations if o.toolName == "recognize_exercise_image" and o.status == "OK"),
+                None,
+            )
+            if image_obs is not None:
+                return _build_decision_from_image_observation(image_obs)
+            image_err = _find_operational_image_failure(observations)
+            if image_err is not None:
+                return _build_decision_from_image_error(image_err)
+            if (
+                not observations
+                and settings.ai_exercise_image_enabled
+                and request.binding.attachedMediaId is not None
+                and "recognize_exercise_image" in (request.binding.allowedActions or [])
+            ):
+                return AgentDecision(
+                    kind="TOOL_CALL",
+                    tool_call=ToolCallRequest(
+                        toolName="recognize_exercise_image",
+                        arguments={"mediaId": str(request.binding.attachedMediaId)},
+                    ),
+                )
+
         allowed_citation_keys = _extract_allowed_citation_keys(observations)
         messages: list[dict[str, Any]] = [
             {
@@ -382,7 +537,9 @@ class OpenAiAgentModelAdapter:
             obs_text = json.dumps(serialized_obs, ensure_ascii=False, separators=(",", ":"))
             messages.append({"role": "user", "content": wrap_untrusted_data("TOOL_OBSERVATIONS", obs_text)})
 
-        allowed_names = set(request.binding.allowedActions) if request.binding.allowedActions else READ_TOOLS
+        allowed_names = set(request.binding.allowedActions) if request.binding.allowedActions else set(READ_TOOLS)
+        if not (settings.ai_exercise_image_enabled and request.binding.attachedMediaId is not None):
+            allowed_names.discard("recognize_exercise_image")
         allowed_defs = [
             d
             for d in TOOL_OPENAI_DEFINITIONS

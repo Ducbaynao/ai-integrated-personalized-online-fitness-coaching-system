@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "pilot-3class-aba2c-protocol-draft-v2",
+  "generatedAtUtc": "2026-12-02T07:57:03.590698+00:00",
+  "status": "DRAFT_PROPOSED_NOT_ACTIVE_AND_NOT_EXECUTED",
+  "paidApiCalled": false,
+  "armsDefinition": {
+    "A": {
+      "role": "Baseline Independent Vision LLM (Stage 1, v2 schema/prompt)",
+      "seesClassifierB": false,
+      "llmCalls": "N (executed once and reused by A, A2, and C)"
+    },
+    "B": {
+      "role": "IMAGE-001 Frozen CPU Baseline (22-class EfficientNet-B0 mapped to 3-class scope)",
+      "llmCalls": 0
+    },
+    "A2": {
+      "role": "Matched 2-Turn LLM Control WITHOUT Classifier B",
+      "routingTrigger": "EXACT SAME subset k where consensus_skip(Stage1, B) == False",
+      "seesClassifierB": false,
+      "promptRuleParity": "EXACT SAME rules, Stage-1 summary, and verification instruction as Arm C; omits ONLY IMAGE-001 outputs",
+      "llmCallsIncrementalOverA": "k (<= N)"
+    },
+    "C": {
+      "role": "Two-Step Vision-Reconcile WITH Classifier B",
+      "routingTrigger": "EXACT SAME subset k where consensus_skip(Stage1, B) == False",
+      "seesClassifierB": true,
+      "llmCallsIncrementalOverA": "k (<= N)"
+    }
+  },
+  "consensusSkipCondition": "Stage1.terminal_status == 'OK' and Stage1.decision == 'SUPPORTED' and B.operational_status == 'OK' and B.scope_decision == 'SUPPORTED' and Stage1.predicted_label == B.scope_predicted_label",
+  "primaryHypothesisTests": {
+    "A2_minus_A": "Pure effect of 2nd-pass visual re-inspection without classifier B.",
+    "C_minus_A2": "ISOLATED causal effect of IMAGE-001 classifier signals (equal passes, equal routing subset k, equal base prompt).",
+    "C_minus_A": "End-to-end hybrid gain over single-pass LLM (must be decomposed into [A2 - A] + [C - A2])."
+  },
+  "draftPromptsAndSchemaHashes": {
+    "v2SystemPromptSha256": "dee634f9bc2bde87e8dbf6697954166d2f16e546ade0c6aba6c24dae9f3d1ecf",
+    "v2SchemaName": "exercise_image_3class_pilot_v2_draft_prediction",
+    "v2SchemaSha256": "9b1cd2f2d764ada22e62540bd5b80bb4a944f5523ad57acaa5ac320ede3ade60",
+    "v2Stage1PromptSha256": "1392e6e2a3ff2f337775c289bdf4b6603a6e43defe45ec50aee25b8922ca4fde",
+    "v2SchemaFieldOrder": [
+      "observed_exercise",
+      "reasoning_brief",
+      "decision",
+      "predicted_label",
+      "out_of_scope_detail",
+      "ask_reason",
+      "top3"
+    ]
+  },
+  "samplePrompts": {
+    "stage1_arm_a_v2": "Classify the primary gym exercise under 3-class pilot taxonomy IMAGE-001-3class-pilot-v1 (v2 draft).\nSupported product classes (exact strings only): [plank, push-up, squat].\n1) 'plank': prone body (chest/abdomen/hips/toes facing downward toward the floor) holding straight alignment on two forearms (forearm plank) OR static straight arms (high plank). Side camera angles (45-90 deg) of a prone plank STILL belong to 'plank' even when the far arm is partially occluded. (If a straight-arm prone image shows clear static plank context/cue, use 'plank'; if it clearly belongs to an active push-up lowering/pressing context, use 'push-up'; if a single frame with locked elbows lacks discriminating cues between static high plank and top of push-up, set decision='ASK'. reverse plank (facing upward) is OUT_OF_SCOPE; wall plank is OUT_OF_SCOPE).\n2) 'push-up': prone hands supporting torso with visibly bent elbows or clear pressing/lowering chest phase (includes standard, knee, incline hands push-up; wall push-up is OUT_OF_SCOPE).\n3) 'squat': bilateral hip-and-knee flexion with both feet planted on the floor. INCLUDES ALL DEPTHS AND WEIGHTED SQUAT VARIANTS: bodyweight squat, deep/mobility squat, wide-stance / sumo / plie squat, goblet / dumbbell squat, and barbell back / front squat.\nOUT_OF_SCOPE vs ASK boundaries:\n- Set decision='OUT_OF_SCOPE', predicted_label=null, fill out_of_scope_detail ONLY when a movement/pose is CLEARLY identifiable as an unsupported exercise (e.g. lateral side plank rotated ~90 deg onto ONE forearm/hand, lunge/split squat, crunches, jumping jacks, yoga poses such as upward plank/Purvottanasana or locust/cobra/child, handstand/inverted hold, bird-dog, dumbbell deadlift hip-hinge, or clearly upright standing idle).\n- Set decision='ASK', predicted_label=null, fill ask_reason when visual evidence is insufficient to tell reliably (severe darkness/underexposure, motion blur, tiny/distant subject, sideways 90deg orientation ambiguity, heavy occlusion, or ambiguous static high-plank vs top-of-push-up / dumbbell squat vs deadlift). NEVER downgrade an unreadable/dark/blurry image into OUT_OF_SCOPE unless a different unsupported exercise is clearly visible.\nNote on sideways orientation or multi-panel collages: if the exercise itself is unmistakable (e.g. a rotated photo clearly showing bilateral squat, or a multi-frame push-up sequence), classify it as that exercise rather than rejecting for layout alone.\n\nFirst state what posture/joints you observe in observed_exercise and reasoning_brief, then emit decision and predicted_label in strict JSON matching schema exercise_image_3class_pilot_v2_draft_prediction.",
+    "stage2_arm_a2_without_b_example": "Classify the primary gym exercise under 3-class pilot taxonomy IMAGE-001-3class-pilot-v1 (v2 draft).\nSupported product classes (exact strings only): [plank, push-up, squat].\n1) 'plank': prone body (chest/abdomen/hips/toes facing downward toward the floor) holding straight alignment on two forearms (forearm plank) OR static straight arms (high plank). Side camera angles (45-90 deg) of a prone plank STILL belong to 'plank' even when the far arm is partially occluded. (If a straight-arm prone image shows clear static plank context/cue, use 'plank'; if it clearly belongs to an active push-up lowering/pressing context, use 'push-up'; if a single frame with locked elbows lacks discriminating cues between static high plank and top of push-up, set decision='ASK'. reverse plank (facing upward) is OUT_OF_SCOPE; wall plank is OUT_OF_SCOPE).\n2) 'push-up': prone hands supporting torso with visibly bent elbows or clear pressing/lowering chest phase (includes standard, knee, incline hands push-up; wall push-up is OUT_OF_SCOPE).\n3) 'squat': bilateral hip-and-knee flexion with both feet planted on the floor. INCLUDES ALL DEPTHS AND WEIGHTED SQUAT VARIANTS: bodyweight squat, deep/mobility squat, wide-stance / sumo / plie squat, goblet / dumbbell squat, and barbell back / front squat.\nOUT_OF_SCOPE vs ASK boundaries:\n- Set decision='OUT_OF_SCOPE', predicted_label=null, fill out_of_scope_detail ONLY when a movement/pose is CLEARLY identifiable as an unsupported exercise (e.g. lateral side plank rotated ~90 deg onto ONE forearm/hand, lunge/split squat, crunches, jumping jacks, yoga poses such as upward plank/Purvottanasana or locust/cobra/child, handstand/inverted hold, bird-dog, dumbbell deadlift hip-hinge, or clearly upright standing idle).\n- Set decision='ASK', predicted_label=null, fill ask_reason when visual evidence is insufficient to tell reliably (severe darkness/underexposure, motion blur, tiny/distant subject, sideways 90deg orientation ambiguity, heavy occlusion, or ambiguous static high-plank vs top-of-push-up / dumbbell squat vs deadlift). NEVER downgrade an unreadable/dark/blurry image into OUT_OF_SCOPE unless a different unsupported exercise is clearly visible.\nNote on sideways orientation or multi-panel collages: if the exercise itself is unmistakable (e.g. a rotated photo clearly showing bilateral squat, or a multi-frame push-up sequence), classify it as that exercise rather than rejecting for layout alone.\n\nIndependent Step-1 visual assessment: [decision=ASK, predicted_label=None, observed_exercise=dark squatting silhouette].\nSecond-pass verification instruction (same across Arms A2 and C): Re-inspect the ORIGINAL IMAGE carefully against the rules above. Correct Step-1 if an included variant (such as deep squat, wide-stance/sumo/plie squat, dumbbell/barbell squat, or prone straight-arm high plank) was mistakenly excluded, OR if an unclear dark/blurry frame needs 'ASK'. No external classifier output is provided in this control arm.\nFirst write observed_exercise and reasoning_brief, then emit decision and predicted_label in strict JSON matching schema exercise_image_3class_pilot_v2_draft_prediction.",
+    "stage2_arm_c_with_b_example": "Classify the primary gym exercise under 3-class pilot taxonomy IMAGE-001-3class-pilot-v1 (v2 draft).\nSupported product classes (exact strings only): [plank, push-up, squat].\n1) 'plank': prone body (chest/abdomen/hips/toes facing downward toward the floor) holding straight alignment on two forearms (forearm plank) OR static straight arms (high plank). Side camera angles (45-90 deg) of a prone plank STILL belong to 'plank' even when the far arm is partially occluded. (If a straight-arm prone image shows clear static plank context/cue, use 'plank'; if it clearly belongs to an active push-up lowering/pressing context, use 'push-up'; if a single frame with locked elbows lacks discriminating cues between static high plank and top of push-up, set decision='ASK'. reverse plank (facing upward) is OUT_OF_SCOPE; wall plank is OUT_OF_SCOPE).\n2) 'push-up': prone hands supporting torso with visibly bent elbows or clear pressing/lowering chest phase (includes standard, knee, incline hands push-up; wall push-up is OUT_OF_SCOPE).\n3) 'squat': bilateral hip-and-knee flexion with both feet planted on the floor. INCLUDES ALL DEPTHS AND WEIGHTED SQUAT VARIANTS: bodyweight squat, deep/mobility squat, wide-stance / sumo / plie squat, goblet / dumbbell squat, and barbell back / front squat.\nOUT_OF_SCOPE vs ASK boundaries:\n- Set decision='OUT_OF_SCOPE', predicted_label=null, fill out_of_scope_detail ONLY when a movement/pose is CLEARLY identifiable as an unsupported exercise (e.g. lateral side plank rotated ~90 deg onto ONE forearm/hand, lunge/split squat, crunches, jumping jacks, yoga poses such as upward plank/Purvottanasana or locust/cobra/child, handstand/inverted hold, bird-dog, dumbbell deadlift hip-hinge, or clearly upright standing idle).\n- Set decision='ASK', predicted_label=null, fill ask_reason when visual evidence is insufficient to tell reliably (severe darkness/underexposure, motion blur, tiny/distant subject, sideways 90deg orientation ambiguity, heavy occlusion, or ambiguous static high-plank vs top-of-push-up / dumbbell squat vs deadlift). NEVER downgrade an unreadable/dark/blurry image into OUT_OF_SCOPE unless a different unsupported exercise is clearly visible.\nNote on sideways orientation or multi-panel collages: if the exercise itself is unmistakable (e.g. a rotated photo clearly showing bilateral squat, or a multi-frame push-up sequence), classify it as that exercise rather than rejecting for layout alone.\n\nIndependent Step-1 visual assessment: [decision=ASK, predicted_label=None, observed_exercise=dark squatting silhouette].\nSecond-pass verification instruction (same across Arms A2 and C): Re-inspect the ORIGINAL IMAGE carefully against the rules above. Correct Step-1 if an included variant (such as deep squat, wide-stance/sumo/plie squat, dumbbell/barbell squat, or prone straight-arm high plank) was mistakenly excluded, OR if an unclear dark/blurry frame needs 'ASK'. Auxiliary local classifier IMAGE-001 (frozen 22-class EfficientNet-B0, top-3 scoreType=uncalibrated_softmax): [russian twist:0.9395]; 3-class raw mapping: [scope_decision=OUT_OF_SCOPE, scope_predicted_label=None, raw_top1_outside_3class=russian twist]. CRITICAL GUARD: IMAGE-001 cannot output OUT_OF_SCOPE or ASK and suffers severe domain shift/OOC overconfidence. Trust DIRECT VISUAL EVIDENCE in the original image over IMAGE-001. Never change an unreadable/dark 'ASK' image into OUT_OF_SCOPE solely because IMAGE-001 predicted one of its 22 gym classes.\nFirst write observed_exercise and reasoning_brief, then emit decision and predicted_label in strict JSON matching schema exercise_image_3class_pilot_v2_draft_prediction."
+  },
+  "datasetReadinessSummary": {
+    "currentV3Shortfalls": {
+      "forearmPlankObserved": 0,
+      "askTotal": 0
+    },
+    "proposedInventoryFromTrain": {
+      "cleanReviewedPrevPlanksAvailableForDev": 28,
+      "remainingD2PlankGroupsNeedingVisualFilter": 98,
+      "remainingNewAskNeededMinMax": [
+        3,
+        8
+      ]
+    }
+  }
+}

@@ -69,6 +69,19 @@
           },
           "title": "Allowedsourceids",
           "type": "array"
+        },
+        "attachedMediaId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attachedmediaid"
         }
       },
       "required": [

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "pilot-3class-holdout-manifest-v1",
+  "manifestVersion": "3class-pilot-v2_1-holdout-TEMPLATE",
+  "lockedCandidates": [
+    "A2_v2_1",
+    "C_v2_1"
+  ],
+  "execV2CompositeSha256": "cb5fbe2c7d834643be8fd3cf0ac973ae4214c54fddaae51442ebacc7779dfaec",
+  "validAndTestSealed": true,
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+  "reviewerProtocol": "BLIND_DUAL_INDEPENDENT_R1_R2_WITH_ADJUDICATOR",
+  "forbiddenPredictionFieldsEnforced": [
+    "predicted_label",
+    "b_top1",
+    "b_top3",
+    "a_decision",
+    "a2_decision",
+    "c_decision",
+    "model_prediction",
+    "llm_prediction",
+    "softmax_score"
+  ],
+  "cases": []
+}

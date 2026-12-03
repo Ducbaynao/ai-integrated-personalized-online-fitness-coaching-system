@@ -762,7 +762,7 @@ function WorkoutExecutionContent({
         visible={substitutionTarget !== null}
         animationType="slide"
         accessibilityViewIsModal
-        onRequestClose={() => !substitutionMutation.isPending && setSubstitutionTarget(null)}>
+        onRequestClose={() => { if (!substitutionMutation.isPending) setSubstitutionTarget(null); }}>
         <SafeAreaView style={[local.modalScreen, { backgroundColor: theme.canvas }]}>
           {!selectedExercise ? (
             <ExercisePicker
@@ -805,7 +805,7 @@ function WorkoutExecutionContent({
         </SafeAreaView>
       </Modal>
 
-      <Modal visible={terminal !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => !terminalMutation.isPending && setTerminal(null)}>
+      <Modal visible={terminal !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => { if (!terminalMutation.isPending) setTerminal(null); }}>
         <View style={[local.backdrop, { backgroundColor: theme.canvas }]}>
           <ExecutionCard testID="workout-terminal-confirmation">
             <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>

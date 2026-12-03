@@ -266,7 +266,7 @@ export function ExerciseCatalogContent({
         refreshControl={
           <RefreshControl
             refreshing={catalog.isRefetching && !catalog.isFetchingNextPage}
-            onRefresh={() => catalog.refetch()}
+            onRefresh={async () => { await catalog.refetch(); }}
             tintColor={colors.primary}
           />
         }

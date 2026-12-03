@@ -1,0 +1,24 @@
+{
+  "conversationId": "628fe05e-0ecd-4ca3-8e5f-ea0b984bea7f",
+  "actorRole": "STUDENT",
+  "subjectId": "d3333333-3333-4333-8333-000000000001",
+  "title": "UX offline out-of-scope",
+  "status": "ACTIVE",
+  "turns": [
+    {
+      "turnId": "84b605df-4370-44a2-8f00-b175370daedd",
+      "turnIndex": 1,
+      "aiRunId": "4f90ba16-4018-4387-b61c-2557d4fa4b75",
+      "userMessage": "Nhận diện ảnh bài tập",
+      "assistantMessage": "Ảnh cho thấy một bài tập ngoài phạm vi hỗ trợ hiện tại. Tôi đang hỗ trợ plank, chống đẩy (push-up) và squat. Bạn có thể gửi ảnh của một trong ba bài này.",
+      "clarificationQuestion": null,
+      "resultType": "INFORMATION",
+      "reasonCode": "NONE",
+      "citations": [],
+      "proposalDraft": null,
+      "status": "SUCCEEDED",
+      "createdAt": "2026-12-02T21:13:19.289132Z",
+      "attachedMediaId": "187967c9-c8b6-49ef-bd98-d756d529bd90"
+    }
+  ]
+}

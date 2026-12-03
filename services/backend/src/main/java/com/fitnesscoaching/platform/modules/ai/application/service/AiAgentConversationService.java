@@ -23,6 +23,7 @@ import com.fitnesscoaching.platform.modules.content.application.port.in.Knowledg
 import com.fitnesscoaching.platform.modules.content.application.service.KnowledgeRetrievalService;
 import com.fitnesscoaching.platform.modules.content.application.service.F01RunEvidenceTracker;
 import com.fitnesscoaching.platform.modules.content.domain.RetrievedKnowledgeChunk;
+import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -66,6 +67,8 @@ public class AiAgentConversationService {
     private final Clock clock;
     private final boolean agentEnabled;
     private final boolean proposalsEnabled;
+    private final boolean exerciseImageEnabled;
+    private final ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider;
     private final RestClient restClient;
     private final TransactionTemplate txTemplate;
     private final F01RunEvidenceTracker evidenceTracker;
@@ -83,8 +86,10 @@ public class AiAgentConversationService {
             PlatformTransactionManager transactionManager,
             F01RunEvidenceTracker evidenceTracker,
             AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
             @Value("${ai.agent.enabled:true}") boolean agentEnabled,
-            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled
+            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled,
+            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.aiRunUseCase = aiRunUseCase;
@@ -96,6 +101,8 @@ public class AiAgentConversationService {
         this.clock = clock != null ? clock : Clock.systemUTC();
         this.agentEnabled = agentEnabled;
         this.proposalsEnabled = proposalsEnabled;
+        this.exerciseImageEnabled = exerciseImageEnabled;
+        this.exerciseImageMediaPortProvider = exerciseImageMediaPortProvider;
         this.txTemplate = new TransactionTemplate(transactionManager);
         this.evidenceTracker = evidenceTracker;
         this.citationValidator = citationValidator;
@@ -130,7 +137,8 @@ public class AiAgentConversationService {
             List<CitationDto> citations,
             Map<String, Object> proposalDraft,
             String status,
-            Instant createdAt
+            Instant createdAt,
+            UUID attachedMediaId
     ) {}
 
     public record ConversationDetail(
@@ -218,7 +226,7 @@ public class AiAgentConversationService {
     }
 
     public TurnView sendTurn(UUID actorId, UUID conversationId, String message) {
-        return sendTurn(actorId, conversationId, message, null, null);
+        return sendTurn(actorId, conversationId, message, null, null, null);
     }
 
     public TurnView sendTurn(
@@ -227,6 +235,17 @@ public class AiAgentConversationService {
             String message,
             UUID requestedTurnId,
             String operationKey
+    ) {
+        return sendTurn(actorId, conversationId, message, requestedTurnId, operationKey, null);
+    }
+
+    public TurnView sendTurn(
+            UUID actorId,
+            UUID conversationId,
+            String message,
+            UUID requestedTurnId,
+            String operationKey,
+            UUID mediaId
     ) {
         ensureEnabled();
         if (message == null || message.isBlank()) {
@@ -244,6 +263,20 @@ public class AiAgentConversationService {
                 : null;
 
         ConversationSummary conv = loadAndVerifyAccess(actorId, conversationId);
+
+        if (mediaId != null) {
+            if (!exerciseImageEnabled) {
+                throw new AiFeatureDisabledException("Exercise image recognition feature is currently disabled.");
+            }
+            if (conv.subjectId() == null || !conv.subjectId().equals(actorId)) {
+                throw new AiRunAccessDeniedException("Exercise image attachment is restricted to Student-own conversations.");
+            }
+            ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
+            if (mediaPort == null || !mediaPort.isOwnedCleanMediaWithPurpose(
+                    mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE)) {
+                throw new AiRunAccessDeniedException("Attached media is missing, unscanned, wrong purpose, or not owned by actor.");
+            }
+        }
 
         record PreparedTurn(
                 boolean idempotentHit,
@@ -266,8 +299,10 @@ public class AiAgentConversationService {
             if (normalizedOpKey != null) {
                 Optional<TurnView> existing = findTurnByOperationKey(conversationId, normalizedOpKey);
                 if (existing.isPresent()) {
-                    if (!existing.get().userMessage().equals(trimmed)) {
-                        throw new AiRunLifecycleConflictException("operationKey was already used with a different message.");
+                    if (!existing.get().userMessage().equals(trimmed)
+                            || !java.util.Objects.equals(existing.get().attachedMediaId(), mediaId)) {
+                        throw new AiRunLifecycleConflictException(
+                                "operationKey was already used with a different message or mediaId.");
                     }
                     return new PreparedTurn(true, existing.get(), null, 0, null, List.of(), null);
                 }
@@ -309,9 +344,9 @@ public class AiAgentConversationService {
             UUID turnId = requestedTurnId != null ? requestedTurnId : UUID.randomUUID();
             Instant now = Instant.now(clock);
             jdbcTemplate.update("""
-                    INSERT INTO fitness.ai_conversation_turns (id, conversation_id, turn_index, operation_key, ai_run_id, user_message, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)
-                    """, turnId, conversationId, nextIndex, normalizedOpKey, run.id(), trimmed, java.sql.Timestamp.from(now));
+                    INSERT INTO fitness.ai_conversation_turns (id, conversation_id, turn_index, operation_key, ai_run_id, user_message, attached_media_id, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
+                    """, turnId, conversationId, nextIndex, normalizedOpKey, run.id(), trimmed, mediaId, java.sql.Timestamp.from(now));
 
             return new PreparedTurn(false, null, turnId, nextIndex, run, history, now);
         });
@@ -328,12 +363,23 @@ public class AiAgentConversationService {
         TurnOutcome executionOutcome;
         try {
             if ("http".equalsIgnoreCase(aiProperties.mode())) {
-                executionOutcome = executeViaFastApi(conv, prepared.run(), trimmed, prepared.history());
+                executionOutcome = executeViaFastApi(conv, prepared.run(), trimmed, prepared.history(), mediaId);
             } else {
                 executionOutcome = executeSimulated(trimmed);
             }
-            // Consent/account may have changed while external work was in flight.
+            // Consent/account/media/run may have changed while external work was in flight.
             loadAndVerifyAccess(actorId, conversationId);
+            if (mediaId != null) {
+                ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
+                if (mediaPort == null || !mediaPort.isOwnedCleanMediaWithPurpose(
+                        mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE)) {
+                    throw new AiRunAccessDeniedException("Attached media was deleted, revoked, or is no longer CLEAN.");
+                }
+                AiRun latestRun = aiRunRepository.findById(prepared.run().id()).orElse(null);
+                if (latestRun == null || latestRun.status() == AiRunStatus.CANCELLED || latestRun.isTerminal()) {
+                    throw new AiRunAccessDeniedException("AI run was cancelled or terminated during execution.");
+                }
+            }
         } catch (RuntimeException ex) {
             executionOutcome = new TurnOutcome(null, null, "BLOCKED", "VALIDATION_FAILED", List.of(), null, List.of(), "FAILED");
         } finally {
@@ -416,7 +462,8 @@ public class AiAgentConversationService {
                     outcome.citations(),
                     outcome.proposalDraft(),
                     outcome.turnStatus(),
-                    prepared.createdAt()
+                    prepared.createdAt(),
+                    mediaId
             );
         });
 
@@ -470,7 +517,8 @@ public class AiAgentConversationService {
             ConversationSummary conv,
             AiRun run,
             String message,
-            List<Map<String, String>> history
+            List<Map<String, String>> history,
+            UUID attachedMediaId
     ) {
         List<String> allowedActions = new ArrayList<>(List.of(
                 "search_knowledge", "get_current_plan", "get_progress_summary", "get_availability"
@@ -478,6 +526,9 @@ public class AiAgentConversationService {
         if (proposalsEnabled) {
             allowedActions.add("prepare_workout_adjustment");
             allowedActions.add("prepare_reschedule");
+        }
+        if (exerciseImageEnabled && attachedMediaId != null) {
+            allowedActions.add("recognize_exercise_image");
         }
 
         Map<String, Object> binding = new LinkedHashMap<>();
@@ -488,6 +539,9 @@ public class AiAgentConversationService {
         binding.put("subjectId", conv.subjectId() != null ? conv.subjectId().toString() : null);
         binding.put("allowedActions", allowedActions);
         binding.put("allowedSourceIds", new ArrayList<>(KnowledgeRetrievalService.APPROVED_SOURCES));
+        if (attachedMediaId != null) {
+            binding.put("attachedMediaId", attachedMediaId.toString());
+        }
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("binding", binding);
@@ -542,6 +596,9 @@ public class AiAgentConversationService {
         boolean domainOk = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
                 && "OK".equals(s.get("status"))
                 && domainTools.contains(s.get("toolName")));
+        boolean imageOk = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
+                && "OK".equals(s.get("status"))
+                && "recognize_exercise_image".equals(s.get("toolName")));
         boolean domainNotFound = steps.stream().anyMatch(s -> "TOOL_CALL".equals(s.get("action"))
                 && "NOT_FOUND".equals(s.get("status"))
                 && domainTools.contains(s.get("toolName")));
@@ -554,7 +611,7 @@ public class AiAgentConversationService {
             if (anyDenied) {
                 return new TurnOutcome(null, null, "BLOCKED", "TOOL_ACCESS_DENIED", List.of(), null, List.of(), "FAILED");
             }
-            if (!List.of("KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE").contains(answerBasis)) {
+            if (!List.of("KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "EXERCISE_IMAGE_OBSERVED", "DATA_UNAVAILABLE_NOTICE").contains(answerBasis)) {
                 return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
             }
             if (("KNOWLEDGE_CITATIONS".equals(answerBasis) || searchedOk) && (citations.isEmpty() || !searchedOk)) {
@@ -563,13 +620,22 @@ public class AiAgentConversationService {
             if ("DOMAIN_DATA_OBSERVED".equals(answerBasis) && !domainOk) {
                 return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
             }
+            if ("EXERCISE_IMAGE_OBSERVED".equals(answerBasis) && !imageOk) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
+            }
             if ("DATA_UNAVAILABLE_NOTICE".equals(answerBasis) && !domainNotFound) {
                 return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CITATION", List.of(), null, List.of(), "FAILED");
             }
             boolean planNotFound = steps.stream().anyMatch(s ->
                     "get_current_plan".equals(s.get("toolName")) && "NOT_FOUND".equals(s.get("status")));
-            if (citations.isEmpty() && (!domainOk || planNotFound || "DATA_UNAVAILABLE_NOTICE".equals(answerBasis))
-                    && containsUngroundedPrescriptionOrAdvice(answer, !domainOk)) {
+            boolean anyObserved = domainOk || imageOk;
+            if (citations.isEmpty()
+                    && (!anyObserved || planNotFound || "DATA_UNAVAILABLE_NOTICE".equals(answerBasis))
+                    && containsUngroundedPrescriptionOrAdvice(answer, !anyObserved)) {
+                return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CLAIM_AFTER_NOT_FOUND", List.of(), null, List.of(), "FAILED");
+            }
+            if (citations.isEmpty() && "EXERCISE_IMAGE_OBSERVED".equals(answerBasis)
+                    && containsAdviceOrNumericPrescription(answer)) {
                 return new TurnOutcome(null, null, "BLOCKED", "UNVERIFIED_CLAIM_AFTER_NOT_FOUND", List.of(), null, List.of(), "FAILED");
             }
             if (containsUnverifiedFutureScheduleClaim(answer)
@@ -695,7 +761,7 @@ public class AiAgentConversationService {
         return jdbcTemplate.query("""
                 SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
                        result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at
+                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
                 FROM fitness.ai_conversation_turns
                 WHERE conversation_id = ?
                 ORDER BY turn_index ASC
@@ -706,7 +772,7 @@ public class AiAgentConversationService {
         List<TurnView> rows = jdbcTemplate.query("""
                 SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
                        result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at
+                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
                 FROM fitness.ai_conversation_turns
                 WHERE conversation_id = ? AND id = ?
                 """, (rs, rowNum) -> mapTurnRow(rs), conversationId, turnId);
@@ -717,7 +783,7 @@ public class AiAgentConversationService {
         List<TurnView> rows = jdbcTemplate.query("""
                 SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
                        result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at
+                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
                 FROM fitness.ai_conversation_turns
                 WHERE conversation_id = ? AND operation_key = ?
                 """, (rs, rowNum) -> mapTurnRow(rs), conversationId, operationKey);
@@ -737,7 +803,8 @@ public class AiAgentConversationService {
                 parseCitations(rs.getString("citations_text")),
                 parseMap(rs.getString("draft_text")),
                 rs.getString("status"),
-                rs.getTimestamp("created_at").toInstant()
+                rs.getTimestamp("created_at").toInstant(),
+                (UUID) rs.getObject("attached_media_id")
         );
     }
 
@@ -806,6 +873,22 @@ public class AiAgentConversationService {
                 + "|\\bsquat\\b|\\bdeadlift\\b|\\bbench press\\b|\\bpush-?ups?\\b|\\bpull-?ups?\\b|\\bplank\\b|\\bhiit\\b|\\bwhey\\b|\\bcreatine\\b"
                 + "|\\bchạy bộ\\b|\\bhít đất\\b|\\bgập bụng\\b)");
         return prescriptionPattern.matcher(lower).find();
+    }
+
+    private static boolean containsAdviceOrNumericPrescription(String answer) {
+        if (answer == null || answer.isBlank()) {
+            return false;
+        }
+        String lower = answer.toLowerCase();
+        var advicePattern = java.util.regex.Pattern.compile(
+                "(?:\\bbạn nên\\b|\\bhãy tập\\b|\\btôi khuyên\\b|\\bbạn cần tập\\b|\\bbài tập gợi ý\\b|\\bgợi ý\\b|\\blịch tập mẫu\\b|\\bkhuyến nghị chung\\b"
+                + "|\\byou should\\b|\\btry doing\\b|\\bi recommend\\b|\\bsample plan\\b|\\brecommended routine\\b|\\bsuggested workout\\b)");
+        if (advicePattern.matcher(lower).find()) {
+            return true;
+        }
+        var unitPattern = java.util.regex.Pattern.compile(
+                "\\b\\d+\\s*(?:sets?|reps?|hiệp|lần/buổi|buổi/tuần|kg|lbs?|kcal|calo|minutes?|mins?|phút|grams?)\\b");
+        return unitPattern.matcher(lower).find();
     }
 
     private static boolean hasValidFutureAvailability(

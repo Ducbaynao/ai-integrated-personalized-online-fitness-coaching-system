@@ -236,7 +236,7 @@ export function ExerciseDetailScreen({ exerciseId }: ExerciseDetailScreenProps) 
         refreshControl={
           <RefreshControl
             refreshing={detailQuery.isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={async () => { await refetch(); }}
             tintColor={colors.primary}
           />
         }>

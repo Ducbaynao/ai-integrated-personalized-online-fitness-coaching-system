@@ -314,7 +314,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(mockSubstitutionProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -332,12 +332,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     expect(requestForm).toBeDefined();
 
     const reasonInput = tree.root.findByProps({ testID: 'adjustment-reason-input' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       reasonInput.props.onChangeText('Máy squat bận');
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -365,7 +365,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(mockSubstitutionProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -377,7 +377,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -391,7 +391,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(mockLoadProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -403,12 +403,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const loadTypeBtn = tree.root.findByProps({ testID: 'adjustment-change-type-load' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       loadTypeBtn.props.onPress();
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -422,7 +422,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(mockBodyweightLoadProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -434,12 +434,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const loadTypeBtn = tree.root.findByProps({ testID: 'adjustment-change-type-load' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       loadTypeBtn.props.onPress();
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -453,7 +453,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(mockVolumeProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -465,12 +465,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const volumeTypeBtn = tree.root.findByProps({ testID: 'adjustment-change-type-volume' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       volumeTypeBtn.props.onPress();
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -495,7 +495,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     const onAppliedMock = jest.fn();
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -508,19 +508,19 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
     await flushPromises();
 
     const noteInput = tree.root.findByProps({ testID: 'adjustment-decision-note-input' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       noteInput.props.onChangeText('Duyệt thay bài tập');
     });
 
     const acceptBtn = tree.root.findByProps({ testID: 'adjustment-accept-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       acceptBtn.props.onPress();
     });
 
@@ -554,7 +554,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -566,24 +566,24 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
     await flushPromises();
 
     const startRejectBtn = tree.root.findByProps({ testID: 'adjustment-start-reject-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       startRejectBtn.props.onPress();
     });
 
     const reasonInput = tree.root.findByProps({ testID: 'adjustment-reject-reason-input' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       reasonInput.props.onChangeText('Tôi muốn tập bài khác');
     });
 
     const confirmRejectBtn = tree.root.findByProps({ testID: 'adjustment-reject-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       confirmRejectBtn.props.onPress();
     });
 
@@ -604,7 +604,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -617,7 +617,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -636,7 +636,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -649,7 +649,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -672,7 +672,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.accept as jest.Mock).mockRejectedValueOnce(conflictError);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -684,14 +684,14 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
     await flushPromises();
 
     const acceptBtn = tree.root.findByProps({ testID: 'adjustment-accept-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       acceptBtn.props.onPress();
     });
 
@@ -725,7 +725,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(templateProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -738,7 +738,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
@@ -765,7 +765,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockReturnValueOnce(generatePromise);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -777,12 +777,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
 
     // Student ID changes while request is in flight
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree.update(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -815,7 +815,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     const onAppliedMock = jest.fn();
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -828,18 +828,18 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
     await flushPromises();
 
     const acceptBtn = tree.root.findByProps({ testID: 'adjustment-accept-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       acceptBtn.props.onPress();
     });
 
     // Close the modal while accept is in flight
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree.update(
         <AiWorkoutAdjustmentModal
           visible={false}
@@ -897,7 +897,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -920,13 +920,13 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
     await flushPromises();
 
     const acceptBtn = tree.root.findByProps({ testID: 'adjustment-accept-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       acceptBtn.props.onPress();
     });
     await flushPromises();
@@ -972,7 +972,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(unknownLoadWithUnitProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -984,12 +984,12 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     const loadTypeBtn = tree.root.findByProps({ testID: 'adjustment-change-type-load' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       loadTypeBtn.props.onPress();
     });
 
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
     await flushPromises();
@@ -1013,7 +1013,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       .mockResolvedValueOnce(mockSubstitutionProposal);
 
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(
         <AiWorkoutAdjustmentModal
           visible={true}
@@ -1027,7 +1027,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
 
     // Double tap
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
       generateBtn.props.onPress();
     });
@@ -1044,7 +1044,7 @@ describe('AiWorkoutAdjustmentModal', () => {
     });
 
     // Retry generate button
-    renderer.act(() => {
+    await renderer.act(async () => {
       generateBtn.props.onPress();
     });
     await flushPromises();
@@ -1114,7 +1114,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.accept as jest.Mock).mockResolvedValueOnce(acceptResponse);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1128,7 +1128,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Generate proposal
       const generateBtn = tree.root.findByProps({ testID: 'adjustment-generate-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         generateBtn.props.onPress();
       });
       await flushPromises();
@@ -1140,25 +1140,25 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Click Edit Draft
       const editBtn = tree.root.findByProps({ testID: 'adjustment-start-edit-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         editBtn.props.onPress();
       });
       await flushPromises();
 
       // Edit form is open
       const titleInput = tree.root.findByProps({ testID: 'adjustment-edit-title-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         titleInput.props.onChangeText('Thay Squat bằng Lunges (Đã sửa)');
       });
 
       const replacementInput = tree.root.findByProps({ testID: 'adjustment-edit-replacement-name-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         replacementInput.props.onChangeText('Dumbbell Walking Lunge');
       });
 
       // Save Draft
       const saveBtn = tree.root.findByProps({ testID: 'adjustment-save-draft-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         saveBtn.props.onPress();
       });
       await flushPromises();
@@ -1194,7 +1194,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Accept the proposal -> MUST send expectedRevision: 2 (the updated revision!)
       const acceptBtn = tree.root.findByProps({ testID: 'adjustment-accept-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         acceptBtn.props.onPress();
       });
       await flushPromises();
@@ -1222,7 +1222,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.shareDraft as jest.Mock).mockResolvedValueOnce(shareResponse);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1235,7 +1235,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
@@ -1245,7 +1245,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Click Share with Student
       const shareBtn = tree.root.findByProps({ testID: 'adjustment-share-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         shareBtn.props.onPress();
       });
       await flushPromises();
@@ -1274,12 +1274,12 @@ describe('AiWorkoutAdjustmentModal', () => {
       };
       (aiWorkoutAdjustmentApi.updateDraft as jest.Mock).mockResolvedValueOnce(updateResponse);
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1300,7 +1300,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       };
       (aiWorkoutAdjustmentApi.shareDraft as jest.Mock).mockResolvedValueOnce(reShareResponse);
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         reshareBtn.props.onPress();
       });
       await flushPromises();
@@ -1346,7 +1346,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.getRecommendation as jest.Mock).mockResolvedValueOnce(sharedSnapshotProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1385,7 +1385,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(selfDirectedProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1398,7 +1398,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
@@ -1428,7 +1428,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.getRecommendation as jest.Mock).mockRejectedValueOnce(forbiddenError);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1442,12 +1442,12 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Enter ID in lookup input
       const lookupInput = tree.root.findByProps({ testID: 'adjustment-lookup-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         lookupInput.props.onChangeText('rec-private-trainer-draft');
       });
 
       const lookupBtn = tree.root.findByProps({ testID: 'adjustment-lookup-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         lookupBtn.props.onPress();
       });
       await flushPromises();
@@ -1481,7 +1481,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.updateDraft as jest.Mock).mockRejectedValueOnce(conflictError);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1493,17 +1493,17 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1519,7 +1519,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         ...trainerProposal,
         revision: 2,
       });
-      renderer.act(() => {
+      await renderer.act(async () => {
         reloadBtn.props.onPress();
       });
       await flushPromises();
@@ -1564,7 +1564,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1577,20 +1577,20 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
       // Open Edit Form
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Click Open Catalog Picker
       const openPickerBtn = tree.root.findByProps({ testID: 'adjustment-open-catalog-picker-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         openPickerBtn.props.onPress();
       });
       await flushPromises();
@@ -1600,7 +1600,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Search catalog
       const searchInput = tree.root.findByProps({ testID: 'adjustment-catalog-search-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         searchInput.props.onChangeText('Bulgarian');
       });
       (exerciseApi.getCatalog as jest.Mock).mockResolvedValueOnce({
@@ -1618,7 +1618,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         size: 15,
       });
       const searchBtn = tree.root.findByProps({ testID: 'adjustment-catalog-search-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         searchBtn.props.onPress();
       });
       await flushPromises();
@@ -1627,7 +1627,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Click Exercise
       const exerciseItem = tree.root.findByProps({ testID: 'catalog-exercise-ex-split-squat-id' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         exerciseItem.props.onPress();
       });
       await flushPromises();
@@ -1636,7 +1636,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Click Variation
       const variationItem = tree.root.findByProps({ testID: 'catalog-variation-88888888-8888-4888-8888-888888888888' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         variationItem.props.onPress();
       });
       await flushPromises();
@@ -1661,7 +1661,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         originalPayload: trainerProposal.structuredPayload,
         diff: null,
       });
-      renderer.act(() => {
+      await renderer.act(async () => {
         saveBtn.props.onPress();
       });
       await flushPromises();
@@ -1694,7 +1694,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1706,23 +1706,23 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter same variation ID as before ('11111111-1111-4111-8111-111111111111')
       const idInput = tree.root.findByProps({ testID: 'adjustment-edit-replacement-id-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         idInput.props.onChangeText('11111111-1111-4111-8111-111111111111');
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1744,7 +1744,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1756,38 +1756,38 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter decimals in integer fields
       const setsInput = tree.root.findByProps({ testID: 'adjustment-edit-sets-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         setsInput.props.onChangeText('3.5');
       });
 
       const repsMinInput = tree.root.findByProps({ testID: 'adjustment-edit-reps-min-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMinInput.props.onChangeText('8.2');
       });
 
       const repsMaxInput = tree.root.findByProps({ testID: 'adjustment-edit-reps-max-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMaxInput.props.onChangeText('10.8');
       });
 
       const durationInput = tree.root.findByProps({ testID: 'adjustment-edit-duration-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         durationInput.props.onChangeText('45.5');
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1810,7 +1810,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1822,27 +1822,27 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // First test invalid range: repsMax < repsMin
       const repsMinInput = tree.root.findByProps({ testID: 'adjustment-edit-reps-min-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMinInput.props.onChangeText('12');
       });
       const repsMaxInput = tree.root.findByProps({ testID: 'adjustment-edit-reps-max-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMaxInput.props.onChangeText('10');
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1856,13 +1856,13 @@ describe('AiWorkoutAdjustmentModal', () => {
       // Update to sets: 5, repsMin: 10, repsMax: 14
       // Deltas should be deltaSets: 2, deltaRepsMin: 2, deltaRepsMax: 4
       const setsInput = tree.root.findByProps({ testID: 'adjustment-edit-sets-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         setsInput.props.onChangeText('5');
       });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMinInput.props.onChangeText('10');
       });
-      renderer.act(() => {
+      await renderer.act(async () => {
         repsMaxInput.props.onChangeText('14');
       });
 
@@ -1879,7 +1879,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1914,7 +1914,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -1926,12 +1926,12 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
@@ -1939,11 +1939,11 @@ describe('AiWorkoutAdjustmentModal', () => {
       // Before targetLoad: 80 KG
       // Change to 85 KG with KG unit
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('85');
       });
       const unitInput = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput.props.onChangeText('KG');
       });
 
@@ -1960,7 +1960,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -1995,7 +1995,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2007,12 +2007,12 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
@@ -2020,11 +2020,11 @@ describe('AiWorkoutAdjustmentModal', () => {
       // Before targetLoad: 80 KG
       // Input 80 KG (same as before)
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('80');
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2054,7 +2054,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2072,7 +2072,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       expect(allTexts).toContain('Đề xuất A');
 
       // Now switch initialRecommendationId to rec-B
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.update(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2099,7 +2099,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2112,13 +2112,13 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
       // Open Edit
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
@@ -2132,7 +2132,7 @@ describe('AiWorkoutAdjustmentModal', () => {
 
       // Press save draft -> request begins
       const saveBtn = tree.root.findByProps({ testID: 'adjustment-save-draft-button' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         saveBtn.props.onPress();
       });
 
@@ -2140,13 +2140,13 @@ describe('AiWorkoutAdjustmentModal', () => {
       expect(saveBtn.props.disabled).toBe(true);
 
       // Duplicate press does not call updateDraft again
-      renderer.act(() => {
+      await renderer.act(async () => {
         saveBtn.props.onPress();
       });
       expect(aiWorkoutAdjustmentApi.updateDraft).toHaveBeenCalledTimes(1);
 
       // Resolve the hanging promise
-      renderer.act(() => {
+      await renderer.act(async () => {
         resolveUpdate({
           recommendationId: 'rec-inflight-1',
           revision: 2,
@@ -2197,7 +2197,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(customUnitProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2209,19 +2209,19 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter 110 LB
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('110');
       });
 
@@ -2238,7 +2238,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2273,7 +2273,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(trainerProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2285,23 +2285,23 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter 85 and unit LBS (alias)
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('85');
       });
       const unitInput = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput.props.onChangeText('LBS');
       });
 
@@ -2318,7 +2318,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2349,7 +2349,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(bwProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2361,23 +2361,23 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // User tries to enter 50 KG when baseline load is null (unknown/bodyweight)
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('50');
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2415,7 +2415,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       };
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(zeroBaselineProposal);
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2426,18 +2426,18 @@ describe('AiWorkoutAdjustmentModal', () => {
           />
         );
       });
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       const loadInputZero = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInputZero.props.onChangeText('15');
       });
 
@@ -2454,7 +2454,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2512,7 +2512,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(lbBaselineProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2524,23 +2524,23 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter 50 with unit KG
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('50');
       });
       const unitInput = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput.props.onChangeText('KG');
       });
 
@@ -2557,7 +2557,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2613,7 +2613,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       };
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(kgBaselineProposal);
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2625,23 +2625,23 @@ describe('AiWorkoutAdjustmentModal', () => {
         );
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Enter 100 with unit LB
       const loadInput2 = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput2.props.onChangeText('100');
       });
       const unitInput2 = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput2.props.onChangeText('LB');
       });
 
@@ -2658,7 +2658,7 @@ describe('AiWorkoutAdjustmentModal', () => {
         diff: null,
       });
 
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2724,7 +2724,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(kgLoadProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2738,25 +2738,25 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate & open proposal
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
       // Start edit
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Change load unit to an unknown / unresolvable unit 'POOD'
       const unitInput = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput.props.onChangeText('POOD');
       });
 
       // Save draft should be blocked
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();
@@ -2811,7 +2811,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       (aiWorkoutAdjustmentApi.generate as jest.Mock).mockResolvedValueOnce(kgLoadProposal);
 
       let tree!: renderer.ReactTestRenderer;
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree = renderer.create(
           <AiWorkoutAdjustmentModal
             visible={true}
@@ -2842,24 +2842,24 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Generate & open proposal
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-generate-button' }).props.onPress();
       });
       await flushPromises();
 
       // Start edit
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-start-edit-button' }).props.onPress();
       });
       await flushPromises();
 
       // Change target load to 180 and unit to LB (alias LBS should normalize to LB and resolve ID 41, NOT 77)
       const loadInput = tree.root.findByProps({ testID: 'adjustment-edit-target-load-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         loadInput.props.onChangeText('180');
       });
       const unitInput = tree.root.findByProps({ testID: 'adjustment-edit-load-unit-input' });
-      renderer.act(() => {
+      await renderer.act(async () => {
         unitInput.props.onChangeText('LBS');
       });
 
@@ -2877,7 +2877,7 @@ describe('AiWorkoutAdjustmentModal', () => {
       });
 
       // Save draft
-      renderer.act(() => {
+      await renderer.act(async () => {
         tree.root.findByProps({ testID: 'adjustment-save-draft-button' }).props.onPress();
       });
       await flushPromises();

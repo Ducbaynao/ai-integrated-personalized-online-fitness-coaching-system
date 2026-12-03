@@ -9,6 +9,7 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { SessionGateScreen } from '@/features/auth/SessionGateScreen';
@@ -25,7 +26,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { status, user, isLoading, restoreError, retrySessionRestore } = useAuth();
 
   useEffect(() => {
-    const captureUrl = (url: string | null) => {
+    const captureUrl = (url: string | null | undefined) => {
       if (!url || status === 'AUTHENTICATED') return;
       const parsed = parseCoachingQrUri(url);
       if (parsed.ok) {
@@ -86,6 +87,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <StatusBar style="auto" />
       <AuthProvider>
         <RootNavigator fontsReady={fontsLoaded || Boolean(fontError)} />
       </AuthProvider>
