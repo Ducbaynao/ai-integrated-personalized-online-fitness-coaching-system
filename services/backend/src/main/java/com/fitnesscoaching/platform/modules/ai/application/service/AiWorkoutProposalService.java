@@ -174,7 +174,7 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
         }
 
         // 3. Strict Runtime Output Validation
-        F02RuntimeOutputValidator.ValidationResult validation = outputValidator.validate(rawJson);
+        F02RuntimeOutputValidator.ValidationResult validation = outputValidator.validate(rawJson, sourceSnapshot.continuityState());
         if (!validation.isValid()) {
             Instant rejectedAt = Instant.now();
             int latency = (int) ChronoUnit.MILLIS.between(startCall, rejectedAt);
@@ -220,8 +220,14 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
 
         Instant completedAt = Instant.now();
         int latency = (int) ChronoUnit.MILLIS.between(startCall, completedAt);
-        // Telemetry tokens are recorded as null/unknown when provider does not measure exact token count (no fake numbers)
-        aiRunRepository.completeRun(runId, AiRunStatus.SUCCEEDED, rawJson, null, null, null, null, latency, completedAt);
+        // Provider-measured usage only; simulation and unavailable usage remain unknown.
+        JsonNode metadata = objectMapper.readTree(rawJson).path("generationMetadata");
+        Integer inputTokens = metadata.path("inputTokens").isIntegralNumber()
+                ? metadata.path("inputTokens").asInt() : null;
+        Integer outputTokens = metadata.path("outputTokens").isIntegralNumber()
+                ? metadata.path("outputTokens").asInt() : null;
+        aiRunRepository.completeRun(runId, AiRunStatus.SUCCEEDED, rawJson, null, null,
+                inputTokens, outputTokens, latency, completedAt);
 
         // 5. Create and Persist Recommendation in PENDING state
         String title = "1-Week Workout Plan Proposal";

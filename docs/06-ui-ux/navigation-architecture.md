@@ -1,5 +1,13 @@
 # Navigation Architecture
 
+## GymStar 3.10 — V310-01, 01/12/2026 (chưa QA duyệt)
+
+Mapping hiện hành của checkout này thay các danh sách bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend, không thêm hồ sơ Student cho Trainer. Trainer Home không mở dashboard riêng.
+
+Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Các route ghi nhật ký/nutrition/workout giữ nguyên; `/diary` giữ màn ngày cũ, điểm vào UI còn chờ chủ dự án chốt. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
+
+Giữ UI19-006: `routeNames` xác định thứ tự; `routes[index]` xác định route/content; JUMP_TO tạo lazy destination và giải quyết queued intent, kể cả same-tab; pager không tạo Stack cho mỗi tab. Web capture chặn click sau swipe, nhả lại cho tap/keyboard mới. Calendar/modal, Chatbot input và Trainer profile edit/upload giữ swipe lock có cleanup; bar vẫn bấm được. Focused tests không chứng minh browser hit-testing/animation. Browser của chat bị từ chối quyền; Web visual/native đều NOT RUN. [Ma trận/gate đầy đủ](../07-development/gymstar-v310-implementation.md).
+
 ## F12 Coaching QR — Phase 2 design approved 25/11/2026 (PLANNED)
 
 ST-17 “Tìm PT” và TR-01/TR-02 “Tìm học viên” mở shared `/(app)/coaching/qr` (SH-07), camera/ảnh → backend resolve → `/(app)/coaching/qr-profile` (SH-09) → explicit B03 request/invitation. `/(app)/coaching/my-qr` (SH-08) hiển thị/lưu QR backend thật theo tư cách. Đây là route dự kiến. Giữ tương thích entry `/coaching/trainers` và `/coaching/invite` khi thay UI tên/email. Link QR ngoài app đi qua auth/context/resolve, không tự gửi/accept hoặc mở health-data scope; logout/đổi account xóa preview. [Kế hoạch F12 Dev A](../07-development/features/phase-2-dev-a-coaching-qr.md).
@@ -72,7 +80,7 @@ Các route B03 không suy authority từ role. Backend vẫn revalidate mọi co
 Workout Plan của Student dùng stack authenticated và yêu cầu Student Profile:
 
 - `/(app)/workout-plans`: ST-05 Plan hub; current ACTIVE luôn lấy từ endpoint current authoritative, còn collection chỉ dùng để mở draft, paused, completed và historical plans.
-- `/(app)/workout-plans/new`: tạo SELF_DIRECTED DRAFT; backend quyết định eligibility theo Coaching Period hiện tại.
+- `/(app)/workout-plans/new`: kiểm tra current Coaching context trước form tạo SELF_DIRECTED DRAFT. Thiếu period có xác nhận thiết lập riêng và GET lại; HUMAN_COACH/quan hệ không phù hợp đi `/coaching` bằng stack push. Form đã mở giữ draft trong bộ nhớ khi xử lý context rồi quay lại, xóa khi đổi phiên/account/capability. Backend quyết định eligibility cuối cùng; Lưu không tạo period.
 - `/(app)/workout-plans/[planId]`: ST-06 metadata, owner/read context, current version content, activation và lifecycle theo authority.
 - `/(app)/workout-plans/[planId]/schedule`: ST-05 Student tự xác nhận một đợt lịch từ kế hoạch ACTIVE và phiên bản đã xuất bản hiện hành. Chọn session thật, thứ Hai đầu tuần, múi giờ IANA, local start/end và UTC offset tường minh; xem trước toàn bộ trước POST `/planned-workout-batches`. Với session `COACH_REQUIRED`, Student còn phải chọn Appointment `CONFIRMED` chưa liên kết bằng ID thật; backend kiểm tra cặp người, Coaching Period hiện hành và interval bao trùm rồi liên kết nguyên tử. Trainer batch proposal vẫn chưa hỗ trợ mode này. Backend kiểm tra lại version, quyền, DST, giới hạn 90 ngày và xung đột; không tạo lịch khi chỉ activate plan. Sau thành công mở calendar để đọc occurrence thật.
 - `/(app)/workout-plans/[planId]/series`: local candidate B06 recurrence; Student chọn Monday anchor, IANA timezone và local start/end tường minh cho các session của published version, xem trước block W tuần rồi xác nhận series. Không nhập UTC offset cố định cho cả series: backend chỉ suy offset của từng kỳ khi duy nhất hợp lệ.
@@ -150,3 +158,10 @@ Trong `/(app)/ai-knowledge/conversation`, nút **Lịch sử** tải danh sách 
 - Student Workspace là hub của Trainer, không bắt PT ghép dữ liệu từ nhiều màn hình rời rạc.
 - Admin action nhạy cảm phải giữ resource context, reason và audit reference trong flow.
 
+
+
+### GymStar 3.10 supplementary routes
+
+`/coach-application` (Student) opens the complete application design draft, then explicitly links to the existing Trainer onboarding/verification flow; full unsupported fields do not enter that flow silently. `/inbody` (Student) opens the92field form/PDF; `/measurements` keeps server history/corrections. Both new routes key surfaces by actor/auth/capability epochs and return via Stack Back. Planner accepts a relationship selection from coaching chat only after finding the exact authorized relationship in the current actor's API list. These additions do not change coaching authority or make draft storage persistent.
+
+Draft-only detail follow-up: `/inbody` and `/coach-application` intercept route removal while edited via Expo58 `usePreventRemove`; keep typing cancels the blocked action and discard replays it once. Clean cold-link Back falls back to `/profile`. Session invalidation is not trapped by a stale draft confirmation. No new data write occurs when discarding.

@@ -94,3 +94,22 @@ Exercise picker là contextual flow dùng lại ST-21/ST-22 trong Plan Builder, 
 ## Ưu tiên triển khai
 
 Phase 1 UI triển khai trước các màn hình shared, ST-01 đến ST-10, ST-12, ST-17 đến ST-20, TR-01 đến TR-10 và các Admin governance cơ bản AD-01 đến AD-06, AD-09, AD-10, AD-14. AI-specific screens có thể triển khai sau nhưng navigation và component boundary phải được chừa sẵn.
+
+## Daily Diary Wave 4 — local QA candidate
+
+Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses StudentPersonalScreen (personal summary and modal). /profile/details preserves the full StudentProfileScreen editor. Trainer catalog/profile and the workout picker retain their existing surfaces. See [API/action/legacy mapping](../07-development/daily-diary-wave4-backend-mapping.md). Media delivery, avatar and social contracts remain gaps.
+
+### Daily Diary Wave 5 local implementation (QA pending)
+
+Existing Student Coach tab now opens scoped public profile, whole-proposal calendar/detail, strategic Nutrition proposal, human Chat and end-confirmation dialogs. No new authority or demo status selector. Home calendar adds a proposed-date move dialog and non-drag alternative. Existing QR, relationship, sharing, Trainer workspace, proposal history, occurrence, appointment and full Chat routes remain entry points. Exact API mapping and verification: `../07-development/daily-diary-wave5-backend-mapping.md`. Native camera/gesture verification remains a separate device gate.
+
+### Student central Chatbot / F01 — Wave 6 (local QA)
+
+Existing `/chatbot` route now hosts prototype-based single-turn F01 questions, response/source states, draft suggestions and local new-conversation confirmation. Menu preserves `/ai-knowledge`, `/progress-summary`, `/nutrition/food-analysis`, `/workout-plans` and Home. No new AI/Backend endpoint or authority. Session history is not server conversation storage; full answer readback, attachment, microphone and streaming are not supported by current F01 contract. Verification and limits: `../07-development/daily-diary-wave6-chatbot-mapping.md`.
+
+## GymStar 3.10 — cập nhật 01/12/2026 (V310-01 đã được chủ dự án duyệt)
+
+Shared Student/Trainer shell: `/` (Home chỉ đọc), `/personalize` (Cá nhân hóa), `/chatbot`, `/messages` (inbox huấn luyện thật), `/profile`. ST-01/TR-01 không chuyển tới dashboard HLV riêng. `/exercises` và `/coach` chuyển ra Stack để giữ deep links; detail/back vẫn tồn tại. `/diary` giữ màn ghi nhật ký ngày cũ; giữ cách đặt điểm vào trong V310-01 đã được chủ dự án duyệt. Cá nhân hóa editor/kho, Messenger social, Cá nhân/application, body map và InBody thuộc V310-02..06, chưa hoàn tất. Toàn app light theo quyết định 01/12. Xem [ma trận nguồn/API và gate](../07-development/gymstar-v310-implementation.md). Browser visual QA 360/390/430 và native NOT RUN do Browser không có quyền; V310-01 đã được chủ dự án duyệt; QA của agent trên bản tích hợp vẫn chưa chạy do thiếu Browser.
+
+
+V310-02..06 đang triển khai trong các draft PR focused: `/personalize` thêm editor ngày/kho draft và snapshot preview, `/messages` dùng identity coaching thật. `/coach-application` Student-guarded dựng form đầy đủ với trạng thái unsupported cho field thiếu contract và liên kết quy trình verification thật. Body map native SVG nằm trước Logout của Cá nhân; `/inbody` Student-guarded là form92/draft và PDF saved-source. `/measurements` giữ history/correction hiện có. Không cấp Student access từ Trainer shell. Tất cả route mới key theo actor/session; adapter Web/native được kiểm riêng. Xem ma trận, checkpoint và backlog contract tập trung trong tài liệu triển khai; chưa có visual/native PASS hoặc merge.

@@ -17,7 +17,11 @@ public record WorkoutExecution(
         if ("FROZEN".equals(snapshotMode) && (plannedWorkoutId == null || planVersionId == null
                 || planSessionId == null || frozenOccurrenceVersion == null || frozenOccurrenceVersion < 0))
             throw invalid();
-        if (!"FROZEN".equals(snapshotMode) && !"LEGACY_REFERENCE_ONLY".equals(snapshotMode)) throw invalid();
+        if ("UNPLANNED".equals(snapshotMode) && (plannedWorkoutId != null || planVersionId != null
+                || planSessionId != null || frozenOccurrenceVersion != null))
+            throw invalid();
+        if (!"FROZEN".equals(snapshotMode) && !"LEGACY_REFERENCE_ONLY".equals(snapshotMode)
+                && !"UNPLANNED".equals(snapshotMode)) throw invalid();
         if ((status == WorkoutExecutionStatus.IN_PROGRESS) != (performedEndedAt == null)) throw invalid();
         if (overallRpe != null && (overallRpe.compareTo(BigDecimal.ONE) < 0
                 || overallRpe.compareTo(BigDecimal.TEN) > 0)) throw invalid();
@@ -26,7 +30,20 @@ public record WorkoutExecution(
 
     public WorkoutExecutionStatus deriveCompletion() {
         requireInProgress();
-        int required = exercises.stream().mapToInt(ExerciseExecution::baselineSetCount).sum();
+        if ("UNPLANNED".equals(snapshotMode)) {
+            boolean anyCompleted = exercises.stream().flatMap(e -> e.sets().stream())
+                    .anyMatch(SetExecution::completed);
+            if (!anyCompleted) {
+                throw new WorkoutExecutionFailure(WorkoutExecutionError.WORKOUT_EXECUTION_LIFECYCLE_CONFLICT,
+                        "Unplanned execution requires at least one completed set");
+            }
+            return WorkoutExecutionStatus.COMPLETED;
+        }
+        int required = exercises.stream()
+                .map(ExerciseExecution::baselineSetCount)
+                .filter(java.util.Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .sum();
         if (required < 1) throw new WorkoutExecutionFailure(
                 WorkoutExecutionError.WORKOUT_EXECUTION_BASELINE_INVALID, "Execution has no baseline sets");
         long completed = exercises.stream().flatMap(e -> e.sets().stream())

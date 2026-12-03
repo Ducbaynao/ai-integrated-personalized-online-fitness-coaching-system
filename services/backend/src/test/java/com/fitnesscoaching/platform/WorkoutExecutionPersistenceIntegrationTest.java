@@ -18,6 +18,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
+import java.util.List;
 import java.util.UUID;
 import java.math.BigDecimal;
 
@@ -47,6 +48,7 @@ class WorkoutExecutionPersistenceIntegrationTest {
     @Autowired WorkoutExecutionCommandUseCase commands;
     @Autowired WorkoutExecutionReadPort reads;
     @Autowired WorkoutExecutionQueryUseCase queries;
+    @Autowired com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionBaselinePreviewUseCase previews;
     @Autowired JdbcTemplate jdbc;
 
     @Test
@@ -361,6 +363,102 @@ class WorkoutExecutionPersistenceIntegrationTest {
                 """, occurrence, student, session, period, human ? 5 : 0, human,
                 human ? 5 : 0, supervision, human ? trainer : student);
         return new Fixture(student, occurrence, plan, version, session, period, trainer);
+    }
+
+    @Test
+    void unplannedWorkoutPersistsWithoutFakePlanReplaysIdempotentlyAndRejectsFutureDates() {
+        UUID student = person();
+        UUID variation = variation(student);
+        unit("KG", "kg", "MASS");
+        java.time.LocalDate yesterday = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).minusDays(1);
+
+        var cmd = new UnplannedLogCommand(
+                student, "unplanned-1-" + student, yesterday, "Asia/Ho_Chi_Minh", 40,
+                new BigDecimal("7.5"), "Tập tự do",
+                List.of(new UnplannedExerciseInput(variation, "Khởi động kỹ", List.of(
+                        new ActualSetInput(1, "WORKING", "COMPLETED", 12, new BigDecimal("50"), "KG", null, null, null, null),
+                        new ActualSetInput(2, "WORKING", "COMPLETED", 10, new BigDecimal("55"), "KG", null, null, null, null)))));
+
+        var created = commands.logUnplanned(cmd);
+        var replayed = commands.logUnplanned(cmd);
+
+        assertThat(replayed.id()).isEqualTo(created.id());
+        assertThat(created.snapshotMode()).isEqualTo("UNPLANNED");
+        assertThat(created.plannedWorkoutId()).isNull();
+        assertThat(created.status()).isEqualTo(WorkoutExecutionStatus.COMPLETED);
+        assertThat(created.exercises()).hasSize(1);
+        assertThat(created.exercises().getFirst().sets()).hasSize(2);
+        assertThat(queries.history(student, student, 0, 10).items())
+                .extracting(d -> d.executionId()).contains(created.id());
+
+        var conflictingCmd = new UnplannedLogCommand(
+                student, "unplanned-1-" + student, yesterday, "Asia/Ho_Chi_Minh", 50,
+                null, null, cmd.exercises());
+        assertThatThrownBy(() -> commands.logUnplanned(conflictingCmd))
+                .isInstanceOfSatisfying(WorkoutExecutionFailure.class, f ->
+                        assertThat(f.error()).isEqualTo(WorkoutExecutionError.WORKOUT_EXECUTION_IDEMPOTENCY_CONFLICT));
+
+        java.time.LocalDate tomorrow = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(2);
+        var futureCmd = new UnplannedLogCommand(
+                student, "unplanned-future-" + student, tomorrow, "Asia/Ho_Chi_Minh", 30,
+                null, null, cmd.exercises());
+        assertThatThrownBy(() -> commands.logUnplanned(futureCmd))
+                .isInstanceOfSatisfying(WorkoutExecutionFailure.class, f ->
+                        assertThat(f.error()).isEqualTo(WorkoutExecutionError.FUTURE_WORKOUT_EXECUTION_NOT_ALLOWED));
+    }
+
+    @Test
+    void quickCompletePreservesUnknownRangeAndPrescriptionWhileRecordingModifiedActuals() {
+        unit("KG", "kg", "MASS");
+        Fixture f = fixture();
+        assertThat(previews.preview(f.studentId(), f.occurrenceId()).supervisionRequirement())
+                .isEqualTo("SELF_PERFORMABLE");
+        // AS_PLANNED preserves targetRepsMin(8) != targetRepsMax(12) as null actual repetitions rather than fabricating a number
+        var asPlanned = commands.quickComplete(new QuickCompleteCommand(
+                f.occurrenceId(), f.studentId(), 0, "quick-as-planned-" + f.occurrenceId(),
+                QuickCompleteMode.AS_PLANNED, "Asia/Ho_Chi_Minh", null, "Đúng kế hoạch", List.of()));
+        assertThat(asPlanned.snapshotMode()).isEqualTo("FROZEN");
+        assertThat(asPlanned.status()).isEqualTo(WorkoutExecutionStatus.COMPLETED);
+        assertThat(asPlanned.exercises().getFirst().sets().getFirst().repetitions()).isNull();
+        assertThat(asPlanned.exercises().getFirst().sets().getFirst().loadValue()).isNull();
+
+        Fixture modFixture = fixture();
+        UUID prescriptionId = jdbc.queryForObject(
+                "SELECT id FROM fitness.workout_plan_session_exercises WHERE workout_plan_session_id=?",
+                UUID.class, modFixture.planSessionId());
+        UUID prescribedVar = jdbc.queryForObject(
+                "SELECT exercise_variation_id FROM fitness.workout_plan_session_exercises WHERE id=?",
+                UUID.class, prescriptionId);
+        UUID swapVar = variation(modFixture.studentId());
+        UUID extraVar = variation(modFixture.studentId());
+
+        var modified = commands.quickComplete(new QuickCompleteCommand(
+                modFixture.occurrenceId(), modFixture.studentId(), 0, "quick-mod-" + modFixture.occurrenceId(),
+                QuickCompleteMode.MODIFIED, "Asia/Ho_Chi_Minh", new BigDecimal("8.0"), "Đổi bài + thêm bài",
+                List.of(
+                        new QuickExerciseInput(prescriptionId, swapVar, "Đổi máy", null, List.of(
+                                new ActualSetInput(1, "WORKING", "COMPLETED", 10, new BigDecimal("60"), "KG", null, null, null, null))),
+                        new QuickExerciseInput(null, extraVar, null, "Bài bổ sung", List.of(
+                                new ActualSetInput(1, "WORKING", "COMPLETED", null, null, null, 45, null, null, null))))));
+
+        assertThat(modified.status()).isEqualTo(WorkoutExecutionStatus.COMPLETED);
+        assertThat(modified.exercises()).hasSize(2);
+        assertThat(modified.exercises().get(0).prescribedVariationId()).isEqualTo(prescribedVar);
+        assertThat(modified.exercises().get(0).actualVariationId()).isEqualTo(swapVar);
+        assertThat(modified.exercises().get(1).sourcePrescriptionId()).isNull();
+        assertThat(modified.exercises().get(1).baselineSetCount()).isNull();
+        // Original prescription in workout_plan_session_exercises remains untouched
+        assertThat(jdbc.queryForObject(
+                "SELECT exercise_variation_id FROM fitness.workout_plan_session_exercises WHERE id=?",
+                UUID.class, prescriptionId)).isEqualTo(prescribedVar);
+
+        Fixture coachRequired = fixture(null, null, "COACH_REQUIRED", true);
+        assertThatThrownBy(() -> commands.quickComplete(new QuickCompleteCommand(
+                coachRequired.occurrenceId(), coachRequired.studentId(), 0,
+                "quick-coach-" + coachRequired.occurrenceId(), QuickCompleteMode.AS_PLANNED,
+                "Asia/Ho_Chi_Minh", null, null, List.of())))
+                .isInstanceOfSatisfying(WorkoutExecutionFailure.class, failure ->
+                        assertThat(failure.error()).isEqualTo(WorkoutExecutionError.PLANNED_WORKOUT_NOT_STARTABLE));
     }
 
     private UUID person() {

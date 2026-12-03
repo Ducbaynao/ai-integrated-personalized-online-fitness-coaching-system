@@ -238,6 +238,26 @@ class CoachingMobileReadContractsIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("COACHING_RELATIONSHIP_NOT_FOUND"));
     }
 
+    @Test void counterpartyProfileReturnsOnlyPublicProjectionAndReusesRelationshipReadAuthority() throws Exception {
+        UUID student = person("STUDENT", "Profile Student", "profile.student@example.invalid");
+        UUID trainer = person("TRAINER", "Profile Trainer", "profile.trainer@example.invalid");
+        UUID stranger = person("STUDENT", "Stranger", "profile.stranger@example.invalid");
+        var context = accepted(student, trainer); UUID relationship = context.relationship().id();
+        String endpoint = "/api/v1/coaching/relationships/" + relationship + "/counterparty-profile";
+        mvc.perform(get(endpoint).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.displayName").value("Profile Trainer"))
+                .andExpect(jsonPath("$.role").value("TRAINER"))
+                .andExpect(jsonPath("$.trainerSummary.verificationStatus").value("VERIFIED"))
+                .andExpect(jsonPath("$.email").doesNotExist()).andExpect(jsonPath("$.dateOfBirth").doesNotExist())
+                .andExpect(jsonPath("$.avatarUrl").doesNotExist()).andExpect(jsonPath("$.trainerSummary.trainerId").doesNotExist());
+        mvc.perform(get(endpoint).with(jwtFor(stranger))).andExpect(status().isNotFound());
+        mvc.perform(get(endpoint).with(jwtFor(trainer))).andExpect(status().isOk()).andExpect(jsonPath("$.displayName").value("Profile Student"));
+        lifecycle.relationshipAction(student, relationship, "END", 1, "Completed", UUID.randomUUID());
+        mvc.perform(get(endpoint).with(jwtFor(trainer))).andExpect(status().isNotFound());
+        mvc.perform(get(endpoint).with(jwtFor(student))).andExpect(status().isOk());
+    }
+
     private PermissionSummaryItem item(PermissionSummary summary, DataScope scope) {
         return summary.items().stream().filter(item -> item.dataScope() == scope).findFirst().orElseThrow();
     }

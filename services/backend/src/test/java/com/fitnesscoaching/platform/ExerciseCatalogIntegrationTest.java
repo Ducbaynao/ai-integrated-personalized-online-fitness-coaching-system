@@ -126,6 +126,24 @@ class ExerciseCatalogIntegrationTest {
     }
 
     @Test
+    void vietnameseSearchFoldsAccentsAndCombinesWithWholeCatalogFilters() throws Exception {
+        jdbcTemplate.update("UPDATE fitness.exercises SET name = ? WHERE id = ?", "Đẩy ngực với tạ đơn", ACTIVE_SQUAT_ID);
+        for (String query : List.of("day nguc", "ĐẨY NGỰC", "Đa\u0302\u0309y ngu\u031b\u0323c")) {
+            mockMvc.perform(get("/api/v1/exercises")
+                            .param("query", query).param("equipmentCodes", "BODYWEIGHT")
+                            .param("page", "0").param("size", "1")
+                            .header("Authorization", bearer("STUDENT")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalItems", is(1)))
+                    .andExpect(jsonPath("$.items[0].id", is(ACTIVE_SQUAT_ID.toString())));
+        }
+        mockMvc.perform(get("/api/v1/exercises")
+                        .param("query", "day nguc").param("equipmentCodes", "RESISTANCE_BAND")
+                        .header("Authorization", bearer("STUDENT")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(0)));
+    }
+
+    @Test
     void activeDetailMapsVariationsAndMissingMediaWithoutStorageDetails() throws Exception {
         mockMvc.perform(get("/api/v1/exercises/{id}", ACTIVE_SQUAT_ID)
                         .header("Authorization", bearer("STUDENT")))

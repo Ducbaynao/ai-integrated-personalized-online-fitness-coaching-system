@@ -8,6 +8,14 @@ import java.util.UUID;
 /** B04-owned stateful boundary used by B05 in the caller's transaction. */
 public interface WorkoutExecutionSnapshotUseCase {
     FrozenExecutionSnapshot freezeForExecution(FreezeExecutionCommand command);
+    OccurrenceBaselinePreview previewBaseline(UUID occurrenceId, UUID actorId);
+
+    record OccurrenceBaselinePreview(
+            UUID occurrenceId, UUID studentId, long occurrenceVersion, String status,
+            Instant plannedStartAt, Instant plannedEndAt, String supervisionRequirement,
+            boolean startable, boolean hasInProgressExecution, String sessionNote,
+            List<FrozenPrescription> prescriptions
+    ) {}
 
     record FreezeExecutionCommand(UUID occurrenceId, UUID studentActorId, long expectedOccurrenceVersion) {}
     record FrozenExecutionSnapshot(

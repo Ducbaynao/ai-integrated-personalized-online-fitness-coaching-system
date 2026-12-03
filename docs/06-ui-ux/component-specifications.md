@@ -1,5 +1,13 @@
 # Component Specifications
 
+## GymStar 3.10 / V310-01 — 01/12/2026
+
+- Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
+- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. Be Vietnam Pro uses actual registered families.
+- Home read-only planned timeline and `ReadOnlyScheduleCalendar` do not register calendar move/log/confirm handlers. Timeline reads the occurrence's exact plan version/session, never actual execution history. Time track is presentation only; recorded timezone stays visible. No meal-plan fixture.
+- Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
+- Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
+
 ## Quy tắc chung
 
 Mọi component hỗ trợ nội dung dài, localization, dynamic type và trạng thái disabled. Component nghiệp vụ không được chỉ thể hiện đẹp ở dữ liệu mẫu.
@@ -10,6 +18,14 @@ Mọi component hỗ trợ nội dung dài, localization, dynamic type và trạ
 - Size: `medium` 48 px, `large` 54 px.
 - State: default, pressed, focused, loading, disabled.
 - Destructive action phải ghi rõ đối tượng bị ảnh hưởng; không dùng icon đơn độc.
+- Implementation `AppButton` tại `apps/mobile/src/design-system/components`: icon trang trí tùy chọn, nhãn tự xuống dòng, loading giữ nhãn + spinner và chặn thao tác cùng disabled/busy semantics; focus bàn phím có viền. Áp dụng cho Student/Trainer Home và các bề mặt entry/list/overview và hành trình workout detail/form/modal và Coaching hub/profile/relationship/sharing đã ghi trong handoff light UI. Legacy wrapper ngoài phạm vi vẫn giữ nguyên. `onPress` luôn được gọi không có đối số để native press event không trở thành domain/retry intent; disabled/loading chặn dispatch. `accessibilityHint`, style và tone danger cho secondary được hỗ trợ.
+
+## AppCard, AppIcon & NavigationAction
+
+- `AppCard`: surface theo theme, border nhẹ, radius 16, padding 16 và gap 12; không phải press target. Có optional title/icon/message và state loading/empty/error/info; loading dùng progressbar + busy, error dùng alert. Retry dùng AppButton và không truyền press event. Có thể override isDark từ context màn hình và style trình bày; mặc định cũ vẫn tương thích.
+- `AppIcon`: dùng `expo-symbols` hiện có (Material Symbols trên Android/web, SF Symbols trên iOS), mặc định 24 px/regular; icon chỉ trang trí, nhãn được cung cấp bởi action cha.
+- `NavigationAction`: icon + nhãn + chevron cho hàng, hoặc icon + nhãn trong tile co giãn; touch target tối thiểu 44 px, hỗ trợ xuống dòng và pressed state. Không cắt nhãn tiếng Việt. Optional description tự xuống dòng; action cha là press target duy nhất và callback nhận không đối số.
+- ST-01 dùng CTA kế hoạch chính, nhóm tập luyện/theo dõi/coaching-AI, rồi account/capability/logout. Đây là thiết kế bổ sung cho Home hiện có, chưa triển khai các summary dữ liệu trong đặc tả mục tiêu ST-01.
 
 ## AppTextField
 
@@ -103,5 +119,69 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 ## DateInputField, DatePickerModal & LocalDateTimeInputField
 
 - `DateInputField` + `DatePickerModal` là thành phần chọn ngày chuẩn cross-platform (Android & Web) thay thế nhập chuỗi `YYYY-MM-DD`: hiển thị ngày tiếng Việt `DD/MM/YYYY`, giữ payload nội bộ `YYYY-MM-DD` không convert qua UTC, không tự điền ngày mặc định khi field đang rỗng, hỗ trợ chọn năm xa/tháng/ngày không áp trần giả trước 1920, xử lý minh bạch ngày không tồn tại khi đổi tháng/năm (không clamp âm thầm), hủy không đổi giá trị, nút xóa cho field tùy chọn, giới hạn `minDate`/`maxDate`/`mondayOnly`, layout responsive theo `useWindowDimensions` bảo đảm chạm tối thiểu `44 × 44` ngay cả ở màn hình `360px` không tràn ngang, `SafeAreaView` và cô lập callback theo operation ID bất biến từng lần mở + unmount/disabled/`sessionKey`.
-- `LocalDateTimeInputField` ghép `DateInputField` cho phần ngày với ô giờ `HH:mm` riêng cho các màn lịch hẹn/lịch tập địa phương để giữ nguyên chọn IANA timezone và phân giải DST UTC offset tường minh.
+- `LocalDateTimeInputField` ghép `DateInputField` cho phần ngày với ô giờ `HH:mm` riêng cho các màn lịch hẹn/lịch tập địa phương, mặc định `Asia/Ho_Chi_Minh` (`Giờ Việt Nam`) cho bản ghi mới khi phù hợp và giữ nguyên múi giờ phi Việt Nam/lịch sử cùng phân giải DST UTC offset tường minh.
 
+## MealTypeSelector
+
+- Bộ chọn bữa ăn dùng chung cho Nhật ký dinh dưỡng (`NutritionScreen`) và Phân tích bữa ăn từ mô tả (`FoodAnalysisScreen`), giữ nguyên 5 giá trị enum nghiệp vụ (`BREAKFAST`, `LUNCH`, `DINNER`, `SNACK`, `OTHER`) và nhãn tiếng Việt tương ứng (`Bữa sáng`, `Bữa trưa`, `Bữa tối`, `Bữa phụ`, `Khác`).
+- Không tự suy đoán hay tự chuyển bữa ăn theo giờ đồng hồ thiết bị.
+- Bảo đảm `accessibilityRole="radiogroup"` / `"radio"`, trạng thái `checked`/`selected`/`disabled`, vùng chạm tối thiểu `44 × 44` (`flexWrap: 'wrap'`, `flexShrink: 1` không cắt chữ khi nhãn dài ở chiều rộng `360px`), và dấu hiệu chọn kép (nền nhấn mạnh, viền `2px` và dấu `✓`) không phụ thuộc duy nhất vào màu sắc hoặc ký tự tròn nhỏ.
+
+## Hiển thị thời điểm không phụ thuộc múi giờ thiết bị
+
+- **Mốc thông thường** (thời gian tin nhắn, thông báo trong ứng dụng, "cập nhật lúc", thời điểm phát hiện/sự kiện của Attention, tạo đề xuất, tạm dừng/cập nhật Goal, hiệu lực phiên bản Goal/Plan, đo cơ thể, nộp/xác minh hồ sơ Trainer, ranh giới chia sẻ và bắt đầu/kết thúc tập thực tế) là `Instant` thông thường: hiển thị theo `Asia/Ho_Chi_Minh` bằng `formatInstantVietnam` / `formatInstantDateVietnam` (`src/localization/instantDisplay.ts`), không đọc múi giờ máy hay điện thoại.
+- **Mốc thuộc bản ghi đã lưu** (lịch tập, lịch hẹn gửi trong Chat, bằng chứng 100 ngày, khoảng dự kiến của Attention) giữ múi giờ/ngữ cảnh của bản ghi và hiển thị nhãn múi giờ (kèm offset theo đúng thời điểm, nên DST được phản ánh): dùng `formatRecordedScheduleTime` (bản ghi không có múi giờ hiện UTC kèm ghi chú chưa xác định, không đoán). Ngày đã lưu (`previousLocalDate`, `dueDate`) không bị đổi thành instant.
+- **Mốc không có bối cảnh** như `takenAt` của ảnh tiến độ hoặc `completedAt` của lần xử lý AI vẫn hiện UTC có nhãn (`formatContextFreeInstant`).
+- Thiếu giá trị, chỉ có ngày, không có offset/`Z` hoặc không parse được thì hiện "Chưa rõ thời điểm" (hoặc nhãn chưa rõ riêng của màn), không đoán giờ và không hiện "Invalid Date".
+- Snapshot Workout Execution không trả timezone đã lưu của Planned Workout: giờ dự kiến trong lịch sử/chi tiết dùng `formatRecordedScheduleTime(instant, null)` để hiện UTC kèm ghi chú múi giờ bản ghi chưa xác định. Không lấy timezone tài khoản hiện tại hoặc đọc lịch đang sống để diễn giải lại snapshot. Giờ tập thực tế dùng quy ước mốc thông thường; duration/timer vẫn là khoảng thời gian.
+- Đối chiếu đầy đủ inventory ngoài Chat/Attention, gồm vị trí giữ nguyên, tại [handoff time display consistency](../07-development/p7-time-display-consistency-handoff.md).
+
+## Friendly Timezone Defaults & `TimezoneContextPicker` (`timezoneUtils`)
+
+- Giao diện Mobile thường không hiển thị ô tìm/nhập hay chuỗi mã IANA thô: mọi tạo mới thực sự (`resolveNewRecordDefaultTimezone`) mặc định `Asia/Ho_Chi_Minh` (`Giờ Việt Nam`) bất kể múi giờ tài khoản hay thiết bị.
+- Dữ liệu hiện có (`resolveExistingRecordTimezone`, chiến lược/version mục tiêu, lịch hẹn, occurrence, đề xuất, setting đã lưu) được giữ nguyên mã IANA và DST/offset trong dữ liệu/payload, nhưng hiển thị trên UI bằng nhãn tiếng Việt thân thiện phân biệt rõ từng vùng qua `formatTimezoneDisplay` (không gom thành nhãn mơ hồ); bản ghi thiếu múi giờ lịch sử vẫn giữ trạng thái chưa có múi giờ, không gán nhầm sang Việt Nam.
+- `TimezoneContextPicker` dùng radio semantics (`44 × 44`, không nhập mã IANA) để chọn hoặc khôi phục ngữ cảnh thân thiện (bao gồm tình huống `409 NUTRITION_TIMEZONE_CONFLICT`) mà không tự động thử hàng loạt múi giờ hoặc bỏ qua xác nhận bắt buộc (xác nhận ngày/ngữ cảnh dinh dưỡng, xác nhận múi giờ đánh giá 100 ngày, opt-in thông báo đẩy theo từng danh mục/phiên, xem trước lịch và chọn UTC offset khi DST nhập nhằng).
+- Tập lựa chọn của `TimezoneContextPicker` chỉ gồm giao của danh mục `ZoneId.getAvailableZoneIds()` mà Backend kiểm membership (sinh và đối chiếu bằng `apps/mobile/scripts/generate-backend-timezone-catalog.cjs [--check]` với JDK khớp runtime Backend) và các vùng `moment-timezone` hiển thị được; giữ alias hợp lệ như `Asia/Saigon`. Mã đã lưu nằm ngoài tập này vẫn hiển thị nhãn thân thiện và không bị đổi/canonicalize, nhưng không được đưa ra làm lựa chọn mới.
+
+
+### Daily Diary Wave 4 search action
+
+AppIcon search uses the platform magnifyingglass/search symbol inside a labelled external 50×50 search action. Clear remains an internal unbordered 44px action; all controls retain accessible labels. Student library is a two-column API catalog grid with honest media fallback; the workout picker retains its list presentation.
+
+AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; omitted props retain system appearance on all existing screens. Initials use the last two Unicode letter/number words and ignore punctuation.
+
+### Daily Diary Wave 5 extensions
+
+- `AppIcon`: `qr`, `flash`, `like` use existing SF/Material mappings and require an action label on their parent control.
+- `MonthlyDiaryCalendar`: optional scoped move callback receives a snapshot of the source occurrences and proposed destination date. Hold 400 ms; cancel pre-hold jitter over 10 px; edge navigation every 700 ms. Pointer cancel, window blur, manual navigation, context change and unmount clear timers. Only the server reschedule result changes persisted data. Tap/keyboard source selection remains available.
+- Coach dialogs share a light bounded 430px surface with scrollable body, visible close/back and fixed decision footer. Proposal decisions apply the entire proposal; Workout and Nutrition remain independent. Loading, source unavailable, retry, stale version, read-only history and missing authority are explicit.
+- Human Coach Chat reuses `ConversationScreen` with an optional light modal presentation, fixed composer, parent-owned memory draft and exact period guard. Full Chat retains attachments and linked resources. Browser WebSocket offers only the documented public protocol plus a credential protocol; server selects only the public protocol.
+
+### Wave 6 Chatbot frontend
+
+`AppIcon` adds menu/compose/microphone/send/voice platform symbols inside labelled minimum 44px actions. The owner decision for GymStar 3.10 supersedes the earlier dark prototype: Chatbot, composer, QR and every modal use the shared light palette. No OS theme switch. Header and composer remain outside the scrollable message region. KeyboardAvoidingView and bounded multiline composer preserve space above StudentBottomNav. Reading above the bottom suppresses automatic scroll and offers an explicit new-message action.
+
+`ChatbotSessionProvider` lives above authenticated Stack, keyed by actor, active capability and auth/capability epochs. Draft/turns are memory only across tabs, never persisted insecurely or sent as a conversation history. Request/conversation generation, abort and captured session guards reject late callbacks. New conversation is a confirmed local display reset, not server deletion. F01 correlation IDs are trace identifiers, not idempotency receipts: uncertain retries require an explicit new-attempt confirmation. Attach/voice explain unsupported capability without opening pickers/permissions; results render once with real provenance/state, no imitation streaming.
+
+
+### GymStar 3.10 editor / body / report components
+
+Mechanical weight ruler follow-up: fixed red centre needle,70px dial/radius14, moving0.5kg marks (whole/5kg emphasis) at16px/kg; selected decimal value determines exact mark offset. Values use catalog bounds rather than the prototype250kg limit. Readout is a44px exact-entry action. Hold400ms cancels release writes; disable/value/scope changes invalidate the retained gesture and preview. Decoration colors live in `colors.weightDial`; this red needle is instrument decoration, not an alert. InBody numeric/text fields use a wrapping two-column grid; date/time and selects span both columns. Back stays outside content scroll within the safe area and requests guarded departure after dismissing keyboard. Visual/device hit testing is still NOT RUN when Browser access is unavailable.
+
+`PlannerDayEditor` and `PlannerLibrary` use `GymStarSheet`, shared font/tokens, real exercise picker and ephemeral actor/session/recipient drafts. Unsupported combined persistence is disabled with a short local explanation; existing domain routes remain active. `MetricRuler` uses fixed needles and preview-only responder moves; release writes once, hold400ms opens manual input, termination/cross-axis/stale session cancels. `BodyFigure` uses native SVG regions mapped to exact canonical metric identities. `BodyMap` reads accepted time-series values and appends scoped manual measurements; it never writes current values to profile. InBody form mirrors92field schema with accordion, validation and discard; PDF uses only saved accepted sources and real Vietnamese font, with separate source page. Native sharing/device and responsive Browser acceptance are still pending.
+
+
+`PlannerProposals` shows actual schedule proposal cards with pending/history filters and exact Student identity; it reads all pages with captured session/signal, then opens the existing decision detail. `ConversationScreen` keeps its full composer outside message scroll, max440content, with a44px plus/send action and bounded tools area; no camera/mic grant or simulated call. `TrainerProfileScreen` confirmation stores one frozen intent identity; cancel clears it synchronously and stale confirms/pickers cannot dispatch. Personal gender uses the existing nullable enum PATCH with frozen retry. Colored coach ring uses shared tokens and is not coaching authority.
+
+### Draft navigation and keyboard follow-up
+
+`GymStarSheet` uses the native iOS keyboard avoidance container without changing backdrop/request-close behavior. InBody and the extended Coach application draft use Expo58 `usePreventRemove` for hardware Back, stack gestures and in-app Back; cancel keeps the draft, confirmed discard resumes the exact blocked action once. Retained confirmation cannot navigate after unmount/session invalidation. A clean cold deep link returns to Profile when no prior route exists. InBody export still uses saved values exclusively; this guard adds no persistence or new Backend contract. This follow-up is separate from the preview already approved by the owner.
+
+The same draft guard covers Student/Trainer profile edits and the workout plan builder. Busy commands block discard until their result; authoritative save may release prevention for its success route, without replaying an older exit intent. Supplemental screen Back keeps the current stack and uses a domain parent only for a cold deep link. `/chat` redirects to the canonical Messages tab while conversation detail routes remain supported. Notification callbacks require the current actor/session/capability and never follow an untrusted payload route.
+
+`SavedInbodyExport` owns one frozen saved-data confirmation, duplicate/cancel guards and PDF retry state. Body map tap opens the form; hold400ms opens this confirmation without also opening the form on release. Confirm is inert when source availability or owner scope is lost. InBody history rows are explicitly unsaved drafts (maximum8), separate from saved measurements and excluded from PDF. Native keyboard/share and responsive visual checks remain NOT RUN by the agent.
+## Modal bổ sung GymStar 3.10
+
+`ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
+
+Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.

@@ -25,21 +25,29 @@
     },
     "reasoning": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "usedData": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true
     },
     "missingData": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true
     },
     "limitations": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "confidence": {
       "type": "number",
@@ -111,7 +119,11 @@
               },
               "supervision": {
                 "type": "string",
-                "enum": ["SELF_PERFORMABLE", "COACH_OPTIONAL", "COACH_REQUIRED"]
+                "enum": [
+                  "SELF_PERFORMABLE",
+                  "COACH_OPTIONAL",
+                  "COACH_REQUIRED"
+                ]
               },
               "notes": {
                 "type": "string"
@@ -175,6 +187,57 @@
           }
         }
       }
+    },
+    "generationMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "openai",
+          "default": "openai",
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "promptVersion": {
+          "default": "f02-openai-v1",
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "inputTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputtokens"
+        },
+        "outputTokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputtokens"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "F02GenerationMetadata",
+      "type": "object"
     }
   }
 }

@@ -93,6 +93,60 @@ public class JdbcWorkoutExecutionPersistenceAdapter implements WorkoutExecutionP
         return load(executionId,false).orElseThrow();
     }
 
+    @Override public WorkoutExecution createUnplanned(UnplannedExecutionCreate create) {
+        UUID executionId = UUID.randomUUID();
+        Timestamp startTs = ts(create.performedStartedAt());
+        Timestamp endTs = ts(create.performedEndedAt());
+        Timestamp recTs = ts(create.recordedAt());
+        jdbc.update("""
+                INSERT INTO fitness.workout_session_logs
+                (id,student_id,planned_workout_id,workout_plan_version_id,workout_plan_session_id,
+                 coaching_period_id,performed_start_at,performed_end_at,status,overall_rpe,notes,
+                 logged_by,version,snapshot_mode,snapshot_contract_version,created_at,updated_at)
+                VALUES (?,?,NULL,NULL,NULL,NULL,?,?,'COMPLETED'::fitness.actual_workout_status,?,?,?,1,'UNPLANNED',0,?,?)
+                """, executionId, create.studentId(), startTs, endTs, create.overallRpe(), create.sessionNote(),
+                create.actorId(), recTs, recTs);
+        for (UnplannedExerciseCreate ex : create.exercises()) {
+            UUID exerciseId = UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO fitness.exercise_logs
+                    (id,workout_session_log_id,exercise_variation_id,actual_exercise_variation_id,
+                     planned_session_exercise_id,sequence_number,frozen_sequence_number,baseline_set_count,notes)
+                    VALUES (?,?,?,?,NULL,?,NULL,NULL,?)
+                    """, exerciseId, executionId, ex.variationId(), ex.variationId(), ex.sequenceNumber(), ex.note());
+            for (SetExecution s : ex.sets()) {
+                jdbc.update("""
+                        INSERT INTO fitness.set_logs
+                        (id,exercise_log_id,client_set_id,baseline_set_number,set_number,set_type,completion_status,
+                         repetitions,load_value,load_unit_id,duration_seconds,distance_value,distance_unit_id,rpe,rir,
+                         tempo,rest_after_seconds,notes,completed_at,created_at,updated_at)
+                        VALUES (?,?,?,?,?,?::fitness.set_type,?::fitness.set_completion_status,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                        """, s.id() == null ? UUID.randomUUID() : s.id(), exerciseId, s.clientSetId(),
+                        null, s.setNumber(), s.setType(), s.completionStatus(), s.repetitions(), s.loadValue(),
+                        s.loadUnitId(), s.durationSeconds(), s.distanceValue(), s.distanceUnitId(), s.rpe(), s.rir(),
+                        s.tempo(), s.restAfterSeconds(), s.note(), s.completed() ? recTs : null, recTs, recTs);
+            }
+        }
+        history(executionId, null, WorkoutExecutionStatus.IN_PROGRESS, create.actorId(), "LOG_UNPLANNED", 0,
+                create.recordedAt());
+        history(executionId, WorkoutExecutionStatus.IN_PROGRESS, WorkoutExecutionStatus.COMPLETED, create.actorId(),
+                "COMPLETE", 1, create.recordedAt());
+        return load(executionId, false).orElseThrow();
+    }
+
+    @Override public UUID insertExtraExercise(UUID executionId, UUID variationId, int sequenceNumber, String note,
+                                             long expectedVersion, Instant at) {
+        UUID exerciseId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.exercise_logs
+                (id,workout_session_log_id,exercise_variation_id,actual_exercise_variation_id,
+                 planned_session_exercise_id,sequence_number,frozen_sequence_number,baseline_set_count,notes)
+                VALUES (?,?,?,?,NULL,?,NULL,NULL,?)
+                """, exerciseId, executionId, variationId, variationId, sequenceNumber, note);
+        bump(executionId, expectedVersion, at);
+        return exerciseId;
+    }
+
     @Override public WorkoutExecution lockExecution(UUID id) {
         jdbc.query("SELECT id FROM fitness.workout_session_logs WHERE id=? FOR UPDATE",
                 rs->{while(rs.next()){}},id);
@@ -179,7 +233,7 @@ public class JdbcWorkoutExecutionPersistenceAdapter implements WorkoutExecutionP
                 SELECT id,student_id,planned_workout_id,workout_plan_version_id,workout_plan_session_id,
                        coaching_period_id,frozen_occurrence_version,snapshot_mode,performed_start_at,performed_end_at,status::text,
                        overall_rpe,notes,version FROM fitness.workout_session_logs
-                WHERE id=? AND snapshot_mode='FROZEN'
+                WHERE id=? AND snapshot_mode IN ('FROZEN', 'UNPLANNED')
                 """,(rs,n)->new WorkoutExecution(rs.getObject("id",UUID.class),rs.getObject("student_id",UUID.class),
                 rs.getObject("planned_workout_id",UUID.class),rs.getObject("workout_plan_version_id",UUID.class),
                 rs.getObject("workout_plan_session_id",UUID.class),rs.getObject("coaching_period_id",UUID.class),
@@ -192,14 +246,15 @@ public class JdbcWorkoutExecutionPersistenceAdapter implements WorkoutExecutionP
         String suffix=lockChildren?" FOR UPDATE":"";
         List<ExerciseExecution> exercises=jdbc.query("""
                 SELECT id,planned_session_exercise_id,exercise_variation_id,actual_exercise_variation_id,
-                       substitution_reason,frozen_sequence_number,baseline_set_count,target_reps_min,target_reps_max,
+                       substitution_reason,COALESCE(frozen_sequence_number,sequence_number) AS effective_sequence,
+                       baseline_set_count,target_reps_min,target_reps_max,
                        target_load,target_load_unit_id,target_rpe,target_rir,target_rest_seconds,target_tempo,
                        target_duration_seconds,target_distance_value,target_distance_unit_id,frozen_instructions,
                        frozen_prescription_note FROM fitness.exercise_logs WHERE workout_session_log_id=?
-                ORDER BY frozen_sequence_number,id"""+suffix,(rs,n)->new ExerciseExecution(rs.getObject("id",UUID.class),
+                ORDER BY COALESCE(frozen_sequence_number,sequence_number),id"""+suffix,(rs,n)->new ExerciseExecution(rs.getObject("id",UUID.class),
                 rs.getObject("planned_session_exercise_id",UUID.class),rs.getObject("exercise_variation_id",UUID.class),
                 rs.getObject("actual_exercise_variation_id",UUID.class),rs.getString("substitution_reason"),
-                rs.getInt("frozen_sequence_number"),rs.getInt("baseline_set_count"),
+                rs.getInt("effective_sequence"),(Integer)rs.getObject("baseline_set_count"),
                 (Integer)rs.getObject("target_reps_min"),(Integer)rs.getObject("target_reps_max"),
                 rs.getBigDecimal("target_load"),shortValue(rs,"target_load_unit_id"),rs.getBigDecimal("target_rpe"),
                 rs.getBigDecimal("target_rir"),(Integer)rs.getObject("target_rest_seconds"),rs.getString("target_tempo"),
@@ -227,9 +282,11 @@ public class JdbcWorkoutExecutionPersistenceAdapter implements WorkoutExecutionP
             rs.getBigDecimal("rpe"),rs.getBigDecimal("rir"),rs.getString("tempo"),(Integer)rs.getObject("rest_after_seconds"),
             rs.getString("notes"));}
     private void verifyExercise(UUID executionId,UUID exerciseId,Integer baseline){
-        Integer count=jdbc.query("SELECT baseline_set_count FROM fitness.exercise_logs WHERE id=? AND workout_session_log_id=?",
-                (rs,n)->rs.getInt(1),exerciseId,executionId).stream().findFirst().orElseThrow(()->failure(WorkoutExecutionError.WORKOUT_EXECUTION_NOT_FOUND));
-        if(baseline!=null&&baseline>count)throw failure(WorkoutExecutionError.VALIDATION_FAILED);
+        var rows=jdbc.query("SELECT baseline_set_count FROM fitness.exercise_logs WHERE id=? AND workout_session_log_id=?",
+                (rs,n)->new Integer[]{(Integer)rs.getObject(1)},exerciseId,executionId);
+        if(rows.isEmpty()) throw failure(WorkoutExecutionError.WORKOUT_EXECUTION_NOT_FOUND);
+        Integer count=rows.getFirst()[0];
+        if(baseline!=null&&(count==null||baseline>count)) throw failure(WorkoutExecutionError.VALIDATION_FAILED);
     }
     private void bump(UUID id,long expected,Instant at){int changed=jdbc.update("""
             UPDATE fitness.workout_session_logs SET version=version+1,updated_at=?

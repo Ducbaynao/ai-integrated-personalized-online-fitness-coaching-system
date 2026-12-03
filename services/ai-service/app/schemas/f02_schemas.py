@@ -41,6 +41,18 @@ class WorkoutPlanPayloadSchema(BaseModel):
     sessions: list[SessionTemplateSchema] = Field(min_length=1, max_length=7)
 
 
+class F02ExerciseCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    variationId: UUID
+    exerciseName: str
+    variationName: str
+    difficulty: str
+    requiredEquipment: list[str]
+    muscleGroups: list[str]
+    movementPattern: str | None = None
+
+
 class F02WorkoutProposalRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -52,6 +64,7 @@ class F02WorkoutProposalRequest(BaseModel):
     equipmentAvailable: list[str] = Field(default_factory=list)
     preferences: dict[str, Any] | None = None
     candidateVariationIds: list[UUID] = Field(default_factory=list)
+    candidateVariations: list[F02ExerciseCandidate] = Field(default_factory=list, max_length=80)
     continuityState: (
         Literal[
             "CONFIRMED_NEW",
@@ -68,6 +81,16 @@ class F02WorkoutProposalRequest(BaseModel):
     hasActivePlan: bool = False
 
 
+class F02GenerationMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    provider: Literal["openai"] = "openai"
+    model: str
+    promptVersion: str = "f02-openai-v1"
+    inputTokens: int | None = Field(default=None, ge=0)
+    outputTokens: int | None = Field(default=None, ge=0)
+
+
 class F02WorkoutProposalResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -79,3 +102,4 @@ class F02WorkoutProposalResponse(BaseModel):
     limitations: list[str] = Field(default_factory=list)
     confidence: float = Field(ge=0.0, le=1.0)
     plan: WorkoutPlanPayloadSchema
+    generationMetadata: F02GenerationMetadata | None = None

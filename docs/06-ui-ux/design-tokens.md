@@ -1,5 +1,7 @@
 # Design Tokens
 
+01/12/2026 — GymStar 3.10 dùng palette sản phẩm mới theo yêu cầu chủ dự án: brand `#7055DB`, canvas `#FAF9FD`, ink `#25223A`, muted `#777488`, border `#EEEDF3`. Toàn app light, kể cả Chatbot/QR; không có theme switch/OS override. Dashboard có accent weight xanh ngọc và kcal cam trong `colors.dashboard`; không dùng chúng làm trạng thái success/warning. Chi tiết và các khác biệt nguồn dữ liệu: [kế hoạch 3.10](../07-development/gymstar-v310-implementation.md). Bảng lịch sử dưới đây cần đọc cùng cập nhật này.
+
 Token triển khai mẫu nằm tại `apps/mobile/src/design-system/tokens`. Mọi component phải lấy giá trị từ token thay vì hardcode.
 
 Các giá trị dưới đây là token sản phẩm đã chuẩn hóa, không phải bản sao 1:1 của SuperFit. Figma MCP xác minh preset dùng `Blue/500 #5B33E6`, `Netral/50 #F8F9FA`, `Netral/100 #F1F3F4` và `Netral/500 #9AA0A6`; sản phẩm cố ý dùng brand/neutral palette bên dưới để có semantic states và consistency riêng. Không đổi token code chỉ để khớp preset nếu chưa có quyết định design-system.
@@ -8,17 +10,17 @@ Các giá trị dưới đây là token sản phẩm đã chuẩn hóa, không p
 
 | Token | Giá trị | Mục đích |
 |---|---:|---|
-| `brand.50` | `#F4F0FF` | Nền AI và brand nhẹ |
+| `brand.50` | `#F4F1FF` | Nền AI và brand nhẹ |
 | `brand.100` | `#E9E0FF` | Selected/AI surface |
-| `brand.500` | `#6D3DF5` | Brand chính |
-| `brand.600` | `#5B2EEA` | Primary action |
-| `brand.700` | `#4720C7` | Pressed/strong brand |
+| `brand.500` | `#7055DB` | Brand chính |
+| `brand.600` | `#7055DB` | Primary action |
+| `brand.700` | `#6043CD` | Pressed/strong brand |
 | `neutral.0` | `#FFFFFF` | Surface |
-| `neutral.50` | `#F8F9FC` | Canvas |
+| `neutral.50` | `#FAF9FD` | Canvas |
 | `neutral.100` | `#F0F2F7` | Subtle surface |
-| `neutral.200` | `#E1E5EC` | Border |
-| `neutral.500` | `#7B8496` | Secondary text |
-| `neutral.900` | `#151822` | Primary text |
+| `neutral.200` | `#EEEDF3` | Border |
+| `neutral.500` | `#777488` | Secondary text |
+| `neutral.900` | `#25223A` | Primary text |
 | `success.600` | `#159A61` | Completed/on-track |
 | `warning.600` | `#D88800` | Review/medium attention |
 | `danger.600` | `#D9434E` | Error/high attention/destructive |
@@ -27,7 +29,9 @@ Không dùng đỏ cho AI recommendation. Đỏ chỉ dành cho error, dangerous
 
 ## Typography
 
-Font chính: **DM Sans**. Fallback: `system-ui`, `sans-serif`.
+Font chính: **Be Vietnam Pro** (Google Fonts, SIL OFL 1.1, qua `@expo-google-fonts/be-vietnam-pro`). Mỗi weight dùng một file riêng: 400 Regular, 500 Medium, 600 SemiBold, 700 Bold; token code ở `apps/mobile/src/design-system/tokens/typography.ts`. Fallback: `system-ui`, `sans-serif`.
+
+P7-012: Be Vietnam Pro thay DM Sans vì DM Sans chỉ có subset `latin`/`latin-ext`, thiếu `ơ`, `ư` và các chữ có dấu thanh thuộc Latin Extended Additional (ví dụ `ạ ả ế ộ ự`), nên các ký tự đó bị thay bằng glyph của font hệ thống. Xem [handoff P7-012](../07-development/p7-012-vietnamese-fonts-handoff.md).
 
 | Style | Size/Line | Weight | Dùng cho |
 |---|---|---|---|
@@ -41,6 +45,8 @@ Font chính: **DM Sans**. Fallback: `system-ui`, `sans-serif`.
 | Caption | 12/16 | 500 | Timestamp, provenance |
 
 Không sử dụng body text nhỏ hơn 14 px trên mobile cho nội dung cần đọc liên tục.
+
+**Weight và nghiêng:** chọn đúng `fontFamily.*` của token (`regular`, `medium`, `semiBold`, `bold`, `regularItalic`, `mediumItalic`), không đặt `fontWeight` hoặc `fontStyle: 'italic'` lên một family token. Mỗi family là một file riêng; `fontWeight`/`fontStyle` chồng lên file Regular khiến nền tảng tự tạo chữ đậm/nghiêng giả thay vì dùng face Be Vietnam Pro thật. Chỉ face thực sự có caller mới được đăng ký trong `appFontAssets` (hiện có 4 weight đứng và hai italic Regular/Medium); cần face mới thì thêm token và asset cùng lúc. Text không dùng token (ví dụ ký tự ✓/✕ hoặc modal dùng chữ hệ thống) dùng font hệ thống và có thể giữ `fontWeight`; danh sách này được khóa trong `src/__tests__/fontFaceOverrides.test.ts`. Kiểm tra này là kiểm tra mã nguồn, không thay thế kiểm tra hiển thị trên thiết bị.
 
 ## Spacing và radius
 
@@ -67,3 +73,8 @@ Không sử dụng body text nhỏ hơn 14 px trên mobile cho nội dung cần 
 | AI | tím nhạt | tím đậm | AI Recommendation |
 | Neutral | xám nhạt | xám đậm | Draft, unknown, unavailable |
 
+
+Component sizing triển khai trong `spacing.ts`: button 48/54 px (min-height), icon 20/24/32 px, feature icon container 64 px, content Home tối đa 640 px trên viewport rộng. Nội dung dài được tự xuống dòng và tăng chiều cao.
+
+
+GymStar3.10 coach ring tokens (`colors.coachRing`): top gold `#FFCF64`, right pink `#FF85BD`, bottom green `#A7E287`, left teal `#72D8D5`. Native borders use four colored sides to retain the owner-provided multicolor HLV cue without a Web-only conic gradient. The ring is decorative; the eligibility label comes from actual canCoach and grants no relationship authority. Browser/native comparison remains pending.

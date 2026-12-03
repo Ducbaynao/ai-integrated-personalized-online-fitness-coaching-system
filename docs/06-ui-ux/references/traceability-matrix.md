@@ -27,3 +27,40 @@
 | Audit | Immutable event detail/search/export by permission | Admin | Admin screens |
 
 Khi thêm chức năng mới, cập nhật ma trận này trước hoặc cùng pull request với màn hình mới.
+
+## Daily Diary Wave 4 — local QA candidate
+
+Library and Personal profile map to canonical Exercise Catalog, User identity, Student Profile and FitnessGoal. Routes: /exercises, /exercises/[exerciseId], /profile and preserved /profile/details. Authority, lifecycle and legacy routes: [Wave 4 mapping](../../07-development/daily-diary-wave4-backend-mapping.md). No new AI authority or media publication.
+
+### Daily Diary Wave 5 local QA trace
+
+| Surface | Domain source and preserved boundary | Implementation / evidence |
+|---|---|---|
+| Student Coach / public profile / end | B03 lifecycle and sharing, F12 public projections; close authority without deleting history | StudentCoachTabScreen, CoachProfileModal; backend mapping handoff |
+| Coach proposals | Published Workout source version and whole schedule decision; strategic Nutrition decision is separate | CoachProposalModal; no actual workout or Food Log on accept |
+| Home reschedule | Recorded timezone/offsets, optimistic version, server conflicts and supervision | MonthlyDiaryCalendar, CoachRescheduleModal; tap alternative and pointer/timer ownership |
+| Human Chat / QR | Actual period/participant, session guards, real codec/scanner, existing reconnect | CoachChatModal / ChatScreens, CoachingQrScannerScreen; web preview evidence is not native-device PASS |
+
+### Wave 6 frontend trace
+
+| Surface / interaction | Contract and invariant | Verification boundary |
+|---|---|---|
+| Student Chatbot / F01 question | POST /ai/knowledge/query; 5–1000 Unicode code points; general-only payload; no Apply | Session/request/conversation guards, explicit retry, no automatic POST replay |
+| Answer and sources | F01 INFORMATION / INSUFFICIENT_DATA / BLOCKED, run status and metadata | No fixture answers; simulated labelled; only validated HTTPS URLs supplied by API become links |
+| Draft/history/new conversation | Authenticated app-layout memory scope; GET AI Run is metadata only | Tabs retain draft; logout/capability epoch clears; confirmed local reset preserves server records |
+| Cross-wave navigation | Existing five-tab navigation and AI-tool routes retained | Focused Home/Workout/Nutrition/Personal/Coach/AI regressions; runtime layers reported separately |
+
+## GymStar 3.10 — V310-01 (01/12/2026)
+
+| Yêu cầu | Source / màn | Implementation | Verification |
+|---|---|---|---|
+| 5 tab mới, shell chung | index.html/unified-role.js; ST-01/TR-01 | TabRouter/StudentTabPager/StudentBottomNav; `/personalize`, `/messages` | Focused real Navigator tests; browser/native NOT RUN |
+| Home hai chart và lịch chỉ đọc | index #home-page; home-dashboard.js | StudentDailyDiaryHome, HomeMetricCards/Detail, HomeScheduleTimeline, ReadOnlyScheduleCalendar | Unit/component checks; no actual/plan merge; visual NOT RUN |
+| Giữ quyền và luồng cũ | Session + domain contracts | Student-only diary queries, Trainer-only general F01, `/diary`, catalog/coach Stack | Guard/legacy logger/navigation/chat tests; no QA data mutation |
+| Theme cuối cùng | Chủ dự án 01/12 | Existing light lock + controlled product palette | Source/tests; no dark Chatbot/QR implementation |
+| Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-01 đã được chủ dự án duyệt; 02..06 tự triển khai/QA/CI, visual/native chưa kiểm |
+
+| Planner draft / library preview | personal-planner.js / plan-library.js | Scoped memory draft, catalog selection, rebase snapshot; existing workout commands stay separate | Scope/rebase/validation tests; combined domain unsupported |
+| Coaching inbox / chat → planner | student-messenger.js / unified-role.js | Exact participant identity/search, relationship revalidation, preserved real chat writers | Chat/participant regressions; no social backend |
+| Personal / application | unified-role.js / coach-application.js | Profile contracts retained; full unsupported draft + real verification confirmation/upload | Profile/upload/session guards; no role grant from submit |
+| Body / InBody | native SVG /92field schema/PDF sample | Canonical metrics, one-write rulers, saved-only PDF with provenance | Scope/cancel/geometry/PDF tests; Browser/native NOT RUN |
