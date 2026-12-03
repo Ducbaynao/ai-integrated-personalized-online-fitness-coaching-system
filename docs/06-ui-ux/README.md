@@ -1,18 +1,17 @@
 # UX UI Specification
 
-Đây là nguồn chuẩn cho giao diện Student Mobile, Trainer Mobile và Admin Web. Mục tiêu là tạo một trải nghiệm thống nhất với tài liệu nghiệp vụ, đồng thời giữ tinh thần thị giác hiện đại của SuperFit mà không sao chép nguyên trạng template.
+Đặc tả UX/UI nối presentation với dữ liệu/quyền nghiệp vụ. **Nguồn visual hiện hành là [GymStar prototype và quyết định owner](references/gymstar-prototype-reference.md)**; SuperFit/Figma chỉ là lịch sử hoặc tham khảo bổ sung cho phần chưa có mẫu tương ứng.
 
 ## Cách đọc
 
-Trước mọi công việc UI, đọc:
+Từ root AGENTS, đọc [core](../../.agent/skills/digital-fitness-core/SKILL.md) → [UI skill](../../.agent/skills/digital-fitness-ui/SKILL.md) → [reference GymStar canonical](references/gymstar-prototype-reference.md), rồi:
 
-1. [Nguyên tắc thiết kế](design-principles.md)
-2. [Design tokens](design-tokens.md)
-3. [Navigation](navigation-architecture.md)
-4. [Component](component-specifications.md)
-5. Tài liệu actor tương ứng trong `student`, `trainer` hoặc `admin`
-6. [Ma trận truy vết](references/traceability-matrix.md) khi thêm hoặc bỏ màn hình
-7. [Ánh xạ nguồn nghiệp vụ](references/source-section-map.md) khi kiểm tra độ phủ so với tài liệu mô tả
+1. [Nguyên tắc](design-principles.md), [tokens](design-tokens.md) và [components](component-specifications.md).
+2. [Navigation](navigation-architecture.md), [screen inventory](screen-inventory.md), actor flows/screens tương ứng và [traceability](references/traceability-matrix.md).
+3. [Workflow](../../.agent/skills/digital-fitness-ui/references/implementation-workflow.md), [states](screen-states.md), [accessibility](accessibility.md) và [checklist](../../.agent/skills/digital-fitness-ui/references/review-checklist.md).
+4. [Source section map](references/source-section-map.md) khi đối chiếu domain coverage.
+
+Reference canonical xác định đường dẫn prototype/import thật, coverage Student/Trainer một phần và phần Admin chưa có HTML. Với màn chưa có mẫu, dùng shared design system và product specs, ghi rõ extension. Không copy mock/localStorage/authority; không quay về UI cũ vì token/route legacy tồn tại.
 
 ## Bề mặt sản phẩm
 

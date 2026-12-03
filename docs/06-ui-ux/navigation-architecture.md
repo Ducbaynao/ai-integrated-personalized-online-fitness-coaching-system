@@ -1,8 +1,12 @@
 # Navigation Architecture
 
-## GymStar 3.10 — V310-01, 01/12/2026 (chưa QA duyệt)
+> Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
-Mapping hiện hành của checkout này thay các danh sách bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend, không thêm hồ sơ Student cho Trainer. Trainer Home không mở dashboard riêng.
+## GymStar 3.10 — checkpoint V310-01, 01/12/2026
+
+Shell đã chốt, tiếp tục được reference hiện hành sử dụng, thay các bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend, không thêm hồ sơ Student cho Trainer. Trainer Home không mở dashboard riêng.
+
+Phụ thuộc API và giới hạn kiểm thử trong phần checkpoint01/12 sau đây được giữ theo mốc cũ, không là trạng thái runtime mới nhất.
 
 Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Các route ghi nhật ký/nutrition/workout giữ nguyên; `/diary` giữ màn ngày cũ, điểm vào UI còn chờ chủ dự án chốt. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
 

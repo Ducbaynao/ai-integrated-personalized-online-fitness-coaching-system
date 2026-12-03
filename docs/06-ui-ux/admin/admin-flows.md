@@ -1,5 +1,7 @@
 # Admin Flows
 
+[GymStar canonical](../references/gymstar-prototype-reference.md) chưa có Admin HTML trong tập entry/import đã kiểm. Các flow/screen dưới là product specs; dùng shared light palette/system typography với desktop density, tables/sidebar và permission-scoped actions. Không suy Student prototype bao phủ Admin hoặc hạ điều kiện authority để giống mock.
+
 ## 1. Trainer application review
 
 1. Admin có `TRAINER_VERIFY` mở review queue.

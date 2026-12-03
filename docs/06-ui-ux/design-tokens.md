@@ -1,5 +1,7 @@
 # Design Tokens
 
+> Chuẩn visual/font hiện hành: [GymStar canonical](references/gymstar-prototype-reference.md). Tokens là shared implementation target; đối chiếu code và caller của đúng checkout, không suy parity từ tài liệu.
+
 01/12/2026 — GymStar 3.10 dùng palette sản phẩm mới theo yêu cầu chủ dự án: brand `#7055DB`, canvas `#FAF9FD`, ink `#25223A`, muted `#777488`, border `#EEEDF3`. Toàn app light, kể cả Chatbot/QR; không có theme switch/OS override. Dashboard có accent weight xanh ngọc và kcal cam trong `colors.dashboard`; không dùng chúng làm trạng thái success/warning. Chi tiết và các khác biệt nguồn dữ liệu: [kế hoạch 3.10](../07-development/gymstar-v310-implementation.md). Bảng lịch sử dưới đây cần đọc cùng cập nhật này.
 
 Token triển khai mẫu nằm tại `apps/mobile/src/design-system/tokens`. Mọi component phải lấy giá trị từ token thay vì hardcode.
@@ -29,24 +31,26 @@ Không dùng đỏ cho AI recommendation. Đỏ chỉ dành cho error, dangerous
 
 ## Typography
 
-Font chính: **Be Vietnam Pro** (Google Fonts, SIL OFL 1.1, qua `@expo-google-fonts/be-vietnam-pro`). Mỗi weight dùng một file riêng: 400 Regular, 500 Medium, 600 SemiBold, 700 Bold; token code ở `apps/mobile/src/design-system/tokens/typography.ts`. Fallback: `system-ui`, `sans-serif`.
+Chuẩn UI hiện hành theo [GymStar canonical](references/gymstar-prototype-reference.md): Web dùng `"Segoe UI", Arial, sans-serif`; iOS dùng `System`, Android dùng `sans-serif`. Không đóng gói Segoe UI độc quyền. Dùng weight400/500/600/700 và italic thực tế theo style, kiểm computed styles và glyph tiếng Việt trên từng nền tảng.
 
-P7-012: Be Vietnam Pro thay DM Sans vì DM Sans chỉ có subset `latin`/`latin-ext`, thiếu `ơ`, `ư` và các chữ có dấu thanh thuộc Latin Extended Additional (ví dụ `ạ ả ế ộ ự`), nên các ký tự đó bị thay bằng glyph của font hệ thống. Xem [handoff P7-012](../07-development/p7-012-vietnamese-fonts-handoff.md).
+[Token code](../../apps/mobile/src/design-system/tokens/typography.ts) và callers phải được kiểm trên source đang sửa. Baseline PR213 `7006d38` còn family UI Be Vietnam Pro; integration có system-font/token/caller changes chưa port đầy đủ. Đây là gap code/parity, không phải quyết định visual khác. Cập nhật prose không chứng minh font code đã đổi hay Browser/native PASS.
+
+PDF được quản lý riêng: có thể giữ Be Vietnam Pro Regular/Bold nhúng để đủ glyph hoặc font PDF đã cấu hình. Prototype import PDF font helper riêng; không đổi PDF theo font UI hoặc xóa assets vì tên font cũ. [P7-012](../07-development/p7-012-vietnamese-fonts-handoff.md) là audit/baseline lịch sử, không còn là quy tắc family UI hiện hành.
 
 | Style | Size/Line | Weight | Dùng cho |
 |---|---|---|---|
-| Display | 32/38 | 700 | Cover hoặc milestone hiếm gặp |
-| H1 | 28/34 | 700 | Tiêu đề màn hình |
-| H2 | 22/28 | 700 | Section lớn |
-| H3 | 18/24 | 600 | Card title |
-| Body | 16/24 | 400 | Nội dung chính |
-| Body Small | 14/20 | 400 | Metadata, supporting text |
-| Label | 14/18 | 600 | Button, tab, field label |
-| Caption | 12/16 | 500 | Timestamp, provenance |
+| Display |32/38|700|Cover/milestone|
+| H1 |28/34|700|Tiêu đề màn hình|
+| H2 |22/28|700|Section lớn|
+| H3 |18/24|600|Card title|
+| Body |16/24|400|Nội dung chính|
+| Body Small |14/20|400|Metadata/supporting text|
+| Label |14/18|600|Button/tab/field|
+| Caption |12/16|500|Timestamp/provenance|
 
-Không sử dụng body text nhỏ hơn 14 px trên mobile cho nội dung cần đọc liên tục.
+Các size này là shared defaults, không được dùng để bác geometry đã được owner chọn; cập nhật token/variant phù hợp khi đối chiếu source. Nội dung đọc liên tục không nhỏ hơn14px trên mobile.
 
-**Weight và nghiêng:** chọn đúng `fontFamily.*` của token (`regular`, `medium`, `semiBold`, `bold`, `regularItalic`, `mediumItalic`), không đặt `fontWeight` hoặc `fontStyle: 'italic'` lên một family token. Mỗi family là một file riêng; `fontWeight`/`fontStyle` chồng lên file Regular khiến nền tảng tự tạo chữ đậm/nghiêng giả thay vì dùng face Be Vietnam Pro thật. Chỉ face thực sự có caller mới được đăng ký trong `appFontAssets` (hiện có 4 weight đứng và hai italic Regular/Medium); cần face mới thì thêm token và asset cùng lúc. Text không dùng token (ví dụ ký tự ✓/✕ hoặc modal dùng chữ hệ thống) dùng font hệ thống và có thể giữ `fontWeight`; danh sách này được khóa trong `src/__tests__/fontFaceOverrides.test.ts`. Kiểm tra này là kiểm tra mã nguồn, không thay thế kiểm tra hiển thị trên thiết bị.
+**Weight và italic:** không còn blanket ban `fontWeight/fontStyle` của font face cũ. Với system family, đặt weight/style tường minh và kiểm appearance thực tế. Nếu một asset/PDF thực sự dùng face nhúng, chọn đúng face theo cấu hình riêng; không suy quy tắc đó cho toàn UI. Kiểm tra source/font test không thay kiểm rendered/computed styles.
 
 ## Spacing và radius
 

@@ -1,5 +1,7 @@
 # Student Screen Specifications
 
+[GymStar canonical](../references/gymstar-prototype-reference.md) là chuẩn visual cho các surface Student đã map; các mục dưới mô tả product flows/screens rộng hơn mock. Loading/error/unknown/permission và phần chưa có HTML là extension. Checkpoint implementation/NOT RUN cũ chỉ áp dụng mốc/source được ghi, không kết luận mọi source hiện tại.
+
 ## ST-01 Student Home
 
 Thứ tự section:

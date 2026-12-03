@@ -1,9 +1,11 @@
 # Component Specifications
 
+> Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
+
 ## GymStar 3.10 / V310-01 — 01/12/2026
 
 - Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
-- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. Be Vietnam Pro uses actual registered families.
+- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. UI font follows the current canonical system stack; embedded PDF fonts remain separate.
 - Home read-only planned timeline and `ReadOnlyScheduleCalendar` do not register calendar move/log/confirm handlers. Timeline reads the occurrence's exact plan version/session, never actual execution history. Time track is presentation only; recorded timezone stays visible. No meal-plan fixture.
 - Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
 - Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
@@ -52,7 +54,7 @@ Phân biệt Workout Template, Planned Workout và Completed Workout. Hiển th�
 
 ## WorkoutPlanCard
 
-Hiển thị tên plan, source/creator, duration, số session/exercise, media khi có và CTA theo authority. Pattern ảnh phủ và metadata của SuperFit có thể dùng làm visual reference, nhưng card không được mang tên `Recommendation` nếu nó không phải AI output.
+Hiển thị tên plan, source/creator, duration, số session/exercise, media khi có và CTA theo authority. Với bề mặt chưa có GymStar tương ứng, pattern ảnh phủ/metadata SuperFit chỉ là tham khảo bổ sung, nhưng card không được mang tên `Recommendation` nếu nó không phải AI output.
 
 ## ExerciseListItem
 
@@ -106,7 +108,7 @@ Gồm tiêu đề, giải thích nguyên nhân, primary action và optional seco
 
 ## MobileBottomNavigation
 
-Năm destination, icon + label, active state rõ ràng và safe-area padding. Không đưa AI thành destination mặc định.
+Năm destination theo shell GymStar hiện hành: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; icon/label, active state và safe area rõ ràng. Chatbot là destination UI, không phải coaching mode hay business authority.
 
 ## AdminDataTable
 
@@ -148,7 +150,7 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 
 AppIcon search uses the platform magnifyingglass/search symbol inside a labelled external 50×50 search action. Clear remains an internal unbordered 44px action; all controls retain accessible labels. Student library is a two-column API catalog grid with honest media fallback; the workout picker retains its list presentation.
 
-AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; omitted props retain system appearance on all existing screens. Initials use the last two Unicode letter/number words and ignore punctuation.
+AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; the legacy optional prop remains for compatibility; current GymStar surfaces use the owner-selected light palette, not OS dark appearance. Initials use the last two Unicode letter/number words and ignore punctuation.
 
 ### Daily Diary Wave 5 extensions
 
@@ -184,7 +186,7 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 
-Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
+Coaching/Workout/Execution buttons dùng font UI hệ thống theo reference hiện hành, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
 
 
 ## Chat composer and immutable shared plan — 03/12/2026
