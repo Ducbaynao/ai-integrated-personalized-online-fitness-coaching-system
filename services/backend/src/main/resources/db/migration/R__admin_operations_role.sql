@@ -1,3 +1,5 @@
+-- ${flyway:timestamp}
+-- Reconcile after staged upgrades too: SYSTEM_CONFIG_MANAGE is introduced in V16.
 -- Additive reference-data bootstrap; safe to repeat; do not broaden existing ADMIN accounts.
 SET search_path TO fitness, public;
 INSERT INTO roles (code, name, description)
