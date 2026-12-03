@@ -121,3 +121,10 @@ Repository search covers `apps/admin-web/src/services`, `apps/mobile`, `services
 | POST `/admin/content/knowledge/versions/{id}/publish` (retained) | GovernedKnowledgePublicationService → existing content lifecycle | Active ADMIN + KNOWLEDGE_PUBLISH + step-up | Reviewed hash, row lock, existing specialist/readiness/outbox checks, reason/audit; AdminP2M2IntegrationTest |
 
 Paths above are relative to `/api/v1`. DTO-to-command mapping keeps new application facades independent of web request classes. Existing read policies for ADMIN-only dashboard/users/AI/knowledge are retained; mutation buttons and governed route entries use effective permissions. No existing user receives the new operations role through migration.
+
+
+## Unsupported legacy controls removed after final review
+
+Support `category` is accepted by its legacy request DTO but never persisted; its create control and unused query parameter were removed, while the DTO field remains documented as deprecated compatibility input. Moderation search never consumed `targetType`, and cases are projected as USER subjects. The ignored filter and POST/COMMENT create choices were removed. The Admin UI now creates user cases and stores the actual opening reason in the action timeline. Extra opening notes are not offered because that legacy request path chooses notes instead of reason.
+
+CONTENT_REMOVAL only appends a moderation action and has no content-domain removal command. Its UI option is removed; the existing API action code remains documented as record-only compatibility behavior. NO_ACTION is labelled as a recorded decision and does not claim to close a case. Account sanctions appear only with the corresponding USER_SUSPEND/USER_DISABLE permission and a user subject. Summaries return no invented violation when resolution is absent; the UI shows the actual resolution and opening timeline. No endpoint or historical action row is deleted.

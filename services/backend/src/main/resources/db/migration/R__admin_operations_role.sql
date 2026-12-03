@@ -1,7 +1,10 @@
--- ${flyway:timestamp}
--- Reconcile after staged upgrades too: SYSTEM_CONFIG_MANAGE is introduced in V16.
 -- Additive reference-data bootstrap; safe to repeat; do not broaden existing ADMIN accounts.
 SET search_path TO fitness, public;
+-- Preserve a stable checksum for standalone Flyway validation. Bootstrap the existing
+-- V16 permission too so installs staged before V16 do not miss the role link.
+INSERT INTO permissions (code, description)
+VALUES ('SYSTEM_CONFIG_MANAGE', 'Manage system configuration')
+ON CONFLICT (code) DO NOTHING;
 INSERT INTO roles (code, name, description)
 VALUES ('OPERATIONS_ADMIN', 'Operations Administrator', 'Scoped operational metadata and governed AI configuration')
 ON CONFLICT (code) DO NOTHING;

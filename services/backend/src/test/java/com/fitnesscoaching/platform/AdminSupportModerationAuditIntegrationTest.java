@@ -328,6 +328,7 @@ class AdminSupportModerationAuditIntegrationTest {
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.priority").value("HIGH"))
+                .andExpect(jsonPath("$.createdReason").isEmpty())
                 .andReturn();
 
         String caseIdStr = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asText();

@@ -7,7 +7,8 @@ export interface SupportCaseSummary {
   assignedToAdminName: string | null
   subject: string
   description?: string
-  category: string | null
+  /** Legacy compatibility field; current support summaries do not include a category. */
+  category?: string | null
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   openedAt: string
@@ -62,6 +63,7 @@ export interface AddSupportCaseNoteRequest {
 }
 
 export interface ModerationCaseSummary {
+  resolution?: string | null
   id: string
   targetType: string
   targetId: string

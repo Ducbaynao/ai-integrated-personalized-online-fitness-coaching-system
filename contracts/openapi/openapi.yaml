@@ -3299,9 +3299,6 @@ paths:
         - name: priority
           in: query
           schema: { type: string }
-        - name: targetType
-          in: query
-          schema: { type: string }
         - name: page
           in: query
           schema: { type: integer, default: 0 }
@@ -10818,7 +10815,7 @@ components:
         subject: { type: string, minLength: 3, maxLength: 255 }
         description: { type: string, minLength: 3, maxLength: 4000 }
         priority: { type: string, default: MEDIUM }
-        category: { type: string }
+        category: { type: string, deprecated: true, description: 'Compatibility field; currently not persisted. Put support context in description.' }
 
     UpdateSupportCaseStatusRequest:
       type: object
@@ -10897,7 +10894,7 @@ components:
       type: object
       required: [targetType, targetId, reason]
       properties:
-        targetType: { type: string }
+        targetType: { type: string, enum: [USER], description: 'The supported subject is a user account.' }
         targetId: { type: string, format: uuid }
         reason: { type: string }
         priority: { type: string, default: MEDIUM }
@@ -10914,7 +10911,7 @@ components:
       type: object
       required: [actionType, reason]
       properties:
-        actionType: { type: string }
+        actionType: { type: string, description: 'WARNING records a security event. SUSPENSION and DISABLE invoke governed account commands. NO_ACTION records a decision; it does not close the case. Legacy CONTENT_REMOVAL records metadata only and does not remove content.' }
         targetUserId: { type: string, format: uuid }
         reason: { type: string }
         metadata: { type: object }
@@ -10933,6 +10930,7 @@ components:
         assignedToAdminName: { type: [string, 'null'] }
         status: { type: string }
         priority: { type: string }
+        resolution: { type: [string, 'null'] }
         createdReason: { type: [string, 'null'] }
         notes: { type: [string, 'null'] }
         openedAt: { type: string, format: date-time }

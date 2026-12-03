@@ -24,9 +24,11 @@ class AdminOperationsRoleMigrationIntegrationTest {
             jdbc.update("INSERT INTO fitness.roles(code,name) VALUES('ADMIN','Existing legacy administrator')");
             jdbc.update("INSERT INTO fitness.users(id,email,password_hash,display_name,status) VALUES(?,?,'fixture-hash','Existing Admin','ACTIVE')", existingAdmin, existingAdmin + "@example.test");
             assertThat(jdbc.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='ADMIN'", existingAdmin)).isEqualTo(1);
-            // The permission is introduced by V16 after the first repeatable run.
+            // Staged upgrades retain one permission link without relying on a changing checksum.
             migrate(source, "16");
             migrate(source, "16");
+            Flyway.configure().dataSource(source).schemas("fitness").defaultSchema("fitness")
+                    .target("16").load().validate();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.role_permissions rp JOIN fitness.roles r ON r.id=rp.role_id JOIN fitness.permissions p ON p.id=rp.permission_id WHERE r.code='OPERATIONS_ADMIN' AND p.code='SYSTEM_CONFIG_MANAGE'", Integer.class)).isEqualTo(1);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.user_roles ur JOIN fitness.roles r ON r.id=ur.role_id WHERE r.code='OPERATIONS_ADMIN'", Integer.class)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.user_roles WHERE user_id=?", Integer.class, existingAdmin)).isEqualTo(1);

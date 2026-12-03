@@ -178,7 +178,7 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
 
     await waitFor(() => {
       expect(screen.getByText('Học viên Vi phạm')).toBeInTheDocument()
-      expect(screen.getByText('Ngôn từ xúc phạm')).toBeInTheDocument()
+      expect(screen.getByText('Chưa có kết luận')).toBeInTheDocument()
     })
   })
 

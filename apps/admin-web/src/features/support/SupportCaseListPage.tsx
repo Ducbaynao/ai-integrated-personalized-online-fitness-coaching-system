@@ -18,7 +18,6 @@ export function SupportCaseListPage() {
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('MEDIUM')
-  const [category, setCategory] = useState('ACCOUNT')
   const [submitting, setSubmitting] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
 
@@ -45,7 +44,6 @@ export function SupportCaseListPage() {
         subject: subject.trim(),
         description: description.trim(),
         priority,
-        category,
       })
       setShowCreateModal(false)
       setRequesterId('')
@@ -287,19 +285,7 @@ export function SupportCaseListPage() {
                     <option value="CRITICAL">Khẩn cấp (CRITICAL)</option>
                   </select>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <label htmlFor="SupportCaseListPage-field-5">Phân loại:</label>
-                  <select id="SupportCaseListPage-field-5"
-                    style={{ width: '100%' }}
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                  >
-                    <option value="ACCOUNT">Tài khoản (ACCOUNT)</option>
-                    <option value="DATA_CORRECTION">Hiệu chỉnh dữ liệu (DATA_CORRECTION)</option>
-                    <option value="PAYMENT">Thanh toán (PAYMENT)</option>
-                    <option value="TECHNICAL">Kỹ thuật (TECHNICAL)</option>
-                  </select>
-                </div>
+
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>

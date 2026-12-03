@@ -29,7 +29,6 @@ export const supportApi = {
   getSupportCases: (params?: {
     status?: string
     priority?: string
-    category?: string
     search?: string
     page?: number
     size?: number
@@ -37,7 +36,6 @@ export const supportApi = {
     const searchParams = new URLSearchParams()
     if (params?.status) searchParams.set('status', params.status)
     if (params?.priority) searchParams.set('priority', params.priority)
-    if (params?.category) searchParams.set('category', params.category)
     if (params?.search) searchParams.set('search', params.search)
     if (params?.page !== undefined) searchParams.set('page', params.page.toString())
     if (params?.size !== undefined) searchParams.set('size', params.size.toString())
@@ -78,14 +76,12 @@ export const moderationApi = {
   getModerationCases: (params?: {
     status?: string
     priority?: string
-    targetType?: string
     page?: number
     size?: number
   }) => {
     const searchParams = new URLSearchParams()
     if (params?.status) searchParams.set('status', params.status)
     if (params?.priority) searchParams.set('priority', params.priority)
-    if (params?.targetType) searchParams.set('targetType', params.targetType)
     if (params?.page !== undefined) searchParams.set('page', params.page.toString())
     if (params?.size !== undefined) searchParams.set('size', params.size.toString())
 

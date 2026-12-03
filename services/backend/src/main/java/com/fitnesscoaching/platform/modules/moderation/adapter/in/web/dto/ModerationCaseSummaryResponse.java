@@ -48,7 +48,7 @@ public record ModerationCaseSummaryResponse(
 
     @JsonProperty("createdReason")
     public String getCreatedReason() {
-        return resolution != null ? resolution : "Vi phạm tiêu chuẩn cộng đồng";
+        return resolution;
     }
 
     @JsonProperty("notes")

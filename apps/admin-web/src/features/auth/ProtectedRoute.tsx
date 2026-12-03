@@ -36,6 +36,7 @@ export function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
       <StatePanel
         title="Tài khoản không khả dụng"
         description="Tài khoản của bạn hiện không thể truy cập trang quản trị."
+        action={<button className="button-secondary" onClick={() => void auth.signOut()}>Đăng xuất</button>}
         tone="danger"
       />
     )

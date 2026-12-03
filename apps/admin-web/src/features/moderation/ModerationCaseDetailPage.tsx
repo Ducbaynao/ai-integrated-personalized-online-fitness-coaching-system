@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/authContextValue.ts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -6,6 +7,8 @@ import type { ModerationCaseDetail } from '../../types/supportModerationAudit.ts
 
 export function ModerationCaseDetailPage() {
   const { caseId } = useParams<{ caseId: string }>()
+  const auth = useAuth()
+  const can = (permission: string) => Boolean(auth.user?.permissions.includes(permission))
 
   // Status update
   const [newStatus, setNewStatus] = useState('')
@@ -87,7 +90,7 @@ export function ModerationCaseDetailPage() {
             Đối tượng: <strong>{summary.targetDisplayName ?? summary.targetId}</strong>
           </h4>
           <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-            Lý do ban đầu: {summary.createdReason}
+            Kết luận: {summary.resolution ?? 'Chưa có kết luận. Xem lý do mở phiếu trong lịch sử bên dưới.'}
           </span>
         </div>
         <div>
@@ -163,10 +166,9 @@ export function ModerationCaseDetailPage() {
                 disabled={actionBusy}
               >
                 <option value="WARNING">Cảnh cáo (WARNING)</option>
-                <option value="SUSPENSION">Tạm đình chỉ tài khoản (SUSPENSION)</option>
-                <option value="DISABLE">Vô hiệu hóa vĩnh viễn (DISABLE)</option>
-                <option value="CONTENT_REMOVAL">Gỡ bỏ nội dung (CONTENT_REMOVAL)</option>
-                <option value="NO_ACTION">Không vi phạm / Đóng case (NO_ACTION)</option>
+                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_SUSPEND') && <option value="SUSPENSION">Tạm đình chỉ tài khoản (SUSPENSION)</option>}
+                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_DISABLE') && <option value="DISABLE">Vô hiệu hóa tài khoản (DISABLE)</option>}
+                <option value="NO_ACTION">Ghi nhận không áp dụng chế tài (NO_ACTION)</option>
               </select>
 
               <label htmlFor="ModerationCaseDetailPage-field-2" style={{ fontSize: '0.85rem' }}>Lý do (bắt buộc):</label>
