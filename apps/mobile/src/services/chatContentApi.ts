@@ -9,7 +9,7 @@ import {
 
 export type Channel = "SOCIAL" | "COACHING";
 export type Kind = "PHOTO" | "VOICE" | "PLAN" | "METRICS";
-export type Target = { channel: Channel; thread: string; live: () => boolean };
+export type Target = { channel: Channel; thread: string; live: () => boolean; signal?: AbortSignal };
 export type MediaDraft = {
   uri: string;
   mime: string;
@@ -44,6 +44,7 @@ export type Snapshot = {
     | null;
 };
 export type Preview = { snapshot: Snapshot; version: string };
+export type ContentItem = { id: string; kind: Kind; sender: string; sharedAt: string; durationMs: number | null };
 export type Detail = {
   kind: Kind;
   sharedAt: string;
@@ -67,6 +68,7 @@ function scope(t: Target) {
     expectedAuthEpoch: b.authEpoch,
     expectedCapabilityEpoch: b.capabilityEpoch,
     shouldContinue: t.live,
+    signal: t.signal,
   };
 }
 export const contentApi = {
@@ -123,6 +125,9 @@ export const contentApi = {
       method: "POST",
       body: { selection, version, commandKey },
     }),
+  items: (t: Target, kind: Kind, cursor: string | null) =>
+    request<{ items: ContentItem[]; nextCursor: string | null }>(
+      base(t) + "/items?kind=" + kind + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), scope(t)),
   detail: (t: Target, id: string) =>
     request<Detail>(base(t) + "/" + encodeURIComponent(id), scope(t)),
   bytes: (t: Target, id: string) => {
@@ -131,6 +136,7 @@ export const contentApi = {
       base(t) + "/" + encodeURIComponent(id) + "/content",
       false,
       t.live,
+      t.signal,
     );
   },
   revoke: (t: Target, id: string) =>

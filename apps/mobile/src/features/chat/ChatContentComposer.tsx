@@ -14,10 +14,11 @@ import {
   type Target,
 } from "@/services/chatContentApi";
 import { useAuth } from "@/features/auth/AuthContext";
+import { ChatVoicePlayer } from "./ChatVoicePlayer";
 import { ChatVoiceRecorder } from "./ChatVoiceRecorder";
 import { ChatCapture } from "./ChatCapture";
 import { ChatSharePicker } from "./ChatSharePicker";
-import { playLocal, stopPlayback, releaseLocal } from "./chatMediaFiles";
+import { stopPlayback, releaseLocal } from "./chatMediaFiles";
 
 type Panel =
   "choose" | "PLAN" | "METRICS" | "camera" | "voice" | "preview" | null;
@@ -37,8 +38,7 @@ export function ChatContentComposer({
   const { user } = useAuth();
   const [panel, setPanel] = useState<Panel>(null),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [playing, setPlaying] = useState(false);
+    [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<MediaDraft[]>([]),
     [uncertain, setUncertain] = useState(false);
   const owned = useRef<MediaDraft[]>([]),
@@ -194,7 +194,10 @@ export function ChatContentComposer({
         style={{
           flexDirection: "row",
           alignItems: "flex-end",
-          padding: 4,
+          paddingHorizontal: 2,
+          paddingVertical: 4,
+          borderTopWidth: 1,
+          borderColor: "#EEEDF3",
           backgroundColor: "white",
         }}
       >
@@ -311,20 +314,7 @@ export function ChatContentComposer({
                       style={{ width: "100%", height: 140 }}
                     />
                   ) : (
-                    <AppButton
-                      label={playing ? "Dừng nghe" : "Nghe lại"}
-                      onPress={() => {
-                        try {
-                          if (playing) stopPlayback();
-                          else {
-                            playLocal(d.uri, () => setPlaying(false), () => { setPlaying(false); setError("Đã đọc bản ghi nhưng không phát được trên thiết bị."); });
-                            setPlaying(true);
-                          }
-                        } catch {
-                          setError("Không phát được bản ghi.");
-                        }
-                      }}
-                    />
+                    <ChatVoicePlayer target={target} id={d.key} draftUri={d.uri} />
                   )}
                   {!uncertain ? (
                     <AppButton

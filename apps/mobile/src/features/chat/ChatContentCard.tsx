@@ -24,14 +24,20 @@ import {
 import { ApiError } from "@/services/apiClient";
 import {
   localCopy,
-  playLocal,
   releaseLocal,
   saveMedia,
 } from "./chatMediaFiles";
+import { ChatVoicePlayer } from "./ChatVoicePlayer";
 import { SharedSnapshotView, snapshotSummary } from "./SharedSnapshotView";
 export { SharedSnapshotView as SnapshotSections } from "./SharedSnapshotView";
 
-export function ChatContentCard({
+export function ChatContentCard(props: React.ComponentProps<typeof ContentCard>) {
+  if (props.kind === "VOICE") return props.revoked
+    ? <Text style={s.meta}>Nội dung đã được thu hồi</Text>
+    : <ChatVoicePlayer target={props.target} id={props.id} mine={props.mine} />;
+  return <ContentCard {...props} />;
+}
+function ContentCard({
   target,
   id,
   kind,
@@ -39,6 +45,7 @@ export function ChatContentCard({
   revoked,
   onChange,
   senderName,
+  initialOpen,
 }: {
   target: Target;
   id: string;
@@ -47,20 +54,19 @@ export function ChatContentCard({
   revoked?: boolean;
   onChange: () => void;
   senderName?: string;
+  initialOpen?: boolean;
 }) {
   const { channel, thread, live } = target;
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(!!initialOpen),
     [removed, setRemoved] = useState(false),
     [error, setError] = useState(""),
     [detail, setDetail] = useState<Detail | null>(null),
     [uri, setUri] = useState(""),
     [retry, setRetry] = useState(0),
-    [playing, setPlaying] = useState(false),
     [busy, setBusy] = useState(false),
     [confirm, setConfirm] = useState(false);
   const [visible, setVisible] = useState(false);
   const node = useRef<React.ElementRef<typeof View>>(null),
-    player = useRef<(() => void) | null>(null),
     lock = useRef(false),
     active = useRef(false),
     epoch = useRef(0);
@@ -99,11 +105,8 @@ export function ChatContentCard({
         resource = "";
       const allowed = () => current && live();
       const clear = () => {
-        player.current?.();
-        player.current = null;
         if (resource) releaseLocal(resource);
         resource = "";
-        setPlaying(false);
       };
       if (!gone && (open || visible))
         void (async () => {
@@ -189,32 +192,6 @@ export function ChatContentCard({
       if (allowed()) setBusy(false);
     }
   };
-  const play = () => {
-    if (!uri || !allowed()) return;
-    try {
-      if (playing) player.current?.();
-      else {
-        player.current = playLocal(
-          uri,
-          () => setPlaying(false),
-          () => {
-            if (allowed()) {
-              setPlaying(false);
-              setError(
-                "Đã tải bản ghi nhưng không phát được định dạng âm thanh trên thiết bị.",
-              );
-            }
-          },
-        );
-        setPlaying(true);
-      }
-    } catch {
-      setPlaying(false);
-      setError(
-        "Đã tải bản ghi nhưng không phát được định dạng âm thanh trên thiết bị.",
-      );
-    }
-  };
   if (gone) return <Text style={s.meta}>Nội dung đã được thu hồi</Text>;
   const title =
     kind === "PHOTO"
@@ -245,6 +222,7 @@ export function ChatContentCard({
                 setError("Không giải mã được ảnh. Hãy thử tải lại.");
               }}
               source={{ uri }}
+              resizeMode="contain"
               style={s.image}
             />
           ) : error ? (
@@ -255,27 +233,7 @@ export function ChatContentCard({
             <AppIcon name="photo" color={colors.brand[500]} />
           )}
         </Pressable>
-      ) : kind === "VOICE" ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={playing ? "Dừng phát" : "Nghe tin nhắn âm thanh"}
-          onPress={() => {
-            if (uri) play();
-            else setOpen(true);
-          }}
-          style={s.audio}
-        >
-          <AppIcon
-            name={playing ? "pause" : "play"}
-            color={colors.brand[500]}
-          />
-          <Text style={s.title}>
-            {playing ? "Dừng phát" : "Phát bản ghi"}
-            {detail?.durationMs != null
-              ? ` · ${Math.ceil(detail.durationMs / 1000)} giây`
-              : ""}
-          </Text>
-        </Pressable>
+
       ) : (
         <Pressable
           accessibilityRole="button"
@@ -337,15 +295,10 @@ export function ChatContentCard({
               style={{ width: "100%", height: 360 }}
             />
           ) : null}
-          {kind === "VOICE" && uri ? (
-            <AppButton
-              label={playing ? "Dừng phát" : "Phát bản ghi"}
-              onPress={play}
-            />
-          ) : null}
+
           {media && detail ? (
             <AppButton
-              label={kind === "PHOTO" ? "Tải ảnh" : "Tải âm thanh"}
+              label="Tải ảnh"
               variant="secondary"
               loading={busy}
               disabled={busy}
@@ -409,7 +362,7 @@ const s = StyleSheet.create({
     height: 150,
     borderRadius: 14,
     overflow: "hidden",
-    backgroundColor: colors.brand[50],
+    backgroundColor: colors.neutral[100],
     alignItems: "center",
     justifyContent: "center",
   },

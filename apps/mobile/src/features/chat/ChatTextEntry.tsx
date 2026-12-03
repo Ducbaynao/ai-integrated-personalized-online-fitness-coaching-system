@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -32,10 +32,30 @@ export function ChatTextEntry({
   inputTestID?: string;
 }) {
   const [height, setHeight] = useState(40);
+  const input = useRef<unknown>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web") return;
+    const node = input.current as unknown as HTMLTextAreaElement | null;
+    if (!node?.style) return;
+    const measure = () => {
+      // scrollHeight includes the current fixed height. Collapse only during measurement.
+      node.style.height = "0px";
+      const next = value ? Math.max(40, Math.min(104, node.scrollHeight)) : 40;
+      node.style.height = next + "px";
+    };
+    measure();
+    let width = node.clientWidth;
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      if (width !== node.clientWidth) { width = node.clientWidth; measure(); }
+    });
+    observer?.observe(node);
+    return () => observer?.disconnect();
+  }, [value]);
   return (
     <>
       <View style={s.field}>
         <TextInput
+          ref={(node) => { input.current = node; }}
           testID={inputTestID}
           accessibilityLabel="Nội dung tin nhắn"
           placeholder="Nhắn tin"
@@ -45,8 +65,8 @@ export function ChatTextEntry({
           multiline
           maxLength={4000}
           onContentSizeChange={(e) =>
-            setHeight(
-              Math.max(40, Math.min(104, e.nativeEvent.contentSize.height)),
+            Platform.OS !== "web" && setHeight(
+              value ? Math.max(40, Math.min(104, e.nativeEvent.contentSize.height)) : 40,
             )
           }
           onKeyPress={(e) => {
@@ -58,7 +78,7 @@ export function ChatTextEntry({
               if (!busy && value.trim()) onSend();
             }
           }}
-          style={[s.input, { height }]}
+          style={[s.input, { height: value ? height : 40 }]}
         />
         <Pressable
           accessibilityRole="button"

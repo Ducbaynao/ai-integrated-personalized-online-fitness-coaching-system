@@ -129,6 +129,40 @@ class ChatContentService {
         if(rows.isEmpty()) throw denied();
         return rows.getFirst();
     }
+    record ContentItem(UUID id,String kind,String sender,String sharedAt,Integer durationMs) {}
+    record ContentPage(List<ContentItem> items,String nextCursor) {}
+    @Transactional(readOnly=true)
+    public ContentPage items(UUID actor,Channel channel,UUID thread,String kind,String cursor) {
+        if(kind==null||!Set.of("PHOTO","VOICE","PLAN","METRICS").contains(kind)||cursor!=null&&cursor.length()>256) throw new ChatFailure("VALIDATION_FAILED",400);
+        if(channel==Channel.COACHING) coaching.detail(actor,thread); else access(actor,channel,thread);
+        var args=new ArrayList<Object>(List.of(thread,kind,actor,actor,channel==Channel.COACHING,actor,actor));
+        String before="";
+        if(cursor!=null) {
+            try {
+                String[] parts=cursor.split("[|]",-1);
+                if(parts.length!=5||!channel.name().equals(parts[0])||!thread.equals(UUID.fromString(parts[1]))||!kind.equals(parts[2])) throw new IllegalArgumentException();
+                args.add(java.sql.Timestamp.from(java.time.Instant.parse(parts[3])));
+                args.add(UUID.fromString(parts[4]));
+                before=" AND (m.sent_at,m.id)<(?,?) ";
+            } catch(IllegalArgumentException|java.time.DateTimeException invalid) {throw new ChatFailure("CHAT_CONTENT_CURSOR_INVALID",400);}
+        }
+        var rows=db.query("""
+            SELECT m.id,m.content_kind,m.sender_id,m.sent_at,p.duration_ms
+            FROM fitness.messages m JOIN fitness.chat_message_contents p ON p.message_id=m.id
+            WHERE m.conversation_id=? AND m.content_kind=? AND m.deleted_at IS NULL AND m.content_revoked_at IS NULL
+            AND (m.sender_id=? OR EXISTS(SELECT 1 FROM fitness.chat_content_audience a WHERE a.message_id=m.id AND a.user_id=?))
+            AND (? OR NOT EXISTS(SELECT 1 FROM fitness.social_connections sc WHERE sc.status='BLOCKED'
+                AND sc.user_low=least(m.sender_id,?::uuid) AND sc.user_high=greatest(m.sender_id,?::uuid)))
+            AND (m.content_kind IN ('PLAN','METRICS') OR EXISTS(
+                SELECT 1 FROM fitness.message_attachments ma JOIN fitness.media_files mf ON mf.id=ma.media_id
+                WHERE ma.message_id=m.id AND mf.scan_status='CLEAN' AND mf.deleted_at IS NULL AND mf.visibility='PRIVATE'))
+            """+before+" ORDER BY m.sent_at DESC,m.id DESC LIMIT 21",
+            (r,n)->new ContentItem(r.getObject("id",UUID.class),r.getString("content_kind"),r.getString("sender_id"),
+                r.getTimestamp("sent_at").toInstant().toString(),r.getObject("duration_ms",Integer.class)),args.toArray());
+        var page=rows.stream().limit(20).toList();
+        String next=rows.size()>20?channel+"|"+thread+"|"+kind+"|"+page.getLast().sharedAt()+"|"+page.getLast().id():null;
+        return new ContentPage(page,next);
+    }
     @Transactional(readOnly=true)
     public Detail detail(UUID actor,Channel channel,UUID thread,UUID id) {
         var r=row(actor,channel,thread,id);

@@ -47,6 +47,11 @@ let stopCurrent: (() => void) | undefined;
 export function stopPlayback() {
   stopCurrent?.();
 }
+export function claimPlayback(stop: () => void) {
+  stopPlayback();
+  stopCurrent = stop;
+  return () => { if (stopCurrent === stop) stopCurrent = undefined; };
+}
 export function playLocal(uri: string, ended: () => void, failed?: () => void) {
   stopPlayback();
   if (Platform.OS === "web") {

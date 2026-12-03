@@ -30,6 +30,11 @@ class ChatContentController {
     ChatContentService.Sent share(@AuthenticationPrincipal Jwt jwt,@PathVariable ChatContentService.Channel channel,@PathVariable UUID thread,@RequestBody ChatContentService.Share request){
         return content.share(actor(jwt),channel,thread,request);
     }
+    @GetMapping("/items")
+    ResponseEntity<ChatContentService.ContentPage> items(@AuthenticationPrincipal Jwt jwt,@PathVariable ChatContentService.Channel channel,@PathVariable UUID thread,
+            @RequestParam String kind,@RequestParam(required=false) String cursor){
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(content.items(actor(jwt),channel,thread,kind,cursor));
+    }
     @GetMapping("/{id}")
     ResponseEntity<ChatContentService.Detail> detail(@AuthenticationPrincipal Jwt jwt,@PathVariable ChatContentService.Channel channel,@PathVariable UUID thread,@PathVariable UUID id){
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(content.detail(actor(jwt),channel,thread,id));

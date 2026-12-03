@@ -392,6 +392,64 @@ paths:
         schema:
           type: string
           format: uuid
+  /chat-content/{channel}/{thread}/items:
+    get:
+      tags: [Chat]
+      operationId: listChatContent
+      summary: List readable shared content metadata in one conversation, newest first.
+      description: >-
+        Keyset page of at most 20 items. Requires current conversation access and sender or frozen audience eligibility.
+        Blocked senders, revoked/deleted shares and unavailable private media are excluded.
+        No binary, object URL, snapshot payload or total count is returned. Opening an item rechecks authorization.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [SOCIAL, COACHING]
+      - name: thread
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: kind
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [PHOTO, VOICE, PLAN, METRICS]
+      - name: cursor
+        in: query
+        schema: {type: string, maxLength: 256}
+        description: Opaque nextCursor from the same channel/thread/kind; omitted on the first page.
+      responses:
+        '200':
+          description: Authorized metadata page; Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  nextCursor: {type: [string, 'null']}
+                  items:
+                    type: array
+                    maxItems: 20
+                    items:
+                      type: object
+                      required: [id, kind, sender, sharedAt, durationMs]
+                      properties:
+                        id: {type: string, format: uuid}
+                        kind: {type: string, enum: [PHOTO, VOICE, PLAN, METRICS]}
+                        sender: {type: string, format: uuid}
+                        sharedAt: {type: string, format: date-time}
+                        durationMs: {type: [integer, 'null'], minimum: 0}
+        '400': {description: Invalid kind or cursor}
+        '401': {description: Authentication required}
+        '403': {description: Conversation access denied}
+        '404': {description: Conversation unavailable}
   /chat-content/{channel}/{thread}/media:
     post:
       tags:

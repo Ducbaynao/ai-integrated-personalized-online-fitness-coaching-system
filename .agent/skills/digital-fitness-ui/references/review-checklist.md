@@ -36,3 +36,10 @@ Use the [canonical GymStar reference](../../../../docs/06-ui-ux/references/gymst
 - [ ] Source/import/commit/runtime mapping is explicit; render success, geometry/unit tests and HTTP are not Browser PASS.
 - [ ] Missing browser/upload/device capability is NOT RUN; no policy/settings bypass.
 - [ ] Inventory, traceability and docs reflect the change without upgrading historical NOT RUN or copying template brand/assets without verified scope.
+
+## Chat — owner update03/12/2026
+- [ ] Không header tím, gradient/fade hoặc nút gọi thoại/video; tên/quan hệ thật, truncate và ⓘ.
+- [ ] Voice inline có playback progress thật, pause/resume/ended/replay, một player và session cleanup; không download voice; recording preview chưa gửi.
+- [ ] Multiline→empty/code clear/send/emoji/draft đo lại, empty40px; một hàng CSS360/390/430 và vùng chạm44px.
+- [ ] Tên bữa shared timeline14px/700 đo computed; PDF giữ riêng.
+- [ ] Chi tiết hội thoại tải metadata theo loại có keyset, empty/error/retry; mở mục recheck current access+frozen audience, revoked không dùng cache cũ.
