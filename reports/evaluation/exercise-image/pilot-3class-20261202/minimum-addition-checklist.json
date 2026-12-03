@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "pilot-3class-minimum-additions-v1",
+  "generatedAtUtc": "2026-12-01T20:41:38.657982+00:00",
+  "currentDevPool": {
+    "totalCases": 67,
+    "uniqueSourceGroups": 67,
+    "supportedTotal": 45,
+    "supportedByClass": {
+      "plank": 13,
+      "push-up": 16,
+      "squat": 16
+    },
+    "outOfScopeTotal": 22,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:crunches": 6,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:lunge": 8,
+      "OUT_OF_SCOPE:standing": 1,
+      "OUT_OF_SCOPE:superman": 1
+    },
+    "askTotal": 0
+  },
+  "deferredScope": {
+    "remaining19Classes": "DEFERRED (not collected for 3-class pilot)",
+    "full280ImageWaveB": "DEFERRED"
+  },
+  "minimumRequiredToUnblock3ClassDevGate": [
+    {
+      "bucket": "OUT_OF_SCOPE:side_plank",
+      "currentCount": 0,
+      "minimumToCollectDev": 15,
+      "why": "High-confusion negative near prone plank (seen in earlier 70-pilot external-dev); must include left/right, forearm/straight-arm, oblique views."
+    },
+    {
+      "bucket": "ASK (AMBIGUOUS / UNREADABLE)",
+      "currentCount": 0,
+      "minimumToCollectDev": 15,
+      "breakdown": [
+        {
+          "reason": "AMBIGUOUS:high_plank_vs_pushup_unclear",
+          "minCount": 4
+        },
+        {
+          "reason": "AMBIGUOUS:heavy_occlusion",
+          "minCount": 4
+        },
+        {
+          "reason": "UNREADABLE:motion_blur_low_light",
+          "minCount": 3
+        },
+        {
+          "reason": "AMBIGUOUS:extreme_crop",
+          "minCount": 2
+        },
+        {
+          "reason": "AMBIGUOUS:multi_person_conflicting",
+          "minCount": 2
+        }
+      ],
+      "why": "Zero ASK images currently exist in Wave A; required to measure ASK defer rate."
+    }
+  ],
+  "recommendedForNaturalPhoneAspectAndHoldout": [
+    {
+      "bucket": "New multi-source non-Roboflow dev/holdout photos",
+      "why": "Wave A comes from Roboflow train/ splits with unverified person independence and train provenance UNKNOWN. Collect natural phone aspect ratio photos with explicit person_code + consent_reference for an independent verification holdout."
+    }
+  ]
+}

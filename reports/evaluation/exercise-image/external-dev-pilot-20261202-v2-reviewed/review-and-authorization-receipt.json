@@ -1,0 +1,16 @@
+{
+  "ReviewedCsvSha256": "fed01453a41b9769c3d80aa883d0b819e39527d9b1f0aa50e40d2ba9859bf891",
+  "ReviewedCount": 70,
+  "AgreeCount": 70,
+  "ChangedLabelCount": 0,
+  "Model": "gpt-4o-mini-2024-07-18",
+  "Detail": "high",
+  "MaxBudgetUsd": 1,
+  "MaxRequests": 161,
+  "Review": "AI review plus user confirmation; independent specialist dual review not established",
+  "ManifestSha256": "90edbe5484330b7540d11fd00892d8f52fb36d9e8955a122d77743c6b922cde9",
+  "ReplaySha256": "47f5c8a24f7f7b1f98fd25f536c9c70fc95933c1ae6c4d4ef2dd2a1be5b18ccd",
+  "AuthorizationDate": "2026-12-02",
+  "PriceSource": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+  "VisionSource": "https://developers.openai.com/api/docs/guides/images-vision"
+}

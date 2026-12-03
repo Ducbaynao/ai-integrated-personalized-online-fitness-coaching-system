@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "pilot-3class-aba2c-v2_1-holdout-frozen-config-v1",
+  "generatedAtUtc": "2026-12-02T18:30:13.834626+00:00",
+  "liveExecutionEnabled": false,
+  "paidApiCalled": false,
+  "unchangedFromExecV2": "systemPrompt, sharedRules, stage1, stage2A2, stage2C, responseSchema, model, detail, routing, runnerScript, and executionPolicy are BYTE-IDENTICAL to exec-v2.",
+  "executionPolicy": {
+    "maxRetriesPerStep": 2,
+    "baseBackoffSeconds": 1.0,
+    "maxBackoffSeconds": 30.0,
+    "honorsRetryAfterHeader": true,
+    "haltsWithoutTruncationIfRetryAfterExceedsMaxBackoff": true,
+    "maxConsecutive429CircuitBreaker": 8,
+    "captures429HeadersAndBody": true,
+    "skipsStage2WhenStage1OperationalError": true,
+    "distinguishesOperationalErrorFromValidAskAndOoc": true,
+    "resumeTreats429AndErrorAsIncomplete": true,
+    "preservesPriorLedgerWithoutResetting": true
+  },
+  "frozenHashes": {
+    "runnerScript": "tools/pilot_3class_v2_1_exp.py",
+    "runnerScriptSha256": "49e84046cd13732ae175abf3df3e6303e391da6eb3ef894285d2464c1b161ef3",
+    "promptVersion": "IMAGE-001-3class-pilot-v2.1-regression-draft",
+    "manifestFile": "pilot-3class-manifest-holdout-r1-128.json",
+    "manifestVersion": "3class-pilot-holdout-r1-128",
+    "manifestSha256": "e9ddb3bd48951ec0d0308ec812a288d996904cd05809084f1449f4f1302fcf81",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v2-owner-reviewed",
+    "sharedRulesSha256": "41b2f002a1ff5624f9c45d9e60bf447c258b717b64bfb32dad2fc7db2a39d0da",
+    "systemPromptSha256": "fe10c0e2ed5e9e1ca3958d59a43f51075978b69ac1d058eb73ed2839938f4afb",
+    "stage1PromptSha256": "d94f48029da89c37809f94d8d724436c85d49980193225f86a79624e5b89df31",
+    "stage2A2TemplateSha256": "4cf9424e49174eff0b7e90b0537a80d01233f5ae89b526e8cddbab1f8c4b458f",
+    "stage2CTemplateSha256": "6355e235452b0fc127fc4cd97db5ddbf8bcfda2887963c669c1969ecca61bcd9",
+    "responseSchemaName": "exercise_image_3class_pilot_v2_prediction",
+    "responseSchemaSha256": "c10c0ae6d4e49aa347202470b273337bcfa2682a10579619b6041c906571b6ce",
+    "bSummarySha256": "2f8b9248a5ae04ce14269f98ce3495ab21555adf2ba4bf06777a0f5730200dc3",
+    "bPredictionsSha256": "848d0eaf703e3f70c46a67bdf904c1e605e2b056b1aa1350063fb80b149f0c48",
+    "bModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "executionPolicySha256": "62d0a2eb1a21dbb0488d1894d9a611f238444787f05d143d212cd726fdb4b5bd",
+    "v5BaselineFrozenCompositeSha256": "64ea291c01bae0bdbbd67c921cdc68ce1c973eb9b37ad787d456aff35c2b9080",
+    "priorExecV2FrozenCompositeSha256": "cb5fbe2c7d834643be8fd3cf0ac973ae4214c54fddaae51442ebacc7779dfaec",
+    "runnerConfigCompositeSha256": "01ac849756db7765ce1783dcac39334517d9d6eadc1c9a3ce3a1e7ced2f7b298"
+  },
+  "budgetEstimate": {
+    "model": "gpt-4.1-mini-2025-04-14",
+    "detail": "high",
+    "imageResolution": "640x640",
+    "imageTokensPerCall": 648,
+    "worstTextTokensBound": 2123,
+    "worstPromptTokensPerCall": 2771,
+    "maxCompletionTokens": 300,
+    "pricingUsdPer1M": {
+      "input": 0.4,
+      "cached_input": 0.1,
+      "output": 1.6
+    },
+    "lifecycleNote": "Active long-lived mini generation (recommended replacement for deprecated gpt-4o-mini-2024-07-18; pin exact dated snapshot at preflight GET /v1/models).",
+    "nominalPerCallUsd": 0.001288,
+    "worstPerCallUsd": 0.001588,
+    "nominalCallsMinConsensus100Pct": 128,
+    "nominalCallsMaxDisagreement100Pct": 384,
+    "hardRequestCapWithRetryHeadroom": 442,
+    "uncapped100PctRetryCalls": 768,
+    "expectedNominalUsdRange": [
+      0.164864,
+      0.494592
+    ],
+    "expectedLikelyUsdBasedOnV5RunCalls356": 0.458528,
+    "worstCaseAtHardRequestCapUsd": 0.701896,
+    "uncapped100PctRetryWorstUsd": 1.219584,
+    "recommendedStandaloneHardUsdCap": 1.0
+  },
+  "passCriteriaCounts": {
+    "denominators": {
+      "total": 128,
+      "supported": 72,
+      "plank": 31,
+      "push-up": 11,
+      "squat": 30,
+      "outOfScope": 56,
+      "oocSidePlank": 15,
+      "oocLunge": 12
+    },
+    "thresholds": {
+      "knownTop1AccuracyMinRatio": 0.85,
+      "knownTop1MinCorrectCases": 62,
+      "macroF1WithOocMin": 0.88,
+      "plankRecallMinRatio": 0.82,
+      "plankMinCorrectCases": 26,
+      "pushUpRecallMinRatio": 0.82,
+      "pushUpMinCorrectCases": 10,
+      "squatRecallMinRatio": 0.82,
+      "squatMinCorrectCases": 25,
+      "perClassF1MinWithOocFp": 0.85,
+      "oocFalseAcceptanceMaxRatio": 0.05,
+      "oocMaxFalseAcceptCases": 2,
+      "oocRejectionMinCorrectCases": 54,
+      "sidePlankMaxFalseAcceptCases": 0,
+      "lungeWatchMaxFalseAcceptCases": 2
+    }
+  },
+  "commands": {
+    "preflightCommand": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py preflight --frozen-config reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-holdout-128\\frozen-runner-config.json --manifest reports\\evaluation\\exercise-image\\pilot-3class-20261202\\pilot-3class-manifest-holdout-r1-128.json --b-summary reports\\evaluation\\exercise-image\\pilot-3class-20261202\\offline-baseline-image001-holdout-128\\summary.json --b-predictions reports\\evaluation\\exercise-image\\pilot-3class-20261202\\offline-baseline-image001-holdout-128\\predictions.jsonl",
+    "liveCommandTemplateNotAuthorizedYet": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py live --run-id live-aba2c-v2_1-holdout128-gpt41mini-20261203 --frozen-config reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-holdout-128\\frozen-runner-config.json --manifest reports\\evaluation\\exercise-image\\pilot-3class-20261202\\pilot-3class-manifest-holdout-r1-128.json --b-summary reports\\evaluation\\exercise-image\\pilot-3class-20261202\\offline-baseline-image001-holdout-128\\summary.json --b-predictions reports\\evaluation\\exercise-image\\pilot-3class-20261202\\offline-baseline-image001-holdout-128\\predictions.jsonl --v5-live-dir reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-holdout-128\\none --model gpt-4.1-mini-2025-04-14 --detail high --max-requests 442 --max-budget-usd 1.00 --out-dir reports\\evaluation\\exercise-image\\pilot-3class-20261202\\live-aba2c-v2_1-holdout128-gpt41mini-20261203 --execute-live --confirm-live-budget-approved"
+  }
+}

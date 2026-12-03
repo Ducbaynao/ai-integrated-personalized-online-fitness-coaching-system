@@ -1,0 +1,53 @@
+{
+  "sourceCsvSha256": "e22124190de0d05c66465a2602372d2f63a90709b33a9e510f4b345a2dd7c2da",
+  "parentManifestSha256": "88f327a15726cc5364adc8de6bb9479d5323b691ccab330ec4ac35a1c838c593",
+  "candidatesContentSha256": "cc368ce7ff82f667d16477d1d62e62f6442955175ce807272c39e8893a43b267",
+  "candidatesFileSha256": "d18c8d9d48710d48cc6327f3724c7b3eaaadfae59b564bdc51027fdec113370c",
+  "reviewedRows": 29,
+  "included": 29,
+  "excluded": [],
+  "addedByReviewedLabel": {
+    "plank": 21,
+    "squat": 8
+  },
+  "forearmPlankAddedFromReviewedBatch": 18,
+  "askCandidatesReviewedAsSupported": 11,
+  "counts": {
+    "totalCases": 134,
+    "uniqueImageSha256": 134,
+    "uniqueSourceGroups": 134,
+    "supportedTotal": 84,
+    "supportedByClass": {
+      "plank": 24,
+      "push-up": 23,
+      "squat": 37
+    },
+    "outOfScopeTotal": 49,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:superman": 1,
+      "OUT_OF_SCOPE:reverse_plank": 1,
+      "OUT_OF_SCOPE:side_plank": 19,
+      "OUT_OF_SCOPE:yoga_pose": 2,
+      "OUT_OF_SCOPE:handstand": 2,
+      "OUT_OF_SCOPE:bird_dog": 1,
+      "OUT_OF_SCOPE:crunches": 7,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:lunge": 9,
+      "OUT_OF_SCOPE:standing": 1
+    },
+    "askTotal": 1,
+    "askByLabel": {
+      "ASK:high_plank_vs_pushup_unclear": 1
+    },
+    "excludedFromAskReviewCount": 1
+  },
+  "remainingAskToTarget15To20": [
+    14,
+    19
+  ],
+  "paidApiCalls": 0,
+  "validTestOpened": false,
+  "productPolicyChanged": false,
+  "manifestFile": "pilot-3class-manifest-v5-dev.json",
+  "manifestSha256": "100a7d1f7665416d39e03c5fd6dca9d037641c1266c60f97b8930b514a62a06d"
+}

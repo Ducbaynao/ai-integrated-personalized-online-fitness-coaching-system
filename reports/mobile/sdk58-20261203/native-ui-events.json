@@ -1,0 +1,19 @@
+{
+  "apiMode": "OFFLINE_FIXTURE",
+  "paidApiCalls": 0,
+  "events": [
+    {
+      "event": "login_fixture",
+      "time": 1796283814.8558514
+    },
+    {
+      "event": "native_multipart_upload",
+      "sizeBytes": 39928,
+      "sha256": "e5f1bd937394a9c4bbf1bc5adc23afad88a55c9a642005933b1a2e3c36240285"
+    },
+    {
+      "event": "image_turn_fixture",
+      "operationKeyPresent": true
+    }
+  ]
+}

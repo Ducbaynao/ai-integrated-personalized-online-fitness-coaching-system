@@ -38,6 +38,22 @@ class Settings(BaseSettings):
     rag_context_max_chars: int = 8000
     rag_search_min_top_k: int = 5
 
+    # IMG-LLM: Exercise image recognition via single-turn LLM Vision (disabled by default)
+    ai_exercise_image_enabled: bool = False
+    exercise_image_vision_provider: str = "auto"  # "auto" (follows f01_provider), "openai", or "simulated"
+    exercise_image_vision_model: str = "gpt-4.1-mini-2025-04-14"
+    exercise_image_vision_detail: str = "high"
+    exercise_image_vision_max_completion_tokens: int = 300
+    exercise_image_vision_timeout_seconds: float = 20.0
+    exercise_image_vision_max_retries: int = 2
+    exercise_image_vision_base_backoff_seconds: float = 1.0
+    exercise_image_vision_max_backoff_seconds: float = 30.0
+    exercise_image_max_concurrency: int = 2
+    exercise_image_max_queue_size: int = 8
+    exercise_image_queue_timeout_seconds: float = 5.0
+    exercise_image_inference_timeout_seconds: float = 30.0
+    exercise_image_max_bytes: int = 10 * 1024 * 1024
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -228,13 +228,26 @@ class BoundedAgentRunner:
                         )
                     )
 
-                run_status = "REJECTED_BY_VALIDATOR" if result_type == "BLOCKED" else "SUCCEEDED"
+                op_image_reason = _operational_image_failure_reason(observations)
+                if result_type == "BLOCKED":
+                    run_status = "REJECTED_BY_VALIDATOR"
+                    final_reason_code = decision.reason_code
+                    stop_reason = "FINAL_ANSWER"
+                elif result_type == "INSUFFICIENT_DATA" and op_image_reason is not None:
+                    run_status = "FAILED"
+                    final_reason_code = op_image_reason
+                    stop_reason = op_image_reason
+                else:
+                    run_status = "SUCCEEDED"
+                    final_reason_code = decision.reason_code
+                    stop_reason = "FINAL_ANSWER"
+
                 return AgentTurnResponse(
                     runId=request.binding.runId,
                     correlationId=request.binding.correlationId,
                     runStatus=run_status,
                     resultType=result_type,
-                    reasonCode=decision.reason_code,
+                    reasonCode=final_reason_code,
                     answerBasis=decision.answer_basis if result_type == "INFORMATION" else "NONE",
                     answer=final_answer,
                     citations=citations,
@@ -242,7 +255,7 @@ class BoundedAgentRunner:
                     limitations=final_limitations,
                     missingData=decision.missing_data,
                     proposalDraft=proposal_draft,
-                    stopReason="FINAL_ANSWER",
+                    stopReason=stop_reason,
                     promptVersion=AGENT_PROMPT_VERSION,
                     model=self.model_adapter.model_name,
                     provider=self.model_adapter.provider_name,
@@ -350,6 +363,7 @@ class BoundedAgentRunner:
     ) -> str | None:
         domain_tools = {"get_current_plan", "get_progress_summary", "get_availability"}
         domain_obs = [o for o in observations if o.toolName in domain_tools]
+        image_ok = [o for o in observations if o.toolName == "recognize_exercise_image" and o.status == "OK"]
         denied_obs = [o for o in observations if o.status == "DENIED"]
         ok_domain = [o for o in domain_obs if o.status == "OK"]
         not_found_domain = [o for o in domain_obs if o.status == "NOT_FOUND"]
@@ -359,7 +373,12 @@ class BoundedAgentRunner:
         if denied_obs:
             return "TOOL_ACCESS_DENIED"
 
-        if answer_basis not in {"KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE"}:
+        if answer_basis not in {
+            "KNOWLEDGE_CITATIONS",
+            "DOMAIN_DATA_OBSERVED",
+            "EXERCISE_IMAGE_OBSERVED",
+            "DATA_UNAVAILABLE_NOTICE",
+        }:
             return "UNVERIFIED_CITATION"
 
         if answer_basis == "KNOWLEDGE_CITATIONS" and (not citations or not search_ok):
@@ -371,14 +390,18 @@ class BoundedAgentRunner:
         if answer_basis == "DOMAIN_DATA_OBSERVED" and not ok_domain:
             return "UNVERIFIED_CITATION"
 
+        if answer_basis == "EXERCISE_IMAGE_OBSERVED" and not image_ok:
+            return "UNVERIFIED_CITATION"
+
         if answer_basis == "DATA_UNAVAILABLE_NOTICE" and not not_found_domain:
             return "UNVERIFIED_CITATION"
 
+        ok_observed = ok_domain + image_ok
         if not citations:
             plan_not_found = any(o.toolName == "get_current_plan" for o in not_found_domain)
-            if (not ok_domain or plan_not_found or answer_basis == "DATA_UNAVAILABLE_NOTICE") and (
+            if (not ok_observed or plan_not_found or answer_basis == "DATA_UNAVAILABLE_NOTICE") and (
                 BoundedAgentRunner._has_ungrounded_prescription_or_advice(
-                    decision.answer or "", ok_domain, strict_all_units=not ok_domain
+                    decision.answer or "", ok_observed, strict_all_units=not ok_observed
                 )
             ):
                 return "UNVERIFIED_CLAIM_AFTER_NOT_FOUND"
@@ -389,7 +412,7 @@ class BoundedAgentRunner:
                 return "UNVERIFIED_FUTURE_SCHEDULE"
 
         if BoundedAgentRunner._has_ungrounded_quantitative_claim(
-            decision.answer or "", decision.cited_chunk_keys, chunk_index, ok_domain
+            decision.answer or "", decision.cited_chunk_keys, chunk_index, ok_observed
         ):
             return "UNGROUNDED_QUANTITATIVE_CLAIM"
 
@@ -729,3 +752,17 @@ class BoundedAgentRunner:
             provider=self.model_adapter.provider_name,
             steps=steps,
         )
+
+
+def _operational_image_failure_reason(observations: list[ToolObservation]) -> str | None:
+    """Distinguish operational recognize_exercise_image failures from absent evidence."""
+    if any(o.toolName == "recognize_exercise_image" and o.status == "OK" for o in observations):
+        return None
+    for obs in reversed(observations):
+        if (
+            obs.toolName == "recognize_exercise_image"
+            and obs.status == "ERROR"
+            and bool(obs.data.get("operationalFailure"))
+        ):
+            return "TIMEOUT" if obs.data.get("reasonCode") == "TIMEOUT" else "PROVIDER_ERROR"
+    return None

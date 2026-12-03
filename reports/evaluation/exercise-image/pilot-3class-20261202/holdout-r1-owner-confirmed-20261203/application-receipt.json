@@ -1,0 +1,39 @@
+{
+  "status": "R1_CONFIRMED_NOT_FROZEN",
+  "verifiedImageHashes": 116,
+  "explicitCorrectionsApplied": 20,
+  "draftSha256": "6eaa80f8e6209c3a20d06afc026201ac7e728d6df47f0023b4fc3df8d6218e7a",
+  "sourceCsvSha256": "d5f905148c26d8444093c5767c9b6bea29d03909eece0c80c609f2eab67362b4",
+  "counts": {
+    "totalCases": 116,
+    "supportedByClass": {
+      "plank": 26,
+      "push-up": 11,
+      "squat": 30
+    },
+    "supportedTotal": 67,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:side_plank": 15,
+      "OUT_OF_SCOPE:lunge": 12,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:crunches": 6,
+      "OUT_OF_SCOPE:reverse_plank": 4,
+      "OUT_OF_SCOPE:bench_press": 1,
+      "OUT_OF_SCOPE:lateral_raise": 1,
+      "OUT_OF_SCOPE:seated_chest_press_machine": 1,
+      "OUT_OF_SCOPE:dumbbell_shoulder_press": 1,
+      "OUT_OF_SCOPE:at_pulldown": 1,
+      "OUT_OF_SCOPE:pull-up": 1
+    },
+    "outOfScopeTotal": 49,
+    "askTotal": 0
+  },
+  "remainingToProposedTarget": {
+    "plank": 4,
+    "push-up": 19,
+    "squat": 0,
+    "ooc_yoga": 6,
+    "total": 29
+  },
+  "paidApiCalls": 0
+}

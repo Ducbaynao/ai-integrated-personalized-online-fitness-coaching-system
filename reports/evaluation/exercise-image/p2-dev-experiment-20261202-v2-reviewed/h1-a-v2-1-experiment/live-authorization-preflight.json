@@ -1,0 +1,23 @@
+{
+  "authorizationDate": "2026-12-02",
+  "scope": "One H1 A-v2.1-only live run; no Reconcile/H2; no valid/test",
+  "caseCount": 75,
+  "imageHashesVerified": 75,
+  "model": "gpt-4o-mini-2024-07-18",
+  "detail": "high",
+  "maxBudgetUsd": 0.5,
+  "maxRequests": 90,
+  "nominalReserveUsd": 0.30938625,
+  "maxRequestsReserveUsd": 0.3712634999999999,
+  "configSha256": "b027b1413b0f00e6ad423f6ca618b717bbb9fb9a486b6fce5be919cb28f0c16a",
+  "runnerSha256": "b5c901af69ca343c2205ed689ffb3acb004aada45137cba85e3e16fdbab5cb88",
+  "scriptSha256": "db5647f36b04da39239e5932775e6d081183a488f8bec391b0f12f3aa590b702",
+  "priceSource": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+  "visionSource": "https://developers.openai.com/api/docs/guides/images-vision",
+  "pricesPerMillion": {
+    "input": 0.15,
+    "cached_input": 0.075,
+    "output": 0.6
+  },
+  "tests": "13 passed, 1 skipped; non-vision environment"
+}

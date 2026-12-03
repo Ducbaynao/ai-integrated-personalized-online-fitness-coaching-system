@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from typing import Any, Literal
+from uuid import UUID
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -17,6 +19,19 @@ from app.agent.schemas import (
 from app.core.config import settings
 from app.rag.pipeline import RetrievalPipeline
 from app.rag.retriever import RetrievedChunkDto
+from app.services.exercise_image_limiter import (
+    ExerciseImageInferenceLimiter,
+    ExerciseImageLimiterClosedError,
+    ExerciseImageQueueFullError,
+    ExerciseImageQueueTimeoutError,
+    get_shared_image_limiter,
+)
+from app.services.exercise_image_vision import (
+    TAXONOMY_VERSION,
+    ExerciseImageVisionError,
+    create_exercise_image_vision_recognizer_from_settings,
+    is_valid_exercise_label,
+)
 
 logger = logging.getLogger(__name__)
 MAX_OBSERVATION_DATA_CHARS = 12000
@@ -81,6 +96,11 @@ class PrepareRescheduleArgs(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
+class RecognizeExerciseImageArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mediaId: UUID | None = None
+
+
 TOOL_ARG_MODELS: dict[str, type[BaseModel]] = {
     "search_knowledge": SearchKnowledgeArgs,
     "get_current_plan": GetCurrentPlanArgs,
@@ -88,6 +108,7 @@ TOOL_ARG_MODELS: dict[str, type[BaseModel]] = {
     "get_availability": GetAvailabilityArgs,
     "prepare_workout_adjustment": PrepareWorkoutAdjustmentArgs,
     "prepare_reschedule": PrepareRescheduleArgs,
+    "recognize_exercise_image": RecognizeExerciseImageArgs,
 }
 
 READ_TOOLS: frozenset[str] = frozenset({
@@ -95,6 +116,10 @@ READ_TOOLS: frozenset[str] = frozenset({
     "get_current_plan",
     "get_progress_summary",
     "get_availability",
+})
+
+IMAGE_TOOLS: frozenset[str] = frozenset({
+    "recognize_exercise_image",
 })
 
 PROPOSAL_TOOLS: frozenset[str] = frozenset({
@@ -238,6 +263,28 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "recognize_exercise_image",
+            "description": (
+                "Nhận diện top 3 tên bài tập ứng viên từ ảnh đã gắn với lượt chạy hiện tại qua adapter EfficientNet-B0 nội bộ. "
+                "Trả điểm uncalibrated_softmax và giới hạn; không tự xác nhận rep, kỹ thuật, unknown hoặc catalog exerciseId."
+            ),
+            "strict": True,
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "mediaId": {
+                        "type": ["string", "null"],
+                        "description": "Để null để dùng ảnh đã gắn với lượt chạy; nếu truyền phải khớp chính xác mediaId đã gắn.",
+                    },
+                },
+                "required": ["mediaId"],
+                "additionalProperties": False,
+            },
+        },
+    },
 ]
 
 
@@ -249,20 +296,35 @@ class ToolGateway:
         retrieval_pipeline: RetrievalPipeline | None = None,
         backend_base_url: str | None = None,
         internal_key: str | None = None,
+        image_recognizer: Any | None = None,
+        http_transport: httpx.AsyncBaseTransport | None = None,
+        inference_limiter: ExerciseImageInferenceLimiter | None = None,
     ):
         self.retrieval_pipeline = retrieval_pipeline or RetrievalPipeline()
         self.backend_base_url = (backend_base_url or settings.backend_base_url).rstrip("/")
         self.internal_key = internal_key or settings.internal_service_key
+        self.image_recognizer = image_recognizer
+        self._http_transport = http_transport
+        self.inference_limiter = inference_limiter
 
     def is_tool_allowed(self, tool_name: str, binding: AgentRunBinding) -> bool:
         if tool_name not in TOOL_ARG_MODELS:
             return False
+        if tool_name == "recognize_exercise_image":
+            return (
+                bool(settings.ai_exercise_image_enabled)
+                and binding.attachedMediaId is not None
+                and tool_name in binding.allowedActions
+            )
         if binding.allowedActions:
             return tool_name in binding.allowedActions
         return tool_name in READ_TOOLS
 
     @staticmethod
     def canonical_call_key(tool_name: str, args: dict[str, Any]) -> str:
+        if tool_name == "recognize_exercise_image":
+            # Prevent repeated inference calls on the bound image regardless of mediaId=null vs explicit UUID.
+            return "recognize_exercise_image:bound_media"
         return f"{tool_name}:{json.dumps(args, sort_keys=True, ensure_ascii=False)}"
 
     async def execute(
@@ -299,6 +361,10 @@ class ToolGateway:
         if tool_name == "search_knowledge":
             assert isinstance(parsed_args, SearchKnowledgeArgs)
             return await self._exec_search_knowledge(parsed_args, binding), [], None
+
+        if tool_name == "recognize_exercise_image":
+            assert isinstance(parsed_args, RecognizeExerciseImageArgs)
+            return await self._exec_recognize_exercise_image(parsed_args, binding), [], None
 
         path_map: dict[str, str] = {
             "get_current_plan": "/internal/v1/agent/tools/current-plan",
@@ -472,4 +538,312 @@ class ToolGateway:
                 ),
                 [],
                 None,
+            )
+
+    async def _exec_recognize_exercise_image(
+        self,
+        args: RecognizeExerciseImageArgs,
+        binding: AgentRunBinding,
+    ) -> ToolObservation:
+        if binding.attachedMediaId is None:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="DENIED",
+                summary="No server-bound exercise image is attached to this run.",
+            )
+        if args.mediaId is not None and args.mediaId != binding.attachedMediaId:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="DENIED",
+                summary="Provided mediaId does not match the server-bound attachedMediaId.",
+            )
+        recognizer = self.image_recognizer
+        if recognizer is None:
+            recognizer = create_exercise_image_vision_recognizer_from_settings(settings)
+        if not getattr(recognizer, "is_loaded", False):
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="LLM Vision recognizer is not configured or unavailable; failing closed.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "VISION_RECOGNIZER_UNAVAILABLE",
+                    "retryable": False,
+                    "reasonCode": "PROVIDER_ERROR",
+                },
+            )
+
+        image_bytes, content_type, fetch_error = await self._fetch_bound_image_bytes(binding)
+        if fetch_error is not None:
+            return fetch_error
+        assert image_bytes is not None
+
+        limiter = self.inference_limiter or get_shared_image_limiter()
+        try:
+            # Concurrency slots stay held until the worker thread finishes predict_bytes;
+            # caller timeout or cancellation does not release a still-running worker's slot.
+            result = await limiter.run(
+                lambda b: recognizer.predict_bytes(b, content_type=content_type or "image/jpeg"),
+                image_bytes,
+                queue_timeout=settings.exercise_image_queue_timeout_seconds,
+                inference_timeout=settings.exercise_image_inference_timeout_seconds,
+            )
+        except ExerciseImageQueueFullError:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="Exercise image recognition queue is full; please retry shortly.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "QUEUE_FULL",
+                    "retryable": True,
+                    "reasonCode": "PROVIDER_ERROR",
+                },
+            )
+        except ExerciseImageQueueTimeoutError:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="Exercise image recognition queue is busy; timed out waiting for execution slot.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "QUEUE_TIMEOUT",
+                    "retryable": True,
+                    "reasonCode": "TIMEOUT",
+                },
+            )
+        except ExerciseImageLimiterClosedError:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="Exercise image recognition service is shutting down.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "LIMITER_CLOSED",
+                    "retryable": False,
+                    "reasonCode": "PROVIDER_ERROR",
+                },
+            )
+        except TimeoutError:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="LLM Vision exercise image recognition timed out.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "INFERENCE_TIMEOUT",
+                    "retryable": True,
+                    "reasonCode": "TIMEOUT",
+                },
+            )
+        except ExerciseImageVisionError as exc:
+            reason_code = "TIMEOUT" if exc.code == "TIMEOUT" else "PROVIDER_ERROR"
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary=f"LLM Vision recognizer failed ({exc.code}).",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": exc.code,
+                    "retryable": bool(exc.retryable),
+                    "reasonCode": reason_code,
+                },
+            )
+        except (RuntimeError, ValueError, TypeError, OSError) as exc:
+            logger.warning("Exercise image recognition error: %s", type(exc).__name__)
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary=f"Exercise image recognition failed ({type(exc).__name__}).",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": type(exc).__name__,
+                    "retryable": False,
+                    "reasonCode": "PROVIDER_ERROR",
+                },
+            )
+
+        decision = result.get("decision") if isinstance(result, dict) else None
+        predicted_label = result.get("predictedLabel") if isinstance(result, dict) else None
+        valid_supported = decision == "SUPPORTED" and is_valid_exercise_label(predicted_label)
+        valid_non_supported = decision in ("OUT_OF_SCOPE", "ASK") and predicted_label is None
+        if not isinstance(result, dict) or not (valid_supported or valid_non_supported):
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="LLM Vision recognizer returned an invalid classification payload.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "INVALID_PREDICTION_PAYLOAD",
+                    "retryable": False,
+                    "reasonCode": "PROVIDER_ERROR",
+                },
+            )
+
+        limitations = [
+            "open_vocabulary_visual_recognition_not_catalog_verification",
+            "no_rep_count_form_assessment_or_workout_completion_inferred",
+            "no_active_catalog_exercise_id_auto_assigned",
+        ]
+        summary_label = f"{decision}:{predicted_label}" if predicted_label else str(decision)
+        return ToolObservation(
+            toolName="recognize_exercise_image",
+            status="OK",
+            summary=f"LLM Vision classified exercise image as {summary_label} (model={result.get('model', '')}).",
+            data={
+                "mediaId": str(binding.attachedMediaId),
+                "decision": decision,
+                "predictedLabel": predicted_label,
+                "observedExercise": result.get("observedExercise", ""),
+                "reasoningBrief": result.get("reasoningBrief", ""),
+                "outOfScopeDetail": result.get("outOfScopeDetail"),
+                "askReason": result.get("askReason"),
+                "recognitionScope": "OPEN_VOCABULARY",
+                "provider": result.get("provider", "openai_vision"),
+                "model": result.get("model", settings.exercise_image_vision_model),
+                "taxonomyVersion": result.get("taxonomyVersion", TAXONOMY_VERSION),
+                "imageSha256": result.get("imageSha256", ""),
+                "catalogMapped": False,
+                "limitations": limitations,
+            },
+            sourceRefs=[f"exercise_image:{binding.attachedMediaId}"],
+        )
+
+    async def _fetch_bound_image_bytes(
+        self,
+        binding: AgentRunBinding,
+    ) -> tuple[bytes | None, str | None, ToolObservation | None]:
+        url = f"{self.backend_base_url}/internal/v1/agent/tools/exercise-image-bytes"
+        headers = {
+            "X-Internal-Service-Key": self.internal_key,
+            "Content-Type": "application/json",
+            "X-Run-ID": str(binding.runId),
+            "X-Correlation-ID": str(binding.correlationId),
+        }
+        payload = {
+            "runId": str(binding.runId),
+            "actorId": str(binding.actorId),
+            "actorRole": binding.actorRole,
+            "subjectId": str(binding.subjectId) if binding.subjectId else None,
+            "arguments": {"mediaId": str(binding.attachedMediaId)},
+        }
+        max_bytes = max(1, settings.exercise_image_max_bytes)
+        try:
+            async with (
+                httpx.AsyncClient(timeout=5.0, transport=self._http_transport) as client,
+                client.stream("POST", url, headers=headers, json=payload) as resp,
+            ):
+                    if resp.status_code == 403:
+                        err_body = (await resp.aread()).decode("utf-8", errors="replace")[:300]
+                        logger.warning("Backend image endpoint HTTP 403: %s", err_body)
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="DENIED",
+                            summary="Backend denied access to bound exercise image.",
+                        )
+                    if resp.status_code == 404:
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="NOT_FOUND",
+                            summary="Bound exercise image was not found.",
+                        )
+                    if resp.status_code != 200:
+                        err_body = (await resp.aread()).decode("utf-8", errors="replace")[:300]
+                        logger.warning("Backend image endpoint HTTP %s: %s", resp.status_code, err_body)
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="ERROR",
+                            summary=f"Backend image endpoint returned HTTP {resp.status_code}.",
+                            data={
+                                "operationalFailure": True,
+                                "failureKind": f"BACKEND_HTTP_{resp.status_code}",
+                                "retryable": resp.status_code >= 500 or resp.status_code == 429,
+                                "reasonCode": "PROVIDER_ERROR",
+                            },
+                        )
+
+                    content_type = (resp.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                    if content_type not in ("image/jpeg", "image/png"):
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="ERROR",
+                            summary=f"Unsupported image content-type from backend: {content_type!r}.",
+                            data={
+                                "operationalFailure": True,
+                                "failureKind": "IMAGE_PAYLOAD_INVALID",
+                                "retryable": False,
+                                "reasonCode": "PROVIDER_ERROR",
+                            },
+                        )
+
+                    expected_sha = (resp.headers.get("x-media-sha256") or "").strip().lower()
+                    if len(expected_sha) != 64:
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="ERROR",
+                            summary="Backend response is missing valid X-Media-Sha256 header.",
+                            data={
+                                "operationalFailure": True,
+                                "failureKind": "IMAGE_PAYLOAD_INVALID",
+                                "retryable": False,
+                                "reasonCode": "PROVIDER_ERROR",
+                            },
+                        )
+
+                    chunks = bytearray()
+                    async for chunk in resp.aiter_bytes():
+                        if len(chunks) + len(chunk) > max_bytes:
+                            return None, None, ToolObservation(
+                                toolName="recognize_exercise_image",
+                                status="ERROR",
+                                summary="Image response exceeded maximum allowed byte limit.",
+                                data={
+                                    "operationalFailure": True,
+                                    "failureKind": "IMAGE_PAYLOAD_INVALID",
+                                    "retryable": False,
+                                    "reasonCode": "PROVIDER_ERROR",
+                                },
+                            )
+                        chunks.extend(chunk)
+
+                    image_bytes = bytes(chunks)
+                    if not image_bytes:
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="ERROR",
+                            summary="Backend returned empty image payload.",
+                            data={
+                                "operationalFailure": True,
+                                "failureKind": "IMAGE_PAYLOAD_INVALID",
+                                "retryable": False,
+                                "reasonCode": "PROVIDER_ERROR",
+                            },
+                        )
+                    actual_sha = hashlib.sha256(image_bytes).hexdigest()
+                    if actual_sha != expected_sha:
+                        return None, None, ToolObservation(
+                            toolName="recognize_exercise_image",
+                            status="ERROR",
+                            summary="Image payload SHA-256 verification failed.",
+                            data={
+                                "operationalFailure": True,
+                                "failureKind": "IMAGE_PAYLOAD_INVALID",
+                                "retryable": False,
+                                "reasonCode": "PROVIDER_ERROR",
+                            },
+                        )
+                    return image_bytes, content_type, None
+        except (httpx.HTTPError, ValueError, OSError) as exc:
+            logger.warning("Backend image fetch failed: %s", type(exc).__name__)
+            is_timeout = isinstance(exc, httpx.TimeoutException)
+            return None, None, ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary=f"Backend image transport error: {type(exc).__name__}",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "IMAGE_FETCH_TIMEOUT" if is_timeout else type(exc).__name__,
+                    "retryable": is_timeout or isinstance(exc, httpx.TransportError),
+                    "reasonCode": "TIMEOUT" if is_timeout else "PROVIDER_ERROR",
+                },
             )

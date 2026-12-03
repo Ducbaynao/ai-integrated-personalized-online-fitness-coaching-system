@@ -1,0 +1,112 @@
+{
+  "subsetKind": "ERROR_SUBSET_RESEARCH_ONLY",
+  "warning": "NEVER use accuracy on this error-only subset as overall model accuracy.",
+  "totalErrors": 196,
+  "gtInsideTop3Count": 122,
+  "gtOutsideTop3Count": 74,
+  "errorsByTrueClass": {
+    "hip thrust": 32,
+    "bench press": 25,
+    "squat": 19,
+    "tricep pushdown": 16,
+    "chest fly machine": 11,
+    "decline bench press": 11,
+    "lat pulldown": 11,
+    "lateral raise": 11,
+    "shoulder press": 10,
+    "barbell biceps curl": 9,
+    "plank": 9,
+    "push-up": 7,
+    "deadlift": 5,
+    "incline bench press": 4,
+    "russian twist": 4,
+    "t bar row": 4,
+    "hammer curl": 2,
+    "leg extension": 2,
+    "pull up": 2,
+    "leg raises": 1,
+    "romanian deadlift": 1
+  },
+  "topConfusionPairs": [
+    {
+      "pair": "hip thrust -> russian twist",
+      "count": 21
+    },
+    {
+      "pair": "bench press -> hip thrust",
+      "count": 17
+    },
+    {
+      "pair": "tricep pushdown -> chest fly machine",
+      "count": 9
+    },
+    {
+      "pair": "plank -> push-up",
+      "count": 8
+    },
+    {
+      "pair": "squat -> romanian deadlift",
+      "count": 8
+    },
+    {
+      "pair": "barbell biceps curl -> t bar row",
+      "count": 6
+    },
+    {
+      "pair": "chest fly machine -> tricep pushdown",
+      "count": 5
+    },
+    {
+      "pair": "decline bench press -> incline bench press",
+      "count": 5
+    },
+    {
+      "pair": "push-up -> plank",
+      "count": 5
+    },
+    {
+      "pair": "shoulder press -> chest fly machine",
+      "count": 5
+    },
+    {
+      "pair": "bench press -> leg extension",
+      "count": 4
+    },
+    {
+      "pair": "decline bench press -> bench press",
+      "count": 4
+    },
+    {
+      "pair": "squat -> chest fly machine",
+      "count": 4
+    },
+    {
+      "pair": "chest fly machine -> tricep dips",
+      "count": 3
+    },
+    {
+      "pair": "deadlift -> t bar row",
+      "count": 3
+    },
+    {
+      "pair": "hip thrust -> t bar row",
+      "count": 3
+    },
+    {
+      "pair": "lat pulldown -> chest fly machine",
+      "count": 3
+    },
+    {
+      "pair": "lat pulldown -> tricep pushdown",
+      "count": 3
+    },
+    {
+      "pair": "lateral raise -> barbell biceps curl",
+      "count": 3
+    },
+    {
+      "pair": "barbell biceps curl -> pull up",
+      "count": 2
+    }
+  ]
+}

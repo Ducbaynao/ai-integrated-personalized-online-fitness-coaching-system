@@ -1,0 +1,44 @@
+{
+  "caseCount": 70,
+  "predictionRecords": 210,
+  "requestCount": 140,
+  "allHttp200": true,
+  "allResponseModelMatches": true,
+  "retryCount": 0,
+  "unknownUsageCount": 0,
+  "manifestAndReplayHashesMatch": true,
+  "budgetWithinApproval": true,
+  "runnerTests": "8 passed, 1 skipped; pytest workspace basetemp; skip real Torch in non-vision env",
+  "reviewType": "AI review plus user confirmation; independent dual-specialist review not established",
+  "armBLatencyNotice": "Replay metadata, not measured in this live run; no direct end-to-end latency comparison",
+  "scope": "fitness.v1i.coco/train ONLY; not new holdout, known classes only plank/squat",
+  "arms": {
+    "B": {
+      "known_correct": 11,
+      "known_total": 30,
+      "ooc_false_acceptance_rate": 1.0,
+      "known_coverage": 1.0,
+      "latency_p50": 21.922,
+      "latency_p95": 21.922,
+      "cost": 0.0
+    },
+    "A": {
+      "known_correct": 28,
+      "known_total": 30,
+      "ooc_false_acceptance_rate": 0.0,
+      "known_coverage": 0.9333333333333333,
+      "latency_p50": 1742.2165,
+      "latency_p95": 2801.4934,
+      "cost": 0.272558
+    },
+    "D": {
+      "known_correct": 29,
+      "known_total": 30,
+      "ooc_false_acceptance_rate": 0.125,
+      "known_coverage": 0.9666666666666667,
+      "latency_p50": 1794.465,
+      "latency_p95": 2414.0433000000003,
+      "cost": 0.273767
+    }
+  }
+}

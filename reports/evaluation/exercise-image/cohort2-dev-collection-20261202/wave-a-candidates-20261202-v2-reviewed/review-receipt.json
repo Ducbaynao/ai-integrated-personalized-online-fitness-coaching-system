@@ -1,0 +1,356 @@
+{
+  "schemaVersion": "cohort2-wave-a-v2-reviewed-receipt-v1",
+  "generatedAtUtc": "2026-12-01T20:21:24.114045+00:00",
+  "provisionalManifestPath": "reports\\evaluation\\exercise-image\\cohort2-dev-collection-20261202\\wave-a-candidates-20261202\\candidate-manifest-67-provisional.json",
+  "provisionalManifestSha256": "ad488fb7c46fa9afadc88a61ae14140c001d76e36fee5b3e161060720da6411e",
+  "reviewedManifestPath": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\reports\\evaluation\\exercise-image\\cohort2-dev-collection-20261202\\wave-a-candidates-20261202-v2-reviewed\\cohort2-wave-a-manifest-v2-reviewed.json",
+  "reviewedManifestSha256": "54e07039f00e5a0fb3bd56df79afe8c067f2c2aa5ae7ef464651fb9a0097116f",
+  "reviewedCsvCopyPath": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\reports\\evaluation\\exercise-image\\cohort2-dev-collection-20261202\\wave-a-candidates-20261202-v2-reviewed\\cohort2-wave-a-candidates-67-reviewed.csv",
+  "reviewedCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36",
+  "diskImageVerification": {
+    "totalCases": 67,
+    "verifiedExternalReviewImages": 67,
+    "verifiedSourceTrainImages": 67,
+    "mismatches": 0
+  },
+  "provisionalLabelStatus": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+  "independentDualSpecialistReviewCompleted": false,
+  "sourceAndPersonIndependenceVerified": false,
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+  "reviewedCounts": {
+    "total": 67,
+    "knownTotal": 45,
+    "knownByClass": {
+      "plank": 13,
+      "push-up": 16,
+      "squat": 16
+    },
+    "oocTotal": 22,
+    "oocByLabel": {
+      "OUT_OF_CATALOG:crunches": 6,
+      "OUT_OF_CATALOG:jumping_jacks": 6,
+      "OUT_OF_CATALOG:lunge": 8,
+      "OUT_OF_CATALOG:standing": 1,
+      "OUT_OF_CATALOG:superman": 1
+    },
+    "ambiguousAskTotal": 0
+  },
+  "changeHistory": {
+    "actualChangedCount": 3,
+    "noopEditDecisionCount": 2,
+    "changedCases": [
+      {
+        "case_id": "c2cand-001",
+        "source_group": "c2src_0849",
+        "user_decision": "EDIT_LABEL",
+        "from_label": "plank",
+        "from_evaluability": "KNOWN_IN_CATALOG",
+        "to_label": "OUT_OF_CATALOG:superman",
+        "to_evaluability": "OUT_OF_CATALOG",
+        "reviewer_note": ""
+      },
+      {
+        "case_id": "c2cand-015",
+        "source_group": "c2src_0956",
+        "user_decision": "EDIT_LABEL",
+        "from_label": "plank",
+        "from_evaluability": "KNOWN_IN_CATALOG",
+        "to_label": "push-up",
+        "to_evaluability": "KNOWN_IN_CATALOG",
+        "reviewer_note": ""
+      },
+      {
+        "case_id": "c2cand-067",
+        "source_group": "c2src_1011",
+        "user_decision": "EDIT_LABEL",
+        "from_label": "OUT_OF_CATALOG:standing",
+        "from_evaluability": "OUT_OF_CATALOG",
+        "to_label": "squat",
+        "to_evaluability": "KNOWN_IN_CATALOG",
+        "reviewer_note": ""
+      }
+    ],
+    "noopEditDecisionCases": [
+      {
+        "case_id": "c2cand-003",
+        "source_group": "c2src_0856",
+        "user_decision": "EDIT_LABEL",
+        "label": "plank",
+        "evaluability": "KNOWN_IN_CATALOG",
+        "note": "Marked EDIT_LABEL in UI without changing label or evaluability; not counted as actual change."
+      },
+      {
+        "case_id": "c2cand-039",
+        "source_group": "c2src_0986",
+        "user_decision": "EDIT_LABEL",
+        "label": "squat",
+        "evaluability": "KNOWN_IN_CATALOG",
+        "note": "Marked EDIT_LABEL in UI without changing label or evaluability; not counted as actual change."
+      }
+    ]
+  },
+  "deficits": {
+    "missingKnownClassesCount": 19,
+    "missingKnownClassesTotalGroupsNeeded": 190,
+    "missingKnownClasses": [
+      {
+        "label": "barbell biceps curl",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "bench press",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "chest fly machine",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "deadlift",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "decline bench press",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "hammer curl",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "hip thrust",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "incline bench press",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "lat pulldown",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "lateral raise",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "leg extension",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "leg raises",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "pull up",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "romanian deadlift",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "russian twist",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "shoulder press",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "t bar row",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "tricep dips",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      },
+      {
+        "label": "tricep pushdown",
+        "target_dev_groups": 10,
+        "reviewed_groups": 0,
+        "needed_groups": 10
+      }
+    ],
+    "knownProgress22Classes": [
+      {
+        "label": "barbell biceps curl",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "bench press",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "chest fly machine",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "deadlift",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "decline bench press",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "hammer curl",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "hip thrust",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "incline bench press",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "lat pulldown",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "lateral raise",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "leg extension",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "leg raises",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "plank",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 13,
+        "remaining_gap_to_target_10": 0
+      },
+      {
+        "label": "pull up",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "push-up",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 16,
+        "remaining_gap_to_target_10": 0
+      },
+      {
+        "label": "romanian deadlift",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "russian twist",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "shoulder press",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "squat",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 16,
+        "remaining_gap_to_target_10": 0
+      },
+      {
+        "label": "t bar row",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "tricep dips",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      },
+      {
+        "label": "tricep pushdown",
+        "target_dev_groups": 10,
+        "reviewed_candidate_groups": 0,
+        "remaining_gap_to_target_10": 10
+      }
+    ],
+    "sidePlank": {
+      "reviewed": 0,
+      "target": 15,
+      "missing": 15
+    },
+    "ambiguousAsk": {
+      "reviewed": 0,
+      "target": 20,
+      "missing": 20
+    }
+  }
+}

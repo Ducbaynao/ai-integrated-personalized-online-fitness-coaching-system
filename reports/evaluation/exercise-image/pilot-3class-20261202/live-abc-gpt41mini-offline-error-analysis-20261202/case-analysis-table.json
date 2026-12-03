@@ -1,0 +1,1720 @@
+{
+  "schemaVersion": "pilot-3class-live-abc-offline-error-analysis-v1",
+  "sourceRunId": "live-abc-gpt41mini-20261202",
+  "manifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+  "liveApiCallsUsedForAnalysis": 0,
+  "frozenConfigsPreservedUntouched": true,
+  "counts": {
+    "analyzedTotalCases": 34,
+    "plankAllWrong": 14,
+    "squatCWrong": 15,
+    "pushupCWrong": 1,
+    "pairedCFixedA": 4,
+    "pairedCBrokeA": 1,
+    "pairedChangedStillWrong": 2
+  },
+  "externalContactSheets": [
+    "D:\\Projects\\cohort2-dev-collection-20261202\\live-abc-error-analysis-20261202\\sheet-01-plank-14-all-c-wrong.png",
+    "D:\\Projects\\cohort2-dev-collection-20261202\\live-abc-error-analysis-20261202\\sheet-02-squat-c-wrong-part1.png",
+    "D:\\Projects\\cohort2-dev-collection-20261202\\live-abc-error-analysis-20261202\\sheet-03-squat-c-wrong-part2.png",
+    "D:\\Projects\\cohort2-dev-collection-20261202\\live-abc-error-analysis-20261202\\sheet-04-paired-c-vs-a-and-pushup-wrong.png",
+    "D:\\Projects\\cohort2-dev-collection-20261202\\live-abc-error-analysis-20261202\\sheet-05-squat-c-right-14-reference.png"
+  ],
+  "cases": [
+    {
+      "case_id": "c2cand-002",
+      "source_group": "c2src_0852",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000137_jpg.rf.3cf77e2689d9dc83dfbce8c5f28fc254.jpg",
+      "image_sha256": "b51d14cc10a5e17e07bd72c56758ecd406504ecb2cc9071e007bbde4a13a96e3",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-002.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "SUPPORTED",
+      "A_predicted_label": "push-up",
+      "A_observed_exercise": "push-up",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9337,
+      "B_top3": [
+        [
+          "push-up",
+          0.9337
+        ],
+        [
+          "plank",
+          0.0645
+        ],
+        [
+          "lateral raise",
+          0.0014
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": false,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "push-up",
+      "C_observed_exercise": "push-up",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Prone straight-arm high-plank / top-of-push-up silhouette facing floor; indistinguishable statically from push-up top without motion or elbow angle cue.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+        "RECONCILE_FIX_OR_MISS"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Both A (SUPPORTED/push-up) and B (push-up 0.9337) triggered consensus skip; high plank vs top-of-push-up static boundary is marked unconfirmed in taxonomy §4.1."
+    },
+    {
+      "case_id": "c2cand-003",
+      "source_group": "c2src_0856",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000149_jpg.rf.2e14f806f60d4c5d6375eb1c932e510f.jpg",
+      "image_sha256": "681f75f4f1b625ce80d18cef1fcfabc2c04882576f75a430e22d475518aac13a",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-003.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "reverse plank (body facing upward, arms behind)",
+      "A_out_of_scope_detail": "reverse plank is not in [plank, push-up, squat] taxonomy; body is facing upward with arms behind supporting body",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.996,
+      "B_top3": [
+        [
+          "push-up",
+          0.996
+        ],
+        [
+          "plank",
+          0.0021
+        ],
+        [
+          "t bar row",
+          0.0011
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "reverse plank (body facing upward, arms behind)",
+      "C_out_of_scope_detail": "Reverse plank is a prone position with body facing upward, not a side-profile prone plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Supine/upward-facing body supported on hands behind torso (reverse plank); user CSV recorded EDIT_LABEL but kept label 'plank'.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Taxonomy defines 'plank' as prone facing floor; reverse plank is omitted from taxonomy exclusion list. A & C both saw 'reverse plank' and rejected to OUT_OF_SCOPE; B predicted push-up (0.9960)."
+    },
+    {
+      "case_id": "c2cand-004",
+      "source_group": "c2src_0857",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000150_jpg.rf.1f957b412635f288bcb4286b68092c0a.jpg",
+      "image_sha256": "d492b80aca92b841fe46c5a45c68b3bab0a7ca9f17be9e44824d31f16fd46c9c",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-004.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "side plank",
+      "A_out_of_scope_detail": "The person is performing a side plank, which is a lateral plank variation with the torso rotated sideways on one forearm, not in the supported exercise classes.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9458,
+      "B_top3": [
+        [
+          "push-up",
+          0.9458
+        ],
+        [
+          "plank",
+          0.0508
+        ],
+        [
+          "russian twist",
+          0.0023
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "side plank",
+      "C_out_of_scope_detail": "Lateral side plank on one forearm with knees bent, not a side-profile prone plank.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Woman rotated laterally on one forearm with bent knees and top arm raised toward ceiling (knee side plank).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Source D2/Wave-A ground truth is actually OUT_OF_SCOPE:side_plank mislabeled as 'plank' (AGREE). Both A & C correctly identified 'side plank' -> OUT_OF_SCOPE; B mispredicted push-up (0.9458)."
+    },
+    {
+      "case_id": "c2cand-005",
+      "source_group": "c2src_0869",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000172_jpg.rf.36a3d4369586d08c1ef7b201aba5e12f.jpg",
+      "image_sha256": "46f81c783fd49e3ab0426dab1cddcd1a247ef5f04040c406ed628c183aedf0b2",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-005.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "upward plank pose (Purvottanasana)",
+      "A_out_of_scope_detail": "Yoga pose (upward plank) not in [plank, push-up, squat]",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "leg raises",
+      "B_raw_top1_score": 0.9918,
+      "B_top3": [
+        [
+          "leg raises",
+          0.9918
+        ],
+        [
+          "plank",
+          0.0035
+        ],
+        [
+          "push-up",
+          0.0031
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "upward plank pose (Purvottanasana)",
+      "C_out_of_scope_detail": "Upward plank pose is a yoga pose, not a side-profile prone plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Rotated 90deg yoga poster explicitly titled 'PURVOTTANASANA - UPWARD PLANK POSE' (chest facing up).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Not a prone fitness plank; yoga upward plank pose is mislabeled in D2/Wave-A. A & C correctly recognized 'upward plank pose (Purvottanasana)' -> OUT_OF_SCOPE."
+    },
+    {
+      "case_id": "c2cand-006",
+      "source_group": "c2src_0883",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000192_jpg.rf.0a23f04e0a1e87c3f6a066fd55e84c95.jpg",
+      "image_sha256": "9bd8e262b1a24b3faa165a3fbbef9dc4cdc82d79affe8a9e1c554943e444bd98",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-006.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "handstand or vertical arm balance",
+      "A_out_of_scope_detail": "The person is performing a handstand or vertical arm balance, which is not in the supported classes [plank, push-up, squat].",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "hammer curl",
+      "B_raw_top1_score": 0.9641,
+      "B_top3": [
+        [
+          "hammer curl",
+          0.9641
+        ],
+        [
+          "push-up",
+          0.0115
+        ],
+        [
+          "pull up",
+          0.0092
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "handstand or vertical arm balance",
+      "C_out_of_scope_detail": "The person is performing a vertical arm balance or handstand, which is not within the supported classes (plank, push-up, squat).",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Inverted vertical arm/headstand balance on white background (not horizontal prone plank).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Source D2/Wave-A ground truth is mislabeled as 'plank'. A & C correctly identified handstand/vertical arm balance -> OUT_OF_SCOPE."
+    },
+    {
+      "case_id": "c2cand-007",
+      "source_group": "c2src_0893",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000214_jpg.rf.9c0a138869f57d6a0652a586fcf030ff.jpg",
+      "image_sha256": "2ef4597ddb9377aa04e42facfbdee651c940cb83ae1f9f0e515f9e3fe4b29e31",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-007.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "side plank",
+      "A_out_of_scope_detail": "The person is performing a side plank with torso rotated sideways onto one forearm, which is out of scope.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.7989,
+      "B_top3": [
+        [
+          "push-up",
+          0.7989
+        ],
+        [
+          "tricep dips",
+          0.1263
+        ],
+        [
+          "leg raises",
+          0.0364
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "side plank",
+      "C_out_of_scope_detail": "Lateral side plank on one forearm/hand, not a prone plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Person rotated sideways supporting body on one forearm/hand with hips off mat and top arm extended up (lateral side plank).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Actual image is OUT_OF_SCOPE:side_plank mislabeled in D2/Wave-A as 'plank'. A & C both correctly returned OUT_OF_SCOPE ('side plank'); B mispredicted push-up (0.7989)."
+    },
+    {
+      "case_id": "c2cand-008",
+      "source_group": "c2src_0909",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000250_jpg.rf.b4a465172ee7f2f4957bfcc80ae2e5d9.jpg",
+      "image_sha256": "d425f24ea918c24ae40e3618952704d3c98d094d3fc27d07f7a641e33ace755a",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-008.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "side plank",
+      "A_out_of_scope_detail": "The person is performing a side plank, which is a lateral plank variation with torso rotated sideways on one arm, not in the supported classes.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9462,
+      "B_top3": [
+        [
+          "push-up",
+          0.9462
+        ],
+        [
+          "plank",
+          0.0528
+        ],
+        [
+          "hip thrust",
+          0.0006
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "side plank",
+      "C_out_of_scope_detail": "Lateral side plank on one hand, not a side-profile prone plank",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Woman laterally rotated in straight-arm side plank, balancing on one hand with upper arm pointing vertically.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Actual image is OUT_OF_SCOPE:side_plank mislabeled as 'plank'. A & C both correctly rejected as side plank; B mispredicted push-up (0.9462)."
+    },
+    {
+      "case_id": "c2cand-009",
+      "source_group": "c2src_0918",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000267_png.rf.341fb1fd0b1c62670538014500a44a43.jpg",
+      "image_sha256": "567e95f76582ce0648f303d4bbca4478b6c3bbd477de177149d98bd9e3a834b6",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-009.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "balancing on one hand and one knee with opposite arm and leg extended",
+      "A_out_of_scope_detail": "This is a balance exercise (bird-dog pose) not in [plank, push-up, squat]",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.7002,
+      "B_top3": [
+        [
+          "push-up",
+          0.7002
+        ],
+        [
+          "plank",
+          0.2311
+        ],
+        [
+          "russian twist",
+          0.0254
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "balancing on one hand and one knee with opposite arm and leg extended",
+      "C_out_of_scope_detail": "This is a balancing exercise on one hand and one knee with opposite arm and leg extended, not a plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Outdoor athlete kneeling on one knee and one hand with opposite arm and leg extended horizontally (bird-dog exercise).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Actual image is bird-dog balance exercise, not plank. A & C both correctly returned OUT_OF_SCOPE; B mispredicted push-up (0.7002)."
+    },
+    {
+      "case_id": "c2cand-010",
+      "source_group": "c2src_0924",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000277_jpg.rf.65b787610ff584be5c06ab0c78067536.jpg",
+      "image_sha256": "f86e77e6c61a698aed2f7f4acb2de56df550aafdde9ede90b83030a43ca8488e",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-010.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "wall push-up or wall plank variation",
+      "A_out_of_scope_detail": "Exercise is a wall-supported position, not a standard plank, push-up, or squat on the floor.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.6564,
+      "B_top3": [
+        [
+          "push-up",
+          0.6564
+        ],
+        [
+          "pull up",
+          0.1977
+        ],
+        [
+          "leg raises",
+          0.073
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "wall push-up or wall plank variation",
+      "C_out_of_scope_detail": "Exercise performed against a wall, not a standard floor push-up or plank; resembles a wall push-up or wall plank variation.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Standing athlete leaning forward with hands pressed horizontally against a wall ('Yoga Poses Asana' border; wall plank / wall push-up).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Wall-supported posture is not floor-prone plank per taxonomy §2 (standing-wall variant unspecified in taxonomy) and originates from noisy D2 plank folder."
+    },
+    {
+      "case_id": "c2cand-011",
+      "source_group": "c2src_0926",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000279_jpg.rf.036195b924bd32d272e495d2b14f9e00.jpg",
+      "image_sha256": "7ff741f01873efbfa0e295e3d97529cafb89a4b1c05d0c55aea5d5bc7378949a",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-011.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "yoga pose or stretching",
+      "A_out_of_scope_detail": "The person is performing a yoga pose or stretching, not plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "leg raises",
+      "B_raw_top1_score": 0.985,
+      "B_top3": [
+        [
+          "leg raises",
+          0.985
+        ],
+        [
+          "tricep dips",
+          0.0077
+        ],
+        [
+          "plank",
+          0.0048
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "yoga pose or stretching",
+      "C_out_of_scope_detail": "The person is performing a yoga pose or stretching, not a plank, push-up, or squat. The posture involves one leg raised and arms extended backward, which is not within the supported exercise classes.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Prone stretching / locust-bow yoga pose on mat with feet raised/hands back (arms not supporting torso in plank).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Yoga stretch pose mislabeled as 'plank' in D2/Wave-A. A & C correctly returned OUT_OF_SCOPE ('yoga pose or stretching')."
+    },
+    {
+      "case_id": "c2cand-012",
+      "source_group": "c2src_0942",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000323_jpg.rf.27bd29a6d7c607436b6cddfe41c0ece8.jpg",
+      "image_sha256": "1973a4cd17dcaf90f0d806e1b4bfcc4b76843573bcae8082f4c3ede494d85404",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-012.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "side plank variation with leg lift",
+      "A_out_of_scope_detail": "The exercise is a side plank variation with one arm and one leg lifted, which is not in the supported classes [plank, push-up, squat].",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "pull up",
+      "B_raw_top1_score": 0.8792,
+      "B_top3": [
+        [
+          "pull up",
+          0.8792
+        ],
+        [
+          "hammer curl",
+          0.05
+        ],
+        [
+          "push-up",
+          0.0303
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "side plank variation with leg lift",
+      "C_out_of_scope_detail": "Lateral side plank with one forearm on the ground and leg lifted, not a standard plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "90deg rotated studio photo showing lateral side plank on one forearm with top leg abducted upward.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Actual image is side plank with leg lift (OUT_OF_SCOPE:side_plank) mislabeled as 'plank'. A & C correctly rejected as side plank."
+    },
+    {
+      "case_id": "c2cand-013",
+      "source_group": "c2src_0946",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000329_jpg.rf.39be8854ce1072c44aff0526f348f87c.jpg",
+      "image_sha256": "24e525df68757c732134cb31d3c4bb4b654ffe00afdce536c6cc44ca7cde251f",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-013.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "handstand or wall-supported inverted pose",
+      "A_out_of_scope_detail": "The person is performing a handstand or wall-supported inverted pose, which is not one of the supported exercises (plank, push-up, squat).",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "pull up",
+      "B_raw_top1_score": 0.7054,
+      "B_top3": [
+        [
+          "pull up",
+          0.7054
+        ],
+        [
+          "tricep dips",
+          0.1035
+        ],
+        [
+          "plank",
+          0.0683
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "handstand or wall-supported inverted pose",
+      "C_out_of_scope_detail": "The person is performing a handstand or wall-supported inverted pose, which is not in the supported classes (plank, push-up, squat).",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Graphic card with 'F.S.P.Y' text showing legs propped vertically against a wall in an L-handstand / inverted arm balance.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Wall-inverted pose mislabeled as 'plank' in D2/Wave-A. A & C correctly returned OUT_OF_SCOPE."
+    },
+    {
+      "case_id": "c2cand-014",
+      "source_group": "c2src_0950",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000342_jpg.rf.1c6b6b6cdcb59863090b4673c4db9328.jpg",
+      "image_sha256": "f39d62d440a5e9a448c8adc83b67f0e5bf7f076af06666d58a34067addc5270a",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-014.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "SUPPORTED",
+      "A_predicted_label": "push-up",
+      "A_observed_exercise": "push-up",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.998,
+      "B_top3": [
+        [
+          "push-up",
+          0.998
+        ],
+        [
+          "hip thrust",
+          0.0012
+        ],
+        [
+          "plank",
+          0.0009
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": false,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "push-up",
+      "C_observed_exercise": "push-up",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Prone full-body view on beach/blue mat with straight arms supporting torso (static high plank vs top of push-up).",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+        "RECONCILE_FIX_OR_MISS"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Same static high-plank vs top-of-push-up boundary as c2cand-002; both A and B (0.9980) predicted push-up so C skipped Stage 2."
+    },
+    {
+      "case_id": "c2cand-015",
+      "source_group": "c2src_0956",
+      "pilot_label": "push-up",
+      "protected_uri": "D2/train/maxresdefault-1-_jpg.rf.a875ea2cd1b04c57625c29be67e77afd.jpg",
+      "image_sha256": "a0ae199f9cf134550a1500f1e41bf460ad2d924b7c0a4ed1784a09a87b88eb02",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-015.jpg",
+      "subset_tags": [
+        "paired_c_fixed_a"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "push-up",
+      "A_out_of_scope_detail": "Image shows multiple frames of a push-up exercise sequence, which is identifiable but the image is a collage of different poses, not a single exercise instance.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "tricep dips",
+      "B_raw_top1_score": 0.8185,
+      "B_top3": [
+        [
+          "tricep dips",
+          0.8185
+        ],
+        [
+          "plank",
+          0.0727
+        ],
+        [
+          "hammer curl",
+          0.038
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "push-up",
+      "C_observed_exercise": "push-up",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": true,
+      "visual_observation": "Three-panel horizontal sequence collage showing the same woman lowering/pressing in push-up.",
+      "primary_cause": "RECONCILE_FIX_OR_MISS",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "C FIXED A (OUT_OF_SCOPE -> push-up). Prompt A listed 'collage' under ASK and A misrouted to OUT_OF_SCOPE despite obs='push-up'. B mispredicted tricep dips (0.8185), so Stage 2 fix came from LLM second pass/shorter prompt, NOT B."
+    },
+    {
+      "case_id": "c2cand-023",
+      "source_group": "c2src_0338",
+      "pilot_label": "push-up",
+      "protected_uri": "D1/train/push up/frame_0000_jpg.rf.0317b6db7e114991f36d2cd8d6158bd4.jpg",
+      "image_sha256": "b7f30d23b4f1a40805a257b38df4604164c29aa07ff2da64c3c2b46f02298be7",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-023.jpg",
+      "subset_tags": [
+        "paired_c_fixed_a"
+      ],
+      "A_decision": "ASK",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person in a prone position with arms extended supporting body weight",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": "The image shows a person in a high plank or top-of-push-up position with arms extended and body straight, but there is insufficient visual evidence to reliably distinguish between a static high plank and the top position of a push-up due to lack of visible elbow bend or active pressing/lowering motion.",
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9995,
+      "B_top3": [
+        [
+          "push-up",
+          0.9995
+        ],
+        [
+          "lateral raise",
+          0.0003
+        ],
+        [
+          "russian twist",
+          0.0
+        ]
+      ],
+      "B_correct": true,
+      "C_reconcile_called": true,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "push-up",
+      "C_observed_exercise": "person in a prone position with arms extended supporting body weight, body straight and elevated from the ground",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": true,
+      "visual_observation": "Side-view man prone on black floor with arms almost locked at top-of-push-up / high-plank posture.",
+      "primary_cause": "RECONCILE_FIX_OR_MISS",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE"
+      ],
+      "confidence": "UNCERTAIN_CONFOUNDED_B_VS_PROMPT",
+      "evidence_note": "C FIXED A (ASK -> push-up) AND this is the ONLY rescue where B matched GT (push-up 0.9995). However, Prompt C also dropped Prompt A's 'high plank vs top-of-push-up => ASK' sentence, confounding B's contribution vs prompt change; boundary itself is unconfirmed (§4.1)."
+    },
+    {
+      "case_id": "c2cand-031",
+      "source_group": "c2src_0587",
+      "pilot_label": "squat",
+      "protected_uri": "D1/train/squat/041_png_jpg.rf.4492f6fbcf4f075570e10ce65efdb421.jpg",
+      "image_sha256": "6a805e03a7513d190391a41d73a84abe7346202b224dd7732b93dbf3651266a1",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-031.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "standing idle",
+      "A_out_of_scope_detail": "Person is standing upright with no visible exercise movement related to plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "t bar row",
+      "B_raw_top1_score": 0.7654,
+      "B_top3": [
+        [
+          "t bar row",
+          0.7654
+        ],
+        [
+          "leg raises",
+          0.0735
+        ],
+        [
+          "push-up",
+          0.0642
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "standing idle",
+      "C_out_of_scope_detail": "Person is standing upright with no visible exercise posture related to plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Man in gym standing completely upright with knees locked/straight holding small weight/bottle at chest.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Static frame from D1/squat captures standing idle phase with no visible hip/knee flexion; A & C consistently applied standing=OUT_OF_SCOPE."
+    },
+    {
+      "case_id": "c2cand-038",
+      "source_group": "c2src_0743",
+      "pilot_label": "squat",
+      "protected_uri": "D1/train/squat/v2-2f90077e962dd544da60bcd85536c0e6_r_jpg.rf.51bec40d12be891e9ff85ab7866f6c7b.jpg",
+      "image_sha256": "7a4299335ed5d0b7aa09344f9ab123b65840e9cf51d88d7f653a090e2b42cd60",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-038.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "deep squat with elbows pressing knees outward",
+      "A_out_of_scope_detail": "The exercise is a deep squat variation, not a standard squat, push-up, or plank as defined. It involves a wide stance and elbows pressing knees, which is not in the supported classes.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "lat pulldown",
+      "B_raw_top1_score": 0.8339,
+      "B_top3": [
+        [
+          "lat pulldown",
+          0.8339
+        ],
+        [
+          "tricep pushdown",
+          0.0867
+        ],
+        [
+          "bench press",
+          0.0723
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "deep squat with elbows pressing knees outward",
+      "C_out_of_scope_detail": "Deep squat with elbows pressing knees outward, not a standard squat form for classification; resembles a mobility or stretch pose rather than a squat, plank, or push-up.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Athlete in bottom of deep bodyweight squat (hips below knees, elbows pressing knees outward, both feet planted).",
+      "primary_cause": "PROMPT_FALSE_REJECTION",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Both A & C observed 'deep squat with elbows pressing knees outward' yet rejected as 'not a standard squat form'; prompt examples lacked deep/mobility squat phrasing."
+    },
+    {
+      "case_id": "c2cand-040",
+      "source_group": "c2src_0989",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/233_jpg.rf.1d5d427eb784b928304c2ead2201fea0.jpg",
+      "image_sha256": "c072bc55e0a89db23b1fb001830780877151dc6eeb8d88980eb14a16d6408e87",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-040.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "wide stance squat or plié squat",
+      "A_out_of_scope_detail": "The exercise is a wide stance squat variant (plié squat), which is not in the supported classes [plank, push-up, squat] as defined (standard bilateral squat with feet planted facing forward).",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.4326,
+      "B_top3": [
+        [
+          "push-up",
+          0.4326
+        ],
+        [
+          "hammer curl",
+          0.355
+        ],
+        [
+          "russian twist",
+          0.1162
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "wide stance squat or plié squat",
+      "C_out_of_scope_detail": "Wide stance squat (plié squat) is not in supported classes [plank, push-up, squat] as defined; it is a variation outside the defined squat class.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Woman on pink mat in wide-stance (sumo/plie) squat with clear hip and knee flexion and hands clasped at chest.",
+      "primary_cause": "PROMPT_FALSE_REJECTION",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Taxonomy §2 explicitly includes 'sumo/narrow squat', yet Prompt A & C omitted wide-stance/sumo wording; LLM invented a 'feet forward' constraint and rejected despite naming 'wide stance squat or plie squat'. B also missed (push-up 0.4326)."
+    },
+    {
+      "case_id": "c2cand-041",
+      "source_group": "c2src_0992",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/355_jpg.rf.5f3af113f6b15926c59691e54cf41a5f.jpg",
+      "image_sha256": "97c83abf26fba73e43f3a5fd07090e70305004afe1e293b4cc8f246bcf649306",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-041.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "seated or floating pose with resistance band",
+      "A_out_of_scope_detail": "Exercise involves seated or floating position with resistance band, not plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "pull up",
+      "B_raw_top1_score": 0.4605,
+      "B_top3": [
+        [
+          "pull up",
+          0.4605
+        ],
+        [
+          "push-up",
+          0.2752
+        ],
+        [
+          "russian twist",
+          0.1243
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "seated or floating pose with resistance band",
+      "C_out_of_scope_detail": "The person is in a floating or seated position with a resistance band around the legs, which is not plank, push-up, or squat. This resembles a core or resistance exercise outside the supported classes.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "90deg sideways-rotated photo of woman with mini-band on thighs; legs raised/bent relative to gravity appear seated/floating/bridge-like.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Orientation rotation + band pose obscures floor reference; A & C saw 'seated or floating pose with resistance band'. Needs reviewer check whether true squat or rotated bridge/crunch."
+    },
+    {
+      "case_id": "c2cand-042",
+      "source_group": "c2src_0993",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/3_jpg.rf.0155c1c01a6e10602c3546d0f2ecb1b3.jpg",
+      "image_sha256": "cce2735ed8676eadab2f3c6652105457faaefea45fc9a5ac60fd6353426d4398",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-042.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "woman performing a squat with hands clasped in front of chest",
+      "A_out_of_scope_detail": "The exercise is a squat, which is in-scope, but the hands are clasped in front of the chest, which is a common squat form. However, the image shows a lateral view with no ambiguity. The exercise is clearly a squat, so it should be supported. However, the user instructions specify only bilateral hip-and-knee flexion with both feet planted, which matches this. Therefore, the exercise is in-scope as squat. Correction: The exercise is in-scope as squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9272,
+      "B_top3": [
+        [
+          "push-up",
+          0.9272
+        ],
+        [
+          "russian twist",
+          0.0588
+        ],
+        [
+          "pull up",
+          0.0057
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "woman performing a squat with hands clasped in front of chest",
+      "C_out_of_scope_detail": "The exercise is a squat, but the hands are clasped in front of the chest, which is a common squat variation and within scope; however, the prior independent assessment and visual inspection confirm it is a squat, which is supported. The local classifier predicted push-up incorrectly. The image is clearly a squat, so it is SUPPORTED under taxonomy. However, the user instruction states side-profile prone planks belong to plank; lateral side planks, lunges, crunches, jumping jacks, yoga poses, or other gym exercises are OUT_OF_SCOPE. Since this is a squat, it is SUPPORTED, not OUT_OF_SCOPE. Therefore, the correct decision is SUPPORTED with predicted_label squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "90deg sideways-rotated photo clearly showing woman performing bilateral squat with hands clasped in front of chest.",
+      "primary_cause": "PROMPT_FALSE_REJECTION",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Schema ordering defect: both A & C literally concluded in out_of_scope_detail 'Therefore, the correct decision is SUPPORTED with predicted_label squat', but had already emitted decision='OUT_OF_SCOPE' earlier in strict JSON property order! B predicted push-up (0.9272)."
+    },
+    {
+      "case_id": "c2cand-043",
+      "source_group": "c2src_0998",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/dumbbell-squat-1000x1000_jpg.rf.4f133223b0ee1b7b8c9258ee95ce1c66.jpg",
+      "image_sha256": "dff8e5f65b8bfecfe35579727d4bbaff608bf3b85a2fced4f9c2e09cc25e16c6",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-043.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "dumbbell deadlift or similar hip hinge exercise",
+      "A_out_of_scope_detail": "The exercise shown is a hip hinge movement with dumbbells, not a plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "lateral raise",
+      "B_raw_top1_score": 0.88,
+      "B_top3": [
+        [
+          "lateral raise",
+          0.88
+        ],
+        [
+          "t bar row",
+          0.0955
+        ],
+        [
+          "barbell biceps curl",
+          0.021
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "dumbbell deadlift or similar hip hinge exercise",
+      "C_out_of_scope_detail": "Exercise involves hip hinge with dumbbells, not plank, push-up, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Anatomical illustration ('Strength Level') holding two dumbbells at sides of thighs with moderate knee bend and forward torso lean.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION",
+        "LABEL_OR_TAXONOMY_INCONSISTENCY"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Source filename is 'dumbbell-squat-1000x1000', yet static side-hanging dumbbell stance visually overlaps with dumbbell deadlift / hip hinge; A & C chose OUT_OF_SCOPE ('dumbbell deadlift')."
+    },
+    {
+      "case_id": "c2cand-044",
+      "source_group": "c2src_1000",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/ezgif-com-webp-to-jpg-1-_jpg.rf.3ca23e446d3823cb6071a4ab2d1d3d3b.jpg",
+      "image_sha256": "395a591193b7c1b80d5693c80c0c17c913c35e894ed94b6a5b815148e82fd652",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-044.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "dumbbell deadlift or similar weightlifting exercise",
+      "A_out_of_scope_detail": "The person is holding dumbbells and bending forward with knees bent, which is not a plank, push-up, or squat. This resembles a deadlift or similar weightlifting movement.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "lateral raise",
+      "B_raw_top1_score": 0.9779,
+      "B_top3": [
+        [
+          "lateral raise",
+          0.9779
+        ],
+        [
+          "hammer curl",
+          0.0124
+        ],
+        [
+          "t bar row",
+          0.007
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "dumbbell deadlift or similar weightlifting exercise",
+      "C_out_of_scope_detail": "Weightlifting exercise with dumbbells, not plank, push-up, or squat",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Front-view lifter holding two dumbbells beside thighs with flexed knees and torso lean.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION",
+        "LABEL_OR_TAXONOMY_INCONSISTENCY"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Front-angle static view holding two side dumbbells looks ambiguous between dumbbell squat and dumbbell deadlift (marked OOC in prompt)."
+    },
+    {
+      "case_id": "c2cand-067",
+      "source_group": "c2src_1011",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/front-squat-1662029944_jpg.rf.8e7eb16253aefaecb44cf017d04e0865.jpg",
+      "image_sha256": "eb783ad203a8e87d8351d760bd34e8ebb123d5bcc3d029a172b97724fc337ba9",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\wave-a-candidates-review\\images\\c2cand-067.jpg",
+      "subset_tags": [
+        "paired_c_fixed_a"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "barbell front squat",
+      "A_out_of_scope_detail": "Barbell front squat is a weighted squat variation not included in the supported classes; also involves weightlifting equipment.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "deadlift",
+      "B_raw_top1_score": 0.5782,
+      "B_top3": [
+        [
+          "deadlift",
+          0.5782
+        ],
+        [
+          "barbell biceps curl",
+          0.3541
+        ],
+        [
+          "shoulder press",
+          0.0292
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "squat",
+      "C_observed_exercise": "barbell front squat",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": true,
+      "visual_observation": "Two-angle composite image of male lifter performing deep barbell front squat.",
+      "primary_cause": "RECONCILE_FIX_OR_MISS",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "C FIXED A (OUT_OF_SCOPE -> squat). A recognized 'barbell front squat' yet wrongly rejected it; B predicted deadlift (0.5782), so rescue came purely from LLM second pass, NOT from B."
+    },
+    {
+      "case_id": "p3ask-001",
+      "source_group": "asksrc_001_00000360_jpg",
+      "pilot_label": "plank",
+      "protected_uri": "D2/train/00000360_jpg.rf.04bb50724f7d856a35edec2952ce5b64.jpg",
+      "image_sha256": "117fb6dc2feed4adf086fc54d8ee36299c910589ab0032fa0c7c031d070a9bd6",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-001.jpg",
+      "subset_tags": [
+        "plank_14_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "plank pose with straight arms",
+      "A_out_of_scope_detail": "This is a side view of a high plank with straight arms, but the camera angle and posture do not clearly match the defined 'plank' criteria which require forearms or static straight arms with chest/abdomen/toes prone facing the floor at 45-90 degrees from the side. The image is more of a side plank variant or yoga pose, which is out of scope.",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.9471,
+      "B_top3": [
+        [
+          "push-up",
+          0.9471
+        ],
+        [
+          "plank",
+          0.0511
+        ],
+        [
+          "hip thrust",
+          0.0015
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "plank pose with straight arms",
+      "C_out_of_scope_detail": "This is a high plank position with straight arms, which is considered OUT_OF_SCOPE as per the rule that only side-profile prone planks belong to 'plank'.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Verywell instructional diagram literally labeled 'PLANK POSE' showing side-view prone straight-arm high plank facing floor.",
+      "primary_cause": "PROMPT_FALSE_REJECTION",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "A saw 'plank pose with straight arms' yet confused the 45-90deg phrasing; C saw 'high plank position with straight arms' yet explicitly rejected it citing C prompt's over-simplified rule reminder ('only side-profile prone planks belong to plank'). B mispredicted push-up (0.9471)."
+    },
+    {
+      "case_id": "p3ask-002",
+      "source_group": "asksrc_002_000004-frame-at-0m3s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000004-frame-at-0m3s_jpg.rf.97b0fa7150c9e47f9ecca46da3a5cde8.jpg",
+      "image_sha256": "3838a8aa36e56a7c4807f44b9b2880e0b3ba2f60139e2dd68cd6c17e4f121a3c",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-002.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong",
+        "paired_c_broke_a"
+      ],
+      "A_decision": "SUPPORTED",
+      "A_predicted_label": "squat",
+      "A_observed_exercise": "The person is performing a bilateral hip-and-knee flexion with both feet planted, consistent with a squat.",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "t bar row",
+      "B_raw_top1_score": 0.6157,
+      "B_top3": [
+        [
+          "t bar row",
+          0.6157
+        ],
+        [
+          "bench press",
+          0.1991
+        ],
+        [
+          "lat pulldown",
+          0.1246
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "ASK",
+      "C_predicted_label": null,
+      "C_observed_exercise": "The person appears to be in a low squat-like position, but the image is too blurry to confirm the exact exercise.",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": "Image is too blurry to confidently identify the exercise as plank, push-up, or squat.",
+      "A_correct": true,
+      "C_correct": false,
+      "visual_observation": "Wide gym video frame showing person mid-frame in low squat posture; mild motion/compression blur.",
+      "primary_cause": "RECONCILE_FIX_OR_MISS",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION",
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "ONLY case where C broke A (A=SUPPORTED/squat -> C=ASK). B predicted OUT_OF_SCOPE 't bar row' (0.6157), triggering Stage 2 where blur warning + disagreement flipped C to ASK."
+    },
+    {
+      "case_id": "p3ask-004",
+      "source_group": "asksrc_004_2_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/2_jpg.rf.1b8b2c02131668f81b3c7accdfc76ff0.jpg",
+      "image_sha256": "58590c45bbb64d22d3724f210c6eceef8b44902d58f09f3f099e3409e06330be",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-004.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong",
+        "paired_changed_still_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person appears to be in a squatting position but the image is too blurry to confirm exercise type",
+      "A_out_of_scope_detail": "image too blurry to reliably classify as plank, push-up, or squat",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.692,
+      "B_top3": [
+        [
+          "push-up",
+          0.692
+        ],
+        [
+          "deadlift",
+          0.1513
+        ],
+        [
+          "russian twist",
+          0.0696
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "ASK",
+      "C_predicted_label": null,
+      "C_observed_exercise": "person appears to be in a squatting position but the image is too blurry to confirm exercise type",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": "Image is too blurry to confidently determine if the exercise is a squat or another similar pose; visual evidence is insufficient.",
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Indoor video frame with motion blur around arms/face; bilateral squat stance with knees bent and hips lowered is visible.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION",
+        "RECONCILE_FIX_OR_MISS",
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Stage 2 corrected A's invalid boundary error (A wrote 'too blurry' inside OUT_OF_SCOPE -> C changed to ASK), yet both missed GT 'squat'. B mispredicted push-up (0.6920)."
+    },
+    {
+      "case_id": "p3ask-008",
+      "source_group": "asksrc_008_000052-frame-at-0m1s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000052-frame-at-0m1s_jpg.rf.7c24c09d5c0b18f03cf3bb903b845d06.jpg",
+      "image_sha256": "b914e7ced552bb560f413ccaf02ee367d17c92c4ab8d21a9b95ef143ea428f02",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-008.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person sitting on the floor, not performing plank, push-up, or squat",
+      "A_out_of_scope_detail": "The person is seated on the floor and not performing any of the supported exercises (plank, push-up, squat).",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "t bar row",
+      "B_raw_top1_score": 0.513,
+      "B_top3": [
+        [
+          "t bar row",
+          0.513
+        ],
+        [
+          "leg raises",
+          0.2879
+        ],
+        [
+          "plank",
+          0.0787
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "person sitting on the floor, not performing plank, push-up, or squat",
+      "C_out_of_scope_detail": "person sitting on the floor, no visible exercise posture related to plank, push-up, or squat",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "High-angle distant gym surveillance frame with multiple people; subject at bottom-right sits/crouches low near floor.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "LABEL_OR_TAXONOMY_INCONSISTENCY"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Tiny distant crop in crowded gym looks like sitting on floor ('person sitting on floor'); A & C returned OUT_OF_SCOPE."
+    },
+    {
+      "case_id": "p3ask-010",
+      "source_group": "asksrc_010_000063-frame-at-0m2s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000063-frame-at-0m2s_jpg.rf.6eabb925a2818f8d43117974ed5472cf.jpg",
+      "image_sha256": "289678027ef90fd5d7158b20f84683b69463de923c58e33157a5946ad7669fe5",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-010.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person standing with bent knees in a room",
+      "A_out_of_scope_detail": "The person is performing a movement resembling a lunge or split squat, not a plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "tricep dips",
+      "B_raw_top1_score": 0.4074,
+      "B_top3": [
+        [
+          "tricep dips",
+          0.4074
+        ],
+        [
+          "plank",
+          0.3708
+        ],
+        [
+          "barbell biceps curl",
+          0.1277
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "person standing with bent knees in a room",
+      "C_out_of_scope_detail": "Person appears to be standing or possibly performing a non-supported exercise such as a lunge or other movement not in plank, push-up, or squat",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Dark distant room video frame; tiny subject on right with slight knee bend / shallow upright stance.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "LABEL_OR_TAXONOMY_INCONSISTENCY"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Dark, small, shallow knee bend falls in unconfirmed quarter-squat vs standing/lunge zone (§4.4)."
+    },
+    {
+      "case_id": "p3ask-011",
+      "source_group": "asksrc_011_000067-frame-at-0m7s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000067-frame-at-0m7s_jpg.rf.5722e45d277bb4b6b7c87a2b6f0f8600.jpg",
+      "image_sha256": "0b98991ff456dd16b11b42bfdad545a5f11faf136f38e0481be4ca915e701524",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-011.jpg",
+      "subset_tags": [
+        "paired_c_fixed_a"
+      ],
+      "A_decision": "ASK",
+      "A_predicted_label": null,
+      "A_observed_exercise": "unknown",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": "The image is very blurry and low resolution, making it difficult to clearly identify the exercise being performed. Key joint positions and posture details are not discernible.",
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "leg extension",
+      "B_raw_top1_score": 0.7014,
+      "B_top3": [
+        [
+          "leg extension",
+          0.7014
+        ],
+        [
+          "tricep dips",
+          0.093
+        ],
+        [
+          "push-up",
+          0.0798
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "SUPPORTED",
+      "C_predicted_label": "squat",
+      "C_observed_exercise": "person appears to be in a squatting position with knees bent and hips lowered, consistent with a squat exercise",
+      "C_out_of_scope_detail": null,
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": true,
+      "visual_observation": "Backlit blurry living-room frame; subject clearly shows bent knees and lowered hips in bilateral squat.",
+      "primary_cause": "RECONCILE_FIX_OR_MISS",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "C FIXED A (ASK -> squat). B mispredicted leg extension (0.7014), so Stage 2 recovery came from LLM second look/C prompt, NOT from B."
+    },
+    {
+      "case_id": "p3ask-013",
+      "source_group": "asksrc_013_000024-frame-at-0m3s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000024-frame-at-0m3s_jpg.rf.1bd3e8bbbcce6052f37e0fd3efa06f8f.jpg",
+      "image_sha256": "3de4affda58b299779a9cad078d401956874f4af290c580a41925e0bb87f6c2b",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-013.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person holding dumbbells in a squatting position",
+      "A_out_of_scope_detail": "exercise involves dumbbells and is not a bodyweight squat, push-up, or plank; likely a weighted squat variation or different exercise",
+      "A_ask_reason": null,
+      "B_scope_decision": "SUPPORTED",
+      "B_scope_predicted_label": "push-up",
+      "B_raw_top1": "push-up",
+      "B_raw_top1_score": 0.7904,
+      "B_top3": [
+        [
+          "push-up",
+          0.7904
+        ],
+        [
+          "russian twist",
+          0.1144
+        ],
+        [
+          "deadlift",
+          0.0565
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "person holding dumbbells in a squatting position",
+      "C_out_of_scope_detail": "Person is performing a weighted squat with dumbbells, which is not in the supported classes (plank, push-up, squat without weights).",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Person in dim room clearly holding two dumbbells at sides in clear bilateral squat with knees bent and hips lowered.",
+      "primary_cause": "PROMPT_FALSE_REJECTION",
+      "secondary_causes": [
+        "IMAGE001_MISLEADING_SUGGESTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "A rejected dumbbell squat as 'not a bodyweight squat'; C explicitly invented an incorrect rule in out_of_scope_detail: 'not in the supported classes (plank, push-up, squat without weights)' because Prompt C omitted weighted squat variants! B mispredicted push-up (0.7904)."
+    },
+    {
+      "case_id": "p3ask-014",
+      "source_group": "asksrc_014_000054-frame-at-0m2s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000054-frame-at-0m2s_jpg.rf.1a3f09fd6968eec7aeef8191ba98d44d.jpg",
+      "image_sha256": "4d5bd4979f200a903cfd1810229599e9c7e01329aec9712c4355682cba6c44c9",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-014.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong",
+        "paired_changed_still_wrong"
+      ],
+      "A_decision": "ASK",
+      "A_predicted_label": null,
+      "A_observed_exercise": "unknown",
+      "A_out_of_scope_detail": null,
+      "A_ask_reason": "Image is very dark and underexposed, making it difficult to clearly identify the exercise or body posture.",
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "russian twist",
+      "B_raw_top1_score": 0.9395,
+      "B_top3": [
+        [
+          "russian twist",
+          0.9395
+        ],
+        [
+          "push-up",
+          0.0527
+        ],
+        [
+          "t bar row",
+          0.003
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "russian twist",
+      "C_out_of_scope_detail": "Exercise is a russian twist, which is not in the supported classes (plank, push-up, squat).",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Severely underexposed/dark room video frame; faint silhouette bent at knees.",
+      "primary_cause": "IMAGE001_MISLEADING_SUGGESTION",
+      "secondary_causes": [
+        "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+        "RECONCILE_FIX_OR_MISS"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "A appropriately returned ASK due to severe underexposure. B strongly predicted 'russian twist' (0.9395), and Stage-2 C hallmarked B's class verbatim as OUT_OF_SCOPE ('russian twist')!"
+    },
+    {
+      "case_id": "p3ask-021",
+      "source_group": "asksrc_021_youtube-336_jpg",
+      "pilot_label": "push-up",
+      "protected_uri": "D2/train/youtube-336_jpg.rf.0e4957c6ad579c30cb0785865d128aea.jpg",
+      "image_sha256": "968d19ccf9d44c698bcfac8318c5a4aa4e046dca506efa375aab3a30acf0418e",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-021.jpg",
+      "subset_tags": [
+        "pushup_1_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "wall push-up or incline push-up variation",
+      "A_out_of_scope_detail": "Exercise is a wall push-up or incline push-up variation, not a standard push-up, plank, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "tricep dips",
+      "B_raw_top1_score": 0.4399,
+      "B_top3": [
+        [
+          "tricep dips",
+          0.4399
+        ],
+        [
+          "tricep pushdown",
+          0.3657
+        ],
+        [
+          "hammer curl",
+          0.0888
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "incline push-up or wall push-up variation",
+      "C_out_of_scope_detail": "Exercise is a wall or incline push-up, not a standard push-up, plank, or squat.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "Vertical wall/post push-up variation with red arrow annotation along body angle.",
+      "primary_cause": "LABEL_OR_TAXONOMY_INCONSISTENCY",
+      "secondary_causes": [
+        "PROMPT_FALSE_REJECTION"
+      ],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Only push-up C missed (22/23). Both A & C identified 'wall push-up or incline push-up variation' and returned OUT_OF_SCOPE; taxonomy §4.2 leaves wall push-up inclusion open for specialist review."
+    },
+    {
+      "case_id": "p3ask-023",
+      "source_group": "asksrc_023_000080-frame-at-0m3s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000080-frame-at-0m3s_jpg.rf.2f44025351950fc67f1f9a8d8bb2701a.jpg",
+      "image_sha256": "9f3ed4df9f73f2c14d206ee64f15208a4ab6e6897d785ca5a62e5b6c0f52c25d",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-023.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "person in a squatting position but not clearly performing a squat exercise",
+      "A_out_of_scope_detail": "The person appears to be in a squatting position but the context and posture do not clearly match the defined squat exercise; possibly a different movement or pose.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "leg extension",
+      "B_raw_top1_score": 0.3066,
+      "B_top3": [
+        [
+          "leg extension",
+          0.3066
+        ],
+        [
+          "chest fly machine",
+          0.2766
+        ],
+        [
+          "incline bench press",
+          0.1041
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "person in a squatting position but not clearly performing a squat exercise",
+      "C_out_of_scope_detail": "The person appears to be in a squatting position but the posture and context do not clearly indicate a squat exercise; could be a lunge or other movement.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "90deg rotated dim distant frame showing small blurred person crouching/squatting in corner.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [],
+      "confidence": "CONFIDENT",
+      "evidence_note": "Rotation + small scale + blur prevented confident discrimination from lunge; A & C returned OUT_OF_SCOPE instead of ASK."
+    },
+    {
+      "case_id": "p3ask-024",
+      "source_group": "asksrc_024_000081-frame-at-0m3s_jpg",
+      "pilot_label": "squat",
+      "protected_uri": "D2/train/000081-frame-at-0m3s_jpg.rf.a28ff7dd030d975a495a880495780f48.jpg",
+      "image_sha256": "2302b53c07f271713444db1e4e8d859ea486a8c0d28475fc9692b10416f471cb",
+      "disk_image_path": "D:\\Projects\\cohort2-dev-collection-20261202\\pilot-3class-ask-review\\images\\p3ask-024.jpg",
+      "subset_tags": [
+        "squat_15_c_wrong"
+      ],
+      "A_decision": "OUT_OF_SCOPE",
+      "A_predicted_label": null,
+      "A_observed_exercise": "standing idle or non-exercise pose",
+      "A_out_of_scope_detail": "Person is standing upright holding dumbbells, not performing plank, push-up, or squat.",
+      "A_ask_reason": null,
+      "B_scope_decision": "OUT_OF_SCOPE",
+      "B_scope_predicted_label": null,
+      "B_raw_top1": "russian twist",
+      "B_raw_top1_score": 0.7183,
+      "B_top3": [
+        [
+          "russian twist",
+          0.7183
+        ],
+        [
+          "push-up",
+          0.1963
+        ],
+        [
+          "plank",
+          0.0386
+        ]
+      ],
+      "B_correct": false,
+      "C_reconcile_called": true,
+      "C_decision": "OUT_OF_SCOPE",
+      "C_predicted_label": null,
+      "C_observed_exercise": "standing idle or non-exercise pose",
+      "C_out_of_scope_detail": "Person is standing and not performing plank, push-up, or squat; possibly idle or non-exercise pose.",
+      "C_ask_reason": null,
+      "A_correct": false,
+      "C_correct": false,
+      "visual_observation": "90deg rotated dark wide shot; tiny subject standing nearly upright holding dumbbells.",
+      "primary_cause": "STATIC_IMAGE_INSUFFICIENT_EVIDENCE",
+      "secondary_causes": [
+        "LABEL_OR_TAXONOMY_INCONSISTENCY"
+      ],
+      "confidence": "UNCERTAIN_NEEDS_SPECIALIST_REVIEW",
+      "evidence_note": "Distant/dark/rotated frame appears upright between reps ('standing idle'); lacks visible squat flexion."
+    }
+  ]
+}

@@ -737,7 +737,7 @@ def test_prompt_and_domain_missing_vs_zero_contract(monkeypatch):
     from app.agent.prompts import AGENT_PROMPT_VERSION, SYSTEM_PROMPT_V1
     from app.agent.tools import TOOL_OPENAI_DEFINITIONS
 
-    assert AGENT_PROMPT_VERSION == "agent-v1.0.7"
+    assert AGENT_PROMPT_VERSION == "agent-v1.0.8"
     assert "daysSinceLastWorkout=null" in SYSTEM_PROMPT_V1
     assert "scheduledCount=0" in SYSTEM_PROMPT_V1
     assert "search_knowledge" in SYSTEM_PROMPT_V1
@@ -797,7 +797,7 @@ def test_prompt_and_domain_missing_vs_zero_contract(monkeypatch):
     assert res.runStatus == "SUCCEEDED"
     assert res.resultType == "INFORMATION"
     assert res.answerBasis == "DOMAIN_DATA_OBSERVED"
-    assert res.promptVersion == "agent-v1.0.7"
+    assert res.promptVersion == "agent-v1.0.8"
     assert "unknown/null" in res.answer
 
 

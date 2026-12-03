@@ -1,0 +1,24 @@
+{
+  "authorizationDate": "2026-12-02",
+  "model": "gpt-4o-mini-2024-07-18",
+  "detail": "high",
+  "maxBudgetUsd": 1.0,
+  "maxRequests": 173,
+  "protocolMode": "SHARED_STAGE1_AS_A_V2",
+  "caseCount": 75,
+  "verifiedImageHashes": 75,
+  "nominalMaximumReserveUsd": 0.6187725,
+  "hardCapMaximumReserveUsd": 0.7136509499999999,
+  "manifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+  "frozenConfigSha256": "38a1d0acf3c82138ba06500c082966ff4204f1c4d5ae11832a2c95866558f199",
+  "scriptSha256": "8544b94893178570bb6f34a1e1196067a2e28688e5e1baa181f01314b8e15b40",
+  "disjointness": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "priceSource": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+  "visionSource": "https://developers.openai.com/api/docs/guides/images-vision",
+  "review": "AI review plus user confirmation; full taxonomy specialist approval not established"
+}

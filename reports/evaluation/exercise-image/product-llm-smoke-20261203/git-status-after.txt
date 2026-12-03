@@ -1,0 +1,73 @@
+﻿ M apps/mobile/src/__tests__/aiAgentApi.test.ts
+ M apps/mobile/src/__tests__/aiAgentConversation.test.tsx
+ M apps/mobile/src/features/ai-knowledge/AiAgentConversationScreen.tsx
+ M apps/mobile/src/services/aiAgentApi.ts
+ M apps/mobile/src/types/aiAgent.ts
+ M contracts/ai-schemas/agent-turn-request.schema.json
+ M contracts/ai-schemas/agent-turn-response.schema.json
+ M contracts/openapi/openapi.yaml
+ M docs/07-development/README.md
+ M docs/08-ai/README.md
+ M services/ai-service/app/agent/loop.py
+ M services/ai-service/app/agent/model_adapter.py
+ M services/ai-service/app/agent/prompts.py
+ M services/ai-service/app/agent/schemas.py
+ M services/ai-service/app/agent/tools.py
+ M services/ai-service/app/api/routes/internal_agent.py
+ M services/ai-service/app/core/config.py
+ M services/ai-service/app/main.py
+ M services/ai-service/pyproject.toml
+ M services/ai-service/tests/agent_http_fixture.py
+ M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/adapter/in/web/AiAgentConversationController.java
+ M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/adapter/in/web/InternalAgentToolController.java
+ M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AgentToolGatewayService.java
+ M services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/AiAgentConversationService.java
+ M services/backend/src/main/java/com/fitnesscoaching/platform/modules/media/JdbcMediaErasureOwnership.java
+ M services/backend/src/main/resources/application.yml
+?? docs/07-development/exercise-image-recognition-progress.md
+?? docs/08-ai/exercise-image-label-taxonomy-3class-pilot.md
+?? docs/08-ai/exercise-image-label-taxonomy-v2.md
+?? docs/08-ai/exercise-image-recognition-roadmap.md
+?? reports/evaluation/exercise-image/
+?? services/ai-service/app/services/exercise_image_adapter.py
+?? services/ai-service/app/services/exercise_image_limiter.py
+?? services/ai-service/app/services/exercise_image_vision.py
+?? services/ai-service/tests/test_exercise_image_adapter.py
+?? services/ai-service/tests/test_exercise_image_limiter.py
+?? services/ai-service/tests/test_exercise_image_tool.py
+?? services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/adapter/in/web/AiExerciseImageMediaController.java
+?? services/backend/src/main/java/com/fitnesscoaching/platform/modules/media/application/port/in/ExerciseImageMediaPort.java
+?? services/backend/src/main/java/com/fitnesscoaching/platform/modules/media/application/service/
+?? services/backend/src/main/resources/db/migration/V70__ai_exercise_image_media_binding.sql
+?? services/backend/src/test/java/com/fitnesscoaching/platform/AiExerciseImageCrossLayerE2EIntegrationTest.java
+?? services/backend/src/test/java/com/fitnesscoaching/platform/AiExerciseImageMediaIntegrationTest.java
+?? services/backend/src/test/java/com/fitnesscoaching/platform/modules/media/application/
+?? tools/apply_holdout_r1_owner_corrections.py
+?? tools/apply_holdout_wave2_r1_review.py
+?? tools/apply_pilot_3class_supplement_review.py
+?? tools/apply_pilot_3class_v4_owner_review.py
+?? tools/cohort2_candidates.py
+?? tools/cohort2_collection.py
+?? tools/exercise_image_benchmark.py
+?? tools/pilot_3class.py
+?? tools/pilot_3class_aba2c_v5.py
+?? tools/pilot_3class_v2_1_exp.py
+?? tools/pilot_3class_v2_1_holdout_plan.py
+?? tools/pilot_3class_v4_prep.py
+?? tools/prepare_fitness_coco_dev.py
+?? tools/prepare_holdout_eval_128.py
+?? tools/product_vision_smoke.py
+?? tools/product_vision_smoke_infra.py
+?? tools/run_authorized_3class_20261202.py
+?? tools/test_cohort2_candidates.py
+?? tools/test_cohort2_collection.py
+?? tools/test_exercise_image_benchmark.py
+?? tools/test_pilot_3class.py
+?? tools/test_pilot_3class_aba2c_v5.py
+?? tools/test_pilot_3class_v2_1_exp.py
+?? tools/test_pilot_3class_v2_1_holdout_plan.py
+?? tools/test_pilot_3class_v4_prep.py
+?? tools/test_prepare_holdout_eval_128.py
+?? tools/test_product_vision_smoke.py
+?? tools/validate_holdout_r1_review.py
+?? tools/validate_pilot_3class_v4_review.py

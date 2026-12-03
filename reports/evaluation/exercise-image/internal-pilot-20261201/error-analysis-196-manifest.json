@@ -1,0 +1,5887 @@
+{
+  "schemaVersion": "exercise-image-error-study-v1",
+  "fixtureKind": "ERROR_SUBSET_RESEARCH_ONLY",
+  "warning": "Contains only the 196 Top-1 misclassifications from INTERNAL_TEST_REPLAY; NEVER report accuracy here as overall accuracy.",
+  "cases": [
+    {
+      "case_id": "err-001",
+      "image_sha256": "5afd3539f4c7475c28a54c2f317291e727ce9ec5e20474bc62a53be0cfa27ae1",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4600001.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.6971245408058167
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.29236066341400146
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.0032375394366681576
+        }
+      ]
+    },
+    {
+      "case_id": "err-002",
+      "image_sha256": "165010b2a73ff89b1eb1607557a71baaa20870c3436e3c3d5277c461695a5f75",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4600061.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.84977787733078
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.14687834680080414
+        },
+        {
+          "label": "push-up",
+          "score": 0.0009952523978427052
+        }
+      ]
+    },
+    {
+      "case_id": "err-003",
+      "image_sha256": "73c227577c3278bd879cf9ff1813cd92291e74db7dfeaf162c84912fb6dbaaaa",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4600081.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7897452712059021
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.20343579351902008
+        },
+        {
+          "label": "push-up",
+          "score": 0.002632890595123172
+        }
+      ]
+    },
+    {
+      "case_id": "err-004",
+      "image_sha256": "e04995271381124f9023e80bda4127cf2e4455c5dbce9724dab9f01600769a55",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4800011.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7678465247154236
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.22921131551265717
+        },
+        {
+          "label": "push-up",
+          "score": 0.0006255804910324514
+        }
+      ]
+    },
+    {
+      "case_id": "err-005",
+      "image_sha256": "13c981ee29b0727e4e7733d0fad11c354079192d6a37bddbf139800f2a0f9d6e",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4800041.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.8804157376289368
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.10041838884353638
+        },
+        {
+          "label": "push-up",
+          "score": 0.006027561612427235
+        }
+      ]
+    },
+    {
+      "case_id": "err-006",
+      "image_sha256": "6921ec9ca63202a3871882b44c2cd1820df969d572087defe67a4e9bfc0b961b",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_4800051.jpg",
+      "source_group": "similarity_00356",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.49602317810058594
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.4663994610309601
+        },
+        {
+          "label": "pull up",
+          "score": 0.009913001209497452
+        }
+      ]
+    },
+    {
+      "case_id": "err-007",
+      "image_sha256": "921caf79c55d71e46b8717169bc088ca042a8423e429166d61a869cfc87f5825",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_5200021.jpg",
+      "source_group": "similarity_11137",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.6295027136802673
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.31463298201560974
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.04703290015459061
+        }
+      ]
+    },
+    {
+      "case_id": "err-008",
+      "image_sha256": "75d63963ecc47a559388bca42296fb01410787840f8b02757a5474843060c072",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_5200081.jpg",
+      "source_group": "similarity_11137",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.7139542102813721
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.20132328569889069
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.057730499655008316
+        }
+      ]
+    },
+    {
+      "case_id": "err-009",
+      "image_sha256": "29e3ca04840670965837e921a04d126bfea584500dfb3e1bd4cee0aca0b79068",
+      "protected_uri": "images/barbell biceps curl/barbell biceps curl_5200141.jpg",
+      "source_group": "similarity_11137",
+      "split": "dev",
+      "ground_truth": "barbell biceps curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lat pulldown",
+      "replay_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.47099244594573975
+        },
+        {
+          "label": "pull up",
+          "score": 0.2430233359336853
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.22996844351291656
+        }
+      ]
+    },
+    {
+      "case_id": "err-010",
+      "image_sha256": "910f62fee49403ed3215b704a8d5e905c6ef1e3f012f60aa18095c339dd5b1b0",
+      "protected_uri": "images/bench press/bench press_3900181.jpg",
+      "source_group": "similarity_01011",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.8682404160499573
+        },
+        {
+          "label": "bench press",
+          "score": 0.12733285129070282
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.0022975143510848284
+        }
+      ]
+    },
+    {
+      "case_id": "err-011",
+      "image_sha256": "0ee7f8100113db2cab502de55e8b8ff797afc7820f18327fdd6bc11ed9e03cb6",
+      "protected_uri": "images/bench press/bench press_4300001.jpg",
+      "source_group": "similarity_01117",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lat pulldown",
+      "replay_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.5568447113037109
+        },
+        {
+          "label": "bench press",
+          "score": 0.14720727503299713
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.14516107738018036
+        }
+      ]
+    },
+    {
+      "case_id": "err-012",
+      "image_sha256": "38caa8b129f57fdf50aea592e7a8e7cca53afb5b3edaeeb2742a60b38ab00146",
+      "protected_uri": "images/bench press/bench press_4300021.jpg",
+      "source_group": "similarity_01117",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lat pulldown",
+      "replay_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.5027610063552856
+        },
+        {
+          "label": "bench press",
+          "score": 0.28640228509902954
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.09862116724252701
+        }
+      ]
+    },
+    {
+      "case_id": "err-013",
+      "image_sha256": "39d48020d279ee55bb3dd5a237ca482e2841ceb3c1662eaca8d6576498c3ff23",
+      "protected_uri": "images/bench press/bench press_4500051.jpg",
+      "source_group": "similarity_01139",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "squat",
+      "replay_top3": [
+        {
+          "label": "squat",
+          "score": 0.7480372190475464
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.1001962348818779
+        },
+        {
+          "label": "leg raises",
+          "score": 0.06106949597597122
+        }
+      ]
+    },
+    {
+      "case_id": "err-014",
+      "image_sha256": "47c9ccd4c1ae2b36dd04b5294c3df2ee6c07215b8f979d7ab9cf1f0c25b4e7b9",
+      "protected_uri": "images/bench press/bench press_4800001.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.3986349403858185
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.3254063129425049
+        },
+        {
+          "label": "leg extension",
+          "score": 0.22043220698833466
+        }
+      ]
+    },
+    {
+      "case_id": "err-015",
+      "image_sha256": "42454607790015dcf085bf9416c0703fe946f969c5a95a5de1da48e810195801",
+      "protected_uri": "images/bench press/bench press_4800011.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.5460261702537537
+        },
+        {
+          "label": "leg extension",
+          "score": 0.426657110452652
+        },
+        {
+          "label": "deadlift",
+          "score": 0.020778700709342957
+        }
+      ]
+    },
+    {
+      "case_id": "err-016",
+      "image_sha256": "120caad250c348313fa712197a0e98314d6099c950d06b09b1ba6394444eb39a",
+      "protected_uri": "images/bench press/bench press_4800021.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.5731987953186035
+        },
+        {
+          "label": "leg extension",
+          "score": 0.4141120910644531
+        },
+        {
+          "label": "deadlift",
+          "score": 0.009539174847304821
+        }
+      ]
+    },
+    {
+      "case_id": "err-017",
+      "image_sha256": "2541483cd1cff3517d348060f79fd7324bc47df016c8ec48dba65737339f125f",
+      "protected_uri": "images/bench press/bench press_4800031.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.41315436363220215
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.29044654965400696
+        },
+        {
+          "label": "deadlift",
+          "score": 0.14355169236660004
+        }
+      ]
+    },
+    {
+      "case_id": "err-018",
+      "image_sha256": "8c736ce53c032ede32e55fba38cb4ba335a6b468200bbafbfa8cd23bf74aceb3",
+      "protected_uri": "images/bench press/bench press_4800041.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.5260591506958008
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.3950248062610626
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.0347672700881958
+        }
+      ]
+    },
+    {
+      "case_id": "err-019",
+      "image_sha256": "59f35bc8b98033e51257296c7dd1dffeb7dcb356f8b9b1050c1210769d12caef",
+      "protected_uri": "images/bench press/bench press_4800051.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.594569206237793
+        },
+        {
+          "label": "leg extension",
+          "score": 0.3949108421802521
+        },
+        {
+          "label": "deadlift",
+          "score": 0.006803623400628567
+        }
+      ]
+    },
+    {
+      "case_id": "err-020",
+      "image_sha256": "6d256f97efad7fc8f1ade1ee15dabeda4e6b05aba01dea339f5b36905fe9c82f",
+      "protected_uri": "images/bench press/bench press_4800061.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.6241750717163086
+        },
+        {
+          "label": "leg extension",
+          "score": 0.3683297634124756
+        },
+        {
+          "label": "deadlift",
+          "score": 0.0036330376751720905
+        }
+      ]
+    },
+    {
+      "case_id": "err-021",
+      "image_sha256": "7954025512f3d41ad364924623c079c5b43fcd839ad6ea8b32275c766302646d",
+      "protected_uri": "images/bench press/bench press_4800071.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.5069278478622437
+        },
+        {
+          "label": "leg extension",
+          "score": 0.42336326837539673
+        },
+        {
+          "label": "deadlift",
+          "score": 0.04283633083105087
+        }
+      ]
+    },
+    {
+      "case_id": "err-022",
+      "image_sha256": "077a1d44b58f7ec54a3687d5bc80fa136c27df1964ee8b0a1416ab95ba268634",
+      "protected_uri": "images/bench press/bench press_4800081.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.4745043218135834
+        },
+        {
+          "label": "leg extension",
+          "score": 0.2837699055671692
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.14026771485805511
+        }
+      ]
+    },
+    {
+      "case_id": "err-023",
+      "image_sha256": "b24016af53592cd85254d77bc68e5fed0097cd778e4eb21023766f6226893042",
+      "protected_uri": "images/bench press/bench press_4800091.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.6003573536872864
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.3535275161266327
+        },
+        {
+          "label": "deadlift",
+          "score": 0.02676253765821457
+        }
+      ]
+    },
+    {
+      "case_id": "err-024",
+      "image_sha256": "a16e505864f1723e5d2959d3adaa872f20788203bbe6d9e66f8ab164474647d9",
+      "protected_uri": "images/bench press/bench press_4800101.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.5462512373924255
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.4454585909843445
+        },
+        {
+          "label": "deadlift",
+          "score": 0.004345848225057125
+        }
+      ]
+    },
+    {
+      "case_id": "err-025",
+      "image_sha256": "8d9f6b633e48f8a28d77eb4d06c6b622145b01069737cf54ecac3834b38212c3",
+      "protected_uri": "images/bench press/bench press_4800111.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.6013283729553223
+        },
+        {
+          "label": "leg extension",
+          "score": 0.3678695857524872
+        },
+        {
+          "label": "deadlift",
+          "score": 0.01691036857664585
+        }
+      ]
+    },
+    {
+      "case_id": "err-026",
+      "image_sha256": "d4b4b4b30da9bb799a19a47edcb437a8ff9855dab8cdaa3db5b33b3001b45173",
+      "protected_uri": "images/bench press/bench press_4800121.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.5191572308540344
+        },
+        {
+          "label": "leg extension",
+          "score": 0.31203770637512207
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.09035410732030869
+        }
+      ]
+    },
+    {
+      "case_id": "err-027",
+      "image_sha256": "915dd64daf5670ef418accbb21baed6508571b6c74dd161f5ef4372544e142ce",
+      "protected_uri": "images/bench press/bench press_4800131.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.4937816262245178
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.23529689013957977
+        },
+        {
+          "label": "leg extension",
+          "score": 0.2237192839384079
+        }
+      ]
+    },
+    {
+      "case_id": "err-028",
+      "image_sha256": "019379865bcce969c5c38121f20f894204d0d9707f0c097b07b3e42f1ffe7677",
+      "protected_uri": "images/bench press/bench press_4800141.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.7577062845230103
+        },
+        {
+          "label": "leg extension",
+          "score": 0.23338112235069275
+        },
+        {
+          "label": "deadlift",
+          "score": 0.0039160363376140594
+        }
+      ]
+    },
+    {
+      "case_id": "err-029",
+      "image_sha256": "9af83834709bfad7cc4e3f21cc101f38a6fa3560bc8c0f012bc88b90d19d7b9c",
+      "protected_uri": "images/bench press/bench press_4800151.jpg",
+      "source_group": "similarity_01159",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.8225571513175964
+        },
+        {
+          "label": "leg extension",
+          "score": 0.16198620200157166
+        },
+        {
+          "label": "deadlift",
+          "score": 0.009968463331460953
+        }
+      ]
+    },
+    {
+      "case_id": "err-030",
+      "image_sha256": "d8a153e0e12247fb18b00826a990a72593e38653e5e9fbbfbb1d47c2f73b421b",
+      "protected_uri": "images/bench press/bench press_5300001.jpg",
+      "source_group": "similarity_01201",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.4785189628601074
+        },
+        {
+          "label": "bench press",
+          "score": 0.2099396139383316
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.1911686807870865
+        }
+      ]
+    },
+    {
+      "case_id": "err-031",
+      "image_sha256": "cef1d1578c10801fd1c3659aa79948ef78997cdca61a97f13868c3c00e0ce853",
+      "protected_uri": "images/bench press/bench press_5300011.jpg",
+      "source_group": "similarity_01202",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.7652817368507385
+        },
+        {
+          "label": "leg extension",
+          "score": 0.2030879110097885
+        },
+        {
+          "label": "deadlift",
+          "score": 0.026466229930520058
+        }
+      ]
+    },
+    {
+      "case_id": "err-032",
+      "image_sha256": "fbe2edc9b70a273bdad9f5377e3c97fee54d42fc1d3d451572587ea944bcfaee",
+      "protected_uri": "images/bench press/bench press_5300021.jpg",
+      "source_group": "similarity_01201",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.7815982103347778
+        },
+        {
+          "label": "leg extension",
+          "score": 0.14270693063735962
+        },
+        {
+          "label": "deadlift",
+          "score": 0.03349229320883751
+        }
+      ]
+    },
+    {
+      "case_id": "err-033",
+      "image_sha256": "b6ff95e1b78a0f0facb3cc487887eeaa1eea02a8918f8aadfbf1be0d0e342e2e",
+      "protected_uri": "images/bench press/bench press_5300031.jpg",
+      "source_group": "similarity_01202",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.8624903559684753
+        },
+        {
+          "label": "leg extension",
+          "score": 0.09440693259239197
+        },
+        {
+          "label": "deadlift",
+          "score": 0.02116028033196926
+        }
+      ]
+    },
+    {
+      "case_id": "err-034",
+      "image_sha256": "c7bfe212dcb60a7ff1075178b1b41c2840a314e9f2d1a5b5e13a179add37363f",
+      "protected_uri": "images/bench press/bench press_5300041.jpg",
+      "source_group": "similarity_01201",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.5409386157989502
+        },
+        {
+          "label": "bench press",
+          "score": 0.19314700365066528
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.15030135214328766
+        }
+      ]
+    },
+    {
+      "case_id": "err-035",
+      "image_sha256": "5d90a90d3e827677ab2d0288b82f70a49015a754940b75e5f7513370a20ebd48",
+      "protected_uri": "images/chest fly machine/cfm_200001.jpg",
+      "source_group": "similarity_01475",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.34480956196784973
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.25176167488098145
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.15789242088794708
+        }
+      ]
+    },
+    {
+      "case_id": "err-036",
+      "image_sha256": "742dc224c5ba3d274048dfe22d4fb60de849f5f8e003a27fee9d99543999a76f",
+      "protected_uri": "images/chest fly machine/cfm_200011.jpg",
+      "source_group": "similarity_01475",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.24853871762752533
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.23248843848705292
+        },
+        {
+          "label": "pull up",
+          "score": 0.19837185740470886
+        }
+      ]
+    },
+    {
+      "case_id": "err-037",
+      "image_sha256": "72926cb3ab934b5df4a0aaa70ae187ec6369c0f7af515adef75235cf215cbf51",
+      "protected_uri": "images/chest fly machine/cfm_200031.jpg",
+      "source_group": "similarity_01497",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.7994901537895203
+        },
+        {
+          "label": "pull up",
+          "score": 0.055316172540187836
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.03526395559310913
+        }
+      ]
+    },
+    {
+      "case_id": "err-038",
+      "image_sha256": "f3bc5b0c93dd5ed0bf130ce8fea94e6eb35fa3d4637a1be709f97815bd74f46b",
+      "protected_uri": "images/chest fly machine/cfm_200041.jpg",
+      "source_group": "similarity_01498",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9761714339256287
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.008053683675825596
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.005056219641119242
+        }
+      ]
+    },
+    {
+      "case_id": "err-039",
+      "image_sha256": "1ac510cd3e643bfd75f219a352e50a010e133a11c60d7edb292f9babeb512440",
+      "protected_uri": "images/chest fly machine/cfm_200051.jpg",
+      "source_group": "similarity_01498",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9962466359138489
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.001192245865240693
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.0008739184704609215
+        }
+      ]
+    },
+    {
+      "case_id": "err-040",
+      "image_sha256": "f85f020475ce39e02f8a50629c33623d57962ccf8ce2baf8347a92247babf648",
+      "protected_uri": "images/chest fly machine/cfm_200061.jpg",
+      "source_group": "similarity_01498",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9801848530769348
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.010708252899348736
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.002868915908038616
+        }
+      ]
+    },
+    {
+      "case_id": "err-041",
+      "image_sha256": "3d911f6775b4b2658909bbb539de7c69ac0e3caf1aba43fea4c38a072d6ab8c2",
+      "protected_uri": "images/chest fly machine/cfm_200081.jpg",
+      "source_group": "similarity_01475",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9805489182472229
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.008699646219611168
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.0057705179788172245
+        }
+      ]
+    },
+    {
+      "case_id": "err-042",
+      "image_sha256": "21d91578f732a61979e46b4f79d0b85d03504bc3d6e7705c2b79d8a362f8ee6b",
+      "protected_uri": "images/chest fly machine/cfm_g2.jpg",
+      "source_group": "similarity_01840",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.8258178234100342
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.1631603240966797
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.01063545048236847
+        }
+      ]
+    },
+    {
+      "case_id": "err-043",
+      "image_sha256": "1493490ef008a771a06d9b9557cb6bedb43d6c501a7f27c8251ea4089f638cc1",
+      "protected_uri": "images/chest fly machine/cfm_g26.jpg",
+      "source_group": "similarity_01847",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.7262963056564331
+        },
+        {
+          "label": "leg raises",
+          "score": 0.1942141354084015
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.029891906306147575
+        }
+      ]
+    },
+    {
+      "case_id": "err-044",
+      "image_sha256": "2370de3571b3665f4e5b3adcad0b5ae52f81829b5285d850791a11c1e89a7389",
+      "protected_uri": "images/chest fly machine/cfm_g28.jpg",
+      "source_group": "similarity_01849",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.8098480701446533
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.10399284213781357
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.05802639573812485
+        }
+      ]
+    },
+    {
+      "case_id": "err-045",
+      "image_sha256": "b099d7475798f7d867ed43b2fa935afa415602c0b8680d1de6eba058fd964ecd",
+      "protected_uri": "images/chest fly machine/cfm_g3.jpg",
+      "source_group": "similarity_01850",
+      "split": "dev",
+      "ground_truth": "chest fly machine",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.6716016530990601
+        },
+        {
+          "label": "leg raises",
+          "score": 0.2557609975337982
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.048391059041023254
+        }
+      ]
+    },
+    {
+      "case_id": "err-046",
+      "image_sha256": "b83e7895a1c348d4dccf37950aa129839ce692bc334ceff4284ed825d8008f3b",
+      "protected_uri": "images/deadlift/deadlift_2500031.jpg",
+      "source_group": "similarity_02063",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7533931136131287
+        },
+        {
+          "label": "deadlift",
+          "score": 0.24605773389339447
+        },
+        {
+          "label": "push-up",
+          "score": 0.0002109059423673898
+        }
+      ]
+    },
+    {
+      "case_id": "err-047",
+      "image_sha256": "688bac877c75bbd7e7bfdce34eeaee1ff4adec83c77cce1b99c3e7b378972006",
+      "protected_uri": "images/deadlift/deadlift_g18.jpg",
+      "source_group": "similarity_02375",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lateral raise",
+      "replay_top3": [
+        {
+          "label": "lateral raise",
+          "score": 0.7736645340919495
+        },
+        {
+          "label": "deadlift",
+          "score": 0.1602420061826706
+        },
+        {
+          "label": "t bar row",
+          "score": 0.0604131780564785
+        }
+      ]
+    },
+    {
+      "case_id": "err-048",
+      "image_sha256": "6cd510edd5c4260ca5829ba5c749328e8ce04c96b152fc487032bf5e71d2f9d0",
+      "protected_uri": "images/deadlift/deadlift_g2.jpg",
+      "source_group": "similarity_02377",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.6999565362930298
+        },
+        {
+          "label": "deadlift",
+          "score": 0.1269257664680481
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.06573911756277084
+        }
+      ]
+    },
+    {
+      "case_id": "err-049",
+      "image_sha256": "e45ca164c367bf3ebafe1df93ab1df84170187427e8a42393510c10ee8e556e1",
+      "protected_uri": "images/deadlift/deadlift_g3.jpg",
+      "source_group": "similarity_02377",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.5954170823097229
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.09849046915769577
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.06278384476900101
+        }
+      ]
+    },
+    {
+      "case_id": "err-050",
+      "image_sha256": "3a722321e6d3299d1911f5cdc26bc0f938ee27ab2fbe93c85a5477eb9d4dcffb",
+      "protected_uri": "images/deadlift/deadlift_g4.jpg",
+      "source_group": "similarity_02381",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.4767003059387207
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.23416993021965027
+        },
+        {
+          "label": "t bar row",
+          "score": 0.08829450607299805
+        }
+      ]
+    },
+    {
+      "case_id": "err-051",
+      "image_sha256": "d174f45c026a5dccaabbc6c01ce341000be3ae1a0849b534c2133b6d3c9bb91d",
+      "protected_uri": "images/decline bench press/dbp_1200101.jpg",
+      "source_group": "similarity_02516",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9304474592208862
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.059167180210351944
+        },
+        {
+          "label": "bench press",
+          "score": 0.008682554587721825
+        }
+      ]
+    },
+    {
+      "case_id": "err-052",
+      "image_sha256": "bb8a8510b82ec71ffec3952f025c23b8342c046e88e91901682c89a19221be6f",
+      "protected_uri": "images/decline bench press/dbp_g11.jpg",
+      "source_group": "similarity_02881",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.9791183471679688
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.013829340226948261
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.00648966059088707
+        }
+      ]
+    },
+    {
+      "case_id": "err-053",
+      "image_sha256": "17180f9cf0bfb611ad8d4f7f9868d4b2e983be580c58adac7847ec97a4be67f3",
+      "protected_uri": "images/decline bench press/dbp_g13.jpg",
+      "source_group": "similarity_02883",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9999399185180664
+        },
+        {
+          "label": "bench press",
+          "score": 5.233235060586594e-05
+        },
+        {
+          "label": "hip thrust",
+          "score": 5.298804353515152e-06
+        }
+      ]
+    },
+    {
+      "case_id": "err-054",
+      "image_sha256": "d436e3e5b9ec2a9a130d73fa6bbd1489daab47e14f1094b2abff65781e472166",
+      "protected_uri": "images/decline bench press/dbp_g14.jpg",
+      "source_group": "similarity_02884",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.4935987889766693
+        },
+        {
+          "label": "bench press",
+          "score": 0.32963237166404724
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.10668317973613739
+        }
+      ]
+    },
+    {
+      "case_id": "err-055",
+      "image_sha256": "9e3f688bc9cd2ca0031eaf9c6f6f0c67813216ed89752f0207d3ab4faa48c2e4",
+      "protected_uri": "images/decline bench press/dbp_g18.jpg",
+      "source_group": "similarity_02888",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.4690219759941101
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.3145068287849426
+        },
+        {
+          "label": "plank",
+          "score": 0.14380021393299103
+        }
+      ]
+    },
+    {
+      "case_id": "err-056",
+      "image_sha256": "e0d552017bc81424519680ca48188117879a9ebf35948cc57bce19a8f9dd669d",
+      "protected_uri": "images/decline bench press/dbp_g19.jpg",
+      "source_group": "similarity_02889",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9999806880950928
+        },
+        {
+          "label": "decline bench press",
+          "score": 1.734778197715059e-05
+        },
+        {
+          "label": "bench press",
+          "score": 1.8329908471059753e-06
+        }
+      ]
+    },
+    {
+      "case_id": "err-057",
+      "image_sha256": "31ad425fa81310a21321fc9b227fc3a58bf9b911dabad12663b45f3539e1f1b2",
+      "protected_uri": "images/decline bench press/dbp_g20.jpg",
+      "source_group": "similarity_02891",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.4145224988460541
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.3271290063858032
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.1801806390285492
+        }
+      ]
+    },
+    {
+      "case_id": "err-058",
+      "image_sha256": "a19fba4b6fffb2f1bdcd62b836df9c76b8792166de80818a7536b9ae17cc986d",
+      "protected_uri": "images/decline bench press/dbp_g21.jpg",
+      "source_group": "similarity_02892",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.6560668349266052
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.28595542907714844
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.04184756800532341
+        }
+      ]
+    },
+    {
+      "case_id": "err-059",
+      "image_sha256": "1b801209535198e1a93bb193c18692b20e9c81004e73e607f46c8ac230d57232",
+      "protected_uri": "images/decline bench press/dbp_g22.jpg",
+      "source_group": "similarity_02893",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.9580809473991394
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.030651139095425606
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.003723389934748411
+        }
+      ]
+    },
+    {
+      "case_id": "err-060",
+      "image_sha256": "9ea7742ac19c7d5948113587ce073b3d118c5a5097e216f08577ab0f9807a420",
+      "protected_uri": "images/decline bench press/dbp_g3.jpg",
+      "source_group": "similarity_02894",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.8473019599914551
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.1273455023765564
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.01667490415275097
+        }
+      ]
+    },
+    {
+      "case_id": "err-061",
+      "image_sha256": "a7943641f63a9b4a91605c1faf1e886ea3ea6829f4252f6d2f617f78762678f2",
+      "protected_uri": "images/decline bench press/dbp_g5.jpg",
+      "source_group": "similarity_02896",
+      "split": "dev",
+      "ground_truth": "decline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9719569087028503
+        },
+        {
+          "label": "bench press",
+          "score": 0.02719465270638466
+        },
+        {
+          "label": "leg extension",
+          "score": 0.0003964965289924294
+        }
+      ]
+    },
+    {
+      "case_id": "err-062",
+      "image_sha256": "6ef71ae3464d3fe88ca7e1a122bffb8b75cf0cf84b3fea5416be6cb0b04aea73",
+      "protected_uri": "images/hammer curl/hammer curl_g14.jpg",
+      "source_group": "similarity_00691",
+      "split": "dev",
+      "ground_truth": "hammer curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lateral raise",
+      "replay_top3": [
+        {
+          "label": "lateral raise",
+          "score": 0.5683367252349854
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.37296342849731445
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.05627511814236641
+        }
+      ]
+    },
+    {
+      "case_id": "err-063",
+      "image_sha256": "1602a0233b610f0ad146e9c8402b1aa125b6c9d0a4e8a6457b651293c7df7825",
+      "protected_uri": "images/hammer curl/hammer curl_g15.jpg",
+      "source_group": "similarity_03427",
+      "split": "dev",
+      "ground_truth": "hammer curl",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.9986635446548462
+        },
+        {
+          "label": "push-up",
+          "score": 0.0010066055692732334
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.00024308091087732464
+        }
+      ]
+    },
+    {
+      "case_id": "err-064",
+      "image_sha256": "d23cbfcd31f9f0ecefaa7b9dc2abbc2715cca3ccb078457f1a6729c305fed259",
+      "protected_uri": "images/hip thrust/hip thrust_1600021.jpg",
+      "source_group": "similarity_03662",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.5000398755073547
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.2587861716747284
+        },
+        {
+          "label": "deadlift",
+          "score": 0.09435626864433289
+        }
+      ]
+    },
+    {
+      "case_id": "err-065",
+      "image_sha256": "6ccc2bdb4ee32da1f24adbef13b0ea2d8a41845f5ce35ea09e6a7a05343d7da0",
+      "protected_uri": "images/hip thrust/hip thrust_1600041.jpg",
+      "source_group": "similarity_03662",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.8462122082710266
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.05615592375397682
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.05572051182389259
+        }
+      ]
+    },
+    {
+      "case_id": "err-066",
+      "image_sha256": "6f96ede990b6187573cfbfae782ba8299e4ab4abab5277c3302b765cd36db9b4",
+      "protected_uri": "images/hip thrust/hip thrust_1600061.jpg",
+      "source_group": "similarity_03662",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hammer curl",
+      "replay_top3": [
+        {
+          "label": "hammer curl",
+          "score": 0.2966154217720032
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.2543826401233673
+        },
+        {
+          "label": "t bar row",
+          "score": 0.21794427931308746
+        }
+      ]
+    },
+    {
+      "case_id": "err-067",
+      "image_sha256": "7f6af132a510cc4f0147a29f0624b1ca3dc6855b88777b45e7be140869018dff",
+      "protected_uri": "images/hip thrust/hip thrust_1600071.jpg",
+      "source_group": "similarity_03662",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.3552376329898834
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.24123986065387726
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.20522142946720123
+        }
+      ]
+    },
+    {
+      "case_id": "err-068",
+      "image_sha256": "ba6cf4456586f1b171d593193e7155d86f1fe954b26d506dd65c21ec13385ec9",
+      "protected_uri": "images/hip thrust/hip thrust_500041.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.3753966987133026
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.32043322920799255
+        },
+        {
+          "label": "push-up",
+          "score": 0.16949178278446198
+        }
+      ]
+    },
+    {
+      "case_id": "err-069",
+      "image_sha256": "5e61e114ce37d1a7f30990391812920d4a569c3e4b7d131b7cebcc69bacdc7e1",
+      "protected_uri": "images/hip thrust/hip thrust_500051.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.42087218165397644
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.27631112933158875
+        },
+        {
+          "label": "push-up",
+          "score": 0.1639532893896103
+        }
+      ]
+    },
+    {
+      "case_id": "err-070",
+      "image_sha256": "ad4e9d52b8063a46e0b2d66a7cf6da514258c167e29f82c96d64056c179616ea",
+      "protected_uri": "images/hip thrust/hip thrust_500061.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.7530341148376465
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.19042164087295532
+        },
+        {
+          "label": "push-up",
+          "score": 0.02983427233994007
+        }
+      ]
+    },
+    {
+      "case_id": "err-071",
+      "image_sha256": "f15943e826280eea9f2ee79240fcdbeb36a37ab66c99c2dbfeb19b6bc79320fc",
+      "protected_uri": "images/hip thrust/hip thrust_500071.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9120072722434998
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.062226150184869766
+        },
+        {
+          "label": "push-up",
+          "score": 0.012270934879779816
+        }
+      ]
+    },
+    {
+      "case_id": "err-072",
+      "image_sha256": "4a3a27c2ed516e4ef20c31f9ff2303e877ec24089c591a9fba5e8f0825533ca7",
+      "protected_uri": "images/hip thrust/hip thrust_500081.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.934524416923523
+        },
+        {
+          "label": "push-up",
+          "score": 0.03672892972826958
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.023086000233888626
+        }
+      ]
+    },
+    {
+      "case_id": "err-073",
+      "image_sha256": "592949845d3bf5d40ad194e54669a6096fcb1fbfb72c41a118838733999d678b",
+      "protected_uri": "images/hip thrust/hip thrust_500091.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.8903380036354065
+        },
+        {
+          "label": "push-up",
+          "score": 0.0685231015086174
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0339483842253685
+        }
+      ]
+    },
+    {
+      "case_id": "err-074",
+      "image_sha256": "470466fc31b0eaebf28740b529dac0383cdc3f04f7a11d656f8c9e7b27add70b",
+      "protected_uri": "images/hip thrust/hip thrust_500101.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.8443621397018433
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0834324061870575
+        },
+        {
+          "label": "leg extension",
+          "score": 0.0317186638712883
+        }
+      ]
+    },
+    {
+      "case_id": "err-075",
+      "image_sha256": "07bc21ebe8dd921a500e06840b431f094a67313eeffbf7fb49b5abe812a41032",
+      "protected_uri": "images/hip thrust/hip thrust_500111.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.4754772186279297
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.37011227011680603
+        },
+        {
+          "label": "leg extension",
+          "score": 0.07406347990036011
+        }
+      ]
+    },
+    {
+      "case_id": "err-076",
+      "image_sha256": "df5f53d398bc0582471677ca2861ee96c2f88ef0e78885f85808f50ed50df097",
+      "protected_uri": "images/hip thrust/hip thrust_500121.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.884956419467926
+        },
+        {
+          "label": "leg extension",
+          "score": 0.047631602734327316
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.04214354231953621
+        }
+      ]
+    },
+    {
+      "case_id": "err-077",
+      "image_sha256": "a57752fb5e30fab52e572a45998509768b267265e13cb55e542e473cb523aff3",
+      "protected_uri": "images/hip thrust/hip thrust_500561.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.2756783366203308
+        },
+        {
+          "label": "push-up",
+          "score": 0.22292454540729523
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.22109830379486084
+        }
+      ]
+    },
+    {
+      "case_id": "err-078",
+      "image_sha256": "1b8dc7a7d4e0b11f7585728d98905240c69545190c023282904de17ba9d37e31",
+      "protected_uri": "images/hip thrust/hip thrust_500581.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.5257299542427063
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.20291846990585327
+        },
+        {
+          "label": "push-up",
+          "score": 0.13561521470546722
+        }
+      ]
+    },
+    {
+      "case_id": "err-079",
+      "image_sha256": "9c030a58cb2a74b2ed8560cd6384fea1a1e615011ecb1bf241f618ac32b18ea5",
+      "protected_uri": "images/hip thrust/hip thrust_500601.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9375051856040955
+        },
+        {
+          "label": "push-up",
+          "score": 0.03352624922990799
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.015063566155731678
+        }
+      ]
+    },
+    {
+      "case_id": "err-080",
+      "image_sha256": "db566f2c742af879818517a837a9eec4747fab554cae8cfbc7d86200c5186145",
+      "protected_uri": "images/hip thrust/hip thrust_500611.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9364993572235107
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0386868417263031
+        },
+        {
+          "label": "push-up",
+          "score": 0.01612338423728943
+        }
+      ]
+    },
+    {
+      "case_id": "err-081",
+      "image_sha256": "75dce83d7cbdb7bb13165764a5475d2a33fdb209b84f541e59dbdd67f27d7f89",
+      "protected_uri": "images/hip thrust/hip thrust_500621.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9290391206741333
+        },
+        {
+          "label": "push-up",
+          "score": 0.04402439296245575
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.02277512662112713
+        }
+      ]
+    },
+    {
+      "case_id": "err-082",
+      "image_sha256": "177d279ef72a27eaa35de757cef648ba2554f2cfd4550877e38ab576a6dd9182",
+      "protected_uri": "images/hip thrust/hip thrust_500631.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.5109009146690369
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.2158096879720688
+        },
+        {
+          "label": "leg extension",
+          "score": 0.08960165828466415
+        }
+      ]
+    },
+    {
+      "case_id": "err-083",
+      "image_sha256": "794bc939c97b76063bc7294d4c48493584d28208bc5e3ca796198618662d0a5c",
+      "protected_uri": "images/hip thrust/hip thrust_500641.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.7785620093345642
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.10819549858570099
+        },
+        {
+          "label": "leg extension",
+          "score": 0.05641874670982361
+        }
+      ]
+    },
+    {
+      "case_id": "err-084",
+      "image_sha256": "81272092392b283282a30956eb3ca70e1e559d3cc15f3c4ade0d87bfae8accd2",
+      "protected_uri": "images/hip thrust/hip thrust_500651.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.5524604916572571
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.30324071645736694
+        },
+        {
+          "label": "leg extension",
+          "score": 0.10580285638570786
+        }
+      ]
+    },
+    {
+      "case_id": "err-085",
+      "image_sha256": "6d110c9a2bf47c379f9acfde2234de19f4fce30c5790cb14542930b2709d5497",
+      "protected_uri": "images/hip thrust/hip thrust_500661.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9876419305801392
+        },
+        {
+          "label": "leg extension",
+          "score": 0.003837637836113572
+        },
+        {
+          "label": "push-up",
+          "score": 0.003593411762267351
+        }
+      ]
+    },
+    {
+      "case_id": "err-086",
+      "image_sha256": "ccaf68c0d55b28a08c67f4bb00e818c1c8c58eba9c4e210da8b34e032142dec6",
+      "protected_uri": "images/hip thrust/hip thrust_500671.jpg",
+      "source_group": "similarity_03839",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.6531354784965515
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.31540751457214355
+        },
+        {
+          "label": "push-up",
+          "score": 0.013669086620211601
+        }
+      ]
+    },
+    {
+      "case_id": "err-087",
+      "image_sha256": "85eb0d74601eb0834d127bb1df5e39f969b229ca5224d49dd94d76ab0e1acbe7",
+      "protected_uri": "images/hip thrust/hip thrust_500701.jpg",
+      "source_group": "similarity_03860",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.497385174036026
+        },
+        {
+          "label": "russian twist",
+          "score": 0.25424113869667053
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.1934061348438263
+        }
+      ]
+    },
+    {
+      "case_id": "err-088",
+      "image_sha256": "b2b1028a5e5ba4f27a31aeec0c06826322f9cf567d2b0d3de7056ffe72ff48ed",
+      "protected_uri": "images/hip thrust/hip thrust_600001.jpg",
+      "source_group": "similarity_03889",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "deadlift",
+      "replay_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.9101147055625916
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.06044027581810951
+        },
+        {
+          "label": "t bar row",
+          "score": 0.02051967941224575
+        }
+      ]
+    },
+    {
+      "case_id": "err-089",
+      "image_sha256": "94d2cfd11a6b1d1268ae65c1bc859d00011099fcc265663702d752d593abb029",
+      "protected_uri": "images/hip thrust/hip thrust_g1.jpg",
+      "source_group": "similarity_03984",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.5318485498428345
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.234461709856987
+        },
+        {
+          "label": "deadlift",
+          "score": 0.17653140425682068
+        }
+      ]
+    },
+    {
+      "case_id": "err-090",
+      "image_sha256": "a487e40cc0568fdd475fffe9e0ad0630542224df4581e10d52a4470bac6a7ba5",
+      "protected_uri": "images/hip thrust/hip thrust_g12.jpg",
+      "source_group": "similarity_03987",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "deadlift",
+      "replay_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.8914687633514404
+        },
+        {
+          "label": "t bar row",
+          "score": 0.1040789783000946
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0033314055763185024
+        }
+      ]
+    },
+    {
+      "case_id": "err-091",
+      "image_sha256": "35400ec6d316d23351000090cbddce17343bb029ecdef62006cb861399eb39d1",
+      "protected_uri": "images/hip thrust/hip thrust_g14.jpg",
+      "source_group": "similarity_03989",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.6881186962127686
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.07184135913848877
+        },
+        {
+          "label": "plank",
+          "score": 0.0683014765381813
+        }
+      ]
+    },
+    {
+      "case_id": "err-092",
+      "image_sha256": "60109bf8b7d4774793ea4ad596c1db54e1409d155ef36fdd2b4abdabdb3ef784",
+      "protected_uri": "images/hip thrust/hip thrust_g16.jpg",
+      "source_group": "similarity_03991",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.9040723443031311
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0674203634262085
+        },
+        {
+          "label": "t bar row",
+          "score": 0.01186869665980339
+        }
+      ]
+    },
+    {
+      "case_id": "err-093",
+      "image_sha256": "f7e49d8883d04c0c3c2d1257cb03be0457a6ba00437a578f1b7a5c5f854891ad",
+      "protected_uri": "images/hip thrust/hip thrust_g17.jpg",
+      "source_group": "similarity_03992",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9880861043930054
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.006920384708791971
+        },
+        {
+          "label": "russian twist",
+          "score": 0.004051649011671543
+        }
+      ]
+    },
+    {
+      "case_id": "err-094",
+      "image_sha256": "e2b7440be0d60fdb74ed5934353d0b85f36806c0f7dd9449b44cf97fb26c00c7",
+      "protected_uri": "images/hip thrust/hip thrust_g6.jpg",
+      "source_group": "similarity_04000",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "decline bench press",
+      "replay_top3": [
+        {
+          "label": "decline bench press",
+          "score": 0.9247691631317139
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.03578661382198334
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.02055433951318264
+        }
+      ]
+    },
+    {
+      "case_id": "err-095",
+      "image_sha256": "81a096a90b043e1ff63dce96a5cbd3801cac61177ab3eaf63389d19fb3cf66e1",
+      "protected_uri": "images/hip thrust/hip thrust_g9.jpg",
+      "source_group": "similarity_04003",
+      "split": "dev",
+      "ground_truth": "hip thrust",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg raises",
+      "replay_top3": [
+        {
+          "label": "leg raises",
+          "score": 0.5143657922744751
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.2769393026828766
+        },
+        {
+          "label": "deadlift",
+          "score": 0.08279387652873993
+        }
+      ]
+    },
+    {
+      "case_id": "err-096",
+      "image_sha256": "e81ba40113001c4cff0ce65baa5eb93dbe450603415380f0ad393563eb221651",
+      "protected_uri": "images/incline bench press/incline bench press_2300031.jpg",
+      "source_group": "similarity_04116",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "bench press",
+      "replay_top3": [
+        {
+          "label": "bench press",
+          "score": 0.5048549175262451
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.49433067440986633
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.0006966890650801361
+        }
+      ]
+    },
+    {
+      "case_id": "err-097",
+      "image_sha256": "dbb32c88fda68e0c3a15db94e29ba198b27ac890c824845b8c424d79151e2100",
+      "protected_uri": "images/incline bench press/incline bench press_400001.jpg",
+      "source_group": "similarity_04666",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.9484689235687256
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.04204279184341431
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.005751380696892738
+        }
+      ]
+    },
+    {
+      "case_id": "err-098",
+      "image_sha256": "3ad7ef4896c3d862327d4ecab362087a1a6d3d3c9ddd8f4512718eddd9ed1c05",
+      "protected_uri": "images/incline bench press/incline bench press_400011.jpg",
+      "source_group": "similarity_04667",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.4367036819458008
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.35937270522117615
+        },
+        {
+          "label": "bench press",
+          "score": 0.19229231774806976
+        }
+      ]
+    },
+    {
+      "case_id": "err-099",
+      "image_sha256": "e332df33fa620537114438aee5ed6e11e788cbb4a0e492d4a5193042e314be26",
+      "protected_uri": "images/incline bench press/incline bench press_g4.jpg",
+      "source_group": "similarity_04727",
+      "split": "dev",
+      "ground_truth": "incline bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.6415812969207764
+        },
+        {
+          "label": "leg extension",
+          "score": 0.2999007999897003
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0349280908703804
+        }
+      ]
+    },
+    {
+      "case_id": "err-100",
+      "image_sha256": "8cf26b7e962f52ccf2142f0df2b45643eda9195dc813e44ab6892b20186a08d0",
+      "protected_uri": "images/lat pulldown/lat pulldown_5100001.jpg",
+      "source_group": "similarity_05302",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "squat",
+      "replay_top3": [
+        {
+          "label": "squat",
+          "score": 0.6605437994003296
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.15290559828281403
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.08589759469032288
+        }
+      ]
+    },
+    {
+      "case_id": "err-101",
+      "image_sha256": "dc86665c3bfebeae210d83306bdad8c50509c3d159af0a7b23645f841b823828",
+      "protected_uri": "images/lat pulldown/lat pulldown_g10.jpg",
+      "source_group": "similarity_05360",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9873607158660889
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.010908504948019981
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.0008394265896640718
+        }
+      ]
+    },
+    {
+      "case_id": "err-102",
+      "image_sha256": "f2616c132b44e22f81afea1862e3977f90c8d2fe74bef8a93206294ac17a913d",
+      "protected_uri": "images/lat pulldown/lat pulldown_g12.jpg",
+      "source_group": "similarity_05362",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9172874093055725
+        },
+        {
+          "label": "leg raises",
+          "score": 0.04920756071805954
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.014055189676582813
+        }
+      ]
+    },
+    {
+      "case_id": "err-103",
+      "image_sha256": "283f89204509a04d8754c8bb74a18a703976771bb1316e6969a5fd31085d2b7d",
+      "protected_uri": "images/lat pulldown/lat pulldown_g14.jpg",
+      "source_group": "similarity_05364",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.39475223422050476
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.39270731806755066
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.08844593912363052
+        }
+      ]
+    },
+    {
+      "case_id": "err-104",
+      "image_sha256": "44b5c9e83c06ce561c9fe185ab79a0d4f703e253ca24f57d515dcfdd4599d3f7",
+      "protected_uri": "images/lat pulldown/lat pulldown_g15.jpg",
+      "source_group": "similarity_05365",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.7903192639350891
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.15957970917224884
+        },
+        {
+          "label": "leg extension",
+          "score": 0.0499451644718647
+        }
+      ]
+    },
+    {
+      "case_id": "err-105",
+      "image_sha256": "cddefb32103de58eb9c699e65b30b0491a59e5dc72ce4be3178490064a1ce28b",
+      "protected_uri": "images/lat pulldown/lat pulldown_g17.jpg",
+      "source_group": "similarity_05367",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.5880003571510315
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.3629319965839386
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.03554868698120117
+        }
+      ]
+    },
+    {
+      "case_id": "err-106",
+      "image_sha256": "022c8170a4678334f86908dbd95ee6faf488f6261a0818fe0eac9928946f058c",
+      "protected_uri": "images/lat pulldown/lat pulldown_g2.jpg",
+      "source_group": "similarity_05370",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lateral raise",
+      "replay_top3": [
+        {
+          "label": "lateral raise",
+          "score": 0.9964621663093567
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.0013114052126184106
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.0006438049604184926
+        }
+      ]
+    },
+    {
+      "case_id": "err-107",
+      "image_sha256": "9f79605387da4ee5f9501e707f44ab75002db0cebe4d4bd28331e8d92f060855",
+      "protected_uri": "images/lat pulldown/lat pulldown_g3.jpg",
+      "source_group": "similarity_05372",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9206894636154175
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.06725437194108963
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.00950577761977911
+        }
+      ]
+    },
+    {
+      "case_id": "err-108",
+      "image_sha256": "95ae157223ba105f3853f809a1015761e65ec9e84c2e6089111a5724f473e22b",
+      "protected_uri": "images/lat pulldown/lat pulldown_g4.jpg",
+      "source_group": "similarity_05373",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.9155502915382385
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.07769555598497391
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.0020243157632648945
+        }
+      ]
+    },
+    {
+      "case_id": "err-109",
+      "image_sha256": "784e7b95b6ba9644ae773a83d95eecb77771f5786ee6fd4168b8ec1351ae4bf0",
+      "protected_uri": "images/lat pulldown/lat pulldown_g5.jpg",
+      "source_group": "similarity_05374",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.8744529485702515
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.06579654663801193
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.04010441154241562
+        }
+      ]
+    },
+    {
+      "case_id": "err-110",
+      "image_sha256": "595124db14b9cd24732add339520a1cfd146981a3fb07cc33da0a60eb190042a",
+      "protected_uri": "images/lat pulldown/lat pulldown_g9.jpg",
+      "source_group": "similarity_05378",
+      "split": "dev",
+      "ground_truth": "lat pulldown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.604777991771698
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.1805405169725418
+        },
+        {
+          "label": "push-up",
+          "score": 0.1216544434428215
+        }
+      ]
+    },
+    {
+      "case_id": "err-111",
+      "image_sha256": "d89df016463ae8cf59fdeccc2e9d5cec95929b1ae6f595707699bd13206f087d",
+      "protected_uri": "images/lateral raises/lateral raise_2200001.jpg",
+      "source_group": "similarity_05619",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.3212263286113739
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.2822660505771637
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.2565396726131439
+        }
+      ]
+    },
+    {
+      "case_id": "err-112",
+      "image_sha256": "7f9d639367404894b5ea3776020a3418216fec9805c906d23671fa2492d7430d",
+      "protected_uri": "images/lateral raises/lateral raise_2900001.jpg",
+      "source_group": "similarity_05743",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9605254530906677
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.030151452869176865
+        },
+        {
+          "label": "t bar row",
+          "score": 0.003292385721579194
+        }
+      ]
+    },
+    {
+      "case_id": "err-113",
+      "image_sha256": "28c347b9b7d9903059d3174d530c89477a508a78eba3d5e6129af3433120e865",
+      "protected_uri": "images/lateral raises/lateral raise_2900011.jpg",
+      "source_group": "similarity_05743",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.8987745642662048
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.05353212729096413
+        },
+        {
+          "label": "t bar row",
+          "score": 0.02098492719233036
+        }
+      ]
+    },
+    {
+      "case_id": "err-114",
+      "image_sha256": "3ace13c823715b1a752eeceba0b8698fcf4f1c813bb1b39ca7004055a8da0713",
+      "protected_uri": "images/lateral raises/lateral raise_g20.jpg",
+      "source_group": "similarity_06197",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.7058693170547485
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.18183045089244843
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.10793011635541916
+        }
+      ]
+    },
+    {
+      "case_id": "err-115",
+      "image_sha256": "61312a0b812e143646d584ed346864772597164e9c20e1d2f9cc0800298300ea",
+      "protected_uri": "images/lateral raises/lateral raise_g21.jpg",
+      "source_group": "similarity_06198",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.7052021622657776
+        },
+        {
+          "label": "push-up",
+          "score": 0.13534964621067047
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.062321994453668594
+        }
+      ]
+    },
+    {
+      "case_id": "err-116",
+      "image_sha256": "afbb863c6bfc62c46d4193a4875e4785295cbe86e489b5a1d57c75ffc3276c8e",
+      "protected_uri": "images/lateral raises/lateral raise_g22.jpg",
+      "source_group": "similarity_06199",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.9168546795845032
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.05846096947789192
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.007229223847389221
+        }
+      ]
+    },
+    {
+      "case_id": "err-117",
+      "image_sha256": "6cff0f28430fc9c7cf8ed193211e0ce1bf6f0d3cd28b66da49f832f172241842",
+      "protected_uri": "images/lateral raises/lateral raise_g24.jpg",
+      "source_group": "similarity_06201",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "squat",
+      "replay_top3": [
+        {
+          "label": "squat",
+          "score": 0.991139829158783
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.008511177264153957
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.0002708143729250878
+        }
+      ]
+    },
+    {
+      "case_id": "err-118",
+      "image_sha256": "fac04abcf42ff7fd01442085a8bfeae873c496e535456f71c485e060b90e491f",
+      "protected_uri": "images/lateral raises/lateral raise_g28.jpg",
+      "source_group": "similarity_06205",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9877411723136902
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.007813351228833199
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.0022092661820352077
+        }
+      ]
+    },
+    {
+      "case_id": "err-119",
+      "image_sha256": "0a6d2bf1a59c88ab11e8b3c354fd202beee2631a4a15e41e3af4a38eed03c921",
+      "protected_uri": "images/lateral raises/lateral raise_g31.jpg",
+      "source_group": "similarity_06209",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.6960868239402771
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.23535773158073425
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.02660840004682541
+        }
+      ]
+    },
+    {
+      "case_id": "err-120",
+      "image_sha256": "6cfb96fc49ac03257234177ba2678bd316454b01b86043d66f1efcca7649e434",
+      "protected_uri": "images/lateral raises/lateral raise_g35.jpg",
+      "source_group": "similarity_06213",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.5087193846702576
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.34771332144737244
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.06075654923915863
+        }
+      ]
+    },
+    {
+      "case_id": "err-121",
+      "image_sha256": "80bf6550a13fe4c232a3494f8f591c748eecec75dff9ac452f7992e3f3989380",
+      "protected_uri": "images/lateral raises/lateral raise_g8.jpg",
+      "source_group": "similarity_06220",
+      "split": "dev",
+      "ground_truth": "lateral raise",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.8595474362373352
+        },
+        {
+          "label": "t bar row",
+          "score": 0.0633527934551239
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.031338319182395935
+        }
+      ]
+    },
+    {
+      "case_id": "err-122",
+      "image_sha256": "f2ff30993acfc8f862dd07b5d7a40a972ac37cbc77d04262155dfc1ed2e9ff22",
+      "protected_uri": "images/leg extension/leg extension_900031.jpg",
+      "source_group": "similarity_06780",
+      "split": "dev",
+      "ground_truth": "leg extension",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.3966256082057953
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.2991061806678772
+        },
+        {
+          "label": "leg extension",
+          "score": 0.2968478798866272
+        }
+      ]
+    },
+    {
+      "case_id": "err-123",
+      "image_sha256": "95d520254777d9ad8bbf70363d5199b2e67ede4b423ebdbd1f4be295e68bd79b",
+      "protected_uri": "images/leg extension/leg extension_g9.jpg",
+      "source_group": "similarity_06807",
+      "split": "dev",
+      "ground_truth": "leg extension",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.8273017406463623
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.13237902522087097
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.01758068986237049
+        }
+      ]
+    },
+    {
+      "case_id": "err-124",
+      "image_sha256": "770f90c30939e3c8506c55403d6b7044556beac88b9e73968e97639d566978e9",
+      "protected_uri": "images/leg raises/leg raises_g16.jpg",
+      "source_group": "similarity_07306",
+      "split": "dev",
+      "ground_truth": "leg raises",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.9766865968704224
+        },
+        {
+          "label": "leg raises",
+          "score": 0.0106301698833704
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.006153291091322899
+        }
+      ]
+    },
+    {
+      "case_id": "err-125",
+      "image_sha256": "a6452b1156df27cd1588e3df121fd71a337fec0f50ee1df3d14b99bcddcb679d",
+      "protected_uri": "images/plank/plank_600031.jpg",
+      "source_group": "similarity_07562",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7985381484031677
+        },
+        {
+          "label": "plank",
+          "score": 0.2013700306415558
+        },
+        {
+          "label": "russian twist",
+          "score": 5.359530769055709e-05
+        }
+      ]
+    },
+    {
+      "case_id": "err-126",
+      "image_sha256": "5a258aae00527baa1e684d610626eb4e8afae504a714fe07fe98a6032c3d434b",
+      "protected_uri": "images/plank/plank_600161.jpg",
+      "source_group": "similarity_07562",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7088161110877991
+        },
+        {
+          "label": "plank",
+          "score": 0.2911079227924347
+        },
+        {
+          "label": "russian twist",
+          "score": 5.337540278560482e-05
+        }
+      ]
+    },
+    {
+      "case_id": "err-127",
+      "image_sha256": "16d90b5a4dc97ca93290025b321ef67bdaf7203962fea0c6202c6c8fd9c8025e",
+      "protected_uri": "images/plank/plank_600171.jpg",
+      "source_group": "similarity_07562",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.6601693630218506
+        },
+        {
+          "label": "plank",
+          "score": 0.3398035168647766
+        },
+        {
+          "label": "russian twist",
+          "score": 2.543138907640241e-05
+        }
+      ]
+    },
+    {
+      "case_id": "err-128",
+      "image_sha256": "0ae043b95f585bc824a9cac03c526e8508cba9c2cd09258eccf276cbae9187d6",
+      "protected_uri": "images/plank/plank_700011.jpg",
+      "source_group": "similarity_07617",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.5252395868301392
+        },
+        {
+          "label": "plank",
+          "score": 0.4613570272922516
+        },
+        {
+          "label": "russian twist",
+          "score": 0.012167628854513168
+        }
+      ]
+    },
+    {
+      "case_id": "err-129",
+      "image_sha256": "816d246c9a1b097d0b40297423af1e251dfb2c06b83ba49dd6de8e7a2c6f8be6",
+      "protected_uri": "images/plank/plank_g1.jpg",
+      "source_group": "similarity_08293",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7636284232139587
+        },
+        {
+          "label": "plank",
+          "score": 0.23635031282901764
+        },
+        {
+          "label": "hip thrust",
+          "score": 1.8904298485722393e-05
+        }
+      ]
+    },
+    {
+      "case_id": "err-130",
+      "image_sha256": "c46e2e40fc2c325d2a415cbae477a56320e79f170d2773440b3c57815fc07663",
+      "protected_uri": "images/plank/plank_g10.jpg",
+      "source_group": "similarity_08294",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9933786392211914
+        },
+        {
+          "label": "russian twist",
+          "score": 0.004830474965274334
+        },
+        {
+          "label": "decline bench press",
+          "score": 0.0005255007417872548
+        }
+      ]
+    },
+    {
+      "case_id": "err-131",
+      "image_sha256": "3772ec64fd7a587382eb31aafd5653b55de266b182dcf84a1d7eaa86bb916ba7",
+      "protected_uri": "images/plank/plank_g17.jpg",
+      "source_group": "similarity_08301",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.5789958834648132
+        },
+        {
+          "label": "russian twist",
+          "score": 0.41524654626846313
+        },
+        {
+          "label": "plank",
+          "score": 0.005690422374755144
+        }
+      ]
+    },
+    {
+      "case_id": "err-132",
+      "image_sha256": "718099dcb9449949bb985033d671cac77e6ea7b863af43cf95a72dd132074cef",
+      "protected_uri": "images/plank/plank_g18.jpg",
+      "source_group": "similarity_08302",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9103667140007019
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.04904480651021004
+        },
+        {
+          "label": "plank",
+          "score": 0.02157238870859146
+        }
+      ]
+    },
+    {
+      "case_id": "err-133",
+      "image_sha256": "b57848c990bc717467bffd90d5a9a395dffcb5e185f853205823fd69947e110a",
+      "protected_uri": "images/plank/plank_g21.jpg",
+      "source_group": "similarity_08306",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "russian twist",
+      "replay_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.4293276369571686
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.2682119607925415
+        },
+        {
+          "label": "push-up",
+          "score": 0.25068265199661255
+        }
+      ]
+    },
+    {
+      "case_id": "err-134",
+      "image_sha256": "eddb26a0f088210613c6c2fde6da6d9b2ca440f45a993f2cf45cf76e096f7bcc",
+      "protected_uri": "images/pull up/pull up_g11.jpg",
+      "source_group": "similarity_08912",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hammer curl",
+      "replay_top3": [
+        {
+          "label": "hammer curl",
+          "score": 0.5483707785606384
+        },
+        {
+          "label": "pull up",
+          "score": 0.3732052743434906
+        },
+        {
+          "label": "barbell biceps curl",
+          "score": 0.04528581723570824
+        }
+      ]
+    },
+    {
+      "case_id": "err-135",
+      "image_sha256": "2199d7245d62dc69fe8e0e41115c97aad561c42e20414547067fefffe05f57fb",
+      "protected_uri": "images/pull up/pull up_g19.jpg",
+      "source_group": "similarity_08920",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.44148701429367065
+        },
+        {
+          "label": "bench press",
+          "score": 0.34133419394493103
+        },
+        {
+          "label": "pull up",
+          "score": 0.1780667006969452
+        }
+      ]
+    },
+    {
+      "case_id": "err-136",
+      "image_sha256": "78ef542f43c3c6e708e2130defd4fc44bb444893b0157a252e43057ef3794389",
+      "protected_uri": "images/push up/push up_3600041.jpg",
+      "source_group": "similarity_09137",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "plank",
+      "replay_top3": [
+        {
+          "label": "plank",
+          "score": 0.8063196539878845
+        },
+        {
+          "label": "push-up",
+          "score": 0.15685856342315674
+        },
+        {
+          "label": "russian twist",
+          "score": 0.03621106222271919
+        }
+      ]
+    },
+    {
+      "case_id": "err-137",
+      "image_sha256": "60a04172325b7b47ff35826858395e9e0f5d12172f1a375764db199d7ab558e5",
+      "protected_uri": "images/push up/push up_3600051.jpg",
+      "source_group": "similarity_09137",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "plank",
+      "replay_top3": [
+        {
+          "label": "plank",
+          "score": 0.613392174243927
+        },
+        {
+          "label": "push-up",
+          "score": 0.3795965313911438
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0057217772118747234
+        }
+      ]
+    },
+    {
+      "case_id": "err-138",
+      "image_sha256": "352d3effbd94aaffd3e1b152b3defb3faf373170461b21ed9844cc3af7cecab5",
+      "protected_uri": "images/push up/push up_3600091.jpg",
+      "source_group": "similarity_09137",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "plank",
+      "replay_top3": [
+        {
+          "label": "plank",
+          "score": 0.5831916928291321
+        },
+        {
+          "label": "push-up",
+          "score": 0.40470319986343384
+        },
+        {
+          "label": "russian twist",
+          "score": 0.010524284094572067
+        }
+      ]
+    },
+    {
+      "case_id": "err-139",
+      "image_sha256": "5d92ad57a6911e5eedcfa1054408106b399b61db9641e5ba36fba0a403189d3b",
+      "protected_uri": "images/push up/push up_3600141.jpg",
+      "source_group": "similarity_09137",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "plank",
+      "replay_top3": [
+        {
+          "label": "plank",
+          "score": 0.5786510109901428
+        },
+        {
+          "label": "push-up",
+          "score": 0.3687310516834259
+        },
+        {
+          "label": "russian twist",
+          "score": 0.052370477467775345
+        }
+      ]
+    },
+    {
+      "case_id": "err-140",
+      "image_sha256": "51f55b7a2c88015cc7d8985f82641698e1a106317c5f69776689abdb7081d936",
+      "protected_uri": "images/push up/push up_3900131.jpg",
+      "source_group": "similarity_09166",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.512978732585907
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.22439315915107727
+        },
+        {
+          "label": "push-up",
+          "score": 0.1900363266468048
+        }
+      ]
+    },
+    {
+      "case_id": "err-141",
+      "image_sha256": "24efedc29a14112fe651f8a187c58a9f913321531c83b19bfa6e0f7ddf2305fb",
+      "protected_uri": "images/push up/push up_g12.jpg",
+      "source_group": "similarity_09514",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "plank",
+      "replay_top3": [
+        {
+          "label": "plank",
+          "score": 0.6346421837806702
+        },
+        {
+          "label": "push-up",
+          "score": 0.3546123802661896
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.005292781628668308
+        }
+      ]
+    },
+    {
+      "case_id": "err-142",
+      "image_sha256": "4ac7f63312d27fb5a9d9ccec30dcb9599d4ba9af4fdc9065824763769db2ec85",
+      "protected_uri": "images/push up/push up_g14.jpg",
+      "source_group": "similarity_09516",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.4662371575832367
+        },
+        {
+          "label": "push-up",
+          "score": 0.3365921080112457
+        },
+        {
+          "label": "russian twist",
+          "score": 0.10582567751407623
+        }
+      ]
+    },
+    {
+      "case_id": "err-143",
+      "image_sha256": "e8a0a82230761405762fd450fc3faf20c54dc7f0cc1a09eda44363f606f97cc5",
+      "protected_uri": "images/romanian deadlift/romanian deadlift_801151.jpg",
+      "source_group": "similarity_09924",
+      "split": "dev",
+      "ground_truth": "romanian deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "squat",
+      "replay_top3": [
+        {
+          "label": "squat",
+          "score": 0.6775725483894348
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.32235991954803467
+        },
+        {
+          "label": "bench press",
+          "score": 3.6216788430465385e-05
+        }
+      ]
+    },
+    {
+      "case_id": "err-144",
+      "image_sha256": "96e9a24b060823adb49c9855024d69af550b7be9c2722ea9b1d3ec3e26358f51",
+      "protected_uri": "images/russian twist/russian twist_g12.jpg",
+      "source_group": "similarity_10591",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.6826479434967041
+        },
+        {
+          "label": "push-up",
+          "score": 0.16598471999168396
+        },
+        {
+          "label": "russian twist",
+          "score": 0.11008215695619583
+        }
+      ]
+    },
+    {
+      "case_id": "err-145",
+      "image_sha256": "dc809750a8b8125d5101130a53157cea1fdaf3cc13e42b2243839456b2bb7425",
+      "protected_uri": "images/russian twist/russian twist_g15.jpg",
+      "source_group": "similarity_10594",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9110320210456848
+        },
+        {
+          "label": "russian twist",
+          "score": 0.05855327472090721
+        },
+        {
+          "label": "push-up",
+          "score": 0.02338583767414093
+        }
+      ]
+    },
+    {
+      "case_id": "err-146",
+      "image_sha256": "95d2fa06affdd3e6e075a3e1fb3d0a9020e80ee77d43c0ea637859223fdc0d6e",
+      "protected_uri": "images/russian twist/russian twist_g17.jpg",
+      "source_group": "similarity_10596",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.5138331651687622
+        },
+        {
+          "label": "russian twist",
+          "score": 0.4291979670524597
+        },
+        {
+          "label": "push-up",
+          "score": 0.04998509958386421
+        }
+      ]
+    },
+    {
+      "case_id": "err-147",
+      "image_sha256": "2d3dab1ac8d24deb627869711bd12593fadfa8038bd2e735aec77e11d83e5265",
+      "protected_uri": "images/russian twist/russian twist_g7.jpg",
+      "source_group": "similarity_10605",
+      "split": "dev",
+      "ground_truth": "russian twist",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "push-up",
+      "replay_top3": [
+        {
+          "label": "push-up",
+          "score": 0.537702739238739
+        },
+        {
+          "label": "russian twist",
+          "score": 0.19606174528598785
+        },
+        {
+          "label": "pull up",
+          "score": 0.1769210547208786
+        }
+      ]
+    },
+    {
+      "case_id": "err-148",
+      "image_sha256": "fa35da702a8467e64853e3d75d4ca830ed1e0dbf2b991edff5271ca9e9d65815",
+      "protected_uri": "images/shoulder press/shoulder press_g14.jpg",
+      "source_group": "similarity_11101",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.4910252094268799
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.4807192385196686
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.015079984441399574
+        }
+      ]
+    },
+    {
+      "case_id": "err-149",
+      "image_sha256": "9e97373d3a6b9a6c6c6ee38c43a39df5d25687167627ade8a9360579e0c154ac",
+      "protected_uri": "images/shoulder press/shoulder press_g15.jpg",
+      "source_group": "similarity_11102",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.5880252122879028
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.24318915605545044
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.08778519183397293
+        }
+      ]
+    },
+    {
+      "case_id": "err-150",
+      "image_sha256": "3c20eb2d359d270d4c3da0dc4a1d25c6f1bc84b74bc17f3b00e0d18171eac8e2",
+      "protected_uri": "images/shoulder press/shoulder press_g16.jpg",
+      "source_group": "similarity_11103",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.8526159524917603
+        },
+        {
+          "label": "leg extension",
+          "score": 0.07678616791963577
+        },
+        {
+          "label": "leg raises",
+          "score": 0.027212195098400116
+        }
+      ]
+    },
+    {
+      "case_id": "err-151",
+      "image_sha256": "086403aee1bb57ae1fe55c93502e08d014c48cbef67a501051b1bd0f00a3c475",
+      "protected_uri": "images/shoulder press/shoulder press_g19.jpg",
+      "source_group": "similarity_11106",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.509103000164032
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.4580821692943573
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.016275929287075996
+        }
+      ]
+    },
+    {
+      "case_id": "err-152",
+      "image_sha256": "523f2fb23a51ff9a7957abb5f44b8f1b6d80ceb77168193823e8849773753b42",
+      "protected_uri": "images/shoulder press/shoulder press_g20.jpg",
+      "source_group": "similarity_11108",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "t bar row",
+      "replay_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.4410148561000824
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.2747214734554291
+        },
+        {
+          "label": "squat",
+          "score": 0.1042078509926796
+        }
+      ]
+    },
+    {
+      "case_id": "err-153",
+      "image_sha256": "41dd47387d12c199e16c7a920d3698d3499227d2e7ba21104c89e53936712517",
+      "protected_uri": "images/shoulder press/shoulder press_g22.jpg",
+      "source_group": "similarity_11110",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.8353080749511719
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.11786207556724548
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.02806507796049118
+        }
+      ]
+    },
+    {
+      "case_id": "err-154",
+      "image_sha256": "cbd2c13f3dabe29284cbf084439b8e5e99c89e85ca3298690f8911ef4fa09766",
+      "protected_uri": "images/shoulder press/shoulder press_g23.jpg",
+      "source_group": "similarity_11111",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.3699242174625397
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.3411322236061096
+        },
+        {
+          "label": "leg extension",
+          "score": 0.22162382304668427
+        }
+      ]
+    },
+    {
+      "case_id": "err-155",
+      "image_sha256": "9cba92154a3990e576822af34b2eb953687a6ace5fbb59ff2484d27c7172ddf9",
+      "protected_uri": "images/shoulder press/shoulder press_g3.jpg",
+      "source_group": "similarity_11113",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9560174942016602
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.016916757449507713
+        },
+        {
+          "label": "bench press",
+          "score": 0.010584636591374874
+        }
+      ]
+    },
+    {
+      "case_id": "err-156",
+      "image_sha256": "813b8d2401ac6a6240c68b08207f7c36c58c364a2ad0791043b0ae9be95def5e",
+      "protected_uri": "images/shoulder press/shoulder press_g4.jpg",
+      "source_group": "similarity_11114",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.9261878132820129
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.03935423120856285
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.022531338036060333
+        }
+      ]
+    },
+    {
+      "case_id": "err-157",
+      "image_sha256": "58dc4d29a4495fbd0119b5dbe73d1eebe3d9e3e334514ba34b3d1baa438858c2",
+      "protected_uri": "images/shoulder press/shoulder press_g9.jpg",
+      "source_group": "similarity_11119",
+      "split": "dev",
+      "ground_truth": "shoulder press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.47389891743659973
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.39472487568855286
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.07896710932254791
+        }
+      ]
+    },
+    {
+      "case_id": "err-158",
+      "image_sha256": "5c77eda454d64d48e20a6ae0d273075bcc878dde423f1bab0d2c93f3ac16c903",
+      "protected_uri": "images/squat/squat_1000001.jpg",
+      "source_group": "similarity_11120",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep pushdown",
+      "replay_top3": [
+        {
+          "label": "tricep pushdown",
+          "score": 0.9940099716186523
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.002535073086619377
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.001237806398421526
+        }
+      ]
+    },
+    {
+      "case_id": "err-159",
+      "image_sha256": "486018324618f45bd5007b3f600f35e89ae908c96dc9971c08d2674076a78f14",
+      "protected_uri": "images/squat/squat_100371.jpg",
+      "source_group": "similarity_11137",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hammer curl",
+      "replay_top3": [
+        {
+          "label": "hammer curl",
+          "score": 0.48878926038742065
+        },
+        {
+          "label": "squat",
+          "score": 0.35348275303840637
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.12511759996414185
+        }
+      ]
+    },
+    {
+      "case_id": "err-160",
+      "image_sha256": "79a72da1e0ef2cdcc85a135be039c728c0307a59f49872f66da811ba3f1a4e89",
+      "protected_uri": "images/squat/squat_1200041.jpg",
+      "source_group": "similarity_11205",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.49942219257354736
+        },
+        {
+          "label": "squat",
+          "score": 0.45747271180152893
+        },
+        {
+          "label": "bench press",
+          "score": 0.024361588060855865
+        }
+      ]
+    },
+    {
+      "case_id": "err-161",
+      "image_sha256": "1c62d114def59edb0f40dd8d73a7db39579e3b3b5938c3c607db9a7a2f2cd0fc",
+      "protected_uri": "images/squat/squat_1200061.jpg",
+      "source_group": "similarity_11206",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.8168268799781799
+        },
+        {
+          "label": "squat",
+          "score": 0.08516376465559006
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.027936147525906563
+        }
+      ]
+    },
+    {
+      "case_id": "err-162",
+      "image_sha256": "92df80f991aea7274da4fcf98bb147b5cf067587f185e436bb887e7647bb2dc2",
+      "protected_uri": "images/squat/squat_1200071.jpg",
+      "source_group": "similarity_11206",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.775566816329956
+        },
+        {
+          "label": "squat",
+          "score": 0.06258359551429749
+        },
+        {
+          "label": "bench press",
+          "score": 0.05538283288478851
+        }
+      ]
+    },
+    {
+      "case_id": "err-163",
+      "image_sha256": "691de00e1cb8eb96934a83c7c96524d3189339d89f346af47aca4b37af0c3dc1",
+      "protected_uri": "images/squat/squat_1200081.jpg",
+      "source_group": "similarity_11209",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.6255102157592773
+        },
+        {
+          "label": "bench press",
+          "score": 0.14339151978492737
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.13896137475967407
+        }
+      ]
+    },
+    {
+      "case_id": "err-164",
+      "image_sha256": "e637d8eed6adf0984cd6486deca74cad139c407961b4962a32ea5b5dadb510f8",
+      "protected_uri": "images/squat/squat_2000071.jpg",
+      "source_group": "similarity_11314",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.5592289566993713
+        },
+        {
+          "label": "squat",
+          "score": 0.4393915832042694
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.0005538589903153479
+        }
+      ]
+    },
+    {
+      "case_id": "err-165",
+      "image_sha256": "97e0a83bd2dedf49c825df2da211892d8f9af5c04fec1e148f6de4dfad85d6fe",
+      "protected_uri": "images/squat/squat_2500051.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.6498295664787292
+        },
+        {
+          "label": "squat",
+          "score": 0.148111954331398
+        },
+        {
+          "label": "bench press",
+          "score": 0.09196656197309494
+        }
+      ]
+    },
+    {
+      "case_id": "err-166",
+      "image_sha256": "8f68b2b30222086f8ce940b484c525315a3e091fe27c0f23418f17526cfbc65b",
+      "protected_uri": "images/squat/squat_2500061.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.4093663692474365
+        },
+        {
+          "label": "leg extension",
+          "score": 0.28742989897727966
+        },
+        {
+          "label": "bench press",
+          "score": 0.22628282010555267
+        }
+      ]
+    },
+    {
+      "case_id": "err-167",
+      "image_sha256": "926d1a12e7d3b68239224ae0bd6d603f26192e23b7cdf7f78e012ee382ca972f",
+      "protected_uri": "images/squat/squat_2500071.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.45280566811561584
+        },
+        {
+          "label": "bench press",
+          "score": 0.4391673803329468
+        },
+        {
+          "label": "leg extension",
+          "score": 0.06865882128477097
+        }
+      ]
+    },
+    {
+      "case_id": "err-168",
+      "image_sha256": "b615bc4a93886a3a653a42f284d99311b6f0047655e954f9d49eb2e0e9213fd2",
+      "protected_uri": "images/squat/squat_2500161.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "tricep dips",
+      "replay_top3": [
+        {
+          "label": "tricep dips",
+          "score": 0.35006189346313477
+        },
+        {
+          "label": "squat",
+          "score": 0.2747661769390106
+        },
+        {
+          "label": "pull up",
+          "score": 0.19156324863433838
+        }
+      ]
+    },
+    {
+      "case_id": "err-169",
+      "image_sha256": "72d3a153467cf5bbb23c0965ef5f657017350eab2b20bcf5f040464ccb462134",
+      "protected_uri": "images/squat/squat_2500171.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.31908896565437317
+        },
+        {
+          "label": "bench press",
+          "score": 0.3005485236644745
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.26368334889411926
+        }
+      ]
+    },
+    {
+      "case_id": "err-170",
+      "image_sha256": "e446894e7b3a49e6d2bc8abf8123dab118fb4fb188f92a76f1ce83640f97b45e",
+      "protected_uri": "images/squat/squat_2500181.jpg",
+      "source_group": "similarity_11499",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.611748993396759
+        },
+        {
+          "label": "bench press",
+          "score": 0.17397896945476532
+        },
+        {
+          "label": "leg extension",
+          "score": 0.145234614610672
+        }
+      ]
+    },
+    {
+      "case_id": "err-171",
+      "image_sha256": "e0c26ab7f0c30071c1525682a41f5a3f04e93917b2483c7da55cde9909e8d749",
+      "protected_uri": "images/squat/squat_700041.jpg",
+      "source_group": "similarity_11842",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.9064043164253235
+        },
+        {
+          "label": "chest fly machine",
+          "score": 0.06362409889698029
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.012325597926974297
+        }
+      ]
+    },
+    {
+      "case_id": "err-172",
+      "image_sha256": "a4267b0a25e9b6399b221784b330dc15d508f01704fa2a8ee3e0442b994999f2",
+      "protected_uri": "images/squat/squat_900021.jpg",
+      "source_group": "similarity_11857",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.9820353984832764
+        },
+        {
+          "label": "squat",
+          "score": 0.009266573004424572
+        },
+        {
+          "label": "bench press",
+          "score": 0.00443858839571476
+        }
+      ]
+    },
+    {
+      "case_id": "err-173",
+      "image_sha256": "ffd00eca835a7207b653f2982958ec67c122fdf309596fa0a8dbbd8d43edbc07",
+      "protected_uri": "images/squat/squat_900031.jpg",
+      "source_group": "similarity_11858",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.9142652153968811
+        },
+        {
+          "label": "squat",
+          "score": 0.04334842786192894
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.03699127957224846
+        }
+      ]
+    },
+    {
+      "case_id": "err-174",
+      "image_sha256": "70fd4b4b6ed370b02051b5daca5fc2d68bf979eec0eb1dbdc240bf3b709730ab",
+      "protected_uri": "images/squat/squat_900041.jpg",
+      "source_group": "similarity_11859",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.5451114773750305
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.4463445544242859
+        },
+        {
+          "label": "bench press",
+          "score": 0.0041665248572826385
+        }
+      ]
+    },
+    {
+      "case_id": "err-175",
+      "image_sha256": "60a31e080bcd6d656983de0b79f35a0b1e7050dd0cd97d0e27289f54a23bd618",
+      "protected_uri": "images/squat/squat_900051.jpg",
+      "source_group": "similarity_11860",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "incline bench press",
+      "replay_top3": [
+        {
+          "label": "incline bench press",
+          "score": 0.9503960609436035
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.033715881407260895
+        },
+        {
+          "label": "bench press",
+          "score": 0.007496500853449106
+        }
+      ]
+    },
+    {
+      "case_id": "err-176",
+      "image_sha256": "3eb54896350330453a6236a8918a29fee6818e87ce5dbf6c8356caf67a11d2dc",
+      "protected_uri": "images/squat/squat_900061.jpg",
+      "source_group": "similarity_11861",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.5594627261161804
+        },
+        {
+          "label": "squat",
+          "score": 0.43148016929626465
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.0046769604086875916
+        }
+      ]
+    },
+    {
+      "case_id": "err-177",
+      "image_sha256": "496762a8e47ecdf8f7ae9147fb78dd8eb55b3640813c17eacdbbd728b91c298e",
+      "protected_uri": "images/t bar row/t bar row_g10.jpg",
+      "source_group": "similarity_12510",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.8849475383758545
+        },
+        {
+          "label": "squat",
+          "score": 0.045601051300764084
+        },
+        {
+          "label": "lat pulldown",
+          "score": 0.03751041740179062
+        }
+      ]
+    },
+    {
+      "case_id": "err-178",
+      "image_sha256": "3be2c6ade1a98cc19e8fe5c3a97d21264f224600db1fe5e65b3419ca73d231d0",
+      "protected_uri": "images/t bar row/t bar row_g12.jpg",
+      "source_group": "similarity_12512",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.9546219706535339
+        },
+        {
+          "label": "t bar row",
+          "score": 0.008382594212889671
+        },
+        {
+          "label": "deadlift",
+          "score": 0.008118845522403717
+        }
+      ]
+    },
+    {
+      "case_id": "err-179",
+      "image_sha256": "3915245319a871846e07b67e09dba947a2d8a89052fdbd0ed0ae3a82a03c9dd4",
+      "protected_uri": "images/t bar row/t bar row_g14.jpg",
+      "source_group": "similarity_12514",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "hip thrust",
+      "replay_top3": [
+        {
+          "label": "hip thrust",
+          "score": 0.6440414190292358
+        },
+        {
+          "label": "t bar row",
+          "score": 0.3260814845561981
+        },
+        {
+          "label": "bench press",
+          "score": 0.018147753551602364
+        }
+      ]
+    },
+    {
+      "case_id": "err-180",
+      "image_sha256": "2f79e4fff52828f2eb888c9b33aeb5007da84a4f185f7c26b3e028c9d2aea6cc",
+      "protected_uri": "images/t bar row/t bar row_g3.jpg",
+      "source_group": "similarity_12523",
+      "split": "dev",
+      "ground_truth": "t bar row",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "leg extension",
+      "replay_top3": [
+        {
+          "label": "leg extension",
+          "score": 0.9470186829566956
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.02842920646071434
+        },
+        {
+          "label": "t bar row",
+          "score": 0.012214342132210732
+        }
+      ]
+    },
+    {
+      "case_id": "err-181",
+      "image_sha256": "48b20543923f5c9d86e1743238f921e7ad784300fc7502b715f134a2e9058fee",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800011.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.6398380398750305
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.14351606369018555
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.09514094144105911
+        }
+      ]
+    },
+    {
+      "case_id": "err-182",
+      "image_sha256": "1db56639b5643546d3f48110693f5112ed1e50365573fd5ee2a27fa291a35077",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800021.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.8076972365379333
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.06807070225477219
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.04332902655005455
+        }
+      ]
+    },
+    {
+      "case_id": "err-183",
+      "image_sha256": "78afc164a0d78ccef0a326daf7c35852ad318a5b1311e97fa019ce1d9698f8b1",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800031.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.7004780173301697
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.20640349388122559
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.035763952881097794
+        }
+      ]
+    },
+    {
+      "case_id": "err-184",
+      "image_sha256": "3a0ee1e2e41b365d72b62cb0fd13e403345d0c4f07021e193fa19a6e2fb7f28a",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800041.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.7370744347572327
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.1736513078212738
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.027772456407546997
+        }
+      ]
+    },
+    {
+      "case_id": "err-185",
+      "image_sha256": "8f063ce3fe65090828a293d323ec4cf947ccc1810d90208ebfdf2bb8c1356bbf",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800051.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.5036996603012085
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.3600665032863617
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.04825213551521301
+        }
+      ]
+    },
+    {
+      "case_id": "err-186",
+      "image_sha256": "55b408c362a7d06746b46987bec430f3e03088ff7611e69e0b49950d05850c21",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800071.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.8709142804145813
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.060276348143815994
+        },
+        {
+          "label": "t bar row",
+          "score": 0.015165716409683228
+        }
+      ]
+    },
+    {
+      "case_id": "err-187",
+      "image_sha256": "fa53292a5367ef2febc9f966c42c89dfbf090619059912e10cda647ce8302bde",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_1800081.jpg",
+      "source_group": "similarity_13297",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9395145773887634
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.026058021932840347
+        },
+        {
+          "label": "shoulder press",
+          "score": 0.00793472956866026
+        }
+      ]
+    },
+    {
+      "case_id": "err-188",
+      "image_sha256": "7a12b462cbf9e69eaed02bc26245ea58b0e100a609132d30f246b12f49543d8f",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_3400051.jpg",
+      "source_group": "similarity_13431",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "shoulder press",
+      "replay_top3": [
+        {
+          "label": "shoulder press",
+          "score": 0.4930664896965027
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.3982588052749634
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.058931540697813034
+        }
+      ]
+    },
+    {
+      "case_id": "err-189",
+      "image_sha256": "3b7ad3a7fc3221f521ee008728d55118ae03ae2982e4dfb2cd2678443b707adc",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g18.jpg",
+      "source_group": "similarity_13827",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "squat",
+      "replay_top3": [
+        {
+          "label": "squat",
+          "score": 0.6473882794380188
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.18461836874485016
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.10785508900880814
+        }
+      ]
+    },
+    {
+      "case_id": "err-190",
+      "image_sha256": "f85b6f75194ac19482053aac835d0db34d3d68e51405d20bf2f14c06e164a106",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g22.jpg",
+      "source_group": "similarity_13832",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "romanian deadlift",
+      "replay_top3": [
+        {
+          "label": "romanian deadlift",
+          "score": 0.40429404377937317
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.3507769703865051
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.10953762382268906
+        }
+      ]
+    },
+    {
+      "case_id": "err-191",
+      "image_sha256": "71f7d6c7a0e50b09b777db74eb8bb3d656ef706631f1b783ede03fa3e2addb88",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g23.jpg",
+      "source_group": "similarity_13833",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "pull up",
+      "replay_top3": [
+        {
+          "label": "pull up",
+          "score": 0.4944544732570648
+        },
+        {
+          "label": "russian twist",
+          "score": 0.30820804834365845
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.09446968138217926
+        }
+      ]
+    },
+    {
+      "case_id": "err-192",
+      "image_sha256": "a44a94752f88586cc6dc2c5787216bc9db0d5e86de576ed9a252ed8eadebf441",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g24.jpg",
+      "source_group": "similarity_13834",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "lat pulldown",
+      "replay_top3": [
+        {
+          "label": "lat pulldown",
+          "score": 0.9042955636978149
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.04005679488182068
+        },
+        {
+          "label": "deadlift",
+          "score": 0.026517225429415703
+        }
+      ]
+    },
+    {
+      "case_id": "err-193",
+      "image_sha256": "b42510663c1f868d80323e93f515e7ef6143abd22f6dde7de0a6288f254d2596",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g3.jpg",
+      "source_group": "similarity_13840",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.9799233078956604
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.011741581372916698
+        },
+        {
+          "label": "incline bench press",
+          "score": 0.006795508787035942
+        }
+      ]
+    },
+    {
+      "case_id": "err-194",
+      "image_sha256": "e93bbfd7804bdace1f686885eeb0815f48fe7f952ada0f1be30c503ea18a97c7",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g4.jpg",
+      "source_group": "similarity_13840",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_contains_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "barbell biceps curl",
+      "replay_top3": [
+        {
+          "label": "barbell biceps curl",
+          "score": 0.8995949625968933
+        },
+        {
+          "label": "romanian deadlift",
+          "score": 0.09269330650568008
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.003724537556990981
+        }
+      ]
+    },
+    {
+      "case_id": "err-195",
+      "image_sha256": "f0e13b3337d54d04ffb5dc70f8b3360518199994ad567268fd61e477cc11c2c5",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g6.jpg",
+      "source_group": "similarity_13849",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.9962307810783386
+        },
+        {
+          "label": "leg raises",
+          "score": 0.0024652022402733564
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.0010624444112181664
+        }
+      ]
+    },
+    {
+      "case_id": "err-196",
+      "image_sha256": "d36ceabbde5ece00c130c4aaa3778e91f36083821a77a9eb422addc78dedd363",
+      "protected_uri": "images/tricep pushdown/tricep pushdown_g7.jpg",
+      "source_group": "similarity_13850",
+      "split": "dev",
+      "ground_truth": "tricep pushdown",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "error_analysis_196_only",
+        "top3_misses_gt"
+      ],
+      "consent_reference": "INTERNAL_TEST_SET_CC_BY_NC_SA_4_0",
+      "label_version": "IMAGE-001-v1",
+      "replay_top1": "chest fly machine",
+      "replay_top3": [
+        {
+          "label": "chest fly machine",
+          "score": 0.7757691144943237
+        },
+        {
+          "label": "leg raises",
+          "score": 0.17702347040176392
+        },
+        {
+          "label": "tricep dips",
+          "score": 0.03353574126958847
+        }
+      ]
+    }
+  ]
+}

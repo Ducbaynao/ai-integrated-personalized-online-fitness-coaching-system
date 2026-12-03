@@ -1,0 +1,208 @@
+{
+  "processConfig": {
+    "uvicornWorkers": 1,
+    "fastapiPid": 824,
+    "commandLine": "\"C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m uvicorn app.main:app --host 127.0.0.1 --port 18100 --workers 1",
+    "exerciseImageMaxConcurrency": 2,
+    "exerciseImageMaxQueueSize": 8,
+    "scopeNote": "Per-process limiter/queue; short bounded load test (NOT a multi-hour memory/soak test)."
+  },
+  "rssMb": {
+    "baseline": 201.24,
+    "afterBurst6": 181.32,
+    "peakBurst6": 181.32,
+    "afterBurst14": 203.49,
+    "peakBurst14": 183.64,
+    "afterSeq20": 208.68
+  },
+  "threads": {
+    "baseline": 41,
+    "maxDuringBurst6": 42,
+    "maxDuringBurst14": 45,
+    "afterLoad": 41
+  },
+  "burst6": {
+    "concurrency": 6,
+    "wallMs": 1317.7,
+    "recognizedCount": 6,
+    "nonRecognizedCount": 0,
+    "httpStatuses": {
+      "200": 6
+    },
+    "latencyMs": {
+      "min": 1141.4,
+      "p50": 1197.6,
+      "p95": 1310.4,
+      "max": 1311.8
+    },
+    "peakRssMb": 181.32,
+    "maxProcessThreads": 42,
+    "outcomes": [
+      {
+        "http": 200,
+        "ms": 1310.4,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 1141.4,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 1196.0,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 1199.2,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 1311.8,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 1143.1,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      }
+    ]
+  },
+  "burst14": {
+    "concurrency": 14,
+    "wallMs": 2952.8,
+    "recognizedCount": 10,
+    "nonRecognizedCount": 4,
+    "httpStatuses": {
+      "200": 14
+    },
+    "latencyMs": {
+      "min": 2519.0,
+      "p50": 2594.8,
+      "p95": 2926.7,
+      "max": 2949.8
+    },
+    "peakRssMb": 183.64,
+    "maxProcessThreads": 45,
+    "outcomes": [
+      {
+        "http": 200,
+        "ms": 2601.6,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2528.1,
+        "status": "SUCCEEDED",
+        "resultType": "INSUFFICIENT_DATA",
+        "recognized": false
+      },
+      {
+        "http": 200,
+        "ms": 2552.6,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2949.8,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2587.9,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2665.7,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2563.8,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2857.6,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2926.7,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2525.5,
+        "status": "SUCCEEDED",
+        "resultType": "INSUFFICIENT_DATA",
+        "recognized": false
+      },
+      {
+        "http": 200,
+        "ms": 2519.0,
+        "status": "SUCCEEDED",
+        "resultType": "INSUFFICIENT_DATA",
+        "recognized": false
+      },
+      {
+        "http": 200,
+        "ms": 2831.8,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2727.5,
+        "status": "SUCCEEDED",
+        "resultType": "INFORMATION",
+        "recognized": true
+      },
+      {
+        "http": 200,
+        "ms": 2519.6,
+        "status": "SUCCEEDED",
+        "resultType": "INSUFFICIENT_DATA",
+        "recognized": false
+      }
+    ]
+  },
+  "sequential20WarmMs": {
+    "min": 274.4,
+    "p50": 320.9,
+    "p95": 534.6,
+    "max": 587.5
+  }
+}

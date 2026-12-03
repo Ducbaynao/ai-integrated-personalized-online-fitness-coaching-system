@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "pilot-3class-v4-forearm-plank-and-ask-inventory-v1",
+  "generatedAtUtc": "2026-12-02T07:57:03.588691+00:00",
+  "scope": "OFFLINE_TRAIN_AND_EXISTING_DEV_ONLY (valid/test unopened; 0 external downloads; 0 paid APIs; specialist NOT mandatory)",
+  "currentV3AndProposalProjection": {
+    "v3_plank_total": 14,
+    "v3_forearm_plank_confirmed_count_observed": 0,
+    "v3_ask_total": 0,
+    "v4_proposed_keep_plank": 1,
+    "v4_proposed_to_ask_count": 12,
+    "v4_proposed_to_ooc_count": 13
+  },
+  "forearmPlankGapAndSupply": {
+    "targetForearmPlankMin": 12,
+    "currentForearmPlankObservedInV3": 0,
+    "shortfall": 12,
+    "availableReviewedPrevTrainPlanks": {
+      "totalFoundOnDisk": 30,
+      "cleanAfterShaAndDhashCheck": 28,
+      "nearDuplicateOrOverlapCount": 2,
+      "candidates": [
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-003",
+          "source_group": "fitcoco_src_0054",
+          "protected_uri": "PREV/train/plank012_jpg.rf.2f4bfcc0a0f0f623e82c3590857fe9ea.jpg",
+          "image_sha256": "10e265039822661e99f0411a5f2428515fef9996ecd7d0ac7107f30ab7a3401e",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 6,
+          "near_duplicate_dhash_le_6": true,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-008",
+          "source_group": "fitcoco_src_0078",
+          "protected_uri": "PREV/train/plank059_png.rf.56280f5499488c620308e354f87cb078.jpg",
+          "image_sha256": "093cbf01a1b1f736e9816ddc8059a90752448a33cb561a83fb783e9917934ff5",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 9,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-010",
+          "source_group": "fitcoco_src_0057",
+          "protected_uri": "PREV/train/plank017_jpg.rf.174d7aa43342b8004a61c845b72e11fa.jpg",
+          "image_sha256": "75936c0fac70b294df0d54c42325b9af23f40d6641299568ce4a099c6da539f9",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 13,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-017",
+          "source_group": "fitcoco_src_0072",
+          "protected_uri": "PREV/train/plank051_jpg.rf.3430b3e97c174fce6267776d9ec77ed1.jpg",
+          "image_sha256": "c986090c7599c80a61fc85a0623f3d314281cfb906becc81f1663a47e19ffa4a",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 12,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-030",
+          "source_group": "fitcoco_src_0052",
+          "protected_uri": "PREV/train/plank009_png.rf.06cf69b7101d1ef10341e7d5aefafc01.jpg",
+          "image_sha256": "5c563f366f5f17af78482f51901b156ad7d17bb8e57792a27c33f904165ee3f0",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-032",
+          "source_group": "fitcoco_src_0069",
+          "protected_uri": "PREV/train/plank034_jpg.rf.4170caccc68e1379461db684eb74df57.jpg",
+          "image_sha256": "7e73eefd8dd7eb5ee1cb593471c7d3db25eec96bb16e91b3c256c9011ef01375",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 16,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-036",
+          "source_group": "fitcoco_src_0065",
+          "protected_uri": "PREV/train/plank029_jpg.rf.76876e5939923f723ed80b857abf04e7.jpg",
+          "image_sha256": "b53bd44aaead40651b943f447af324f9a303d40628d429aea642021b85180fcf",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 11,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-037",
+          "source_group": "fitcoco_src_0074",
+          "protected_uri": "PREV/train/plank053_jpg.rf.6e2184a819b925514d08ef53bb14d1de.jpg",
+          "image_sha256": "7fdba842cbbf3e8a384eca9f318d986e9f2899fdd8ba4f5fc6b1ca199ac5df13",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 13,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-038",
+          "source_group": "fitcoco_src_0058",
+          "protected_uri": "PREV/train/plank018_jpg.rf.3b97dfed7bb90f807776ccc8bdbcd14c.jpg",
+          "image_sha256": "81dda5bc2caf4b7f425d4d44a2502d00d8dfa8992cd86efd821b552ab14d635b",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 16,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-041",
+          "source_group": "fitcoco_src_0068",
+          "protected_uri": "PREV/train/plank033_jpg.rf.569bdf7fab7ac4ba20b956cd4884b194.jpg",
+          "image_sha256": "a37782ae8bf736501f7476353aa2dd80441edbe0c21cabc3b94f65aaf1dbc24d",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 15,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-054",
+          "source_group": "fitcoco_src_0055",
+          "protected_uri": "PREV/train/plank015_jpg.rf.679a433ec868b8ad30a51b5ee1e8e4a0.jpg",
+          "image_sha256": "96574e6c45ef4e5e29533ece5df9cb05bd6d1a02e2e84b40020d646b31879164",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 13,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-055",
+          "source_group": "fitcoco_src_0060",
+          "protected_uri": "PREV/train/plank022_jpg.rf.4e3cd0009a932c4d6e7b2f57bbff150c.jpg",
+          "image_sha256": "65cae667094afe229bc54be962a31201e31924339e20bdaea5874c588f7d7322",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-062",
+          "source_group": "fitcoco_src_0079",
+          "protected_uri": "PREV/train/plank060_png.rf.238e5e03551837d546eb5a461274d1dd.jpg",
+          "image_sha256": "86648add4c301404b8824e4acddc9bb779c461246e79da151a5ad7a8752a85c0",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 17,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-070",
+          "source_group": "fitcoco_src_0056",
+          "protected_uri": "PREV/train/plank016_jpg.rf.18b0ba051127c5fafde78c34ff489b54.jpg",
+          "image_sha256": "83ea597c24dad5aa4bacfbedff1eda8dc2e8a34133c3cce2e4cd671b1ebc0029",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 15,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "unseen75_cohort1_h1_reviewed",
+          "original_case_id": "p2dev-073",
+          "source_group": "fitcoco_src_0051",
+          "protected_uri": "PREV/train/plank007_jpg.rf.12a97ad309c67be594e4bc71004ed593.jpg",
+          "image_sha256": "d588d3702c6f5b7175bcac92d1cb69ef09262561ed741ebaa836414c5864c6d5",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 13,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-005",
+          "source_group": "fitcoco_src_0066",
+          "protected_uri": "PREV/train/plank030_jpg.rf.40114207c87d5cfa750c295327fa8992.jpg",
+          "image_sha256": "bf99fb2a8be721a41827d13b0d77204593b6ac3003e32589e12910bc3240d4ed",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 5,
+          "near_duplicate_dhash_le_6": true,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-006",
+          "source_group": "fitcoco_src_0049",
+          "protected_uri": "PREV/train/plank002_jpg.rf.0077b72abd78b17687797bc1a1f75210.jpg",
+          "image_sha256": "82599b8349ecc176a4202ca1c36db8796c8d919bbdec9eaf7c6f830075736b6c",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-012",
+          "source_group": "fitcoco_src_0063",
+          "protected_uri": "PREV/train/plank026_png.rf.9b3a2586fefed52a5eb68b81baebc25a.jpg",
+          "image_sha256": "ef575f76d33ba5b7408e7f930a52cced9bca7d327d6e0484825e68ce0744290d",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-014",
+          "source_group": "fitcoco_src_0059",
+          "protected_uri": "PREV/train/plank019_jpg.rf.798fee6ab66f5f38c59501168e3955ce.jpg",
+          "image_sha256": "80e45e426c2b7b2429021f960ddabbf188b27cdd4fa552b7e774244e7153ddb9",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 9,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-023",
+          "source_group": "fitcoco_src_0073",
+          "protected_uri": "PREV/train/plank052_png.rf.346f5927ac0f7d28e778977cad23a810.jpg",
+          "image_sha256": "fa3954237afafbf8c4d8193f81dcfee9be9b60a6a56c15049010904d223da5fb",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 16,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-028",
+          "source_group": "fitcoco_src_0050",
+          "protected_uri": "PREV/train/plank004_jpg.rf.88eb450cc1fe202ebd9198f6bb19d622.jpg",
+          "image_sha256": "e5f1bd937394a9c4bbf1bc5adc23afad88a55c9a642005933b1a2e3c36240285",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 13,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-032",
+          "source_group": "fitcoco_src_0064",
+          "protected_uri": "PREV/train/plank027_png.rf.9abfdeb8fb98cf5d3deb4a9003479817.jpg",
+          "image_sha256": "aaa14057216f4827964c3f58c973e84ca9ce1a5fda1054d4340204171c66eed9",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 17,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-034",
+          "source_group": "fitcoco_src_0075",
+          "protected_uri": "PREV/train/plank054_jpg.rf.47dfc3b11cad626dacb3ba1de878c028.jpg",
+          "image_sha256": "6356e50cc062206b43a9f5b4eac587d8d0f44b7c92bf1b745be2bfccf73fd0ae",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-035",
+          "source_group": "fitcoco_src_0070",
+          "protected_uri": "PREV/train/plank035_jpg.rf.4289c9f301b9589c2a9bdf5ef477d8d3.jpg",
+          "image_sha256": "b2491bf2d6518d1ed3130e893b8ba185d156727852e46259af4fd693f72fe3e0",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 15,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-040",
+          "source_group": "fitcoco_src_0053",
+          "protected_uri": "PREV/train/plank011_png.rf.1263c22714e30da18ef3de191e151648.jpg",
+          "image_sha256": "0fdc11f9eedaef6bbdaac738b8d9f21213d020f719e559abf602ba64a627b6e0",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 10,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-047",
+          "source_group": "fitcoco_src_0076",
+          "protected_uri": "PREV/train/plank055_jpg.rf.316d2acc46d9ac8fc513d4990c5dede8.jpg",
+          "image_sha256": "88a00bfbdfe5e76bc29ff9bb6faa346fb43e2b527edca8e967124fe7ebbe17b7",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 17,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-051",
+          "source_group": "fitcoco_src_0077",
+          "protected_uri": "PREV/train/plank056_jpg.rf.56e9a7b0a7d22991c8bbab95e29f6080.jpg",
+          "image_sha256": "bf797a52f0ef49a260c2ec8a38df4522c301d538138e6cc298652bd43d9b226e",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 14,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-056",
+          "source_group": "fitcoco_src_0062",
+          "protected_uri": "PREV/train/plank024_jpg.rf.35ed66a415979a674150e31c64552f0c.jpg",
+          "image_sha256": "aa901e3677c28715d835ba9101aea215c4b78222e5c71ef91a8b419cd77c216a",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 12,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-062",
+          "source_group": "fitcoco_src_0061",
+          "protected_uri": "PREV/train/plank023_jpg.rf.a8a10ed4366e33ec8f0528104bbb1bcc.jpg",
+          "image_sha256": "455c88f2c06dc74dcd39c20c19a343b0bbf584f63e8fb2e61ba4f659b6c1d64b",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 9,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        },
+        {
+          "source_manifest": "ext70_pilot_reviewed",
+          "original_case_id": "extdev-070",
+          "source_group": "fitcoco_src_0071",
+          "protected_uri": "PREV/train/plank050_jpg.rf.1cd5186813a4af3a542a8aeed49f066c.jpg",
+          "image_sha256": "08a5ce7314888c78b0372296c40b75c6134c89dbc361fff1935eced98f254eb4",
+          "sha_overlap_with_v3": false,
+          "sha_overlap_with_earlier_prev": false,
+          "min_dhash_distance_to_v3": 14,
+          "near_duplicate_dhash_le_6": false,
+          "note": "PREV/train user-reviewed plank (dev-only; used in Cohort 1 tuning; verify forearm vs high plank visually)."
+        }
+      ]
+    },
+    "remainingD2TrainPlankGroupsUnselectedInV3": 98,
+    "d2Warning": "Wave A inspection showed 9/14 sampled D2/plank groups were side_plank/yoga/handstand/bird-dog; any selection from D2 remaining 98 groups MUST pass owner visual review first."
+  },
+  "askGapAndSupply": {
+    "currentAskInV3": 0,
+    "targetAskRange": [
+      15,
+      20
+    ],
+    "projectedAskIfProposalsAccepted": 12,
+    "remainingNewAskNeededMin": 3,
+    "remainingNewAskNeededMax": 8,
+    "nonSpecialistSupplementChecklist": [
+      {
+        "bucket": "motion_blur_or_low_light",
+        "target_add": "2-4",
+        "how_to_source": "Ảnh tự chụp bằng điện thoại trong điều kiện thiếu sáng/chuyển động nhẹ hoặc lọc ngưỡng mờ/tối từ phần chưa dùng của D1/D2/PREV train (lưu ngoài Git tại D:\\Projects\\cohort2-dev-collection-20261202\\ambiguous-unreadable\\)."
+      },
+      {
+        "bucket": "heavy_occlusion",
+        "target_add": "2-3",
+        "how_to_source": "Chụp góc bị bàn tập/tạ/đồ vật che khớp khuỷu/vai/hông-gối (>50% khớp chính bị khuất)."
+      },
+      {
+        "bucket": "extreme_crop_or_distant",
+        "target_add": "2-3",
+        "how_to_source": "Crop mất chi/khớp chính hoặc quay xa phòng rộng."
+      },
+      {
+        "bucket": "multi_person_conflicting",
+        "target_add": "2",
+        "how_to_source": "Ảnh có >=2 người tập các bài khác nhau trong cùng khung hình (không có khung chọn người chính)."
+      }
+    ]
+  },
+  "v3SourceGroupCount": 105
+}

@@ -1,0 +1,1270 @@
+{
+  "generatedAtUtc": "2026-12-01T16:38:23.428612+00:00",
+  "scope": "TRAIN_SPLIT_ONLY (valid and test untouched)",
+  "reviewStatusSummary": {
+    "reviewerCount": 1,
+    "independentDualReviewCompleted": false,
+    "provisionalWarning": "Single-reviewer provisional classification; all NEEDS_USER_CONFIRMATION items require user / 2nd-reviewer confirmation.",
+    "countsAll851": {
+      "PROVISIONAL_SINGLE_REVIEWER": 705,
+      "NEEDS_USER_CONFIRMATION": 146
+    },
+    "countsGroupReps264": {
+      "PROVISIONAL_SINGLE_REVIEWER": 217,
+      "NEEDS_USER_CONFIRMATION": 47
+    },
+    "needsConfirmationGroupReps": 47
+  },
+  "dedupStats": {
+    "total_images": 851,
+    "unique_base_prefixes": 288,
+    "unique_sha256": 851,
+    "exact_duplicate_sha256_groups": 0,
+    "perceptual_clusters_total": 344,
+    "perceptual_clusters_gt1": 259,
+    "consolidated_source_groups": 264,
+    "cross_prefix_merged_groups": 12,
+    "cross_prefix_perceptual_links": 85,
+    "cross_label_near_duplicate_pairs": [
+      [
+        "34-0_png.rf.d202eac8dfeec1d2d73fda580d7defe0.jpg",
+        "images--4-_jpg.rf.538b88e31e0723955f51ce1297871005.jpg",
+        6
+      ]
+    ],
+    "cross_label_near_duplicate_count": 1
+  },
+  "datasetCoverageLimitation": {
+    "knownClassesPresent": [
+      "plank",
+      "squat"
+    ],
+    "knownClassesMissingCount": 20,
+    "missingKnownClasses": [
+      "barbell biceps curl",
+      "bench press",
+      "chest fly machine",
+      "deadlift",
+      "decline bench press",
+      "hammer curl",
+      "hip thrust",
+      "incline bench press",
+      "lat pulldown",
+      "lateral raise",
+      "leg extension",
+      "leg raises",
+      "pull up",
+      "push-up",
+      "romanian deadlift",
+      "russian twist",
+      "shoulder press",
+      "t bar row",
+      "tricep dips",
+      "tricep pushdown"
+    ],
+    "preprocessingArtifactNote": "Roboflow export resized images to 640x640 (Stretch) with -25..+25% bounding-box brightness augmentations."
+  },
+  "provisionalCpuResultsClearSlice": {
+    "sliceDescription": "PROVISIONAL_SINGLE_REVIEWER source_group representatives only (excludes object/collage/diagrams)",
+    "known_count": 70,
+    "known_plank_correct": "19/30",
+    "known_squat_correct": "0/40",
+    "known_top1_accuracy": 0.271429,
+    "known_wrong_details": [
+      {
+        "case_id": "fitdev-0587",
+        "source_group": "fitcoco_src_0050",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.83906,
+        "margin": 0.723708
+      },
+      {
+        "case_id": "fitdev-0593",
+        "source_group": "fitcoco_src_0051",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.84111,
+        "margin": 0.691481
+      },
+      {
+        "case_id": "fitdev-0623",
+        "source_group": "fitcoco_src_0058",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.985158,
+        "margin": 0.970355
+      },
+      {
+        "case_id": "fitdev-0626",
+        "source_group": "fitcoco_src_0059",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.735753,
+        "margin": 0.480146
+      },
+      {
+        "case_id": "fitdev-0656",
+        "source_group": "fitcoco_src_0068",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.997428,
+        "margin": 0.995228
+      },
+      {
+        "case_id": "fitdev-0659",
+        "source_group": "fitcoco_src_0069",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.867018,
+        "margin": 0.763774
+      },
+      {
+        "case_id": "fitdev-0704",
+        "source_group": "fitcoco_src_0072",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.711514,
+        "margin": 0.56567
+      },
+      {
+        "case_id": "fitdev-0713",
+        "source_group": "fitcoco_src_0075",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.979567,
+        "margin": 0.95972
+      },
+      {
+        "case_id": "fitdev-0719",
+        "source_group": "fitcoco_src_0077",
+        "true": "plank",
+        "pred": "squat",
+        "top1_score": 0.368434,
+        "margin": 0.194595
+      },
+      {
+        "case_id": "fitdev-0722",
+        "source_group": "fitcoco_src_0078",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.61955,
+        "margin": 0.3093
+      },
+      {
+        "case_id": "fitdev-0725",
+        "source_group": "fitcoco_src_0079",
+        "true": "plank",
+        "pred": "push-up",
+        "top1_score": 0.718371,
+        "margin": 0.455205
+      },
+      {
+        "case_id": "fitdev-0728",
+        "source_group": "fitcoco_src_0163",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.956204,
+        "margin": 0.939015
+      },
+      {
+        "case_id": "fitdev-0731",
+        "source_group": "fitcoco_src_0164",
+        "true": "squat",
+        "pred": "t bar row",
+        "top1_score": 0.753624,
+        "margin": 0.54458
+      },
+      {
+        "case_id": "fitdev-0734",
+        "source_group": "fitcoco_src_0165",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.851419,
+        "margin": 0.71604
+      },
+      {
+        "case_id": "fitdev-0737",
+        "source_group": "fitcoco_src_0166",
+        "true": "squat",
+        "pred": "plank",
+        "top1_score": 0.890538,
+        "margin": 0.792166
+      },
+      {
+        "case_id": "fitdev-0739",
+        "source_group": "fitcoco_src_0167",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.517731,
+        "margin": 0.16222
+      },
+      {
+        "case_id": "fitdev-0742",
+        "source_group": "fitcoco_src_0168",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.280302,
+        "margin": 0.036387
+      },
+      {
+        "case_id": "fitdev-0745",
+        "source_group": "fitcoco_src_0169",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.278899,
+        "margin": 0.059881
+      },
+      {
+        "case_id": "fitdev-0748",
+        "source_group": "fitcoco_src_0170",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.894272,
+        "margin": 0.866086
+      },
+      {
+        "case_id": "fitdev-0750",
+        "source_group": "fitcoco_src_0171",
+        "true": "squat",
+        "pred": "hammer curl",
+        "top1_score": 0.376814,
+        "margin": 0.000919
+      },
+      {
+        "case_id": "fitdev-0753",
+        "source_group": "fitcoco_src_0172",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.934789,
+        "margin": 0.896729
+      },
+      {
+        "case_id": "fitdev-0755",
+        "source_group": "fitcoco_src_0173",
+        "true": "squat",
+        "pred": "deadlift",
+        "top1_score": 0.447818,
+        "margin": 0.255431
+      },
+      {
+        "case_id": "fitdev-0758",
+        "source_group": "fitcoco_src_0174",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.622021,
+        "margin": 0.285625
+      },
+      {
+        "case_id": "fitdev-0761",
+        "source_group": "fitcoco_src_0175",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.953718,
+        "margin": 0.91499
+      },
+      {
+        "case_id": "fitdev-0764",
+        "source_group": "fitcoco_src_0176",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.420547,
+        "margin": 0.171957
+      },
+      {
+        "case_id": "fitdev-0767",
+        "source_group": "fitcoco_src_0177",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.737336,
+        "margin": 0.595971
+      },
+      {
+        "case_id": "fitdev-0770",
+        "source_group": "fitcoco_src_0178",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.97992,
+        "margin": 0.96154
+      },
+      {
+        "case_id": "fitdev-0773",
+        "source_group": "fitcoco_src_0179",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.475046,
+        "margin": 0.148281
+      },
+      {
+        "case_id": "fitdev-0776",
+        "source_group": "fitcoco_src_0180",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.948274,
+        "margin": 0.921572
+      },
+      {
+        "case_id": "fitdev-0779",
+        "source_group": "fitcoco_src_0181",
+        "true": "squat",
+        "pred": "plank",
+        "top1_score": 0.561725,
+        "margin": 0.212072
+      },
+      {
+        "case_id": "fitdev-0782",
+        "source_group": "fitcoco_src_0182",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.505232,
+        "margin": 0.236345
+      },
+      {
+        "case_id": "fitdev-0785",
+        "source_group": "fitcoco_src_0183",
+        "true": "squat",
+        "pred": "tricep dips",
+        "top1_score": 0.395226,
+        "margin": 0.193313
+      },
+      {
+        "case_id": "fitdev-0788",
+        "source_group": "fitcoco_src_0184",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.461186,
+        "margin": 0.151489
+      },
+      {
+        "case_id": "fitdev-0791",
+        "source_group": "fitcoco_src_0185",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.449274,
+        "margin": 0.069211
+      },
+      {
+        "case_id": "fitdev-0797",
+        "source_group": "fitcoco_src_0187",
+        "true": "squat",
+        "pred": "hammer curl",
+        "top1_score": 0.430638,
+        "margin": 0.185212
+      },
+      {
+        "case_id": "fitdev-0800",
+        "source_group": "fitcoco_src_0188",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.946961,
+        "margin": 0.915575
+      },
+      {
+        "case_id": "fitdev-0803",
+        "source_group": "fitcoco_src_0189",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.677359,
+        "margin": 0.551727
+      },
+      {
+        "case_id": "fitdev-0806",
+        "source_group": "fitcoco_src_0190",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.791915,
+        "margin": 0.586866
+      },
+      {
+        "case_id": "fitdev-0809",
+        "source_group": "fitcoco_src_0191",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.580217,
+        "margin": 0.208938
+      },
+      {
+        "case_id": "fitdev-0815",
+        "source_group": "fitcoco_src_0193",
+        "true": "squat",
+        "pred": "russian twist",
+        "top1_score": 0.529059,
+        "margin": 0.211462
+      },
+      {
+        "case_id": "fitdev-0818",
+        "source_group": "fitcoco_src_0194",
+        "true": "squat",
+        "pred": "hammer curl",
+        "top1_score": 0.342562,
+        "margin": 0.073285
+      },
+      {
+        "case_id": "fitdev-0823",
+        "source_group": "fitcoco_src_0196",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.516085,
+        "margin": 0.317554
+      },
+      {
+        "case_id": "fitdev-0826",
+        "source_group": "fitcoco_src_0197",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.929788,
+        "margin": 0.863657
+      },
+      {
+        "case_id": "fitdev-0829",
+        "source_group": "fitcoco_src_0198",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.474212,
+        "margin": 0.11099
+      },
+      {
+        "case_id": "fitdev-0831",
+        "source_group": "fitcoco_src_0199",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.81677,
+        "margin": 0.645155
+      },
+      {
+        "case_id": "fitdev-0834",
+        "source_group": "fitcoco_src_0200",
+        "true": "squat",
+        "pred": "tricep dips",
+        "top1_score": 0.41862,
+        "margin": 0.054696
+      },
+      {
+        "case_id": "fitdev-0837",
+        "source_group": "fitcoco_src_0201",
+        "true": "squat",
+        "pred": "pull up",
+        "top1_score": 0.838893,
+        "margin": 0.703524
+      },
+      {
+        "case_id": "fitdev-0840",
+        "source_group": "fitcoco_src_0202",
+        "true": "squat",
+        "pred": "pull up",
+        "top1_score": 0.86765,
+        "margin": 0.783239
+      },
+      {
+        "case_id": "fitdev-0843",
+        "source_group": "fitcoco_src_0203",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.327202,
+        "margin": 0.054225
+      },
+      {
+        "case_id": "fitdev-0846",
+        "source_group": "fitcoco_src_0204",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.81691,
+        "margin": 0.706501
+      },
+      {
+        "case_id": "fitdev-0849",
+        "source_group": "fitcoco_src_0205",
+        "true": "squat",
+        "pred": "push-up",
+        "top1_score": 0.759722,
+        "margin": 0.585739
+      }
+    ],
+    "ooc_count": 147,
+    "ooc_false_acceptance_no_threshold": 1.0,
+    "ooc_by_class": {
+      "OUT_OF_CATALOG:child_pose": {
+        "count": 39,
+        "top1_score": {
+          "count": 39,
+          "min": 0.487635,
+          "p10": 0.570269,
+          "p25": 0.748012,
+          "p50": 0.900698,
+          "mean": 0.844197,
+          "p75": 0.982417,
+          "p90": 0.994751,
+          "max": 0.999209
+        },
+        "margin": {
+          "count": 39,
+          "min": 0.017024,
+          "p10": 0.22781,
+          "p25": 0.543776,
+          "p50": 0.827806,
+          "mean": 0.71461,
+          "p75": 0.966167,
+          "p90": 0.990169,
+          "max": 0.99842
+        },
+        "most_predicted_catalog_labels": [
+          [
+            "push-up",
+            24
+          ],
+          [
+            "plank",
+            9
+          ],
+          [
+            "russian twist",
+            4
+          ],
+          [
+            "bench press",
+            1
+          ],
+          [
+            "hip thrust",
+            1
+          ]
+        ]
+      },
+      "OUT_OF_CATALOG:cobra_pose": {
+        "count": 31,
+        "top1_score": {
+          "count": 31,
+          "min": 0.351934,
+          "p10": 0.504052,
+          "p25": 0.651127,
+          "p50": 0.825661,
+          "mean": 0.769505,
+          "p75": 0.955632,
+          "p90": 0.987946,
+          "max": 0.997644
+        },
+        "margin": {
+          "count": 31,
+          "min": 0.07673,
+          "p10": 0.144695,
+          "p25": 0.379932,
+          "p50": 0.682813,
+          "mean": 0.604902,
+          "p75": 0.922653,
+          "p90": 0.980648,
+          "max": 0.996377
+        },
+        "most_predicted_catalog_labels": [
+          [
+            "push-up",
+            16
+          ],
+          [
+            "russian twist",
+            7
+          ],
+          [
+            "plank",
+            6
+          ],
+          [
+            "bench press",
+            1
+          ],
+          [
+            "tricep pushdown",
+            1
+          ]
+        ]
+      },
+      "OUT_OF_CATALOG:side_plank": {
+        "count": 46,
+        "top1_score": {
+          "count": 46,
+          "min": 0.387979,
+          "p10": 0.478891,
+          "p25": 0.674045,
+          "p50": 0.824267,
+          "mean": 0.790802,
+          "p75": 0.958483,
+          "p90": 0.984295,
+          "max": 0.997043
+        },
+        "margin": {
+          "count": 46,
+          "min": 0.027576,
+          "p10": 0.163322,
+          "p25": 0.355394,
+          "p50": 0.674451,
+          "mean": 0.633457,
+          "p75": 0.920296,
+          "p90": 0.972749,
+          "max": 0.995598
+        },
+        "most_predicted_catalog_labels": [
+          [
+            "push-up",
+            31
+          ],
+          [
+            "plank",
+            7
+          ],
+          [
+            "russian twist",
+            5
+          ],
+          [
+            "lateral raise",
+            1
+          ],
+          [
+            "tricep dips",
+            1
+          ]
+        ]
+      },
+      "OUT_OF_CATALOG:superman": {
+        "count": 31,
+        "top1_score": {
+          "count": 31,
+          "min": 0.493251,
+          "p10": 0.547974,
+          "p25": 0.626253,
+          "p50": 0.76521,
+          "mean": 0.759035,
+          "p75": 0.887077,
+          "p90": 0.941246,
+          "max": 0.999685
+        },
+        "margin": {
+          "count": 31,
+          "min": 0.096927,
+          "p10": 0.290219,
+          "p25": 0.409084,
+          "p50": 0.592725,
+          "mean": 0.608897,
+          "p75": 0.78818,
+          "p90": 0.894662,
+          "max": 0.99941
+        },
+        "most_predicted_catalog_labels": [
+          [
+            "russian twist",
+            12
+          ],
+          [
+            "push-up",
+            8
+          ],
+          [
+            "plank",
+            7
+          ],
+          [
+            "leg raises",
+            1
+          ],
+          [
+            "hip thrust",
+            1
+          ]
+        ]
+      }
+    },
+    "distributions": {
+      "known_correct_top1": {
+        "count": 19,
+        "min": 0.480531,
+        "p10": 0.570903,
+        "p25": 0.734373,
+        "p50": 0.848665,
+        "mean": 0.806209,
+        "p75": 0.89868,
+        "p90": 0.993876,
+        "max": 0.999679
+      },
+      "known_correct_margin": {
+        "count": 19,
+        "min": 0.028173,
+        "p10": 0.321609,
+        "p25": 0.482131,
+        "p50": 0.698783,
+        "mean": 0.637111,
+        "p75": 0.803944,
+        "p90": 0.988341,
+        "max": 0.999377
+      },
+      "known_wrong_top1": {
+        "count": 51,
+        "min": 0.278899,
+        "p10": 0.376814,
+        "p25": 0.467699,
+        "p50": 0.718371,
+        "mean": 0.674891,
+        "p75": 0.867334,
+        "p90": 0.953718,
+        "max": 0.997428
+      },
+      "known_wrong_margin": {
+        "count": 51,
+        "min": 0.000919,
+        "p10": 0.069211,
+        "p25": 0.189263,
+        "p50": 0.54458,
+        "mean": 0.486262,
+        "p75": 0.773506,
+        "p90": 0.921572,
+        "max": 0.995228
+      },
+      "unknown_ooc_top1": {
+        "count": 147,
+        "min": 0.351934,
+        "p10": 0.537593,
+        "p25": 0.658479,
+        "p50": 0.831869,
+        "mean": 0.793778,
+        "p75": 0.956538,
+        "p90": 0.987979,
+        "max": 0.999685
+      },
+      "unknown_ooc_margin": {
+        "count": 147,
+        "min": 0.017024,
+        "p10": 0.162115,
+        "p25": 0.403702,
+        "p50": 0.703669,
+        "mean": 0.643786,
+        "p75": 0.925255,
+        "p90": 0.979853,
+        "max": 0.99941
+      }
+    },
+    "threshold_sweep": [
+      {
+        "top1_min": 0.0,
+        "margin_min": 0.0,
+        "known_coverage": 1.0,
+        "known_selective_accuracy": 0.2714,
+        "known_accept_accuracy": 0.2714,
+        "unknown_false_acceptance_rate": 1.0,
+        "unknown_correct_rejection_rate": 0.0,
+        "accepted_known_count": 70,
+        "accepted_ooc_count": 147,
+        "escalate_or_ask_known": 0,
+        "escalate_or_ask_ooc": 0
+      },
+      {
+        "top1_min": 0.0,
+        "margin_min": 0.2,
+        "known_coverage": 0.7571,
+        "known_selective_accuracy": 0.3208,
+        "known_accept_accuracy": 0.2429,
+        "unknown_false_acceptance_rate": 0.8776,
+        "unknown_correct_rejection_rate": 0.1224,
+        "accepted_known_count": 53,
+        "accepted_ooc_count": 129,
+        "escalate_or_ask_known": 17,
+        "escalate_or_ask_ooc": 18
+      },
+      {
+        "top1_min": 0.0,
+        "margin_min": 0.4,
+        "known_coverage": 0.6286,
+        "known_selective_accuracy": 0.3636,
+        "known_accept_accuracy": 0.2286,
+        "unknown_false_acceptance_rate": 0.7483,
+        "unknown_correct_rejection_rate": 0.2517,
+        "accepted_known_count": 44,
+        "accepted_ooc_count": 110,
+        "escalate_or_ask_known": 26,
+        "escalate_or_ask_ooc": 37
+      },
+      {
+        "top1_min": 0.0,
+        "margin_min": 0.6,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5918,
+        "unknown_correct_rejection_rate": 0.4082,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 87,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 60
+      },
+      {
+        "top1_min": 0.0,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.5,
+        "margin_min": 0.0,
+        "known_coverage": 0.7714,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.2571,
+        "unknown_false_acceptance_rate": 0.9184,
+        "unknown_correct_rejection_rate": 0.0816,
+        "accepted_known_count": 54,
+        "accepted_ooc_count": 135,
+        "escalate_or_ask_known": 16,
+        "escalate_or_ask_ooc": 12
+      },
+      {
+        "top1_min": 0.5,
+        "margin_min": 0.2,
+        "known_coverage": 0.7429,
+        "known_selective_accuracy": 0.3269,
+        "known_accept_accuracy": 0.2429,
+        "unknown_false_acceptance_rate": 0.8571,
+        "unknown_correct_rejection_rate": 0.1429,
+        "accepted_known_count": 52,
+        "accepted_ooc_count": 126,
+        "escalate_or_ask_known": 18,
+        "escalate_or_ask_ooc": 21
+      },
+      {
+        "top1_min": 0.5,
+        "margin_min": 0.4,
+        "known_coverage": 0.6286,
+        "known_selective_accuracy": 0.3636,
+        "known_accept_accuracy": 0.2286,
+        "unknown_false_acceptance_rate": 0.7483,
+        "unknown_correct_rejection_rate": 0.2517,
+        "accepted_known_count": 44,
+        "accepted_ooc_count": 110,
+        "escalate_or_ask_known": 26,
+        "escalate_or_ask_ooc": 37
+      },
+      {
+        "top1_min": 0.5,
+        "margin_min": 0.6,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5918,
+        "unknown_correct_rejection_rate": 0.4082,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 87,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 60
+      },
+      {
+        "top1_min": 0.5,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.65,
+        "margin_min": 0.0,
+        "known_coverage": 0.6286,
+        "known_selective_accuracy": 0.3636,
+        "known_accept_accuracy": 0.2286,
+        "unknown_false_acceptance_rate": 0.7823,
+        "unknown_correct_rejection_rate": 0.2177,
+        "accepted_known_count": 44,
+        "accepted_ooc_count": 115,
+        "escalate_or_ask_known": 26,
+        "escalate_or_ask_ooc": 32
+      },
+      {
+        "top1_min": 0.65,
+        "margin_min": 0.2,
+        "known_coverage": 0.6286,
+        "known_selective_accuracy": 0.3636,
+        "known_accept_accuracy": 0.2286,
+        "unknown_false_acceptance_rate": 0.7823,
+        "unknown_correct_rejection_rate": 0.2177,
+        "accepted_known_count": 44,
+        "accepted_ooc_count": 115,
+        "escalate_or_ask_known": 26,
+        "escalate_or_ask_ooc": 32
+      },
+      {
+        "top1_min": 0.65,
+        "margin_min": 0.4,
+        "known_coverage": 0.6286,
+        "known_selective_accuracy": 0.3636,
+        "known_accept_accuracy": 0.2286,
+        "unknown_false_acceptance_rate": 0.7415,
+        "unknown_correct_rejection_rate": 0.2585,
+        "accepted_known_count": 44,
+        "accepted_ooc_count": 109,
+        "escalate_or_ask_known": 26,
+        "escalate_or_ask_ooc": 38
+      },
+      {
+        "top1_min": 0.65,
+        "margin_min": 0.6,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5918,
+        "unknown_correct_rejection_rate": 0.4082,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 87,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 60
+      },
+      {
+        "top1_min": 0.65,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.75,
+        "margin_min": 0.0,
+        "known_coverage": 0.5,
+        "known_selective_accuracy": 0.3429,
+        "known_accept_accuracy": 0.1714,
+        "unknown_false_acceptance_rate": 0.6327,
+        "unknown_correct_rejection_rate": 0.3673,
+        "accepted_known_count": 35,
+        "accepted_ooc_count": 93,
+        "escalate_or_ask_known": 35,
+        "escalate_or_ask_ooc": 54
+      },
+      {
+        "top1_min": 0.75,
+        "margin_min": 0.2,
+        "known_coverage": 0.5,
+        "known_selective_accuracy": 0.3429,
+        "known_accept_accuracy": 0.1714,
+        "unknown_false_acceptance_rate": 0.6327,
+        "unknown_correct_rejection_rate": 0.3673,
+        "accepted_known_count": 35,
+        "accepted_ooc_count": 93,
+        "escalate_or_ask_known": 35,
+        "escalate_or_ask_ooc": 54
+      },
+      {
+        "top1_min": 0.75,
+        "margin_min": 0.4,
+        "known_coverage": 0.5,
+        "known_selective_accuracy": 0.3429,
+        "known_accept_accuracy": 0.1714,
+        "unknown_false_acceptance_rate": 0.6327,
+        "unknown_correct_rejection_rate": 0.3673,
+        "accepted_known_count": 35,
+        "accepted_ooc_count": 93,
+        "escalate_or_ask_known": 35,
+        "escalate_or_ask_ooc": 54
+      },
+      {
+        "top1_min": 0.75,
+        "margin_min": 0.6,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.585,
+        "unknown_correct_rejection_rate": 0.415,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 86,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 61
+      },
+      {
+        "top1_min": 0.75,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.8,
+        "margin_min": 0.0,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5646,
+        "unknown_correct_rejection_rate": 0.4354,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 83,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 64
+      },
+      {
+        "top1_min": 0.8,
+        "margin_min": 0.2,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5646,
+        "unknown_correct_rejection_rate": 0.4354,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 83,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 64
+      },
+      {
+        "top1_min": 0.8,
+        "margin_min": 0.4,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5646,
+        "unknown_correct_rejection_rate": 0.4354,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 83,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 64
+      },
+      {
+        "top1_min": 0.8,
+        "margin_min": 0.6,
+        "known_coverage": 0.4286,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.1429,
+        "unknown_false_acceptance_rate": 0.5646,
+        "unknown_correct_rejection_rate": 0.4354,
+        "accepted_known_count": 30,
+        "accepted_ooc_count": 83,
+        "escalate_or_ask_known": 40,
+        "escalate_or_ask_ooc": 64
+      },
+      {
+        "top1_min": 0.8,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.85,
+        "margin_min": 0.0,
+        "known_coverage": 0.3429,
+        "known_selective_accuracy": 0.375,
+        "known_accept_accuracy": 0.1286,
+        "unknown_false_acceptance_rate": 0.4422,
+        "unknown_correct_rejection_rate": 0.5578,
+        "accepted_known_count": 24,
+        "accepted_ooc_count": 65,
+        "escalate_or_ask_known": 46,
+        "escalate_or_ask_ooc": 82
+      },
+      {
+        "top1_min": 0.85,
+        "margin_min": 0.2,
+        "known_coverage": 0.3429,
+        "known_selective_accuracy": 0.375,
+        "known_accept_accuracy": 0.1286,
+        "unknown_false_acceptance_rate": 0.4422,
+        "unknown_correct_rejection_rate": 0.5578,
+        "accepted_known_count": 24,
+        "accepted_ooc_count": 65,
+        "escalate_or_ask_known": 46,
+        "escalate_or_ask_ooc": 82
+      },
+      {
+        "top1_min": 0.85,
+        "margin_min": 0.4,
+        "known_coverage": 0.3429,
+        "known_selective_accuracy": 0.375,
+        "known_accept_accuracy": 0.1286,
+        "unknown_false_acceptance_rate": 0.4422,
+        "unknown_correct_rejection_rate": 0.5578,
+        "accepted_known_count": 24,
+        "accepted_ooc_count": 65,
+        "escalate_or_ask_known": 46,
+        "escalate_or_ask_ooc": 82
+      },
+      {
+        "top1_min": 0.85,
+        "margin_min": 0.6,
+        "known_coverage": 0.3429,
+        "known_selective_accuracy": 0.375,
+        "known_accept_accuracy": 0.1286,
+        "unknown_false_acceptance_rate": 0.4422,
+        "unknown_correct_rejection_rate": 0.5578,
+        "accepted_known_count": 24,
+        "accepted_ooc_count": 65,
+        "escalate_or_ask_known": 46,
+        "escalate_or_ask_ooc": 82
+      },
+      {
+        "top1_min": 0.85,
+        "margin_min": 0.8,
+        "known_coverage": 0.2286,
+        "known_selective_accuracy": 0.3125,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.3946,
+        "unknown_correct_rejection_rate": 0.6054,
+        "accepted_known_count": 16,
+        "accepted_ooc_count": 58,
+        "escalate_or_ask_known": 54,
+        "escalate_or_ask_ooc": 89
+      },
+      {
+        "top1_min": 0.9,
+        "margin_min": 0.0,
+        "known_coverage": 0.2143,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.381,
+        "unknown_correct_rejection_rate": 0.619,
+        "accepted_known_count": 15,
+        "accepted_ooc_count": 56,
+        "escalate_or_ask_known": 55,
+        "escalate_or_ask_ooc": 91
+      },
+      {
+        "top1_min": 0.9,
+        "margin_min": 0.2,
+        "known_coverage": 0.2143,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.381,
+        "unknown_correct_rejection_rate": 0.619,
+        "accepted_known_count": 15,
+        "accepted_ooc_count": 56,
+        "escalate_or_ask_known": 55,
+        "escalate_or_ask_ooc": 91
+      },
+      {
+        "top1_min": 0.9,
+        "margin_min": 0.4,
+        "known_coverage": 0.2143,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.381,
+        "unknown_correct_rejection_rate": 0.619,
+        "accepted_known_count": 15,
+        "accepted_ooc_count": 56,
+        "escalate_or_ask_known": 55,
+        "escalate_or_ask_ooc": 91
+      },
+      {
+        "top1_min": 0.9,
+        "margin_min": 0.6,
+        "known_coverage": 0.2143,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.381,
+        "unknown_correct_rejection_rate": 0.619,
+        "accepted_known_count": 15,
+        "accepted_ooc_count": 56,
+        "escalate_or_ask_known": 55,
+        "escalate_or_ask_ooc": 91
+      },
+      {
+        "top1_min": 0.9,
+        "margin_min": 0.8,
+        "known_coverage": 0.2143,
+        "known_selective_accuracy": 0.3333,
+        "known_accept_accuracy": 0.0714,
+        "unknown_false_acceptance_rate": 0.381,
+        "unknown_correct_rejection_rate": 0.619,
+        "accepted_known_count": 15,
+        "accepted_ooc_count": 56,
+        "escalate_or_ask_known": 55,
+        "escalate_or_ask_ooc": 91
+      },
+      {
+        "top1_min": 0.95,
+        "margin_min": 0.0,
+        "known_coverage": 0.1429,
+        "known_selective_accuracy": 0.4,
+        "known_accept_accuracy": 0.0571,
+        "unknown_false_acceptance_rate": 0.2721,
+        "unknown_correct_rejection_rate": 0.7279,
+        "accepted_known_count": 10,
+        "accepted_ooc_count": 40,
+        "escalate_or_ask_known": 60,
+        "escalate_or_ask_ooc": 107
+      },
+      {
+        "top1_min": 0.95,
+        "margin_min": 0.2,
+        "known_coverage": 0.1429,
+        "known_selective_accuracy": 0.4,
+        "known_accept_accuracy": 0.0571,
+        "unknown_false_acceptance_rate": 0.2721,
+        "unknown_correct_rejection_rate": 0.7279,
+        "accepted_known_count": 10,
+        "accepted_ooc_count": 40,
+        "escalate_or_ask_known": 60,
+        "escalate_or_ask_ooc": 107
+      },
+      {
+        "top1_min": 0.95,
+        "margin_min": 0.4,
+        "known_coverage": 0.1429,
+        "known_selective_accuracy": 0.4,
+        "known_accept_accuracy": 0.0571,
+        "unknown_false_acceptance_rate": 0.2721,
+        "unknown_correct_rejection_rate": 0.7279,
+        "accepted_known_count": 10,
+        "accepted_ooc_count": 40,
+        "escalate_or_ask_known": 60,
+        "escalate_or_ask_ooc": 107
+      },
+      {
+        "top1_min": 0.95,
+        "margin_min": 0.6,
+        "known_coverage": 0.1429,
+        "known_selective_accuracy": 0.4,
+        "known_accept_accuracy": 0.0571,
+        "unknown_false_acceptance_rate": 0.2721,
+        "unknown_correct_rejection_rate": 0.7279,
+        "accepted_known_count": 10,
+        "accepted_ooc_count": 40,
+        "escalate_or_ask_known": 60,
+        "escalate_or_ask_ooc": 107
+      },
+      {
+        "top1_min": 0.95,
+        "margin_min": 0.8,
+        "known_coverage": 0.1429,
+        "known_selective_accuracy": 0.4,
+        "known_accept_accuracy": 0.0571,
+        "unknown_false_acceptance_rate": 0.2721,
+        "unknown_correct_rejection_rate": 0.7279,
+        "accepted_known_count": 10,
+        "accepted_ooc_count": 40,
+        "escalate_or_ask_known": 60,
+        "escalate_or_ask_ooc": 107
+      }
+    ]
+  },
+  "objectSensitivityCheck": {
+    "object_mislabeled_as_plank_groups": 16,
+    "object_plank_predicted_as_plank_by_model": 6
+  }
+}

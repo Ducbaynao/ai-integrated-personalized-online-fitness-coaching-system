@@ -1,0 +1,895 @@
+{
+  "generatedAtUtc": "2026-12-01T16:45:35.359102+00:00",
+  "squatClearCount": 40,
+  "uniqueSourceGroups": 40,
+  "diskShaMismatches": 0,
+  "cocoAnnotationMismatches": 0,
+  "bundleLabelOrderValid": true,
+  "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+  "squatSoftmaxProbStats": {
+    "count": 40,
+    "min": 0.0,
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 1e-06,
+    "mean": 0.000241,
+    "p75": 9e-06,
+    "p90": 0.000127,
+    "max": 0.007567
+  },
+  "squatRankOf22Stats": {
+    "count": 40,
+    "min": 4.0,
+    "p10": 13.7,
+    "p25": 16.0,
+    "p50": 18.0,
+    "mean": 17.625,
+    "p75": 20.25,
+    "p90": 21.1,
+    "max": 22.0
+  },
+  "paritySubsetSize": 6,
+  "maxAbsTensorDiffAdapterVsOrig": 0.0,
+  "maxAbsTop3ScoreDiffAdapterVsOrig": 0.0,
+  "parityCases": [
+    {
+      "case_id": "fitdev-0728",
+      "base_prefix": "squat10_jpg",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9562036395072937
+        },
+        {
+          "label": "leg extension",
+          "score": 0.017188873142004013
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.011165243573486805
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9562036395072937
+        },
+        {
+          "label": "leg extension",
+          "score": 0.017188873142004013
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.011165243573486805
+        }
+      ]
+    },
+    {
+      "case_id": "fitdev-0731",
+      "base_prefix": "squat13_png",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7536240220069885
+        },
+        {
+          "label": "push-up",
+          "score": 0.20904403924942017
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.020236410200595856
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "t bar row",
+          "score": 0.7536240220069885
+        },
+        {
+          "label": "push-up",
+          "score": 0.20904403924942017
+        },
+        {
+          "label": "tricep pushdown",
+          "score": 0.020236410200595856
+        }
+      ]
+    },
+    {
+      "case_id": "fitdev-0734",
+      "base_prefix": "squat14_jpg",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.8514190316200256
+        },
+        {
+          "label": "push-up",
+          "score": 0.13537928462028503
+        },
+        {
+          "label": "t bar row",
+          "score": 0.012249681167304516
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "russian twist",
+          "score": 0.8514190316200256
+        },
+        {
+          "label": "push-up",
+          "score": 0.13537928462028503
+        },
+        {
+          "label": "t bar row",
+          "score": 0.012249681167304516
+        }
+      ]
+    },
+    {
+      "case_id": "fitdev-0737",
+      "base_prefix": "squat15_png",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "plank",
+          "score": 0.8905375599861145
+        },
+        {
+          "label": "push-up",
+          "score": 0.09837156534194946
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.004471184685826302
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "plank",
+          "score": 0.8905375599861145
+        },
+        {
+          "label": "push-up",
+          "score": 0.09837156534194946
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.004471184685826302
+        }
+      ]
+    },
+    {
+      "case_id": "fitdev-0750",
+      "base_prefix": "squat24_png",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "hammer curl",
+          "score": 0.376813679933548
+        },
+        {
+          "label": "t bar row",
+          "score": 0.37589430809020996
+        },
+        {
+          "label": "deadlift",
+          "score": 0.2375747710466385
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "hammer curl",
+          "score": 0.376813679933548
+        },
+        {
+          "label": "t bar row",
+          "score": 0.37589430809020996
+        },
+        {
+          "label": "deadlift",
+          "score": 0.2375747710466385
+        }
+      ]
+    },
+    {
+      "case_id": "fitdev-0755",
+      "base_prefix": "squat2_jpg",
+      "max_abs_tensor_diff": 0.0,
+      "max_abs_top3_score_diff": 0.0,
+      "top3_labels_identical": true,
+      "adapter_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.4478175938129425
+        },
+        {
+          "label": "russian twist",
+          "score": 0.19238613545894623
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.1840997189283371
+        }
+      ],
+      "orig_top3": [
+        {
+          "label": "deadlift",
+          "score": 0.4478175938129425
+        },
+        {
+          "label": "russian twist",
+          "score": 0.19238613545894623
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.1840997189283371
+        }
+      ]
+    }
+  ],
+  "internalTestSquatStats": {
+    "total": 148,
+    "correct": 129,
+    "wrong": 19,
+    "top1_accuracy": 0.871622
+  },
+  "reviewTableRowCount": 87,
+  "squat40PerCaseAudit": [
+    {
+      "case_id": "fitdev-0728",
+      "source_group": "fitcoco_src_0163",
+      "base_prefix": "squat10_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.956204,
+      "squat_prob": 3.4e-07,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0731",
+      "source_group": "fitcoco_src_0164",
+      "base_prefix": "squat13_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "t bar row",
+      "top1_score": 0.753624,
+      "squat_prob": 6.4e-07,
+      "squat_rank_of_22": 17
+    },
+    {
+      "case_id": "fitdev-0734",
+      "source_group": "fitcoco_src_0165",
+      "base_prefix": "squat14_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.851419,
+      "squat_prob": 0.0,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0737",
+      "source_group": "fitcoco_src_0166",
+      "base_prefix": "squat15_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "plank",
+      "top1_score": 0.890538,
+      "squat_prob": 0.00012474,
+      "squat_rank_of_22": 11
+    },
+    {
+      "case_id": "fitdev-0739",
+      "source_group": "fitcoco_src_0167",
+      "base_prefix": "squat16_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.517731,
+      "squat_prob": 3.4e-06,
+      "squat_rank_of_22": 19
+    },
+    {
+      "case_id": "fitdev-0742",
+      "source_group": "fitcoco_src_0168",
+      "base_prefix": "squat1_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.280302,
+      "squat_prob": 0.00051847,
+      "squat_rank_of_22": 14
+    },
+    {
+      "case_id": "fitdev-0745",
+      "source_group": "fitcoco_src_0169",
+      "base_prefix": "squat21_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.278899,
+      "squat_prob": 1.1e-07,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0748",
+      "source_group": "fitcoco_src_0170",
+      "base_prefix": "squat23_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.894272,
+      "squat_prob": 0.00104595,
+      "squat_rank_of_22": 9
+    },
+    {
+      "case_id": "fitdev-0750",
+      "source_group": "fitcoco_src_0171",
+      "base_prefix": "squat24_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "hammer curl",
+      "top1_score": 0.376814,
+      "squat_prob": 7e-08,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0753",
+      "source_group": "fitcoco_src_0172",
+      "base_prefix": "squat27_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.934789,
+      "squat_prob": 1e-08,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0755",
+      "source_group": "fitcoco_src_0173",
+      "base_prefix": "squat2_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "deadlift",
+      "top1_score": 0.447818,
+      "squat_prob": 1.13e-06,
+      "squat_rank_of_22": 19
+    },
+    {
+      "case_id": "fitdev-0758",
+      "source_group": "fitcoco_src_0174",
+      "base_prefix": "squat30_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.622021,
+      "squat_prob": 2.8e-07,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0761",
+      "source_group": "fitcoco_src_0175",
+      "base_prefix": "squat32_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.953718,
+      "squat_prob": 1.8e-07,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0764",
+      "source_group": "fitcoco_src_0176",
+      "base_prefix": "squat33_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.420547,
+      "squat_prob": 3.779e-05,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0767",
+      "source_group": "fitcoco_src_0177",
+      "base_prefix": "squat34_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.737336,
+      "squat_prob": 7.2e-07,
+      "squat_rank_of_22": 20
+    },
+    {
+      "case_id": "fitdev-0770",
+      "source_group": "fitcoco_src_0178",
+      "base_prefix": "squat35_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.97992,
+      "squat_prob": 3e-08,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0773",
+      "source_group": "fitcoco_src_0179",
+      "base_prefix": "squat36_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.475046,
+      "squat_prob": 2.8e-07,
+      "squat_rank_of_22": 20
+    },
+    {
+      "case_id": "fitdev-0776",
+      "source_group": "fitcoco_src_0180",
+      "base_prefix": "squat37_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.948274,
+      "squat_prob": 1.81e-06,
+      "squat_rank_of_22": 16
+    },
+    {
+      "case_id": "fitdev-0779",
+      "source_group": "fitcoco_src_0181",
+      "base_prefix": "squat38_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "plank",
+      "top1_score": 0.561725,
+      "squat_prob": 0.0,
+      "squat_rank_of_22": 22
+    },
+    {
+      "case_id": "fitdev-0782",
+      "source_group": "fitcoco_src_0182",
+      "base_prefix": "squat3_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.505232,
+      "squat_prob": 1.49e-06,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0785",
+      "source_group": "fitcoco_src_0183",
+      "base_prefix": "squat41_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "tricep dips",
+      "top1_score": 0.395226,
+      "squat_prob": 0.00014775,
+      "squat_rank_of_22": 15
+    },
+    {
+      "case_id": "fitdev-0788",
+      "source_group": "fitcoco_src_0184",
+      "base_prefix": "squat42_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.461186,
+      "squat_prob": 0.0,
+      "squat_rank_of_22": 22
+    },
+    {
+      "case_id": "fitdev-0791",
+      "source_group": "fitcoco_src_0185",
+      "base_prefix": "squat43_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.449274,
+      "squat_prob": 9.03e-06,
+      "squat_rank_of_22": 16
+    },
+    {
+      "case_id": "fitdev-0797",
+      "source_group": "fitcoco_src_0187",
+      "base_prefix": "squat45_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "hammer curl",
+      "top1_score": 0.430638,
+      "squat_prob": 5.658e-05,
+      "squat_rank_of_22": 16
+    },
+    {
+      "case_id": "fitdev-0800",
+      "source_group": "fitcoco_src_0188",
+      "base_prefix": "squat47_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.946961,
+      "squat_prob": 8.7e-07,
+      "squat_rank_of_22": 16
+    },
+    {
+      "case_id": "fitdev-0803",
+      "source_group": "fitcoco_src_0189",
+      "base_prefix": "squat48_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.677359,
+      "squat_prob": 3e-08,
+      "squat_rank_of_22": 22
+    },
+    {
+      "case_id": "fitdev-0806",
+      "source_group": "fitcoco_src_0190",
+      "base_prefix": "squat49_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.791915,
+      "squat_prob": 6e-08,
+      "squat_rank_of_22": 22
+    },
+    {
+      "case_id": "fitdev-0809",
+      "source_group": "fitcoco_src_0191",
+      "base_prefix": "squat4_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.580217,
+      "squat_prob": 1.66e-06,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0815",
+      "source_group": "fitcoco_src_0193",
+      "base_prefix": "squat51_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "russian twist",
+      "top1_score": 0.529059,
+      "squat_prob": 1.038e-05,
+      "squat_rank_of_22": 15
+    },
+    {
+      "case_id": "fitdev-0818",
+      "source_group": "fitcoco_src_0194",
+      "base_prefix": "squat52_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "hammer curl",
+      "top1_score": 0.342562,
+      "squat_prob": 1.232e-05,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0823",
+      "source_group": "fitcoco_src_0196",
+      "base_prefix": "squat54_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.516085,
+      "squat_prob": 3.91e-06,
+      "squat_rank_of_22": 21
+    },
+    {
+      "case_id": "fitdev-0826",
+      "source_group": "fitcoco_src_0197",
+      "base_prefix": "squat55_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.929788,
+      "squat_prob": 1.91e-06,
+      "squat_rank_of_22": 15
+    },
+    {
+      "case_id": "fitdev-0829",
+      "source_group": "fitcoco_src_0198",
+      "base_prefix": "squat57_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.474212,
+      "squat_prob": 6e-08,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0831",
+      "source_group": "fitcoco_src_0199",
+      "base_prefix": "squat58_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.81677,
+      "squat_prob": 3e-08,
+      "squat_rank_of_22": 18
+    },
+    {
+      "case_id": "fitdev-0834",
+      "source_group": "fitcoco_src_0200",
+      "base_prefix": "squat59_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "tricep dips",
+      "top1_score": 0.41862,
+      "squat_prob": 4.4e-07,
+      "squat_rank_of_22": 20
+    },
+    {
+      "case_id": "fitdev-0837",
+      "source_group": "fitcoco_src_0201",
+      "base_prefix": "squat60_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "pull up",
+      "top1_score": 0.838893,
+      "squat_prob": 0.00756657,
+      "squat_rank_of_22": 4
+    },
+    {
+      "case_id": "fitdev-0840",
+      "source_group": "fitcoco_src_0202",
+      "base_prefix": "squat6_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "pull up",
+      "top1_score": 0.86765,
+      "squat_prob": 7.248e-05,
+      "squat_rank_of_22": 8
+    },
+    {
+      "case_id": "fitdev-0843",
+      "source_group": "fitcoco_src_0203",
+      "base_prefix": "squat7_jpeg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.327202,
+      "squat_prob": 4.88e-06,
+      "squat_rank_of_22": 19
+    },
+    {
+      "case_id": "fitdev-0846",
+      "source_group": "fitcoco_src_0204",
+      "base_prefix": "squat8_png",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.81691,
+      "squat_prob": 6e-08,
+      "squat_rank_of_22": 20
+    },
+    {
+      "case_id": "fitdev-0849",
+      "source_group": "fitcoco_src_0205",
+      "base_prefix": "squat9_jpg",
+      "disk_sha_match": true,
+      "coco_cat_ids": [
+        5
+      ],
+      "coco_cats": [
+        "Squat"
+      ],
+      "top1_label": "push-up",
+      "top1_score": 0.759722,
+      "squat_prob": 2e-08,
+      "squat_rank_of_22": 20
+    }
+  ]
+}

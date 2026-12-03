@@ -1,0 +1,55 @@
+{
+  "checkedAtUtc": "2026-12-02T19:47:58.359626+00:00",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "detail": "high",
+  "maxCompletionTokens": 300,
+  "snapshotGetStatus": 200,
+  "snapshotRequestId": "75ce1716-fe38-48ac-9bab-74afefeae9be",
+  "freeModelAvailabilityGets": 1,
+  "pricesUsdPerMillion": {
+    "input": ".40",
+    "cachedInput": ".10",
+    "output": "1.60"
+  },
+  "pricingSources": [
+    "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+    "https://developers.openai.com/api/docs/guides/images-vision"
+  ],
+  "imageTokensEach": 648,
+  "conservativePromptTokenBound": 3245,
+  "reserveUsdPerAttempt": "0.001778",
+  "plannedThreeCallConservativeUsd": "0.005334",
+  "maxBudgetUsd": ".01",
+  "maxInferenceRequests": 6,
+  "images": [
+    {
+      "role": "supported",
+      "path": "D:\\Projects\\product-llm-smoke-20261203\\inputs\\supported.jpg",
+      "sha256": "e5f1bd937394a9c4bbf1bc5adc23afad88a55c9a642005933b1a2e3c36240285",
+      "bytes": 39928,
+      "width": 640,
+      "height": 640
+    },
+    {
+      "role": "out-of-scope",
+      "path": "D:\\Projects\\product-llm-smoke-20261203\\inputs\\out-of-scope.jpg",
+      "sha256": "a85407600e97a78247053e6883b9da30d14f689a7751749197e270bca272bdae",
+      "bytes": 48942,
+      "width": 640,
+      "height": 640
+    },
+    {
+      "role": "ask",
+      "path": "D:\\Projects\\product-llm-smoke-20261203\\inputs\\ask.jpg",
+      "sha256": "b51d14cc10a5e17e07bd72c56758ecd406504ecb2cc9071e007bbde4a13a96e3",
+      "bytes": 16754,
+      "width": 640,
+      "height": 640
+    }
+  ],
+  "expectedPayloadWithoutImageSha256": "9b61cf08082677e8e15e0655e63e886477f513f498bc0f2ff272ee08bb5ab3b7",
+  "systemPromptSha256": "e35e953da2033920bb50259fb616f17db02dd212e198606475ff94ef5f5d877a",
+  "userPromptSha256": "ba727c54954b683695ea3b1e98a67280ff606d7edb4865fcdf142977eae72c7a",
+  "schemaSha256": "d5d1ddd5c3ec45320feaeaa6287f9d7a9778e1c2fb5a08e51f52f5aac64ec3c4",
+  "recognizerScriptSha256": "0d618112708f7c175af4a5e4f7a4eac5ba6370d2f8af9599ba7f56b0edb81112"
+}

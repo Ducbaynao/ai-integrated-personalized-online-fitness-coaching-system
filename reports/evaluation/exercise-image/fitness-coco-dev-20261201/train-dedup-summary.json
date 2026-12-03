@@ -1,0 +1,104 @@
+{
+  "generatedAtUtc": "2026-12-01T16:32:41.185936+00:00",
+  "scope": "TRAIN_SPLIT_ONLY (valid and test untouched)",
+  "dedupStats": {
+    "total_images": 851,
+    "unique_base_prefixes": 288,
+    "unique_sha256": 851,
+    "exact_duplicate_sha256_groups": 0,
+    "perceptual_clusters_total": 344,
+    "perceptual_clusters_gt1": 259,
+    "consolidated_source_groups": 264,
+    "cross_prefix_merged_groups": 12,
+    "cross_prefix_perceptual_links": 85,
+    "cross_label_near_duplicate_pairs": [
+      [
+        "34-0_png.rf.d202eac8dfeec1d2d73fda580d7defe0.jpg",
+        "images--4-_jpg.rf.538b88e31e0723955f51ce1297871005.jpg",
+        6
+      ]
+    ],
+    "cross_label_near_duplicate_count": 1
+  },
+  "perCategory": {
+    "Baby": {
+      "images": 148,
+      "unique_prefixes": 50,
+      "unique_source_groups": 48
+    },
+    "Plank": {
+      "images": 93,
+      "unique_prefixes": 31,
+      "unique_source_groups": 31
+    },
+    "Sideplank": {
+      "images": 150,
+      "unique_prefixes": 51,
+      "unique_source_groups": 49
+    },
+    "Snake": {
+      "images": 127,
+      "unique_prefixes": 43,
+      "unique_source_groups": 34
+    },
+    "Squat": {
+      "images": 124,
+      "unique_prefixes": 43,
+      "unique_source_groups": 43
+    },
+    "Superman": {
+      "images": 143,
+      "unique_prefixes": 48,
+      "unique_source_groups": 39
+    },
+    "object": {
+      "images": 66,
+      "unique_prefixes": 22,
+      "unique_source_groups": 21
+    }
+  },
+  "contactSheets": [
+    {
+      "source_label": "Baby",
+      "source_group_reps": 48,
+      "total_images": 148,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-baby.png"
+    },
+    {
+      "source_label": "Plank",
+      "source_group_reps": 31,
+      "total_images": 93,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-plank.png"
+    },
+    {
+      "source_label": "Sideplank",
+      "source_group_reps": 49,
+      "total_images": 150,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-sideplank.png"
+    },
+    {
+      "source_label": "Snake",
+      "source_group_reps": 34,
+      "total_images": 127,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-snake.png"
+    },
+    {
+      "source_label": "Squat",
+      "source_group_reps": 43,
+      "total_images": 124,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-squat.png"
+    },
+    {
+      "source_label": "Superman",
+      "source_group_reps": 39,
+      "total_images": 143,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-superman.png"
+    },
+    {
+      "source_label": "object",
+      "source_group_reps": 21,
+      "total_images": 66,
+      "sheet_path": "C:\\Users\\Admin\\.gemini\\antigravity-cli\\brain\\2e601db6-3fe5-41a2-ba75-30d2c1cb1aa9\\contact-sheets\\contact-sheet-object.png"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "paidApiCalls": 0,
+  "costUsd": 0,
+  "cases": [
+    {
+      "case": "supported",
+      "conversationId": "bf50f4eb-3a01-41ef-90d9-715aa95f135d",
+      "resultType": "INFORMATION"
+    },
+    {
+      "case": "out-of-scope",
+      "conversationId": "628fe05e-0ecd-4ca3-8e5f-ea0b984bea7f",
+      "resultType": "INFORMATION"
+    },
+    {
+      "case": "ask",
+      "conversationId": "d73269b5-2f58-4b1e-a674-f9d9d81573b8",
+      "resultType": "CLARIFICATION_REQUIRED"
+    }
+  ]
+}
