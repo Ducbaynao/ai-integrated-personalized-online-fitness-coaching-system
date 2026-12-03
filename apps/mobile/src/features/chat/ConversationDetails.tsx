@@ -13,8 +13,8 @@ const categories: { kind: Kind; label: string }[] = [
   { kind: 'PHOTO', label: 'Ảnh' }, { kind: 'VOICE', label: 'Tin nhắn thoại' },
   { kind: 'PLAN', label: 'Lịch ăn & tập' }, { kind: 'METRICS', label: 'Chỉ số cơ thể' },
 ];
-export function ConversationDetails({ target, actor, title, relationship, members, group, profile, onClose, footer }: {
-  target: Target; actor: string; title: string; relationship: string; members: { id: string; displayName: string }[];
+export function ConversationDetails({ target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
+  target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
   group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
   const [category, setCategory] = useState<Kind | null>(null);
@@ -26,14 +26,14 @@ export function ConversationDetails({ target, actor, title, relationship, member
     <Text style={s.name}>Nội dung đã chia sẻ</Text>
     {categories.map(c => <AppButton key={c.kind} label={c.label} variant="secondary" onPress={() => setCategory(c.kind)} />)}
     {footer}
-    {category ? <SharedContentList key={category} target={target} actor={actor} kind={category} members={members} close={() => setCategory(null)} /> : null}
+    {category ? <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} /> : null}
   </GymStarSheet>;
 }
-function SharedContentList({ target, actor, kind, members, close }: { target: Target; actor: string; kind: Kind; members: { id: string; displayName: string }[]; close: () => void }) {
+function SharedContentList({ target, actor, role, kind, members, close }: { target: Target; actor: string; role: string; kind: Kind; members: { id: string; displayName: string }[]; close: () => void }) {
   const binding = getAuthSessionBinding();
   const [selected, setSelected] = useState<string | null>(null);
   const query = useInfiniteQuery({
-    queryKey: ['chat-shared', actor, binding.authEpoch, binding.capabilityEpoch, target.channel, target.thread, kind], gcTime: 0,
+    queryKey: [target.channel === 'SOCIAL' ? 'social' : 'chat', actor, role, 'shared', binding.authEpoch, binding.capabilityEpoch, target.channel, target.thread, kind], gcTime: 0,
     initialPageParam: null as string | null, queryFn: ({ pageParam, signal }) => contentApi.items({ ...target, signal }, kind, pageParam),
     getNextPageParam: page => page.nextCursor ?? undefined, refetchInterval: 10000,
   });
