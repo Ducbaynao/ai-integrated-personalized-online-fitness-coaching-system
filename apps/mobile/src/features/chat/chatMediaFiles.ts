@@ -54,6 +54,8 @@ export function playLocal(uri: string, ended: () => void, failed?: () => void) {
     const stop = () => {
       if (stopCurrent !== stop) return;
       stopCurrent = undefined;
+      audio.onended = null;
+      audio.onerror = null;
       audio.pause();
       audio.removeAttribute("src");
       audio.load();

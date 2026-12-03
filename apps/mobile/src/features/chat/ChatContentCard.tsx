@@ -128,6 +128,8 @@ export function ChatContentCard({
       return () => {
         active.current = false;
         epoch.current++;
+        lock.current = false;
+        setBusy(false);
         current = false;
         clear();
         setUri("");
@@ -149,11 +151,10 @@ export function ChatContentCard({
       const bytes = await contentApi.bytes(t, id);
       if (valid()) await saveMedia(bytes, d.mime!, id, valid);
     } catch {
-      if (allowed())
+      if (valid())
         setError("Chưa tải xuống được. Kiểm tra quyền và thử lại.");
     } finally {
-      lock.current = false;
-      if (allowed()) setBusy(false);
+      if (valid()) { lock.current = false; setBusy(false); }
     }
   };
   const revoke = async () => {
