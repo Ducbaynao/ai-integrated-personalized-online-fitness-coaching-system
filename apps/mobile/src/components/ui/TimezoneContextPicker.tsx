@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     flexShrink: 1,
   },
 });

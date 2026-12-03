@@ -208,7 +208,7 @@ export function GoalProposalsTab({ goalId, isDark, onSelectProposal }: GoalPropo
                     activeFilter === tab
                       ? themeColors.primary
                       : themeColors.textSecondary,
-                  fontFamily: activeFilter === tab ? fontFamily.bold : fontFamily.medium,
+                  fontFamily: activeFilter === tab ? fontFamily.bold : fontFamily.medium, fontWeight: activeFilter === tab ? '700' : '500',
                 },
               ]}>
               {filterLabels[tab]}
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   },
   sourceText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     textTransform: 'uppercase',
   },
   statusBadge: {
@@ -427,15 +427,15 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   proposalTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   reasonText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   metaRow: {
     flexDirection: 'row',
@@ -503,6 +503,6 @@ const styles = StyleSheet.create({
   },
   loadMoreText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

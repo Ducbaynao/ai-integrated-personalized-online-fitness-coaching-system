@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
   phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, paddingHorizontal: layout.prototypeScreenPadding, paddingTop: 25, minHeight: 500 },
   gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 260, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientMid} 32%, ${colors.dashboard.gradientEnd} 68%, ${colors.neutral[50]} 100%)` },
-  brand: { fontFamily: fontFamily.bold, color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },
+  brand: { fontFamily: fontFamily.bold, fontWeight: '700', color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },
   section: { marginTop: 22 }, dateNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
   timezone: { ...typography.caption, color: colors.neutral[500], textAlign: 'center', marginBottom: 8 },
   arrow: { minWidth: 44, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200] },

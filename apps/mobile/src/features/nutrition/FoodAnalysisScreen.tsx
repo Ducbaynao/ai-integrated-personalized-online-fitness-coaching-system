@@ -1090,7 +1090,7 @@ function FoodAnalysisSession() {
                       {item.detectedName ?? 'Món chưa rõ tên'}
                     </Text>
                     {isConfirmed ? (
-                      <Text style={{ color: theme.primary, fontSize: 13, fontFamily: fontFamily.bold }}>✓ Đã ghi nhật ký</Text>
+                      <Text style={{ color: theme.primary, fontSize: 13, fontFamily: fontFamily.bold, fontWeight: '700' }}>✓ Đã ghi nhật ký</Text>
                     ) : (
                       <Pressable
                         accessibilityRole="checkbox"
@@ -1202,7 +1202,7 @@ function FoodAnalysisSession() {
                   borderBottomColor: theme.border,
                   backgroundColor: editFoodId === food.id ? theme.surfaceSubtle : 'transparent',
                 }}>
-                <Text style={{ color: theme.textPrimary, fontFamily: editFoodId === food.id ? fontFamily.bold : fontFamily.regular }}>
+                <Text style={{ color: theme.textPrimary, fontFamily: editFoodId === food.id ? fontFamily.bold : fontFamily.regular, fontWeight: editFoodId === food.id ? '700' : '400' }}>
                   {food.name}
                 </Text>
               </Pressable>

@@ -33,7 +33,7 @@ Không dùng đỏ cho AI recommendation. Đỏ chỉ dành cho error, dangerous
 
 Chuẩn UI hiện hành theo [GymStar canonical](references/gymstar-prototype-reference.md): Web dùng `"Segoe UI", Arial, sans-serif`; iOS dùng `System`, Android dùng `sans-serif`. Không đóng gói Segoe UI độc quyền. Dùng weight400/500/600/700 và italic thực tế theo style, kiểm computed styles và glyph tiếng Việt trên từng nền tảng.
 
-[Token code](../../apps/mobile/src/design-system/tokens/typography.ts) và callers phải được kiểm trên source đang sửa. Baseline PR213 `7006d38` còn family UI Be Vietnam Pro; integration có system-font/token/caller changes chưa port đầy đủ. Đây là gap code/parity, không phải quyết định visual khác. Cập nhật prose không chứng minh font code đã đổi hay Browser/native PASS.
+[Token code](../../apps/mobile/src/design-system/tokens/typography.ts) dùng system family theo nền tảng với weight tường minh; caller direct-family giữ weight/italic theo token đã chọn. Đồng bộ font follow-up ngày03/12/2026 chỉ port typography, không nhập các thay đổi nghiệp vụ dirty của integration. Kiểm source/commit và computed styles của runtime thực tế; source/unit checks không tự chứng minh Browser/native PASS.
 
 PDF được quản lý riêng: có thể giữ Be Vietnam Pro Regular/Bold nhúng để đủ glyph hoặc font PDF đã cấu hình. Prototype import PDF font helper riêng; không đổi PDF theo font UI hoặc xóa assets vì tên font cũ. [P7-012](../07-development/p7-012-vietnamese-fonts-handoff.md) là audit/baseline lịch sử, không còn là quy tắc family UI hiện hành.
 

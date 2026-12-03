@@ -298,6 +298,6 @@ const styles = StyleSheet.create({
   },
   linkTextBold: {
     color: colors.brand[600],
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

@@ -6,20 +6,24 @@ import {
   BeVietnamPro_600SemiBold,
   BeVietnamPro_700Bold,
 } from '@expo-google-fonts/be-vietnam-pro';
-import { fontFamily } from './tokens/typography';
+
 
 /**
- * Font files registered with expo-font at app start. Keys are the typography
- * token family names, so every token resolves to a loaded file of its own weight.
- * Italics are real italic faces (not synthetic oblique) and are registered only for the two weights the
- * app uses in italic (regular body/help text, medium captions); further faces are added when a caller needs
- * them. Source: Google Fonts "Be Vietnam Pro" via @expo-google-fonts (SIL OFL 1.1).
+ * Retained Be Vietnam Pro assets for legacy compatibility and font coverage checks.
+ * UI tokens use system fonts; embedded PDF fonts are configured independently.
+ * Source: @expo-google-fonts/be-vietnam-pro (SIL OFL 1.1).
  */
+export const legacyFontFamily = {
+  regular: 'BeVietnamPro_400Regular', medium: 'BeVietnamPro_500Medium',
+  semiBold: 'BeVietnamPro_600SemiBold', bold: 'BeVietnamPro_700Bold',
+  regularItalic: 'BeVietnamPro_400Regular_Italic', mediumItalic: 'BeVietnamPro_500Medium_Italic',
+} as const;
+
 export const appFontAssets = {
-  [fontFamily.regular]: BeVietnamPro_400Regular,
-  [fontFamily.medium]: BeVietnamPro_500Medium,
-  [fontFamily.semiBold]: BeVietnamPro_600SemiBold,
-  [fontFamily.bold]: BeVietnamPro_700Bold,
-  [fontFamily.regularItalic]: BeVietnamPro_400Regular_Italic,
-  [fontFamily.mediumItalic]: BeVietnamPro_500Medium_Italic,
+  'BeVietnamPro_400Regular': BeVietnamPro_400Regular,
+  'BeVietnamPro_500Medium': BeVietnamPro_500Medium,
+  'BeVietnamPro_600SemiBold': BeVietnamPro_600SemiBold,
+  'BeVietnamPro_700Bold': BeVietnamPro_700Bold,
+  'BeVietnamPro_400Regular_Italic': BeVietnamPro_400Regular_Italic,
+  'BeVietnamPro_500Medium_Italic': BeVietnamPro_500Medium_Italic,
 };
