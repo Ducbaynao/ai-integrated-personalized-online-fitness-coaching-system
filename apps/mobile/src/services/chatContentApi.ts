@@ -1,4 +1,4 @@
-import { CHAT_MEDIA_LIMITS } from '@/config/chatMedia';
+import { CHAT_MEDIA_LIMITS } from "@/config/chatMedia";
 import { File } from "expo-file-system";
 import { Platform } from "react-native";
 import {
@@ -30,11 +30,24 @@ export type Snapshot = {
   kind: Kind;
   timezone: string;
   sections: { heading: string; items: string[] }[];
+  version?: number;
+  days?:
+    | {
+        date: string;
+        items: {
+          kind: "WORKOUT" | "MEAL";
+          time: string | null;
+          title: string | null;
+          lines: string[];
+        }[];
+      }[]
+    | null;
 };
 export type Preview = { snapshot: Snapshot; version: string };
 export type Detail = {
   kind: Kind;
   sharedAt: string;
+  sender?: string;
   durationMs: number | null;
   mime: string | null;
   snapshot: Snapshot | null;
@@ -60,17 +73,19 @@ export const contentApi = {
   async media(t: Target, draft: MediaDraft) {
     const options = scope(t);
     const body = new FormData();
-    body.append('commandKey', draft.key);
-    if (Platform.OS === 'web') {
+    body.append("commandKey", draft.key);
+    if (Platform.OS === "web") {
       const response = await fetch(draft.uri);
-      if (!response.ok) throw new Error('Không đọc được tệp đã chọn.');
+      if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
       const blob = await response.blob();
       check(t);
-      if (!blob.size || blob.size > MAX_BYTES) throw new Error('Tệp phải có nội dung và tối đa 10 MiB.');
-      body.append('file', blob.slice(0, blob.size, draft.mime), draft.name);
+      if (!blob.size || blob.size > MAX_BYTES)
+        throw new Error("Tệp phải có nội dung và tối đa 10 MiB.");
+      body.append("file", blob.slice(0, blob.size, draft.mime), draft.name);
     } else {
       const file = new File(draft.uri);
-      if (!file.exists || !file.size || file.size > MAX_BYTES) throw new Error('Tệp không có sẵn hoặc vượt 10 MiB.');
+      if (!file.exists || !file.size || file.size > MAX_BYTES)
+        throw new Error("Tệp không có sẵn hoặc vượt 10 MiB.");
       // Expo 58 multipart accepts bytes() file parts. RN Blob rejects typed-array construction.
       const part = {
         name: draft.name,
@@ -82,7 +97,7 @@ export const contentApi = {
           return bytes;
         },
       };
-      body.append('file', part as unknown as Blob, draft.name);
+      body.append("file", part as unknown as Blob, draft.name);
     }
     check(t);
     return request<{ messageId: string }>(base(t) + "/media", {

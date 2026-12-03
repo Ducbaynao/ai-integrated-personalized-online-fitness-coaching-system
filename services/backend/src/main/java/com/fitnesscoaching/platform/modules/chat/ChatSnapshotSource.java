@@ -12,7 +12,9 @@ import tools.jackson.databind.ObjectMapper;
 class ChatSnapshotSource {
     record Selection(String kind, LocalDate from, LocalDate until, String timezone, Boolean workouts, Boolean meals, List<UUID> measurements) {}
     record Line(String heading,List<String> items) {}
-    record Snapshot(String kind, UUID subject, String timezone,List<Line> sections) {}
+    record PlanItem(String kind,String time,String title,List<String> lines) {}
+    record PlanDay(String date,List<PlanItem> items) {}
+    record Snapshot(String kind, UUID subject, String timezone,List<Line> sections,Integer version,List<PlanDay> days) {}
     record Preview(Snapshot snapshot,String version) {}
     private final com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseReferenceQuery exercises;
     private final PlannerService planner;
@@ -24,26 +26,35 @@ class ChatSnapshotSource {
     Preview preview(UUID actor,Selection s) {
         if (s==null || s.kind()==null || s.timezone()==null || !ZoneId.getAvailableZoneIds().contains(s.timezone())) throw invalid();
         List<Line> lines=new ArrayList<>();
+        List<PlanDay> days=new ArrayList<>();
         List<String> versions=new ArrayList<>();
         if ("PLAN".equals(s.kind())) {
             if (s.from()==null || s.until()==null || s.until().isBefore(s.from()) || ChronoUnit.DAYS.between(s.from(),s.until())>6 || !(Boolean.TRUE.equals(s.workouts())||Boolean.TRUE.equals(s.meals())) || s.measurements()!=null && !s.measurements().isEmpty()) throw invalid();
             for(LocalDate date=s.from();!date.isAfter(s.until());date=date.plusDays(1)) {
                 var day=planner.read(actor,actor,date,s.timezone());
                 versions.add(day.sourceToken());
+                List<PlanItem> timeline=new ArrayList<>();
                 if(Boolean.TRUE.equals(s.workouts())) {
                     List<String> items=new ArrayList<>();
                     for(var workout:day.workouts()) {
                         items.add(join(workout.time(),workout.name()));
+                        List<String> exercisesText=new ArrayList<>();
                         for(var ex:workout.exercises()) {
                             String name=ex.name();
                             if (name==null && ex.variationId()!=null) name=exercises.resolveHistorical(ex.variationId())
                                     .map(ref->Objects.equals(ref.exerciseName(),ref.variationName()) ? ref.exerciseName() : join(ref.exerciseName(),ref.variationName())).orElse(null);
-                            items.add(join(name==null?"Bài tập chưa có tên":name,prescriptionText(ex),ex.load()==null?null:ex.load()+" kg"));
+                            String exerciseLine=join(name==null?"Bài tập chưa có tên":name,prescriptionText(ex),ex.load()==null?null:ex.load()+" kg");
+                            items.add(exerciseLine);exercisesText.add(exerciseLine);
                         }
+                        timeline.add(new PlanItem("WORKOUT",workout.time(),workout.name(),exercisesText));
                     }
                     lines.add(new Line(date+" · Lịch tập",items));
                 }
                 if(Boolean.TRUE.equals(s.meals())) lines.add(new Line(date+" · Bữa ăn",day.meals().stream().map(m->join(m.time(),m.name(),m.food(),m.kcal()==null?"Chưa có kcal":m.kcal()+" kcal")).toList()));
+                if(Boolean.TRUE.equals(s.meals())) for(var meal:day.meals())
+                    timeline.add(new PlanItem("MEAL",meal.time(),meal.name(),List.of(join(meal.food(),meal.kcal()==null?"Chưa có kcal":meal.kcal()+" kcal"))));
+                days.add(new PlanDay(date.toString(),timeline));
+
             }
         } else if ("METRICS".equals(s.kind())) {
             if(Boolean.TRUE.equals(s.workouts())||Boolean.TRUE.equals(s.meals())||s.measurements()==null||s.measurements().isEmpty()||s.measurements().size()>16||new HashSet<>(s.measurements()).size()!=s.measurements().size()) throw invalid();
@@ -60,7 +71,7 @@ class ChatSnapshotSource {
                 versions.add(id.toString());
             }
         } else throw invalid();
-        var snapshot=new Snapshot(s.kind(),actor,s.timezone(),lines);
+        var snapshot=new Snapshot(s.kind(),actor,s.timezone(),lines,2,"PLAN".equals(s.kind())?days:null);
         return new Preview(snapshot,ChatContentService.hash(json.writeValueAsBytes(List.of(s,versions,snapshot))));
     }
     static String prescriptionText(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutDayPort.Exercise exercise) {

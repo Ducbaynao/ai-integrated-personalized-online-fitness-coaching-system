@@ -25,10 +25,14 @@ export function ChatContentComposer({
   target,
   recipient,
   refresh,
+  entry,
+  legacyTools,
 }: {
   target: Target;
   recipient: string;
   refresh: () => void;
+  entry?: React.ReactNode;
+  legacyTools?: () => void;
 }) {
   const { user } = useAuth();
   const [panel, setPanel] = useState<Panel>(null),
@@ -185,7 +189,15 @@ export function ChatContentComposer({
               : "Chia sẻ để xem";
   return (
     <View style={{ backgroundColor: "#FBF9FF" }}>
-      <View style={{ flexDirection: "row", justifyContent: "space-evenly" }}>
+      <View
+        testID="chat-composer-row"
+        style={{
+          flexDirection: "row",
+          alignItems: "flex-end",
+          padding: 4,
+          backgroundColor: "white",
+        }}
+      >
         <Tool
           icon="plus"
           label="Chia sẻ lịch hoặc chỉ số"
@@ -210,6 +222,7 @@ export function ChatContentComposer({
           busy={busy}
           onPress={() => setPanel("voice")}
         />
+        {entry}
       </View>
       {error && !panel ? <Text accessibilityRole="alert">{error}</Text> : null}
       {panel ? (
@@ -221,6 +234,16 @@ export function ChatContentComposer({
         >
           {panel === "choose" ? (
             <>
+              {legacyTools ? (
+                <AppButton
+                  label="Tệp PDF và tài nguyên huấn luyện"
+                  variant="secondary"
+                  onPress={() => {
+                    setPanel(null);
+                    legacyTools();
+                  }}
+                />
+              ) : null}
               <AppButton
                 label="Chia sẻ lịch"
                 onPress={() => setPanel("PLAN")}
@@ -352,7 +375,7 @@ function Tool({
       disabled={busy}
       onPress={onPress}
       style={{
-        width: 48,
+        width: 44,
         height: 44,
         alignItems: "center",
         justifyContent: "center",

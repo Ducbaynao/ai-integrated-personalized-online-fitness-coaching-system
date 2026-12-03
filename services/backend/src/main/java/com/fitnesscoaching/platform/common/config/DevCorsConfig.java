@@ -37,7 +37,7 @@ public class DevCorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         // Strict allowlist: never use wildcard '*' when credentials or Authorization headers are used
         config.setAllowedOrigins(allowedOrigins);
-        config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Request-ID"));
         config.setExposedHeaders(List.of("Location", "X-Request-ID"));
         config.setAllowCredentials(true);

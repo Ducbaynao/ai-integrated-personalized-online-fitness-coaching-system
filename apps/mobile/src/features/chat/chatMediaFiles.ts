@@ -1,3 +1,4 @@
+import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 import { createAudioPlayer } from "expo-audio";
@@ -46,8 +47,30 @@ let stopCurrent: (() => void) | undefined;
 export function stopPlayback() {
   stopCurrent?.();
 }
-export function playLocal(uri: string, ended: () => void) {
+export function playLocal(uri: string, ended: () => void, failed?: () => void) {
   stopPlayback();
+  if (Platform.OS === "web") {
+    const audio = new Audio(uri);
+    const stop = () => {
+      if (stopCurrent !== stop) return;
+      stopCurrent = undefined;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      ended();
+    };
+    audio.onended = stop;
+    audio.onerror = () => {
+      stop();
+      failed?.();
+    };
+    stopCurrent = stop;
+    void audio.play().catch(() => {
+      stop();
+      failed?.();
+    });
+    return stop;
+  }
   const player = createAudioPlayer(uri);
   const stop = () => {
     if (stopCurrent !== stop) return;
@@ -67,4 +90,53 @@ export function playLocal(uri: string, ended: () => void) {
     throw error;
   }
   return stop;
+}
+
+// Download is a separate authenticated read, never a new send command.
+export async function saveMedia(
+  bytes: Uint8Array,
+  mime: string,
+  id: string,
+  live: () => boolean,
+) {
+  const ext: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "audio/mp4": "m4a",
+    "audio/webm": "webm",
+  };
+  if (!ext[mime]) throw new Error("Định dạng tải xuống chưa được hỗ trợ.");
+  if (!live()) throw new Error("Phiên hội thoại đã thay đổi.");
+  if (Platform.OS === "web") {
+    const uri = localCopy(bytes, mime, id);
+    try {
+      if (!live()) return;
+      const link = document.createElement("a");
+      link.href = uri;
+      link.download = `gymstar-${id}.${ext[mime]}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // A separate copy belongs to this download; viewer keeps its own URI.
+      setTimeout(() => releaseLocal(uri), 60000);
+    } catch (error) {
+      releaseLocal(uri);
+      throw error;
+    }
+  } else {
+    if (!(await Sharing.isAvailableAsync()))
+      throw new Error("Thiết bị chưa hỗ trợ lưu/chia sẻ tệp.");
+    if (!live()) return;
+    const uri = localCopy(bytes, mime, id);
+    try {
+      if (live())
+        await Sharing.shareAsync(uri, {
+          mimeType: mime,
+          dialogTitle: "Lưu hoặc chia sẻ tệp",
+        });
+    } finally {
+      releaseLocal(uri);
+    }
+  }
 }

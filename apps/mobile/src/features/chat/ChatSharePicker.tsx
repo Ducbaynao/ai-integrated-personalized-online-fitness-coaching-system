@@ -134,13 +134,13 @@ export function ChatSharePicker({
         <>
           <SnapshotSections snapshot={preview.view.snapshot} />
           <AppButton
-            label={uncertain ? "Thử gửi lại" : "Xác nhận chia sẻ"}
+            label={uncertain ? "Thử gửi lại" : kind === "PLAN" ? "Gửi lịch" : "Xác nhận chia sẻ"}
             disabled={busy}
             onPress={() => void confirm()}
           />
           {!uncertain ? (
             <AppButton
-              label="Sửa lựa chọn"
+              label="Quay lại"
               variant="secondary"
               disabled={busy}
               onPress={() => setPreview(null)}

@@ -109,3 +109,15 @@ it.each([175, 103.6, 70.3, null])('publishes the displayed Web value without an 
     Object.defineProperty(Platform, 'OS', {configurable:true, value:previous});
   }
 });
+
+it('Web keyboard uses fractional steps and rejects retained actions after the session changes',()=>{
+ const previous=Platform.OS;Object.defineProperty(Platform,'OS',{configurable:true,value:'web'});
+ let current=true;const commit=jest.fn(),manual=jest.fn();let tree!:renderer.ReactTestRenderer;
+ try {
+  renderer.act(()=>{tree=renderer.create(<MetricRuler label="Cân nặng" value={70.3} min={20} max={500} disabled={false} isCurrent={()=>current} onPreviewLock={jest.fn()} onManual={manual} onCommit={commit}/>);});
+  const key=tree.root.findByProps({testID:'weight-ruler'}).props.onKeyDown;
+  renderer.act(()=>key({nativeEvent:{key:'ArrowRight'},preventDefault:jest.fn()}));expect(commit).toHaveBeenLastCalledWith(70.4);
+  renderer.act(()=>key({nativeEvent:{key:'Enter'},preventDefault:jest.fn()}));expect(manual).toHaveBeenCalledTimes(1);
+  current=false;renderer.act(()=>key({nativeEvent:{key:'ArrowRight'},preventDefault:jest.fn()}));expect(commit).toHaveBeenCalledTimes(1);
+ }finally{renderer.act(()=>tree.unmount());Object.defineProperty(Platform,'OS',{configurable:true,value:previous});}
+});

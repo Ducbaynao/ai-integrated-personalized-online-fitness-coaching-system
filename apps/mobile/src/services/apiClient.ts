@@ -290,7 +290,8 @@ export async function downloadAuthenticated(path: string, retried = false, live:
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Authorization: `Bearer ${accessToken ?? ''}`, 'Cache-Control': 'no-store' },
+      headers: { Authorization: `Bearer ${accessToken ?? ''}` },
+      cache: 'no-store',
     });
   } catch {
     throw new ApiError(0, 'Không thể kết nối mạng.');

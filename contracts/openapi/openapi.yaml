@@ -8377,6 +8377,29 @@ components:
           format: uuid
         timezone:
           type: string
+        version:
+          type: integer
+          description: Version 2 adds structured plan days; historical version 1 retains display sections.
+        days:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [date, items]
+            properties:
+              date: { type: string, format: date }
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [kind, lines]
+                  properties:
+                    kind: { type: string, enum: [WORKOUT, MEAL] }
+                    time: { type: string, nullable: true }
+                    title: { type: string, nullable: true }
+                    lines:
+                      type: array
+                      items: { type: string }
         sections:
           type: array
           items:
