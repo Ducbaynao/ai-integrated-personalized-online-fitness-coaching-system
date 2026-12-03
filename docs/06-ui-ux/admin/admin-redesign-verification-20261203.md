@@ -8,7 +8,7 @@ Six navigation groups: Tổng quan; Người dùng & HLV; Nội dung; Hỗ trợ
 
 ## Local automated checks
 
-- Frontend: 173 tests / 23 files pass; typecheck, build and lint pass. Vite reports a 557 KB main chunk; splitting remains a performance follow-up. Existing draft-page jsdom navigation/act warnings are not browser evidence.
+- Frontend: 174 tests / 24 files pass; typecheck, build and lint pass. Vite reports a 557 KB main chunk; splitting remains a performance follow-up. Existing draft-page jsdom navigation/act warnings are not browser evidence.
 - Backend: 104 relevant integration/unit tests passed across AdminOperationsIntegrationTest (5), AdminP2M2IntegrationTest (16), AdminSupportModerationAuditIntegrationTest (28), ContentManagementIntegrationTest (5), AiKnowledgeRetrievalIntegrationTest (16), AdminAiControllersUnitTest (7), AdminAiRunQueryServiceUnitTest (6), AdminTrainerApplicationControllerUnitTest (21). The governance subset (28 tests) also passed after final DTO-to-command cleanup; CI must be checked on the submitted head.
 - OpenAPI lint valid; UX documentation validator passes 18 required documents. No existing endpoint removed. Added repeatable role bootstrap assigns no existing user.
 
@@ -30,7 +30,7 @@ NOT RUN / BLOCKED in final real browser: final 1280/1024/768 viewport matrix, la
 
 ## Self-review changes
 
-Fixed permission-based route/menu visibility, self-target lifecycle controls, real pending HLV status, scoped query/cache keys, support timestamp/notes contract mismatch, stale AI request-type options, table overflow/toolbar overlap, focus-managed dialogs, correction source review invalidation, configuration serialization/conflict/replay, JSON-safe audit reasons, publish step-up/hash guard and private AI error/validator text redaction. Publish success no longer claims immediate retrieval readiness before indexing.
+Fixed permission-based route/menu visibility, self-target lifecycle controls, real pending HLV status, scoped query/cache keys, support timestamp/notes contract mismatch, stale AI request-type options, table overflow/toolbar overlap, focus-managed dialogs, correction source review invalidation, configuration serialization/conflict/replay, JSON-safe audit reasons, publish step-up/hash guard and private AI error/validator text redaction. New food drafts clear the previous selection’s provenance/nutrients; catalog navigation is disabled while a write is pending. Publish success no longer claims immediate retrieval readiness before indexing.
 
 Retained/deferred: existing authority/history/private-storage/scanner protections; all existing endpoints; manual retry/cancel and generic incident/secret/rollout editors require real domain commands/contracts before UI is added. No placeholder routes represent those deferred capabilities. No coaching edits or AI result apply/replay were introduced.
 

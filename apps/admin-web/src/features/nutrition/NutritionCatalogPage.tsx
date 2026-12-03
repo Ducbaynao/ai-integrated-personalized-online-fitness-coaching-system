@@ -33,6 +33,14 @@ export function NutritionCatalogPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
+  const resetDraft = () => {
+    if (busy) return
+    setSelected(null); setPending(null); setMessage(''); setReason('')
+    setFdcId(''); setRelease(''); setSourceDate(''); setName(''); setRecordVersion(''); setSourceUrl('')
+    setKcal(''); setProtein(''); setCarbs(''); setFat(''); setPortionLabel(''); setGramsPerServing(''); setGramsPerMl('')
+    setFactorSource(''); setMlFactorSource('')
+  }
+
   const load = (food: CatalogFood) => {
     setSelected(food); setFdcId(String(food.fdcId)); setRelease(food.sourceRelease)
     setSourceDate(food.sourceDate); setName(food.name); setRecordVersion(food.sourceRecordVersion)
@@ -123,10 +131,10 @@ export function NutritionCatalogPage() {
     {query.isError ? <button onClick={() => void query.refetch()}>Tải lại catalog</button> : null}
     {query.data?.items.length === 0 ? <p>Chưa có thực phẩm catalog.</p> : null}
     <div className="toolbar"><label className="toolbar-group">Tìm thực phẩm hoặc FDC ID<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} /></label><label className="toolbar-group">Trạng thái<select value={status} onChange={e=>{setStatus(e.target.value);setPage(0)}}><option value="">Tất cả</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã công bố</option><option value="RETIRED">Ngừng dùng</option></select></label></div>
-    <div className="surface table-surface"><div className="table-summary"><strong>{query.data?.total ?? '—'} thực phẩm có nguồn</strong><button className="button-secondary" onClick={() => { setSelected(null); setPending(null); setMessage('') }}>Tạo bản nháp mới</button></div><div className="table-scroll" role="region" aria-label="Danh mục thực phẩm" tabIndex={0}><table><thead><tr><th>Thực phẩm</th><th>Trạng thái</th><th>Nguồn</th><th>Phiên bản</th><th>Quản lý</th></tr></thead><tbody>{query.data?.items.map(food => <tr key={food.id}><td><strong>{food.name}</strong><small className="cell-detail">FDC {food.fdcId}</small></td><td><span className={`status-badge status-badge--${food.status.toLowerCase()}`}>{food.status}</span></td><td>{food.sourceName}<small className="cell-detail">{food.sourceRelease} · {food.sourceDate}</small></td><td>{food.revisionNumber}</td><td><button className="button-secondary" onClick={() => load(food)}>Xem và tạo revision</button></td></tr>)}</tbody></table></div>{query.data && query.data.totalPages > 1 && <div className="pagination"><button className="button-secondary" disabled={!page} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page+1} / {query.data.totalPages}</span><button className="button-secondary" disabled={page+1>=query.data.totalPages} onClick={()=>setPage(page+1)}>Trang sau</button></div>}</div>
+    <div className="surface table-surface"><div className="table-summary"><strong>{query.data?.total ?? '—'} thực phẩm có nguồn</strong><button className="button-secondary" disabled={busy} onClick={resetDraft}>Tạo bản nháp mới</button></div><div className="table-scroll" role="region" aria-label="Danh mục thực phẩm" tabIndex={0}><table><thead><tr><th>Thực phẩm</th><th>Trạng thái</th><th>Nguồn</th><th>Phiên bản</th><th>Quản lý</th></tr></thead><tbody>{query.data?.items.map(food => <tr key={food.id}><td><strong>{food.name}</strong><small className="cell-detail">FDC {food.fdcId}</small></td><td><span className={`status-badge status-badge--${food.status.toLowerCase()}`}>{food.status}</span></td><td>{food.sourceName}<small className="cell-detail">{food.sourceRelease} · {food.sourceDate}</small></td><td>{food.revisionNumber}</td><td><button className="button-secondary" disabled={busy} onClick={() => load(food)}>Xem và tạo revision</button></td></tr>)}</tbody></table></div>{query.data && query.data.totalPages > 1 && <div className="pagination"><button className="button-secondary" disabled={!page} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page+1} / {query.data.totalPages}</span><button className="button-secondary" disabled={page+1>=query.data.totalPages} onClick={()=>setPage(page+1)}>Trang sau</button></div>}</div>
     <div className="surface page-stack">
       <h2>{selected ? `Revision mới cho ${selected.name}` : 'Tạo thực phẩm từ nguồn USDA'}</h2>
-      {selected ? <button onClick={() => { setSelected(null); setPending(null); setMessage('') }}>Tạo food khác</button> : null}
+      {selected ? <button disabled={busy} onClick={resetDraft}>Tạo food khác</button> : null}
       <h3>Thông tin nguồn USDA</h3><div className="form-grid">
       {field('FDC ID', fdcId, setFdcId, Boolean(selected))}
       {field('Bản phát hành nguồn', release, setRelease, Boolean(selected))}
