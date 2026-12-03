@@ -55,6 +55,29 @@ function AdminActionDialogModal({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [busy, onCancel])
 
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !dialogRef.current) return
+      const nodes = [...dialogRef.current.querySelectorAll<HTMLElement>('button, input, textarea, select, [href]')]
+        .filter(node => !node.hasAttribute('disabled'))
+      const first = nodes[0], last = nodes.at(-1)
+      if (!first) { event.preventDefault(); dialogRef.current.focus(); return }
+      if (!dialogRef.current.contains(document.activeElement)) {
+        event.preventDefault(); (event.shiftKey ? last : first)?.focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus()
+      }
+    }
+    document.addEventListener('keydown', trapFocus)
+    return () => {
+      document.removeEventListener('keydown', trapFocus)
+      if (previous?.isConnected) previous.focus()
+    }
+  }, [])
+
   const isReasonValid = reason.trim().length >= 5
   const isPasswordValid = password.trim().length > 0
   const canSubmit = isReasonValid && isPasswordValid && !busy
@@ -76,6 +99,7 @@ function AdminActionDialogModal({
     >
       <div
         ref={dialogRef}
+        tabIndex={-1}
         className="confirmation-dialog"
         role="alertdialog"
         aria-modal="true"

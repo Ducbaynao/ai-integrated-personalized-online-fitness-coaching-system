@@ -726,7 +726,7 @@ function DetailState({
 }
 
 function BackButton({ onBack }: { onBack: () => void }) {
-  return <button className="back-button" onClick={onBack}>← Quay lại danh sách</button>
+  return <button className="back-button" onClick={onBack}>Quay lại danh sách</button>
 }
 
 function DetailField({ label, value }: { label: string; value: string | null }) {

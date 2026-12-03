@@ -57,6 +57,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         JacksonConfig.class
 })
 class AdminTrainerApplicationControllerUnitTest {
+    @MockitoBean private com.fitnesscoaching.platform.modules.user.application.port.in.UserDirectoryQuery userDirectory;
     @MockitoBean
     private com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQuery userRoleQuery;
 

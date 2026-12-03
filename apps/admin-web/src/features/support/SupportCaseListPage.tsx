@@ -1,17 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ManagedDialog } from '../../components/ManagedDialog.tsx'
+import { useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supportApi } from '../../services/supportModerationAuditApi.ts'
-import type { SupportCaseSummary } from '../../types/supportModerationAudit.ts'
 
 export function SupportCaseListPage() {
-  const [cases, setCases] = useState<SupportCaseSummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [statusFilter, setStatusFilter] = useState('')
+  const [urlParams] = useSearchParams()
+  const [statusFilter, setStatusFilter] = useState(() => urlParams.get('status') ?? '')
   const [priorityFilter, setPriorityFilter] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
 
   // Create case modal
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -23,29 +22,12 @@ export function SupportCaseListPage() {
   const [submitting, setSubmitting] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
 
-  const loadData = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await supportApi.getSupportCases({
-        status: statusFilter || undefined,
-        priority: priorityFilter || undefined,
-        search: search.trim() || undefined,
-        page,
-        size: 15,
-      })
-      setCases(res.content)
-      setTotalPages(res.totalPages)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void loadData()
-  }, [statusFilter, priorityFilter, page])
+  const query = useQuery({ queryKey: ['cases-SupportCaseListPage', page, statusFilter, priorityFilter, search], queryFn: () => supportApi.getSupportCases({ status: statusFilter || undefined, priority: priorityFilter || undefined, search: search.trim() || undefined, page, size: 15 }), retry: false })
+  const cases = query.data?.content ?? []
+  const loading = query.isPending
+  const error = query.error?.message
+  const totalPages = query.data?.totalPages ?? 0
+  const loadData = () => query.refetch()
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,8 +63,8 @@ export function SupportCaseListPage() {
     <div className="support-case-list-page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h2>Quản lý yêu cầu hỗ trợ (Support Cases)</h2>
-          <p style={{ color: '#6b7280' }}>
+          <h1>Yêu cầu hỗ trợ</h1>
+          <p style={{ color: 'var(--color-text-muted)' }}>
             Theo dõi, xử lý và phân công các phiếu khiếu nại, hỗ trợ kỹ thuật và điều chỉnh tài khoản của người dùng.
           </p>
         </div>
@@ -133,14 +115,14 @@ export function SupportCaseListPage() {
       </form>
 
       {loading && <p>Đang tải danh sách phiếu hỗ trợ...</p>}
-      {error && <div className="error-message" style={{ color: '#dc2626' }}>{error}</div>}
+      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
 
       {!loading && !error && cases.length === 0 && (
         <p>Không tìm thấy phiếu hỗ trợ nào phù hợp.</p>
       )}
 
       {!loading && !error && cases.length > 0 && (
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ textAlign: 'left', borderBottom: '2px solid #e5e7eb' }}>
               <th style={{ padding: '0.75rem' }}>Mã phiếu</th>
@@ -194,7 +176,7 @@ export function SupportCaseListPage() {
                     style={{
                       color:
                         c.priority === 'CRITICAL' || c.priority === 'HIGH'
-                          ? '#dc2626'
+                          ? 'var(--color-danger)'
                           : '#4b5563',
                       fontWeight: c.priority === 'CRITICAL' ? 'bold' : 'normal',
                     }}
@@ -214,7 +196,7 @@ export function SupportCaseListPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {totalPages > 1 && (
@@ -230,7 +212,7 @@ export function SupportCaseListPage() {
       )}
 
       {showCreateModal && (
-        <div
+        <ManagedDialog
           role="dialog"
           aria-modal="true"
           style={{
@@ -253,11 +235,11 @@ export function SupportCaseListPage() {
             }}
           >
             <h3>Tạo phiếu hỗ trợ mới</h3>
-            {modalError && <p style={{ color: '#dc2626' }}>{modalError}</p>}
+            {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateCase(e)}>
               <div style={{ marginBottom: '1rem' }}>
-                <label>Requester User ID (UUID):</label>
-                <input
+                <label htmlFor="SupportCaseListPage-field-1">Requester User ID (UUID):</label>
+                <input id="SupportCaseListPage-field-1"
                   type="text"
                   required
                   style={{ width: '100%' }}
@@ -268,8 +250,8 @@ export function SupportCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Tiêu đề:</label>
-                <input
+                <label htmlFor="SupportCaseListPage-field-2">Tiêu đề:</label>
+                <input id="SupportCaseListPage-field-2"
                   type="text"
                   required
                   style={{ width: '100%' }}
@@ -280,8 +262,8 @@ export function SupportCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Nội dung chi tiết:</label>
-                <textarea
+                <label htmlFor="SupportCaseListPage-field-3">Nội dung chi tiết:</label>
+                <textarea id="SupportCaseListPage-field-3"
                   required
                   rows={4}
                   style={{ width: '100%' }}
@@ -293,8 +275,8 @@ export function SupportCaseListPage() {
 
               <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
                 <div style={{ flex: 1 }}>
-                  <label>Mức ưu tiên:</label>
-                  <select
+                  <label htmlFor="SupportCaseListPage-field-4">Mức ưu tiên:</label>
+                  <select id="SupportCaseListPage-field-4"
                     style={{ width: '100%' }}
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
@@ -306,8 +288,8 @@ export function SupportCaseListPage() {
                   </select>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label>Phân loại:</label>
-                  <select
+                  <label htmlFor="SupportCaseListPage-field-5">Phân loại:</label>
+                  <select id="SupportCaseListPage-field-5"
                     style={{ width: '100%' }}
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
@@ -335,7 +317,7 @@ export function SupportCaseListPage() {
               </div>
             </form>
           </div>
-        </div>
+        </ManagedDialog>
       )}
     </div>
   )

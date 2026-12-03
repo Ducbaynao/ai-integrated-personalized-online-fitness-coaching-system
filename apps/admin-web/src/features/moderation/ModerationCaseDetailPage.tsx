@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { moderationApi } from '../../services/supportModerationAuditApi.ts'
 import type { ModerationCaseDetail } from '../../types/supportModerationAudit.ts'
 
 export function ModerationCaseDetailPage() {
   const { caseId } = useParams<{ caseId: string }>()
-  const [detail, setDetail] = useState<ModerationCaseDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   // Status update
   const [newStatus, setNewStatus] = useState('')
@@ -20,28 +18,19 @@ export function ModerationCaseDetailPage() {
   const [actionBusy, setActionBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const loadCase = async () => {
-    if (!caseId) return
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await moderationApi.getModerationCaseDetail(caseId)
-      setDetail(res)
-      setNewStatus(res.summary.status)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const client = useQueryClient()
+  const queryKey = ['moderationApi-detail', caseId]
+  const query = useQuery({ queryKey, queryFn: () => moderationApi.getModerationCaseDetail(caseId!), enabled: Boolean(caseId), retry: false })
+  const detail = query.data
+  const loading = query.isPending
+  const error = query.error?.message
+  const setDetail = (data: ModerationCaseDetail) => client.setQueryData(queryKey, data)
+  const loadCase = () => query.refetch()
 
-  useEffect(() => {
-    void loadCase()
-  }, [caseId])
 
   const handleStatusUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !newStatus) return
+    if (!caseId || !newStatus || actionBusy) return
     setActionBusy(true)
     setActionError(null)
     try {
@@ -60,7 +49,7 @@ export function ModerationCaseDetailPage() {
 
   const handlePerformAction = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !actionReason.trim()) return
+    if (!caseId || !actionReason.trim() || actionBusy) return
     setActionBusy(true)
     setActionError(null)
     try {
@@ -81,14 +70,14 @@ export function ModerationCaseDetailPage() {
   }
 
   if (loading) return <div>Đang tải chi tiết case kiểm duyệt...</div>
-  if (error || !detail) return <div style={{ color: '#dc2626' }}>{error ?? 'Không tìm thấy case kiểm duyệt'}</div>
+  if (error || !detail) return <div style={{ color: 'var(--color-danger)' }}>{error ?? 'Không tìm thấy case kiểm duyệt'}</div>
 
   const { summary, actions } = detail
 
   return (
     <div className="moderation-case-detail-page">
       <div style={{ marginBottom: '1rem' }}>
-        <Link to="/moderation-cases">← Quay lại danh sách case kiểm duyệt</Link>
+        <Link to="/moderation-cases">Quay lại danh sách case kiểm duyệt</Link>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -97,7 +86,7 @@ export function ModerationCaseDetailPage() {
           <h4 style={{ margin: '0.25rem 0', color: '#374151' }}>
             Đối tượng: <strong>{summary.targetDisplayName ?? summary.targetId}</strong>
           </h4>
-          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+          <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
             Lý do ban đầu: {summary.createdReason}
           </span>
         </div>
@@ -117,12 +106,12 @@ export function ModerationCaseDetailPage() {
       </div>
 
       {actionError && (
-        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: '#dc2626', borderRadius: '4px', marginBottom: '1rem' }}>
+        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: 'var(--color-danger)', borderRadius: '4px', marginBottom: '1rem' }}>
           {actionError}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem' }}>
+      <div className="detail-columns" style={{ display: 'grid', gap: '1.5rem' }}>
         {/* Left Column: Append-only Action Log */}
         <div>
           <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
@@ -138,14 +127,14 @@ export function ModerationCaseDetailPage() {
                     borderRadius: '6px',
                     borderLeft: `4px solid ${
                       act.actionType === 'SUSPENSION' || act.actionType === 'DISABLE'
-                        ? '#dc2626'
+                        ? 'var(--color-danger)'
                         : act.actionType === 'WARNING'
                           ? '#f59e0b'
                           : '#10b981'
                     }`,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#6b7280' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
                     <strong>{act.actionType}</strong>
                     <span>{new Date(act.performedAt).toLocaleString()}</span>
                   </div>
@@ -166,8 +155,8 @@ export function ModerationCaseDetailPage() {
           <div className="card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
             <h4>Thực hiện hành động kiểm duyệt</h4>
             <form onSubmit={handlePerformAction} style={{ marginTop: '0.75rem' }}>
-              <label style={{ fontSize: '0.85rem' }}>Hành động:</label>
-              <select
+              <label htmlFor="ModerationCaseDetailPage-field-1" style={{ fontSize: '0.85rem' }}>Hành động:</label>
+              <select id="ModerationCaseDetailPage-field-1"
                 value={actionType}
                 onChange={(e) => setActionType(e.target.value)}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
@@ -180,8 +169,8 @@ export function ModerationCaseDetailPage() {
                 <option value="NO_ACTION">Không vi phạm / Đóng case (NO_ACTION)</option>
               </select>
 
-              <label style={{ fontSize: '0.85rem' }}>Lý do (bắt buộc):</label>
-              <textarea
+              <label htmlFor="ModerationCaseDetailPage-field-2" style={{ fontSize: '0.85rem' }}>Lý do (bắt buộc):</label>
+              <textarea id="ModerationCaseDetailPage-field-2"
                 placeholder="Nêu rõ lý do áp dụng chế tài..."
                 rows={3}
                 required
@@ -193,8 +182,8 @@ export function ModerationCaseDetailPage() {
 
               {(actionType === 'SUSPENSION' || actionType === 'DISABLE') && (
                 <div style={{ marginBottom: '0.5rem' }}>
-                  <label style={{ fontSize: '0.85rem', color: '#dc2626' }}>Mật khẩu Admin (Step-Up):</label>
-                  <input
+                  <label htmlFor="ModerationCaseDetailPage-field-3" style={{ fontSize: '0.85rem', color: 'var(--color-danger)' }}>Mật khẩu Admin (Step-Up):</label>
+                  <input id="ModerationCaseDetailPage-field-3"
                     type="password"
                     placeholder="Xác thực mật khẩu quản trị..."
                     value={stepUpPassword}
@@ -220,7 +209,7 @@ export function ModerationCaseDetailPage() {
             <h4>Chuyển trạng thái case</h4>
             <form onSubmit={handleStatusUpdate} style={{ marginTop: '0.75rem' }}>
               <select
-                value={newStatus}
+                value={newStatus || detail?.summary.status || ''}
                 onChange={(e) => setNewStatus(e.target.value)}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
@@ -238,7 +227,7 @@ export function ModerationCaseDetailPage() {
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
               />
-              <button type="submit" className="button-secondary" disabled={actionBusy || newStatus === summary.status}>
+              <button type="submit" className="button-secondary" disabled={actionBusy || !newStatus || newStatus === summary.status}>
                 Cập nhật trạng thái
               </button>
             </form>

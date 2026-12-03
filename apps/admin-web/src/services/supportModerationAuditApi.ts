@@ -11,6 +11,7 @@ import type {
   ExecuteDataCorrectionRequest,
   ModerationAction,
   ModerationCaseDetail,
+  ModerationCaseSummary,
   ModerationCasePageResponse,
   PerformModerationActionRequest,
   PrivilegedAccess,
@@ -18,6 +19,7 @@ import type {
   RequestPrivilegedAccessDto,
   RevokePrivilegedAccessDto,
   SupportCaseDetail,
+  SupportCaseSummary,
   SupportCasePageResponse,
   UpdateModerationStatusRequest,
   UpdateSupportCaseStatusRequest,
@@ -48,7 +50,7 @@ export const supportApi = {
     apiRequest<SupportCaseDetail>(`/admin/support-cases/${caseId}`),
 
   createSupportCase: (payload: CreateSupportCaseRequest) =>
-    apiRequest<SupportCaseDetail>(`/admin/support-cases`, {
+    apiRequest<SupportCaseSummary>(`/admin/support-cases`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -95,7 +97,7 @@ export const moderationApi = {
     apiRequest<ModerationCaseDetail>(`/admin/moderation-cases/${caseId}`),
 
   createModerationCase: (payload: CreateModerationCaseRequest) =>
-    apiRequest<ModerationCaseDetail>(`/admin/moderation-cases`, {
+    apiRequest<ModerationCaseSummary>(`/admin/moderation-cases`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -173,6 +175,9 @@ export const dataCorrectionApi = {
 
   getCorrectionDetail: (correctionId: string) =>
     apiRequest<DataCorrection>(`/admin/data-corrections/${correctionId}`),
+
+  previewCorrection: (payload: ExecuteDataCorrectionRequest) =>
+    apiRequest<DataCorrection>('/admin/data-corrections/preview', { method: 'POST', body: JSON.stringify(payload) }),
 
   executeCorrection: (payload: ExecuteDataCorrectionRequest) =>
     apiRequest<DataCorrection>(`/admin/data-corrections`, {

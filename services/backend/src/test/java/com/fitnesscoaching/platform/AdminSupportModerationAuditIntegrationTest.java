@@ -1999,4 +1999,34 @@ class AdminSupportModerationAuditIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"));
     }
+
+    @Test
+    void correctionPreviewIsScopedReadOnlyAndSourceChangesRequireNewReview() throws Exception {
+        UUID admin = createAdmin("preview-admin@example.test");
+        UUID target = createUser("preview-target@example.test", "Before Preview");
+        UUID other = createUser("preview-other@example.test", "Other User");
+        UUID supportCase = UUID.randomUUID(), grant = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.support_cases(id,case_number,requester_id,subject,description,priority,status,opened_at,updated_at) VALUES(?,'SUP-PREVIEW',?,'Correction','Synthetic QA','MEDIUM','OPEN',now(),now())",supportCase,target);
+        jdbcTemplate.update("INSERT INTO fitness.privileged_data_access_requests(id,requested_by_admin_id,approved_by_admin_id,target_user_id,purpose,access_scope,reason,related_support_case_id,status,requested_at,approved_at,opened_at,expires_at) VALUES(?,?,?,?,'DATA_CORRECTION','{\"domains\":[\"USER_PROFILE\"]}'::jsonb,'Synthetic preview',?,'ACTIVE',now(),now(),now(),now()+interval '1 hour')",grant,admin,admin,target,supportCase);
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("supportCaseId",supportCase); body.put("targetType","USER_PROFILE");body.put("targetId",target);
+        body.put("reason","Synthetic source correction"); body.put("proposedData",Map.of("displayName","After Preview")); body.put("privilegedAccessRequestId",grant);
+        String preview = mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.appliedAt").isEmpty()).andReturn().getResponse().getContentAsString();
+        assertThat(jdbcTemplate.queryForObject("SELECT display_name FROM fitness.users WHERE id=?",String.class,target)).isEqualTo("Before Preview");
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.data_correction_actions WHERE target_id=?",Long.class,target)).isZero();
+        assertThat(objectMapper.readTree(preview).get("beforeDataJson").asText()).contains("Before Preview");
+        body.put("expectedBeforeDataJson",objectMapper.readTree(preview).get("beforeDataJson").asText()); body.put("stepUpPassword",DEFAULT_PASSWORD);
+        jdbcTemplate.update("UPDATE fitness.users SET display_name='Competing Edit',updated_at=clock_timestamp() WHERE id=?",target);
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isConflict());
+        String fresh = mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        body.put("expectedBeforeDataJson",objectMapper.readTree(fresh).get("beforeDataJson").asText());
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.data_correction_actions WHERE target_id=?",Long.class,target)).isEqualTo(1);
+        body.put("targetId",other);
+        mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isForbidden());
+        body.put("targetId",target); jdbcTemplate.update("UPDATE fitness.privileged_data_access_requests SET opened_at=now()-interval '2 minutes', expires_at=now()-interval '1 minute' WHERE id=?",grant);
+        mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isForbidden());
+    }
 }

@@ -78,3 +78,7 @@ Component sizing triển khai trong `spacing.ts`: button 48/54 px (min-height), 
 
 
 GymStar3.10 coach ring tokens (`colors.coachRing`): top gold `#FFCF64`, right pink `#FF85BD`, bottom green `#A7E287`, left teal `#72D8D5`. Native borders use four colored sides to retain the owner-provided multicolor HLV cue without a Web-only conic gradient. The ring is decorative; the eligibility label comes from actual canCoach and grants no relationship authority. Browser/native comparison remains pending.
+
+## Admin Web GymStar — owner extension 03/12/2026
+
+Admin desktop uses `"Segoe UI", Arial, sans-serif`, light canvas `#FAF9FD`, accent `#7055DB`, ink `#25223A`, muted text `#6F6B80` (stronger contrast for small text), border `#EEEDF3`, white surfaces. CSS source: `apps/admin-web/src/index.css`. This explicit owner decision supersedes legacy Admin blue/Inter and the historical typography above for this surface. PDF fonts and Mobile are unaffected. Controls have 44px minimum height, visible purple focus, 8/12/18px radii and 8/12/16/24/32px spacing. Status colors convey named states alongside text.

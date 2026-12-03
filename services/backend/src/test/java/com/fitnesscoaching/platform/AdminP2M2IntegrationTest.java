@@ -212,6 +212,7 @@ class AdminP2M2IntegrationTest {
                 ON CONFLICT (user_id, role_id) DO UPDATE SET revoked_at = NULL
                 """, ADMIN_USER_ID, ADMIN_USER_ID);
 
+        jdbcTemplate.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='OPERATIONS_ADMIN' ON CONFLICT(user_id,role_id) DO UPDATE SET revoked_at=NULL", ADMIN_USER_ID);
         seedUser(STUDENT_USER_ID, "student@platform.local", "STUDENT", "ACTIVE");
         seedUser(TRAINER_USER_ID, "trainer@platform.local", "TRAINER", "ACTIVE");
         seedUser(SUSPENDED_USER_ID, "suspended@platform.local", "STUDENT", "SUSPENDED");
@@ -227,6 +228,13 @@ class AdminP2M2IntegrationTest {
         sampleDocId = UUID.randomUUID();
         sampleVersionId = UUID.randomUUID();
         seedKnowledgeCorpus(sampleDocId, sampleVersionId);
+    }
+
+    private ToggleAiFeatureApiRequest governedToggle(boolean enabled, String reason) {
+        var state = jdbcTemplate.queryForMap("SELECT enabled,updated_at FROM fitness.feature_flags WHERE code='F01_GENERAL_KNOWLEDGE'");
+        UUID stepUp = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.step_up_authentications(id,user_id,action_code,status,initiated_at,verified_at,expires_at) VALUES(?,?,'SYSTEM_CONFIG_MANAGE','VERIFIED',now(),now(),now()+interval '5 minutes')", stepUp, ADMIN_USER_ID);
+        return new ToggleAiFeatureApiRequest(enabled, reason, (Boolean) state.get("enabled"), ((java.sql.Timestamp) state.get("updated_at")).toInstant(), null, stepUp);
     }
 
     private void seedUser(UUID userId, String email, String roleCode, String status) {
@@ -324,7 +332,7 @@ class AdminP2M2IntegrationTest {
     @Test
     @DisplayName("A3. Student user attempting to toggle F01 Kill Switch returns 403 Forbidden")
     void student_toggleKillSwitch_returns403() throws Exception {
-        ToggleAiFeatureApiRequest req = new ToggleAiFeatureApiRequest(false, "Unauthorized attempt");
+        ToggleAiFeatureApiRequest req = new ToggleAiFeatureApiRequest(false, "Unauthorized attempt", true, null, null, null);
         mockMvc.perform(post("/api/v1/admin/ai/features/f01/toggle")
                         .header("Authorization", bearer(STUDENT_USER_ID, "STUDENT"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -380,7 +388,7 @@ class AdminP2M2IntegrationTest {
         assertThat(reviewCount).isEqualTo(1);
 
         // 3. Publish version -> ACTIVE (activated_at populated)
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + sampleVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + sampleVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_USER_ID, sampleVersionId))
                         .header("Authorization", bearer(ADMIN_USER_ID, "ADMIN")))
                 .andExpect(status().isOk());
 
@@ -568,7 +576,7 @@ class AdminP2M2IntegrationTest {
     @DisplayName("E. Kill Switch F01: Toggle OFF stops new queries (503, 0 provider calls); Toggle ON resumes")
     void killSwitch_toggleOffAndOn_realWireVerification() throws Exception {
         // 1. Toggle OFF via Admin API
-        ToggleAiFeatureApiRequest disableReq = new ToggleAiFeatureApiRequest(false, "Emergency maintenance");
+        ToggleAiFeatureApiRequest disableReq = governedToggle(false, "Emergency maintenance");
         mockMvc.perform(post("/api/v1/admin/ai/features/f01/toggle")
                         .header("Authorization", bearer(ADMIN_USER_ID, "ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -615,7 +623,7 @@ class AdminP2M2IntegrationTest {
         assertThat(correlationRuns).isEqualTo(0);
 
         // 3. Toggle ON via Admin API
-        ToggleAiFeatureApiRequest enableReq = new ToggleAiFeatureApiRequest(true, "Maintenance concluded");
+        ToggleAiFeatureApiRequest enableReq = governedToggle(true, "Maintenance concluded");
         mockMvc.perform(post("/api/v1/admin/ai/features/f01/toggle")
                         .header("Authorization", bearer(ADMIN_USER_ID, "ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -725,7 +733,7 @@ class AdminP2M2IntegrationTest {
     @DisplayName("G2. Real HTTP network client toggles F01 via Tomcat TCP socket (200 OK, audit persisted)")
     void networkClient_adminToggleF01_returns200() throws Exception {
         java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
-        String jsonBody = objectMapper.writeValueAsString(new ToggleAiFeatureApiRequest(true, "Tomcat socket live toggle"));
+        String jsonBody = objectMapper.writeValueAsString(governedToggle(false, "Tomcat socket live toggle"));
 
         java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
                 .uri(java.net.URI.create("http://127.0.0.1:" + serverPort + "/api/v1/admin/ai/features/f01/toggle"))
@@ -738,7 +746,7 @@ class AdminP2M2IntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         JsonNode root = objectMapper.readTree(response.body());
-        assertThat(root.get("enabled").asBoolean()).isTrue();
+        assertThat(root.get("enabled").asBoolean()).isFalse();
     }
 
     @Test
@@ -777,5 +785,26 @@ class AdminP2M2IntegrationTest {
                 .build();
         java.net.http.HttpResponse<String> studentResp = client.send(studentReq, java.net.http.HttpResponse.BodyHandlers.ofString());
         assertThat(studentResp.statusCode()).isEqualTo(403);
+    }
+
+    private String publicationBody(UUID actor, UUID version) {
+        UUID stepUp=UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.step_up_authentications(id,user_id,action_code,status,initiated_at,verified_at,expires_at) VALUES(?,?,'KNOWLEDGE_PUBLISH','VERIFIED',now(),now(),now()+interval '5 minutes')",stepUp,actor);
+        String hash=jdbcTemplate.queryForObject("SELECT content_hash FROM fitness.knowledge_versions WHERE id=?",String.class,version);
+        return objectMapper.writeValueAsString(Map.of("reason","Synthetic publication review","expectedContentHash",hash,"stepUpAuthenticationId",stepUp.toString()));
+    }
+
+    @Test
+    void knowledgePublicationRequiresReviewedHashAndStepUpBeforeChangingLifecycle() throws Exception {
+        var body = new java.util.HashMap<String,Object>();
+        body.put("reason", "Synthetic publication review"); body.put("expectedContentHash", "dummyhash123");
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/"+sampleVersionId+"/publish")
+                .header("Authorization",bearer(ADMIN_USER_ID,"ADMIN")).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))).andExpect(status().isForbidden());
+        body.put("expectedContentHash", "outdated-content");
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/"+sampleVersionId+"/publish")
+                .header("Authorization",bearer(ADMIN_USER_ID,"ADMIN")).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body))).andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT status::text FROM fitness.knowledge_versions WHERE id=?",String.class,sampleVersionId)).isEqualTo("DRAFT");
     }
 }

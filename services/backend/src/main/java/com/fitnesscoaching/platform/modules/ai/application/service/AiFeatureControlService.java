@@ -101,7 +101,8 @@ public class AiFeatureControlService implements AiFeatureControlUseCase {
 
         String sanitizedReason = reason != null ? reason.trim() : "";
         String beforeJson = "{\"featureCode\":\"" + F01_FEATURE_CODE + "\",\"enabled\":" + beforeEnabled + "}";
-        String afterJson = "{\"featureCode\":\"" + F01_FEATURE_CODE + "\",\"enabled\":" + enabled + ",\"reason\":\"" + sanitizedReason.replace("\"", "\\\"") + "\"}";
+        String afterJson = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(
+                java.util.Map.of("featureCode", F01_FEATURE_CODE, "enabled", enabled, "reason", sanitizedReason));
 
         auditService.recordAudit(AuditRecord.builder()
                 .actorUserId(actorId)

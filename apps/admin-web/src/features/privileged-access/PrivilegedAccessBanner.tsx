@@ -1,109 +1,97 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useLocation } from 'react-router-dom'
 import { privilegedAccessApi } from '../../services/supportModerationAuditApi.ts'
-import type { PrivilegedAccess } from '../../types/supportModerationAudit.ts'
-
 export function PrivilegedAccessBanner() {
-  const [activeAccess, setActiveAccess] = useState<PrivilegedAccess | null>(null)
-  const [revoking, setRevoking] = useState(false)
-  const [showRevokeInput, setShowRevokeInput] = useState(false)
-  const [revokeReason, setRevokeReason] = useState('')
-
-  const fetchActive = async () => {
-    try {
-      const active = await privilegedAccessApi.getActive()
-      setActiveAccess(active)
-    } catch {
-      setActiveAccess(null)
-    }
-  }
-
+  const location = useLocation()
+  const query = useQuery({
+    queryKey: ['active-privileged-access'],
+    queryFn: () => privilegedAccessApi.getActive(),
+    refetchInterval: 15000,
+    retry: false,
+  })
+  const { refetch } = query
   useEffect(() => {
-    void fetchActive()
-    const timer = setInterval(() => {
-      void fetchActive()
-    }, 15000)
-    return () => clearInterval(timer)
-  }, [])
-
-  if (!activeAccess || !activeAccess.currentlyActive) {
-    return null
-  }
-
-  const handleRevoke = async () => {
-    if (!revokeReason.trim()) return
-    setRevoking(true)
+    void refetch()
+  }, [location.pathname, refetch])
+  const [reason, setReason] = useState(''),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState('')
+  const access = query.data
+  if (!access?.currentlyActive)
+    return query.isError ? (
+      <div className="banner banner--danger" role="alert">
+        Không thể kiểm tra phiên đặc quyền. Không mở dữ liệu riêng tư cho tới
+        khi kiểm tra lại.{' '}
+        <button
+          className="button-secondary"
+          onClick={() => void query.refetch()}
+        >
+          Kiểm tra lại
+        </button>
+      </div>
+    ) : null
+  const revoke = async () => {
+    if (!reason.trim() || busy) return
+    setBusy(true)
+    setError('')
     try {
-      await privilegedAccessApi.revokeAccess(activeAccess.id, { reason: revokeReason.trim() })
-      setActiveAccess(null)
-      setShowRevokeInput(false)
-      setRevokeReason('')
-    } catch (err) {
-      alert('Không thể thu hồi phiên: ' + (err instanceof Error ? err.message : String(err)))
+      await privilegedAccessApi.revokeAccess(access.id, {
+        reason: reason.trim(),
+      })
+      setReason('')
+      await query.refetch()
+    } catch {
+      setError('Không thể thu hồi phiên. Kiểm tra lại kết nối và thử lại.')
     } finally {
-      setRevoking(false)
+      setBusy(false)
     }
   }
-
   return (
     <div
       role="alert"
-      className="privileged-access-banner"
-      style={{
-        backgroundColor: '#7f1d1d',
-        color: '#fef2f2',
-        padding: '0.75rem 1.25rem',
-        borderRadius: '6px',
-        marginBottom: '1rem',
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '0.75rem',
-      }}
+      className="banner banner--neutral privileged-access-banner"
     >
-      <div>
-        <strong>⚠️ PHIÊN TRUY CẬP ĐẶC QUYỀN ĐANG HOẠT ĐỘNG</strong>
-        <div style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
-          Mục đích: {activeAccess.purpose} | Đối tượng: {activeAccess.targetUserName ?? activeAccess.targetUserId} | Hết hạn lúc:{' '}
-          {activeAccess.expiresAt ? new Date(activeAccess.expiresAt).toLocaleTimeString() : 'N/A'}
+      <div className="section-header-row">
+        <div>
+          <strong>Phiên truy cập đặc quyền</strong>
+          <p>
+            Mục đích: {access.purpose} · Đối tượng:{' '}
+            {access.targetUserName ?? access.targetUserId}
+          </p>
+          <p className="small">
+            Phạm vi: {access.accessScopeJson ?? 'Theo quyền đã cấp'} · Hết hạn:{' '}
+            {access.expiresAt
+              ? new Date(access.expiresAt).toLocaleString('vi-VN')
+              : 'Chưa xác định'}
+          </p>
         </div>
+        <Link to="/privileged-access">Chi tiết quyền truy cập</Link>
       </div>
-
-      {!showRevokeInput ? (
-        <button
-          type="button"
-          className="button-secondary"
-          style={{ backgroundColor: '#fff', color: '#7f1d1d', fontWeight: 'bold' }}
-          onClick={() => setShowRevokeInput(true)}
-        >
-          Thu hồi phiên ngay
-        </button>
-      ) : (
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+      <form
+        className="inline-actions"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void revoke()
+        }}
+      >
+        <label className="form-field">
+          Lý do thu hồi
           <input
-            type="text"
-            placeholder="Lý do thu hồi..."
-            value={revokeReason}
-            onChange={(e) => setRevokeReason(e.target.value)}
-            style={{ padding: '0.4rem 0.6rem', borderRadius: '4px', border: '1px solid #ccc' }}
+            required
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
           />
-          <button
-            type="button"
-            className="button-danger"
-            disabled={revoking || !revokeReason.trim()}
-            onClick={() => void handleRevoke()}
-          >
-            {revoking ? 'Đang thu hồi...' : 'Xác nhận thu hồi'}
-          </button>
-          <button
-            type="button"
-            className="button-secondary"
-            disabled={revoking}
-            onClick={() => setShowRevokeInput(false)}
-          >
-            Hủy
-          </button>
-        </div>
+        </label>
+        <button className="button-danger" disabled={busy || !reason.trim()}>
+          {busy ? 'Đang thu hồi…' : 'Thu hồi phiên'}
+        </button>
+      </form>
+      {(error || query.isError) && (
+        <p className="form-error">
+          {error ||
+            'Chưa kiểm tra lại được phiên; kiểm tra quyền trước khi truy cập.'}
+        </p>
       )}
     </div>
   )

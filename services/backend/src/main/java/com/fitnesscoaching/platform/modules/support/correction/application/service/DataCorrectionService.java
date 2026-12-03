@@ -3,6 +3,7 @@ package com.fitnesscoaching.platform.modules.support.correction.application.serv
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
+import com.fitnesscoaching.platform.common.exception.ContentConflictException;
 import com.fitnesscoaching.platform.common.exception.InvalidLifecycleTransitionException;
 import com.fitnesscoaching.platform.common.exception.PrivilegedAccessNotFoundException;
 import com.fitnesscoaching.platform.common.exception.SupportCaseNotFoundException;
@@ -99,6 +100,15 @@ public class DataCorrectionService implements DataCorrectionUseCase {
 
     @Override
     public DataCorrectionModel executeCorrection(UUID adminUserId, ExecuteDataCorrectionRequest request) {
+        return processCorrection(adminUserId, request, false);
+    }
+
+    @Override
+    public DataCorrectionModel previewCorrection(UUID adminUserId, ExecuteDataCorrectionRequest request) {
+        return processCorrection(adminUserId, request, true);
+    }
+
+    private DataCorrectionModel processCorrection(UUID adminUserId, ExecuteDataCorrectionRequest request, boolean preview) {
         verifyAdminAccess(adminUserId, "DATA_CORRECTION_EXECUTE");
 
         if (request.reason() == null || request.reason().isBlank()) {
@@ -132,7 +142,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
         String targetType = request.targetType().trim().toUpperCase();
         verifyAccessScope(privAccess.accessScopeJson(), targetType);
 
-        UUID stepUpId = adminStepUpService.resolveOrVerifyStepUp(adminUserId, "DATA_CORRECTION", request.stepUpPassword(), request.stepUpAuthenticationId());
+        UUID stepUpId = preview ? null : adminStepUpService.resolveOrVerifyStepUp(adminUserId, "DATA_CORRECTION", request.stepUpPassword(), request.stepUpAuthenticationId());
 
         Map<String, Object> beforeDataMap = new HashMap<>();
         Map<String, Object> appliedDataMap = new HashMap<>();
@@ -171,6 +181,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
             }
 
             beforeDataMap.putAll(existing);
+            if (!preview && request.expectedBeforeDataJson() != null) verifySnapshot(existing, request.expectedBeforeDataJson());
 
             Object valObj = request.proposedData().get("value");
             if (valObj == null) {
@@ -182,7 +193,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
             } catch (NumberFormatException e) {
                 throw new ApplicationValidationException("Proposed measurement value must be numeric");
             }
-            if (newValue <= 0) {
+            if (!Double.isFinite(newValue) || newValue <= 0) {
                 throw new ApplicationValidationException("Proposed measurement value must be greater than zero");
             }
 
@@ -213,11 +224,14 @@ public class DataCorrectionService implements DataCorrectionUseCase {
                     : now;
 
             UUID newMeasurementId = UUID.randomUUID();
+            if (!preview) {
             persistence.insertCorrectedMeasurement(newMeasurementId, studentId, metricDefId, newValue, targetUnitId, sourceId, measuredAt, request.reason().trim(), now);
 
             int updated = persistence.markMeasurementSuperseded(request.targetId(), newMeasurementId);
             if (updated == 0) {
                 throw new InvalidLifecycleTransitionException("Concurrent conflict: measurement already superseded");
+            }
+
             }
 
             appliedDataMap.put("newMeasurementId", newMeasurementId);
@@ -258,6 +272,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
                     .orElseThrow(() -> new ApplicationValidationException("User record not found: " + request.targetId()));
 
             beforeDataMap.putAll(existing);
+            if (!preview && request.expectedBeforeDataJson() != null) verifySnapshot(existing, request.expectedBeforeDataJson());
 
             Object displayNameObj = request.proposedData().get("displayName");
             if (displayNameObj == null || displayNameObj.toString().isBlank()) {
@@ -272,7 +287,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
                     ? request.proposedData().get("phoneNumber").toString().trim()
                     : (existing.get("phone_number") != null ? existing.get("phone_number").toString() : null);
 
-            persistence.updateUserProfile(request.targetId(), newDisplayName, newPhone, now);
+            if (!preview) persistence.updateUserProfile(request.targetId(), newDisplayName, newPhone, now);
 
             appliedDataMap.put("displayName", newDisplayName);
             appliedDataMap.put("phoneNumber", newPhone);
@@ -285,6 +300,15 @@ public class DataCorrectionService implements DataCorrectionUseCase {
         String proposedDataJson = toJson(request.proposedData());
         String appliedDataJson = toJson(appliedDataMap);
         String validationResultJson = "{\"status\":\"VALID\",\"validatedAt\":\"" + now + "\"}";
+
+        if (preview) {
+            auditService.recordAudit(AuditRecord.builder().actorUserId(adminUserId).actorRole("ADMIN")
+                    .action("PREVIEW_DATA_CORRECTION").targetType(targetType).targetId(request.targetId())
+                    .occurredAt(now).build());
+            return new DataCorrectionModel(null, request.supportCaseId(), supportCase.caseNumber(), targetType,
+                    request.targetId(), beforeDataJson, proposedDataJson, appliedDataJson,
+                    "{\"status\":\"PREVIEW_VALID\"}", adminUserId, null, null, null, now, null);
+        }
 
         UUID correctionId = UUID.randomUUID();
         persistence.insertCorrectionAction(
@@ -320,6 +344,14 @@ public class DataCorrectionService implements DataCorrectionUseCase {
 
         return persistence.findById(correctionId)
                 .orElseThrow(() -> new ApplicationValidationException("Data correction not found after insert: " + correctionId));
+    }
+
+    private void verifySnapshot(Map<String, Object> existing, String expected) {
+        try {
+            if (!objectMapper.readTree(toJson(existing)).equals(objectMapper.readTree(expected)))
+                throw new ContentConflictException("Source changed after preview. Review a new preview before applying.");
+        } catch (ContentConflictException ex) { throw ex; }
+        catch (Exception ex) { throw new ApplicationValidationException("Invalid correction preview snapshot"); }
     }
 
     private void verifyAccessScope(String accessScopeJson, String targetType) {

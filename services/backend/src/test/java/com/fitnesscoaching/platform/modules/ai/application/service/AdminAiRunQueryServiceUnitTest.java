@@ -234,4 +234,17 @@ class AdminAiRunQueryServiceUnitTest {
                 .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("lacks ADMIN or AI_RUN_VIEW authority");
     }
+
+    @Test
+    void providerErrorTextIsNotPartOfOperationalProjection() {
+        when(accountStatusQuery.getAccountStatus(adminId)).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        when(userRoleQuery.hasActiveRole(adminId, "ADMIN")).thenReturn(true);
+        var run = AiRun.builder().id(runId).status(AiRunStatus.FAILED).errorCode("AI_PROVIDER_ERROR")
+                .errorMessage("private patient question or provider secret").inputPayload("private input").build();
+        when(runRepository.findRuns(0, 10, null, null)).thenReturn(List.of(run));
+        when(runRepository.countRuns(null, null)).thenReturn(1L);
+        var result = service.listRuns(adminId, 0, 10, null, null);
+        assertThat(result.items().getFirst().errorMessage()).isNull();
+        assertThat(result.items().getFirst().errorCode()).isEqualTo("AI_PROVIDER_ERROR");
+    }
 }

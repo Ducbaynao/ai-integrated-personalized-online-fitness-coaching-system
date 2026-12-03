@@ -133,9 +133,9 @@ export const knowledgeApi = {
       body: JSON.stringify(input),
     }),
 
-  publishVersion: (versionId: string) =>
+  publishVersion: (versionId: string, input?: { reason: string; expectedContentHash: string; stepUpPassword: string }) =>
     apiRequest<void>(`/admin/content/knowledge/versions/${versionId}/publish`, {
-      method: 'POST',
+      method: 'POST', body: input ? JSON.stringify(input) : undefined,
     }),
 
   archiveVersion: (versionId: string, input?: ArchiveKnowledgeVersionInput) =>

@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/authContextValue.ts'
 import { useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,9 +17,12 @@ export function KnowledgeDetailPage() {
   const [searchParams] = useSearchParams()
   const listUrl = `/knowledge${searchParams.has('page') ? `?page=${encodeURIComponent(searchParams.get('page') ?? '0')}` : ''}`
   const client = useQueryClient()
+  const { user } = useAuth()
+  const allowed = (permission: string) => Boolean(user?.permissions.includes(permission))
 
   const [activeAction, setActiveAction] = useState<VersionAction | null>(null)
   const [actionReason, setActionReason] = useState('')
+  const [stepUpPassword,setStepUpPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [alertMessage, setAlertMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
 
@@ -74,9 +78,9 @@ export function KnowledgeDetailPage() {
           tone: 'success',
         })
       } else if (activeAction.kind === 'publish') {
-        await knowledgeApi.publishVersion(activeAction.version.id)
+        await knowledgeApi.publishVersion(activeAction.version.id, { reason: actionReason.trim(), expectedContentHash: activeAction.version.contentHash, stepUpPassword })
         setAlertMessage({
-          text: `Đã công bố (PUBLISH) phiên bản ${activeAction.version.versionLabel} thành công vào Knowledge Base sẵn sàng phục vụ AI.`,
+          text: `Đã công bố (PUBLISH) phiên bản ${activeAction.version.versionLabel} thành công. Kiểm tra tác vụ lập chỉ mục trước khi phục vụ AI.`,
           tone: 'success',
         })
       } else if (activeAction.kind === 'archive') {
@@ -107,6 +111,7 @@ export function KnowledgeDetailPage() {
       setActiveAction(null)
       setActionReason('')
     } finally {
+      setStepUpPassword('')
       setBusy(false)
     }
   }
@@ -115,7 +120,7 @@ export function KnowledgeDetailPage() {
     <section className="page-stack">
       <header className="page-header">
         <Link to={listUrl} className="back-link">
-          &larr; Danh sách tài liệu
+          Danh sách tài liệu
         </Link>
         <h1>{doc.title}</h1>
         <p>Mã tài liệu: <code>{doc.documentCode}</code></p>
@@ -166,7 +171,7 @@ export function KnowledgeDetailPage() {
         {versions.length === 0 ? (
           <p className="text-muted">Chưa có phiên bản nào cho tài liệu này.</p>
         ) : (
-          <table className="data-table" aria-label="Danh sách phiên bản tài liệu">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Danh sách phiên bản tài liệu">
             <thead>
               <tr>
                 <th>Phiên bản</th>
@@ -180,9 +185,9 @@ export function KnowledgeDetailPage() {
             </thead>
             <tbody>
               {versions.map((ver) => {
-                const canReview = ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW'
-                const canPublish = ver.status === 'DRAFT' || ver.status === 'APPROVED'
-                const canArchive = ver.status === 'ACTIVE' || ver.status === 'PUBLISHED'
+                const canReview = allowed('KNOWLEDGE_REVIEW') && (ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW')
+                const canPublish = allowed('KNOWLEDGE_PUBLISH') && (ver.status === 'DRAFT' || ver.status === 'APPROVED')
+                const canArchive = allowed('KNOWLEDGE_ARCHIVE') && (ver.status === 'ACTIVE' || ver.status === 'PUBLISHED')
 
                 return (
                   <tr key={ver.id}>
@@ -271,7 +276,7 @@ export function KnowledgeDetailPage() {
                 )
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -301,15 +306,17 @@ export function KnowledgeDetailPage() {
           }
           destructive={activeAction.kind === 'archive' || (activeAction.kind === 'review' && activeAction.decision === 'REJECTED')}
           busy={busy}
+          confirmDisabled={activeAction.kind === 'publish' && (!actionReason.trim() || !stepUpPassword)}
           onConfirm={() => void handleConfirmAction()}
           onCancel={() => {
             if (!busy) {
               setActiveAction(null)
+              setStepUpPassword('')
               setActionReason('')
             }
           }}
         >
-          {activeAction.kind !== 'publish' ? (
+          {(
             <div className="form-group">
               <label htmlFor="action-reason">Ghi chú / Lý do quyết định:</label>
               <textarea
@@ -321,7 +328,8 @@ export function KnowledgeDetailPage() {
                 disabled={busy}
               />
             </div>
-          ) : null}
+          )}
+          {activeAction.kind === 'publish' && <label className="form-field">Mật khẩu xác thực công bố<input type="password" autoComplete="current-password" value={stepUpPassword} onChange={e=>setStepUpPassword(e.target.value)} /></label>}
         </ConfirmationDialog>
       ) : null}
     </section>

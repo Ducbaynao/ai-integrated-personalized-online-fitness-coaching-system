@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ManagedDialog } from '../../components/ManagedDialog.tsx'
+import { useState } from 'react'
 import { privilegedAccessApi } from '../../services/supportModerationAuditApi.ts'
-import type { PrivilegedAccess } from '../../types/supportModerationAudit.ts'
 
 export function PrivilegedAccessPage() {
-  const [requests, setRequests] = useState<PrivilegedAccess[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
 
   // Create request modal state
   const [showModal, setShowModal] = useState(false)
@@ -22,27 +19,12 @@ export function PrivilegedAccessPage() {
   const [submitting, setSubmitting] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
 
-  const loadData = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await privilegedAccessApi.getRequests({
-        status: statusFilter || undefined,
-        page,
-        size: 15,
-      })
-      setRequests(res.content)
-      setTotalPages(res.totalPages)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void loadData()
-  }, [statusFilter, page])
+  const query = useQuery({ queryKey: ['requests-PrivilegedAccessPage', page, statusFilter], queryFn: () => privilegedAccessApi.getRequests({ status: statusFilter || undefined, page, size: 15 }), retry: false })
+  const requests = query.data?.content ?? []
+  const loading = query.isPending
+  const error = query.error?.message
+  const totalPages = query.data?.totalPages ?? 0
+  const loadData = () => query.refetch()
 
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -85,8 +67,8 @@ export function PrivilegedAccessPage() {
     <div className="privileged-access-page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h2>Quản trị quyền truy cập đặc quyền (Privileged Data Access)</h2>
-          <p style={{ color: '#6b7280' }}>
+          <h1>Truy cập đặc quyền</h1>
+          <p style={{ color: 'var(--color-text-muted)' }}>
             Giám sát, yêu cầu và thu hồi các phiên truy cập dữ liệu nhạy cảm của người dùng có kiểm soát và giới hạn thời gian.
           </p>
         </div>
@@ -116,14 +98,14 @@ export function PrivilegedAccessPage() {
       </div>
 
       {loading && <p>Đang tải dữ liệu...</p>}
-      {error && <div className="error-message" style={{ color: '#dc2626' }}>{error}</div>}
+      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
 
       {!loading && !error && requests.length === 0 && (
         <p>Không có yêu cầu truy cập đặc quyền nào.</p>
       )}
 
       {!loading && !error && requests.length > 0 && (
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ textAlign: 'left', borderBottom: '2px solid #e5e7eb' }}>
               <th style={{ padding: '0.75rem' }}>Mục đích</th>
@@ -140,7 +122,7 @@ export function PrivilegedAccessPage() {
               <tr key={req.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                 <td style={{ padding: '0.75rem' }}>
                   <strong>{req.purpose}</strong>
-                  <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>{req.reason}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{req.reason}</div>
                 </td>
                 <td style={{ padding: '0.75rem' }}>{req.requestedByAdminName ?? req.requestedByAdminId}</td>
                 <td style={{ padding: '0.75rem' }}>{req.targetUserName ?? req.targetUserId}</td>
@@ -176,7 +158,7 @@ export function PrivilegedAccessPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {totalPages > 1 && (
@@ -192,7 +174,7 @@ export function PrivilegedAccessPage() {
       )}
 
       {showModal && (
-        <div
+        <ManagedDialog
           role="dialog"
           aria-modal="true"
           style={{
@@ -215,11 +197,11 @@ export function PrivilegedAccessPage() {
             }}
           >
             <h3>Yêu cầu quyền truy cập đặc quyền</h3>
-            {modalError && <p style={{ color: '#dc2626' }}>{modalError}</p>}
+            {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateRequest(e)}>
               <div style={{ marginBottom: '1rem' }}>
-                <label>Target User ID (UUID):</label>
-                <input
+                <label htmlFor="PrivilegedAccessPage-field-1">Target User ID (UUID):</label>
+                <input id="PrivilegedAccessPage-field-1"
                   type="text"
                   required
                   style={{ width: '100%' }}
@@ -230,32 +212,26 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Mục đích:</label>
-                <select
+                <label htmlFor="PrivilegedAccessPage-field-2">Mục đích:</label>
+                <select id="PrivilegedAccessPage-field-2"
                   style={{ width: '100%' }}
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                 >
                   <option value="DATA_CORRECTION">Hiệu chỉnh dữ liệu (DATA_CORRECTION)</option>
-                  <option value="SUPPORT_INVESTIGATION">Điều tra hỗ trợ (SUPPORT_INVESTIGATION)</option>
-                  <option value="SECURITY_AUDIT">Kiểm tra bảo mật (SECURITY_AUDIT)</option>
+                  <option value="SUPPORT">Điều tra hỗ trợ (SUPPORT)</option>
+                  <option value="SECURITY">Kiểm tra bảo mật (SECURITY)</option>
                 </select>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Phạm vi (JSON):</label>
-                <input
-                  type="text"
-                  required
-                  style={{ width: '100%' }}
-                  value={accessScope}
-                  onChange={(e) => setAccessScope(e.target.value)}
-                />
+                <label htmlFor="PrivilegedAccessPage-field-3">Phạm vi truy cập:</label>
+                <select id="PrivilegedAccessPage-field-3" value={accessScope} onChange={e => setAccessScope(e.target.value)}><option value={'{"domains":["MEASUREMENT"]}'}>Số đo học viên</option><option value={'{"domains":["USER_PROFILE"]}'}>Thông tin hồ sơ tài khoản</option></select>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Lý do (bắt buộc):</label>
-                <textarea
+                <label htmlFor="PrivilegedAccessPage-field-4">Lý do (bắt buộc):</label>
+                <textarea id="PrivilegedAccessPage-field-4"
                   required
                   rows={3}
                   style={{ width: '100%' }}
@@ -266,8 +242,8 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Support Case ID (nếu có):</label>
-                <input
+                <label htmlFor="PrivilegedAccessPage-field-5">Support Case ID (nếu có):</label>
+                <input id="PrivilegedAccessPage-field-5"
                   type="text"
                   style={{ width: '100%' }}
                   value={relatedSupportCaseId}
@@ -276,8 +252,8 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Thời lượng (phút):</label>
-                <input
+                <label htmlFor="PrivilegedAccessPage-field-6">Thời lượng (phút):</label>
+                <input id="PrivilegedAccessPage-field-6"
                   type="number"
                   min={5}
                   max={240}
@@ -288,8 +264,8 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Mật khẩu quản trị viên (Step-Up):</label>
-                <input
+                <label htmlFor="PrivilegedAccessPage-field-7">Mật khẩu quản trị viên (Step-Up):</label>
+                <input id="PrivilegedAccessPage-field-7"
                   type="password"
                   required
                   style={{ width: '100%' }}
@@ -314,7 +290,7 @@ export function PrivilegedAccessPage() {
               </div>
             </form>
           </div>
-        </div>
+        </ManagedDialog>
       )}
     </div>
   )

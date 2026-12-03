@@ -1,17 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ManagedDialog } from '../../components/ManagedDialog.tsx'
+import { useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { moderationApi } from '../../services/supportModerationAuditApi.ts'
-import type { ModerationCaseSummary } from '../../types/supportModerationAudit.ts'
 
 export function ModerationCaseListPage() {
-  const [cases, setCases] = useState<ModerationCaseSummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [statusFilter, setStatusFilter] = useState('')
+  const [urlParams] = useSearchParams()
+  const [statusFilter, setStatusFilter] = useState(() => urlParams.get('status') ?? '')
   const [priorityFilter, setPriorityFilter] = useState('')
   const [targetTypeFilter, setTargetTypeFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
 
   // Create case modal
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -23,29 +22,12 @@ export function ModerationCaseListPage() {
   const [submitting, setSubmitting] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
 
-  const loadData = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await moderationApi.getModerationCases({
-        status: statusFilter || undefined,
-        priority: priorityFilter || undefined,
-        targetType: targetTypeFilter || undefined,
-        page,
-        size: 15,
-      })
-      setCases(res.content)
-      setTotalPages(res.totalPages)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void loadData()
-  }, [statusFilter, priorityFilter, targetTypeFilter, page])
+  const query = useQuery({ queryKey: ['cases-ModerationCaseListPage', page, statusFilter, priorityFilter, targetTypeFilter], queryFn: () => moderationApi.getModerationCases({ status: statusFilter || undefined, priority: priorityFilter || undefined, targetType: targetTypeFilter || undefined, page, size: 15 }), retry: false })
+  const cases = query.data?.content ?? []
+  const loading = query.isPending
+  const error = query.error?.message
+  const totalPages = query.data?.totalPages ?? 0
+  const loadData = () => query.refetch()
 
   const handleCreateCase = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,8 +57,8 @@ export function ModerationCaseListPage() {
     <div className="moderation-case-list-page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h2>Quản lý kiểm duyệt nội dung & vi phạm (Moderation Cases)</h2>
-          <p style={{ color: '#6b7280' }}>
+          <h1>Kiểm duyệt</h1>
+          <p style={{ color: 'var(--color-text-muted)' }}>
             Xử lý báo cáo vi phạm, cảnh cáo, tạm dừng hoặc vô hiệu hóa tài khoản và gỡ bỏ nội dung không phù hợp.
           </p>
         </div>
@@ -133,14 +115,14 @@ export function ModerationCaseListPage() {
       </div>
 
       {loading && <p>Đang tải danh sách case kiểm duyệt...</p>}
-      {error && <div className="error-message" style={{ color: '#dc2626' }}>{error}</div>}
+      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
 
       {!loading && !error && cases.length === 0 && (
         <p>Không có case kiểm duyệt nào.</p>
       )}
 
       {!loading && !error && cases.length > 0 && (
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ textAlign: 'left', borderBottom: '2px solid #e5e7eb' }}>
               <th style={{ padding: '0.75rem' }}>Đối tượng</th>
@@ -157,7 +139,7 @@ export function ModerationCaseListPage() {
               <tr key={c.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                 <td style={{ padding: '0.75rem' }}>
                   <strong>{c.targetType}</strong>
-                  <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
                     {c.targetDisplayName ?? c.targetId}
                   </div>
                 </td>
@@ -198,7 +180,7 @@ export function ModerationCaseListPage() {
                     style={{
                       color:
                         c.priority === 'CRITICAL' || c.priority === 'HIGH'
-                          ? '#dc2626'
+                          ? 'var(--color-danger)'
                           : '#4b5563',
                       fontWeight: c.priority === 'CRITICAL' ? 'bold' : 'normal',
                     }}
@@ -218,7 +200,7 @@ export function ModerationCaseListPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {totalPages > 1 && (
@@ -234,7 +216,7 @@ export function ModerationCaseListPage() {
       )}
 
       {showCreateModal && (
-        <div
+        <ManagedDialog
           role="dialog"
           aria-modal="true"
           style={{
@@ -257,11 +239,11 @@ export function ModerationCaseListPage() {
             }}
           >
             <h3>Tạo case kiểm duyệt mới</h3>
-            {modalError && <p style={{ color: '#dc2626' }}>{modalError}</p>}
+            {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateCase(e)}>
               <div style={{ marginBottom: '1rem' }}>
-                <label>Loại đối tượng vi phạm:</label>
-                <select
+                <label htmlFor="ModerationCaseListPage-field-1">Loại đối tượng vi phạm:</label>
+                <select id="ModerationCaseListPage-field-1"
                   style={{ width: '100%' }}
                   value={targetType}
                   onChange={(e) => setTargetType(e.target.value)}
@@ -273,8 +255,8 @@ export function ModerationCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Target ID (UUID):</label>
-                <input
+                <label htmlFor="ModerationCaseListPage-field-2">Target ID (UUID):</label>
+                <input id="ModerationCaseListPage-field-2"
                   type="text"
                   required
                   style={{ width: '100%' }}
@@ -285,8 +267,8 @@ export function ModerationCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Lý do vi phạm:</label>
-                <input
+                <label htmlFor="ModerationCaseListPage-field-3">Lý do vi phạm:</label>
+                <input id="ModerationCaseListPage-field-3"
                   type="text"
                   required
                   style={{ width: '100%' }}
@@ -297,8 +279,8 @@ export function ModerationCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Mức độ ưu tiên:</label>
-                <select
+                <label htmlFor="ModerationCaseListPage-field-4">Mức độ ưu tiên:</label>
+                <select id="ModerationCaseListPage-field-4"
                   style={{ width: '100%' }}
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
@@ -311,8 +293,8 @@ export function ModerationCaseListPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label>Ghi chú ban đầu:</label>
-                <textarea
+                <label htmlFor="ModerationCaseListPage-field-5">Ghi chú ban đầu:</label>
+                <textarea id="ModerationCaseListPage-field-5"
                   rows={3}
                   style={{ width: '100%' }}
                   value={notes}
@@ -336,7 +318,7 @@ export function ModerationCaseListPage() {
               </div>
             </form>
           </div>
-        </div>
+        </ManagedDialog>
       )}
     </div>
   )

@@ -53,7 +53,7 @@ export function KnowledgeListPage() {
       ) : null}
       {query.isSuccess && documents.length > 0 ? (
         <div className="surface">
-          <table className="data-table" aria-label="Danh sách tài liệu tri thức">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Danh sách tài liệu tri thức">
             <thead>
               <tr>
                 <th>Mã tài liệu</th>
@@ -99,7 +99,7 @@ export function KnowledgeListPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       ) : null}
       {query.isSuccess && (page > 0 || documents.length === PAGE_SIZE) ? <nav className="pagination" aria-label="Phân trang tri thức">

@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/authContextValue.ts'
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -9,6 +10,9 @@ import type { AccountStatus } from '../../types/userAdmin.ts'
 export function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>()
   const queryClient = useQueryClient()
+  const auth = useAuth()
+  const can = (permission: string) => Boolean(auth.user?.permissions.includes(permission))
+  const isSelf = auth.user?.id === userId
 
   // Dialog state
   const [activeDialog, setActiveDialog] = useState<
@@ -171,7 +175,7 @@ export function UserDetailPage() {
     )
   }
 
-  const availableRolesToAssign = ['TRAINER', 'STUDENT', 'ADMIN', 'CONTENT_ADMIN'].filter(
+  const availableRolesToAssign = ['TRAINER', 'STUDENT', 'ADMIN', 'CONTENT_ADMIN', 'OPERATIONS_ADMIN'].filter(
     (r) => !user.roles.includes(r)
   )
 
@@ -182,7 +186,7 @@ export function UserDetailPage() {
         <div>
           <nav className="breadcrumb" aria-label="Điều hướng phân cấp" style={{ marginBottom: '0.5rem' }}>
             <Link to="/users" className="button-link">
-              ← Danh sách người dùng
+              Danh sách người dùng
             </Link>
           </nav>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
@@ -237,7 +241,7 @@ export function UserDetailPage() {
       >
         <span style={{ fontWeight: 600, marginRight: '0.5rem' }}>Thao tác quản trị:</span>
 
-        {user.status === 'ACTIVE' ? (
+        {user.status === 'ACTIVE' && can('USER_SUSPEND') && !isSelf ? (
           <button
             type="button"
             className="button-warning"
@@ -250,7 +254,7 @@ export function UserDetailPage() {
           </button>
         ) : null}
 
-        {user.status === 'SUSPENDED' ? (
+        {user.status === 'SUSPENDED' && can('USER_SUSPEND') ? (
           <button
             type="button"
             className="button-primary"
@@ -263,7 +267,7 @@ export function UserDetailPage() {
           </button>
         ) : null}
 
-        {user.status !== 'DISABLED' ? (
+        {user.status !== 'DISABLED' && can('USER_DISABLE') && !isSelf ? (
           <button
             type="button"
             className="button-danger"
@@ -275,10 +279,10 @@ export function UserDetailPage() {
             Vô hiệu hóa vĩnh viễn
           </button>
         ) : (
-          <span className="badge badge-danger">Tài khoản đã bị vô hiệu hóa vĩnh viễn</span>
+          user.status === 'DISABLED' ? <span className="badge badge-danger">Tài khoản đã bị vô hiệu hóa vĩnh viễn</span> : null
         )}
 
-        {user.status !== 'DISABLED' ? (
+        {user.status !== 'DISABLED' && can('SESSION_REVOKE') ? (
           <button
             type="button"
             className="button-secondary"
@@ -339,7 +343,7 @@ export function UserDetailPage() {
                     {r}
                     <button
                       type="button"
-                      aria-label={`Thu hồi vai trò ${r}`}
+                      disabled={!can('USER_ROLE_MANAGE') || (isSelf && r === 'ADMIN')} aria-label={`Thu hồi vai trò ${r}`}
                       onClick={() => {
                         setTargetRole(r)
                         setActionError(null)
@@ -386,7 +390,7 @@ export function UserDetailPage() {
                 <button
                   type="button"
                   className="button-primary"
-                  disabled={!targetRole}
+                  disabled={!targetRole || !can('USER_ROLE_MANAGE')}
                   onClick={() => {
                     setActionError(null)
                     setActiveDialog('ASSIGN_ROLE')
@@ -486,7 +490,7 @@ export function UserDetailPage() {
         <h2>Lịch sử thay đổi trạng thái tài khoản (Status History)</h2>
         {user.statusHistory && user.statusHistory.length > 0 ? (
           <div className="table-responsive">
-            <table className="data-table" aria-label="Lịch sử trạng thái tài khoản">
+            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Lịch sử trạng thái tài khoản">
               <thead>
                 <tr>
                   <th scope="col">Thời gian</th>
@@ -519,7 +523,7 @@ export function UserDetailPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         ) : (
           <p className="text-muted">Chưa ghi nhận thay đổi trạng thái nào cho tài khoản này.</p>

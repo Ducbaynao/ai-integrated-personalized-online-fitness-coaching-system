@@ -1,72 +1,17 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DashboardPage } from './DashboardPage.tsx'
 import { userAdminApi } from '../../services/userAdminApi.ts'
-
-vi.mock('../../services/userAdminApi.ts', () => ({
-  userAdminApi: {
-    getDashboardSummary: vi.fn(),
-  },
-}))
-
+import { useAuth } from '../auth/authContextValue.ts'
+import { createCurrentUser } from '../../test/testData.ts'
+vi.mock('../auth/authContextValue.ts', () => ({ useAuth: vi.fn() }))
+vi.mock('../../services/userAdminApi.ts', () => ({ userAdminApi: { getDashboardSummary: vi.fn() } }))
+function show() { render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><DashboardPage /></MemoryRouter></QueryClientProvider>) }
 describe('DashboardPage', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('renders loading state initially', () => {
-    vi.mocked(userAdminApi.getDashboardSummary).mockReturnValue(new Promise(() => {}))
-
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>,
-    )
-
-    expect(screen.getByText('Đang tải dữ liệu tổng quan…')).toBeInTheDocument()
-  })
-
-  it('renders dashboard metrics and action required section when actions are pending', async () => {
-    vi.mocked(userAdminApi.getDashboardSummary).mockResolvedValueOnce({
-      pendingTrainerApplications: 4,
-      totalUsers: 150,
-      activeUsers: 130,
-      suspendedUsers: 3,
-      disabledUsers: 5,
-      pendingVerificationUsers: 12,
-    })
-
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>,
-    )
-
-    await waitFor(() => {
-      expect(screen.getByText('Công việc cần xử lý (Action Required)')).toBeInTheDocument()
-    })
-
-    expect(screen.getByText('Hồ sơ HLV chờ duyệt')).toBeInTheDocument()
-    expect(screen.getByText('4')).toBeInTheDocument()
-    expect(screen.getByText('Tài khoản đang tạm đình chỉ')).toBeInTheDocument()
-    expect(screen.getAllByText('3')).toHaveLength(2)
-    expect(screen.getByText('150')).toBeInTheDocument()
-    expect(screen.getByText('130')).toBeInTheDocument()
-  })
-
-  it('renders error panel when api call fails', async () => {
-    vi.mocked(userAdminApi.getDashboardSummary).mockRejectedValueOnce(new Error('Network error'))
-
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>,
-    )
-
-    await waitFor(() => {
-      expect(screen.getByText('Không thể tải bảng điều khiển')).toBeInTheDocument()
-    })
-    expect(screen.getByText('Network error')).toBeInTheDocument()
-  })
+ beforeEach(() => { vi.clearAllMocks(); vi.mocked(useAuth).mockReturnValue({status:'authenticated',user:createCurrentUser({permissions:['TRAINER_VERIFY']}),signIn:vi.fn(),signOut:vi.fn(),retryBootstrap:vi.fn()}) })
+ it('shows loading without fabricated counts', () => { vi.mocked(userAdminApi.getDashboardSummary).mockReturnValue(new Promise(()=>{}));show();expect(screen.getByText('Đang tải dữ liệu tổng quan…')).toBeInTheDocument();expect(screen.queryByText('0')).not.toBeInTheDocument() })
+ it('renders real account totals and authorized queue with filtered destination', async () => { vi.mocked(userAdminApi.getDashboardSummary).mockResolvedValue({pendingTrainerApplications:4,totalUsers:150,activeUsers:130,suspendedUsers:3,disabledUsers:5,pendingVerificationUsers:12});show();expect(await screen.findByText('150')).toBeInTheDocument();expect(screen.getByText('4')).toBeInTheDocument();expect(screen.getByRole('link',{name:'Mở hàng đợi'})).toHaveAttribute('href','/trainer-applications?status=PENDING');expect(screen.queryByText('Yêu cầu hỗ trợ mới')).not.toBeInTheDocument() })
+ it('keeps unavailable data unknown on API failure', async () => { vi.mocked(userAdminApi.getDashboardSummary).mockRejectedValue(new Error('Network error'));show();expect(await screen.findByText('Không thể tải bảng điều khiển')).toBeInTheDocument();expect(screen.queryByText('0')).not.toBeInTheDocument() })
 })

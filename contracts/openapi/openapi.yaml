@@ -771,6 +771,33 @@ paths:
         '403': { $ref: '#/components/responses/NutritionForbidden' }
         '404': { $ref: '#/components/responses/NutritionConcealed' }
         '409': { $ref: '#/components/responses/NutritionConflict' }
+  /admin/nutrition/catalog/foods/page:
+    get:
+      tags: [Admin Nutrition Catalog]
+      operationId: pageAdminNutritionCatalogFoods
+      summary: Search and paginate governed foods using CATALOG_MANAGE
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, PUBLISHED, RETIRED] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Matching foods, ordered by update time and id descending
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/NutritionCatalogFood' } }
+                  total: { type: integer, format: int64 }
+                  page: { type: integer }
+                  size: { type: integer }
+                  totalPages: { type: integer }
+        '400': { description: Invalid filter or pagination }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: Active ADMIN and CATALOG_MANAGE required }
+
   /admin/nutrition/catalog/foods:
     get:
       tags: [Nutrition Catalog]
@@ -6433,6 +6460,18 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, expectedContentHash]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 1000 }
+                expectedContentHash: { type: string }
+                stepUpPassword: { type: string, format: password, writeOnly: true }
+                stepUpAuthenticationId: { type: string, format: uuid }
       responses:
         '200':
           description: Version published successfully to ACTIVE
@@ -6863,6 +6902,50 @@ paths:
         '403': { $ref: '#/components/responses/AppointmentForbidden' }
         '404': { $ref: '#/components/responses/AppointmentConcealed' }
         '409': { $ref: '#/components/responses/AppointmentConflict' }
+  /admin/operations/{kind}:
+    get:
+      tags: [Admin AI Operations]
+      operationId: listAdminOperationalMetadata
+      summary: Read paginated operational metadata with SYSTEM_CONFIG_MANAGE
+      description: Active ADMIN and SYSTEM_CONFIG_MANAGE required. Jobs are knowledge processing records; deliveries omit content, recipient, device and provider identifiers. Media returns scan-state aggregates for nondeleted files. Health returns only PostgreSQL, object storage and scanner connection statuses; credentials and health details are excluded. No retry or cancel command is implied.
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [jobs, deliveries, media, health] } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Operational metadata observed from PostgreSQL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOperationalPage' }
+        '400': { description: Invalid source, filter or pagination }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: Active ADMIN and SYSTEM_CONFIG_MANAGE required }
+
+  /admin/data-corrections/preview:
+    post:
+      tags: [Admin Data Correction]
+      operationId: previewGovernedDataCorrection
+      summary: Validate a scoped correction and preview before and proposed after data
+      description: Requires DATA_CORRECTION_EXECUTE, an active matching DATA_CORRECTION grant and open support case. Performs the same validation as execution, audits preview and performs no domain mutation. Response id and appliedAt are null; validation is PREVIEW_VALID. Pass beforeDataJson as expectedBeforeDataJson when executing. Execution rechecks permissions, expiry and source under row lock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExecuteDataCorrectionRequest' }
+      responses:
+        '200':
+          description: Validated preview; no correction applied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataCorrectionResponse' }
+        '400': { description: Invalid proposed correction }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: Missing permission, scope or expired grant }
+        '404': { description: Source or support case not found }
+        '409': { description: Source lifecycle conflict }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -7330,6 +7413,28 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   schemas:
+    AdminOperationalRecord:
+      type: object
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        kind: { type: string }
+        status: { type: string }
+        attemptCount: { type: integer, nullable: true }
+        maxAttempts: { type: integer, nullable: true }
+        nextAttemptAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+        relatedId: { type: string, format: uuid, nullable: true }
+        count: { type: integer, format: int64, nullable: true }
+    AdminOperationalPage:
+      type: object
+      required: [items, total, page, size, totalPages, observedAt]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminOperationalRecord' } }
+        total: { type: integer, format: int64 }
+        page: { type: integer }
+        size: { type: integer }
+        totalPages: { type: integer }
+        observedAt: { type: string, format: date-time }
     AiAgentConversationSummary:
       type: object
       required: [conversationId, actorRole, subjectId, title, status, updatedAt]
@@ -10527,6 +10632,7 @@ components:
       type: object
       required: [id, trainerId, status, submittedAt, certificateIds, documentMediaIds, createdAt, updatedAt]
       properties:
+        trainerName: { type: string, nullable: true, description: Privacy-minimal display name from User directory }
         id: { type: string, format: uuid }
         trainerId: { type: string, format: uuid }
         status: { $ref: '#/components/schemas/TrainerVerificationStatus' }
@@ -10754,15 +10860,16 @@ components:
 
     SupportCaseEventResponse:
       type: object
-      required: [id, eventType, notes, createdAt]
+      required: [id, eventType, occurredAt]
       properties:
         id: { type: string, format: uuid }
+        supportCaseId: { type: string, format: uuid }
         eventType: { type: string }
-        actorUserId: { type: [string, 'null'], format: uuid }
+        actorId: { type: [string, 'null'], format: uuid }
         actorName: { type: [string, 'null'] }
-        notes: { type: string }
-        payloadJson: { type: [string, 'null'] }
-        createdAt: { type: string, format: date-time }
+        note: { type: [string, 'null'] }
+        metadataJson: { type: [string, 'null'] }
+        occurredAt: { type: string, format: date-time }
 
     SupportCaseDetailResponse:
       type: object
@@ -10928,6 +11035,9 @@ components:
       type: object
       required: [supportCaseId, targetType, targetId, reason, proposedData, privilegedAccessRequestId]
       properties:
+        expectedBeforeDataJson:
+          type: string
+          description: Exact beforeDataJson returned by preview; a changed source returns 409. Optional for legacy callers.
         supportCaseId: { type: string, format: uuid }
         targetType: { type: string }
         targetId: { type: string, format: uuid }
@@ -12657,6 +12767,8 @@ components:
       type: object
       required: [id, requestType, status, purpose, correlationId, queuedAt, createdAt, evaluationOnly, validations, citations]
       properties:
+        modelVersionId: { type: string, format: uuid, nullable: true }
+        promptVersionId: { type: string, format: uuid, nullable: true }
         id: { type: string, format: uuid }
         requestType: { type: string }
         status: { type: string }
@@ -12692,10 +12804,14 @@ components:
 
     ToggleAiFeatureRequest:
       type: object
-      required: [enabled]
+      required: [enabled, reason, expectedEnabled]
       properties:
         enabled: { type: boolean }
-        reason: { type: string }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+        expectedEnabled: { type: boolean }
+        expectedUpdatedAt: { type: string, format: date-time, nullable: true }
+        stepUpPassword: { type: string, format: password, writeOnly: true, maxLength: 200 }
+        stepUpAuthenticationId: { type: string, format: uuid }
 
     WorkoutProposalRequest:
       type: object

@@ -173,7 +173,7 @@ export function TrainerApplicationDetailPage() {
         tone="danger"
         action={
           <Link to="/trainer-applications" className="button-secondary">
-            ← Quay lại danh sách
+            Quay lại danh sách
           </Link>
         }
       />
@@ -325,7 +325,7 @@ export function TrainerApplicationDetailPage() {
               <p className="text-muted">Đang tải danh sách chứng chỉ…</p>
             ) : certificates.length > 0 ? (
               <div className="table-scroll" style={{ marginBottom: '1.25rem' }}>
-                <table>
+                <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
                   <thead>
                     <tr>
                       <th>Tên chứng chỉ</th>
@@ -358,7 +358,7 @@ export function TrainerApplicationDetailPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             ) : application.certificateIds.length > 0 ? (
               <ul className="item-list" style={{ marginBottom: '1.25rem' }}>
@@ -381,7 +381,7 @@ export function TrainerApplicationDetailPage() {
               <p className="text-muted">Đang tải danh sách tài liệu…</p>
             ) : documents.length > 0 ? (
               <div className="table-scroll">
-                <table>
+                <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
                   <thead>
                     <tr>
                       <th>Tên tệp</th>
@@ -418,7 +418,7 @@ export function TrainerApplicationDetailPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             ) : application.documentMediaIds.length > 0 ? (
               <ul className="item-list">

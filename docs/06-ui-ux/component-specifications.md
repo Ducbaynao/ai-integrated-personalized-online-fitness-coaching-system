@@ -185,3 +185,11 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 
 Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
+
+## GymStar Admin desktop extension — 03/12/2026
+
+`AdminLayout` groups navigation into Overview, Users/Trainers, Content, Support/Moderation, Operations, Security/Configuration. Desktop sidebar collapses; below 900px it becomes a modal drawer with focus loop, Escape and focus restoration. Account disclosure contains identity, effective permission count and logout. No fake search/notification. `AdminIcon` uses one stroke SVG system.
+
+Tables keep overflow in a named keyboard-focusable region. `ManagedDialog` supplies focus/escape/restore for retained workflow forms; `ConfirmationDialog` is used for reviewed sensitive commands. Query keys include filters, pagination and resource IDs; auth cleanup clears query state. `StatePanel` distinguishes loading/empty/error with retry where supported; unknown operational values stay unknown. Data correction uses its own scoped preview/review/apply page. A persistent privileged-access banner survives navigation and rechecks grants.
+
+Nutrition uses a provenance table with server search/status/pagination and grouped source, nutrient and portion fields. HLV application rows show display names from the privacy-minimal User directory port. Infrastructure views share one navigation entry and tabbed jobs/delivery/media/health workspace; no pretend retry/cancel.

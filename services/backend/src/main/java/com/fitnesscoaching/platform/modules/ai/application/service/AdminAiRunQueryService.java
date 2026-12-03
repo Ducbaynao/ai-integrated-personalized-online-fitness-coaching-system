@@ -106,7 +106,7 @@ public class AdminAiRunQueryService implements AdminAiRunQueryUseCase {
                         v.validatorCode(),
                         v.passed(),
                         v.severity(),
-                        v.details(),
+                        null, // Details may contain private source text; not part of operational allowlist.
                         v.createdAt()
                 ))
                 .toList();
@@ -132,14 +132,16 @@ public class AdminAiRunQueryService implements AdminAiRunQueryUseCase {
                 run.completedAt(),
                 run.latencyMs(),
                 run.errorCode(),
-                run.errorMessage(),
+                null, // Provider error text may contain private input; use the error code.
                 run.inputTokenCount(),
                 run.outputTokenCount(),
                 totalTokens,
                 run.evaluationOnly(),
                 run.createdAt(),
                 validationDtos,
-                chunkDtos
+                chunkDtos,
+                run.modelVersionId(),
+                run.promptVersionId()
         );
     }
 
@@ -156,7 +158,7 @@ public class AdminAiRunQueryService implements AdminAiRunQueryUseCase {
                 run.completedAt(),
                 run.latencyMs(),
                 run.errorCode(),
-                run.errorMessage(),
+                null, // Provider error text may contain private input; use the error code.
                 run.inputTokenCount(),
                 run.outputTokenCount(),
                 totalTokens,

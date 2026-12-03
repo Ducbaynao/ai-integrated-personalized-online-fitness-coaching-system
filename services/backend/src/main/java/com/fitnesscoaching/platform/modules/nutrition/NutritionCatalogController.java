@@ -31,6 +31,14 @@ public class NutritionCatalogController {
         return catalog.adminFoods(actor(jwt));
     }
 
+    @GetMapping("/admin/nutrition/catalog/foods/page")
+    @PreAuthorize("hasRole('ADMIN')")
+    public NutritionCatalogService.FoodPage adminFoodPage(@AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String search, @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return catalog.adminFoodPage(actor(jwt), search, status, page, size);
+    }
+
     @PostMapping("/admin/nutrition/catalog/foods")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<NutritionCatalogService.Food> draft(@AuthenticationPrincipal Jwt jwt,

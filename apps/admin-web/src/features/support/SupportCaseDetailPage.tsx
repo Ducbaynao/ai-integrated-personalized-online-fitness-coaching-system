@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
+import { StatePanel } from '../../components/StatePanel.tsx'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supportApi } from '../../services/supportModerationAuditApi.ts'
 import type { SupportCaseDetail } from '../../types/supportModerationAudit.ts'
 
 export function SupportCaseDetailPage() {
   const { caseId } = useParams<{ caseId: string }>()
-  const [detail, setDetail] = useState<SupportCaseDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   // Actions state
   const [newStatus, setNewStatus] = useState('')
@@ -17,28 +16,19 @@ export function SupportCaseDetailPage() {
   const [actionBusy, setActionBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const loadCase = async () => {
-    if (!caseId) return
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await supportApi.getSupportCaseDetail(caseId)
-      setDetail(res)
-      setNewStatus(res.summary.status)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const client = useQueryClient()
+  const queryKey = ['supportApi-detail', caseId]
+  const query = useQuery({ queryKey, queryFn: () => supportApi.getSupportCaseDetail(caseId!), enabled: Boolean(caseId), retry: false })
+  const detail = query.data
+  const loading = query.isPending
+  const error = query.error?.message
+  const setDetail = (data: SupportCaseDetail) => client.setQueryData(queryKey, data)
+  const loadCase = () => query.refetch()
 
-  useEffect(() => {
-    void loadCase()
-  }, [caseId])
 
   const handleStatusUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !newStatus) return
+    if (!caseId || !newStatus || actionBusy) return
     setActionBusy(true)
     setActionError(null)
     try {
@@ -57,7 +47,7 @@ export function SupportCaseDetailPage() {
 
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !internalNote.trim()) return
+    if (!caseId || !internalNote.trim() || actionBusy) return
     setActionBusy(true)
     setActionError(null)
     try {
@@ -73,7 +63,7 @@ export function SupportCaseDetailPage() {
 
   const handleAssign = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !assignAdminId.trim()) return
+    if (!caseId || !assignAdminId.trim() || actionBusy) return
     setActionBusy(true)
     setActionError(null)
     try {
@@ -88,21 +78,22 @@ export function SupportCaseDetailPage() {
   }
 
   if (loading) return <div>Đang tải chi tiết phiếu hỗ trợ...</div>
-  if (error || !detail) return <div style={{ color: '#dc2626' }}>{error ?? 'Không tìm thấy phiếu hỗ trợ'}</div>
+  if (error || !detail) return <StatePanel title="Không thể tải phiếu hỗ trợ" description={error ?? 'Không tìm thấy phiếu hỗ trợ'} tone="danger" action={<button onClick={() => void loadCase()}>Thử lại</button>} />
 
   const { summary, events } = detail
 
   return (
     <div className="support-case-detail-page">
       <div style={{ marginBottom: '1rem' }}>
-        <Link to="/support-cases">← Quay lại danh sách phiếu</Link>
+        <Link to="/support-cases">Quay lại danh sách phiếu</Link>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h2>Phiếu hỗ trợ #{summary.caseNumber}</h2>
+          <h1>Phiếu hỗ trợ #{summary.caseNumber}</h1>
+          <Link className="button-secondary" to={`/data-corrections/new?supportCaseId=${summary.id}`}>Hiệu chỉnh qua phiếu hỗ trợ</Link>
           <h4 style={{ margin: '0.25rem 0', color: '#374151' }}>{summary.subject}</h4>
-          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+          <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
             Người yêu cầu: <strong>{summary.requesterName}</strong> ({summary.requesterId})
           </span>
         </div>
@@ -123,22 +114,24 @@ export function SupportCaseDetailPage() {
             className="button-primary"
             style={{ fontSize: '0.85rem' }}
           >
-            ⚡ Hiệu chỉnh dữ liệu cho phiếu này
+            Hiệu chỉnh dữ liệu cho phiếu này
           </Link>
         </div>
       </div>
 
+      {summary.description && <div className="surface"><h2>Nội dung yêu cầu</h2><p style={{ whiteSpace: 'pre-wrap' }}>{summary.description}</p></div>}
+
       {actionError && (
-        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: '#dc2626', borderRadius: '4px', marginBottom: '1rem' }}>
+        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: 'var(--color-danger)', borderRadius: '4px', marginBottom: '1rem' }}>
           {actionError}
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem' }}>
+      <div className="detail-columns" style={{ display: 'grid', gap: '1.5rem' }}>
         {/* Left column: Event Timeline */}
         <div>
           <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-            <h3>Lịch sử xử lý & Ghi chú (Append-only Events)</h3>
+            <h3>Lịch sử xử lý và ghi chú</h3>
             {events.length === 0 && <p>Chưa có sự kiện nào.</p>}
             <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {events.map((ev) => (
@@ -151,13 +144,13 @@ export function SupportCaseDetailPage() {
                     borderLeft: '4px solid #3b82f6',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#6b7280' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
                     <strong>{ev.eventType}</strong>
-                    <span>{new Date(ev.createdAt).toLocaleString()}</span>
+                    <span>{new Date(ev.occurredAt).toLocaleString()}</span>
                   </div>
-                  <div style={{ marginTop: '0.25rem', fontWeight: '500' }}>{ev.notes}</div>
+                  <div style={{ marginTop: '0.25rem', fontWeight: '500' }}>{ev.note}</div>
                   <div style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.25rem' }}>
-                    Bởi: {ev.actorName ?? ev.actorUserId ?? 'Hệ thống'}
+                    Bởi: {ev.actorName ?? ev.actorId ?? 'Hệ thống'}
                   </div>
                 </div>
               ))}
@@ -172,7 +165,7 @@ export function SupportCaseDetailPage() {
             <h4>Chuyển trạng thái</h4>
             <form onSubmit={handleStatusUpdate} style={{ marginTop: '0.75rem' }}>
               <select
-                value={newStatus}
+                value={newStatus || detail?.summary.status || ''}
                 onChange={(e) => setNewStatus(e.target.value)}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
@@ -190,7 +183,7 @@ export function SupportCaseDetailPage() {
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
               />
-              <button type="submit" className="button-secondary" disabled={actionBusy || newStatus === summary.status}>
+              <button type="submit" className="button-secondary" disabled={actionBusy || !newStatus || newStatus === summary.status}>
                 Cập nhật trạng thái
               </button>
             </form>
@@ -217,7 +210,7 @@ export function SupportCaseDetailPage() {
           {/* Assign Case */}
           <div className="card" style={{ padding: '1.25rem' }}>
             <h4>Phân công người phụ trách</h4>
-            <p style={{ fontSize: '0.8rem', color: '#6b7280' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
               Hiện tại: {summary.assignedToAdminName ?? 'Chưa phân công'}
             </p>
             <form onSubmit={handleAssign} style={{ marginTop: '0.75rem' }}>

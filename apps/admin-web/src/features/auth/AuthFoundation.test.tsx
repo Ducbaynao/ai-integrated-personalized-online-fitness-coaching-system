@@ -1,4 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { render as renderUI, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App.tsx'
@@ -49,6 +51,16 @@ describe('authenticated admin foundation', () => {
     },
   )
 
+  it.each(['/support-cases', '/moderation-cases', '/data-corrections', '/data-corrections/new', '/privileged-access', '/audit-logs', '/configuration', '/operations/jobs'])(
+    'does not treat ADMIN as permission bypass on %s', async path => {
+      const user = createCurrentUser({ permissions: [] })
+      writeSession(createTokenPair(user))
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(user)))
+      renderApp(path)
+      expect(await screen.findByRole('heading', { name: 'Bạn không có quyền truy cập' })).toBeInTheDocument()
+    },
+  )
+
   it('shows catalog navigation only with the effective CATALOG_MANAGE permission', async () => {
     const user = createCurrentUser({ permissions: ['CATALOG_MANAGE'] })
     writeSession(createTokenPair(user))
@@ -85,3 +97,5 @@ describe('authenticated admin foundation', () => {
     expect(await screen.findByRole('link', { name: 'Hồ sơ HLV' })).toBeInTheDocument()
   })
 })
+
+function render(ui: ReactNode) { return renderUI(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>) }

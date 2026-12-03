@@ -10,7 +10,8 @@ type Command =
 
 export function NutritionCatalogPage() {
   const client = useQueryClient()
-  const query = useQuery({ queryKey: ['admin-nutrition-catalog'], queryFn: nutritionCatalogApi.list, retry: false })
+  const [search,setSearch] = useState(''), [status,setStatus] = useState(''), [page,setPage] = useState(0)
+  const query = useQuery({ queryKey: ['admin-nutrition-catalog',search,status,page], queryFn: () => nutritionCatalogApi.page(search,status,page), retry: false })
   const [selected, setSelected] = useState<CatalogFood | null>(null)
   const [fdcId, setFdcId] = useState('')
   const [release, setRelease] = useState('')
@@ -111,41 +112,40 @@ export function NutritionCatalogPage() {
       expectedVersion: selected.aggregateVersion, reason: reason.trim(), commandKey: crypto.randomUUID() } })
   }
   const field = (label: string, value: string, update: (next: string) => void, locked = false) =>
-    <label>{label}<input value={value} onChange={(event) => update(event.target.value)} disabled={busy || locked} /></label>
+    <label className="form-field">{label}<input value={value} onChange={(event) => update(event.target.value)} disabled={busy || locked} /></label>
 
   return <section className="page-stack">
-    <h1>Catalog dinh dưỡng có nguồn</h1>
-    <p>Chỉ duyệt tập nhỏ USDA Foundation Foods. Món riêng của học viên không tự trở thành catalog. Thiếu dữ liệu không phải 0.</p>
+    <header className="page-header"><h1>Danh mục thực phẩm</h1>
+    <p>Chỉ duyệt tập nhỏ USDA Foundation Foods. Món riêng của học viên không tự trở thành catalog. Thiếu dữ liệu không phải 0.</p></header>
     {message ? <p role="alert">{message}</p> : null}
     {pending && !busy ? <button onClick={() => void execute(pending)}>Thử lại cùng lệnh</button> : null}
     {query.isPending ? <p>Đang tải catalog…</p> : null}
     {query.isError ? <button onClick={() => void query.refetch()}>Tải lại catalog</button> : null}
-    {query.data?.length === 0 ? <p>Chưa có thực phẩm catalog.</p> : null}
-    <div className="surface">
-      {query.data?.map((food) => <button key={food.id} onClick={() => load(food)}>
-        {food.name} · FDC {food.fdcId} · {food.status} · v{food.aggregateVersion}
-      </button>)}
-    </div>
+    {query.data?.items.length === 0 ? <p>Chưa có thực phẩm catalog.</p> : null}
+    <div className="toolbar"><label className="toolbar-group">Tìm thực phẩm hoặc FDC ID<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} /></label><label className="toolbar-group">Trạng thái<select value={status} onChange={e=>{setStatus(e.target.value);setPage(0)}}><option value="">Tất cả</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã công bố</option><option value="RETIRED">Ngừng dùng</option></select></label></div>
+    <div className="surface table-surface"><div className="table-summary"><strong>{query.data?.total ?? '—'} thực phẩm có nguồn</strong><button className="button-secondary" onClick={() => { setSelected(null); setPending(null); setMessage('') }}>Tạo bản nháp mới</button></div><div className="table-scroll" role="region" aria-label="Danh mục thực phẩm" tabIndex={0}><table><thead><tr><th>Thực phẩm</th><th>Trạng thái</th><th>Nguồn</th><th>Phiên bản</th><th>Quản lý</th></tr></thead><tbody>{query.data?.items.map(food => <tr key={food.id}><td><strong>{food.name}</strong><small className="cell-detail">FDC {food.fdcId}</small></td><td><span className={`status-badge status-badge--${food.status.toLowerCase()}`}>{food.status}</span></td><td>{food.sourceName}<small className="cell-detail">{food.sourceRelease} · {food.sourceDate}</small></td><td>{food.revisionNumber}</td><td><button className="button-secondary" onClick={() => load(food)}>Xem và tạo revision</button></td></tr>)}</tbody></table></div>{query.data && query.data.totalPages > 1 && <div className="pagination"><button className="button-secondary" disabled={!page} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page+1} / {query.data.totalPages}</span><button className="button-secondary" disabled={page+1>=query.data.totalPages} onClick={()=>setPage(page+1)}>Trang sau</button></div>}</div>
     <div className="surface page-stack">
-      <h2>{selected ? `Revision mới cho ${selected.name}` : 'Chọn food USDA vào bản nháp'}</h2>
+      <h2>{selected ? `Revision mới cho ${selected.name}` : 'Tạo thực phẩm từ nguồn USDA'}</h2>
       {selected ? <button onClick={() => { setSelected(null); setPending(null); setMessage('') }}>Tạo food khác</button> : null}
+      <h3>Thông tin nguồn USDA</h3><div className="form-grid">
       {field('FDC ID', fdcId, setFdcId, Boolean(selected))}
       {field('Bản phát hành nguồn', release, setRelease, Boolean(selected))}
       {field('Ngày nguồn YYYY-MM-DD', sourceDate, setSourceDate, Boolean(selected))}
-      {field('Tên nguồn', name, setName)}
+      {field('Tên thực phẩm', name, setName)}
       {field('Version bản ghi nguồn', recordVersion, setRecordVersion)}
       {field('URL bản ghi FoodData Central', sourceUrl, setSourceUrl)}
+      </div><h3>Dinh dưỡng trên 100 g</h3><div className="form-grid">
       {field('Kcal trên 100 g; để trống nếu chưa biết', kcal, setKcal)}
       {field('Protein g trên 100 g; để trống nếu chưa biết', protein, setProtein)}
       {field('Carbohydrate g trên 100 g; để trống nếu chưa biết', carbs, setCarbs)}
       {field('Fat g trên 100 g; để trống nếu chưa biết', fat, setFat)}
-      <h3>Bằng chứng một portion (tùy chọn)</h3>
+      </div><h3>Khẩu phần và bằng chứng quy đổi (tùy chọn)</h3><div className="form-grid">
       {field('Tên portion', portionLabel, setPortionLabel)}
       {field('Gram mỗi serving đã duyệt', gramsPerServing, setGramsPerServing)}
       {field('Gram mỗi ml có bằng chứng riêng', gramsPerMl, setGramsPerMl)}
       {field('Nguồn hệ số', factorSource, setFactorSource)}
       {field('Nguồn riêng cho gram/ml', mlFactorSource, setMlFactorSource)}
-      <button disabled={busy || selected?.status === 'RETIRED'} onClick={save}>{selected ? 'Tạo revision có audit' : 'Tạo bản nháp'}</button>
+      </div><button disabled={busy || selected?.status === 'RETIRED'} onClick={save}>{selected ? 'Tạo revision có audit' : 'Tạo bản nháp'}</button>
       {selected ? <>
         {field('Lý do publish/retire', reason, setReason)}
         {selected.status === 'DRAFT' ? <button disabled={busy || !reason.trim()} onClick={() => transition('PUBLISH')}>Công bố</button> : null}

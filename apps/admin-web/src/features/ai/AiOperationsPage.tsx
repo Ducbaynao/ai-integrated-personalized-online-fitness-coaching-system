@@ -1,33 +1,19 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
-import { ConfirmationDialog } from '../../components/ConfirmationDialog.tsx'
 import { aiRunApi, type AdminAiRunSummary } from '../../services/aiRunApi.ts'
-import { ApiError } from '../../services/apiClient.ts'
 
 const PAGE_SIZE = 15
 
 export function AiOperationsPage() {
-  const client = useQueryClient()
-
-  // Kill Switch state
-  const [toggleDialogOpen, setToggleDialogOpen] = useState(false)
-  const [toggleReason, setToggleReason] = useState('')
-  const [toggleBusy, setToggleBusy] = useState(false)
-  const [alertMessage, setAlertMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
+  const [urlParams] = useSearchParams()
 
   // AI Runs filter & pagination state
-  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? '')
   const [requestTypeFilter, setRequestTypeFilter] = useState<string>('')
   const [page, setPage] = useState(0)
-
-  // Query feature flag status
-  const featureQuery = useQuery({
-    queryKey: ['admin-ai-feature-f01'],
-    queryFn: aiRunApi.getF01FeatureStatus,
-    retry: false,
-  })
 
   // Query AI Runs list
   const runsQuery = useQuery({
@@ -42,42 +28,6 @@ export function AiOperationsPage() {
     retry: false,
   })
 
-  const handleToggleFeature = async () => {
-    if (!featureQuery.data || toggleBusy) return
-    const nextState = !featureQuery.data.enabled
-    setToggleBusy(true)
-    setAlertMessage(null)
-
-    try {
-      await aiRunApi.toggleF01Feature({
-        enabled: nextState,
-        reason: toggleReason.trim() || undefined,
-      })
-      setAlertMessage({
-        text: `Đã ${nextState ? 'BẬT' : 'TẮT'} tính năng F01 thành công. Thay đổi có hiệu lực ngay lập tức và đã ghi vết audit.`,
-        tone: 'success',
-      })
-      await client.invalidateQueries({ queryKey: ['admin-ai-feature-f01'] })
-      setToggleDialogOpen(false)
-      setToggleReason('')
-    } catch (error) {
-      if (error instanceof ApiError) {
-        setAlertMessage({
-          text: `Lỗi khi thay đổi trạng thái tính năng: ${error.errorCode} (HTTP ${error.status})`,
-          tone: 'danger',
-        })
-      } else {
-        setAlertMessage({
-          text: 'Đã xảy ra lỗi không xác định khi cập nhật tính năng.',
-          tone: 'danger',
-        })
-      }
-    } finally {
-      setToggleBusy(false)
-    }
-  }
-
-  const feature = featureQuery.data
   const runsData = runsQuery.data
   const items: AdminAiRunSummary[] = runsData?.items ?? []
   const total = runsData?.total ?? 0
@@ -85,67 +35,17 @@ export function AiOperationsPage() {
   return (
     <section className="page-stack">
       <header className="page-header">
-        <h1>Vận hành AI & Quản lý Kill Switch (F10)</h1>
+        <h1>Vận hành AI</h1>
         <p>
           Kiểm soát tính khả dụng của dịch vụ AI và giám sát nhật ký thực thi (đã che thông tin nhạy cảm).
         </p>
       </header>
 
-      {alertMessage ? (
-        <div className={`banner banner--${alertMessage.tone}`} role="alert">
-          {alertMessage.text}
-        </div>
-      ) : null}
-
-      {/* SECTION 1: KILL SWITCH F01 */}
-      <div className="surface page-stack">
-        <h2>Công tắc khẩn cấp tính năng AI (Kill Switch)</h2>
-        {featureQuery.isPending ? (
-          <p className="text-muted">Đang tải trạng thái tính năng...</p>
-        ) : featureQuery.isError || !feature ? (
-          <div className="banner banner--danger">
-            Không thể tải trạng thái Kill Switch F01. Vui lòng kiểm tra quyền quản trị.
-          </div>
-        ) : (
-          <div className="feature-control-card">
-            <div className="feature-control-info">
-              <div className="feature-badge-row">
-                <span className="code-badge">{feature.featureCode}</span>
-                <span className={`status-badge status-badge--${feature.enabled ? 'published' : 'archived'}`}>
-                  {feature.enabled ? 'ĐANG BẬT (ACTIVE)' : 'ĐÃ TẮT (DISABLED)'}
-                </span>
-              </div>
-              <p className="description">{feature.description}</p>
-              {feature.updatedAt ? (
-                <div className="text-muted small">
-                  Cập nhật lần cuối: {new Date(feature.updatedAt).toLocaleString()}
-                  {feature.updatedBy ? ` bởi (${feature.updatedBy})` : ''}
-                </div>
-              ) : null}
-              <div className="policy-note small">
-                <strong>Chính sách khi Tắt:</strong> Mọi yêu cầu F01 mới bị từ chối ngay lập tức (HTTP 503). Request đang xử lý được lưu vết run nhưng bị chặn giao output. Lịch sử run trước đó vẫn truy cập được.
-              </div>
-            </div>
-
-            <div className="feature-control-action">
-              <button
-                className={feature.enabled ? 'button-danger' : 'button-primary'}
-                onClick={() => {
-                  setToggleDialogOpen(true)
-                  setToggleReason('')
-                }}
-              >
-                {feature.enabled ? 'Tắt tính năng F01' : 'Bật tính năng F01'}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
+      <div className="section-header-row"><span className="privacy-badge">Metadata vận hành · dữ liệu riêng tư được giới hạn</span><Link to="/configuration">Cấu hình AI</Link></div>
       {/* SECTION 2: AI RUN MONITORING TABLE */}
       <div className="surface page-stack">
         <div className="section-header-row">
-          <h2>Nhật ký AI Run Telemetry (Đã che dữ liệu nhạy cảm)</h2>
+          <h2>Nhật ký thực thi AI</h2>
           <div className="privacy-badge">
             <span role="img" aria-label="Privacy Shield">&#128737;</span> Redacted: Không lưu prompt thô hoặc câu hỏi học viên
           </div>
@@ -164,7 +64,7 @@ export function AiOperationsPage() {
             >
               <option value="">Tất cả trạng thái</option>
               <option value="SUCCEEDED">SUCCEEDED</option>
-              <option value="FAILED">FAILED</option>
+              <option value="FAILED">FAILED</option><option value="REJECTED_BY_VALIDATOR">REJECTED_BY_VALIDATOR</option>
               <option value="CANCELLED">CANCELLED</option>
               <option value="RUNNING">RUNNING</option>
               <option value="QUEUED">QUEUED</option>
@@ -181,7 +81,7 @@ export function AiOperationsPage() {
               }}
             >
               <option value="">Tất cả loại yêu cầu</option>
-              <option value="F01_GENERAL_KNOWLEDGE">F01_GENERAL_KNOWLEDGE</option>
+              <option value="F01_GENERAL_KNOWLEDGE">Hỏi đáp tri thức</option><option value="F02_WORKOUT_PLAN_PROPOSAL">Tạo giáo án</option><option value="F03_WORKOUT_ADJUSTMENT_PROPOSAL">Điều chỉnh bài tập</option><option value="F04_PROGRESS_SUMMARY">Giải thích tiến độ</option><option value="F05_WORKOUT_RESCHEDULE_PROPOSAL">Sắp xếp lịch tập</option>
             </select>
           </label>
 
@@ -217,7 +117,7 @@ export function AiOperationsPage() {
           />
         ) : (
           <>
-            <table className="data-table" aria-label="Bảng nhật ký AI Runs">
+            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Bảng nhật ký AI Runs">
               <thead>
                 <tr>
                   <th>Run ID</th>
@@ -272,7 +172,7 @@ export function AiOperationsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
 
             {/* Pagination */}
             <div className="pagination-bar">
@@ -285,14 +185,14 @@ export function AiOperationsPage() {
                   disabled={page === 0}
                   onClick={() => setPage((prev) => Math.max(0, prev - 1))}
                 >
-                  &larr; Trang trước
+                  Trang trước
                 </button>
                 <button
                   className="button-secondary"
                   disabled={runsData ? page + 1 >= runsData.totalPages : true}
                   onClick={() => setPage((prev) => prev + 1)}
                 >
-                  Trang sau &rarr;
+                  Trang sau
                 </button>
               </div>
             </div>
@@ -300,40 +200,6 @@ export function AiOperationsPage() {
         )}
       </div>
 
-      {/* Confirmation Dialog for Toggle Feature */}
-      {toggleDialogOpen && feature ? (
-        <ConfirmationDialog
-          open={toggleDialogOpen}
-          title={feature.enabled ? 'Xác nhận TẮT tính năng F01' : 'Xác nhận BẬT tính năng F01'}
-          description={
-            feature.enabled
-              ? 'Tắt tính năng sẽ lập tức chặn các câu hỏi AI tri thức mới (HTTP 503) và chặn giao output đối với các yêu cầu đang xử lý. Hành động này được ghi audit.'
-              : 'Bật tính năng sẽ kích hoạt lại hỏi đáp AI F01 cho học viên và huấn luyện viên. Hành động này được ghi audit.'
-          }
-          confirmLabel={feature.enabled ? 'Xác nhận Tắt' : 'Xác nhận Bật'}
-          destructive={feature.enabled}
-          busy={toggleBusy}
-          onConfirm={() => void handleToggleFeature()}
-          onCancel={() => {
-            if (!toggleBusy) {
-              setToggleDialogOpen(false)
-              setToggleReason('')
-            }
-          }}
-        >
-          <div className="form-group">
-            <label htmlFor="toggle-reason">Lý do thay đổi trạng thái:</label>
-            <input
-              id="toggle-reason"
-              type="text"
-              value={toggleReason}
-              onChange={(e) => setToggleReason(e.target.value)}
-              placeholder="Nhập lý do vận hành hoặc bảo trì..."
-              disabled={toggleBusy}
-            />
-          </div>
-        </ConfirmationDialog>
-      ) : null}
     </section>
   )
 }

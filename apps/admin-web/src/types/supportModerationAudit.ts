@@ -6,6 +6,7 @@ export interface SupportCaseSummary {
   assignedToAdminId: string | null
   assignedToAdminName: string | null
   subject: string
+  description?: string
   category: string | null
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
@@ -17,12 +18,13 @@ export interface SupportCaseSummary {
 
 export interface SupportCaseEvent {
   id: string
+  supportCaseId?: string
   eventType: string
-  actorUserId: string | null
+  actorId: string | null
   actorName: string | null
-  notes: string
-  payloadJson: string | null
-  createdAt: string
+  note: string | null
+  metadataJson: string | null
+  occurredAt: string
 }
 
 export interface SupportCaseDetail {
@@ -194,6 +196,7 @@ export interface DataCorrectionPageResponse {
 }
 
 export interface ExecuteDataCorrectionRequest {
+  expectedBeforeDataJson?: string
   supportCaseId: string
   targetType: 'MEASUREMENT' | 'USER_PROFILE' | string
   targetId: string
@@ -205,6 +208,8 @@ export interface ExecuteDataCorrectionRequest {
 }
 
 export interface AuditLogEntry {
+  actorUserName?: string | null
+  requestId?: string | null
   id: string
   actorUserId: string | null
   actorRole: string

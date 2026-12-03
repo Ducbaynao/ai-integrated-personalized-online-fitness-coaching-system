@@ -53,3 +53,11 @@ Feature flag có environment, rollout strategy, audience, owner, status và hist
 ## AD-16 Governed Nutrition Catalog
 
 Route `/nutrition/catalog` chỉ dành cho Admin có `CATALOG_MANAGE`. Chọn tập nhỏ USDA Foundation Foods với FDC ID, release/date, URL bản ghi và nutrient trên 100 g; nutrient thiếu để trống, số 0 là giá trị xác nhận. Hệ số gram/serving hoặc gram/ml cần nguồn riêng. Tạo DRAFT, công bố, tạo revision và ngừng dùng bằng lệnh có audit; revision do Admin xác nhận trên food đang PUBLISHED có hiệu lực ngay cho lần ghi mới, nên UI cảnh báo trước khi gửi. Food Log cũ giữ snapshot. Form một portion không được âm thầm làm mất các portion khác khi tạo revision. Không có import hàng loạt hoặc API USDA live trong giao diện này.
+
+## GymStar desktop implementation extension — 03/12/2026
+
+AD-01 now shows permission-scoped live queues and source/definition labels; failures remain unavailable rather than zero. AD-02 gates every sensitive action with effective permissions and hides self suspend/disable. AD-03 uses privacy-minimal applicant display names. AD-05/06/09/10/11/14/16 share the light shell, form/table controls and dialog keyboard behavior.
+
+AD-10 adds `/data-corrections/new` with real preview API, shared validation, before/after review, step-up and source-conflict protection. AD-13 is `/operations/{jobs,deliveries,media,health}` under one tabbed workspace; SYSTEM_CONFIG_MANAGE is mandatory. Job retries remain automatic worker lifecycle; no admin manual retry/cancel contract exists. AD-15 `/configuration` contains the F01 switch previously embedded in AI operations, with permission, reason, version conflict, step-up and audit. No generic secret editor, synthetic KPI, private data browser or live AI Apply control is introduced.
+
+These are supplemental Admin designs: the chosen GymStar prototype has no Admin entry. Browser/test completion is recorded separately in the task evidence, never inferred from this specification.

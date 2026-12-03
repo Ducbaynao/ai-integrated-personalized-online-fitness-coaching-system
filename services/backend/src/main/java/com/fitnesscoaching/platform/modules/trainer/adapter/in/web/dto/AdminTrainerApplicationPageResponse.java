@@ -11,12 +11,15 @@ public record AdminTrainerApplicationPageResponse(
         long totalItems,
         int totalPages
 ) {
-    public static AdminTrainerApplicationPageResponse fromDomain(AdminTrainerApplicationPage page) {
+    public static AdminTrainerApplicationPageResponse fromDomain(AdminTrainerApplicationPage page) { return fromDomain(page, java.util.Map.of()); }
+
+    public static AdminTrainerApplicationPageResponse fromDomain(AdminTrainerApplicationPage page,
+            java.util.Map<java.util.UUID, com.fitnesscoaching.platform.modules.user.application.model.UserDisplaySummary> names) {
         if (page == null) {
             return null;
         }
         List<AdminTrainerApplicationResponse> responses = page.items().stream()
-                .map(AdminTrainerApplicationResponse::fromDomain)
+                .map(app -> AdminTrainerApplicationResponse.fromDomain(app, names.containsKey(app.trainerId()) ? names.get(app.trainerId()).displayName() : null))
                 .toList();
         return new AdminTrainerApplicationPageResponse(
                 responses,

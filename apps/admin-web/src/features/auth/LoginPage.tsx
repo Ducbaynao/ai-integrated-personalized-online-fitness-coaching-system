@@ -61,10 +61,10 @@ export function LoginPage() {
 
   return (
     <main className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <p className="eyebrow">Quản trị hệ thống</p>
+      <div className="login-intro"><a className="brand" href="/login"><span className="brand-mark">G<span>✦</span></span>GymStar Admin</a><p className="eyebrow">KHÔNG GIAN QUẢN TRỊ</p><h2>Vận hành tốt hơn.<br />Đồng hành xa hơn.</h2><p>Quản lý cộng đồng, nội dung và chất lượng dịch vụ GymStar trong một không gian thống nhất.</p><div className="login-principles"><span>Nội dung đáng tin cậy</span><span>Quyền truy cập rõ ràng</span><span>Lịch sử được bảo toàn</span></div></div><form className="login-card" onSubmit={handleSubmit}>
+        <p className="eyebrow">GYMSTAR ADMIN</p>
         <h1>Đăng nhập</h1>
-        <p className="muted">Sử dụng tài khoản được cấp quyền quản trị danh mục.</p>
+        <p className="muted">Chào mừng trở lại. Sử dụng tài khoản quản trị được cấp để tiếp tục.</p>
 
         <label htmlFor="email">Email</label>
         <input

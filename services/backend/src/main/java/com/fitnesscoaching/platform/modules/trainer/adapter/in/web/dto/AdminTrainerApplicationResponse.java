@@ -20,9 +20,12 @@ public record AdminTrainerApplicationResponse(
         List<UUID> certificateIds,
         List<UUID> documentMediaIds,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String trainerName
 ) {
-    public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app) {
+    public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app) { return fromDomain(app, null); }
+
+    public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app, String trainerName) {
         if (app == null) {
             return null;
         }
@@ -39,7 +42,8 @@ public record AdminTrainerApplicationResponse(
                 app.certificateIds(),
                 app.documentMediaIds(),
                 app.createdAt(),
-                app.updatedAt()
+                app.updatedAt(),
+                trainerName
         );
     }
 }

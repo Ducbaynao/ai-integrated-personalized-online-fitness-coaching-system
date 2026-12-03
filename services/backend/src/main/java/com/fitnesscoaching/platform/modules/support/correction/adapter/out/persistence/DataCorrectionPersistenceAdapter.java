@@ -165,7 +165,7 @@ public class DataCorrectionPersistenceAdapter {
                 SELECT id, student_id, metric_definition_id, numeric_value, unit_id,
                        measured_at, validation_status, superseded_by_id, source_id, method_id, notes
                 FROM fitness.measurements
-                WHERE id = :id
+                WHERE id = :id FOR UPDATE
                 """;
         List<Map<String, Object>> list = jdbc.queryForList(sql, new MapSqlParameterSource("id", measurementId));
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
@@ -244,9 +244,9 @@ public class DataCorrectionPersistenceAdapter {
 
     public Optional<Map<String, Object>> findUserById(UUID userId) {
         String sql = """
-                SELECT id, email, display_name, phone_number, timezone
+                SELECT id, email, display_name, phone_number, timezone, updated_at
                 FROM fitness.users
-                WHERE id = :id
+                WHERE id = :id FOR UPDATE
                 """;
         List<Map<String, Object>> list = jdbc.queryForList(sql, new MapSqlParameterSource("id", userId));
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));

@@ -136,7 +136,7 @@ function ExerciseListContent() {
             <p className="muted">Sắp xếp theo tên A–Z</p>
           </div>
           <div className="table-scroll">
-            <table>
+            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
               <caption className="sr-only">Danh sách bài tập quản trị</caption>
               <thead>
                 <tr>
@@ -180,7 +180,7 @@ function ExerciseListContent() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
           <div className="pagination" aria-label="Phân trang danh sách bài tập">
             <label>

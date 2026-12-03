@@ -154,6 +154,23 @@ public class NutritionCatalogService {
                 (rs, n) -> find((UUID) rs.getObject(1)));
     }
 
+    public record FoodPage(List<Food> items, long total, int page, int size, int totalPages) {}
+
+    @Transactional(readOnly = true)
+    public FoodPage adminFoodPage(UUID admin, String search, String status, int page, int size) {
+        requireAdmin(admin);
+        if (page < 0 || size < 1 || size > 100) throw fail("VALIDATION_FAILED", 400);
+        String filter = status == null ? "" : status.trim();
+        if (!filter.isEmpty() && !java.util.Set.of("DRAFT", "PUBLISHED", "RETIRED").contains(filter)) throw fail("VALIDATION_FAILED", 400);
+        String text = search == null ? "" : search.trim();
+        String where = " FROM fitness.nutrition_catalog_foods f JOIN fitness.nutrition_catalog_revisions r ON r.id=f.current_revision_id WHERE (?='' OR r.name ILIKE ? OR f.fdc_id::text=?) AND (?='' OR f.status=?)";
+        Long total = jdbc.queryForObject("SELECT count(*)" + where, Long.class, text, "%" + text + "%", text, filter, filter);
+        var ids = jdbc.query("SELECT f.id" + where + " ORDER BY f.updated_at DESC,f.id DESC LIMIT ? OFFSET ?",
+                (rs,n) -> (UUID) rs.getObject(1), text, "%"+text+"%", text, filter, filter, size, (long)page*size);
+        return new FoodPage(ids.stream().map(this::find).toList(), total == null ? 0 : total, page, size,
+                (int) Math.ceil((double)(total == null ? 0 : total)/size));
+    }
+
     private void insertRevision(UUID actor, UUID foodId, int number, RevisionInput input) {
         UUID revision = UUID.randomUUID();
         jdbc.update("""

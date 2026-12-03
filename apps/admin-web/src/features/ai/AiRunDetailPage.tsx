@@ -38,7 +38,7 @@ export function AiRunDetailPage() {
     <section className="page-stack">
       <header className="page-header">
         <Link to="/ai/operations" className="back-link">
-          &larr; Quay lại danh sách AI Runs
+          Quay lại danh sách AI Runs
         </Link>
         <h1>Chi tiết AI Run Telemetry</h1>
         <p>Run ID: <code>{run.id}</code></p>
@@ -51,7 +51,7 @@ export function AiRunDetailPage() {
 
       {/* Section 1: Run Summary */}
       <div className="surface page-stack">
-        <h2>Thông tin thực thi</h2>
+        <h2>Thông tin thực thi</h2><dl className="detail-grid"><div><dt>Model version</dt><dd>{run.modelVersionId ?? 'Chưa có dữ liệu'}</dd></div><div><dt>Prompt version</dt><dd>{run.promptVersionId ?? 'Chưa có dữ liệu'}</dd></div></dl>
         <dl className="property-list">
           <div>
             <dt>Trạng thái thực thi:</dt>
@@ -128,7 +128,7 @@ export function AiRunDetailPage() {
         {!run.validations || run.validations.length === 0 ? (
           <p className="text-muted">Không có bản ghi kiểm định an toàn riêng lẻ cho run này.</p>
         ) : (
-          <table className="data-table" aria-label="Bảng kiểm định an toàn">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Bảng kiểm định an toàn">
             <thead>
               <tr>
                 <th>Bộ kiểm tra (Validator)</th>
@@ -153,7 +153,7 @@ export function AiRunDetailPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -163,7 +163,7 @@ export function AiRunDetailPage() {
         {!run.citations || run.citations.length === 0 ? (
           <p className="text-muted">Không có trích dẫn tài liệu cho run này.</p>
         ) : (
-          <table className="data-table" aria-label="Bảng trích dẫn tài liệu">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Bảng trích dẫn tài liệu">
             <thead>
               <tr>
                 <th>Chunk ID</th>
@@ -180,7 +180,7 @@ export function AiRunDetailPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </section>

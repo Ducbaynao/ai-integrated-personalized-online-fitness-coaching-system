@@ -20,6 +20,12 @@ public record ExecuteDataCorrectionRequest(
         @NotNull(message = "Privileged access request ID is required")
         UUID privilegedAccessRequestId,
         String stepUpPassword,
-        UUID stepUpAuthenticationId
+        UUID stepUpAuthenticationId,
+        String expectedBeforeDataJson
 ) {
+    public ExecuteDataCorrectionRequest(UUID supportCaseId, String targetType, UUID targetId, String reason,
+            Map<String, Object> proposedData, UUID privilegedAccessRequestId, String stepUpPassword, UUID stepUpAuthenticationId) {
+        this(supportCaseId, targetType, targetId, reason, proposedData, privilegedAccessRequestId, stepUpPassword, stepUpAuthenticationId, null);
+    }
+    @Override public String toString() { return "ExecuteDataCorrectionRequest[REDACTED]"; }
 }

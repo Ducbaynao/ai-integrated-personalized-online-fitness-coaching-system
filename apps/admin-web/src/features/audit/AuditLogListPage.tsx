@@ -1,47 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ManagedDialog } from '../../components/ManagedDialog.tsx'
+import { useState } from 'react'
 import { auditApi } from '../../services/supportModerationAuditApi.ts'
 import type { AuditLogEntry } from '../../types/supportModerationAudit.ts'
 
 export function AuditLogListPage() {
-  const [logs, setLogs] = useState<AuditLogEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   // Filters
   const [actionFilter, setActionFilter] = useState('')
   const [targetTypeFilter, setTargetTypeFilter] = useState('')
-  const [actorRoleFilter, setActorRoleFilter] = useState('')
+  const [actorIdFilter, setActorIdFilter] = useState('')
+  const [fromFilter, setFromFilter] = useState('')
+  const [toFilter, setToFilter] = useState('')
   const [targetIdFilter, setTargetIdFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
 
   // Detail modal
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null)
 
-  const loadData = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await auditApi.getAuditLogs({
-        action: actionFilter.trim() || undefined,
-        targetType: targetTypeFilter.trim() || undefined,
-        actorRole: actorRoleFilter || undefined,
-        targetId: targetIdFilter.trim() || undefined,
-        page,
-        size: 20,
-      })
-      setLogs(res.content)
-      setTotalPages(res.totalPages)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void loadData()
-  }, [actorRoleFilter, page])
+  const query = useQuery({ queryKey: ['logs-AuditLogListPage', page, actionFilter, targetTypeFilter, targetIdFilter, actorIdFilter, fromFilter, toFilter], queryFn: () => auditApi.getAuditLogs({ action: actionFilter.trim() || undefined, targetType: targetTypeFilter.trim() || undefined, targetId: targetIdFilter.trim() || undefined, actorUserId: actorIdFilter.trim() || undefined, from: fromFilter ? new Date(fromFilter).toISOString() : undefined, to: toFilter ? new Date(toFilter).toISOString() : undefined, page, size: 20 }), retry: false })
+  const logs = query.data?.content ?? []
+  const loading = query.isPending
+  const error = query.error?.message
+  const totalPages = query.data?.totalPages ?? 0
+  const loadData = () => query.refetch()
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -61,8 +43,8 @@ export function AuditLogListPage() {
   return (
     <div className="audit-log-list-page">
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2>Nhật ký kiểm toán hệ thống (Audit Logs)</h2>
-        <p style={{ color: '#6b7280' }}>
+        <h1>Nhật ký kiểm toán</h1>
+        <p style={{ color: 'var(--color-text-muted)' }}>
           Tra cứu toàn bộ thao tác quản trị, xử lý kiểm duyệt và hiệu chỉnh dữ liệu. Nhật ký là bất biến (không hỗ trợ sửa hoặc xóa).
           Các thông tin nhạy cảm (mật khẩu, khóa bảo mật) được che giấu tự động theo tiêu chuẩn bảo vệ quyền riêng tư.
         </p>
@@ -90,34 +72,23 @@ export function AuditLogListPage() {
           onChange={(e) => setTargetIdFilter(e.target.value)}
           style={{ minWidth: '220px' }}
         />
-        <select
-          value={actorRoleFilter}
-          onChange={(e) => {
-            setActorRoleFilter(e.target.value)
-            setPage(0)
-          }}
-          aria-label="Lọc theo vai trò thực hiện"
-        >
-          <option value="">Tất cả vai trò</option>
-          <option value="ADMIN">ADMIN</option>
-          <option value="TRAINER">TRAINER</option>
-          <option value="STUDENT">STUDENT</option>
-          <option value="SYSTEM">SYSTEM</option>
-        </select>
+        <label className="form-field">Mã người thực hiện<input value={actorIdFilter} onChange={e => { setActorIdFilter(e.target.value); setPage(0) }} /></label>
+        <label className="form-field">Từ thời điểm (giờ máy)<input type="datetime-local" value={fromFilter} onChange={e => { setFromFilter(e.target.value); setPage(0) }} /></label>
+        <label className="form-field">Đến thời điểm (giờ máy)<input type="datetime-local" value={toFilter} onChange={e => { setToFilter(e.target.value); setPage(0) }} /></label>
         <button type="submit" className="button-secondary">
           Lọc kết quả
         </button>
       </form>
 
       {loading && <p>Đang tải nhật ký kiểm toán...</p>}
-      {error && <div className="error-message" style={{ color: '#dc2626' }}>{error}</div>}
+      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
 
       {!loading && !error && logs.length === 0 && (
         <p>Không có bản ghi nhật ký kiểm toán nào khớp với bộ lọc.</p>
       )}
 
       {!loading && !error && logs.length > 0 && (
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ textAlign: 'left', borderBottom: '2px solid #e5e7eb' }}>
               <th style={{ padding: '0.75rem' }}>Thời gian</th>
@@ -136,7 +107,7 @@ export function AuditLogListPage() {
                   {new Date(log.occurredAt).toLocaleString()}
                 </td>
                 <td style={{ padding: '0.75rem' }}>
-                  <strong>{log.actorName ?? (log.actorUserId ? log.actorUserId.substring(0, 8) : 'Hệ thống')}</strong>
+                  <strong>{(log.actorUserName ?? log.actorName) ?? (log.actorUserId ? log.actorUserId.substring(0, 8) : 'Hệ thống')}</strong>
                 </td>
                 <td style={{ padding: '0.75rem' }}>
                   <span
@@ -155,11 +126,11 @@ export function AuditLogListPage() {
                 <td style={{ padding: '0.75rem', fontWeight: '500' }}>{log.action}</td>
                 <td style={{ padding: '0.75rem', fontSize: '0.85rem' }}>
                   <div>{log.targetType}</div>
-                  <div style={{ color: '#6b7280', fontSize: '0.75rem', fontFamily: 'monospace' }}>
+                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', fontFamily: 'monospace' }}>
                     {log.targetId.substring(0, 8)}...
                   </div>
                 </td>
-                <td style={{ padding: '0.75rem', fontSize: '0.75rem', color: '#6b7280' }}>
+                <td style={{ padding: '0.75rem', fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
                   {log.ipAddress ?? '-'}
                 </td>
                 <td style={{ padding: '0.75rem' }}>
@@ -174,7 +145,7 @@ export function AuditLogListPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {totalPages > 1 && (
@@ -191,7 +162,7 @@ export function AuditLogListPage() {
 
       {/* JSON Inspection Modal */}
       {selectedLog && (
-        <div
+        <ManagedDialog
           role="dialog"
           aria-modal="true"
           style={{
@@ -216,12 +187,12 @@ export function AuditLogListPage() {
             }}
           >
             <h3>Chi tiết bản ghi kiểm toán #{selectedLog.id}</h3>
-            <p style={{ color: '#6b7280', fontSize: '0.85rem' }}>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
               {selectedLog.action} | {selectedLog.targetType} ({selectedLog.targetId}) | {new Date(selectedLog.occurredAt).toLocaleString()}
             </p>
 
             <div style={{ marginTop: '1rem' }}>
-              <h4>Dữ liệu trước (Before Data):</h4>
+              <p>Mã liên kết yêu cầu: <code>{selectedLog.requestId ?? 'Chưa có dữ liệu'}</code></p><h4>Dữ liệu trước (Before Data):</h4>
               <pre
                 style={{
                   backgroundColor: '#f3f4f6',
@@ -271,7 +242,7 @@ export function AuditLogListPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ManagedDialog>
       )}
     </div>
   )

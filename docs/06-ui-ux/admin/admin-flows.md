@@ -32,3 +32,10 @@ Support Case → proposed correction → business validation → before/after re
 
 Admin xem run status, latency, token usage, model/prompt version, validation và error. Replay/evaluation tạo evaluation result, không tự tạo business action hoặc áp dụng vào Student data.
 
+
+## GymStar Admin update — 03/12/2026
+
+- Configuration: open F01 status → review impact → reason + step-up → submit expected state/time → atomic flag/audit. A stale or replayed command returns 409 and needs a refreshed review. `OPERATIONS_ADMIN` composes SYSTEM_CONFIG_MANAGE without auto-granting it to existing ADMIN users.
+- Knowledge publication: explicit KNOWLEDGE_PUBLISH, reason, reviewed content hash and step-up; lock/recheck lifecycle and specialist/technical readiness; append audit and indexing job in one transaction. General provider/validator free text is omitted from operational AI responses.
+- Correction: support case → scoped DATA_CORRECTION grant → `/data-corrections/new` → backend preview with shared validation and audited access → review before/proposed changes → step-up → apply with expected source snapshot. Scope/expiry/source are rechecked under row lock; a source change requires a new preview. Historical measurement records survive. Legacy execution callers remain supported.
+- Operations: one infrastructure workspace has knowledge-job, notification-delivery, media-scan aggregate and integration-health tabs. These are read-only projections; secret health details, raw notification bodies/recipients, private media IDs and storage references are excluded.
