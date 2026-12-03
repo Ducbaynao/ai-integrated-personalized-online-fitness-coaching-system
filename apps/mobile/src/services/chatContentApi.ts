@@ -77,7 +77,7 @@ export const contentApi = {
     const body = new FormData();
     body.append("commandKey", draft.key);
     if (Platform.OS === "web") {
-      const response = await fetch(draft.uri);
+      const response = await fetch(draft.uri, { signal: t.signal });
       if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
       const blob = await response.blob();
       check(t);

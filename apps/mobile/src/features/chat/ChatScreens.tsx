@@ -7,7 +7,7 @@ import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -287,11 +287,11 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     sending.current = true; setPending(body); if (draftStore) { draftStore.write({ text: draft, pending: body }); } send.mutate(makeIntent(body));
   };
   const contentTarget = {channel:'COACHING' as const,thread:conversationId||'',live:isLive};
-  const refreshContent = () => { void cache.invalidateQueries({queryKey:['chat',actor,role]}); };
+  const refreshContent = useCallback(() => { void cache.invalidateQueries({queryKey:['chat',actor,role]}); }, [cache,actor,role]);
   const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
     retry={!!pending && send.isError} onEmoji={() => setShowTools(value => !value)} onSend={() => submit(draft.trim() || '👍')} />;
   const richComposer = conversationId && detail.data?.sendAllowed
-    ? <ChatContentComposer target={contentTarget} recipient={detail.data.counterpartyName||coachName||'Hội thoại huấn luyện'} refresh={refreshContent}
+    ? <ChatContentComposer disabled={!!pending || send.isPending} target={contentTarget} recipient={detail.data.counterpartyName||coachName||'Hội thoại huấn luyện'} refresh={refreshContent}
         legacyTools={() => setShowTools(value => !value)} entry={entry}/>
     : <View style={{flexDirection:'row',alignItems:'flex-end',padding:4}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Đính kèm và chia sẻ" onPress={()=>setShowTools(v=>!v)} style={messenger.icon}><AppIcon name="plus" color={theme.primary}/></Pressable>{entry}

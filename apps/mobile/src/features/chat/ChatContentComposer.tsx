@@ -15,27 +15,31 @@ import {
 } from "@/services/chatContentApi";
 import { useAuth } from "@/features/auth/AuthContext";
 import { ChatVoicePlayer } from "./ChatVoicePlayer";
-import { ChatVoiceRecorder } from "./ChatVoiceRecorder";
+import { InlineMicrophone, InlineVoiceRecorder, useInlineVoice } from "./InlineVoiceRecorder";
 import { ChatCapture } from "./ChatCapture";
 import { ChatSharePicker } from "./ChatSharePicker";
 import { stopPlayback, releaseLocal } from "./chatMediaFiles";
 
 type Panel =
-  "choose" | "PLAN" | "METRICS" | "camera" | "voice" | "preview" | null;
+  "choose" | "PLAN" | "METRICS" | "camera" | "preview" | null;
 export function ChatContentComposer({
   target,
   recipient,
   refresh,
   entry,
   legacyTools,
+  disabled = false,
 }: {
   target: Target;
   recipient: string;
   refresh: () => void;
   entry?: React.ReactNode;
   legacyTools?: () => void;
+  disabled?: boolean;
 }) {
   const { user } = useAuth();
+  const voice = useInlineVoice(target, refresh);
+  const voiceActive = voice.state.phase !== "idle";
   const [panel, setPanel] = useState<Panel>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -180,9 +184,7 @@ export function ChatContentComposer({
       ? "Chia sẻ lịch"
       : panel === "METRICS"
         ? "Chia sẻ chỉ số"
-        : panel === "voice"
-          ? "Ghi âm"
-          : panel === "camera"
+        : panel === "camera"
             ? "Camera"
             : panel === "preview"
               ? "Xem trước khi gửi"
@@ -191,6 +193,8 @@ export function ChatContentComposer({
     <View style={{ backgroundColor: "#FBF9FF" }}>
       <View
         testID="chat-composer-row"
+        accessibilityElementsHidden={voiceActive}
+        importantForAccessibility={voiceActive ? "no-hide-descendants" : "auto"}
         style={{
           flexDirection: "row",
           alignItems: "flex-end",
@@ -199,34 +203,32 @@ export function ChatContentComposer({
           borderTopWidth: 1,
           borderColor: "#EEEDF3",
           backgroundColor: "white",
+          ...(voiceActive ? { position: "absolute", bottom: 0, left: 0, right: 0, opacity: 0, pointerEvents: "none" } as const : {}),
         }}
       >
         <Tool
           icon="plus"
           label="Chia sẻ lịch hoặc chỉ số"
-          busy={busy}
+          busy={busy || disabled || voiceActive}
           onPress={() => setPanel("choose")}
         />
         <Tool
           icon="camera"
           label="Chụp ảnh"
-          busy={busy}
+          busy={busy || disabled || voiceActive}
           onPress={() => void photos(true)}
         />
         <Tool
           icon="photo"
           label="Chọn ảnh từ album"
-          busy={busy}
+          busy={busy || disabled || voiceActive}
           onPress={() => void photos(false)}
         />
-        <Tool
-          icon="microphone"
-          label="Ghi tin nhắn âm thanh"
-          busy={busy}
-          onPress={() => setPanel("voice")}
-        />
-        {entry}
+        <InlineMicrophone session={voice.session} disabled={busy || disabled} hidden={voiceActive} />
+        {voiceActive && React.isValidElement(entry)
+          ? React.cloneElement(entry as React.ReactElement<{ locked?: boolean; busy?: boolean }>, { locked: true, busy: true }) : entry}
       </View>
+      {voiceActive ? <InlineVoiceRecorder voice={voice} target={target} /> : voice.state.error ? <Text accessibilityRole="alert">{voice.state.error}</Text> : null}
       {error && !panel ? <Text accessibilityRole="alert">{error}</Text> : null}
       {panel ? (
         <GymStarSheet
@@ -287,16 +289,6 @@ export function ChatContentComposer({
                     key: createCommandKey(),
                   },
                 ]);
-                setPanel("preview");
-              }}
-            />
-          ) : null}
-          {panel === "voice" ? (
-            <ChatVoiceRecorder
-              live={target.live}
-              cancel={clear}
-              ready={(d) => {
-                replace([d]);
                 setPanel("preview");
               }}
             />

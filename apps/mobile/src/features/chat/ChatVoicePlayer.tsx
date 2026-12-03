@@ -12,7 +12,7 @@ import { createVoicePlayback, type PlaybackState, type VoicePlayback } from './c
 const initial: PlaybackState = { playing: false, position: 0, duration: 0, ended: false };
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-export function ChatVoicePlayer({ target, id, mine = false, draftUri }: { target: Target; id: string; mine?: boolean; draftUri?: string }) {
+export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurationMs }: { target: Target; id: string; mine?: boolean; draftUri?: string; draftDurationMs?: number }) {
   const { channel, thread, live } = target;
   const [state, setState] = useState(initial), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const player = useRef<VoicePlayback | null>(null), resource = useRef(''), request = useRef<AbortController | null>(null);
@@ -67,7 +67,7 @@ export function ChatVoicePlayer({ target, id, mine = false, draftUri }: { target
     accessibilityState={{ busy: loading }} onPress={() => void toggle()} style={[s.pill, mine && s.mine]}>
     {loading ? <ActivityIndicator color={ink} /> : <AppIcon name={state.playing ? 'pause' : 'play'} color={ink} size={22} />}
     <View style={s.content}>
-      <Text style={[s.time, { color: ink }]}>{draftUri ? 'Bản nháp · ' : ''}{clock(state.position)} / {state.duration ? clock(state.duration) : '—:—'}</Text>
+      <Text style={[s.time, { color: ink }]}>{draftUri ? 'Bản nháp · ' : ''}{clock(state.position)} / {state.duration || draftDurationMs ? clock(state.duration || (draftDurationMs || 0) / 1000) : '—:—'}</Text>
       <View accessibilityRole="progressbar" accessibilityLabel="Tiến trình phát" accessibilityValue={{ min: 0, max: state.duration || 1, now: state.position, text: clock(state.position) + " / " + (state.duration ? clock(state.duration) : "chưa rõ thời lượng") }}
         {...(Platform.OS === 'web' ? { 'aria-valuemin': 0, 'aria-valuemax': state.duration || 1, 'aria-valuenow': state.position,
           'aria-valuetext': clock(state.position) + " / " + (state.duration ? clock(state.duration) : "chưa rõ thời lượng") } : {})} style={s.track}>
