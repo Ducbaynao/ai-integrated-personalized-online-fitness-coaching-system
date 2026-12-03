@@ -324,7 +324,7 @@ try {
     $schemaTmpPath = $null
 
     # Query latest Flyway schema version
-    $flywayVersion = docker exec $ContainerName psql -U $DbUser -d $DbName -t -A -c "SELECT version FROM fitness.flyway_schema_history ORDER BY installed_rank DESC LIMIT 1;" 2>$null
+    $flywayVersion = docker exec $ContainerName psql -U $DbUser -d $DbName -t -A -c "SELECT version FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1;" 2>$null
     if (-not $flywayVersion) {
         $flywayVersion = "UNKNOWN"
     }

@@ -42,3 +42,7 @@ Retained/deferred: existing authority/history/private-storage/scanner protection
 4. Complete the blocked browser matrix before acceptance. Review the independent Admin PR and CI at its exact head; do not merge automatically.
 
 Runtime/account/PR final identifiers are recorded in the local handoff JSON and the PR description after launch. Original QA database is not reset, restored or seeded; only the explicitly requested new QA account is provisioned there through official APIs.
+
+## Full-CI finding and correction
+
+The first full backend run executed 2,267 tests and found 16 failures in historical migration checkpoints and the isolated backup/restore drill. The new repeatable Flyway migration correctly has a null `version`; the old “latest schema version” readers incorrectly selected that newest repeatable history row. Checkpoint assertions and backup/restore metadata now select the latest successful non-null version, preserving the distinction between versioned schema and repeatable reference data. No migration history is deleted or repaired. Backup/restore verification remains enabled; the isolated V59 drill explicitly checks the manifest schema version. The fixes must pass the affected local migration/drill subset and full CI at the new head before reporting green.

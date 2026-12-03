@@ -128,7 +128,7 @@ if ($restoreExitCode -gt 1) {
 }
 
 # Verify restored database
-$restoredFlyway = docker exec $ContainerName psql -U $DbUser -d $TargetDbName -t -A -c "SELECT version FROM fitness.flyway_schema_history ORDER BY installed_rank DESC LIMIT 1;" 2>$null
+$restoredFlyway = docker exec $ContainerName psql -U $DbUser -d $TargetDbName -t -A -c "SELECT version FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1;" 2>$null
 $tableCount = docker exec $ContainerName psql -U $DbUser -d $TargetDbName -t -A -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='fitness';" 2>$null
 
 Write-Host "  Restored database verification:" -ForegroundColor Green

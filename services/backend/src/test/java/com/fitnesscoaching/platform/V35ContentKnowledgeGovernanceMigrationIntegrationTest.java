@@ -672,6 +672,6 @@ class V35ContentKnowledgeGovernanceMigrationIntegrationTest {
     }
 
     private String version(JdbcTemplate jdbc) {
-        return jdbc.queryForObject("SELECT version FROM fitness.flyway_schema_history ORDER BY installed_rank DESC LIMIT 1", String.class);
+        return jdbc.queryForObject("SELECT version FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1", String.class);
     }
 }

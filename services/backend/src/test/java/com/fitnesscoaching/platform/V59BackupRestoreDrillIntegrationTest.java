@@ -131,6 +131,9 @@ class V59BackupRestoreDrillIntegrationTest {
 
         File manifestFile = new File(tempBackupDir, "manifest.json");
         assertThat(manifestFile).exists();
+        assertThat(new tools.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Files.readAllBytes(manifestFile.toPath()))
+                .path("database").path("flyway_version").asText()).isEqualTo("59");
 
         // Step 5: Run restore-system.ps1 into isolated restore DB
         ProcessBuilder restorePb = new ProcessBuilder(
@@ -167,7 +170,7 @@ class V59BackupRestoreDrillIntegrationTest {
 
         // Verify Flyway schema version 59
         String restoredFlywayVer = restoredJdbc.queryForObject(
-                "SELECT version FROM fitness.flyway_schema_history ORDER BY installed_rank DESC LIMIT 1", String.class);
+                "SELECT version FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1", String.class);
         assertThat(restoredFlywayVer).isEqualTo("59");
 
         // Verify representative data preservation
