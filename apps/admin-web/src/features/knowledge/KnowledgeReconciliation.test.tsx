@@ -7,6 +7,7 @@ import { KnowledgeDetailPage } from './KnowledgeDetailPage.tsx'
 import { knowledgeApi, type KnowledgeVersion } from '../../services/knowledgeApi.ts'
 import { useAuth } from '../auth/authContextValue.ts'
 import { createCurrentUser } from '../../test/testData.ts'
+import { ApiError } from '../../services/apiClient.ts'
 
 vi.mock('../auth/authContextValue.ts', () => ({ useAuth: vi.fn() }))
 vi.mock('../../services/knowledgeApi.ts', () => ({ knowledgeApi: { getDocument: vi.fn(), listVersions: vi.fn(), publishVersion: vi.fn() } }))
@@ -40,4 +41,21 @@ it('after commit, failed readback blocks stale decisions and offers read-only re
   await waitFor(() => expect(screen.queryByText(/Thao tác đã thành công. Chưa xác nhận/)).not.toBeInTheDocument())
   expect(knowledgeApi.publishVersion).toHaveBeenCalledTimes(1)
   expect(knowledgeApi.listVersions).toHaveBeenCalledTimes(3)
+})
+
+it('conceals cached document content if post-commit readback loses authorization', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const initialDocument = await knowledgeApi.getDocument('doc')
+  vi.mocked(knowledgeApi.getDocument).mockResolvedValueOnce(initialDocument).mockRejectedValue(new ApiError(403, 'ACCESS_DENIED'))
+  vi.mocked(knowledgeApi.listVersions).mockResolvedValue([version])
+  vi.mocked(knowledgeApi.publishVersion).mockResolvedValue(undefined)
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/knowledge/doc']}><Routes><Route path="/knowledge/:documentId" element={<KnowledgeDetailPage />} /></Routes></MemoryRouter></QueryClientProvider>)
+  await userEvent.click(await screen.findByRole('button', { name: 'Công bố (Publish)' }))
+  await userEvent.type(screen.getByLabelText('Ghi chú / Lý do quyết định:'), 'Kiểm tra mất quyền')
+  await userEvent.type(screen.getByLabelText('Mật khẩu xác thực công bố'), 'test-only')
+  await userEvent.click(screen.getByRole('button', { name: 'Công bố ngay' }))
+  expect(await screen.findByText('Không tìm thấy tài liệu tri thức')).toBeInTheDocument()
+  expect(screen.queryByText('Tri thức QA')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Công bố (Publish)' })).not.toBeInTheDocument()
+  expect(knowledgeApi.publishVersion).toHaveBeenCalledTimes(1)
 })

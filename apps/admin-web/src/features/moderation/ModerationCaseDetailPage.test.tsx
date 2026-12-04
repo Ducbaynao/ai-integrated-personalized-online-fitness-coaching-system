@@ -48,3 +48,11 @@ it('keeps a closed case terminal and exposes its label to keyboard users', async
   expect(screen.getByRole('button', { name: 'Cập nhật trạng thái' })).toBeDisabled()
   expect(moderationApi.updateStatus).not.toHaveBeenCalled()
 })
+
+it('uses the semantic metadata token on the history surface', async () => {
+  vi.mocked(moderationApi.getModerationCaseDetail).mockResolvedValue(fixture('OPEN'))
+  show()
+  const metadata = await screen.findByText(/Thực hiện bởi:/)
+  expect(metadata.style.color).toBe('var(--color-text-muted)')
+  expect(getComputedStyle(metadata.parentElement!).backgroundColor).toBe('rgb(249, 250, 251)')
+})

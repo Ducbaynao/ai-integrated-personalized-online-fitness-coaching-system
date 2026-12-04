@@ -53,7 +53,8 @@ export function KnowledgeDetailPage() {
     return <StatePanel title="Đang tải thông tin tài liệu và phiên bản…" />
   }
 
-  if ((docQuery.isError && !readbackPending) || !docQuery.data) {
+  const readDenied = docQuery.error instanceof ApiError && [401, 403].includes(docQuery.error.status)
+  if ((docQuery.isError && (!readbackPending || readDenied)) || !docQuery.data) {
     return (
       <StatePanel
         title="Không tìm thấy tài liệu tri thức"
