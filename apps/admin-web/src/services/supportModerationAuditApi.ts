@@ -132,7 +132,7 @@ export const privilegedAccessApi = {
     const path = targetUserId
       ? `/admin/privileged-access/active?targetUserId=${encodeURIComponent(targetUserId)}`
       : '/admin/privileged-access/active'
-    const res = await apiRequest<PrivilegedAccess | undefined>(path)
+    const res = await apiRequest<PrivilegedAccess | undefined>(path, { responseType: 'optional-json' })
     return res ?? null
   },
 

@@ -52,3 +52,12 @@ The role bootstrap uses a stable checksum and idempotently creates the existing 
 
 
 A final controller/service comparison removed ignored support-category and moderation-target controls, unsupported POST/COMMENT creation and record-only content removal from the UI. NO_ACTION no longer claims to close the case. Moderation account actions use their effective account permissions, and summary text uses actual resolution instead of an invented violation. Regression tests cover these controls and the real create-response projection. Compatibility request fields/action codes/endpoints are retained and documented in the inventory/contract.
+
+
+## ADM216 follow-up — 04/12/2026
+
+Knowledge review/publish/archive deliberately consume empty200 success; the transport supports explicit void (including204), while JSON-required endpoints reject missing/malformed bodies. Errors/non-2xx remain errors. Post-commit invalidation includes document/list/versions/version caches. Failed readback locks stale decisions and offers only read-only reconciliation, not a repeated command. Published is not indexed/retrieval-ready. Existing auth logout explicitly consumes void204; active privileged grant explicitly allows absent204.
+
+Moderation wire lifecycle is OPEN→IN_REVIEW/RESOLVED/CLOSED, IN_REVIEW→RESOLVED/CLOSED, RESOLVED→CLOSED; CLOSED has no outgoing transition. Resolution is optional and retained when blank/omitted; resolvedAt retains the first terminal timestamp. UI/filter/types/OpenAPI/service agree, with optimistic current-status update guarding competing changes. Obsolete frontend states/notes are not compatibility aliases and strict unknown-property validation remains. NO_ACTION and sanctions remain separate append-only decisions with unchanged permission/step-up. No historical data rewrite or migration.
+
+History actor/target uses the existing semantic muted token (no global token change); status and optional resolution have visible associated labels/help/error descriptions. Runtime computed contrast must be checked on the actual surface. Source/tests do not prove Browser acceptance; latest evidence is outside Git in qa-reports/20261204-admin-findings-1796353292999. Earlier results above remain historical.

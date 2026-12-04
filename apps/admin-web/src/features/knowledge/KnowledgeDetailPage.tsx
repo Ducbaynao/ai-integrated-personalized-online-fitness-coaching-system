@@ -24,6 +24,7 @@ export function KnowledgeDetailPage() {
   const [actionReason, setActionReason] = useState('')
   const [stepUpPassword,setStepUpPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const [readbackPending, setReadbackPending] = useState(false)
   const [alertMessage, setAlertMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
 
   const docQuery = useQuery({
@@ -40,11 +41,19 @@ export function KnowledgeDetailPage() {
     retry: false,
   })
 
+  const readBack = async () => {
+    await Promise.all([
+      ['admin-knowledge-versions', documentId], ['admin-knowledge-document', documentId],
+      ['admin-knowledge-documents'], ['admin-knowledge-version'],
+    ].map(queryKey => client.invalidateQueries({ queryKey }, { throwOnError: true })))
+    setReadbackPending(false)
+  }
+
   if (docQuery.isPending || versionsQuery.isPending) {
     return <StatePanel title="Đang tải thông tin tài liệu và phiên bản…" />
   }
 
-  if (docQuery.isError || !docQuery.data) {
+  if ((docQuery.isError && !readbackPending) || !docQuery.data) {
     return (
       <StatePanel
         title="Không tìm thấy tài liệu tri thức"
@@ -93,9 +102,11 @@ export function KnowledgeDetailPage() {
         })
       }
 
-      await client.invalidateQueries({ queryKey: ['admin-knowledge-versions', documentId] })
       setActiveAction(null)
       setActionReason('')
+      // The command is committed. A subsequent read failure must never invite resending it.
+      setReadbackPending(true)
+      try { await readBack() } catch { /* Show read-only reconciliation below. */ }
     } catch (error) {
       if (error instanceof ApiError) {
         setAlertMessage({
@@ -131,6 +142,10 @@ export function KnowledgeDetailPage() {
           {alertMessage.text}
         </div>
       ) : null}
+      {(readbackPending || versionsQuery.isError) && <div className="banner banner--neutral" role="status">
+        {readbackPending ? 'Thao tác đã thành công. Chưa xác nhận được trạng thái mới qua lần đọc lại; không thực hiện lại quyết định.' : 'Chưa tải được danh sách phiên bản.'}
+        <button disabled={busy} onClick={() => { setBusy(true); void readBack().catch(() => {}).finally(() => setBusy(false)) }}>Đọc lại trạng thái</button>
+      </div>}
 
       <div className="surface page-stack">
         <h2>Thông tin tài liệu nguồn</h2>
@@ -168,7 +183,7 @@ export function KnowledgeDetailPage() {
 
       <div className="surface page-stack">
         <h2>Lịch sử các phiên bản ({versions.length})</h2>
-        {versions.length === 0 ? (
+        {readbackPending || versionsQuery.isError ? <p>Đang chờ đọc lại trạng thái phiên bản. Các thao tác quyết định tạm khóa.</p> : versions.length === 0 ? (
           <p className="text-muted">Chưa có phiên bản nào cho tài liệu này.</p>
         ) : (
           <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Danh sách phiên bản tài liệu">
@@ -185,9 +200,9 @@ export function KnowledgeDetailPage() {
             </thead>
             <tbody>
               {versions.map((ver) => {
-                const canReview = allowed('KNOWLEDGE_REVIEW') && (ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW')
-                const canPublish = allowed('KNOWLEDGE_PUBLISH') && (ver.status === 'DRAFT' || ver.status === 'APPROVED')
-                const canArchive = allowed('KNOWLEDGE_ARCHIVE') && (ver.status === 'ACTIVE' || ver.status === 'PUBLISHED')
+                const canReview = !busy && allowed('KNOWLEDGE_REVIEW') && (ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW')
+                const canPublish = !busy && allowed('KNOWLEDGE_PUBLISH') && (ver.status === 'DRAFT' || ver.status === 'APPROVED')
+                const canArchive = !busy && allowed('KNOWLEDGE_ARCHIVE') && (ver.status === 'ACTIVE' || ver.status === 'PUBLISHED')
 
                 return (
                   <tr key={ver.id}>
@@ -296,7 +311,7 @@ export function KnowledgeDetailPage() {
             activeAction.kind === 'review'
               ? 'Xác nhận kết quả thẩm định nội dung tri thức. Kết quả sẽ được ghi vết audit.'
               : activeAction.kind === 'publish'
-                ? 'Công bố phiên bản này vào chỉ mục tri thức AI. Hệ thống RAG sẽ kích hoạt truy xuất từ phiên bản này.'
+                ? 'Công bố phiên bản này và xếp hàng lập chỉ mục. Chỉ có thể truy xuất khi tác vụ lập chỉ mục hoàn tất và các điều kiện sẵn sàng được xác nhận.'
                 : 'Lưu trữ phiên bản này. Phiên bản sẽ không còn được sử dụng để trích xuất tri thức mới.'
           }
           confirmLabel={

@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { moderationApi } from '../../services/supportModerationAuditApi.ts'
-import type { ModerationCaseDetail } from '../../types/supportModerationAudit.ts'
+import type { ModerationCaseDetail, ModerationStatus } from '../../types/supportModerationAudit.ts'
+import { moderationStatusLabels, moderationTransitions } from './moderationLifecycle.ts'
 
 export function ModerationCaseDetailPage() {
   const { caseId } = useParams<{ caseId: string }>()
@@ -11,7 +12,7 @@ export function ModerationCaseDetailPage() {
   const can = (permission: string) => Boolean(auth.user?.permissions.includes(permission))
 
   // Status update
-  const [newStatus, setNewStatus] = useState('')
+  const [newStatus, setNewStatus] = useState<ModerationStatus | ''>('')
   const [statusNotes, setStatusNotes] = useState('')
 
   // Action form
@@ -33,16 +34,18 @@ export function ModerationCaseDetailPage() {
 
   const handleStatusUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!caseId || !newStatus || actionBusy) return
+    if (!caseId || !newStatus || actionBusy || !detail || !moderationTransitions[detail.summary.status].includes(newStatus)) return
     setActionBusy(true)
     setActionError(null)
     try {
       const res = await moderationApi.updateStatus(caseId, {
         status: newStatus,
-        notes: statusNotes.trim() || undefined,
+        resolution: statusNotes.trim() || undefined,
       })
       setDetail(res)
       setStatusNotes('')
+      setNewStatus('')
+      void client.invalidateQueries({ queryKey: ['cases-ModerationCaseListPage'] })
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -103,13 +106,13 @@ export function ModerationCaseDetailPage() {
               color: '#92400e',
             }}
           >
-            {summary.status}
+            {moderationStatusLabels[summary.status]} ({summary.status})
           </span>
         </div>
       </div>
 
       {actionError && (
-        <div style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: 'var(--color-danger)', borderRadius: '4px', marginBottom: '1rem' }}>
+        <div id="moderation-action-error" role="alert" style={{ padding: '0.75rem', backgroundColor: '#fee2e2', color: 'var(--color-danger)', borderRadius: '4px', marginBottom: '1rem' }}>
           {actionError}
         </div>
       )}
@@ -142,7 +145,7 @@ export function ModerationCaseDetailPage() {
                     <span>{new Date(act.performedAt).toLocaleString()}</span>
                   </div>
                   <div style={{ marginTop: '0.25rem', fontWeight: '500' }}>{act.reason}</div>
-                  <div style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
                     Thực hiện bởi: {act.performedByAdminName ?? act.performedByAdminId ?? 'Hệ thống'}
                     {act.targetUserName && ` | Áp dụng cho: ${act.targetUserName}`}
                   </div>
@@ -210,26 +213,29 @@ export function ModerationCaseDetailPage() {
           <div className="card" style={{ padding: '1.25rem' }}>
             <h4>Chuyển trạng thái case</h4>
             <form onSubmit={handleStatusUpdate} style={{ marginTop: '0.75rem' }}>
-              <select
-                value={newStatus || detail?.summary.status || ''}
-                onChange={(e) => setNewStatus(e.target.value)}
+              <label htmlFor="moderation-status">Trạng thái mới</label>
+              <select id="moderation-status"
+                value={newStatus}
+                onChange={(e) => setNewStatus(e.target.value as ModerationStatus | '')}
+                aria-describedby={actionError ? 'moderation-action-error moderation-status-help' : 'moderation-status-help'}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
-                disabled={actionBusy}
+                disabled={actionBusy || !can('MODERATION_MANAGE') || moderationTransitions[summary.status].length === 0}
               >
-                <option value="OPEN">OPEN (Mở)</option>
-                <option value="INVESTIGATING">INVESTIGATING (Đang điều tra)</option>
-                <option value="ACTIONED">ACTIONED (Đã chế tài / giải quyết)</option>
-                <option value="DISMISSED">DISMISSED (Bác bỏ / không vi phạm)</option>
+                <option value="">Chọn trạng thái tiếp theo</option>
+                {moderationTransitions[summary.status].map(status => <option key={status} value={status}>{moderationStatusLabels[status]} ({status})</option>)}
               </select>
-              <textarea
+              <p id="moderation-status-help" className="text-muted">{summary.status === 'CLOSED' ? 'Phiếu đã đóng, không thể chuyển trạng thái.' : 'Chỉ hiển thị bước tiếp theo hợp lệ. Quyết định NO_ACTION không tự đóng phiếu.'}</p>
+              <label htmlFor="moderation-resolution">Kết luận / ghi chú trạng thái (không bắt buộc)</label>
+              <textarea id="moderation-resolution"
                 placeholder="Ghi chú trạng thái..."
                 rows={2}
                 value={statusNotes}
                 onChange={(e) => setStatusNotes(e.target.value)}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
+                aria-describedby={actionError ? 'moderation-action-error' : undefined}
               />
-              <button type="submit" className="button-secondary" disabled={actionBusy || !newStatus || newStatus === summary.status}>
+              <button type="submit" className="button-secondary" disabled={actionBusy || !can('MODERATION_MANAGE') || !newStatus || !moderationTransitions[summary.status].includes(newStatus)}>
                 Cập nhật trạng thái
               </button>
             </form>

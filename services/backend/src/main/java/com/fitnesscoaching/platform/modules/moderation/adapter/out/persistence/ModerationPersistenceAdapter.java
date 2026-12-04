@@ -149,22 +149,23 @@ public class ModerationPersistenceAdapter {
         return id;
     }
 
-    public void updateStatus(UUID caseId, String status, String resolution, Instant resolvedAt, Instant now) {
+    public boolean updateStatus(UUID caseId, String expectedStatus, String status, String resolution, Instant resolvedAt, Instant now) {
         String sql = """
                 UPDATE fitness.moderation_cases
                 SET status = :status,
                     resolution = :resolution,
                     resolved_at = :resolvedAt,
                     updated_at = :now
-                WHERE id = :id
+                WHERE id = :id AND status = :expectedStatus
                 """;
-        jdbc.update(sql, new MapSqlParameterSource()
+        return jdbc.update(sql, new MapSqlParameterSource()
                 .addValue("id", caseId)
+                .addValue("expectedStatus", expectedStatus)
                 .addValue("status", status)
                 .addValue("resolution", resolution)
                 .addValue("resolvedAt", resolvedAt != null ? Timestamp.from(resolvedAt) : null)
                 .addValue("now", Timestamp.from(now))
-        );
+        ) == 1;
     }
 
     public void insertAction(UUID actionId, UUID caseId, String actionType, UUID targetUserId,

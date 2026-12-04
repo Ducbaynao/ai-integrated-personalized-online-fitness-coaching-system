@@ -3295,7 +3295,7 @@ paths:
       parameters:
         - name: status
           in: query
-          schema: { type: string }
+          schema: { $ref: '#/components/schemas/ModerationStatus' }
         - name: priority
           in: query
           schema: { type: string }
@@ -6425,7 +6425,7 @@ paths:
             schema: { $ref: '#/components/schemas/ReviewKnowledgeVersionRequest' }
       responses:
         '200':
-          description: Review recorded successfully
+          description: Review recorded successfully (empty body; do not parse JSON).
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -6471,7 +6471,7 @@ paths:
                 stepUpAuthenticationId: { type: string, format: uuid }
       responses:
         '200':
-          description: Version published successfully to ACTIVE
+          description: Version published successfully to ACTIVE (empty body; do not parse JSON).
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404':
@@ -6508,7 +6508,7 @@ paths:
             schema: { $ref: '#/components/schemas/ArchiveKnowledgeVersionRequest' }
       responses:
         '200':
-          description: Version archived successfully
+          description: Version archived successfully (empty body; do not parse JSON).
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404':
@@ -10900,12 +10900,20 @@ components:
         priority: { type: string, default: MEDIUM }
         notes: { type: string }
 
+    ModerationStatus:
+      type: string
+      enum: [OPEN, IN_REVIEW, RESOLVED, CLOSED]
+      description: 'OPEN -> IN_REVIEW/RESOLVED/CLOSED; IN_REVIEW -> RESOLVED/CLOSED; RESOLVED -> CLOSED. CLOSED has no outgoing transition. RESOLVED cannot return to active review. No aliases for INVESTIGATING/ACTIONED/DISMISSED.'
+
     UpdateModerationStatusRequest:
       type: object
+      additionalProperties: false
       required: [status]
       properties:
-        status: { type: string }
-        notes: { type: string }
+        status: { $ref: '#/components/schemas/ModerationStatus' }
+        resolution:
+          type: string
+          description: 'Optional decision note, trimmed. Omitted or blank retains the existing resolution. Terminal time is first RESOLVED/CLOSED time and is preserved when closing a resolved case. Decision details are retained in immutable audit.'
 
     PerformModerationActionRequest:
       type: object
@@ -10928,7 +10936,7 @@ components:
         targetDisplayName: { type: [string, 'null'] }
         assignedToAdminId: { type: [string, 'null'], format: uuid }
         assignedToAdminName: { type: [string, 'null'] }
-        status: { type: string }
+        status: { $ref: '#/components/schemas/ModerationStatus' }
         priority: { type: string }
         resolution: { type: [string, 'null'] }
         createdReason: { type: [string, 'null'] }

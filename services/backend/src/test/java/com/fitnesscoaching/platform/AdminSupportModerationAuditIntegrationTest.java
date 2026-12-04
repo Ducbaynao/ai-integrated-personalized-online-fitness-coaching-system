@@ -374,6 +374,53 @@ class AdminSupportModerationAuditIntegrationTest {
     }
 
     @Test
+    @DisplayName("ADM216 canonical status/resolution, terminal lifecycle and append-only decisions")
+    void moderationStatusContractAndTerminalLifecycle() throws Exception {
+        UUID admin = createAdmin("mod_status@fitcoach.vn");
+        UUID subject = createUser("mod_status_subject@fitcoach.vn", "Học viên QA");
+        MvcResult created = mockMvc.perform(post("/api/v1/admin/moderation-cases")
+                .with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"subjectUserId\":\"" + subject + "\",\"reason\":\"Kiểm thử hợp đồng\"}"))
+                .andExpect(status().isCreated()).andReturn();
+        String id = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        String path = "/api/v1/admin/moderation-cases/" + id;
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\",\"notes\":\"Sai field\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"DISMISSED\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/actions").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actionType\":\"NO_ACTION\",\"reason\":\"Chỉ lưu quyết định, chưa đóng phiếu\"}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get(path).with(adminJwt(admin))).andExpect(jsonPath("$.summary.status").value("OPEN"));
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolvedAt").isEmpty());
+        MvcResult resolved = mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"RESOLVED\",\"resolution\":\"  Đã xem xét, giữ nguyên lịch sử  \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"))
+                .andExpect(jsonPath("$.summary.resolvedAt").isNotEmpty()).andReturn();
+        String timestamp = objectMapper.readTree(resolved.getResponse().getContentAsString()).get("summary").get("resolvedAt").asText();
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\"}"))
+                .andExpect(status().isConflict());
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CLOSED\",\"resolution\":\"   \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolvedAt").value(timestamp))
+                .andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"))
+                .andExpect(jsonPath("$.actions", hasSize(2)));
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"OPEN\"}"))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.audit_logs WHERE target_id=? AND action='MODERATION_CASE_STATUS_CHANGED'", Integer.class, UUID.fromString(id))).isEqualTo(3);
+        mockMvc.perform(get(path).with(adminJwt(admin))).andExpect(jsonPath("$.summary.status").value("CLOSED"))
+                .andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"));
+        mockMvc.perform(get("/api/v1/admin/moderation-cases").param("status", "IN_REVIEW").with(adminJwt(admin))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/moderation-cases").param("status", "INVESTIGATING").with(adminJwt(admin))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Privileged Data Access: request, active query, and revoke")
     void testPrivilegedDataAccess() throws Exception {
         UUID adminId = createAdmin("priv_admin@fitcoach.vn");

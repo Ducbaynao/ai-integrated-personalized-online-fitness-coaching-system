@@ -62,6 +62,8 @@ export interface AddSupportCaseNoteRequest {
   note: string
 }
 
+export type ModerationStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'CLOSED'
+
 export interface ModerationCaseSummary {
   resolution?: string | null
   id: string
@@ -70,7 +72,7 @@ export interface ModerationCaseSummary {
   targetDisplayName: string | null
   assignedToAdminId: string | null
   assignedToAdminName: string | null
-  status: 'OPEN' | 'INVESTIGATING' | 'ACTIONED' | 'DISMISSED'
+  status: ModerationStatus
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   createdReason: string | null
   notes: string | null
@@ -113,8 +115,8 @@ export interface CreateModerationCaseRequest {
 }
 
 export interface UpdateModerationStatusRequest {
-  status: string
-  notes?: string
+  status: ModerationStatus
+  resolution?: string
 }
 
 export interface PerformModerationActionRequest {

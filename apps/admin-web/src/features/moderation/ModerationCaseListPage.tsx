@@ -3,6 +3,8 @@ import { ManagedDialog } from '../../components/ManagedDialog.tsx'
 import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { moderationStatusLabels } from './moderationLifecycle.ts'
+import type { ModerationStatus } from '../../types/supportModerationAudit.ts'
 import { moderationApi } from '../../services/supportModerationAuditApi.ts'
 
 export function ModerationCaseListPage() {
@@ -72,10 +74,7 @@ export function ModerationCaseListPage() {
           aria-label="Lọc theo trạng thái"
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="OPEN">Mở (OPEN)</option>
-          <option value="INVESTIGATING">Đang điều tra (INVESTIGATING)</option>
-          <option value="ACTIONED">Đã xử lý (ACTIONED)</option>
-          <option value="DISMISSED">Bỏ qua (DISMISSED)</option>
+          {(Object.keys(moderationStatusLabels) as ModerationStatus[]).map(status => <option key={status} value={status}>{moderationStatusLabels[status]} ({status})</option>)}
         </select>
         <select
           value={priorityFilter}
@@ -128,7 +127,7 @@ export function ModerationCaseListPage() {
                 </td>
                 <td style={{ padding: '0.75rem' }}>
                   {c.resolution ?? 'Chưa có kết luận'}
-                  {c.notes && <div style={{ fontSize: '0.8rem', color: '#9ca3af' }}>{c.notes}</div>}
+                  {c.notes && <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{c.notes}</div>}
                 </td>
                 <td style={{ padding: '0.75rem' }}>
                   <span
@@ -140,22 +139,22 @@ export function ModerationCaseListPage() {
                       backgroundColor:
                         c.status === 'OPEN'
                           ? '#fef3c7'
-                          : c.status === 'INVESTIGATING'
+                          : c.status === 'IN_REVIEW'
                             ? '#dbeafe'
-                            : c.status === 'ACTIONED'
+                            : c.status === 'RESOLVED'
                               ? '#dcfce7'
                               : '#f3f4f6',
                       color:
                         c.status === 'OPEN'
                           ? '#92400e'
-                          : c.status === 'INVESTIGATING'
+                          : c.status === 'IN_REVIEW'
                             ? '#1e40af'
-                            : c.status === 'ACTIONED'
+                            : c.status === 'RESOLVED'
                               ? '#15803d'
                               : '#4b5563',
                     }}
                   >
-                    {c.status}
+                    {moderationStatusLabels[c.status]} ({c.status})
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem' }}>

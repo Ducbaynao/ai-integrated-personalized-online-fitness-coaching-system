@@ -129,17 +129,20 @@ export const knowledgeApi = {
 
   reviewVersion: (versionId: string, input: ReviewKnowledgeVersionInput) =>
     apiRequest<void>(`/admin/content/knowledge/versions/${versionId}/review`, {
+      responseType: 'void',
       method: 'POST',
       body: JSON.stringify(input),
     }),
 
   publishVersion: (versionId: string, input?: { reason: string; expectedContentHash: string; stepUpPassword: string }) =>
     apiRequest<void>(`/admin/content/knowledge/versions/${versionId}/publish`, {
+      responseType: 'void',
       method: 'POST', body: input ? JSON.stringify(input) : undefined,
     }),
 
   archiveVersion: (versionId: string, input?: ArchiveKnowledgeVersionInput) =>
     apiRequest<void>(`/admin/content/knowledge/versions/${versionId}/archive`, {
+      responseType: 'void',
       method: 'POST',
       body: input ? JSON.stringify(input) : undefined,
     }),

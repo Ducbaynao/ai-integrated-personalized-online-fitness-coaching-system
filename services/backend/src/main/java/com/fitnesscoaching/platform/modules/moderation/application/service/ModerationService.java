@@ -38,6 +38,11 @@ import java.util.UUID;
 public class ModerationService implements ModerationUseCase {
 
     private static final Set<String> VALID_STATUSES = Set.of("OPEN", "IN_REVIEW", "RESOLVED", "CLOSED");
+    private static final Map<String, Set<String>> TRANSITIONS = Map.of(
+            "OPEN", Set.of("IN_REVIEW", "RESOLVED", "CLOSED"),
+            "IN_REVIEW", Set.of("RESOLVED", "CLOSED"),
+            "RESOLVED", Set.of("CLOSED"),
+            "CLOSED", Set.of());
     private static final Set<String> VALID_ACTIONS = Set.of(
             "WARNING", "CONTENT_RESTRICTION", "ACCOUNT_RESTRICTION", "SUSPENSION", "DISABLE", "ESCALATION", "NO_ACTION"
     );
@@ -76,6 +81,9 @@ public class ModerationService implements ModerationUseCase {
     @Transactional(readOnly = true)
     public ModerationCasePage searchModerationCases(UUID adminUserId, String status, String priority, int page, int size) {
         verifyAdminAccess(adminUserId, "MODERATION_MANAGE");
+        if (status != null && !VALID_STATUSES.contains(status)) {
+            throw new ApplicationValidationException("Invalid status: " + status);
+        }
         int boundedPage = Math.max(0, page);
         int boundedSize = Math.max(1, Math.min(size, 100));
         long offset = (long) boundedPage * boundedSize;
@@ -150,15 +158,19 @@ public class ModerationService implements ModerationUseCase {
             throw new ApplicationValidationException("Invalid status: " + newStatus);
         }
 
-        if (current.status().equals(newStatus)) {
-            throw new InvalidLifecycleTransitionException("Moderation case is already in status: " + newStatus);
+        if (!TRANSITIONS.getOrDefault(current.status(), Set.of()).contains(newStatus)) {
+            throw new InvalidLifecycleTransitionException("Invalid moderation transition: " + current.status() + " -> " + newStatus);
         }
 
         Instant now = Instant.now(clock);
-        Instant resolvedAt = ("RESOLVED".equals(newStatus) || "CLOSED".equals(newStatus)) ? now : null;
-        String resolution = request.resolution() != null ? request.resolution().trim() : current.resolution();
+        Instant resolvedAt = current.resolvedAt() != null ? current.resolvedAt()
+                : ("RESOLVED".equals(newStatus) || "CLOSED".equals(newStatus)) ? now : null;
+        String resolution = request.resolution() != null && !request.resolution().isBlank()
+                ? request.resolution().trim() : current.resolution();
 
-        persistence.updateStatus(caseId, newStatus, resolution, resolvedAt, now);
+        if (!persistence.updateStatus(caseId, current.status(), newStatus, resolution, resolvedAt, now)) {
+            throw new InvalidLifecycleTransitionException("Moderation case changed; read the current state before deciding again");
+        }
 
         auditService.recordAudit(AuditRecord.builder()
                 .actorUserId(adminUserId)
