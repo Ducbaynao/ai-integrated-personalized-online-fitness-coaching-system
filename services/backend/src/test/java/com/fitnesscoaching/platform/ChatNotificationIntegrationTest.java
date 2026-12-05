@@ -772,6 +772,17 @@ class ChatNotificationIntegrationTest {
         assertThat(chat.messages(student, first.conversationId(), 0, 20).items()).hasSize(1);
     }
 
+    @Test void openingCurrentConversationChecksActorAndExpectedPeriodBeforeCreatingMembership() {
+        UUID owner=student(), coach=trainer(), outsider=student();
+        UUID relationship=activate(owner,coach);
+        UUID period=lifecycle.detail(owner,relationship).currentPeriod().id();
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->chat.openCurrent(outsider,owner,period))
+            .isInstanceOfSatisfying(com.fitnesscoaching.platform.modules.chat.ChatFailure.class,e->org.assertj.core.api.Assertions.assertThat(e.status()).isEqualTo(404));
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->chat.openCurrent(owner,owner,UUID.randomUUID()))
+            .isInstanceOfSatisfying(com.fitnesscoaching.platform.modules.chat.ChatFailure.class,e->org.assertj.core.api.Assertions.assertThat(e.status()).isEqualTo(409));
+        org.assertj.core.api.Assertions.assertThat(chat.openCurrent(owner,owner,period).id()).isEqualTo(chat.openCurrent(coach,owner,period).id());
+    }
+
     private UUID activate(UUID student, UUID trainer) {
         var pending = lifecycle.initiate(student, student, trainer, UUID.randomUUID());
         lifecycle.relationshipAction(trainer, pending.relationship().id(), "ACCEPT", 0, null, UUID.randomUUID());

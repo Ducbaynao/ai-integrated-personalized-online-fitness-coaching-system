@@ -981,7 +981,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   headerTitle: {
     ...typography.h3,
@@ -1021,7 +1021,7 @@ const styles = StyleSheet.create({
   },
   presetButtonText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   dateInputsRow: {
     flexDirection: 'row',
@@ -1059,11 +1059,11 @@ const styles = StyleSheet.create({
   },
   metricChipText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   validationText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginTop: spacing.xxs,
   },
   primaryButton: {
@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     ...typography.body,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   buttonBusyRow: {
     flexDirection: 'row',
@@ -1114,7 +1114,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   warningBanner: {
     borderRadius: radius.lg,
@@ -1127,7 +1127,7 @@ const styles = StyleSheet.create({
   },
   warningTitle: {
     ...typography.body,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   warningMessage: {
     ...typography.bodySmall,
@@ -1140,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   refreshButtonText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#FFFFFF',
   },
   resultContainer: {
@@ -1157,7 +1157,7 @@ const styles = StyleSheet.create({
   },
   resultTypeBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   alertCard: {
     borderRadius: radius.lg,
@@ -1167,7 +1167,7 @@ const styles = StyleSheet.create({
   },
   alertCardTitle: {
     ...typography.body,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   alertCardMessage: {
     ...typography.bodySmall,
@@ -1184,11 +1184,11 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   value: {
     ...typography.body,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   bodySmall: {
     ...typography.bodySmall,
@@ -1202,7 +1202,7 @@ const styles = StyleSheet.create({
   },
   evalLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   evalText: {
     ...typography.bodySmall,
@@ -1214,7 +1214,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   metricItemRow: {
     borderBottomWidth: 1,
@@ -1229,7 +1229,7 @@ const styles = StyleSheet.create({
   },
   metricCodeText: {
     ...typography.body,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   trendBadge: {
     paddingHorizontal: spacing.sm,
@@ -1238,7 +1238,7 @@ const styles = StyleSheet.create({
   },
   trendBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   metricMessageText: {
     ...typography.bodySmall,

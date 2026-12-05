@@ -48,6 +48,20 @@ class CorsIntegrationTest {
         }
 
         @Test
+        void privateBinaryAndSavedReportPreflights() throws Exception {
+            mockMvc.perform(options("/api/v1/chat-content/SOCIAL/t/m/content")
+                    .header(HttpHeaders.ORIGIN,"http://localhost:8081")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD,"GET")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,"authorization"))
+                .andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS,containsString("authorization")));
+            mockMvc.perform(options("/api/v1/inbody-reports/latest")
+                    .header(HttpHeaders.ORIGIN,"http://localhost:8081")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD,"PUT")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,"authorization,content-type"))
+                .andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS,containsString("PUT")));
+        }
+
+        @Test
         @DisplayName("Second allowed dev origin (127.0.0.1:8081) receives CORS headers on preflight OPTIONS")
         void preflightOptionsSecondAllowedOrigin() throws Exception {
             mockMvc.perform(options("/api/v1/auth/sessions")

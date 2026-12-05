@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   },
   goalName: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   instruction: {
     ...typography.bodySmall,
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   },
   reasonValue: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   buttonRow: {
     flexDirection: 'row',

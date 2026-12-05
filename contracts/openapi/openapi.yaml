@@ -79,6 +79,899 @@ tags:
     description: Scoped AI conversations, bounded tool execution and pending proposals with no autonomous domain application.
 
 paths:
+  /social-chat/people:
+    get:
+      tags:
+      - Chat
+      operationId: searchSocialPeople
+      summary: Search active users by name or exact email; minimal identity only
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SocialPerson'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 3
+          maxLength: 160
+  /social-chat/connections:
+    get:
+      tags:
+      - Chat
+      operationId: listSocialConnections
+      summary: Read own friendship requests and connections
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SocialConnection'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+    post:
+      tags:
+      - Chat
+      operationId: requestSocialFriend
+      summary: Request friendship without automatic acceptance
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialConnection'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialContactCommand'
+  /social-chat/connections/{id}/decision:
+    post:
+      tags:
+      - Chat
+      operationId: decideSocialConnection
+      summary: Receiver decides invitation; version guards transitions
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialConnection'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialDecisionCommand'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /social-chat/qr:
+    post:
+      tags:
+      - Chat
+      operationId: issueSocialQr
+      summary: Issue opaque discovery QR; grants no coaching or data access
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialQr'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+  /social-chat/qr/resolve:
+    post:
+      tags:
+      - Chat
+      operationId: resolveSocialQr
+      summary: Resolve minimal identity with no invitation or acceptance
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialPerson'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialQrResolve'
+  /social-chat/threads:
+    get:
+      tags:
+      - Chat
+      operationId: listSocialThreads
+      summary: Read paginated membership-scoped durable inbox
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialThreadPage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+  /social-chat/threads/direct:
+    post:
+      tags:
+      - Chat
+      operationId: openSocialDirect
+      summary: Open unique direct thread between accepted friends
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialThread'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialContactCommand'
+  /social-chat/threads/group:
+    post:
+      tags:
+      - Chat
+      operationId: createSocialGroup
+      summary: Create group with 2 to 19 accepted friends
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialThread'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialGroupCommand'
+  /social-chat/threads/{id}:
+    get:
+      tags:
+      - Chat
+      operationId: readSocialThread
+      summary: Read membership and current send authority
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialThread'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /chat-content/{channel}/{thread}/items:
+    get:
+      tags: [Chat]
+      operationId: listChatContent
+      summary: List readable shared content metadata in one conversation, newest first.
+      description: >-
+        Keyset page of at most 20 items. Requires current conversation access and sender or frozen audience eligibility.
+        Blocked senders, revoked/deleted shares and unavailable private media are excluded.
+        No binary, object URL, snapshot payload or total count is returned. Opening an item rechecks authorization.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [SOCIAL, COACHING]
+      - name: thread
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: kind
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [PHOTO, VOICE, PLAN, METRICS]
+      - name: cursor
+        in: query
+        schema: {type: string, maxLength: 256}
+        description: Opaque nextCursor from the same channel/thread/kind; omitted on the first page.
+      responses:
+        '200':
+          description: Authorized metadata page; Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  nextCursor: {type: [string, 'null']}
+                  items:
+                    type: array
+                    maxItems: 20
+                    items:
+                      type: object
+                      required: [id, kind, sender, sharedAt, durationMs]
+                      properties:
+                        id: {type: string, format: uuid}
+                        kind: {type: string, enum: [PHOTO, VOICE, PLAN, METRICS]}
+                        sender: {type: string, format: uuid}
+                        sharedAt: {type: string, format: date-time}
+                        durationMs: {type: [integer, 'null'], minimum: 0}
+        '400': {description: Invalid kind or cursor}
+        '401': {description: Authentication required}
+        '403': {description: Conversation access denied}
+        '404': {description: Conversation unavailable}
+  /chat-content/{channel}/{thread}/media:
+    post:
+      tags:
+      - Chat
+      operationId: sendPrivateChatMedia
+      summary: Confirm one private media message. An album sends up to five ordered messages with individual retry keys. Each
+        file is limited to 10 MiB and voice to 120 seconds.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Authorized result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatContentSent'
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                commandKey:
+                  type: string
+                  format: uuid
+              required:
+              - file
+              - commandKey
+  /chat-content/{channel}/{thread}/preview:
+    post:
+      tags:
+      - Chat
+      operationId: previewChatSnapshot
+      summary: Preview a selected subset of the sender’s own canonical plan (up to seven days) or measurements.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Authorized result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatContentPreview'
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatContentSelection'
+  /chat-content/{channel}/{thread}/shares:
+    post:
+      tags:
+      - Chat
+      operationId: sendChatSnapshot
+      summary: Commit the previewed source and current recipient set under its version guard.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Authorized result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatContentSent'
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                selection:
+                  $ref: '#/components/schemas/ChatContentSelection'
+                version:
+                  type: string
+                commandKey:
+                  type: string
+                  format: uuid
+              required:
+              - selection
+              - version
+              - commandKey
+  /chat-content/{channel}/{thread}/{id}:
+    get:
+      tags:
+      - Chat
+      operationId: readChatContent
+      summary: Read content as its author or an eligible recipient with current conversation access.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Authorized result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatContentDetail'
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+    delete:
+      tags:
+      - Chat
+      operationId: revokeChatSnapshot
+      summary: Revoke an authored snapshot and retain a tombstone. Copies already saved externally are outside app control.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Authorized result
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+  /chat-content/{channel}/{thread}/{id}/content:
+    get:
+      tags:
+      - Chat
+      operationId: downloadPrivateChatContent
+      summary: Read private binary with current authority and send-time audience verification. WebM voice is served as AAC/MP4 for native playback.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - SOCIAL
+          - COACHING
+      - name: thread
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Authorized result
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+            audio/webm:
+              schema:
+                type: string
+                format: binary
+            audio/mp4:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid selection, size, media type or duration
+        '401':
+          description: Authentication required
+        '403':
+          description: Outside actor scope
+        '404':
+          description: Content unavailable
+        '409':
+          description: Source version or command conflict
+        '410':
+          description: Content revoked
+        '503':
+          description: Temporary service or scanner failure
+  /social-chat/threads/{id}/messages:
+    get:
+      tags:
+      - Chat
+      operationId: listSocialMessages
+      summary: Read persisted message page; newest first
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialMessagePage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+      - name: cursor
+        in: query
+        description: Use the previous nextCursor to read older messages in descending sent_at/id order. Requests for a later
+          page require a cursor.
+        schema:
+          type: string
+    post:
+      tags:
+      - Chat
+      operationId: sendSocialMessage
+      summary: Persist text message and recipients atomically with exact retry receipt
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialMessage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialSendCommand'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /social-chat/threads/{id}/read:
+    post:
+      tags:
+      - Chat
+      operationId: markSocialRead
+      summary: Idempotently mark authorized recipient messages read
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialReadResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /social-chat/threads/{id}/leave:
+    post:
+      tags:
+      - Chat
+      operationId: leaveSocialGroup
+      summary: Leave group and revoke its read and send access
+      security:
+      - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commandKey:
+                  type: string
+                  pattern: ^[A-Za-z0-9:_-]{1,120}$
+      responses:
+        '200':
+          description: Authorized persisted result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialLeaveResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Current actor or membership is unavailable
+        '404':
+          description: Resource is unavailable to this actor
+        '409':
+          description: Version or command payload conflict; review again
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /chat/students/{studentId}/conversation:
+    post:
+      tags:
+      - Chat
+      operationId: openCurrentCoachingConversation
+      summary: Open the active period conversation on explicit request
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: expectedCoachingPeriodId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Current conversation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatConversation'
+        '404':
+          description: No authorized coaching context
+        '409':
+          description: Coaching period changed
   /ai/media/exercise-images:
     post:
       tags: [AI Agent]
@@ -7364,6 +8257,423 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   schemas:
+    SocialPerson:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - displayName
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+    SocialConnection:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - person
+      - status
+      - incoming
+      - blockedByMe
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        person:
+          $ref: '#/components/schemas/SocialPerson'
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+          - REJECTED
+          - CANCELLED
+          - BLOCKED
+        incoming:
+          type: boolean
+        blockedByMe:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+    SocialContactCommand:
+      type: object
+      additionalProperties: false
+      required:
+      - userId
+      - commandKey
+      properties:
+        userId:
+          type: string
+          format: uuid
+        commandKey:
+          type: string
+          pattern: ^[A-Za-z0-9:_-]{1,120}$
+    SocialDecisionCommand:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      - expectedVersion
+      - commandKey
+      properties:
+        action:
+          type: string
+          enum:
+          - ACCEPT
+          - REJECT
+          - CANCEL
+          - REMOVE
+          - BLOCK
+          - UNBLOCK
+        expectedVersion:
+          type: integer
+          minimum: 0
+        commandKey:
+          type: string
+          pattern: ^[A-Za-z0-9:_-]{1,120}$
+    SocialQr:
+      type: object
+      additionalProperties: false
+      required:
+      - publicCode
+      - qrUri
+      properties:
+        publicCode:
+          type: string
+          pattern: ^[0-9a-f]{48}$
+        qrUri:
+          type: string
+    SocialQrResolve:
+      type: object
+      additionalProperties: false
+      required:
+      - raw
+      properties:
+        raw:
+          type: string
+          maxLength: 256
+    SocialThreadPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialThread'
+        page:
+          type: integer
+          minimum: 0
+        hasMore:
+          type: boolean
+    SocialThread:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - title
+      - members
+      - sendAllowed
+      - updatedAt
+      - lastMessage
+      - unread
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - DIRECT
+          - GROUP
+        title:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialPerson'
+        sendAllowed:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+        lastMessage:
+          type:
+          - string
+          - 'null'
+        unread:
+          type: integer
+          minimum: 0
+    SocialGroupCommand:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - memberIds
+      - commandKey
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        memberIds:
+          type: array
+          minItems: 2
+          maxItems: 19
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        commandKey:
+          type: string
+          pattern: ^[A-Za-z0-9:_-]{1,120}$
+    ChatContentSent:
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+      required:
+      - messageId
+    ChatContentPreview:
+      type: object
+      properties:
+        snapshot:
+          $ref: '#/components/schemas/ChatContentSnapshot'
+        version:
+          type: string
+      required:
+      - snapshot
+      - version
+    ChatContentSnapshot:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - PHOTO
+          - VOICE
+          - PLAN
+          - METRICS
+        subject:
+          type: string
+          format: uuid
+        timezone:
+          type: string
+        version:
+          type: integer
+          description: Version 2 adds structured plan days; historical version 1 retains display sections.
+        days:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [date, items]
+            properties:
+              date: { type: string, format: date }
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [kind, lines]
+                  properties:
+                    kind: { type: string, enum: [WORKOUT, MEAL] }
+                    time: { type: string, nullable: true }
+                    title: { type: string, nullable: true }
+                    lines:
+                      type: array
+                      items: { type: string }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              heading:
+                type: string
+              items:
+                type: array
+                items:
+                  type: string
+            required:
+            - heading
+            - items
+      required:
+      - kind
+      - subject
+      - timezone
+      - sections
+    ChatContentSelection:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - PLAN
+          - METRICS
+        from:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+        timezone:
+          type: string
+        workouts:
+          type: boolean
+        meals:
+          type: boolean
+        measurements:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 16
+          uniqueItems: true
+      required:
+      - kind
+      - timezone
+    ChatContentDetail:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - PHOTO
+          - VOICE
+          - PLAN
+          - METRICS
+        sharedAt:
+          type: string
+          format: date-time
+        sender:
+          type: string
+          format: uuid
+        revoked:
+          type: boolean
+        durationMs:
+          type:
+          - integer
+          - 'null'
+          maximum: 120000
+        mime:
+          type:
+          - string
+          - 'null'
+        snapshot:
+          oneOf:
+          - $ref: '#/components/schemas/ChatContentSnapshot'
+          - type: 'null'
+      required:
+      - kind
+      - sharedAt
+      - sender
+      - revoked
+    SocialMessagePage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - hasMore
+      - nextCursor
+      properties:
+        nextCursor:
+          type:
+          - string
+          - 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialMessage'
+        page:
+          type: integer
+          minimum: 0
+        hasMore:
+          type: boolean
+    SocialMessage:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - senderId
+      - senderName
+      - body
+      - sentAt
+      - readCount
+      - recipientCount
+      properties:
+        contentKind:
+          type:
+          - string
+          - 'null'
+          enum:
+          - PHOTO
+          - VOICE
+          - PLAN
+          - METRICS
+          - null
+        revoked:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        senderId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        senderName:
+          type: string
+        body:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        readCount:
+          type: integer
+          minimum: 0
+        recipientCount:
+          type: integer
+          minimum: 0
+    SocialSendCommand:
+      type: object
+      additionalProperties: false
+      required:
+      - body
+      - commandKey
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        commandKey:
+          type: string
+          pattern: ^[A-Za-z0-9:_-]{1,120}$
+    SocialReadResult:
+      type: object
+      additionalProperties: false
+      required:
+      - read
+      properties:
+        read:
+          type: boolean
+    SocialLeaveResult:
+      type: object
+      additionalProperties: false
+      required:
+      - left
+      properties:
+        left:
+          type: boolean
     AiAgentConversationSummary:
       type: object
       required: [conversationId, actorRole, subjectId, title, status, updatedAt]
@@ -7702,6 +9012,18 @@ components:
       additionalProperties: false
       required: [id, conversationId, senderId, body, status, sentAt, deliveredAt, readAt, attachmentId, attachmentName, attachmentContentType, attachmentSize, linkedResourceType, linkedResourceId, linkedResourceParentId, linkedResourceAvailable]
       properties:
+        contentKind:
+          type:
+          - string
+          - 'null'
+          enum:
+          - PHOTO
+          - VOICE
+          - PLAN
+          - METRICS
+          - null
+        revoked:
+          type: boolean
         id: { type: string, format: uuid }
         conversationId: { type: string, format: uuid }
         senderId: { type: string, format: uuid }

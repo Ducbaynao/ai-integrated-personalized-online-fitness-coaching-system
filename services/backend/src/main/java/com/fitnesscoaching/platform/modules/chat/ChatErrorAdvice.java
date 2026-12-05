@@ -18,7 +18,7 @@ import java.time.Clock;
 import java.time.Instant;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {ChatController.class, InAppNotificationController.class,
+@RestControllerAdvice(assignableTypes = {ChatController.class, ChatContentController.class, InAppNotificationController.class,
         PushPreferenceController.class, ReminderPreferenceController.class})
 public class ChatErrorAdvice {
     private final Clock clock;

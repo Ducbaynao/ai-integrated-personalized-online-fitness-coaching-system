@@ -1,3 +1,5 @@
+import { ConversationDetails } from "./ConversationDetails";
+import { ChatTextEntry } from './ChatTextEntry';
 import { screenBack } from '@/features/shared/screenBack';
 import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -5,8 +7,8 @@ import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -22,6 +24,8 @@ import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles
 import { colors, getSemanticColors } from '@/design-system/tokens/colors';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
+import { ChatContentCard } from './ChatContentCard';
+import { ChatContentComposer } from './ChatContentComposer';
 import { useChatUpdates } from './useChatUpdates';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
@@ -86,8 +90,8 @@ export function ChatInboxScreen({ tabPresentation = false }: { tabPresentation?:
   const concealed = query.isError && query.error instanceof ApiError && [403, 404].includes(query.error.status);
   const cache = useQueryClient();
   useEffect(() => { if (concealed) cache.removeQueries({ queryKey: ['chat', actor, role] }); }, [concealed, actor, role, cache]);
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-inbox" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: tabPresentation ? layout.prototypeContentMaxWidth : layout.mobileContentMaxWidth, alignSelf: 'center', paddingBottom: tabPresentation ? STUDENT_BOTTOM_NAV_CLEARANCE : spacing.xl, ...(tabPresentation ? { backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0px, ${colors.dashboard.gradientMid} 100px, ${colors.neutral[50]} 290px)` } : {}) }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><Text accessibilityRole="header" style={[styles.title, { color: tabPresentation ? theme.textOnPrimary : theme.textPrimary, flex: 1 }]}>Tin nhắn</Text>{tabPresentation ? <><Pressable accessibilityRole="button" accessibilityLabel="Quét QR huấn luyện" onPress={() => router.push('/coaching/qr' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="qr" color={theme.textOnPrimary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Quan hệ huấn luyện" onPress={() => router.push('/coaching' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="coaching" color={theme.textOnPrimary} /></Pressable></> : null}</View>
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-inbox" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: tabPresentation ? layout.prototypeContentMaxWidth : layout.mobileContentMaxWidth, alignSelf: 'center', paddingBottom: tabPresentation ? STUDENT_BOTTOM_NAV_CLEARANCE : spacing.xl }]}>
+    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Tin nhắn</Text>{tabPresentation ? <><Pressable accessibilityRole="button" accessibilityLabel="Quét QR huấn luyện" onPress={() => router.push('/coaching/qr' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="qr" color={theme.primary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Quan hệ huấn luyện" onPress={() => router.push('/coaching' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="coaching" color={theme.primary} /></Pressable></> : null}</View>
     {!tabPresentation ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch sử được kiểm tra quyền khi tải. Tin nhắn mới chỉ đến từ kỳ huấn luyện hiện hành.</Text> : null}
     {tabPresentation ? <><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" value={search} onChangeText={setSearch} style={[messenger.search, { color: theme.textPrimary, backgroundColor: theme.surface, borderColor: theme.border }]} /><AppButton label="Kết nối" variant="secondary" onPress={() => setConnections(true)} /></> : null}
     <NavigationAction onPress={() => router.push('/notifications' as never)} title="Thông báo" accessibilityLabel="Thông báo" icon="bell" />
@@ -127,9 +131,11 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   useEffect(() => { if (draftStore) { draftStore.write({ text: draft, pending }); } }, [draft, pending, draftStore]);
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
   const [attachmentError, setAttachmentError] = useState('');
+  const [info, setInfo] = useState(false);
   const [showLinks, setShowLinks] = useState(false);
   const [showTools, setShowTools] = useState(false);
   const [pendingLink, setPendingLink] = useState<SendChatLinkedResource | null>(null);
+  const downloading = useRef(false);
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
   const deliveredOnDevice = useRef(new Set<string>());
   const detail = useQuery({ queryKey: key(actor, role, 'detail', conversationId),
@@ -142,7 +148,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     getNextPageParam: last => last.hasMore ? last.page + 1 : undefined, refetchInterval: 15000 });
   const targetStudent = conversationId ? detail.data?.studentId : studentId;
   const relations = useChatRelationships(actor, role);
-  const peer = detail.data && !detail.isError ? conversationRelationship(detail.data, relations.isError ? [] : relations.data ?? [], actor, role) : undefined;
+  const peer = detail.data && !detail.isError ? conversationRelationship(detail.data, relations.isError ? [] : relations.data ?? [], actor, role) : !conversationId && !relations.isError ? relations.data?.find(row => row.studentId === studentId && row.status === 'ACTIVE' && (role !== 'TRAINER' || row.trainerId === actor)) : undefined;
   const { user } = useAuth();
   const linkWindow = useMemo(() => {
     const from = new Date();
@@ -211,24 +217,43 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     setAttachment({ uri: file.uri, name: file.name, mimeType, size: file.size, commandKey: createCommandKey() });
   };
   const openAttachment = async (message: ChatMessage) => {
-    if (!isLive() || !message.attachmentId) return;
+    if (!isLive() || !message.attachmentId || downloading.current) return;
+    downloading.current = true;
     setDownloadBusy(message.id); setAttachmentError('');
     const extension = message.attachmentContentType === 'application/pdf' ? '.pdf'
       : message.attachmentContentType === 'image/png' ? '.png' : '.jpg';
-    const temporary = new File(Paths.cache, `chat-${message.attachmentId}${extension}`);
+    let temporary: File | undefined;
     try {
       const bytes = await chatApi.attachmentContent(message.attachmentId);
       if (!isLive()) return;
+      if (Platform.OS === 'web') {
+        const type = extension === '.pdf' ? 'application/pdf' : extension === '.png' ? 'image/png' : 'image/jpeg';
+        const blob = new Blob([Uint8Array.from(bytes).buffer], { type });
+        const url = URL.createObjectURL(blob);
+        try {
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `chat-${message.attachmentId}${extension}`;
+          document.body.appendChild(link);
+          try { link.click(); } finally { link.remove(); }
+        } finally {
+          // Allow the browser to consume the download before releasing its bytes.
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+        return;
+      }
+      temporary = new File(Paths.cache, `chat-${message.attachmentId}${extension}`);
       temporary.create({ overwrite: true });
       await temporary.write(bytes);
       if (await Sharing.isAvailableAsync() && isLive()) await Sharing.shareAsync(temporary.uri, { mimeType: message.attachmentContentType ?? undefined });
-      else setAttachmentError('Thiết bị chưa hỗ trợ mở tệp.');
+      else if (isLive()) setAttachmentError('Thiết bị chưa hỗ trợ mở tệp.');
     } catch (error) {
       if (!isLive()) return;
       if (error instanceof ApiError && [403, 404].includes(error.status)) cache.removeQueries({ queryKey: ['chat', actor, role] });
       setAttachmentError(errorText(error));
     } finally {
-      try { temporary.delete(); } catch { /* Ephemeral cache cleanup. */ }
+      try { temporary?.delete(); } catch { /* Ephemeral cache cleanup. */ }
+      downloading.current = false;
       if (isLive()) setDownloadBusy(null);
     }
   };
@@ -255,53 +280,60 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   }, [actor, role, conversationId, visibleMessages, detail.isError, messages.isError, cache, scope, isLive]);
   const concealed = detail.isError && detail.error instanceof ApiError && [403, 404].includes(detail.error.status);
   useEffect(() => { if (concealed) cache.removeQueries({ queryKey: ['chat', actor, role] }); }, [concealed, actor, role, cache]);
-  const submit = () => {
+  const submit = (text = draft.trim()) => {
     if (!isLive() || sending.current || !targetStudent) return;
-    const body = pending ?? { body: draft.trim(), commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
+    const body = pending ?? { body: text, commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
     if (!body.body || body.body.length > 4000) return;
     sending.current = true; setPending(body); if (draftStore) { draftStore.write({ text: draft, pending: body }); } send.mutate(makeIntent(body));
   };
-  const composer = <View style={{ padding: 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderColor: '#E4DDF0', flexDirection: 'row', gap: 8 }}>
-    <TextInput testID="coach-chat-draft" accessibilityLabel="Nội dung tin nhắn" value={draft} onChangeText={setDraft} multiline maxLength={4000} editable={!pending}
-      onKeyPress={event => { const native = event.nativeEvent as typeof event.nativeEvent & { shiftKey?: boolean }; if (Platform.OS === 'web' && native.key === 'Enter' && !native.shiftKey) { event.preventDefault(); submit(); } }}
-      style={{ flex: 1, minHeight: 44, maxHeight: 100, borderRadius: 16, backgroundColor: '#F6F2FA', padding: 12, fontFamily: 'BeVietnamPro_400Regular', color: '#211B2C' }} />
-    <AppButton isDark={false} label={pending && send.isError ? 'Thử lại' : 'Gửi'} loading={send.isPending} disabled={send.isPending || (!pending && !draft.trim()) || !!conversationId && !detail.data?.sendAllowed} onPress={submit} />
-  </View>;
+  const contentTarget = {channel:'COACHING' as const,thread:conversationId||'',live:isLive};
+  const refreshContent = useCallback(() => { void cache.invalidateQueries({queryKey:['chat',actor,role]}); }, [cache,actor,role]);
+  const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
+    retry={!!pending && send.isError} onEmoji={() => setShowTools(value => !value)} onSend={() => submit(draft.trim() || '👍')} />;
+  const richComposer = conversationId && detail.data?.sendAllowed
+    ? <ChatContentComposer disabled={!!pending || send.isPending} target={contentTarget} recipient={detail.data.counterpartyName||coachName||'Hội thoại huấn luyện'} refresh={refreshContent}
+        legacyTools={() => setShowTools(value => !value)} entry={entry}/>
+    : <View style={{flexDirection:'row',alignItems:'flex-end',padding:4}}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Đính kèm và chia sẻ" onPress={()=>setShowTools(v=>!v)} style={messenger.icon}><AppIcon name="plus" color={theme.primary}/></Pressable>{entry}
+      </View>;
+  const card = (message: ChatMessage) => message.contentKind ? <ChatContentCard target={contentTarget} id={message.id} kind={message.contentKind} mine={message.senderId===actor} senderName={detail.data?.counterpartyName||coachName||'Đối phương'} revoked={message.revoked} onChange={refreshContent}/> : null;
   if (coachName) return <View style={{ flex: 1, minHeight: 0, backgroundColor: theme.canvas }}>
+    <AppButton label="Chi tiết cuộc trò chuyện" icon="info" variant="ghost" disabled={!conversationId || detail.isError} onPress={() => setInfo(true)} />{info && conversationId && detail.data && !detail.isError ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}
     <ScrollView testID="coach-chat-messages" contentContainerStyle={{ padding: 16, gap: 12 }}>
       {detail.isPending && conversationId || messages.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
       {detail.isError || messages.isError ? <CoachingState title="Không thể tải hội thoại" message={errorText(detail.error ?? messages.error)} onRetry={() => { void detail.refetch(); void messages.refetch(); }} /> : null}
-      {!conversationId ? <Text style={{ color: '#746B80' }}>Gửi tin đầu tiên cho {coachName}. Hội thoại được tạo sau khi gửi thành công.</Text> : null}
-      {!concealed && !messages.isError && [...visibleMessages].reverse().map(message => <View key={message.id} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: 12, borderRadius: 16, backgroundColor: message.senderId === actor ? theme.primary : theme.brandSoft }}>
-        <Text style={{ fontFamily: 'BeVietnamPro_400Regular', color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body || (message.attachmentId ? 'Tệp đính kèm · mở trong lịch sử' : 'Tài nguyên được chia sẻ · mở trong lịch sử')}</Text>
-        <Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: message.senderId === actor ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+      {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
+      {!concealed && !messages.isError && [...visibleMessages].reverse().map(message => <View key={message.id} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: 12, borderRadius: 16, backgroundColor: message.contentKind ? 'transparent' : message.senderId === actor ? theme.primary : theme.brandSoft }}>
+        {!message.contentKind ? <Text style={{ ...typography.bodySmall, color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body || (message.attachmentId ? 'Tệp đính kèm · mở trong lịch sử' : 'Tài nguyên được chia sẻ · mở trong lịch sử')}</Text> : null}
+        {card(message)}<Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: message.senderId === actor && !message.contentKind ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
         {message.senderId !== actor && !message.readAt ? <AppButton isDark={false} label="Đánh dấu đã đọc" variant="secondary" onPress={() => { if (isLive()) receipt.mutate({ id: message.id, kind: 'READ', scope }); }} /> : null}
       </View>)}
       {messages.hasNextPage ? <AppButton isDark={false} label="Tải tin cũ" variant="secondary" onPress={() => { void messages.fetchNextPage(); }} /> : null}
       {send.isError ? <Text accessibilityRole="alert" style={{ color: '#A72742' }}>{errorText(send.error)}</Text> : null}
       {detail.data && !detail.data.sendAllowed ? <Text>Hội thoại chỉ đọc. Lịch sử vẫn được giữ.</Text> : null}
-    </ScrollView>{!concealed && !detail.isError && (!conversationId || detail.data?.sendAllowed) ? composer : null}
+    </ScrollView>{!concealed && !detail.isError && (!conversationId || detail.data?.sendAllowed) ? <>{richComposer}</> : null}
   </View>;
   return <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={messenger.thread}>
-    <View style={messenger.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)} style={messenger.icon}><AppIcon name="back" color={theme.textOnPrimary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Hồ sơ và quan hệ huấn luyện" disabled={!peer} onPress={() => { if (peer) router.push(`/coaching/${peer.id}` as never); }} style={messenger.peer}><View style={[messenger.avatar, { width: 38, height: 38 }]}><Text style={messenger.initials}>{participantInitials(peer?.counterparty.displayName ?? '')}</Text></View><Text numberOfLines={2} style={messenger.threadName}>{peer?.counterparty.displayName || 'Hội thoại'}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Gọi thoại: chưa hỗ trợ" accessibilityState={{ disabled: true }} disabled style={[messenger.icon, { opacity: 0.5 }]}><AppIcon name="phone" color={theme.textOnPrimary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Gọi video: chưa hỗ trợ" accessibilityState={{ disabled: true }} disabled style={[messenger.icon, { opacity: 0.5 }]}><AppIcon name="video" color={theme.textOnPrimary} /></Pressable></View>
+    <View style={messenger.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)} style={messenger.icon}><AppIcon name="back" color={theme.primary} /></Pressable><View style={messenger.peer}><View style={[messenger.avatar, { width: 38, height: 38 }]}><Text style={messenger.initials}>{participantInitials(peer?.counterparty.displayName ?? detail.data?.counterpartyName ?? '')}</Text></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={messenger.threadName}>{peer?.counterparty.displayName || detail.data?.counterpartyName || 'Hội thoại'}</Text><Text style={messenger.meta}>Huấn luyện{detail.data && !detail.data.sendAllowed ? ' · Chỉ đọc' : ''}</Text></View></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" disabled={!conversationId || detail.isError} onPress={() => setInfo(true)} style={messenger.icon}><AppIcon name="info" color={theme.primary} /></Pressable></View>
     {role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never)} /> : null}
     <ScrollView testID="chat-conversation" style={{ flex: 1 }} contentContainerStyle={messenger.messageContent} keyboardShouldPersistTaps="handled">
     {detail.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
     {detail.isError ? <CoachingState title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
     {messages.isPending && conversationId ? <CoachingState busy title="Đang tải tin nhắn" message="Vui lòng chờ." /> : null}
     {messages.isError ? <CoachingState title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
-    {!conversationId ? <CoachingState title="Tin nhắn đầu tiên" message="Hội thoại chỉ được tạo sau khi gửi tin thành công trong kỳ huấn luyện hiện hành." /> : null}
+    {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     {conversationId && detail.data && !detail.data.sendAllowed ? <CoachingState title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && !messages.isError && visibleMessages.map(message => <View key={message.id} style={[messenger.bubble, message.senderId === actor && messenger.mine]}>
-      <Text style={[styles.body, { color: message.senderId === actor ? theme.textOnPrimary : theme.textPrimary }]}>{message.body}</Text>
-      {message.attachmentId ? <CoachingButton label={`Mở tệp ${message.attachmentName ?? 'đính kèm'}`}
+    {!concealed && !messages.isError && [...visibleMessages].reverse().map(message => <View key={message.id} style={[messenger.bubble, message.senderId === actor && messenger.mine, message.contentKind && messenger.contentBubble]}>
+      {!message.contentKind ? <Text style={[styles.body, { color: message.senderId === actor ? theme.textOnPrimary : theme.textPrimary }]}>{message.body}</Text> : null}
+      {card(message)}
+      {message.attachmentId && !message.contentKind ? <CoachingButton label={`Mở tệp ${message.attachmentName ?? 'đính kèm'}`}
         secondary busy={downloadBusy === message.id} disabled={!!downloadBusy}
         onPress={() => { void openAttachment(message); }} /> : null}
       {message.linkedResourceType ? message.linkedResourceAvailable
         ? <CoachingButton label="Mở tài nguyên được chia sẻ" secondary
           onPress={() => router.push(`/chat/linked/${message.id}` as never)} />
         : <Text style={[styles.body, { color: theme.textSecondary }]}>Tài nguyên không còn khả dụng.</Text> : null}
-      <Text style={[styles.label, { color: message.senderId === actor ? theme.textOnPrimary : theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+      <Text style={[styles.label, { ...typography.caption, color: message.senderId === actor && !message.contentKind ? theme.textOnPrimary : theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
       {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
     </View>)}
     {messages.hasNextPage && !messages.isError ? <CoachingButton label="Tải tin cũ" secondary onPress={() => messages.fetchNextPage()} /> : null}
@@ -311,9 +343,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     {sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message={errorText(sendLink.error)}
       onRetry={pendingLink ? () => { if (isLive() && !sending.current) { sending.current = true; sendLink.mutate(makeIntent(pendingLink)); } } : undefined} /> : null}
     </ScrollView>{!concealed && !detail.isError && (!conversationId || detail.data?.sendAllowed) ? <View style={messenger.composer}>
-      <View style={messenger.composerRow}><Pressable accessibilityRole="button" accessibilityLabel="Đính kèm và chia sẻ" accessibilityState={{ expanded: showTools }} style={messenger.icon} onPress={() => setShowTools(value => !value)}><AppIcon name="plus" color={theme.primary} /></Pressable>
-      <TextInput testID="chat-draft" accessibilityLabel="Nội dung tin nhắn" placeholder="Nhập tin nhắn" placeholderTextColor={theme.textSecondary} value={draft} onChangeText={setDraft} editable={!pending} multiline maxLength={4000} style={messenger.composerInput} />
-      <Pressable accessibilityRole="button" accessibilityLabel={pending && send.isError ? 'Thử gửi lại' : 'Gửi tin nhắn'} accessibilityState={{ disabled: send.isPending || (!pending && !draft.trim()), busy: send.isPending }} disabled={send.isPending || (!pending && !draft.trim())} onPress={submit} style={[messenger.sendButton, (!pending && !draft.trim()) && { opacity: 0.5 }]}>{send.isPending ? <ActivityIndicator color={theme.textOnPrimary} /> : <AppIcon name="send" color={theme.textOnPrimary} />}</Pressable></View>
+      {richComposer}
       {pending && send.isError ? <CoachingButton label="Sửa tin nhắn" secondary onPress={() => setPending(null)} /> : null}
       {attachment ? <View>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{attachment.name} · {Math.ceil(attachment.size / 1024)} KiB</Text>
@@ -322,7 +352,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
           onPress={() => { if (isLive() && !sending.current) { sending.current = true; sendFile.mutate(makeIntent(attachment)); } }} />
         <CoachingButton label="Bỏ tệp đã chọn" secondary onPress={() => { discardPickedCopy(attachment.uri); setAttachment(null); setAttachmentError(''); }} />
       </View> : null}
-      {showTools ? <ScrollView style={messenger.tools} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled"><CoachingButton label="Chọn JPEG, PNG hoặc PDF" secondary onPress={() => { void chooseAttachment(); }} /><Text style={messenger.meta}>Chưa hỗ trợ cuộc gọi và ghi âm.</Text>
+      {showTools ? <ScrollView style={messenger.tools} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled"><CoachingButton label="Chọn JPEG, PNG hoặc PDF" secondary onPress={() => { void chooseAttachment(); }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{['😊','💪','👍','❤️','🔥','🎉'].map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={`Chèn ${value}`} disabled={!!pending} onPress={() => { setDraft(old => old + value); setShowTools(false); }} style={messenger.icon}><Text style={{ fontSize: 25 }}>{value}</Text></Pressable>)}</View>
       <CoachingButton label={showLinks ? 'Đóng danh sách tài nguyên' : 'Chia sẻ tài nguyên'} secondary
         onPress={() => setShowLinks(value => !value)} />
       {showLinks ? <View>
@@ -349,7 +379,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       </View> : null}
       </ScrollView> : null}
     </View> : null}
-  </KeyboardAvoidingView></SafeAreaView>;
+  {info && conversationId && detail.data && !detail.isError ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
@@ -485,11 +515,12 @@ export function NotificationsScreen() {
 }
 
 const messenger = StyleSheet.create({
-  thread: { flex: 1, width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center' }, threadHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 12, gap: 4, backgroundColor: colors.brand[500] }, peer: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }, threadName: { ...typography.label, fontSize: 16, lineHeight: 22, flex: 1, color: colors.neutral[0] }, messageContent: { padding: 14, gap: 10, paddingBottom: 24 }, composer: { padding: 8, gap: 8, backgroundColor: colors.neutral[0], borderTopWidth: 1, borderColor: colors.neutral[200] }, composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 }, composerInput: { ...typography.body, flex: 1, minWidth: 0, minHeight: 44, maxHeight: 104, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: colors.brand[100], backgroundColor: colors.brand[50], color: colors.neutral[900] }, sendButton: { minWidth: 44, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brand[500] }, tools: { maxHeight: 220 },
+  emptyText: { ...typography.bodySmall, color: colors.neutral[500], padding: 16, textAlign: 'center' },
+  thread: { flex: 1, width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center', backgroundColor: colors.neutral[50] }, threadHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 12, gap: 4, backgroundColor: colors.neutral[0], borderBottomWidth: 1, borderColor: colors.neutral[200] }, peer: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }, threadName: { ...typography.label, fontSize: 16, lineHeight: 22, flex: 1, fontWeight: '700', color: colors.neutral[900] }, messageContent: { padding: 14, gap: 10, paddingBottom: 24 }, composer: { padding: 8, gap: 8, backgroundColor: colors.neutral[0], borderTopWidth: 1, borderColor: colors.neutral[200] }, composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 }, composerInput: { ...typography.body, flex: 1, minWidth: 0, minHeight: 44, maxHeight: 104, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: colors.brand[100], backgroundColor: colors.brand[50], color: colors.neutral[900] }, sendButton: { minWidth: 44, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brand[500] }, tools: { maxHeight: 220 },
   search: { ...typography.body, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14 },
   row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.neutral[200] },
   avatar: { width: 49, height: 49, borderRadius: 25, backgroundColor: colors.brand[100], alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.neutral[0] },
   initials: { ...typography.label, color: colors.brand[600] }, name: { ...typography.label, color: colors.neutral[900] }, meta: { ...typography.caption, color: colors.neutral[500], marginTop: 4 }, arrow: { fontSize: 24, color: colors.brand[300] },
   icon: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  bubble: { alignSelf: 'flex-start', maxWidth: '91%', padding: 13, gap: 8, borderRadius: 19, backgroundColor: colors.brand[50], borderWidth: 1, borderColor: colors.brand[100] }, mine: { alignSelf: 'flex-end', maxWidth: '83%', backgroundColor: colors.brand[500], borderColor: colors.brand[500] },
+  contentBubble: { backgroundColor: 'transparent', borderWidth: 0, padding: 0 }, bubble: { alignSelf: 'flex-start', maxWidth: '91%', padding: 13, gap: 8, borderRadius: 19, backgroundColor: '#F4EFFC', borderWidth: 1, borderColor: '#E7DCF2' }, mine: { alignSelf: 'flex-end', maxWidth: '83%', backgroundColor: colors.brand[500], borderColor: colors.brand[500] },
 });

@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginBottom: spacing.xs,
   },
   chipRow: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   inputGroup: {
     marginBottom: spacing.md,
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginTop: spacing.xs,
   },
   buttonRow: {
@@ -284,6 +284,6 @@ const styles = StyleSheet.create({
   btnSubmit: {},
   btnText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

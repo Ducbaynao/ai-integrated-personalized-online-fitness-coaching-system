@@ -374,7 +374,7 @@ export function CreateGoalModal({
                           styles.typeChipText,
                           {
                             color: isSelected ? '#ffffff' : themeColors.textPrimary,
-                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular,
+                            fontFamily: isSelected ? fontFamily.bold : fontFamily.regular, fontWeight: isSelected ? '700' : '400',
                           },
                         ]}>
                         {opt.label}

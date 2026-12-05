@@ -1,9 +1,11 @@
 # Component Specifications
 
+> Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
+
 ## GymStar 3.10 / V310-01 — 01/12/2026
 
 - Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
-- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. Be Vietnam Pro uses actual registered families.
+- `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. UI font follows the current canonical system stack; embedded PDF fonts remain separate.
 - Home read-only planned timeline and `ReadOnlyScheduleCalendar` do not register calendar move/log/confirm handlers. Timeline reads the occurrence's exact plan version/session, never actual execution history. Time track is presentation only; recorded timezone stays visible. No meal-plan fixture.
 - Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
 - Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
@@ -52,7 +54,7 @@ Phân biệt Workout Template, Planned Workout và Completed Workout. Hiển th�
 
 ## WorkoutPlanCard
 
-Hiển thị tên plan, source/creator, duration, số session/exercise, media khi có và CTA theo authority. Pattern ảnh phủ và metadata của SuperFit có thể dùng làm visual reference, nhưng card không được mang tên `Recommendation` nếu nó không phải AI output.
+Hiển thị tên plan, source/creator, duration, số session/exercise, media khi có và CTA theo authority. Với bề mặt chưa có GymStar tương ứng, pattern ảnh phủ/metadata SuperFit chỉ là tham khảo bổ sung, nhưng card không được mang tên `Recommendation` nếu nó không phải AI output.
 
 ## ExerciseListItem
 
@@ -106,7 +108,7 @@ Gồm tiêu đề, giải thích nguyên nhân, primary action và optional seco
 
 ## MobileBottomNavigation
 
-Năm destination, icon + label, active state rõ ràng và safe-area padding. Không đưa AI thành destination mặc định.
+Năm destination theo shell GymStar hiện hành: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; icon/label, active state và safe area rõ ràng. Chatbot là destination UI, không phải coaching mode hay business authority.
 
 ## AdminDataTable
 
@@ -148,7 +150,7 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 
 AppIcon search uses the platform magnifyingglass/search symbol inside a labelled external 50×50 search action. Clear remains an internal unbordered 44px action; all controls retain accessible labels. Student library is a two-column API catalog grid with honest media fallback; the workout picker retains its list presentation.
 
-AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; omitted props retain system appearance on all existing screens. Initials use the last two Unicode letter/number words and ignore punctuation.
+AppButton, NavigationAction, CapabilitySwitcher, DateInputField and DatePickerModal accept an optional isDark override (matching AppCard). The Personal surface passes false to keep its verified light presentation, including nested date picker and legacy hub; the legacy optional prop remains for compatibility; current GymStar surfaces use the owner-selected light palette, not OS dark appearance. Initials use the last two Unicode letter/number words and ignore punctuation.
 
 ### Daily Diary Wave 5 extensions
 
@@ -184,4 +186,27 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 
-Coaching/Workout/Execution buttons dùng cùng Be Vietnam Pro, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
+Coaching/Workout/Execution buttons dùng font UI hệ thống theo reference hiện hành, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
+
+
+## Chat composer and immutable shared plan — 03/12/2026
+Direct/group/coaching reuse one presentation row: four 44px media tools, growing text input with trailing emoji, transparent outlined like/send action. Media preview/recording expands intentionally in a sheet; send and retry authority stays in each conversation command handler.
+
+Shared plan preview/detail reuse SharedSnapshotView, with snapshot-only day selection, chronological meal/workout cards and ordered prescriptions. Version2 adds structured days; version1 display sections remain readable without fetching live plans. Unknown time stays unknown, missing kcal is not summed as zero. Revoke is a secondary confirmed action available only to the sender. Browser/source/platform evidence is recorded separately.
+
+
+### Điều chỉnh chat trực tiếp của owner — 03/12/2026
+Áp dụng cho direct/group/coaching, thay hình ảnh chat cũ tương ứng:
+- Header surface trắng/sáng, viền dưới mảnh; quay lại → avatar → tên đậm tối/quan hệ thật → ⓘ. Tên truncate, không dựng online. Bỏ nút gọi thoại/video và khoảng trống; không khôi phục header tím hoặc fade/gradient nền hội thoại.
+- Bubble gửi tím GymStar, nhận surface sáng; media/snapshot sở hữu một lớp trình bày, không bọc khung tím lớn hoặc bubble kép. Ảnh giữ tỷ lệ. Metadata gửi/đọc chỉ từ server.
+- Voice là pill inline, play/pause trái và tiến trình/thời lượng từ playback engine; không sheet chọn Phát/Tải âm thanh và không download voice. Không tự phát tin nhận, chỉ một player; retry chỉ GET, recheck quyền khi resume/replay, hủy request/resource/listener khi đổi thread/session. Bản ghi nháp vẫn nghe trước/gửi/hủy, không tự gửi sau dừng.
+- Composer giữ +/camera/album/mic/field có emoji/like hoặc send trên một hàng, vùng chạm44px. Empty trở40px sau multiline/clear/send/code; tăng tới104px rồi cuộn bên trong. Kiểm CSS360/390/430, focus/disabled/draft/emoji.
+- Shared snapshot vẫn read-only theo Home, giữ unknown/time/count/revoke. Riêng tên bữa14px/700; không đổi font PDF.
+- ⓘ mở “Chi tiết cuộc trò chuyện”: danh tính/quan hệ thật, profile chỉ khi route/quyền hiện có, nhóm có thành viên. Bốn danh mục Ảnh/Tin nhắn thoại/Lịch ăn & tập/Chỉ số cơ thể dùng metadata keyset20mục từ GET /chat-content/{channel}/{thread}/items, không tải lịch sử/binary để lọc. Chọn mục recheck quyền qua viewer/player/snapshot. Error che dữ liệu cũ; có empty/loading/retry/tải thêm; không suy count toàn bộ.
+Implementation và test source không phải Browser/native acceptance. Native và các ca lịch sử NOT RUN chỉ đổi trạng thái khi có evidence mới.
+
+
+### Recorder inline — bổ sung owner03/12/2026
+Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
+Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
+Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.

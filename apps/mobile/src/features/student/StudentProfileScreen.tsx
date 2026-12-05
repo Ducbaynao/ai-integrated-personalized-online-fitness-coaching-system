@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
   badgeText: {
     ...typography.caption,
     color: colors.brand[700],
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   editButton: {
     borderWidth: 1,
@@ -896,7 +896,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     ...typography.bodySmall,
     color: semanticColors.dangerText,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   successBanner: {
     backgroundColor: colors.brand[50],
@@ -908,6 +908,6 @@ const styles = StyleSheet.create({
   successBannerText: {
     ...typography.bodySmall,
     color: colors.brand[700],
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

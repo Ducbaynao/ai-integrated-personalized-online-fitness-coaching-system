@@ -114,7 +114,7 @@ export function GoalTargetsTab({ targets, isDark }: GoalTargetsTabProps) {
               <Text
                 style={[
                   styles.metaValue,
-                  { color: themeColors.primary, fontFamily: fontFamily.bold },
+                  { color: themeColors.primary, fontFamily: fontFamily.bold, fontWeight: '700' },
                 ]}>
                 {formatTargetValue(target)}
               </Text>
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   unitText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   grid: {
     flexDirection: 'row',
@@ -208,11 +208,11 @@ const styles = StyleSheet.create({
   },
   rowValue: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   notes: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
     marginTop: spacing.xxs,
   },
   emptyCard: {

@@ -17,6 +17,7 @@ public class TrainerProfileAccountErasureService implements TrainerProfileAccoun
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void minimizeCurrentProfile(UUID userId) {
+        jdbc.update("DELETE FROM fitness.trainer_intake_commands WHERE owner_id=?", userId);
         // Do not erase qualification/application/certificate history here.
         jdbc.update("""
                 UPDATE fitness.trainer_profiles SET public_slug=NULL,bio=NULL,years_experience=NULL,

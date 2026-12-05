@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   bannerBody: {
     ...typography.bodySmall,
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   bannerReason: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
     marginTop: spacing.xxs,
   },
   card: {
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   noteText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   objectiveItem: {
     paddingVertical: spacing.xs,
@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
   },
   priorityText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   objectiveNotes: {
     ...typography.bodySmall,
   },
   emptyText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
 });

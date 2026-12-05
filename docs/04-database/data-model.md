@@ -92,3 +92,4 @@ Indexes follow measured queries. Likely candidates include:
 - pending proposals/recommendations/change requests;
 - Attention Signals by assignee, status, priority, and detected time.
 
+Chat messages may carry an immutable plan or measurement snapshot, a photo, or a voice recording. Each has a frozen recipient set plus a current conversation access check. Binary objects remain private in object storage. PostgreSQL stores attachment references, validated duration and the selected snapshot. The sender can revoke a snapshot while the conversation retains its tombstone.

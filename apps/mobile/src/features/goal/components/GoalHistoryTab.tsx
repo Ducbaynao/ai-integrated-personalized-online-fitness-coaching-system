@@ -164,7 +164,7 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                   activeSubTab === 'versions'
                     ? themeColors.primary
                     : themeColors.textSecondary,
-                fontFamily: activeSubTab === 'versions' ? fontFamily.bold : fontFamily.medium,
+                fontFamily: activeSubTab === 'versions' ? fontFamily.bold : fontFamily.medium, fontWeight: activeSubTab === 'versions' ? '700' : '500',
               },
             ]}>
             Phiên bản mục tiêu ({versions.length})
@@ -192,7 +192,7 @@ export function GoalHistoryTab({ goalId, isDark }: GoalHistoryTabProps) {
                   activeSubTab === 'transitions'
                     ? themeColors.primary
                     : themeColors.textSecondary,
-                fontFamily: activeSubTab === 'transitions' ? fontFamily.bold : fontFamily.medium,
+                fontFamily: activeSubTab === 'transitions' ? fontFamily.bold : fontFamily.medium, fontWeight: activeSubTab === 'transitions' ? '700' : '500',
               },
             ]}>
             Chuyển tiếp ({transitions.length})
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   },
   conceptDescription: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
     paddingHorizontal: spacing.xs,
   },
   listContainer: {
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   },
   versionTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   currentBadge: {
     paddingHorizontal: spacing.xs,
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   },
   currentBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   row: {
     flexDirection: 'row',
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   metaValue: {
     ...typography.caption,
@@ -578,6 +578,6 @@ const styles = StyleSheet.create({
   },
   loadMoreText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

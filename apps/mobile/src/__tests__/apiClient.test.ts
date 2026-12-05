@@ -1,4 +1,4 @@
-import { authApi, registerSessionExpiredHandler, request } from '@/services/apiClient';
+import { authApi, downloadAuthenticated, invalidateAuthSession, registerSessionExpiredHandler, request } from '@/services/apiClient';
 import { tokenStorage } from '@/services/storage';
 import { ApiError, TokenPairResponse } from '@/types/auth';
 import * as SecureStore from 'expo-secure-store';
@@ -19,6 +19,18 @@ describe('apiClient and authApi', () => {
     globalThis.fetch = originalFetch;
   });
 
+  it('downloads private bytes with bearer and fetch no-store without a preflight-breaking custom cache header', async () => {
+    await tokenStorage.saveTokens('fixture-access','fixture-refresh');
+    fetchMock.mockResolvedValue({ok:true,status:200,arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer});
+    expect(await downloadAuthenticated('/chat-content/SOCIAL/t/id/content')).toEqual(new Uint8Array([1,2,3]));
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({cache:'no-store',headers:{Authorization:'Bearer fixture-access'}});
+    expect(Object.keys(fetchMock.mock.calls[0][1].headers).map(k=>k.toLowerCase())).not.toContain('cache-control');
+  });
+  it('does not deliver private bytes after logout during binary read', async () => {
+    await tokenStorage.saveTokens('fixture-access','fixture-refresh');
+    fetchMock.mockResolvedValue({ok:true,status:200,arrayBuffer:async()=>{invalidateAuthSession();return new Uint8Array([1]).buffer;}});
+    await expect(downloadAuthenticated('/chat-content/SOCIAL/t/id/content')).rejects.toThrow();
+  });
   it('injects Bearer token into Authorization header when requiresAuth is true', async () => {
     await tokenStorage.saveTokens('mock-access-token', 'mock-refresh-token');
 

@@ -1,5 +1,7 @@
 # UX Requirement Traceability Matrix
 
+> Nguồn visual hiện hành: [GymStar canonical](gymstar-prototype-reference.md), cập nhật03/12/2026. Các hàng B/Wave/V310 bên dưới là trace theo checkpoint/source được nêu; “no social backend”, “combined unsupported” hoặc NOT RUN không được áp cho mọi checkout hiện tại. Đọc yêu cầu, implementation và verification thành ba cột riêng; không nâng trạng thái nhờ prose.
+
 | Nghiệp vụ | Bề mặt UI bắt buộc | Actor | Tài liệu chi tiết |
 |---|---|---|---|
 | Common account và multi-role | Onboarding, role switcher, Become a Trainer | Student/Trainer | `student/student-screens.md` |
@@ -64,3 +66,5 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Coaching inbox / chat → planner | student-messenger.js / unified-role.js | Exact participant identity/search, relationship revalidation, preserved real chat writers | Chat/participant regressions; no social backend |
 | Personal / application | unified-role.js / coach-application.js | Profile contracts retained; full unsupported draft + real verification confirmation/upload | Profile/upload/session guards; no role grant from submit |
 | Body / InBody | native SVG /92field schema/PDF sample | Canonical metrics, one-write rulers, saved-only PDF with provenance | Scope/cancel/geometry/PDF tests; Browser/native NOT RUN |
+
+| Chat owner update03/12/2026 | ST-19/TR chat, SH-SOC direct/group; light header, inline voice, composer reset, meal700, conversation detail categories | Shared ChatVoicePlayer/ConversationDetails; authenticated keyset metadata API; existing snapshot authority | Source tests/Browser/native evidence recorded separately in QA handoff; no automatic acceptance |

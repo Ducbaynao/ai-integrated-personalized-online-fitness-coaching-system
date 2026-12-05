@@ -1,5 +1,7 @@
 # Trainer Screen Specifications
 
+Đọc [GymStar canonical](../references/gymstar-prototype-reference.md): index/unified-role có shell chung và presentation coaching; coach-dashboard/coach-students chỉ là coverage phụ một phần. Không thay shell bằng dashboard riêng hoặc suy mọi TR screen đã có mẫu. Màn thiếu mẫu dùng product specs/shared design system và ghi extension; authority vẫn theo hợp đồng bên dưới.
+
 ## TR-01 Trainer Overview
 
 Ưu tiên `Action Required` trước KPI. Section: Today's Sessions, Review Due, High/Medium Attention, Pending Coaching Requests, Unread Messages và Pending AI Recommendations. KPI Active Students nằm sau hàng đợi.

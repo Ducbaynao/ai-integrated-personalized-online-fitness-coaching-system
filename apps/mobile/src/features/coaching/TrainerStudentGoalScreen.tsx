@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   detailsBlock: {
     marginTop: spacing.sm,
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#ffffff',
   },
   proposalsSection: {
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   proposalTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   captionText: {
     ...typography.caption,

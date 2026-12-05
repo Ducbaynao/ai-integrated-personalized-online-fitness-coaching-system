@@ -40,6 +40,8 @@ Use the official Vietnamese project name: **HỆ THỐNG HUẤN LUYỆN THỂ H�
 
 Load the focused skill for the requested area: identity/access; goals/coaching; workout execution; scheduling/collaboration; measurement/progress; nutrition; AI assistance; exercise/knowledge content; trainer workspace; admin governance; backend/data; mobile; admin web; security/operations; testing; commercial expansion; or advanced sensing.
 
+For UI/screens/navigation/tokens or visual QA, load [digital-fitness-ui](../digital-fitness-ui/SKILL.md) and its [canonical GymStar source](../../../docs/06-ui-ux/references/gymstar-prototype-reference.md). Visual coverage does not grant business authority or replace these invariants.
+
 When requirements conflict, preserve the invariants above and call out the conflict. Distinguish target-product design from roadmap order: a later implementation phase does not remove the domain boundary from the target architecture.
 
 ## Phase 2 routing

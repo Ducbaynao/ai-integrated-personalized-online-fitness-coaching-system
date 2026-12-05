@@ -49,7 +49,6 @@ Mobile dùng card, khoảng trắng và hành động theo ngữ cảnh. Admin W
 
 Thông tin nhạy cảm như Progress Photo, chat, nutrition và body metric chỉ hiển thị khi actor có scope phù hợp. Không dùng nội dung nhạy cảm trong notification preview nếu người dùng chưa cho phép.
 
-## 10. Phong cách tham khảo SuperFit
+## 10. Visual GymStar hiện hành
 
-Dùng Be Vietnam Pro (thay DM Sans của SuperFit vì DM Sans không đủ glyph tiếng Việt — P7-012), nền sáng, tím chủ đạo, card bo tròn, khoảng trắng rộng và metric card màu nhẹ. Giảm ảnh trang trí ở màn hình nghiệp vụ dày dữ liệu; ưu tiên hierarchy và readability.
-
+Theo [reference canonical](references/gymstar-prototype-reference.md): system UI font, light palette, cards/hierarchy và interaction đã được owner chọn. SuperFit/Figma là lịch sử hoặc bổ sung cho phần chưa có mẫu; không ghi đè GymStar. PDF font giữ cấu hình glyph riêng. Không áp layout Student sang Admin/Trainer ngoài coverage hoặc nới quyền cho giống mock.
