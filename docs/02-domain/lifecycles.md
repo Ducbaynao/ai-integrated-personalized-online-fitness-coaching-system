@@ -159,6 +159,6 @@ The diagram uses the existing recommendation DB enum. `APPLY_FAILED` is not a pe
 - Account: `ACTIVE`, `SUSPENDED`, `DISABLED`, `LOCKED`, `PENDING_DELETION`, `DELETED`.
 - Exercise: `DRAFT`, `ACTIVE`, `ARCHIVED`; referenced content is not hard-deleted.
 - Knowledge Version: `DRAFT`, `ACTIVE`, `ARCHIVED`; active content is replaced by publishing a new reviewed version.
-- Moderation Case: `OPEN`, `UNDER_REVIEW`, `ACTION_REQUIRED`, `ESCALATED`, `RESOLVED`, `DISMISSED`.
+- Moderation Case (implemented API/schema): `OPEN` → `IN_REVIEW` / `RESOLVED` / `CLOSED`; `IN_REVIEW` → `RESOLVED` / `CLOSED`; `RESOLVED` → `CLOSED`; `CLOSED` has no outgoing transition. Resolution is optional and preserved when omitted. The first resolution/closure timestamp is retained. Previous conceptual UNDER_REVIEW/ACTION_REQUIRED/ESCALATED/DISMISSED names are not API aliases; escalation/decision actions remain append-only history, independent of case status. NO_ACTION never changes status.
 - Support Case: `OPEN`, `IN_PROGRESS`, `WAITING_USER`, `RESOLVED`, `CLOSED`.
 

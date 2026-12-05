@@ -16,6 +16,7 @@ export type CatalogFood = { id: string; fdcId: number; dataType: 'Foundation';
   portions: Array<PortionInput & { id: string }> }
 
 export const nutritionCatalogApi = {
+  page: (search: string, status: string, page: number) => apiRequest<{items: CatalogFood[]; total: number; totalPages: number; page: number; size: number}>(`/admin/nutrition/catalog/foods/page?${new URLSearchParams({search,status,page:String(page),size:'20'})}`),
   list: () => apiRequest<CatalogFood[]>('/admin/nutrition/catalog/foods'),
   draft: (body: { fdcId: number; sourceRelease: string; sourceDate: string;
     revision: RevisionInput; commandKey: string }) => apiRequest<CatalogFood>(

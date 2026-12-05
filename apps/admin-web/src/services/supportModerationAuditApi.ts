@@ -11,6 +11,7 @@ import type {
   ExecuteDataCorrectionRequest,
   ModerationAction,
   ModerationCaseDetail,
+  ModerationCaseSummary,
   ModerationCasePageResponse,
   PerformModerationActionRequest,
   PrivilegedAccess,
@@ -18,6 +19,7 @@ import type {
   RequestPrivilegedAccessDto,
   RevokePrivilegedAccessDto,
   SupportCaseDetail,
+  SupportCaseSummary,
   SupportCasePageResponse,
   UpdateModerationStatusRequest,
   UpdateSupportCaseStatusRequest,
@@ -27,7 +29,6 @@ export const supportApi = {
   getSupportCases: (params?: {
     status?: string
     priority?: string
-    category?: string
     search?: string
     page?: number
     size?: number
@@ -35,7 +36,6 @@ export const supportApi = {
     const searchParams = new URLSearchParams()
     if (params?.status) searchParams.set('status', params.status)
     if (params?.priority) searchParams.set('priority', params.priority)
-    if (params?.category) searchParams.set('category', params.category)
     if (params?.search) searchParams.set('search', params.search)
     if (params?.page !== undefined) searchParams.set('page', params.page.toString())
     if (params?.size !== undefined) searchParams.set('size', params.size.toString())
@@ -48,7 +48,7 @@ export const supportApi = {
     apiRequest<SupportCaseDetail>(`/admin/support-cases/${caseId}`),
 
   createSupportCase: (payload: CreateSupportCaseRequest) =>
-    apiRequest<SupportCaseDetail>(`/admin/support-cases`, {
+    apiRequest<SupportCaseSummary>(`/admin/support-cases`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -76,14 +76,12 @@ export const moderationApi = {
   getModerationCases: (params?: {
     status?: string
     priority?: string
-    targetType?: string
     page?: number
     size?: number
   }) => {
     const searchParams = new URLSearchParams()
     if (params?.status) searchParams.set('status', params.status)
     if (params?.priority) searchParams.set('priority', params.priority)
-    if (params?.targetType) searchParams.set('targetType', params.targetType)
     if (params?.page !== undefined) searchParams.set('page', params.page.toString())
     if (params?.size !== undefined) searchParams.set('size', params.size.toString())
 
@@ -95,7 +93,7 @@ export const moderationApi = {
     apiRequest<ModerationCaseDetail>(`/admin/moderation-cases/${caseId}`),
 
   createModerationCase: (payload: CreateModerationCaseRequest) =>
-    apiRequest<ModerationCaseDetail>(`/admin/moderation-cases`, {
+    apiRequest<ModerationCaseSummary>(`/admin/moderation-cases`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -134,7 +132,7 @@ export const privilegedAccessApi = {
     const path = targetUserId
       ? `/admin/privileged-access/active?targetUserId=${encodeURIComponent(targetUserId)}`
       : '/admin/privileged-access/active'
-    const res = await apiRequest<PrivilegedAccess | undefined>(path)
+    const res = await apiRequest<PrivilegedAccess | undefined>(path, { responseType: 'optional-json' })
     return res ?? null
   },
 
@@ -173,6 +171,9 @@ export const dataCorrectionApi = {
 
   getCorrectionDetail: (correctionId: string) =>
     apiRequest<DataCorrection>(`/admin/data-corrections/${correctionId}`),
+
+  previewCorrection: (payload: ExecuteDataCorrectionRequest) =>
+    apiRequest<DataCorrection>('/admin/data-corrections/preview', { method: 'POST', body: JSON.stringify(payload) }),
 
   executeCorrection: (payload: ExecuteDataCorrectionRequest) =>
     apiRequest<DataCorrection>(`/admin/data-corrections`, {

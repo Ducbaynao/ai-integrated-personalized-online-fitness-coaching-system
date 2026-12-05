@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -8,7 +9,8 @@ import type { TrainerVerificationStatus } from '../../types/trainerApplication.t
 const PAGE_SIZE = 15
 
 export function TrainerApplicationListPage() {
-  const [statusFilter, setStatusFilter] = useState<string>('ALL')
+  const [urlParams] = useSearchParams()
+  const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? 'ALL')
   const [page, setPage] = useState(0)
 
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -114,11 +116,11 @@ export function TrainerApplicationListPage() {
       ) : (
         <>
           <div className="table-responsive">
-            <table className="data-table" aria-label="Danh sách hồ sơ HLV">
+            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Danh sách hồ sơ HLV">
               <thead>
                 <tr>
-                  <th scope="col">Mã hồ sơ</th>
-                  <th scope="col">Mã HLV</th>
+                  <th scope="col">Người nộp hồ sơ</th>
+                  <th scope="col">Tham chiếu</th>
                   <th scope="col">Trạng thái</th>
                   <th scope="col">Ngày nộp</th>
                   <th scope="col">Ngày xét duyệt</th>
@@ -130,10 +132,10 @@ export function TrainerApplicationListPage() {
                 {data.items.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <code className="code-inline">{app.id.slice(0, 8)}…</code>
+                      <strong>{app.trainerName ?? 'Hồ sơ xác minh HLV'}</strong><small className="cell-detail" title={app.id}>Hồ sơ {app.id.slice(0, 8)}</small>
                     </td>
                     <td>
-                      <code className="code-inline">{app.trainerId.slice(0, 8)}…</code>
+                      <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>
                     </td>
                     <td>
                       <span className={`badge ${getStatusBadgeClass(app.status)}`}>
@@ -165,7 +167,7 @@ export function TrainerApplicationListPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
 
           {/* Pagination Controls */}

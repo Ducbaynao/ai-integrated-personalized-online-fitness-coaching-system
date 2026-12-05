@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/authContextValue.ts'
 import { useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,10 +17,14 @@ export function KnowledgeDetailPage() {
   const [searchParams] = useSearchParams()
   const listUrl = `/knowledge${searchParams.has('page') ? `?page=${encodeURIComponent(searchParams.get('page') ?? '0')}` : ''}`
   const client = useQueryClient()
+  const { user } = useAuth()
+  const allowed = (permission: string) => Boolean(user?.permissions.includes(permission))
 
   const [activeAction, setActiveAction] = useState<VersionAction | null>(null)
   const [actionReason, setActionReason] = useState('')
+  const [stepUpPassword,setStepUpPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const [readbackPending, setReadbackPending] = useState(false)
   const [alertMessage, setAlertMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
 
   const docQuery = useQuery({
@@ -36,11 +41,20 @@ export function KnowledgeDetailPage() {
     retry: false,
   })
 
+  const readBack = async () => {
+    await Promise.all([
+      ['admin-knowledge-versions', documentId], ['admin-knowledge-document', documentId],
+      ['admin-knowledge-documents'], ['admin-knowledge-version'],
+    ].map(queryKey => client.invalidateQueries({ queryKey }, { throwOnError: true })))
+    setReadbackPending(false)
+  }
+
   if (docQuery.isPending || versionsQuery.isPending) {
     return <StatePanel title="Đang tải thông tin tài liệu và phiên bản…" />
   }
 
-  if (docQuery.isError || !docQuery.data) {
+  const readDenied = docQuery.error instanceof ApiError && [401, 403].includes(docQuery.error.status)
+  if ((docQuery.isError && (!readbackPending || readDenied)) || !docQuery.data) {
     return (
       <StatePanel
         title="Không tìm thấy tài liệu tri thức"
@@ -74,9 +88,9 @@ export function KnowledgeDetailPage() {
           tone: 'success',
         })
       } else if (activeAction.kind === 'publish') {
-        await knowledgeApi.publishVersion(activeAction.version.id)
+        await knowledgeApi.publishVersion(activeAction.version.id, { reason: actionReason.trim(), expectedContentHash: activeAction.version.contentHash, stepUpPassword })
         setAlertMessage({
-          text: `Đã công bố (PUBLISH) phiên bản ${activeAction.version.versionLabel} thành công vào Knowledge Base sẵn sàng phục vụ AI.`,
+          text: `Đã công bố (PUBLISH) phiên bản ${activeAction.version.versionLabel} thành công. Kiểm tra tác vụ lập chỉ mục trước khi phục vụ AI.`,
           tone: 'success',
         })
       } else if (activeAction.kind === 'archive') {
@@ -89,9 +103,11 @@ export function KnowledgeDetailPage() {
         })
       }
 
-      await client.invalidateQueries({ queryKey: ['admin-knowledge-versions', documentId] })
       setActiveAction(null)
       setActionReason('')
+      // The command is committed. A subsequent read failure must never invite resending it.
+      setReadbackPending(true)
+      try { await readBack() } catch { /* Show read-only reconciliation below. */ }
     } catch (error) {
       if (error instanceof ApiError) {
         setAlertMessage({
@@ -107,6 +123,7 @@ export function KnowledgeDetailPage() {
       setActiveAction(null)
       setActionReason('')
     } finally {
+      setStepUpPassword('')
       setBusy(false)
     }
   }
@@ -115,7 +132,7 @@ export function KnowledgeDetailPage() {
     <section className="page-stack">
       <header className="page-header">
         <Link to={listUrl} className="back-link">
-          &larr; Danh sách tài liệu
+          Danh sách tài liệu
         </Link>
         <h1>{doc.title}</h1>
         <p>Mã tài liệu: <code>{doc.documentCode}</code></p>
@@ -126,6 +143,10 @@ export function KnowledgeDetailPage() {
           {alertMessage.text}
         </div>
       ) : null}
+      {(readbackPending || versionsQuery.isError) && <div className="banner banner--neutral" role="status">
+        {readbackPending ? 'Thao tác đã thành công. Chưa xác nhận được trạng thái mới qua lần đọc lại; không thực hiện lại quyết định.' : 'Chưa tải được danh sách phiên bản.'}
+        <button disabled={busy} onClick={() => { setBusy(true); void readBack().catch(() => {}).finally(() => setBusy(false)) }}>Đọc lại trạng thái</button>
+      </div>}
 
       <div className="surface page-stack">
         <h2>Thông tin tài liệu nguồn</h2>
@@ -163,10 +184,10 @@ export function KnowledgeDetailPage() {
 
       <div className="surface page-stack">
         <h2>Lịch sử các phiên bản ({versions.length})</h2>
-        {versions.length === 0 ? (
+        {readbackPending || versionsQuery.isError ? <p>Đang chờ đọc lại trạng thái phiên bản. Các thao tác quyết định tạm khóa.</p> : versions.length === 0 ? (
           <p className="text-muted">Chưa có phiên bản nào cho tài liệu này.</p>
         ) : (
-          <table className="data-table" aria-label="Danh sách phiên bản tài liệu">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Danh sách phiên bản tài liệu">
             <thead>
               <tr>
                 <th>Phiên bản</th>
@@ -180,9 +201,9 @@ export function KnowledgeDetailPage() {
             </thead>
             <tbody>
               {versions.map((ver) => {
-                const canReview = ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW'
-                const canPublish = ver.status === 'DRAFT' || ver.status === 'APPROVED'
-                const canArchive = ver.status === 'ACTIVE' || ver.status === 'PUBLISHED'
+                const canReview = !busy && allowed('KNOWLEDGE_REVIEW') && (ver.status === 'DRAFT' || ver.status === 'PENDING_REVIEW')
+                const canPublish = !busy && allowed('KNOWLEDGE_PUBLISH') && (ver.status === 'DRAFT' || ver.status === 'APPROVED')
+                const canArchive = !busy && allowed('KNOWLEDGE_ARCHIVE') && (ver.status === 'ACTIVE' || ver.status === 'PUBLISHED')
 
                 return (
                   <tr key={ver.id}>
@@ -271,7 +292,7 @@ export function KnowledgeDetailPage() {
                 )
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -291,7 +312,7 @@ export function KnowledgeDetailPage() {
             activeAction.kind === 'review'
               ? 'Xác nhận kết quả thẩm định nội dung tri thức. Kết quả sẽ được ghi vết audit.'
               : activeAction.kind === 'publish'
-                ? 'Công bố phiên bản này vào chỉ mục tri thức AI. Hệ thống RAG sẽ kích hoạt truy xuất từ phiên bản này.'
+                ? 'Công bố phiên bản này và xếp hàng lập chỉ mục. Chỉ có thể truy xuất khi tác vụ lập chỉ mục hoàn tất và các điều kiện sẵn sàng được xác nhận.'
                 : 'Lưu trữ phiên bản này. Phiên bản sẽ không còn được sử dụng để trích xuất tri thức mới.'
           }
           confirmLabel={
@@ -301,15 +322,17 @@ export function KnowledgeDetailPage() {
           }
           destructive={activeAction.kind === 'archive' || (activeAction.kind === 'review' && activeAction.decision === 'REJECTED')}
           busy={busy}
+          confirmDisabled={activeAction.kind === 'publish' && (!actionReason.trim() || !stepUpPassword)}
           onConfirm={() => void handleConfirmAction()}
           onCancel={() => {
             if (!busy) {
               setActiveAction(null)
+              setStepUpPassword('')
               setActionReason('')
             }
           }}
         >
-          {activeAction.kind !== 'publish' ? (
+          {(
             <div className="form-group">
               <label htmlFor="action-reason">Ghi chú / Lý do quyết định:</label>
               <textarea
@@ -321,7 +344,8 @@ export function KnowledgeDetailPage() {
                 disabled={busy}
               />
             </div>
-          ) : null}
+          )}
+          {activeAction.kind === 'publish' && <label className="form-field">Mật khẩu xác thực công bố<input type="password" autoComplete="current-password" value={stepUpPassword} onChange={e=>setStepUpPassword(e.target.value)} /></label>}
         </ConfirmationDialog>
       ) : null}
     </section>

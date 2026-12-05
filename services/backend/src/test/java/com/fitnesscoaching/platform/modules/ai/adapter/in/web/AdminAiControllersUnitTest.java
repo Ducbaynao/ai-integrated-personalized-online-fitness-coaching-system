@@ -64,7 +64,7 @@ class AdminAiControllersUnitTest {
     private AdminAiRunQueryUseCase queryUseCase;
 
     @MockitoBean
-    private AiFeatureControlUseCase featureControlUseCase;
+    private com.fitnesscoaching.platform.modules.ai.application.service.AdminAiFeatureChangeService featureControlUseCase;
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
@@ -194,7 +194,7 @@ class AdminAiControllersUnitTest {
     @Test
     @DisplayName("GET /api/v1/admin/ai/features/f01 returns feature status for ADMIN")
     void getF01Status_admin_returns200() throws Exception {
-        when(featureControlUseCase.getF01Status()).thenReturn(new AiFeatureControlUseCase.AiFeatureStatusDto(
+        when(featureControlUseCase.read(adminId)).thenReturn(new AiFeatureControlUseCase.AiFeatureStatusDto(
                 "F01_GENERAL_KNOWLEDGE",
                 true,
                 "F01 Assistance",
@@ -213,9 +213,9 @@ class AdminAiControllersUnitTest {
     @Test
     @DisplayName("POST /api/v1/admin/ai/features/f01/toggle updates status with reason")
     void toggleF01_admin_returns200() throws Exception {
-        ToggleAiFeatureApiRequest req = new ToggleAiFeatureApiRequest(false, "Scheduled system maintenance");
+        ToggleAiFeatureApiRequest req = new ToggleAiFeatureApiRequest(false, "Scheduled system maintenance", true, null, "Fixture-test-123!", null);
 
-        when(featureControlUseCase.setF01Enabled(eq(adminId), eq(false), eq("Scheduled system maintenance")))
+        when(featureControlUseCase.change(eq(adminId), any()))
                 .thenReturn(new AiFeatureControlUseCase.AiFeatureStatusDto(
                         "F01_GENERAL_KNOWLEDGE",
                         false,

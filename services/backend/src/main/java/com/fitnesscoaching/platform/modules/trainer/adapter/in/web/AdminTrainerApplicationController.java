@@ -45,6 +45,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/admin/trainer-applications")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminTrainerApplicationController {
+    private final com.fitnesscoaching.platform.modules.user.application.port.in.UserDirectoryQuery userDirectory;
 
     private final GetAdminTrainerApplicationsUseCase getApplicationsUseCase;
     private final GetAdminTrainerApplicationDetailUseCase getApplicationDetailUseCase;
@@ -59,8 +60,10 @@ public class AdminTrainerApplicationController {
             DecideTrainerApplicationUseCase decideApplicationUseCase,
             GetAdminTrainerApplicationDocumentsUseCase getDocumentsUseCase,
             DownloadAdminTrainerApplicationDocumentUseCase downloadDocumentUseCase,
-            GetAdminTrainerApplicationCertificatesUseCase getCertificatesUseCase
+            GetAdminTrainerApplicationCertificatesUseCase getCertificatesUseCase,
+            com.fitnesscoaching.platform.modules.user.application.port.in.UserDirectoryQuery userDirectory
     ) {
+        this.userDirectory = userDirectory;
         this.getApplicationsUseCase = getApplicationsUseCase;
         this.getApplicationDetailUseCase = getApplicationDetailUseCase;
         this.decideApplicationUseCase = decideApplicationUseCase;
@@ -102,7 +105,7 @@ public class AdminTrainerApplicationController {
                 size
         );
         AdminTrainerApplicationPage resultPage = getApplicationsUseCase.getApplications(query);
-        return ResponseEntity.ok(AdminTrainerApplicationPageResponse.fromDomain(resultPage));
+        return ResponseEntity.ok(AdminTrainerApplicationPageResponse.fromDomain(resultPage, userDirectory.findDisplaySummaries(resultPage.items().stream().map(TrainerApplication::trainerId).toList())));
     }
 
     @GetMapping("/{applicationId}")
@@ -112,7 +115,8 @@ public class AdminTrainerApplicationController {
     ) {
         UUID adminUserId = UUID.fromString(jwt.getSubject());
         TrainerApplication app = getApplicationDetailUseCase.getApplicationDetail(adminUserId, applicationId);
-        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app));
+        var display = userDirectory.findDisplaySummaries(java.util.List.of(app.trainerId())).get(app.trainerId());
+        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app, display == null ? null : display.displayName()));
     }
 
     @PostMapping("/{applicationId}/decisions")
@@ -124,7 +128,8 @@ public class AdminTrainerApplicationController {
         UUID adminUserId = UUID.fromString(jwt.getSubject());
         DecideTrainerApplicationCommand command = request.toCommand(adminUserId, applicationId);
         TrainerApplication app = decideApplicationUseCase.decideApplication(command);
-        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app));
+        var display = userDirectory.findDisplaySummaries(java.util.List.of(app.trainerId())).get(app.trainerId());
+        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app, display == null ? null : display.displayName()));
     }
 
     @GetMapping("/{applicationId}/documents")

@@ -1,0 +1,119 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { DataCorrectionEditorPage } from './DataCorrectionEditorPage.tsx'
+import { dataCorrectionApi } from '../../services/supportModerationAuditApi.ts'
+import { ApiError } from '../../services/apiClient.ts'
+import type { DataCorrection } from '../../types/supportModerationAudit.ts'
+vi.mock('../../services/supportModerationAuditApi.ts', () => ({
+  dataCorrectionApi: { previewCorrection: vi.fn(), executeCorrection: vi.fn() },
+}))
+const preview: DataCorrection = {
+  id: '',
+  supportCaseId: 'case-1',
+  caseNumber: 'SUP-1',
+  targetType: 'USER_PROFILE',
+  targetId: 'fixture-1',
+  beforeDataJson: '{"display_name":"Before"}',
+  proposedDataJson: '{"displayName":"After"}',
+  appliedDataJson: '{"displayName":"After"}',
+  validationResultJson: '{"status":"PREVIEW_VALID"}',
+  requestedBy: 'admin-1',
+  requestedByName: null,
+  appliedBy: null,
+  appliedByName: null,
+  createdAt: '2026-12-03T00:00:00Z',
+  appliedAt: null,
+}
+function setup() {
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MemoryRouter
+        initialEntries={['/data-corrections/new?supportCaseId=case-1']}
+      >
+        <DataCorrectionEditorPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  fireEvent.change(screen.getByLabelText('Mã quyền truy cập đặc quyền'), {
+    target: { value: 'grant-1' },
+  })
+  fireEvent.change(screen.getByLabelText('Mã bản ghi cần sửa'), {
+    target: { value: 'fixture-1' },
+  })
+  fireEvent.change(screen.getByLabelText('Tên hiển thị mới'), {
+    target: { value: 'After' },
+  })
+  fireEvent.change(screen.getByLabelText('Lý do và căn cứ'), {
+    target: { value: 'Verified support request' },
+  })
+}
+async function review() {
+  fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra và xem trước' }))
+  await screen.findByRole('heading', { name: '3. Kiểm tra trước / sau' })
+}
+describe('data correction review workflow', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.mocked(dataCorrectionApi.previewCorrection).mockResolvedValue(preview)
+  })
+  it('submits the reviewed snapshot only after a separate password confirmation', async () => {
+    setup()
+    await review()
+    expect(dataCorrectionApi.executeCorrection).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole('button', { name: 'Xác nhận áp dụng' }),
+    ).toBeDisabled()
+    vi.mocked(dataCorrectionApi.executeCorrection).mockResolvedValue({
+      ...preview,
+      id: 'saved-1',
+      appliedAt: '2026-12-03T00:01:00Z',
+    })
+    fireEvent.change(screen.getByLabelText('Mật khẩu xác thực'), {
+      target: { value: 'test-only-password' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận áp dụng' }))
+    await screen.findByText('Đã áp dụng hiệu chỉnh, lưu lịch sử và ghi audit.')
+    expect(dataCorrectionApi.executeCorrection).toHaveBeenCalledWith(
+      expect.objectContaining({
+        supportCaseId: 'case-1',
+        targetId: 'fixture-1',
+        expectedBeforeDataJson: preview.beforeDataJson,
+        stepUpPassword: 'test-only-password',
+      }),
+    )
+  })
+  it('invalidates the review when the proposed data changes', async () => {
+    setup()
+    await review()
+    fireEvent.change(screen.getByLabelText('Tên hiển thị mới'), {
+      target: { value: 'Different proposal' },
+    })
+    expect(
+      screen.queryByRole('button', { name: 'Xác nhận áp dụng' }),
+    ).not.toBeInTheDocument()
+    expect(dataCorrectionApi.executeCorrection).not.toHaveBeenCalled()
+  })
+  it('requires a fresh review after a source conflict', async () => {
+    setup()
+    await review()
+    vi.mocked(dataCorrectionApi.executeCorrection).mockRejectedValue(
+      new ApiError(409, 'Conflict'),
+    )
+    fireEvent.change(screen.getByLabelText('Mật khẩu xác thực'), {
+      target: { value: 'test-only-password' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận áp dụng' }))
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Nguồn đã thay đổi'),
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Xác nhận áp dụng' }),
+    ).not.toBeInTheDocument()
+  })
+})

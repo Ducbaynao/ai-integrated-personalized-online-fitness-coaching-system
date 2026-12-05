@@ -15,6 +15,8 @@ public interface AiFeatureFlagRepository {
             Instant updatedAt
     ) {}
 
+    void lockChanges();
+
     Optional<FeatureFlagRecord> findByCode(String code);
 
     FeatureFlagRecord setEnabled(String code, String description, boolean enabled, UUID updatedBy);

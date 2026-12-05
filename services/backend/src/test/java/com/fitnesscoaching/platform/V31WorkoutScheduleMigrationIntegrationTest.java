@@ -83,8 +83,7 @@ class V31WorkoutScheduleMigrationIntegrationTest {
     }
     private static String version(JdbcTemplate jdbc) {
         return jdbc.queryForObject("""
-                SELECT version::text FROM fitness.flyway_schema_history
-                WHERE success ORDER BY installed_rank DESC LIMIT 1
+                SELECT version::text FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1
                 """, String.class);
     }
 }

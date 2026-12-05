@@ -34,6 +34,12 @@ public class JdbcAiFeatureFlagRepository implements AiFeatureFlagRepository {
     }
 
     @Override
+    public void lockChanges() {
+        // Serializes even first creation; transaction-scoped, no schema change.
+        jdbcTemplate.query("SELECT pg_advisory_xact_lock(hashtextextended('GymStar:F01:configuration', 0))", rs -> {});
+    }
+
+    @Override
     public Optional<FeatureFlagRecord> findByCode(String code) {
         String sql = "SELECT id, code, description, enabled, updated_by, updated_at FROM fitness.feature_flags WHERE code = ?";
         try {

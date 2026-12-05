@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -8,8 +9,9 @@ import type { AccountStatus } from '../../types/userAdmin.ts'
 const PAGE_SIZE = 15
 
 export function UserListPage() {
+  const [urlParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? '')
   const [roleFilter, setRoleFilter] = useState<string>('')
   const [page, setPage] = useState(0)
 
@@ -137,7 +139,7 @@ export function UserListPage() {
             <option value="STUDENT">Học viên (STUDENT)</option>
             <option value="TRAINER">Huấn luyện viên (TRAINER)</option>
             <option value="ADMIN">Quản trị viên (ADMIN)</option>
-            <option value="CONTENT_ADMIN">Quản trị nội dung (CONTENT_ADMIN)</option>
+            <option value="CONTENT_ADMIN">Quản trị nội dung (CONTENT_ADMIN)</option><option value="OPERATIONS_ADMIN">Quản trị vận hành (OPERATIONS_ADMIN)</option>
           </select>
         </div>
 
@@ -179,7 +181,7 @@ export function UserListPage() {
         />
       ) : (
         <div className="table-responsive">
-          <table className="data-table" aria-label="Bảng danh sách người dùng">
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Bảng danh sách người dùng">
             <thead>
               <tr>
                 <th scope="col">Người dùng</th>
@@ -263,7 +265,7 @@ export function UserListPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           {/* Pagination Controls */}
           <div

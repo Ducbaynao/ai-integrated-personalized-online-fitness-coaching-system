@@ -6,7 +6,9 @@ export interface SupportCaseSummary {
   assignedToAdminId: string | null
   assignedToAdminName: string | null
   subject: string
-  category: string | null
+  description?: string
+  /** Legacy compatibility field; current support summaries do not include a category. */
+  category?: string | null
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   openedAt: string
@@ -17,12 +19,13 @@ export interface SupportCaseSummary {
 
 export interface SupportCaseEvent {
   id: string
+  supportCaseId?: string
   eventType: string
-  actorUserId: string | null
+  actorId: string | null
   actorName: string | null
-  notes: string
-  payloadJson: string | null
-  createdAt: string
+  note: string | null
+  metadataJson: string | null
+  occurredAt: string
 }
 
 export interface SupportCaseDetail {
@@ -59,14 +62,17 @@ export interface AddSupportCaseNoteRequest {
   note: string
 }
 
+export type ModerationStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'CLOSED'
+
 export interface ModerationCaseSummary {
+  resolution?: string | null
   id: string
   targetType: string
   targetId: string
   targetDisplayName: string | null
   assignedToAdminId: string | null
   assignedToAdminName: string | null
-  status: 'OPEN' | 'INVESTIGATING' | 'ACTIONED' | 'DISMISSED'
+  status: ModerationStatus
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   createdReason: string | null
   notes: string | null
@@ -109,8 +115,8 @@ export interface CreateModerationCaseRequest {
 }
 
 export interface UpdateModerationStatusRequest {
-  status: string
-  notes?: string
+  status: ModerationStatus
+  resolution?: string
 }
 
 export interface PerformModerationActionRequest {
@@ -194,6 +200,7 @@ export interface DataCorrectionPageResponse {
 }
 
 export interface ExecuteDataCorrectionRequest {
+  expectedBeforeDataJson?: string
   supportCaseId: string
   targetType: 'MEASUREMENT' | 'USER_PROFILE' | string
   targetId: string
@@ -205,6 +212,8 @@ export interface ExecuteDataCorrectionRequest {
 }
 
 export interface AuditLogEntry {
+  actorUserName?: string | null
+  requestId?: string | null
   id: string
   actorUserId: string | null
   actorRole: string

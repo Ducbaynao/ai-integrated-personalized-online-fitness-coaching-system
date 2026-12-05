@@ -40,6 +40,7 @@ import java.util.UUID;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminContentController {
 
+    private final com.fitnesscoaching.platform.modules.content.application.service.GovernedKnowledgePublicationService publication;
     private final ImportKnowledgeCorpusUseCase importUseCase;
     private final ContentLifecycleUseCase lifecycleUseCase;
     private final AdminKnowledgeQueryUseCase queryUseCase;
@@ -53,8 +54,10 @@ public class AdminContentController {
             AdminKnowledgeQueryUseCase queryUseCase,
             UserAccountStatusQuery accountStatusQuery,
             UserPermissionQuery permissionQuery,
-            UserRoleQuery userRoleQuery
+            UserRoleQuery userRoleQuery,
+            com.fitnesscoaching.platform.modules.content.application.service.GovernedKnowledgePublicationService publication
     ) {
+        this.publication = publication;
         this.importUseCase = importUseCase;
         this.lifecycleUseCase = lifecycleUseCase;
         this.queryUseCase = queryUseCase;
@@ -87,10 +90,11 @@ public class AdminContentController {
     @PostMapping("/versions/{versionId}/publish")
     public ResponseEntity<Void> publishVersion(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID versionId
+            @PathVariable UUID versionId,
+            @Valid @RequestBody com.fitnesscoaching.platform.modules.content.adapter.in.web.dto.PublishKnowledgeVersionRequest request
     ) {
         UUID actorId = UUID.fromString(jwt.getSubject());
-        lifecycleUseCase.publishVersion(actorId, versionId);
+        publication.publish(actorId, versionId, request.toCommand());
         return ResponseEntity.ok().build();
     }
 

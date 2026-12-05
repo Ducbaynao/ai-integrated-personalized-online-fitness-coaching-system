@@ -36,16 +36,18 @@ export function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
       <StatePanel
         title="Tài khoản không khả dụng"
         description="Tài khoản của bạn hiện không thể truy cập trang quản trị."
+        action={<button className="button-secondary" onClick={() => void auth.signOut()}>Đăng xuất</button>}
         tone="danger"
       />
     )
   }
 
-  if (permission && !auth.user.permissions.includes(permission)) {
+  if (!auth.user?.roles.includes('ADMIN') || (permission && !auth.user.permissions.includes(permission))) {
     return (
       <StatePanel
         title="Bạn không có quyền truy cập"
         description="Hãy liên hệ quản trị viên nếu bạn cần sử dụng chức năng này."
+        action={<button className="button-secondary" onClick={() => void auth.signOut()}>Đăng xuất</button>}
         tone="danger"
       />
     )

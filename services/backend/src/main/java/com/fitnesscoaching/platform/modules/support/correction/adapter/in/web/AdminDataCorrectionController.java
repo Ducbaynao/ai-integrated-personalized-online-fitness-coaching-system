@@ -56,6 +56,13 @@ public class AdminDataCorrectionController {
         return ResponseEntity.ok(DataCorrectionResponse.fromDomain(model));
     }
 
+    @PostMapping("/preview")
+    public ResponseEntity<DataCorrectionResponse> preview(@AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody ExecuteDataCorrectionRequest request) {
+        return ResponseEntity.ok(DataCorrectionResponse.fromDomain(
+                dataCorrectionUseCase.previewCorrection(UUID.fromString(jwt.getSubject()), request)));
+    }
+
     @PostMapping
     public ResponseEntity<DataCorrectionResponse> executeCorrection(
             @AuthenticationPrincipal Jwt jwt,

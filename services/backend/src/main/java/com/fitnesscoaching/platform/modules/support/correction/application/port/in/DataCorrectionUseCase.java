@@ -12,5 +12,7 @@ public interface DataCorrectionUseCase {
 
     DataCorrectionModel getCorrection(UUID adminUserId, UUID correctionId);
 
+    DataCorrectionModel previewCorrection(UUID adminUserId, ExecuteDataCorrectionRequest request);
+
     DataCorrectionModel executeCorrection(UUID adminUserId, ExecuteDataCorrectionRequest request);
 }

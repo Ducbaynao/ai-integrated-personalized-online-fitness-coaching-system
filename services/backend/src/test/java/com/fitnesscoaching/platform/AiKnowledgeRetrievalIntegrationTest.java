@@ -298,7 +298,7 @@ class AiKnowledgeRetrievalIntegrationTest {
                 """, UUID.class);
 
         // NIDDK cannot be published because it is HELD_AS_DRAFT
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + niddkVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + niddkVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, niddkVersionId))
                         .header("Authorization", adminToken))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode", is("CONTENT_LIFECYCLE_CONFLICT")));
@@ -306,7 +306,7 @@ class AiKnowledgeRetrievalIntegrationTest {
         // -------------------------------------------------------------
         // STEP 3: PUBLISH & OUTBOX INDEXING (WHO-PA-SB-2020-VI-01)
         // -------------------------------------------------------------
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + whoVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + whoVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, whoVersionId))
                         .header("Authorization", adminToken))
                 .andExpect(status().isOk());
 
@@ -1602,5 +1602,12 @@ class AiKnowledgeRetrievalIntegrationTest {
         } finally {
             org.springframework.test.util.ReflectionTestUtils.setField(retrievalUseCase, "hybridEnabled", false);
         }
+    }
+
+    private String publicationBody(UUID actor, UUID version) {
+        UUID stepUp=UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.step_up_authentications(id,user_id,action_code,status,initiated_at,verified_at,expires_at) VALUES(?,?,'KNOWLEDGE_PUBLISH','VERIFIED',now(),now(),now()+interval '5 minutes')",stepUp,actor);
+        String hash=jdbcTemplate.queryForObject("SELECT content_hash FROM fitness.knowledge_versions WHERE id=?",String.class,version);
+        return objectMapper.writeValueAsString(java.util.Map.of("reason","Synthetic publication review","expectedContentHash",hash,"stepUpAuthenticationId",stepUp.toString()));
     }
 }

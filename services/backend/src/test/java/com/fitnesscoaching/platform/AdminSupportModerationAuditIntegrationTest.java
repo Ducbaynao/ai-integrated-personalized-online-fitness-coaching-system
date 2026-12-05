@@ -328,6 +328,7 @@ class AdminSupportModerationAuditIntegrationTest {
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.priority").value("HIGH"))
+                .andExpect(jsonPath("$.createdReason").isEmpty())
                 .andReturn();
 
         String caseIdStr = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asText();
@@ -370,6 +371,53 @@ class AdminSupportModerationAuditIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(badActionJson))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("ADM216 canonical status/resolution, terminal lifecycle and append-only decisions")
+    void moderationStatusContractAndTerminalLifecycle() throws Exception {
+        UUID admin = createAdmin("mod_status@fitcoach.vn");
+        UUID subject = createUser("mod_status_subject@fitcoach.vn", "Học viên QA");
+        MvcResult created = mockMvc.perform(post("/api/v1/admin/moderation-cases")
+                .with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"subjectUserId\":\"" + subject + "\",\"reason\":\"Kiểm thử hợp đồng\"}"))
+                .andExpect(status().isCreated()).andReturn();
+        String id = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        String path = "/api/v1/admin/moderation-cases/" + id;
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\",\"notes\":\"Sai field\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"DISMISSED\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/actions").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actionType\":\"NO_ACTION\",\"reason\":\"Chỉ lưu quyết định, chưa đóng phiếu\"}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get(path).with(adminJwt(admin))).andExpect(jsonPath("$.summary.status").value("OPEN"));
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolvedAt").isEmpty());
+        MvcResult resolved = mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"RESOLVED\",\"resolution\":\"  Đã xem xét, giữ nguyên lịch sử  \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"))
+                .andExpect(jsonPath("$.summary.resolvedAt").isNotEmpty()).andReturn();
+        String timestamp = objectMapper.readTree(resolved.getResponse().getContentAsString()).get("summary").get("resolvedAt").asText();
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"IN_REVIEW\"}"))
+                .andExpect(status().isConflict());
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CLOSED\",\"resolution\":\"   \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.summary.resolvedAt").value(timestamp))
+                .andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"))
+                .andExpect(jsonPath("$.actions", hasSize(2)));
+        mockMvc.perform(post(path + "/status").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"OPEN\"}"))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.audit_logs WHERE target_id=? AND action='MODERATION_CASE_STATUS_CHANGED'", Integer.class, UUID.fromString(id))).isEqualTo(3);
+        mockMvc.perform(get(path).with(adminJwt(admin))).andExpect(jsonPath("$.summary.status").value("CLOSED"))
+                .andExpect(jsonPath("$.summary.resolution").value("Đã xem xét, giữ nguyên lịch sử"));
+        mockMvc.perform(get("/api/v1/admin/moderation-cases").param("status", "IN_REVIEW").with(adminJwt(admin))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/moderation-cases").param("status", "INVESTIGATING").with(adminJwt(admin))).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -1998,5 +2046,35 @@ class AdminSupportModerationAuditIntegrationTest {
                         .content(incompleteResourceJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void correctionPreviewIsScopedReadOnlyAndSourceChangesRequireNewReview() throws Exception {
+        UUID admin = createAdmin("preview-admin@example.test");
+        UUID target = createUser("preview-target@example.test", "Before Preview");
+        UUID other = createUser("preview-other@example.test", "Other User");
+        UUID supportCase = UUID.randomUUID(), grant = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.support_cases(id,case_number,requester_id,subject,description,priority,status,opened_at,updated_at) VALUES(?,'SUP-PREVIEW',?,'Correction','Synthetic QA','MEDIUM','OPEN',now(),now())",supportCase,target);
+        jdbcTemplate.update("INSERT INTO fitness.privileged_data_access_requests(id,requested_by_admin_id,approved_by_admin_id,target_user_id,purpose,access_scope,reason,related_support_case_id,status,requested_at,approved_at,opened_at,expires_at) VALUES(?,?,?,?,'DATA_CORRECTION','{\"domains\":[\"USER_PROFILE\"]}'::jsonb,'Synthetic preview',?,'ACTIVE',now(),now(),now(),now()+interval '1 hour')",grant,admin,admin,target,supportCase);
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("supportCaseId",supportCase); body.put("targetType","USER_PROFILE");body.put("targetId",target);
+        body.put("reason","Synthetic source correction"); body.put("proposedData",Map.of("displayName","After Preview")); body.put("privilegedAccessRequestId",grant);
+        String preview = mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.appliedAt").isEmpty()).andReturn().getResponse().getContentAsString();
+        assertThat(jdbcTemplate.queryForObject("SELECT display_name FROM fitness.users WHERE id=?",String.class,target)).isEqualTo("Before Preview");
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.data_correction_actions WHERE target_id=?",Long.class,target)).isZero();
+        assertThat(objectMapper.readTree(preview).get("beforeDataJson").asText()).contains("Before Preview");
+        body.put("expectedBeforeDataJson",objectMapper.readTree(preview).get("beforeDataJson").asText()); body.put("stepUpPassword",DEFAULT_PASSWORD);
+        jdbcTemplate.update("UPDATE fitness.users SET display_name='Competing Edit',updated_at=clock_timestamp() WHERE id=?",target);
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isConflict());
+        String fresh = mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        body.put("expectedBeforeDataJson",objectMapper.readTree(fresh).get("beforeDataJson").asText());
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.data_correction_actions WHERE target_id=?",Long.class,target)).isEqualTo(1);
+        body.put("targetId",other);
+        mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isForbidden());
+        body.put("targetId",target); jdbcTemplate.update("UPDATE fitness.privileged_data_access_requests SET opened_at=now()-interval '2 minutes', expires_at=now()-interval '1 minute' WHERE id=?",grant);
+        mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(admin)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body))).andExpect(status().isForbidden());
     }
 }

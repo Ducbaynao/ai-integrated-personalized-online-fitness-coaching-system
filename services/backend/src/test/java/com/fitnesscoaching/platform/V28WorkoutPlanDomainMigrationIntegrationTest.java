@@ -21,7 +21,7 @@ class V28WorkoutPlanDomainMigrationIntegrationTest {
             db.start(); var source = source(db);
             migrate(source, "28");
             var jdbc = new JdbcTemplate(source);
-            assertThat(jdbc.queryForObject("SELECT version::text FROM fitness.flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1",
+            assertThat(jdbc.queryForObject("SELECT version::text FROM fitness.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1",
                     String.class)).isEqualTo("28");
         }
     }

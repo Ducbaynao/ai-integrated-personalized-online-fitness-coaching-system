@@ -1,0 +1,266 @@
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { dataCorrectionApi } from '../../services/supportModerationAuditApi.ts'
+import { ApiError } from '../../services/apiClient.ts'
+import { JsonDetail } from '../../components/JsonDetail.tsx'
+import type {
+  DataCorrection,
+  ExecuteDataCorrectionRequest,
+} from '../../types/supportModerationAudit.ts'
+export function DataCorrectionEditorPage() {
+  const [params] = useSearchParams(),
+    client = useQueryClient()
+  const [caseId, setCaseId] = useState(params.get('supportCaseId') ?? ''),
+    [grant, setGrant] = useState(''),
+    [target, setTarget] = useState(''),
+    [kind, setKind] = useState('USER_PROFILE'),
+    [reason, setReason] = useState(''),
+    [name, setName] = useState(''),
+    [phone, setPhone] = useState(''),
+    [value, setValue] = useState(''),
+    [unit, setUnit] = useState('KG'),
+    [password, setPassword] = useState('')
+  const [preview, setPreview] = useState<DataCorrection | null>(null),
+    [result, setResult] = useState<DataCorrection | null>(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState('')
+  const body = (): ExecuteDataCorrectionRequest => ({
+    supportCaseId: caseId.trim(),
+    privilegedAccessRequestId: grant.trim(),
+    targetId: target.trim(),
+    targetType: kind,
+    reason: reason.trim(),
+    proposedData:
+      kind === 'MEASUREMENT'
+        ? { value: Number(value), unit: unit.trim() }
+        : {
+            displayName: name.trim(),
+            ...(phone.trim() ? { phoneNumber: phone.trim() } : {}),
+          },
+  })
+  const run = async (apply: boolean) => {
+    if (busy) return
+    if (apply && (!preview || !password)) return
+    setBusy(true)
+    setError('')
+    try {
+      if (apply) {
+        const saved = await dataCorrectionApi.executeCorrection({
+          ...body(),
+          stepUpPassword: password,
+          expectedBeforeDataJson: preview!.beforeDataJson ?? undefined,
+        })
+        setResult(saved)
+        setPreview(null)
+        setPassword('')
+        await client.invalidateQueries({ queryKey: ['data-corrections'] })
+      } else {
+        setPreview(null)
+        setPreview(await dataCorrectionApi.previewCorrection(body()))
+      }
+    } catch (e) {
+      setPreview(null)
+      setPassword('')
+      setError(
+        e instanceof ApiError && e.status === 409
+          ? 'Nguồn đã thay đổi sau khi xem trước. Hãy tải lại bản xem trước và xác nhận lại.'
+          : 'Không thể thực hiện. Kiểm tra dữ liệu, phiếu hỗ trợ, phạm vi và thời hạn đặc quyền, quyền và xác thực.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="page-stack">
+      <Link className="back-link" to="/data-corrections">
+        Lịch sử hiệu chỉnh
+      </Link>
+      <header className="page-header">
+        <h1>Tạo hiệu chỉnh dữ liệu</h1>
+        <p>
+          Xác định hồ sơ hỗ trợ và phạm vi, xem trước dữ liệu rồi xác nhận thay
+          đổi.
+        </p>
+      </header>
+      {error && (
+        <div role="alert" className="banner banner--danger">
+          {error}
+        </div>
+      )}
+      {result ? (
+        <div className="surface page-stack">
+          <div role="status" className="banner banner--success">
+            Đã áp dụng hiệu chỉnh, lưu lịch sử và ghi audit.
+          </div>
+          <h2>Trước thay đổi</h2>
+          <JsonDetail value={result.beforeDataJson} />
+          <h2>Sau thay đổi</h2>
+          <JsonDetail value={result.appliedDataJson} />
+          <Link to={`/support-cases/${result.supportCaseId}`}>
+            Trở lại phiếu hỗ trợ
+          </Link>
+        </div>
+      ) : (
+        <>
+          <form
+            className="surface page-stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void run(false)
+            }}
+            onChange={() => {
+              setPreview(null)
+              setPassword('')
+            }}
+          >
+            <h2>1. Phạm vi hiệu chỉnh</h2>
+            <div className="form-grid">
+              <label className="form-field">
+                Mã phiếu hỗ trợ
+                <input
+                  required
+                  value={caseId}
+                  onChange={(e) => setCaseId(e.target.value)}
+                />
+              </label>
+              <label className="form-field">
+                Mã quyền truy cập đặc quyền
+                <input
+                  required
+                  value={grant}
+                  onChange={(e) => setGrant(e.target.value)}
+                />
+              </label>
+              <label className="form-field">
+                Loại dữ liệu
+                <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                  <option value="USER_PROFILE">Hồ sơ người dùng</option>
+                  <option value="MEASUREMENT">Số đo</option>
+                </select>
+              </label>
+              <label className="form-field">
+                Mã bản ghi cần sửa
+                <input
+                  required
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                />
+              </label>
+            </div>
+            <p className="muted small">
+              Cần quyền có mục đích DATA_CORRECTION, còn hiệu lực và đúng đối
+              tượng.{' '}
+              <Link to="/privileged-access">Quản lý truy cập đặc quyền</Link>
+            </p>
+            <h2>2. Dữ liệu đề xuất</h2>
+            <div className="form-grid">
+              {kind === 'USER_PROFILE' ? (
+                <>
+                  <label className="form-field">
+                    Tên hiển thị mới
+                    <input
+                      required
+                      maxLength={100}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                  <label className="form-field">
+                    Số điện thoại mới (tùy chọn)
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="form-field">
+                    Giá trị mới
+                    <input
+                      type="number"
+                      step="any"
+                      min="0.001"
+                      required
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                    />
+                  </label>
+                  <label className="form-field">
+                    Đơn vị
+                    <input
+                      required
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+            <label className="form-field">
+              Lý do và căn cứ
+              <textarea
+                required
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </label>
+            <div className="inline-actions">
+              <button type="submit" disabled={busy}>
+                {busy ? 'Đang kiểm tra…' : 'Kiểm tra và xem trước'}
+              </button>
+            </div>
+          </form>
+          {preview && (
+            <div className="surface page-stack">
+              <h2>3. Kiểm tra trước / sau</h2>
+              <div className="form-grid">
+                <div>
+                  <h3>Dữ liệu hiện tại</h3>
+                  <JsonDetail value={preview.beforeDataJson} />
+                </div>
+                <div>
+                  <h3>Thay đổi dự kiến</h3>
+                  <JsonDetail value={preview.proposedDataJson} />
+                </div>
+              </div>
+              <p className="policy-note">
+                Bản xem trước đã qua kiểm tra. Hệ thống sẽ kiểm lại nguồn,
+                quyền, phạm vi và thời hạn khi áp dụng. Lịch sử dữ liệu được giữ
+                lại.
+              </p>
+              <label className="form-field">
+                Mật khẩu xác thực
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+              <div className="inline-actions">
+                <button
+                  className="button-secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setPreview(null)
+                    setPassword('')
+                  }}
+                >
+                  Tiếp tục chỉnh sửa
+                </button>
+                <button
+                  disabled={busy || !password}
+                  onClick={() => void run(true)}
+                >
+                  {busy ? 'Đang áp dụng…' : 'Xác nhận áp dụng'}
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

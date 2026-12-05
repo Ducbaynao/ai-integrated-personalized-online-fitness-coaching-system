@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.common.exception.AiRunAccessDeniedException;
 import com.fitnesscoaching.platform.modules.ai.adapter.in.web.dto.ToggleAiFeatureApiRequest;
 import com.fitnesscoaching.platform.modules.ai.application.port.in.AiFeatureControlUseCase;
 import jakarta.validation.Valid;
+import com.fitnesscoaching.platform.modules.ai.application.service.AdminAiFeatureChangeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,15 +22,15 @@ import java.util.UUID;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminAiFeatureController {
 
-    private final AiFeatureControlUseCase featureControlUseCase;
+    private final AdminAiFeatureChangeService featureControlUseCase;
 
-    public AdminAiFeatureController(AiFeatureControlUseCase featureControlUseCase) {
+    public AdminAiFeatureController(AdminAiFeatureChangeService featureControlUseCase) {
         this.featureControlUseCase = featureControlUseCase;
     }
 
     @GetMapping("/f01")
-    public ResponseEntity<AiFeatureControlUseCase.AiFeatureStatusDto> getF01Status() {
-        return ResponseEntity.ok(featureControlUseCase.getF01Status());
+    public ResponseEntity<AiFeatureControlUseCase.AiFeatureStatusDto> getF01Status(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(featureControlUseCase.read(extractActorId(jwt)));
     }
 
     @PostMapping("/f01/toggle")
@@ -38,11 +39,7 @@ public class AdminAiFeatureController {
             @Valid @RequestBody ToggleAiFeatureApiRequest request
     ) {
         UUID actorId = extractActorId(jwt);
-        AiFeatureControlUseCase.AiFeatureStatusDto updated = featureControlUseCase.setF01Enabled(
-                actorId,
-                request.enabled(),
-                request.reason()
-        );
+        AiFeatureControlUseCase.AiFeatureStatusDto updated = featureControlUseCase.change(actorId, request.toCommand());
         return ResponseEntity.ok(updated);
     }
 

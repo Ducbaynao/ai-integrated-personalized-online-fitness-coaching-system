@@ -36,6 +36,7 @@ describe('knowledgeApi transport', () => {
     await knowledgeApi.reviewVersion('ver-456', { decision: 'APPROVED', notes: 'Looks solid' })
     expect(apiRequest).toHaveBeenCalledWith('/admin/content/knowledge/versions/ver-456/review', {
       method: 'POST',
+      responseType: 'void',
       body: JSON.stringify({ decision: 'APPROVED', notes: 'Looks solid' }),
     })
   })
@@ -44,6 +45,7 @@ describe('knowledgeApi transport', () => {
     await knowledgeApi.publishVersion('ver-456')
     expect(apiRequest).toHaveBeenCalledWith('/admin/content/knowledge/versions/ver-456/publish', {
       method: 'POST',
+      responseType: 'void',
     })
   })
 
@@ -51,6 +53,7 @@ describe('knowledgeApi transport', () => {
     await knowledgeApi.archiveVersion('ver-456', { reason: 'Superseded' })
     expect(apiRequest).toHaveBeenCalledWith('/admin/content/knowledge/versions/ver-456/archive', {
       method: 'POST',
+      responseType: 'void',
       body: JSON.stringify({ reason: 'Superseded' }),
     })
   })

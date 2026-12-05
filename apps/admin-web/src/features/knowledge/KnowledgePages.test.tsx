@@ -217,6 +217,7 @@ describe('KnowledgeListPage', () => {
 describe('KnowledgeDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(useAuth).mockReturnValue({ status: 'authenticated', user: createCurrentUser({ permissions: ['KNOWLEDGE_REVIEW', 'KNOWLEDGE_PUBLISH', 'KNOWLEDGE_ARCHIVE'] }), signIn: vi.fn(), signOut: vi.fn(), retryBootstrap: vi.fn() })
   })
 
   it('renders document details and version actions', async () => {
@@ -346,12 +347,14 @@ describe('KnowledgeDetailPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Công bố (Publish)' }))
     expect(await screen.findByRole('heading', { name: 'Công bố phiên bản v2.0.0' })).toBeInTheDocument()
 
-    // Confirm dialog
+    // Confirm only the reviewed content with reason and step-up.
+    await userEvent.type(screen.getByLabelText('Ghi chú / Lý do quyết định:'), 'Approved publication review')
+    await userEvent.type(screen.getByLabelText('Mật khẩu xác thực công bố'), 'fixture-password')
     vi.mocked(knowledgeApi.publishVersion).mockResolvedValue(undefined)
     await userEvent.click(screen.getByRole('button', { name: 'Công bố ngay' }))
 
     await waitFor(() => {
-      expect(knowledgeApi.publishVersion).toHaveBeenCalledWith('ver-draft')
+      expect(knowledgeApi.publishVersion).toHaveBeenCalledWith('ver-draft', { reason: 'Approved publication review', expectedContentHash: 'hash-draft-2', stepUpPassword: 'fixture-password' })
     })
   })
 

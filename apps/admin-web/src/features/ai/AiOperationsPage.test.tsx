@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AiOperationsPage } from './AiOperationsPage.tsx'
@@ -27,7 +26,7 @@ describe('AiOperationsPage', () => {
     vi.clearAllMocks()
   })
 
-  it('renders F01 status and allows toggling with confirmation and reason', async () => {
+  it('renders operational run metadata and links to dedicated configuration', async () => {
     vi.mocked(aiRunApi.getF01FeatureStatus).mockResolvedValue({
       featureCode: 'F01_GENERAL_KNOWLEDGE',
       enabled: true,
@@ -73,44 +72,15 @@ describe('AiOperationsPage', () => {
       </QueryClientProvider>
     )
 
-    // Verify F01 status display
-    expect(await screen.findByText('F01_GENERAL_KNOWLEDGE')).toBeInTheDocument()
-    expect(await screen.findByText('ĐANG BẬT (ACTIVE)')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tắt tính năng F01' })).toBeInTheDocument()
-
+    expect(screen.getByRole('link', { name: 'Cấu hình AI' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tắt tính năng F01' })).not.toBeInTheDocument()
     // Verify AI Run item display
     expect(await screen.findByText('c1d2e3f4…')).toBeInTheDocument()
     expect(screen.getByText('200 tokens')).toBeInTheDocument()
     expect(screen.getByText('350 ms')).toBeInTheDocument()
     expect(screen.getByText('General fitness knowledge inquiry')).toBeInTheDocument()
 
-    // Click Tắt tính năng F01
-    await userEvent.click(screen.getByRole('button', { name: 'Tắt tính năng F01' }))
 
-    // Confirmation dialog appears
-    expect(await screen.findByRole('heading', { name: 'Xác nhận TẮT tính năng F01' })).toBeInTheDocument()
-
-    // Type reason
-    const reasonInput = screen.getByPlaceholderText('Nhập lý do vận hành hoặc bảo trì...')
-    await userEvent.type(reasonInput, 'Testing Kill Switch')
-
-    // Confirm
-    vi.mocked(aiRunApi.toggleF01Feature).mockResolvedValue({
-      featureCode: 'F01_GENERAL_KNOWLEDGE',
-      enabled: false,
-      updatedBy: 'admin-uuid',
-      updatedAt: '2026-10-23T14:35:00Z',
-      description: 'General fitness and nutrition knowledge assistance',
-    })
-
-    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận Tắt' }))
-
-    await waitFor(() => {
-      expect(aiRunApi.toggleF01Feature).toHaveBeenCalledWith({
-        enabled: false,
-        reason: 'Testing Kill Switch',
-      })
-    })
   })
 
   it('keeps null token usage as null/dash and does not coerce to zero', async () => {

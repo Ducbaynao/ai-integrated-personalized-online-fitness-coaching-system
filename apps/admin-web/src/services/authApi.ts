@@ -20,6 +20,7 @@ export function getCurrentUser(): Promise<CurrentUser> {
 
 export function logout(refreshToken: string): Promise<void> {
   return apiRequest('/auth/sessions', {
+    responseType: 'void',
     method: 'DELETE',
     body: JSON.stringify({ refreshToken }),
   })

@@ -1,4 +1,7 @@
+import { DataCorrectionEditorPage } from './features/data-correction/DataCorrectionEditorPage.tsx'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { OperationsPage } from './features/operations/OperationsPage.tsx'
+import { ConfigurationPage } from './features/ai/ConfigurationPage.tsx'
 import { AdminLayout } from './components/AdminLayout.tsx'
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx'
 import { AuthProvider } from './features/auth/AuthContext.tsx'
@@ -36,6 +39,10 @@ function App() {
             </ProtectedRoute>
           }
         >
+          <Route path="operations" element={<Navigate to="/operations/jobs" replace />} />
+          <Route path="operations/:kind" element={<ProtectedRoute permission="SYSTEM_CONFIG_MANAGE"><OperationsPage /></ProtectedRoute>} />
+          <Route path="data-corrections/new" element={<ProtectedRoute permission="DATA_CORRECTION_EXECUTE"><DataCorrectionEditorPage /></ProtectedRoute>} />
+          <Route path="configuration" element={<ProtectedRoute permission="SYSTEM_CONFIG_MANAGE"><ConfigurationPage /></ProtectedRoute>} />
           <Route index element={<DashboardPage />} />
           <Route
             path="exercises"
@@ -144,7 +151,7 @@ function App() {
           <Route
             path="support-cases"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="SUPPORT_MANAGE">
                 <SupportCaseListPage />
               </ProtectedRoute>
             }
@@ -152,7 +159,7 @@ function App() {
           <Route
             path="support-cases/:caseId"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="SUPPORT_MANAGE">
                 <SupportCaseDetailPage />
               </ProtectedRoute>
             }
@@ -160,7 +167,7 @@ function App() {
           <Route
             path="moderation-cases"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="MODERATION_MANAGE">
                 <ModerationCaseListPage />
               </ProtectedRoute>
             }
@@ -168,7 +175,7 @@ function App() {
           <Route
             path="moderation-cases/:caseId"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="MODERATION_MANAGE">
                 <ModerationCaseDetailPage />
               </ProtectedRoute>
             }
@@ -176,7 +183,7 @@ function App() {
           <Route
             path="privileged-access"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="PRIVILEGED_ACCESS_MANAGE">
                 <PrivilegedAccessPage />
               </ProtectedRoute>
             }
@@ -184,7 +191,7 @@ function App() {
           <Route
             path="data-corrections"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="DATA_CORRECTION_EXECUTE">
                 <DataCorrectionListPage />
               </ProtectedRoute>
             }
@@ -192,7 +199,7 @@ function App() {
           <Route
             path="audit-logs"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute permission="AUDIT_VIEW">
                 <AuditLogListPage />
               </ProtectedRoute>
             }

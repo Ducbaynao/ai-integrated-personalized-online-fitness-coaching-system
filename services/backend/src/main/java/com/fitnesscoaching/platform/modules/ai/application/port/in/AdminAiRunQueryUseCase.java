@@ -44,7 +44,7 @@ public interface AdminAiRunQueryUseCase {
     ) {}
 
     record AdminAiRunDetailDto(
-            UUID id,
+UUID id,
             String requestType,
             String status,
             String purpose,
@@ -61,8 +61,14 @@ public interface AdminAiRunQueryUseCase {
             boolean evaluationOnly,
             Instant createdAt,
             List<AdminAiValidationDto> validations,
-            List<AdminAiRunChunkDto> citations
-    ) {}
+            List<AdminAiRunChunkDto> citations,
+            UUID modelVersionId,
+            UUID promptVersionId
+    ) {
+        public AdminAiRunDetailDto(UUID id, String requestType, String status, String purpose, UUID correlationId, Instant queuedAt, Instant startedAt, Instant completedAt, Integer latencyMs, String errorCode, String errorMessage, Integer inputTokenCount, Integer outputTokenCount, Integer totalTokenCount, boolean evaluationOnly, Instant createdAt, List<AdminAiValidationDto> validations, List<AdminAiRunChunkDto> citations) {
+            this(id, requestType, status, purpose, correlationId, queuedAt, startedAt, completedAt, latencyMs, errorCode, errorMessage, inputTokenCount, outputTokenCount, totalTokenCount, evaluationOnly, createdAt, validations, citations, null, null);
+        }
+    }
 
     record AdminAiRunPageDto(
             List<AdminAiRunSummaryDto> items,

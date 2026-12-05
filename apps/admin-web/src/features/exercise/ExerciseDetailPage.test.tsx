@@ -114,7 +114,7 @@ describe('exercise detail', () => {
     })
     await screen.findByRole('heading', { name: 'Barbell Squat' })
 
-    await user.click(screen.getByRole('button', { name: '← Quay lại danh sách' }))
+    await user.click(screen.getByRole('button', { name: 'Quay lại danh sách' }))
     expect(screen.getByRole('heading', { name: 'Danh sách kiểm thử' })).toBeInTheDocument()
   })
 

@@ -68,3 +68,16 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Body / InBody | native SVG /92field schema/PDF sample | Canonical metrics, one-write rulers, saved-only PDF with provenance | Scope/cancel/geometry/PDF tests; Browser/native NOT RUN |
 
 | Chat owner update03/12/2026 | ST-19/TR chat, SH-SOC direct/group; light header, inline voice, composer reset, meal700, conversation detail categories | Shared ChatVoicePlayer/ConversationDetails; authenticated keyset metadata API; existing snapshot authority | Source tests/Browser/native evidence recorded separately in QA handoff; no automatic acceptance |
+
+### Admin redesign extension — 03/12/2026
+
+| Requirement | Surfaces | Backend/contract evidence |
+|---|---|---|
+| GymStar light desktop language | AD-01–AD-16 implemented Admin routes | Shared Admin CSS, grouped shell, scoped action guards |
+| Governed corrections | AD-10 `/data-corrections/new` | Shared validation preview, row-locked source check, step-up/audit |
+| Operational observability | AD-13 infrastructure tabs | Authorized source-module metadata projections and safe health statuses |
+| Configuration authority | AD-15 | F01 expected-state/time lock, SYSTEM_CONFIG_MANAGE, reason, step-up/audit |
+| Publication authority | AD-06 / F09 P2-M2, T20 | Reviewed content hash, KNOWLEDGE_PUBLISH, step-up, readiness guards and audit |
+| AI metadata privacy | AD-07/08 / F10 P2-M6, T19/T20 | Model/prompt refs; provider and validator free text excluded; no live Apply |
+
+See [source inventory](../admin/admin-inventory-20261203.md) for source/API/policy mappings; runtime and Browser statuses live in the task handoff evidence.

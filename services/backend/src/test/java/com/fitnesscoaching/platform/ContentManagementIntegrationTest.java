@@ -363,7 +363,7 @@ class ContentManagementIntegrationTest {
         assertThat(issnReadiness).isEqualTo("DRAFT_STAGED");
 
         // Attempting to publish unverified snapshot must be REJECTED (409)
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + issnVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + issnVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, issnVersionId))
                         .header("Authorization", adminToken))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode", is("CONTENT_LIFECYCLE_CONFLICT")));
@@ -375,7 +375,7 @@ class ContentManagementIntegrationTest {
                 WHERE d.document_code = 'NIDDK-WEIGHT-FACTORS-2023-VI-05'
                 """, UUID.class);
 
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + niddkVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + niddkVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, niddkVersionId))
                         .header("Authorization", adminToken))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode", is("CONTENT_LIFECYCLE_CONFLICT")));
@@ -391,7 +391,7 @@ class ContentManagementIntegrationTest {
                 WHERE d.document_code = 'WHO-PA-SB-2020-VI-01'
                 """, UUID.class);
 
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + whoVersionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + whoVersionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, whoVersionId))
                         .header("Authorization", adminToken))
                 .andExpect(status().isOk());
 
@@ -590,7 +590,7 @@ class ContentManagementIntegrationTest {
         Runnable publishTask = () -> {
             try {
                 startLatch.await();
-                var result = mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + versionId + "/publish")
+                var result = mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + versionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, versionId))
                                 .header("Authorization", adminToken))
                         .andReturn();
                 int status = result.getResponse().getStatus();
@@ -758,7 +758,7 @@ class ContentManagementIntegrationTest {
                 .andExpect(status().isForbidden());
 
         // 3. Publish mutation must be DENIED (HTTP 403)
-        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + versionId + "/publish")
+        mockMvc.perform(post("/api/v1/admin/content/knowledge/versions/" + versionId + "/publish").contentType(MediaType.APPLICATION_JSON).content(publicationBody(ADMIN_ID, versionId))
                         .header("Authorization", plainAdminToken))
                 .andExpect(status().isForbidden());
 
@@ -870,5 +870,12 @@ class ContentManagementIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dummyBundle))
                 .andExpect(status().isForbidden());
+    }
+
+    private String publicationBody(UUID actor, UUID version) {
+        UUID stepUp=UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.step_up_authentications(id,user_id,action_code,status,initiated_at,verified_at,expires_at) VALUES(?,?,'KNOWLEDGE_PUBLISH','VERIFIED',now(),now(),now()+interval '5 minutes')",stepUp,actor);
+        String hash=jdbcTemplate.queryForObject("SELECT content_hash FROM fitness.knowledge_versions WHERE id=?",String.class,version);
+        return objectMapper.writeValueAsString(java.util.Map.of("reason","Synthetic publication review","expectedContentHash",hash,"stepUpAuthenticationId",stepUp.toString()));
     }
 }

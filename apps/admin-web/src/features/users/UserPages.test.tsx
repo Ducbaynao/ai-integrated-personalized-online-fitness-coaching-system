@@ -1,3 +1,4 @@
+import { createCurrentUser } from '../../test/testData.ts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,6 +8,8 @@ import { UserListPage } from './UserListPage.tsx'
 import { UserDetailPage } from './UserDetailPage.tsx'
 import { userAdminApi } from '../../services/userAdminApi.ts'
 import type { AdminUserDetailResponse, AdminUserPageResponse } from '../../types/userAdmin.ts'
+
+vi.mock('../auth/authContextValue.ts', () => ({ useAuth: () => ({ user: createCurrentUser({ permissions: ['USER_SUSPEND','USER_DISABLE','SESSION_REVOKE','USER_ROLE_MANAGE'] }) }) }))
 
 vi.mock('../../services/userAdminApi.ts', () => ({
   userAdminApi: {

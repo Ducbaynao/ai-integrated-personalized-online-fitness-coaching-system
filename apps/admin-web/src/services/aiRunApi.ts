@@ -43,6 +43,8 @@ export interface AdminAiRunChunkReference {
 }
 
 export interface AdminAiRunDetail extends AdminAiRunSummary {
+  modelVersionId?: string | null
+  promptVersionId?: string | null
   validations: AdminAiValidationSummary[]
   citations: AdminAiRunChunkReference[]
 }
@@ -58,6 +60,9 @@ export interface AdminAiFeatureStatus {
 export interface ToggleAiFeatureInput {
   enabled: boolean
   reason?: string
+  expectedEnabled?: boolean
+  expectedUpdatedAt?: string | null
+  stepUpPassword?: string
 }
 
 export const aiRunApi = {

@@ -115,3 +115,13 @@ Shared Student/Trainer shell: `/` (Home chỉ đọc), `/personalize` (Cá nhân
 
 
 V310-02..06 đang triển khai trong các draft PR focused: `/personalize` thêm editor ngày/kho draft và snapshot preview, `/messages` dùng identity coaching thật. `/coach-application` Student-guarded dựng form đầy đủ với trạng thái unsupported cho field thiếu contract và liên kết quy trình verification thật. Body map native SVG nằm trước Logout của Cá nhân; `/inbody` Student-guarded là form92/draft và PDF saved-source. `/measurements` giữ history/correction hiện có. Không cấp Student access từ Trainer shell. Tất cả route mới key theo actor/session; adapter Web/native được kiểm riêng. Xem ma trận, checkpoint và backlog contract tập trung trong tài liệu triển khai; chưa có visual/native PASS hoặc merge.
+
+### Admin GymStar route implementation — 03/12/2026
+
+| Screen | Implemented route extension |
+|---|---|
+| AD-10 | `/data-corrections/new`: scoped preview and reviewed execution linked from support |
+| AD-13 | `/operations/jobs`, `/operations/deliveries`, `/operations/media`, `/operations/health`: shared tabbed infrastructure workspace |
+| AD-15 | `/configuration`: governed F01 configuration separated from AI Run explorer |
+
+Source inventory and retained/deferred decisions: [Admin inventory](admin/admin-inventory-20261203.md). Source existence is separate from runtime/browser acceptance.

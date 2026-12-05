@@ -1,4 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { render as renderUI, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SupportCaseListPage } from './SupportCaseListPage.tsx'
@@ -116,11 +118,11 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
         {
           id: 'ev-1',
           eventType: 'CASE_CREATED',
-          actorUserId: 'req-1',
+          actorId: 'req-1',
           actorName: 'Nguyễn Văn A',
-          notes: 'Mở phiếu hỗ trợ',
-          payloadJson: null,
-          createdAt: '2026-11-11T00:00:00Z',
+          note: 'Mở phiếu hỗ trợ',
+          metadataJson: null,
+          occurredAt: '2026-11-11T00:00:00Z',
         },
       ],
     })
@@ -136,6 +138,8 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
     await waitFor(() => {
       expect(screen.getByText('Phiếu hỗ trợ #SUP-001')).toBeInTheDocument()
       expect(screen.getByText('CASE_CREATED')).toBeInTheDocument()
+      expect(screen.getByText('Mở phiếu hỗ trợ')).toBeInTheDocument()
+      expect(screen.queryByText('Invalid Date')).not.toBeInTheDocument()
       expect(screen.getByText('Cập nhật trạng thái')).toBeInTheDocument()
       expect(screen.getByText('Lưu ghi chú')).toBeInTheDocument()
     })
@@ -174,7 +178,7 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
 
     await waitFor(() => {
       expect(screen.getByText('Học viên Vi phạm')).toBeInTheDocument()
-      expect(screen.getByText('Ngôn từ xúc phạm')).toBeInTheDocument()
+      expect(screen.getByText('Chưa có kết luận')).toBeInTheDocument()
     })
   })
 
@@ -256,9 +260,9 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
     )
 
     await waitFor(() => {
-      expect(screen.getByText('MEASUREMENT')).toBeInTheDocument()
+      expect(screen.getByRole('cell', { name: /Số đo/ })).toBeInTheDocument()
       expect(screen.getByText('SUP-001')).toBeInTheDocument()
-      expect(screen.getByText('Xem biến động dữ liệu')).toBeInTheDocument()
+      expect(screen.getByText('Xem trước / sau')).toBeInTheDocument()
     })
   })
 
@@ -300,3 +304,5 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
     })
   })
 })
+
+function render(ui: ReactNode) { return renderUI(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>) }

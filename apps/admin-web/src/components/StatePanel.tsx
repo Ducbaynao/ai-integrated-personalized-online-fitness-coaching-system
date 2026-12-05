@@ -13,7 +13,7 @@ export function StatePanel({
   description,
   action,
   tone = 'neutral',
-  headingLevel = 1,
+  headingLevel = 2,
 }: StatePanelProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2'
   return (

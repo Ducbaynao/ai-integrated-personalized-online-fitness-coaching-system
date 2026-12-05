@@ -118,13 +118,14 @@ async function refreshAccessToken(): Promise<string> {
 interface ApiRequestOptions extends RequestInit {
   authenticated?: boolean
   retryAfterRefresh?: boolean
+  responseType?: 'json' | 'optional-json' | 'void'
 }
 
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const { authenticated = true, retryAfterRefresh = true, headers, ...requestInit } = options
+  const { authenticated = true, retryAfterRefresh = true, responseType = 'json', headers, ...requestInit } = options
   const requestHeaders = new Headers(headers)
   const session = readSession()
 
@@ -153,6 +154,7 @@ export async function apiRequest<T>(
       headers: requestHeaders,
       authenticated,
       retryAfterRefresh: false,
+      responseType,
     })
   }
 
@@ -164,11 +166,15 @@ export async function apiRequest<T>(
     throw error
   }
 
-  if (response.status === 204) {
+  // Bodyless commands opt in; JSON endpoints still fail closed on missing or malformed data.
+  if (responseType === 'void' || (responseType === 'optional-json' && response.status === 204)) {
     return undefined as T
   }
-
-  return (await response.json()) as T
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError(response.status, 'INVALID_RESPONSE')
+  }
 }
 
 export async function apiBlobRequest(
