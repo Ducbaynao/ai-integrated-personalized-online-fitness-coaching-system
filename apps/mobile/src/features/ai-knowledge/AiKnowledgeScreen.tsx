@@ -1096,11 +1096,11 @@ const styles = StyleSheet.create({
   },
   loadMoreButtonText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   subLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   studentChipsRow: {
     flexDirection: 'row',
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
   },
   studentChipText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   studentLockedBadge: {
     borderWidth: 1,
@@ -1125,18 +1125,18 @@ const styles = StyleSheet.create({
   },
   studentLockedText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   noStudentsText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
   },
   personalScopeNote: {
     marginTop: spacing.xxs,
   },
   personalScopeNoteText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
     lineHeight: 16,
   },
   textInput: {
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
   },
   examplesLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   exampleChip: {
     borderWidth: 1,
@@ -1209,7 +1209,7 @@ const styles = StyleSheet.create({
   },
   retryQuestionPreview: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
     textAlign: 'center',
   },
   errorButtonsRow: {
@@ -1237,7 +1237,7 @@ const styles = StyleSheet.create({
   },
   refreshStudentsErrorButtonText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   resultContainer: {
     gap: spacing.lg,
@@ -1250,7 +1250,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     letterSpacing: 0.5,
   },
   asOfRow: {
@@ -1259,11 +1259,11 @@ const styles = StyleSheet.create({
   },
   asOfText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
   },
   missingDataTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   missingDataHint: {
     ...typography.caption,
@@ -1274,7 +1274,7 @@ const styles = StyleSheet.create({
   },
   answeredQuestionText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
   },
   answerText: {
     ...typography.body,
@@ -1300,14 +1300,14 @@ const styles = StyleSheet.create({
   },
   citationTagText: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   citationSource: {
     ...typography.caption,
   },
   citationHeading: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   citationPageRange: {
     ...typography.caption,
@@ -1320,7 +1320,7 @@ const styles = StyleSheet.create({
   },
   excerptText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
     lineHeight: 18,
   },
   bulletItem: {
@@ -1339,7 +1339,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
     textAlign: 'center',
     lineHeight: 16,
   },

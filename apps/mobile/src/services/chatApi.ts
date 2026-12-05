@@ -3,12 +3,13 @@ import { AuthSessionBinding, getAuthSessionBinding, downloadAuthenticated, reque
 export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean };
 export type ChatConversation = {
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
-  createdAt: string; updatedAt: string; sendAllowed: boolean;
+  createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyName?: string | null;
 };
 export type ChatMessage = {
   id: string; conversationId: string; senderId: string; body: string;
   status: 'SENT' | 'DELIVERED' | 'READ'; sentAt: string;
   deliveredAt: string | null; readAt: string | null;
+  contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean;
   attachmentId: string | null; attachmentName: string | null;
   attachmentContentType: string | null; attachmentSize: number | null;
   linkedResourceType: ChatLinkedResourceType | null;
@@ -32,8 +33,11 @@ function assertScope(scope: ChatScope) {
 }
 
 export const chatApi = {
-  conversations(page = 0) {
-    return request<ChatPage<ChatConversation>>(`/chat/conversations?page=${page}&size=20`);
+  openCurrent(student: string, period: string, scope: ChatScope) {
+    return request<ChatConversation>(`/chat/students/${encodeURIComponent(student)}/conversation?expectedCoachingPeriodId=${encodeURIComponent(period)}`, {method:'POST',...options(scope)});
+  },
+  conversations(page = 0, scope?: ChatScope) {
+    return request<ChatPage<ChatConversation>>(`/chat/conversations?page=${page}&size=20`, options(scope));
   },
   conversation(id: string) {
     return request<ChatConversation>(`/chat/conversations/${encodeURIComponent(id)}`);

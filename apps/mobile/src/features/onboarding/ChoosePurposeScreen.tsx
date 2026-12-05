@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   cardBadgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   cardTitle: {
     ...typography.h3,
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
     textDecorationLine: 'underline',
   },
 });

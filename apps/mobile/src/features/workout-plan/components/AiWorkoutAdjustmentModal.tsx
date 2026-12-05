@@ -2567,7 +2567,7 @@ const styles = StyleSheet.create({
   },
   emptyPrescriptionText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   label: {
     ...typography.label,
@@ -2611,7 +2611,7 @@ const styles = StyleSheet.create({
   },
   conflictTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   conflictBody: {
     ...typography.bodySmall,
@@ -2636,7 +2636,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
     borderRadius: radius.sm,
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   authorityLabel: {
     ...typography.caption,
@@ -2667,12 +2667,12 @@ const styles = StyleSheet.create({
   },
   diffHeader: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: spacing.xxs,
   },
   diffTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   diffMeta: {
     ...typography.bodySmall,
@@ -2684,7 +2684,7 @@ const styles = StyleSheet.create({
   },
   changeReason: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
     marginTop: spacing.xs,
   },
   bulletItem: {
@@ -2693,7 +2693,7 @@ const styles = StyleSheet.create({
   },
   warningTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   warningBody: {
     ...typography.bodySmall,
@@ -2701,7 +2701,7 @@ const styles = StyleSheet.create({
   },
   appliedTitle: {
     ...typography.h3,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   appliedBody: {
     ...typography.bodySmall,
@@ -2728,7 +2728,7 @@ const styles = StyleSheet.create({
   },
   fieldDiffName: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   fieldDiffBefore: {
     ...typography.bodySmall,
@@ -2739,7 +2739,7 @@ const styles = StyleSheet.create({
   },
   fieldDiffAfter: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   fieldDiffDelta: {
     ...typography.bodySmall,
@@ -2754,7 +2754,7 @@ const styles = StyleSheet.create({
   },
   selectedVariationTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   selectedVariationSub: {
     ...typography.caption,

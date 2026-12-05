@@ -66,6 +66,15 @@ public class ChatObjectStorage {
         }
     }
 
+    void deleteReserved(String key) {
+        requireConfigured();
+        try (S3Client client = client()) {
+            client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(key).build());
+        } catch (Exception unavailable) {
+            throw new ChatFailure("CHAT_ATTACHMENT_STORAGE_UNAVAILABLE",503);
+        }
+    }
+
     /** Erasure path: unlike rollback cleanup, failures cannot be swallowed. */
     public void deleteAndVerify(String bucketName, String key) {
         requireConfigured();

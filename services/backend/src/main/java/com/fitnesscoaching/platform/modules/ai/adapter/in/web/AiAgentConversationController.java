@@ -35,7 +35,7 @@ public class AiAgentConversationController {
 
     public record CreateConversationRequest(String actorRole, UUID subjectId, String title) {}
 
-    public record SendTurnRequest(String message, UUID turnId, String operationKey) {}
+    public record SendTurnRequest(String message, UUID turnId, String operationKey, UUID mediaId) {}
 
     private UUID extractActorId(Jwt jwt) {
         if (jwt == null || jwt.getSubject() == null) {
@@ -90,7 +90,8 @@ public class AiAgentConversationController {
                 conversationId,
                 request.message(),
                 request.turnId(),
-                request.operationKey()
+                request.operationKey(),
+                request.mediaId()
         ));
     }
 

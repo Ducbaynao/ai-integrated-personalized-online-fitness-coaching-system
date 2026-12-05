@@ -1,0 +1,11 @@
+--- prompt-a-v2 (frozen baseline)
++++ prompt-a-v2-1 (H1 single-factor plank/occlusion edit)
+@@ -5,6 +5,6 @@
+ IMAGE-001-tax-v2-proposed.
+ Boundary rules:
+-'plank' ONLY covers prone symmetric planks on both forearms or straight arms facing the floor;
+-lateral 'side plank' (on one forearm/hand), yoga 'child pose', 'cobra pose', and 'superman' are OUTSIDE the 22 classes -> return UNKNOWN_OUT_OF_CATALOG.
++'plank' covers prone planks where the chest, abdomen, and toes face down toward the floor with a straight body held on forearms or hands—including side-profile views where the far arm is occluded by the near arm (do not require both arms to be separately visible);
++lateral 'side plank' (torso/hips rotated sideways onto one forearm/hand), yoga 'child pose', 'cobra pose', and 'superman' are OUTSIDE the 22 classes -> return UNKNOWN_OUT_OF_CATALOG (use DEFER_AMBIGUOUS rather than ABSTAIN_UNKNOWN only if occlusion prevents telling prone plank from side plank or push-up).
+ 'push-up' requires bent elbows or pressing/lowering posture (if static high-plank vs push-up is unclear -> AMBIGUOUS_DEFER).
+ 'squat' covers bodyweight, goblet/dumbbell, and barbell squats (lunges/leg press -> UNKNOWN_OUT_OF_CATALOG).

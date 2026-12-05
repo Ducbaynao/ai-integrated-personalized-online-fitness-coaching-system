@@ -21,6 +21,9 @@ public class ChatAccountErasureService implements ChatAccountErasure {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public List<ObjectReference> concealAndListSentObjects(UUID userId) {
+        jdbc.update("DELETE FROM fitness.chat_content_audience WHERE user_id=? OR message_id IN (SELECT id FROM fitness.messages WHERE sender_id=?)",userId,userId);
+        jdbc.update("DELETE FROM fitness.chat_message_contents p USING fitness.messages m WHERE p.message_id=m.id AND m.sender_id=?",userId);
+        jdbc.update("UPDATE fitness.messages SET content_revoked_at=clock_timestamp() WHERE sender_id=? AND content_kind IS NOT NULL AND content_revoked_at IS NULL",userId);
         List<ObjectReference> objects = jdbc.query("""
                 SELECT DISTINCT mf.id,mf.bucket_name,mf.object_key,
                        mf.storage_provider,mf.owner_user_id,
@@ -57,6 +60,9 @@ public class ChatAccountErasureService implements ChatAccountErasure {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void redactSentMessages(UUID userId) {
+        jdbc.update("DELETE FROM fitness.social_chat_commands WHERE actor_id=?", userId);
+        jdbc.update("DELETE FROM fitness.social_qr_codes WHERE user_id=?", userId);
+        jdbc.update("UPDATE fitness.social_connections SET status='CANCELLED',blocked_by=NULL,version=version+1 WHERE user_low=? OR user_high=?", userId, userId);
         // Keep the other participant's messages and the conversation identity/history.
         jdbc.update("""
                 UPDATE fitness.media_files mf SET original_filename=NULL,checksum_sha256=NULL

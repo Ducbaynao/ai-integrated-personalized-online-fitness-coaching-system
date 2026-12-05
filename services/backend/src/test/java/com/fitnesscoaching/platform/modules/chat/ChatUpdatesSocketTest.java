@@ -22,7 +22,7 @@ class ChatUpdatesSocketTest {
     @Test void inboxSignalContainsNoMessageBodyAndRechecksAuthority() throws Exception {
         ChatService chat = mock(ChatService.class);
         InAppNotificationService notifications = mock(InAppNotificationService.class);
-        ChatUpdatesSocket socket = new ChatUpdatesSocket(chat, notifications, new ObjectMapper());
+        ChatUpdatesSocket socket = new ChatUpdatesSocket(chat, notifications, new ObjectMapper(), mock(SocialChatService.class));
         UUID student = UUID.randomUUID(), trainer = UUID.randomUUID();
         UUID period = UUID.randomUUID(), conversation = UUID.randomUUID();
         WebSocketSession session = mock(WebSocketSession.class);
@@ -62,5 +62,29 @@ class ChatUpdatesSocketTest {
                 .getAnnotation(TransactionalEventListener.class);
         assertThat(lifecycle).isNotNull();
         assertThat(lifecycle.phase()).isEqualTo(TransactionPhase.AFTER_COMMIT);
+    }
+
+    @Test void socialInvalidationIsRecipientScopedAndContainsNoPrivatePayload() throws Exception {
+        ChatService chat = mock(ChatService.class);
+        SocialChatService social = mock(SocialChatService.class);
+        UUID actor = UUID.randomUUID();
+        ChatUpdatesSocket socket = new ChatUpdatesSocket(chat, mock(InAppNotificationService.class), new ObjectMapper(), social);
+        WebSocketSession session = mock(WebSocketSession.class);
+        when(session.getId()).thenReturn("social-device"); when(session.isOpen()).thenReturn(true);
+        when(session.getAttributes()).thenReturn(Map.<String,Object>of("actor",actor));
+        when(chat.conversations(actor,0,1)).thenReturn(new ChatService.Page<>(List.of(),0,1,false));
+        when(social.active(actor)).thenReturn(true);
+        socket.afterConnectionEstablished(session);
+        socket.handleTextMessage(session,new TextMessage("{\"type\":\"SUBSCRIBE_INBOX\"}"));
+        socket.socialChanged(new SocialChatService.Changed(java.util.Set.of(UUID.randomUUID())));
+        verify(session,times(1)).sendMessage(any());
+        socket.socialChanged(new SocialChatService.Changed(java.util.Set.of(actor)));
+        var messages = org.mockito.ArgumentCaptor.forClass(TextMessage.class);
+        verify(session,times(2)).sendMessage(messages.capture());
+        assertThat(messages.getAllValues().getLast().getPayload()).isEqualTo("{\"type\":\"SOCIAL_UPDATED\"}");
+        when(social.active(actor)).thenReturn(false);
+        socket.socialChanged(new SocialChatService.Changed(java.util.Set.of(actor)));
+        verify(session,times(2)).sendMessage(any());
+        assertThat(ChatUpdatesSocket.class.getMethod("socialChanged",SocialChatService.Changed.class).getAnnotation(TransactionalEventListener.class).phase()).isEqualTo(TransactionPhase.AFTER_COMMIT);
     }
 }

@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typography.h3 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   option: { minHeight: layout.minimumTouchTarget, borderWidth: 1, borderRadius: radius.full, justifyContent: 'center', paddingHorizontal: spacing.md },
-  optionText: { ...typography.bodySmall, fontFamily: fontFamily.semiBold },
+  optionText: { ...typography.bodySmall, fontFamily: fontFamily.semiBold, fontWeight: '600' },
   limitMessage: { ...typography.bodySmall },
   messageBlock: { padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
   message: { ...typography.bodySmall, textAlign: 'center', padding: spacing.lg },

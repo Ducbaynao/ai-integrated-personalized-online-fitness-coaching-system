@@ -8,7 +8,7 @@
  */
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { appFontAssets } from '@/design-system/fonts';
+import { appFontAssets, legacyFontFamily } from '@/design-system/fonts';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import RootLayout from '@/app/_layout';
 
@@ -181,21 +181,21 @@ function missingCodePoints(text: string, font: ParsedFont): string[] {
     .map((ch) => `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`);
 }
 
-describe('P7-012 app font covers Vietnamese for every token family', () => {
+describe('Legacy font assets retain Vietnamese coverage after the system-font migration', () => {
   it('uses each token family in typography and registers it with a real TTF', () => {
     // The text styles only use the four upright faces; the italic faces are requested by callers.
     const usedFamilies = new Set(Object.values(typography).map((style) => style.fontFamily));
     expect([...usedFamilies].sort()).toEqual(
-      [fontFamily.regular, fontFamily.medium, fontFamily.semiBold, fontFamily.bold].sort(),
+      [...new Set([fontFamily.regular, fontFamily.medium, fontFamily.semiBold, fontFamily.bold])].sort(),
     );
-    expect(Object.keys(assets).sort()).toEqual(Object.values(fontFamily).sort());
-    for (const family of Object.values(fontFamily)) {
+    expect(Object.keys(assets).sort()).toEqual(Object.values(legacyFontFamily).sort());
+    for (const family of Object.values(legacyFontFamily)) {
       expect(typeof assets[family]).toBe('string');
       expect(fs.existsSync(assets[family])).toBe(true);
     }
   });
 
-  describe.each(Object.entries(fontFamily) as [keyof typeof fontFamily, string][])(
+  describe.each(Object.entries(legacyFontFamily) as [keyof typeof fontFamily, string][])(
     '%s (%s)',
     (tokenKey, family) => {
       const font = parseFont(assets[family]);
@@ -245,7 +245,7 @@ describe('P7-012 root layout font loading', () => {
     mockUseFonts.mockReturnValue([true, null]);
     const tree = renderLayout();
     expect(Object.keys(mockUseFonts.mock.calls[0][0]).sort()).toEqual(
-      Object.values(fontFamily).sort(),
+      Object.values(legacyFontFamily).sort(),
     );
     expect(hasAppStack(tree)).toBe(true);
   });

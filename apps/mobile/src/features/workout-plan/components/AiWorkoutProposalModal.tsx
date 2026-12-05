@@ -1140,7 +1140,7 @@ export function AiWorkoutProposalModal({
                       <Text style={[styles.subLabel, { color: theme.textSecondary }]}>
                         Kế hoạch hiện tại (Trước):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold, fontWeight: '600' }]}>
                         {currentActivePlan.plan.name} (Phiên bản công bố: {currentActivePlan.currentVersion?.versionNumber ? `v${currentActivePlan.currentVersion.versionNumber}` : 'Chưa có phiên bản'}) · Chủ thể: {currentActivePlan.plan.decisionOwnerType === 'TRAINER' ? 'Huấn luyện viên' : 'Học viên tự quản'}
                       </Text>
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 2, fontSize: 12 }]}>
@@ -1150,7 +1150,7 @@ export function AiWorkoutProposalModal({
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 8 }]}>
                         Kế hoạch đề xuất (Sau khi áp dụng):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold, fontWeight: '600' }]}>
                         {proposal.title} (Phiên bản xuất bản mới: v{(currentActivePlan.currentVersion?.versionNumber ?? 0) + 1}{proposal.structuredPayload?.plan?.sessions ? ` · ${proposal.structuredPayload.plan.sessions.length} buổi/tuần` : ''})
                       </Text>
 
@@ -1167,7 +1167,7 @@ export function AiWorkoutProposalModal({
                         </>
                       ) : null}
 
-                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic }]}>
+                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic' }]}>
                         • Phạm vi tác động lịch tập: Toàn bộ buổi tập đã lên lịch sẵn (materialized) và lịch sử tập luyện đã thực hiện được giữ nguyên vẹn không bị ghi đè. Các đợt tạo lịch tập mới tiếp theo sẽ áp dụng theo cấu trúc của phiên bản xuất bản mới này.
                       </Text>
                     </View>
@@ -1183,7 +1183,7 @@ export function AiWorkoutProposalModal({
                       <Text style={[styles.subLabel, { color: theme.textSecondary, marginTop: 8 }]}>
                         Kế hoạch đề xuất (Sau khi áp dụng):
                       </Text>
-                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold }]}>
+                      <Text style={[styles.body, { color: theme.textPrimary, fontFamily: fontFamily.semiBold, fontWeight: '600' }]}>
                         {proposal.title} (Kích hoạt mới v1{proposal.structuredPayload?.plan?.sessions ? ` · ${proposal.structuredPayload.plan.sessions.length} buổi/tuần` : ''})
                       </Text>
 
@@ -1200,7 +1200,7 @@ export function AiWorkoutProposalModal({
                         </>
                       ) : null}
 
-                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic }]}>
+                      <Text style={[styles.body, { color: theme.primary, marginTop: 6, fontSize: 13, fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic' }]}>
                         • Kế hoạch mới sẽ được kích hoạt ngay sau khi chấp thuận.
                       </Text>
                     </View>
@@ -1298,7 +1298,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 18,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   closeBtn: {
     minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center',
@@ -1306,7 +1306,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontSize: 20,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   scrollContent: {
     padding: 16,
@@ -1314,27 +1314,27 @@ const styles = StyleSheet.create({
   },
   h2: {
     fontSize: 16,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: 4,
   },
   h3: {
     fontSize: 14,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: 6,
   },
   body: {
     fontSize: 14,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 20,
   },
   label: {
     fontSize: 13,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginBottom: 4,
   },
   subLabel: {
     fontSize: 12,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 16,
     marginBottom: 4,
   },
@@ -1352,7 +1352,7 @@ const styles = StyleSheet.create({
   },
   dayOptionText: {
     fontSize: 13,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   textInput: {
     borderWidth: 1,
@@ -1374,15 +1374,15 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   metaText: {
     fontSize: 12,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
   },
   bulletItem: {
     fontSize: 13,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 18,
     marginBottom: 4,
   },
@@ -1393,11 +1393,11 @@ const styles = StyleSheet.create({
   },
   sessionTitle: {
     fontSize: 14,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   sessionMeta: {
     fontSize: 12,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     marginTop: 2,
   },
   prescriptionRow: {
@@ -1405,7 +1405,7 @@ const styles = StyleSheet.create({
   },
   prescriptionText: {
     fontSize: 13,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 18,
   },
   decisionActions: {
@@ -1416,12 +1416,12 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 14,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: 4,
   },
   errorBody: {
     fontSize: 13,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 18,
   },
   draftControlsRow: {
@@ -1439,7 +1439,7 @@ const styles = StyleSheet.create({
   },
   smallActionBtnText: {
     fontSize: 12,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   editSessionBlock: {
     borderWidth: 1,
@@ -1454,7 +1454,7 @@ const styles = StyleSheet.create({
   },
   prescriptionTitle: {
     fontSize: 13,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginBottom: 4,
   },
   prescriptionInputRow: {
@@ -1487,7 +1487,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 12,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   limitationChoiceRow: {
     flexDirection: 'row',
@@ -1505,12 +1505,12 @@ const styles = StyleSheet.create({
   },
   choiceBtnText: {
     fontSize: 12,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   fieldErrorText: {
     fontSize: 12,
     marginTop: 4,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   alertBox: {
     borderWidth: 1,
@@ -1521,12 +1521,12 @@ const styles = StyleSheet.create({
   },
   alertTitle: {
     fontSize: 13,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: 4,
   },
   alertBody: {
     fontSize: 12,
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     lineHeight: 16,
     marginTop: 2,
   },

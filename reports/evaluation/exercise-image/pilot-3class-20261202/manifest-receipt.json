@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "pilot-3class-manifest-receipt-v1",
+  "generatedAtUtc": "2026-12-01T20:41:38.658981+00:00",
+  "manifestPath": "reports\\evaluation\\exercise-image\\pilot-3class-20261202\\pilot-3class-manifest-v1.json",
+  "manifestSha256": "b97c841860bada66b5e9d8162dda8db87bc8e42190b8c267bbc62a9bdddfd0d8",
+  "sourceWaveAV2Sha256": "54e07039f00e5a0fb3bd56df79afe8c067f2c2aa5ae7ef464651fb9a0097116f",
+  "diskCheck": {
+    "totalCases": 67,
+    "verifiedExternalReviewImages": 67,
+    "verifiedSourceTrainImages": 67,
+    "mismatches": 0
+  },
+  "counts": {
+    "totalCases": 67,
+    "uniqueSourceGroups": 67,
+    "supportedTotal": 45,
+    "supportedByClass": {
+      "plank": 13,
+      "push-up": 16,
+      "squat": 16
+    },
+    "outOfScopeTotal": 22,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:crunches": 6,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:lunge": 8,
+      "OUT_OF_SCOPE:standing": 1,
+      "OUT_OF_SCOPE:superman": 1
+    },
+    "askTotal": 0
+  }
+}

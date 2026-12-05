@@ -508,7 +508,7 @@ export function StudentOnboardingScreen() {
             onPress={handleLogout}>
             <Text style={[styles.switchAccountText, { color: subtextColor }]}>
               Không phải tài khoản của bạn?{' '}
-              <Text style={{ color: themeColors.primary, fontFamily: fontFamily.semiBold }}>
+              <Text style={{ color: themeColors.primary, fontFamily: fontFamily.semiBold, fontWeight: '600' }}>
                 Đăng xuất
               </Text>
             </Text>
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
   errorBannerText: {
     ...typography.bodySmall,
     color: semanticColors.dangerText,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   inputGroup: {
     gap: spacing.xs,

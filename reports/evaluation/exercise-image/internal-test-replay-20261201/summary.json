@@ -1,0 +1,906 @@
+{
+  "run_id": "internal-test-replay-20261201",
+  "run_kind": "INTERNAL_TEST_REPLAY",
+  "integrity": {
+    "declared_total": 2775,
+    "hash_verified_count": 2775,
+    "hash_mismatch_count": 0,
+    "missing_file_count": 0
+  },
+  "timing": {
+    "model_load_ms": 4366.273,
+    "total_wall_seconds": 63.0772,
+    "total_inference_seconds": 60.8327,
+    "wall_throughput_img_per_sec": 43.994,
+    "inference_throughput_img_per_sec": 45.617
+  },
+  "baseline_comparison": {
+    "expected_total": 2775,
+    "expected_correct": 2579,
+    "expected_accuracy": 0.9293693693693694,
+    "expected_macro_f1": 0.9264467218749185,
+    "expected_weighted_f1": 0.9289876501391544,
+    "exact_match": true,
+    "status": "EXACT_MATCH",
+    "note": "Khớp chính xác tuyệt đối số ảnh đúng (2.579/2.775), accuracy và macro F1 với baseline bundle."
+  },
+  "metrics": {
+    "total_cases": 2775,
+    "known_cases": 2775,
+    "known_correct_top1_count": 2579,
+    "known_top3_hit_count": 2701,
+    "out_of_catalog_cases": 0,
+    "ambiguous_unreadable_cases": 0,
+    "known_top1_accuracy": 0.9293693693693694,
+    "known_top3_hit_rate": 0.9733333333333334,
+    "known_macro_f1_22": 0.9264467218749185,
+    "known_weighted_f1_22": 0.9289876501391544,
+    "per_class_f1": {
+      "barbell biceps curl": 0.9428571428571428,
+      "bench press": 0.8658008658008658,
+      "chest fly machine": 0.8482142857142857,
+      "deadlift": 0.9665071770334929,
+      "decline bench press": 0.9387755102040817,
+      "hammer curl": 0.9771689497716894,
+      "hip thrust": 0.7488151658767772,
+      "incline bench press": 0.9498327759197325,
+      "lat pulldown": 0.9402390438247012,
+      "lateral raise": 0.9580838323353293,
+      "leg extension": 0.9465020576131687,
+      "leg raises": 0.9902912621359223,
+      "plank": 0.9644670050761421,
+      "pull up": 0.968,
+      "push-up": 0.9224489795918367,
+      "romanian deadlift": 0.9482758620689655,
+      "russian twist": 0.8820960698689956,
+      "shoulder press": 0.9073170731707317,
+      "squat": 0.9148936170212766,
+      "t bar row": 0.931899641577061,
+      "tricep dips": 0.9722222222222222,
+      "tricep pushdown": 0.897119341563786
+    },
+    "per_class_metrics": {
+      "barbell biceps curl": {
+        "support": 141,
+        "predicted": 139,
+        "tp": 132,
+        "fp": 7,
+        "fn": 9,
+        "precision": 0.9496402877697842,
+        "recall": 0.9361702127659575,
+        "f1": 0.9428571428571428,
+        "top3_hits": 140,
+        "top3_hit_rate": 0.9929078014184397
+      },
+      "bench press": {
+        "support": 125,
+        "predicted": 106,
+        "tp": 100,
+        "fp": 6,
+        "fn": 25,
+        "precision": 0.9433962264150944,
+        "recall": 0.8,
+        "f1": 0.8658008658008658,
+        "top3_hits": 105,
+        "top3_hit_rate": 0.84
+      },
+      "chest fly machine": {
+        "support": 106,
+        "predicted": 118,
+        "tp": 95,
+        "fp": 23,
+        "fn": 11,
+        "precision": 0.8050847457627118,
+        "recall": 0.8962264150943396,
+        "f1": 0.8482142857142857,
+        "top3_hits": 103,
+        "top3_hit_rate": 0.9716981132075472
+      },
+      "deadlift": {
+        "support": 106,
+        "predicted": 103,
+        "tp": 101,
+        "fp": 2,
+        "fn": 5,
+        "precision": 0.9805825242718447,
+        "recall": 0.9528301886792453,
+        "f1": 0.9665071770334929,
+        "top3_hits": 104,
+        "top3_hit_rate": 0.9811320754716981
+      },
+      "decline bench press": {
+        "support": 103,
+        "predicted": 93,
+        "tp": 92,
+        "fp": 1,
+        "fn": 11,
+        "precision": 0.989247311827957,
+        "recall": 0.8932038834951457,
+        "f1": 0.9387755102040817,
+        "top3_hits": 97,
+        "top3_hit_rate": 0.941747572815534
+      },
+      "hammer curl": {
+        "support": 109,
+        "predicted": 110,
+        "tp": 107,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9727272727272728,
+        "recall": 0.981651376146789,
+        "f1": 0.9771689497716894,
+        "top3_hits": 108,
+        "top3_hit_rate": 0.9908256880733946
+      },
+      "hip thrust": {
+        "support": 111,
+        "predicted": 100,
+        "tp": 79,
+        "fp": 21,
+        "fn": 32,
+        "precision": 0.79,
+        "recall": 0.7117117117117117,
+        "f1": 0.7488151658767772,
+        "top3_hits": 104,
+        "top3_hit_rate": 0.9369369369369369
+      },
+      "incline bench press": {
+        "support": 146,
+        "predicted": 153,
+        "tp": 142,
+        "fp": 11,
+        "fn": 4,
+        "precision": 0.9281045751633987,
+        "recall": 0.9726027397260274,
+        "f1": 0.9498327759197325,
+        "top3_hits": 145,
+        "top3_hit_rate": 0.9931506849315068
+      },
+      "lat pulldown": {
+        "support": 129,
+        "predicted": 122,
+        "tp": 118,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.9672131147540983,
+        "recall": 0.9147286821705426,
+        "f1": 0.9402390438247012,
+        "top3_hits": 121,
+        "top3_hit_rate": 0.937984496124031
+      },
+      "lateral raise": {
+        "support": 171,
+        "predicted": 163,
+        "tp": 160,
+        "fp": 3,
+        "fn": 11,
+        "precision": 0.9815950920245399,
+        "recall": 0.935672514619883,
+        "f1": 0.9580838323353293,
+        "top3_hits": 169,
+        "top3_hit_rate": 0.9883040935672515
+      },
+      "leg extension": {
+        "support": 117,
+        "predicted": 126,
+        "tp": 115,
+        "fp": 11,
+        "fn": 2,
+        "precision": 0.9126984126984127,
+        "recall": 0.9829059829059829,
+        "f1": 0.9465020576131687,
+        "top3_hits": 116,
+        "top3_hit_rate": 0.9914529914529915
+      },
+      "leg raises": {
+        "support": 103,
+        "predicted": 103,
+        "tp": 102,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9902912621359223,
+        "recall": 0.9902912621359223,
+        "f1": 0.9902912621359223,
+        "top3_hits": 103,
+        "top3_hit_rate": 1.0
+      },
+      "plank": {
+        "support": 199,
+        "predicted": 195,
+        "tp": 190,
+        "fp": 5,
+        "fn": 9,
+        "precision": 0.9743589743589743,
+        "recall": 0.9547738693467337,
+        "f1": 0.9644670050761421,
+        "top3_hits": 197,
+        "top3_hit_rate": 0.9899497487437185
+      },
+      "pull up": {
+        "support": 123,
+        "predicted": 127,
+        "tp": 121,
+        "fp": 6,
+        "fn": 2,
+        "precision": 0.952755905511811,
+        "recall": 0.983739837398374,
+        "f1": 0.968,
+        "top3_hits": 123,
+        "top3_hit_rate": 1.0
+      },
+      "push-up": {
+        "support": 120,
+        "predicted": 125,
+        "tp": 113,
+        "fp": 12,
+        "fn": 7,
+        "precision": 0.904,
+        "recall": 0.9416666666666667,
+        "f1": 0.9224489795918367,
+        "top3_hits": 120,
+        "top3_hit_rate": 1.0
+      },
+      "romanian deadlift": {
+        "support": 111,
+        "predicted": 121,
+        "tp": 110,
+        "fp": 11,
+        "fn": 1,
+        "precision": 0.9090909090909091,
+        "recall": 0.990990990990991,
+        "f1": 0.9482758620689655,
+        "top3_hits": 111,
+        "top3_hit_rate": 1.0
+      },
+      "russian twist": {
+        "support": 105,
+        "predicted": 124,
+        "tp": 101,
+        "fp": 23,
+        "fn": 4,
+        "precision": 0.8145161290322581,
+        "recall": 0.9619047619047619,
+        "f1": 0.8820960698689956,
+        "top3_hits": 105,
+        "top3_hit_rate": 1.0
+      },
+      "shoulder press": {
+        "support": 103,
+        "predicted": 102,
+        "tp": 93,
+        "fp": 9,
+        "fn": 10,
+        "precision": 0.9117647058823529,
+        "recall": 0.9029126213592233,
+        "f1": 0.9073170731707317,
+        "top3_hits": 99,
+        "top3_hit_rate": 0.9611650485436893
+      },
+      "squat": {
+        "support": 148,
+        "predicted": 134,
+        "tp": 129,
+        "fp": 5,
+        "fn": 19,
+        "precision": 0.9626865671641791,
+        "recall": 0.8716216216216216,
+        "f1": 0.9148936170212766,
+        "top3_hits": 139,
+        "top3_hit_rate": 0.9391891891891891
+      },
+      "t bar row": {
+        "support": 134,
+        "predicted": 145,
+        "tp": 130,
+        "fp": 15,
+        "fn": 4,
+        "precision": 0.896551724137931,
+        "recall": 0.9701492537313433,
+        "f1": 0.931899641577061,
+        "top3_hits": 133,
+        "top3_hit_rate": 0.9925373134328358
+      },
+      "tricep dips": {
+        "support": 140,
+        "predicted": 148,
+        "tp": 140,
+        "fp": 8,
+        "fn": 0,
+        "precision": 0.9459459459459459,
+        "recall": 1.0,
+        "f1": 0.9722222222222222,
+        "top3_hits": 140,
+        "top3_hit_rate": 1.0
+      },
+      "tricep pushdown": {
+        "support": 125,
+        "predicted": 118,
+        "tp": 109,
+        "fp": 9,
+        "fn": 16,
+        "precision": 0.923728813559322,
+        "recall": 0.872,
+        "f1": 0.897119341563786,
+        "top3_hits": 119,
+        "top3_hit_rate": 0.952
+      }
+    },
+    "confusion_matrix_known": {
+      "barbell biceps curl": {
+        "barbell biceps curl": 132,
+        "t bar row": 6,
+        "pull up": 2,
+        "lat pulldown": 1
+      },
+      "bench press": {
+        "bench press": 100,
+        "incline bench press": 1,
+        "lat pulldown": 2,
+        "squat": 1,
+        "hip thrust": 17,
+        "leg extension": 4
+      },
+      "chest fly machine": {
+        "chest fly machine": 95,
+        "barbell biceps curl": 2,
+        "tricep pushdown": 5,
+        "tricep dips": 3,
+        "shoulder press": 1
+      },
+      "deadlift": {
+        "deadlift": 101,
+        "t bar row": 3,
+        "lateral raise": 1,
+        "hip thrust": 1
+      },
+      "decline bench press": {
+        "decline bench press": 92,
+        "incline bench press": 5,
+        "bench press": 4,
+        "leg extension": 2
+      },
+      "hammer curl": {
+        "hammer curl": 107,
+        "lateral raise": 1,
+        "pull up": 1
+      },
+      "hip thrust": {
+        "hip thrust": 79,
+        "t bar row": 3,
+        "hammer curl": 1,
+        "russian twist": 21,
+        "leg extension": 1,
+        "deadlift": 2,
+        "bench press": 1,
+        "push-up": 1,
+        "decline bench press": 1,
+        "leg raises": 1
+      },
+      "incline bench press": {
+        "incline bench press": 142,
+        "bench press": 1,
+        "shoulder press": 2,
+        "t bar row": 1
+      },
+      "lat pulldown": {
+        "lat pulldown": 118,
+        "squat": 1,
+        "chest fly machine": 3,
+        "t bar row": 1,
+        "shoulder press": 2,
+        "lateral raise": 1,
+        "tricep pushdown": 3
+      },
+      "lateral raise": {
+        "lateral raise": 160,
+        "tricep dips": 1,
+        "push-up": 2,
+        "barbell biceps curl": 3,
+        "russian twist": 1,
+        "pull up": 1,
+        "squat": 1,
+        "chest fly machine": 2
+      },
+      "leg extension": {
+        "leg extension": 115,
+        "romanian deadlift": 1,
+        "shoulder press": 1
+      },
+      "leg raises": {
+        "leg raises": 102,
+        "pull up": 1
+      },
+      "plank": {
+        "plank": 190,
+        "push-up": 8,
+        "russian twist": 1
+      },
+      "pull up": {
+        "pull up": 121,
+        "hammer curl": 1,
+        "incline bench press": 1
+      },
+      "push-up": {
+        "push-up": 113,
+        "plank": 5,
+        "tricep dips": 2
+      },
+      "romanian deadlift": {
+        "romanian deadlift": 110,
+        "squat": 1
+      },
+      "russian twist": {
+        "russian twist": 101,
+        "hip thrust": 1,
+        "incline bench press": 2,
+        "push-up": 1
+      },
+      "shoulder press": {
+        "shoulder press": 93,
+        "leg extension": 2,
+        "incline bench press": 1,
+        "chest fly machine": 5,
+        "t bar row": 1,
+        "tricep dips": 1
+      },
+      "squat": {
+        "tricep pushdown": 1,
+        "squat": 129,
+        "hammer curl": 1,
+        "romanian deadlift": 8,
+        "shoulder press": 2,
+        "chest fly machine": 4,
+        "tricep dips": 1,
+        "leg extension": 1,
+        "incline bench press": 1
+      },
+      "t bar row": {
+        "t bar row": 130,
+        "romanian deadlift": 1,
+        "hip thrust": 2,
+        "leg extension": 1
+      },
+      "tricep dips": {
+        "tricep dips": 140
+      },
+      "tricep pushdown": {
+        "tricep pushdown": 109,
+        "chest fly machine": 9,
+        "shoulder press": 1,
+        "squat": 1,
+        "romanian deadlift": 1,
+        "pull up": 1,
+        "lat pulldown": 1,
+        "barbell biceps curl": 2
+      }
+    },
+    "top_confusions": [
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "russian twist",
+        "count": 21
+      },
+      {
+        "ground_truth": "bench press",
+        "predicted": "hip thrust",
+        "count": 17
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "chest fly machine",
+        "count": 9
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "push-up",
+        "count": 8
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "romanian deadlift",
+        "count": 8
+      },
+      {
+        "ground_truth": "barbell biceps curl",
+        "predicted": "t bar row",
+        "count": 6
+      },
+      {
+        "ground_truth": "chest fly machine",
+        "predicted": "tricep pushdown",
+        "count": 5
+      },
+      {
+        "ground_truth": "decline bench press",
+        "predicted": "incline bench press",
+        "count": 5
+      },
+      {
+        "ground_truth": "push-up",
+        "predicted": "plank",
+        "count": 5
+      },
+      {
+        "ground_truth": "shoulder press",
+        "predicted": "chest fly machine",
+        "count": 5
+      },
+      {
+        "ground_truth": "bench press",
+        "predicted": "leg extension",
+        "count": 4
+      },
+      {
+        "ground_truth": "decline bench press",
+        "predicted": "bench press",
+        "count": 4
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "chest fly machine",
+        "count": 4
+      },
+      {
+        "ground_truth": "chest fly machine",
+        "predicted": "tricep dips",
+        "count": 3
+      },
+      {
+        "ground_truth": "deadlift",
+        "predicted": "t bar row",
+        "count": 3
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "t bar row",
+        "count": 3
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "chest fly machine",
+        "count": 3
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "tricep pushdown",
+        "count": 3
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "barbell biceps curl",
+        "count": 3
+      },
+      {
+        "ground_truth": "barbell biceps curl",
+        "predicted": "pull up",
+        "count": 2
+      },
+      {
+        "ground_truth": "bench press",
+        "predicted": "lat pulldown",
+        "count": 2
+      },
+      {
+        "ground_truth": "chest fly machine",
+        "predicted": "barbell biceps curl",
+        "count": 2
+      },
+      {
+        "ground_truth": "decline bench press",
+        "predicted": "leg extension",
+        "count": 2
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "deadlift",
+        "count": 2
+      },
+      {
+        "ground_truth": "incline bench press",
+        "predicted": "shoulder press",
+        "count": 2
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "shoulder press",
+        "count": 2
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "chest fly machine",
+        "count": 2
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "push-up",
+        "count": 2
+      },
+      {
+        "ground_truth": "push-up",
+        "predicted": "tricep dips",
+        "count": 2
+      },
+      {
+        "ground_truth": "russian twist",
+        "predicted": "incline bench press",
+        "count": 2
+      },
+      {
+        "ground_truth": "shoulder press",
+        "predicted": "leg extension",
+        "count": 2
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "shoulder press",
+        "count": 2
+      },
+      {
+        "ground_truth": "t bar row",
+        "predicted": "hip thrust",
+        "count": 2
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "barbell biceps curl",
+        "count": 2
+      },
+      {
+        "ground_truth": "barbell biceps curl",
+        "predicted": "lat pulldown",
+        "count": 1
+      },
+      {
+        "ground_truth": "bench press",
+        "predicted": "incline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "bench press",
+        "predicted": "squat",
+        "count": 1
+      },
+      {
+        "ground_truth": "chest fly machine",
+        "predicted": "shoulder press",
+        "count": 1
+      },
+      {
+        "ground_truth": "deadlift",
+        "predicted": "hip thrust",
+        "count": 1
+      },
+      {
+        "ground_truth": "deadlift",
+        "predicted": "lateral raise",
+        "count": 1
+      },
+      {
+        "ground_truth": "hammer curl",
+        "predicted": "lateral raise",
+        "count": 1
+      },
+      {
+        "ground_truth": "hammer curl",
+        "predicted": "pull up",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "decline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "hammer curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "leg extension",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "leg raises",
+        "count": 1
+      },
+      {
+        "ground_truth": "hip thrust",
+        "predicted": "push-up",
+        "count": 1
+      },
+      {
+        "ground_truth": "incline bench press",
+        "predicted": "bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "incline bench press",
+        "predicted": "t bar row",
+        "count": 1
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "lateral raise",
+        "count": 1
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "squat",
+        "count": 1
+      },
+      {
+        "ground_truth": "lat pulldown",
+        "predicted": "t bar row",
+        "count": 1
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "pull up",
+        "count": 1
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "russian twist",
+        "count": 1
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "squat",
+        "count": 1
+      },
+      {
+        "ground_truth": "lateral raise",
+        "predicted": "tricep dips",
+        "count": 1
+      },
+      {
+        "ground_truth": "leg extension",
+        "predicted": "romanian deadlift",
+        "count": 1
+      },
+      {
+        "ground_truth": "leg extension",
+        "predicted": "shoulder press",
+        "count": 1
+      },
+      {
+        "ground_truth": "leg raises",
+        "predicted": "pull up",
+        "count": 1
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "russian twist",
+        "count": 1
+      },
+      {
+        "ground_truth": "pull up",
+        "predicted": "hammer curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "pull up",
+        "predicted": "incline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "romanian deadlift",
+        "predicted": "squat",
+        "count": 1
+      },
+      {
+        "ground_truth": "russian twist",
+        "predicted": "hip thrust",
+        "count": 1
+      },
+      {
+        "ground_truth": "russian twist",
+        "predicted": "push-up",
+        "count": 1
+      },
+      {
+        "ground_truth": "shoulder press",
+        "predicted": "incline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "shoulder press",
+        "predicted": "t bar row",
+        "count": 1
+      },
+      {
+        "ground_truth": "shoulder press",
+        "predicted": "tricep dips",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "hammer curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "incline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "leg extension",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "tricep dips",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "tricep pushdown",
+        "count": 1
+      },
+      {
+        "ground_truth": "t bar row",
+        "predicted": "leg extension",
+        "count": 1
+      },
+      {
+        "ground_truth": "t bar row",
+        "predicted": "romanian deadlift",
+        "count": 1
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "lat pulldown",
+        "count": 1
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "pull up",
+        "count": 1
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "romanian deadlift",
+        "count": 1
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "shoulder press",
+        "count": 1
+      },
+      {
+        "ground_truth": "tricep pushdown",
+        "predicted": "squat",
+        "count": 1
+      }
+    ],
+    "out_of_catalog_false_acceptance_rate": null,
+    "ambiguous_correct_defer_rate": null,
+    "known_coverage": 1.0,
+    "known_selective_accuracy": 0.9293693693693694,
+    "operational": {
+      "ok_count": 2775,
+      "abstain_count": 0,
+      "timeout_count": 0,
+      "invalid_output_count": 0,
+      "error_count": 0,
+      "not_implemented_count": 0,
+      "latency_ms_min": 11.432,
+      "latency_ms_mean": 21.921683243243244,
+      "latency_ms_p50": 20.157,
+      "latency_ms_p95": 34.54079999999998,
+      "latency_ms_p99": 63.94643999999982,
+      "latency_ms_max": 249.407,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_estimated_cost_usd": 0.0
+    }
+  }
+}

@@ -112,7 +112,7 @@ export function MealTypeSelector({
                   styles.optionLabel,
                   {
                     color: isSelected ? theme.primary : theme.textPrimary,
-                    fontFamily: isSelected ? fontFamily.bold : fontFamily.semiBold,
+                    fontFamily: isSelected ? fontFamily.bold : fontFamily.semiBold, fontWeight: isSelected ? '700' : '600',
                   },
                 ]}
               >
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   checkMark: {
     fontSize: 11,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     lineHeight: 13,
   },
   optionLabel: {

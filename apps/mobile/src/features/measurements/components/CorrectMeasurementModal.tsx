@@ -95,11 +95,11 @@ export function CorrectMeasurementModal({
           <View style={styles.scroll}>
             <View style={[styles.infoBox, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
               <Text style={[styles.infoLabel, { color: themeColors.textSecondary }]}>
-                Chỉ số: <Text style={{ color: themeColors.textPrimary, fontFamily: fontFamily.bold }}>{metricLabel(measurement.metricCode, measurement.metricDisplayName)}</Text>
+                Chỉ số: <Text style={{ color: themeColors.textPrimary, fontFamily: fontFamily.bold, fontWeight: '700' }}>{metricLabel(measurement.metricCode, measurement.metricDisplayName)}</Text>
               </Text>
               <Text style={[styles.infoLabel, { color: themeColors.textSecondary }]}>
                 Giá trị ban đầu:{' '}
-                <Text style={{ color: themeColors.textPrimary, fontFamily: fontFamily.bold }}>
+                <Text style={{ color: themeColors.textPrimary, fontFamily: fontFamily.bold, fontWeight: '700' }}>
                   {measurement.numericValue !== null && measurement.numericValue !== undefined
                     ? withUnit(measurement.numericValue, measurement.unitCode, { metricCode: measurement.metricCode, symbol: measurement.unitSymbol })
                     : measurement.textValue || '—'}
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginBottom: spacing.xs,
   },
   inputGroup: {
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
     marginTop: spacing.xs,
   },
   buttonRow: {
@@ -256,6 +256,6 @@ const styles = StyleSheet.create({
   btnSubmit: {},
   btnText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

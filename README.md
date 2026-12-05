@@ -18,7 +18,7 @@ Monorepo for a personalized online fitness coaching platform that supports two c
 
 ## Prerequisites
 
-- Node.js 22.13 or later for Expo SDK 57
+- Node.js compatible with Expo SDK 58 (validated locally with Node.js 24.14.1)
 - Java 21
 - Python 3.12 or later
 - Docker Desktop

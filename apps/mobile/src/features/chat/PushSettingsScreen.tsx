@@ -426,6 +426,6 @@ const localStyles = StyleSheet.create({
   },
   categoryChipLabel: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

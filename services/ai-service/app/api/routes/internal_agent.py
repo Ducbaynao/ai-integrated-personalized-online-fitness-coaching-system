@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from app.agent.loop import BoundedAgentRunner
 from app.agent.model_adapter import OpenAiAgentModelAdapter, SimulatedAgentModelAdapter
@@ -25,8 +25,17 @@ def get_agent_runner() -> BoundedAgentRunner:
 
 @router.post("/turns", response_model=AgentTurnResponse)
 async def execute_agent_turn(
+    http_request: Request,
     request: AgentTurnRequest,
     runner: Annotated[BoundedAgentRunner, Depends(get_agent_runner)],
 ) -> AgentTurnResponse:
     """Executes one bounded, non-authoritative agent turn bound to a Spring AI Run."""
+    if runner.tool_gateway.image_recognizer is None:
+        runner.tool_gateway.image_recognizer = getattr(
+            http_request.app.state, "exercise_image_recognizer", None
+        )
+    if runner.tool_gateway.inference_limiter is None:
+        runner.tool_gateway.inference_limiter = getattr(
+            http_request.app.state, "exercise_image_limiter", None
+        )
     return await runner.run(request)

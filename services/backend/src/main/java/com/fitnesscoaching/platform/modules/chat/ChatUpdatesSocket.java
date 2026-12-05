@@ -24,13 +24,26 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
     @Override public java.util.List<String> getSubProtocols() { return java.util.List.of("fitness-chat.v1"); }
     private final ChatService chat;
     private final InAppNotificationService notifications;
+    private final SocialChatService social;
     private final ObjectMapper mapper;
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, UUID> subscriptions = new ConcurrentHashMap<>();
     private final Set<String> inboxSubscriptions = ConcurrentHashMap.newKeySet();
 
-    public ChatUpdatesSocket(ChatService chat, InAppNotificationService notifications, ObjectMapper mapper) {
-        this.chat = chat; this.notifications = notifications; this.mapper = mapper;
+    public ChatUpdatesSocket(ChatService chat, InAppNotificationService notifications, ObjectMapper mapper, SocialChatService social) {
+        this.chat = chat; this.notifications = notifications; this.mapper = mapper; this.social = social;
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void socialChanged(SocialChatService.Changed changed) {
+        for (var entry : sessions.entrySet()) {
+            if (!inboxSubscriptions.contains(entry.getKey())) continue;
+            var session = entry.getValue();
+            UUID actor = (UUID) session.getAttributes().get("actor");
+            if (!session.isOpen() || !changed.recipients().contains(actor) || !social.active(actor)) continue;
+            try { synchronized (session) { if (session.isOpen()) session.sendMessage(new TextMessage("{\"type\":\"SOCIAL_UPDATED\"}")); } }
+            catch (IOException unavailable) { try { session.close(CloseStatus.SERVER_ERROR); } catch (IOException ignored) { } }
+        }
     }
 
     @Override public void afterConnectionEstablished(WebSocketSession session) { sessions.put(session.getId(), session); }

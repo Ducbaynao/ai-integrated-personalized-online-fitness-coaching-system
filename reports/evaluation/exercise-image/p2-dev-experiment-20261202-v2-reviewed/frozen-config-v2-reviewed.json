@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "exercise-image-p2-experiment-freeze-v2",
+  "manifestVersion": "v2-reviewed",
+  "freezeStatus": "RE_FROZEN_AFTER_USER_REVIEW_NO_PAID_CALLS_MADE",
+  "frozenAtUtc": "2026-12-01T18:20:00.506448+00:00",
+  "gitHead": "521a77d",
+  "datasetRole": "SUPPLEMENTAL_DEV_SET_NOT_UNSEEN_HOLDOUT",
+  "isUnseenHoldout": false,
+  "imageLabelsConfirmedByUser": true,
+  "fullTaxonomySpecialistApproved": false,
+  "taxonomyApprovalStatus": "PROPOSED_DEV_ONLY_UNAPPROVED_FOR_PRODUCTION",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "protocolMode": "SHARED_STAGE1_AS_A_V2",
+  "reuseStage1AsAv2": true,
+  "costAccountingRule": "Shared Stage-1 (= A-v2) + Stage-2 Reconcile (disagreements only): Stage-1 output is saved once BEFORE seeing IMAGE-001 and reused as A-v2; baseline=Stage-1 (N calls), incremental=Stage-2 (0..N calls), total P2=Stage-1+Stage-2 (N..2N calls, never double-counting Stage-1).",
+  "sharedModelParams": {
+    "modelId": "gpt-4o-mini-2024-07-18",
+    "imageDetail": "high",
+    "temperature": 0.0,
+    "maxCompletionTokens": 300
+  },
+  "frozenHashes": {
+    "taxonomySha256": "ab79f973b10b52ff4de134e0a1569973f00d4e056445ec59cb6bdc5e63618b7f",
+    "cohort1ReviewedManifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+    "previousCohort1ManifestSha256": "951705f50d137840cc8a39fbaa8d3d34f8d99675cae84d0dc619025739bb22c5",
+    "reviewedCsvSha256": "1cff3c3b2968b76067b9ac3597ce302727097f9e4b83f2f48fddda8c1262f7fe",
+    "armBReplayReviewedSha256": "d422867aa79904d5f5be9e121ee8905d758f74dbfd364d8cbc0f908aa8a761fa",
+    "promptAv2Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+    "promptP2Stage1Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+    "promptP2ReconcileTemplateSha256": "96666d835372746e6dd6dbad8c5b52a2341d04e92bfd12d52a88212389009c82",
+    "systemPromptSha256": "287663f7f7ed5442e0ee94cca55256639c9a4b3be7d4df7ef13b2cb32891d448",
+    "responseSchemaV2Sha256": "aa0564998e3aea0f76f6bd103c6cd65a9617d411067ba4089c07dfe61ff4cca5",
+    "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507"
+  },
+  "budgetEstimate": {
+    "protocolMode": "SHARED_STAGE1_AS_A_V2",
+    "reuseStage1AsAv2": true,
+    "caseCount": 75,
+    "baselineStage1Requests": 75,
+    "nominalRequestsMinConsensus100Pct": 75,
+    "nominalRequestsMaxDisagreement100Pct": 150,
+    "hardMaxRequestsWithRetries": 173,
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedBaselineStage1UsdApprox": 0.298,
+      "expectedIncrementalStage2UsdApprox": 0.2225,
+      "expectedActualCostUsdApprox": 0.5205,
+      "worstCaseAtHardCapUsd": 0.7137,
+      "recommendedSeparateHardUsdCap": 1.0
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedBaselineStage1UsdApprox": 0.043,
+      "expectedIncrementalStage2UsdApprox": 0.0321,
+      "expectedActualCostUsdApprox": 0.0751,
+      "worstCaseAtHardCapUsd": 0.1254,
+      "recommendedSeparateHardUsdCap": 0.3
+    }
+  },
+  "cohort2SharedStage1Estimate": {
+    "protocolMode": "SHARED_STAGE1_AS_A_V2",
+    "reuseStage1AsAv2": true,
+    "caseCount": 280,
+    "baselineStage1Requests": 280,
+    "nominalRequestsMinConsensus100Pct": 280,
+    "nominalRequestsMaxDisagreement100Pct": 560,
+    "hardMaxRequestsWithRetries": 644,
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedBaselineStage1UsdApprox": 1.1126,
+      "expectedIncrementalStage2UsdApprox": 0.8345,
+      "expectedActualCostUsdApprox": 1.9471,
+      "worstCaseAtHardCapUsd": 2.6566,
+      "recommendedSeparateHardUsdCap": 3.0
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedBaselineStage1UsdApprox": 0.1606,
+      "expectedIncrementalStage2UsdApprox": 0.1204,
+      "expectedActualCostUsdApprox": 0.281,
+      "worstCaseAtHardCapUsd": 0.4669,
+      "recommendedSeparateHardUsdCap": 0.6
+    }
+  },
+  "independentModeReferenceBudget": {
+    "protocolMode": "INDEPENDENT_A_V2_AND_STAGE1",
+    "reuseStage1AsAv2": false,
+    "caseCount": 75,
+    "baselineStage1Requests": 75,
+    "nominalRequestsMinConsensus100Pct": 150,
+    "nominalRequestsMaxDisagreement100Pct": 225,
+    "hardMaxRequestsWithRetries": 259,
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedBaselineStage1UsdApprox": 0.298,
+      "expectedIncrementalStage2UsdApprox": 0.2225,
+      "expectedActualCostUsdApprox": 0.8186,
+      "worstCaseAtHardCapUsd": 1.0684,
+      "recommendedSeparateHardUsdCap": 1.25
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedBaselineStage1UsdApprox": 0.043,
+      "expectedIncrementalStage2UsdApprox": 0.0321,
+      "expectedActualCostUsdApprox": 0.1181,
+      "worstCaseAtHardCapUsd": 0.1878,
+      "recommendedSeparateHardUsdCap": 0.3
+    }
+  }
+}

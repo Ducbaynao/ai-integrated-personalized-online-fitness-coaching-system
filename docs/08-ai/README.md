@@ -1,6 +1,12 @@
 # AI subsystem
 
+- [Nhận diện ảnh LLM với danh sách mở](exercise-image-open-vocabulary.md): phạm vi sản phẩm hiện tại theo yêu cầu 03/12/2026; thay thế giới hạn ba bài của pilot, giữ tài liệu và kết quả pilot cũ làm lịch sử.
+
 ## Agent upgrade planning
+
+- [Nhận diện bài tập từ ảnh — IMAGE-001 roadmap và protocol](exercise-image-recognition-roadmap.md): tích hợp classifier ảnh và benchmark A/B/C với LLM nhận ảnh; phạm vi giai đoạn đầu thu hẹp còn pilot 3 bài (`plank`, `push-up`, `squat`), chưa nghiệm thu hoặc phê duyệt release.
+- [Taxonomy pilot 3 bài (`IMAGE-001-3class-pilot-v1`)](exercise-image-label-taxonomy-3class-pilot.md): định nghĩa `plank`, `push-up`, `squat`, trạng thái `SUPPORTED` / `OUT_OF_SCOPE` / `ASK`, đối chiếu contract hiện hành và các ranh giới chờ 2 chuyên gia xác nhận.
+- [Tiến độ và số liệu IMAGE-001](../07-development/exercise-image-recognition-progress.md): backlog, evidence, metric và các gate còn mở.
 
 - [Sửa lỗi sau review — 27/11/2026](agent-review-fixes-2026-11-27.md): citation, real FastAPI HTTP E2E, quyền, cancellation/idempotency, Mobile history/retry và proposal gateway regression; các gate live evaluation vẫn mở.
 

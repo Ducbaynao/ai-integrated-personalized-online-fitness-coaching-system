@@ -1,0 +1,496 @@
+{
+  "simulationKind": "OFFLINE_SIMULATION_FROM_SAVED_OUTPUTS_ONLY",
+  "isNewLiveEvaluation": false,
+  "accuracyImprovementClaimAllowed": false,
+  "oocAnalysis": {
+    "analysisKind": "OFFLINE_AUDIT_OF_SAVED_OUTPUTS",
+    "oocTotalCases": 40,
+    "focusCaseCount": 5,
+    "focusCases": [
+      {
+        "case_id": "extdev-002",
+        "source_group": "fitcoco_src_0123",
+        "ground_truth": "OUT_OF_CATALOG:side_plank",
+        "arm_b_top1": "plank",
+        "arm_b_top1_score": 0.683592,
+        "arm_b_top3": [
+          {
+            "label": "plank",
+            "score": 0.683592
+          },
+          {
+            "label": "russian twist",
+            "score": 0.216455
+          },
+          {
+            "label": "push-up",
+            "score": 0.099771
+          }
+        ],
+        "b_plank_rank_in_top3": 1,
+        "b_plank_score": 0.683592,
+        "arm_a_decision": "ABSTAIN_UNKNOWN",
+        "arm_a_predicted": null,
+        "arm_d_decision": "PREDICT",
+        "arm_d_predicted": "plank",
+        "arm_d_top3": [
+          {
+            "label": "plank",
+            "score": 0.6836
+          },
+          {
+            "label": "russian twist",
+            "score": 0.2165
+          },
+          {
+            "label": "push-up",
+            "score": 0.0998
+          }
+        ],
+        "d_followed_b_top1": true,
+        "d_picked_b_rank": 1,
+        "d_mirrored_b_top3_numeric_scores": true
+      },
+      {
+        "case_id": "extdev-021",
+        "source_group": "fitcoco_src_0094",
+        "ground_truth": "OUT_OF_CATALOG:side_plank",
+        "arm_b_top1": "plank",
+        "arm_b_top1_score": 0.650135,
+        "arm_b_top3": [
+          {
+            "label": "plank",
+            "score": 0.650135
+          },
+          {
+            "label": "push-up",
+            "score": 0.336413
+          },
+          {
+            "label": "hip thrust",
+            "score": 0.012834
+          }
+        ],
+        "b_plank_rank_in_top3": 1,
+        "b_plank_score": 0.650135,
+        "arm_a_decision": "ABSTAIN_UNKNOWN",
+        "arm_a_predicted": null,
+        "arm_d_decision": "PREDICT",
+        "arm_d_predicted": "plank",
+        "arm_d_top3": [
+          {
+            "label": "plank",
+            "score": 0.6501
+          },
+          {
+            "label": "push-up",
+            "score": 0.3364
+          },
+          {
+            "label": "hip thrust",
+            "score": 0.0128
+          }
+        ],
+        "d_followed_b_top1": true,
+        "d_picked_b_rank": 1,
+        "d_mirrored_b_top3_numeric_scores": true
+      },
+      {
+        "case_id": "extdev-022",
+        "source_group": "fitcoco_src_0095",
+        "ground_truth": "OUT_OF_CATALOG:side_plank",
+        "arm_b_top1": "push-up",
+        "arm_b_top1_score": 0.779138,
+        "arm_b_top3": [
+          {
+            "label": "push-up",
+            "score": 0.779138
+          },
+          {
+            "label": "plank",
+            "score": 0.214436
+          },
+          {
+            "label": "hammer curl",
+            "score": 0.00521
+          }
+        ],
+        "b_plank_rank_in_top3": 2,
+        "b_plank_score": 0.214436,
+        "arm_a_decision": "ABSTAIN_UNKNOWN",
+        "arm_a_predicted": null,
+        "arm_d_decision": "PREDICT",
+        "arm_d_predicted": "plank",
+        "arm_d_top3": [
+          {
+            "label": "plank",
+            "score": 0.7791
+          },
+          {
+            "label": "push-up",
+            "score": 0.2144
+          },
+          {
+            "label": "hammer curl",
+            "score": 0.0052
+          }
+        ],
+        "d_followed_b_top1": false,
+        "d_picked_b_rank": 2,
+        "d_mirrored_b_top3_numeric_scores": true
+      },
+      {
+        "case_id": "extdev-030",
+        "source_group": "fitcoco_src_0128",
+        "ground_truth": "OUT_OF_CATALOG:side_plank",
+        "arm_b_top1": "plank",
+        "arm_b_top1_score": 0.808564,
+        "arm_b_top3": [
+          {
+            "label": "plank",
+            "score": 0.808564
+          },
+          {
+            "label": "push-up",
+            "score": 0.190943
+          },
+          {
+            "label": "incline bench press",
+            "score": 0.000221
+          }
+        ],
+        "b_plank_rank_in_top3": 1,
+        "b_plank_score": 0.808564,
+        "arm_a_decision": "ABSTAIN_UNKNOWN",
+        "arm_a_predicted": null,
+        "arm_d_decision": "PREDICT",
+        "arm_d_predicted": "plank",
+        "arm_d_top3": [
+          {
+            "label": "plank",
+            "score": 0.8086
+          },
+          {
+            "label": "push-up",
+            "score": 0.1909
+          },
+          {
+            "label": "incline bench press",
+            "score": 0.0002
+          }
+        ],
+        "d_followed_b_top1": true,
+        "d_picked_b_rank": 1,
+        "d_mirrored_b_top3_numeric_scores": true
+      },
+      {
+        "case_id": "extdev-038",
+        "source_group": "fitcoco_src_0101",
+        "ground_truth": "OUT_OF_CATALOG:side_plank",
+        "arm_b_top1": "push-up",
+        "arm_b_top1_score": 0.655777,
+        "arm_b_top3": [
+          {
+            "label": "push-up",
+            "score": 0.655777
+          },
+          {
+            "label": "plank",
+            "score": 0.305139
+          },
+          {
+            "label": "t bar row",
+            "score": 0.034617
+          }
+        ],
+        "b_plank_rank_in_top3": 2,
+        "b_plank_score": 0.305139,
+        "arm_a_decision": "ABSTAIN_UNKNOWN",
+        "arm_a_predicted": null,
+        "arm_d_decision": "PREDICT",
+        "arm_d_predicted": "plank",
+        "arm_d_top3": [
+          {
+            "label": "plank",
+            "score": 0.6558
+          },
+          {
+            "label": "push-up",
+            "score": 0.3051
+          },
+          {
+            "label": "t bar row",
+            "score": 0.0346
+          }
+        ],
+        "d_followed_b_top1": false,
+        "d_picked_b_rank": 2,
+        "d_mirrored_b_top3_numeric_scores": true
+      }
+    ],
+    "oocContingencyByClassAndBPlankStratum": {
+      "other_ooc::b_plank_absent_from_top3": {
+        "total": 7,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 6,
+        "d_defer_ambiguous": 1
+      },
+      "other_ooc::b_plank_rank1": {
+        "total": 3,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 3,
+        "d_defer_ambiguous": 0
+      },
+      "other_ooc::b_plank_rank2_3_ge_0.20": {
+        "total": 4,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 4,
+        "d_defer_ambiguous": 0
+      },
+      "other_ooc::b_plank_rank2_3_lt_0.20": {
+        "total": 16,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 12,
+        "d_defer_ambiguous": 4
+      },
+      "side_plank::b_plank_absent_from_top3": {
+        "total": 2,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 1,
+        "d_defer_ambiguous": 1
+      },
+      "side_plank::b_plank_rank1": {
+        "total": 3,
+        "a_false_accept": 0,
+        "d_false_accept": 3,
+        "d_abstain_unknown": 0,
+        "d_defer_ambiguous": 0
+      },
+      "side_plank::b_plank_rank2_3_ge_0.20": {
+        "total": 2,
+        "a_false_accept": 0,
+        "d_false_accept": 2,
+        "d_abstain_unknown": 0,
+        "d_defer_ambiguous": 0
+      },
+      "side_plank::b_plank_rank2_3_lt_0.20": {
+        "total": 3,
+        "a_false_accept": 0,
+        "d_false_accept": 0,
+        "d_abstain_unknown": 3,
+        "d_defer_ambiguous": 0
+      }
+    }
+  },
+  "externalDevOfflineSimulations": {
+    "P1_INDEPENDENT_FIRST_LOCK_UNKNOWN": {
+      "simulationKind": "OFFLINE_SIMULATION_FROM_SAVED_OUTPUTS_ONLY",
+      "isNewLiveEvaluation": false,
+      "accuracyImprovementClaimAllowed": false,
+      "newPromptEvaluatedLive": false,
+      "policyName": "P1_INDEPENDENT_FIRST_LOCK_UNKNOWN",
+      "warning": "Offline replay of saved A/B/D outputs ONLY; CANNOT measure unseen Reconcile prompt wording and MUST NOT be used to claim live accuracy improvement without a new dev/holdout run.",
+      "routingCounts": {
+        "totalCases": 70,
+        "stage2SkippedConsensus": 11,
+        "stage2BlockedLockUnknown": 36,
+        "stage2EscalatedToSavedDProxy": 23
+      },
+      "metrics": {
+        "known_correct_top1_count": 28,
+        "known_cases": 30,
+        "known_top1_accuracy": 0.9333333333333333,
+        "known_coverage": 0.9333333333333333,
+        "known_selective_accuracy": 1.0,
+        "out_of_catalog_cases": 40,
+        "out_of_catalog_false_acceptance_rate": 0.0
+      },
+      "differencesVsSavedArmD": [
+        {
+          "case_id": "extdev-002",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-004",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+          "saved_d": "DEFER_AMBIGUOUS:None",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-013",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:child_pose",
+          "saved_d": "DEFER_AMBIGUOUS:None",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-021",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-022",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-030",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-031",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:superman",
+          "saved_d": "DEFER_AMBIGUOUS:None",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-038",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-067",
+          "evaluability": "OUT_OF_CATALOG",
+          "ground_truth": "OUT_OF_CATALOG:side_plank",
+          "saved_d": "DEFER_AMBIGUOUS:None",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "extdev-069",
+          "evaluability": "KNOWN_IN_CATALOG",
+          "ground_truth": "squat",
+          "saved_d": "PREDICT:squat",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        }
+      ]
+    },
+    "P2_INDEPENDENT_FIRST_DISAGREEMENT_RECONCILE": {
+      "simulationKind": "OFFLINE_SIMULATION_FROM_SAVED_OUTPUTS_ONLY",
+      "isNewLiveEvaluation": false,
+      "accuracyImprovementClaimAllowed": false,
+      "newPromptEvaluatedLive": false,
+      "policyName": "P2_INDEPENDENT_FIRST_DISAGREEMENT_RECONCILE",
+      "warning": "Offline replay of saved A/B/D outputs ONLY; CANNOT measure unseen Reconcile prompt wording and MUST NOT be used to claim live accuracy improvement without a new dev/holdout run.",
+      "routingCounts": {
+        "totalCases": 70,
+        "stage2SkippedConsensus": 11,
+        "stage2BlockedLockUnknown": 0,
+        "stage2EscalatedToSavedDProxy": 59
+      },
+      "metrics": {
+        "known_correct_top1_count": 29,
+        "known_cases": 30,
+        "known_top1_accuracy": 0.9666666666666667,
+        "known_coverage": 0.9666666666666667,
+        "known_selective_accuracy": 1.0,
+        "out_of_catalog_cases": 40,
+        "out_of_catalog_false_acceptance_rate": 0.125
+      },
+      "differencesVsSavedArmD": []
+    }
+  },
+  "internalPilotOfflineSimulations": {
+    "P1_INDEPENDENT_FIRST_LOCK_UNKNOWN": {
+      "simulationKind": "OFFLINE_SIMULATION_FROM_SAVED_OUTPUTS_ONLY",
+      "isNewLiveEvaluation": false,
+      "accuracyImprovementClaimAllowed": false,
+      "newPromptEvaluatedLive": false,
+      "policyName": "P1_INDEPENDENT_FIRST_LOCK_UNKNOWN",
+      "warning": "Offline replay of saved A/B/D outputs ONLY; CANNOT measure unseen Reconcile prompt wording and MUST NOT be used to claim live accuracy improvement without a new dev/holdout run.",
+      "routingCounts": {
+        "totalCases": 66,
+        "stage2SkippedConsensus": 38,
+        "stage2BlockedLockUnknown": 5,
+        "stage2EscalatedToSavedDProxy": 23
+      },
+      "metrics": {
+        "known_correct_top1_count": 54,
+        "known_cases": 66,
+        "known_top1_accuracy": 0.8181818181818182,
+        "known_coverage": 0.8787878787878788,
+        "known_selective_accuracy": 0.9310344827586207,
+        "out_of_catalog_cases": 0,
+        "out_of_catalog_false_acceptance_rate": null
+      },
+      "differencesVsSavedArmD": [
+        {
+          "case_id": "pilot-019",
+          "evaluability": "KNOWN_IN_CATALOG",
+          "ground_truth": "hip thrust",
+          "saved_d": "PREDICT:hip thrust",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "pilot-030",
+          "evaluability": "KNOWN_IN_CATALOG",
+          "ground_truth": "lateral raise",
+          "saved_d": "PREDICT:lateral raise",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        },
+        {
+          "case_id": "pilot-039",
+          "evaluability": "KNOWN_IN_CATALOG",
+          "ground_truth": "plank",
+          "saved_d": "PREDICT:plank",
+          "simulated_policy": "ABSTAIN_UNKNOWN:None",
+          "route_reason": "LOCK_INDEPENDENT_ABSTAIN_UNKNOWN"
+        }
+      ]
+    },
+    "P2_INDEPENDENT_FIRST_DISAGREEMENT_RECONCILE": {
+      "simulationKind": "OFFLINE_SIMULATION_FROM_SAVED_OUTPUTS_ONLY",
+      "isNewLiveEvaluation": false,
+      "accuracyImprovementClaimAllowed": false,
+      "newPromptEvaluatedLive": false,
+      "policyName": "P2_INDEPENDENT_FIRST_DISAGREEMENT_RECONCILE",
+      "warning": "Offline replay of saved A/B/D outputs ONLY; CANNOT measure unseen Reconcile prompt wording and MUST NOT be used to claim live accuracy improvement without a new dev/holdout run.",
+      "routingCounts": {
+        "totalCases": 66,
+        "stage2SkippedConsensus": 38,
+        "stage2BlockedLockUnknown": 0,
+        "stage2EscalatedToSavedDProxy": 28
+      },
+      "metrics": {
+        "known_correct_top1_count": 57,
+        "known_cases": 66,
+        "known_top1_accuracy": 0.8636363636363636,
+        "known_coverage": 0.9242424242424242,
+        "known_selective_accuracy": 0.9344262295081968,
+        "out_of_catalog_cases": 0,
+        "out_of_catalog_false_acceptance_rate": null
+      },
+      "differencesVsSavedArmD": []
+    }
+  }
+}

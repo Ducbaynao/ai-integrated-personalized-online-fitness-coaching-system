@@ -1,3 +1,7 @@
+# GymStar implementation checkpoints — đọc theo thời điểm
+
+> Điều hướng hiện hành03/12/2026: [GymStar canonical](../06-ui-ux/references/gymstar-prototype-reference.md) xác định prototype/import/coverage và quyết định visual mới. Các checkpoint, source SHA, audit, NOT RUN, API gap, “chưa QA duyệt”, “chỉ preview” và gate/Git instructions bên dưới là lịch sử tại mốc được ghi, không tự mô tả mọi checkout/runtime hiện tại hoặc ghi đè chỉ dẫn mới của owner. Giữ nguyên evidence; không coi phần đã code là VERIFIED. UI font system đã thay baseline Be Vietnam Pro, nhưng PDF font nhúng và audit cũ được giữ riêng.
+
 ## Tiếp tục sau nghiệm thu #203–#207 — 01/12/2026
 
 ### Phản hồi QA mobile sau #210: Back InBody / thước cân

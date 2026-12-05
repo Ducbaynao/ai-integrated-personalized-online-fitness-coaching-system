@@ -1,5 +1,7 @@
 # Admin Screen Specifications
 
+[GymStar canonical](../references/gymstar-prototype-reference.md) chưa có Admin HTML trong tập entry/import đã kiểm. Các flow/screen dưới là product specs; dùng shared light palette/system typography với desktop density, tables/sidebar và permission-scoped actions. Không suy Student prototype bao phủ Admin hoặc hạ điều kiện authority để giống mock.
+
 ## AD-01 Dashboard
 
 Layout desktop có sidebar và top bar. Hàng đầu là Action Required: trainer applications, moderation cases, failed AI runs, degraded integrations, content review và incidents. Platform/AI/System metrics nằm sau. Widget chỉ xuất hiện khi Admin có permission.

@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   titleBlock: { flex: 1, gap: 2 },
   sub: { ...typography.bodySmall, color: '#777488' },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs, marginTop: 2 },
-  number: { fontFamily: fontFamily.bold, fontSize: 28, lineHeight: 34, color: '#25223A' },
+  number: { fontFamily: fontFamily.bold, fontWeight: '700', fontSize: 28, lineHeight: 34, color: '#25223A' },
   unit: { ...typography.bodySmall, color: '#777488' },
   emptyValue: { ...typography.h3, color: '#777488', marginTop: spacing.xs },
   observedMeta: { ...typography.caption, color: '#8E8B9D', marginTop: 2 },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  trendText: { ...typography.caption, fontFamily: fontFamily.semiBold, color: colors.brand[700] },
+  trendText: { ...typography.caption, fontFamily: fontFamily.semiBold, fontWeight: '600', color: colors.brand[700] },
   chartWrap: { marginTop: spacing.xs },
   emptyChartBox: {
     backgroundColor: '#FAF9FD',

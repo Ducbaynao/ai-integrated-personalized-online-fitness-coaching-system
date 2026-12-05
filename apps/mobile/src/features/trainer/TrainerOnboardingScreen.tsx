@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
     textDecorationLine: 'underline',
   },
 });

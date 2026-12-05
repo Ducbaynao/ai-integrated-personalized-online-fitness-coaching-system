@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' }, slot: { width: '14.285714%', height: 46, padding: 2 },
   weekday: { width: '14.285714%', textAlign: 'center', ...typography.caption, color: colors.neutral[500] },
   day: { flex: 1, borderWidth: 1, borderColor: colors.neutral[200], borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.neutral[900] },
-  planned: { backgroundColor: colors.dashboard.plannedSoft, borderColor: '#FFD8DC' }, plannedText: { color: colors.dashboard.planned, fontFamily: fontFamily.bold },
+  number: { fontFamily: fontFamily.medium, fontWeight: '500', fontSize: 14, color: colors.neutral[900] },
+  planned: { backgroundColor: colors.dashboard.plannedSoft, borderColor: '#FFD8DC' }, plannedText: { color: colors.dashboard.planned, fontFamily: fontFamily.bold, fontWeight: '700' },
   today: { borderColor: colors.brand[600], borderWidth: 2 }, selected: { borderColor: colors.brand[300], borderWidth: 2 },
   note: { ...typography.caption, color: colors.neutral[500], textAlign: 'center' },
 });

@@ -79,7 +79,7 @@ export function HomeScheduleTimeline({ occurrences, actor, timezone, date, now, 
 const styles = StyleSheet.create({
   agenda: { borderRadius: 19, borderWidth: 1, borderColor: colors.dashboard.timelineBorder, backgroundColor: colors.neutral[0], overflow: 'hidden' },
   heading: { padding: 18, borderBottomWidth: 1, borderColor: colors.neutral[200], backgroundImage: `linear-gradient(100deg, ${colors.brand[50]}, ${colors.neutral[0]})` },
-  headingText: { fontFamily: fontFamily.semiBold, fontSize: 15, color: colors.neutral[900] }, content: { paddingHorizontal: 15, paddingTop: 24, paddingBottom: 19 },
+  headingText: { fontFamily: fontFamily.semiBold, fontWeight: '600', fontSize: 15, color: colors.neutral[900] }, content: { paddingHorizontal: 15, paddingTop: 24, paddingBottom: 19 },
   row: { flexDirection: 'row', gap: 8, paddingBottom: 19 }, timeColumn: { width: 45, paddingTop: 15, alignItems: 'center' }, time: { ...typography.caption, fontSize: 10, color: colors.neutral[500], backgroundColor: colors.neutral[0] },
   plan: { flex: 1, minWidth: 0, backgroundColor: colors.dashboard.timeline, borderWidth: 1, borderColor: colors.dashboard.timelineBorder, borderRadius: 15, padding: 12 },
   planTitle: { ...typography.label, color: colors.neutral[700] }, meta: { ...typography.caption, color: colors.neutral[500], marginTop: 4 },
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
   note: { ...typography.bodySmall, color: colors.neutral[500] }, mealNote: { ...typography.bodySmall, color: colors.neutral[500], textAlign: 'center', paddingVertical: 12 },
   retry: { minHeight: 44, minWidth: 44, justifyContent: 'center' }, link: { ...typography.label, color: colors.brand[600] },
   track: { position: 'absolute', left: 22, width: 2, backgroundColor: colors.dashboard.timelineBorder }, fill: { width: 2, backgroundColor: colors.brand[300] },
-  now: { position: 'absolute', left: 0, padding: 4, borderRadius: 6, backgroundColor: colors.brand[600], color: colors.neutral[0], fontFamily: fontFamily.semiBold, fontSize: 10 },
+  now: { position: 'absolute', left: 0, padding: 4, borderRadius: 6, backgroundColor: colors.brand[600], color: colors.neutral[0], fontFamily: fontFamily.semiBold, fontWeight: '600', fontSize: 10 },
 });

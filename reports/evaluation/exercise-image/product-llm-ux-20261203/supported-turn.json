@@ -1,0 +1,15 @@
+{
+  "turnId": "0760c809-c2cd-4806-82bc-44cddea06a1b",
+  "turnIndex": 1,
+  "aiRunId": "33e5763a-1f56-4f4b-b745-5245f4c1754f",
+  "userMessage": "Nhận diện ảnh bài tập",
+  "assistantMessage": "Ảnh cho thấy bài plank.",
+  "clarificationQuestion": null,
+  "resultType": "INFORMATION",
+  "reasonCode": "NONE",
+  "citations": [],
+  "proposalDraft": null,
+  "status": "SUCCEEDED",
+  "createdAt": "2026-12-02T21:13:16.598520200Z",
+  "attachedMediaId": "daf6f2c0-e40c-4068-b04b-7b75fe9cc4e1"
+}

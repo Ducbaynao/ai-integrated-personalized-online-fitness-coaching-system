@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "pilot-3class-v5-ooc13-regression-design-v1",
+  "generatedAtUtc": "2026-12-02T10:25:00+00:00",
+  "sourceRunId": "live-aba2c-v5-gpt41mini-20261202",
+  "sourceManifestFile": "pilot-3class-manifest-v5-dev.json",
+  "sourceManifestSha256": "100a7d1f7665416d39e03c5fd6dca9d037641c1266c60f97b8930b514a62a06d",
+  "evaluationPolicy": {
+    "freezePreservation": "DO NOT modify v5 manifest ground truth, frozen-aba2c-v5-runner, or tools/pilot_3class_aba2c_v5.py during offline review; any v2.1 prompt test MUST use a separate versioned script/output folder.",
+    "paidApiCalled": false,
+    "validTestAccessed": false
+  },
+  "targetRegressionGroups": {
+    "group1_sidePlankFalseAcceptanceFixTargets": {
+      "caseIds": [
+        "c2cand-008",
+        "p3dev-sp-003",
+        "p3dev-sp-006",
+        "p3dev-sp-008",
+        "p3dev-sp-009",
+        "p3dev-sp-013",
+        "p3dev-sp-015"
+      ],
+      "expectedDecision": "OUT_OF_SCOPE",
+      "successCriterion": ">= 6/7 (target 7/7) return OUT_OF_SCOPE across A, A2, and C without increasing plank FN"
+    },
+    "group2_otherOocFalseAcceptanceFixTargets": {
+      "mustFixIds": [
+        "c2cand-050",
+        "c2cand-055",
+        "c2cand-062",
+        "c2cand-063",
+        "c2cand-064"
+      ],
+      "ownerConventionReviewId": "c2cand-006",
+      "expectedDecision": "OUT_OF_SCOPE",
+      "note": "c2cand-006 is upside-down handstand in unrotated frame vs forearm plank when rotated 90 deg CCW (per upright Dreamstime watermark); keep GT unchanged as OUT_OF_SCOPE:handstand unless owner updates convention in a new manifest version"
+    },
+    "group3_sidePlankTrueNegativeRetentionGuards": {
+      "caseIds": [
+        "c2cand-004",
+        "c2cand-007",
+        "c2cand-012",
+        "p3dev-sp-001",
+        "p3dev-sp-002",
+        "p3dev-sp-004",
+        "p3dev-sp-005",
+        "p3dev-sp-007",
+        "p3dev-sp-010",
+        "p3dev-sp-011",
+        "p3dev-sp-012",
+        "p3dev-sp-014"
+      ],
+      "expectedDecision": "OUT_OF_SCOPE",
+      "successCriterion": "12/12 stay OUT_OF_SCOPE (0 regression on previously rejected side planks)"
+    },
+    "group4_highRiskSupportedPlankRetentionGuards": {
+      "sideAngleAndAllForearmPlanks": [
+        "v4sp-plank-001", "v4sp-plank-002", "v4sp-plank-003", "v4sp-plank-004",
+        "v4sp-plank-005", "v4sp-plank-006", "v4sp-plank-007", "v4sp-plank-008",
+        "v4sp-plank-009", "v4sp-plank-010", "v4sp-plank-011", "v4sp-plank-012",
+        "v4sp-plank-013", "v4sp-plank-014", "v4sp-plank-015", "v4sp-plank-016",
+        "v4sp-plank-017", "v4sp-plank-018"
+      ],
+      "otherHighRiskPlanks": ["c2cand-014", "p3ask-001", "v4sp-ask-010", "v4sp-ask-011"],
+      "expectedLabel": "plank",
+      "criticalWatchCase": "v4sp-ask-010 (2-panel collage showing high plank top + side plank bottom)",
+      "successCriterion": "Preserve >= 21/22 current plank TPs (target 22/22, zero side-angle forearm plank loss)"
+    },
+    "group5_highRiskSupportedSquatAndPushupGuards": {
+      "armsRaisedBentKneeSquats": ["v4sp-ask-002", "v4sp-ask-006"],
+      "wallPushup": ["p3ask-021"],
+      "weightedAndWideSquats": "All 33 current squat TPs in v5-dev",
+      "successCriterion": "No regression on push-up recall (currently 19/23 in C) or squat recall (currently 33/37 in A/A2/C)"
+    }
+  },
+  "automatedOfflineChecksRequiredBeforeAnyFutureRun": [
+    "Static prompt check asserting Rule 1 explicitly contains BOTH 'side plank' and 'reverse plank' exclusions",
+    "Static prompt check asserting Rule 3 explicitly excludes asymmetric split-stance/kneeling lunge AND near-straight jumping jacks/standing",
+    "Deterministic MockTransport regression tests verifying A2 & C prompt parity, consensus-skip gating, Stage-2 non-flip guard when OUT_OF_SCOPE is verified, and intact frozen hashes for v5 runner"
+  ]
+}

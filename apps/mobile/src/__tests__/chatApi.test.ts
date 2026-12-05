@@ -11,7 +11,7 @@ describe('B08 chat and in-app notification API', () => {
     await chatApi.conversation('period-conversation');
     await chatApi.messages('period-conversation', 3);
     await chatApi.notifications(4);
-    expect(request).toHaveBeenNthCalledWith(1, '/chat/conversations?page=2&size=20');
+    expect(request).toHaveBeenNthCalledWith(1, '/chat/conversations?page=2&size=20', {});
     expect(request).toHaveBeenNthCalledWith(2, '/chat/conversations/period-conversation');
     expect(request).toHaveBeenNthCalledWith(3, '/chat/conversations/period-conversation/messages?page=3&size=30');
     expect(request).toHaveBeenNthCalledWith(4, '/notifications/me?page=4&size=20');
@@ -73,4 +73,12 @@ describe('B08 chat and in-app notification API', () => {
     await expect(operation).rejects.toThrow('Phiên hội thoại đã thay đổi.'); expect(request).not.toHaveBeenCalled(); localFetch.mockRestore();
   });
 
+});
+
+it('passes the captured actor scope to coaching inbox reads and retries', async () => {
+  const shouldContinue = jest.fn(() => true);
+  await chatApi.conversations(2, {authEpoch: 9, capabilityEpoch: 4, shouldContinue});
+  expect(request).toHaveBeenLastCalledWith('/chat/conversations?page=2&size=20', {
+    expectedAuthEpoch: 9, expectedCapabilityEpoch: 4, shouldContinue,
+  });
 });

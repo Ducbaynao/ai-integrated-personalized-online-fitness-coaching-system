@@ -47,3 +47,11 @@ describe('resolveApiBaseUrl configuration tests', () => {
     expect(urlWeb).toBe('http://127.0.0.1:8080/api/v1');
   });
 });
+
+it('keeps local Web on its configured proxy when the native LAN endpoint changes', () => {
+  const web = 'http://localhost:18780/api/v1';
+  for (const lan of ['http://192.168.1.7:18780/api/v1', 'http://172.20.10.2:18780/api/v1']) {
+    expect(resolveApiBaseUrl(lan, 'web', web)).toBe(web);
+    expect(resolveApiBaseUrl(lan, 'ios', web)).toBe(lan);
+  }
+});

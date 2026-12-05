@@ -1,0 +1,25 @@
+import { getAuthSessionBinding, request } from './apiClient';
+export interface SocialPerson { id: string; displayName: string }
+export interface SocialConnection { id: string; person: SocialPerson; status: string; incoming: boolean; blockedByMe: boolean; version: number }
+export interface SocialThread { id: string; kind: 'DIRECT' | 'GROUP'; title: string; members: SocialPerson[]; sendAllowed: boolean; updatedAt: string; lastMessage: string | null; unread: number }
+export interface SocialMessage { contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean; id: string; senderId: string | null; senderName: string; body: string; sentAt: string; readCount: number; recipientCount: number }
+export interface SocialPage<T> { items: T[]; page: number; hasMore: boolean }
+function options(live: () => boolean) { const b = getAuthSessionBinding(); return { expectedAuthEpoch: b.authEpoch, expectedCapabilityEpoch: b.capabilityEpoch, shouldContinue: live }; }
+function read<T>(path: string, live: () => boolean) { return request<T>('/social-chat' + path, options(live)); }
+function write<T>(path: string, body: unknown, live: () => boolean) { return request<T>('/social-chat' + path, { ...options(live), method: 'POST', body, retryOn401: false }); }
+export const socialChatApi = {
+  people: (query: string, live: () => boolean) => read<SocialPerson[]>('/people?query=' + encodeURIComponent(query), live),
+  connections: (live: () => boolean) => read<SocialConnection[]>('/connections', live),
+  request: (body: { userId: string; commandKey: string }, live: () => boolean) => write<SocialConnection>('/connections', body, live),
+  decide: (id: string, body: { action: string; expectedVersion: number; commandKey: string }, live: () => boolean) => write<SocialConnection>(`/connections/${id}/decision`, body, live),
+  qr: (live: () => boolean) => write<{ publicCode: string; qrUri: string }>('/qr', {}, live),
+  resolve: (raw: string, live: () => boolean) => write<SocialPerson>('/qr/resolve', { raw }, live),
+  threads: (page: number, live: () => boolean) => read<SocialPage<SocialThread>>('/threads?page=' + page, live),
+  thread: (id: string, live: () => boolean) => read<SocialThread>('/threads/' + id, live),
+  open: (body: { userId: string; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/direct', body, live),
+  group: (body: { title: string; memberIds: string[]; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/group', body, live),
+  messages: (id: string, cursor: string | null, live: () => boolean) => read<SocialPage<SocialMessage> & {nextCursor: string | null}>(`/threads/${id}/messages` + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), live),
+  send: (id: string, body: { body: string; commandKey: string }, live: () => boolean) => write<SocialMessage>(`/threads/${id}/messages`, body, live),
+  markRead: (id: string, live: () => boolean) => write<{ read: boolean }>(`/threads/${id}/read`, {}, live),
+  leave: (id: string, commandKey: string, live: () => boolean) => write<{ left: boolean }>(`/threads/${id}/leave`, {commandKey}, live),
+};

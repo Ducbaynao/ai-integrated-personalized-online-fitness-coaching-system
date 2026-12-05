@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,13 +10,20 @@ import {
   View,
 } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { useAuth } from '@/features/auth/AuthContext';
-import { aiAgentApi } from '@/services/aiAgentApi';
+import {
+  AI_EXERCISE_IMAGE_MAX_BYTES,
+  AI_EXERCISE_IMAGE_MAX_DIMENSION,
+  AI_EXERCISE_IMAGE_MAX_PIXELS,
+  aiAgentApi,
+} from '@/services/aiAgentApi';
+import { ApiError } from '@/services/apiClient';
 import { countCodePoints, F01_QUESTION_MIN_LENGTH, F01_QUESTION_MAX_LENGTH } from '@/services/aiKnowledgeApi';
 import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
 
@@ -40,12 +48,99 @@ function generateClientUuid(): string {
 
 export function AiAgentConversationScreen(props: AiAgentConversationScreenProps = {}) {
   const { user, activeCapability } = useAuth();
+  const canUseStudentImageFeature =
+    Boolean(user?.capabilities?.hasStudentProfile) && activeCapability === 'STUDENT';
   const scopeKey = `${user?.id ?? 'anon'}:${activeCapability ?? 'none'}:${props.actorRole ?? 'STUDENT'}:${props.subjectId ?? 'self'}:${props.initialConversationId ?? 'new'}`;
-  return <AiAgentConversationInner key={scopeKey} currentUserId={user?.id} {...props} />;
+  return (
+    <AiAgentConversationInner
+      key={scopeKey}
+      currentUserId={user?.id}
+      canUseStudentImageFeature={canUseStudentImageFeature}
+      {...props}
+    />
+  );
 }
 
 interface AiAgentConversationInnerProps extends AiAgentConversationScreenProps {
   currentUserId?: string;
+  canUseStudentImageFeature: boolean;
+}
+
+interface SelectedExerciseImage {
+  uri: string;
+  fileName: string;
+  mimeType: 'image/jpeg' | 'image/png';
+  fileSize?: number;
+  uploadedMediaId?: string;
+}
+
+function validatePickedExerciseImage(
+  asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'fileName' | 'mimeType' | 'fileSize' | 'width' | 'height'>,
+): { ok: true; image: SelectedExerciseImage } | { ok: false; error: string } {
+  const rawName = (asset.fileName || asset.uri.split('/').pop() || 'exercise-image').trim();
+  const lowerName = rawName.toLowerCase();
+  const rawMime = asset.mimeType?.trim().toLowerCase();
+
+  if (
+    rawMime === 'image/heic' ||
+    rawMime === 'image/heif' ||
+    rawMime === 'image/webp' ||
+    /\.(heic|heif|webp)$/i.test(lowerName)
+  ) {
+    return {
+      ok: false,
+      error: 'Chỉ hỗ trợ ảnh JPEG hoặc PNG; không hỗ trợ định dạng HEIC/HEIF/WebP.',
+    };
+  }
+
+  let mimeType: 'image/jpeg' | 'image/png' | null = null;
+  if (rawMime === 'image/jpeg' || rawMime === 'image/jpg') {
+    mimeType = 'image/jpeg';
+  } else if (rawMime === 'image/png') {
+    mimeType = 'image/png';
+  } else if (!rawMime) {
+    if (/\.png$/i.test(lowerName)) mimeType = 'image/png';
+    else if (/\.jpe?g$/i.test(lowerName)) mimeType = 'image/jpeg';
+  }
+
+  if (!mimeType) {
+    return { ok: false, error: 'Vui lòng chọn ảnh định dạng JPEG hoặc PNG hợp lệ.' };
+  }
+
+  if (asset.fileSize !== undefined && asset.fileSize <= 0) {
+    return { ok: false, error: 'Tệp ảnh rỗng, vui lòng chọn ảnh khác.' };
+  }
+  if (asset.fileSize !== undefined && asset.fileSize > AI_EXERCISE_IMAGE_MAX_BYTES) {
+    return { ok: false, error: 'Ảnh vượt quá giới hạn tối đa 10 MB.' };
+  }
+  if (
+    typeof asset.width === 'number' &&
+    typeof asset.height === 'number' &&
+    asset.width > 0 &&
+    asset.height > 0 &&
+    (asset.width > AI_EXERCISE_IMAGE_MAX_DIMENSION ||
+      asset.height > AI_EXERCISE_IMAGE_MAX_DIMENSION ||
+      asset.width * asset.height > AI_EXERCISE_IMAGE_MAX_PIXELS)
+  ) {
+    return {
+      ok: false,
+      error: 'Kích thước ảnh vượt giới hạn an toàn (tối đa 4096×4096 / 16 MP).',
+    };
+  }
+
+  const normalizedName = /\.(jpe?g|png)$/i.test(rawName)
+    ? rawName
+    : `${rawName}.${mimeType === 'image/png' ? 'png' : 'jpg'}`;
+
+  return {
+    ok: true,
+    image: {
+      uri: asset.uri,
+      fileName: normalizedName,
+      mimeType,
+      fileSize: asset.fileSize,
+    },
+  };
 }
 
 function AiAgentConversationInner({
@@ -53,6 +148,7 @@ function AiAgentConversationInner({
   subjectId,
   actorRole = 'STUDENT',
   currentUserId,
+  canUseStudentImageFeature,
   onBack,
   onReviewProposal,
 }: AiAgentConversationInnerProps) {
@@ -63,12 +159,17 @@ function AiAgentConversationInner({
       ? 'TRAINER'
       : 'STUDENT';
   const effectiveSubjectId = effectiveActorRole === 'TRAINER' ? subjectId : undefined;
+  const canAttachExerciseImage =
+    effectiveActorRole === 'STUDENT' && !effectiveSubjectId && canUseStudentImageFeature;
 
   const [conversationId, setConversationId] = useState<string | null>(
     initialConversationId ?? null,
   );
   const [turns, setTurns] = useState<AiConversationTurn[]>([]);
   const [input, setInput] = useState('');
+  const [selectedImage, setSelectedImage] = useState<SelectedExerciseImage | null>(null);
+  const [pickingImage, setPickingImage] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(Boolean(initialConversationId));
@@ -84,13 +185,18 @@ function AiAgentConversationInner({
     message: string;
     operationKey: string;
     turnId: string;
+    mediaId?: string;
+    recoveryConversationId?: string;
   } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const activeTurnRef = useRef<{ conversationId: string; turnId: string } | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       abortRef.current?.abort();
     };
   }, []);
@@ -141,6 +247,9 @@ function AiAgentConversationInner({
     setConversationId(id ?? null);
     setTurns([]);
     setInput('');
+    setSelectedImage(null);
+    setUploadingImage(false);
+    setPickingImage(false);
     setError(null);
     setFailedRetry(null);
     setHistoryFailed(false);
@@ -148,9 +257,55 @@ function AiAgentConversationInner({
     setHistoryAttempt((value) => value + 1);
   };
 
-  const sendMessage = async (messageText: string, existingOperationKey?: string, existingTurnId?: string) => {
+  const handlePickExerciseImage = async () => {
+    if (!canAttachExerciseImage || pickingImage || sending || uploadingImage || loadingHistory || historyFailed) {
+      return;
+    }
+    setPickingImage(true);
+    setError(null);
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: false,
+        quality: 1,
+      });
+      if (!mountedRef.current || picked.canceled || !picked.assets?.[0]) {
+        return;
+      }
+      const checked = validatePickedExerciseImage(picked.assets[0]);
+      if (!checked.ok) {
+        setError(checked.error);
+        return;
+      }
+      // Changing or replacing the image starts a fresh request identity rather than reusing an old operationKey.
+      setFailedRetry(null);
+      setSelectedImage(checked.image);
+    } catch {
+      if (mountedRef.current) {
+        setError('Không thể truy cập thư viện ảnh lúc này. Vui lòng thử lại.');
+      }
+    } finally {
+      if (mountedRef.current) {
+        setPickingImage(false);
+      }
+    }
+  };
+
+  const handleRemoveImage = () => {
+    if (sending || uploadingImage) return;
+    setSelectedImage(null);
+    setFailedRetry(null);
+    setError(null);
+  };
+
+  const sendMessage = async (
+    messageText: string,
+    existingOperationKey?: string,
+    existingTurnId?: string,
+    existingMediaId?: string,
+  ) => {
     const trimmed = messageText.trim();
-    if (!trimmed || sending || loadingHistory || historyFailed) return;
+    if (!trimmed || sending || uploadingImage || loadingHistory || historyFailed) return;
     const length = countCodePoints(trimmed);
     if (length < F01_QUESTION_MIN_LENGTH || length > F01_QUESTION_MAX_LENGTH) {
       setError(`Câu hỏi cần từ ${F01_QUESTION_MIN_LENGTH} đến ${F01_QUESTION_MAX_LENGTH} ký tự.`);
@@ -167,8 +322,43 @@ function AiAgentConversationInner({
     const controller = new AbortController();
     abortRef.current = controller;
 
+    let resolvedMediaId = existingMediaId;
+    let activeConvId = conversationId;
+
     try {
-      let activeConvId = conversationId;
+      if (!resolvedMediaId && selectedImage) {
+        if (!canAttachExerciseImage) {
+          setError('Chỉ tài khoản học viên tự hỏi đáp mới có thể đính kèm ảnh bài tập.');
+          return;
+        }
+        if (selectedImage.uploadedMediaId) {
+          resolvedMediaId = selectedImage.uploadedMediaId;
+        } else {
+          setUploadingImage(true);
+          try {
+            const uploaded = await aiAgentApi.uploadExerciseImage(
+              {
+                fileUri: selectedImage.uri,
+                fileName: selectedImage.fileName,
+                mimeType: selectedImage.mimeType,
+              },
+              controller.signal,
+            );
+            if (!mountedRef.current || controller.signal.aborted) return;
+            resolvedMediaId = uploaded.mediaId;
+            setSelectedImage((prev) =>
+              prev && prev.uri === selectedImage.uri
+                ? { ...prev, uploadedMediaId: uploaded.mediaId }
+                : prev,
+            );
+          } finally {
+            if (mountedRef.current) {
+              setUploadingImage(false);
+            }
+          }
+        }
+      }
+
       if (!activeConvId) {
         const created = await aiAgentApi.createConversation({
           actorRole: effectiveActorRole,
@@ -176,7 +366,7 @@ function AiAgentConversationInner({
           title: trimmed.slice(0, 60),
         });
         activeConvId = created.conversationId;
-        if (controller.signal.aborted) return;
+        if (!mountedRef.current || controller.signal.aborted) return;
         setConversationId(activeConvId);
       }
       activeTurnRef.current = { conversationId: activeConvId, turnId: clientTurnId };
@@ -184,22 +374,57 @@ function AiAgentConversationInner({
       const turn = await aiAgentApi.sendTurn(activeConvId, trimmed, controller.signal, {
         turnId: clientTurnId,
         operationKey,
+        ...(resolvedMediaId ? { mediaId: resolvedMediaId } : {}),
       });
-      if (controller.signal.aborted) return;
+      if (!mountedRef.current || controller.signal.aborted) return;
       setTurns((prev) => [...prev.filter((item) => item.turnId !== turn.turnId), turn]);
       setInput('');
+      setSelectedImage(null);
     } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') {
+      if (!mountedRef.current) return;
+      if (
+        controller.signal.aborted ||
+        (err instanceof Error && err.name === 'AbortError') ||
+        (typeof err === 'object' &&
+          err !== null &&
+          'name' in err &&
+          (err as { name?: unknown }).name === 'AbortError')
+      ) {
         setError('Đã hủy lượt hỏi đáp hiện tại.');
+      } else if (err instanceof ApiError && err.status === 409) {
+        setError('Xung đột mã yêu cầu (409): nội dung hoặc ảnh khác lượt trước. Vui lòng gửi lại như một lượt mới.');
+        setFailedRetry(null);
+      } else if (err instanceof ApiError && (err.status === 503 || err.status === 403) && (selectedImage || resolvedMediaId)) {
+        setError('Tính năng nhận diện ảnh hiện đang tắt hoặc chưa được cấp quyền. Bạn có thể bỏ ảnh để tiếp tục hỏi đáp văn bản.');
+        if (!controller.signal.aborted && resolvedMediaId) {
+          setFailedRetry({
+            message: trimmed,
+            operationKey,
+            turnId: clientTurnId,
+            mediaId: resolvedMediaId,
+            recoveryConversationId: activeConvId ?? undefined,
+          });
+        }
+      } else if (err instanceof Error && (selectedImage && !resolvedMediaId)) {
+        setError(err.message || 'Không thể tải ảnh lên. Vui lòng thử lại hoặc chọn ảnh khác.');
       } else {
         setError('Không thể xử lý yêu cầu lúc này. Vui lòng thử lại.');
         if (controller.signal.aborted) return;
-        setFailedRetry({ message: trimmed, operationKey, turnId: clientTurnId });
+        setFailedRetry({
+          message: trimmed,
+          operationKey,
+          turnId: clientTurnId,
+          ...(resolvedMediaId ? { mediaId: resolvedMediaId } : {}),
+          ...(activeConvId ? { recoveryConversationId: activeConvId } : {}),
+        });
       }
     } finally {
       abortRef.current = null;
       activeTurnRef.current = null;
-      setSending(false);
+      if (mountedRef.current) {
+        setUploadingImage(false);
+        setSending(false);
+      }
     }
   };
 
@@ -207,7 +432,23 @@ function AiAgentConversationInner({
 
   const handleRetry = () => {
     if (!failedRetry) return;
-    void sendMessage(failedRetry.message, failedRetry.operationKey, failedRetry.turnId);
+    void sendMessage(
+      failedRetry.message,
+      failedRetry.operationKey,
+      failedRetry.turnId,
+      failedRetry.mediaId,
+    );
+  };
+
+  const handleRecoverFromHistory = () => {
+    const targetConvId = failedRetry?.recoveryConversationId ?? conversationId;
+    if (!targetConvId || sending) return;
+    setLoadingHistory(true);
+    setHistoryFailed(false);
+    setError(null);
+    setFailedRetry(null);
+    setSelectedConversationId(targetConvId);
+    setHistoryAttempt((value) => value + 1);
   };
 
   const handleCancel = () => {
@@ -223,7 +464,7 @@ function AiAgentConversationInner({
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <View style={styles.headerRow}>
           {onBack && (
-            <Pressable accessibilityRole="button" onPress={onBack}>
+            <Pressable accessibilityRole="button" onPress={onBack} style={styles.historyButton}>
               <Text style={[typography.caption, { color: theme.primary }]}>Quay lại</Text>
             </Pressable>
           )}
@@ -300,6 +541,14 @@ function AiAgentConversationInner({
         {turns.map((turn) => (
           <View key={turn.turnId} style={{ gap: spacing.xs }}>
             <View style={[styles.userBubble, { backgroundColor: theme.primary }]}>
+              {turn.attachedMediaId && (
+                <Text
+                  testID={`turn-attached-media-${turn.turnId}`}
+                  style={[typography.caption, { color: theme.textOnPrimary, marginBottom: 4 }]}
+                >
+                  Đã đính kèm ảnh bài tập
+                </Text>
+              )}
               <Text style={[typography.body, { color: theme.textOnPrimary }]}>{turn.userMessage}</Text>
             </View>
 
@@ -318,13 +567,36 @@ function AiAgentConversationInner({
                   Yêu cầu bị từ chối theo chính sách an toàn ({turn.reasonCode ?? 'BLOCKED'}).
                 </Text>
               ) : turn.resultType === 'INSUFFICIENT_DATA' ? (
-                <Text style={[typography.body, { color: theme.textSecondary }]}>
-                  Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.
+                <Text
+                  style={[
+                    typography.body,
+                    { color: turn.status === 'FAILED' ? theme.dangerText : theme.textSecondary },
+                  ]}
+                >
+                  {turn.reasonCode === 'TIMEOUT'
+                    ? (turn.attachedMediaId && turn.assistantMessage) || 'Hết thời gian xử lý yêu cầu. Vui lòng thử lại sau.'
+                    : turn.status === 'FAILED' || turn.reasonCode === 'PROVIDER_ERROR'
+                      ? (turn.attachedMediaId && turn.assistantMessage) || 'Hệ thống phân tích đang quá tải hoặc gặp gián đoạn kỹ thuật. Vui lòng thử lại sau.'
+                      : 'Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.'}
                 </Text>
               ) : (
                 <Text style={[typography.body, { color: theme.textPrimary }]}>
                   {turn.assistantMessage ?? ''}
                 </Text>
+              )}
+
+              {turn.attachedMediaId && turn.resultType === 'INFORMATION' && (
+                <View
+                  testID={`image-recognition-limits-${turn.turnId}`}
+                  style={[styles.limitsBox, { borderColor: theme.border, backgroundColor: theme.canvas }]}
+                >
+                  <Text style={[typography.caption, { color: theme.textSecondary }]}>
+                    Gửi ảnh để nhận diện tên bài tập và biến thể. Nếu ảnh chưa đủ dấu hiệu, trợ lý sẽ đề nghị bạn gửi ảnh khác.
+                  </Text>
+                  <Text style={[typography.caption, { color: theme.textSecondary }]}>
+                    Không đánh giá kỹ thuật, đếm số lần tập hoặc tự ghi nhận buổi tập/giáo án từ ảnh này.
+                  </Text>
+                </View>
               )}
 
               {turn.citations.length > 0 && (
@@ -367,9 +639,14 @@ function AiAgentConversationInner({
           <View style={styles.loadingRow}>
             <ActivityIndicator size="small" color={theme.primary} />
             <Text style={[typography.caption, { color: theme.textSecondary }]}>
-              Đang kiểm tra dữ liệu và nguồn...
+              {uploadingImage ? 'Đang tải ảnh lên...' : 'Đang kiểm tra dữ liệu và nguồn...'}
             </Text>
-            <Pressable accessibilityRole="button" onPress={handleCancel}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Hủy lượt hỏi đáp hiện tại"
+              onPress={handleCancel}
+              style={styles.inlineActionBtn}
+            >
               <Text style={[typography.caption, { color: theme.dangerText }]}>Hủy</Text>
             </Pressable>
           </View>
@@ -377,19 +654,39 @@ function AiAgentConversationInner({
 
         {error && (
           <View style={styles.errorRow}>
-            <Text style={[typography.caption, { color: theme.dangerText }]}>{error}</Text>
+            <Text style={[typography.caption, { color: theme.dangerText, flexShrink: 1 }]}>{error}</Text>
             {failedRetry && (
-              <Pressable accessibilityRole="button" onPress={handleRetry}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Thử lại lượt hỏi đáp"
+                onPress={handleRetry}
+                style={styles.inlineActionBtn}
+              >
                 <Text style={[typography.caption, { color: theme.primary }]}>Thử lại</Text>
               </Pressable>
             )}
+            {failedRetry?.recoveryConversationId && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Đồng bộ lịch sử hội thoại"
+                onPress={handleRecoverFromHistory}
+                style={styles.inlineActionBtn}
+              >
+                <Text style={[typography.caption, { color: theme.primary }]}>Kiểm tra lịch sử</Text>
+              </Pressable>
+            )}
             {historyFailed && (
-              <Pressable accessibilityRole="button" onPress={() => {
-                setLoadingHistory(true);
-                setHistoryFailed(false);
-                setError(null);
-                setHistoryAttempt((value) => value + 1);
-              }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Thử tải lại lịch sử"
+                onPress={() => {
+                  setLoadingHistory(true);
+                  setHistoryFailed(false);
+                  setError(null);
+                  setHistoryAttempt((value) => value + 1);
+                }}
+                style={styles.inlineActionBtn}
+              >
                 <Text style={[typography.caption, { color: theme.primary }]}>Thử tải lại</Text>
               </Pressable>
             )}
@@ -397,22 +694,92 @@ function AiAgentConversationInner({
         )}
       </ScrollView>
 
+      {canAttachExerciseImage && selectedImage && (
+        <View
+          testID="exercise-image-preview-card"
+          style={[styles.previewCard, { borderTopColor: theme.border, backgroundColor: theme.surface }]}
+        >
+          <Image
+            source={{ uri: selectedImage.uri }}
+            accessibilityLabel="Xem trước ảnh bài tập đã chọn"
+            style={[styles.previewThumb, { borderColor: theme.border }]}
+          />
+          <View style={styles.previewMeta}>
+            <Text numberOfLines={1} style={[typography.caption, { color: theme.textPrimary }]}>
+              {selectedImage.fileName}
+            </Text>
+            <Text style={[typography.caption, { color: theme.textSecondary }]}>
+              {uploadingImage
+                ? 'Đang tải ảnh lên...'
+                : selectedImage.uploadedMediaId
+                  ? 'Đã tải ảnh sẵn sàng'
+                  : 'Sẵn sàng tải lên (JPEG/PNG ≤ 10 MB)'}
+            </Text>
+            {!input.trim() && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Điền nhanh câu hỏi nhận diện bài tập"
+                disabled={sending || uploadingImage}
+                onPress={() => setInput('Đây là bài tập gì trong ảnh?')}
+                style={[styles.quickPromptChip, { borderColor: theme.border }]}
+              >
+                <Text style={[typography.caption, { color: theme.primary }]}>
+                  Điền gợi ý: Đây là bài tập gì?
+                </Text>
+              </Pressable>
+            )}
+          </View>
+          <View style={styles.previewActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Đổi ảnh bài tập khác"
+              disabled={sending || uploadingImage || pickingImage}
+              onPress={handlePickExerciseImage}
+              style={styles.inlineActionBtn}
+            >
+              <Text style={[typography.caption, { color: theme.primary }]}>Đổi ảnh</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bỏ ảnh bài tập đã chọn"
+              disabled={sending || uploadingImage}
+              onPress={handleRemoveImage}
+              style={styles.inlineActionBtn}
+            >
+              <Text style={[typography.caption, { color: theme.dangerText }]}>Bỏ ảnh</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
       <View style={[styles.composer, { borderTopColor: theme.border, backgroundColor: theme.surface }]}>
+        {canAttachExerciseImage && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Chọn ảnh bài tập JPEG hoặc PNG"
+            disabled={sending || uploadingImage || pickingImage || loadingHistory || historyFailed || showHistory}
+            onPress={handlePickExerciseImage}
+            style={[styles.attachBtn, { borderColor: theme.border }]}
+          >
+            <Text style={[typography.caption, { color: theme.primary }]}>Ảnh</Text>
+          </Pressable>
+        )}
         <TextInput
           value={input}
           onChangeText={setInput}
           placeholder="Nhập câu hỏi..."
           placeholderTextColor={theme.textSecondary}
           style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-          editable={!sending && !loadingHistory && !historyFailed && !showHistory}
+          editable={!sending && !uploadingImage && !loadingHistory && !historyFailed && !showHistory}
         />
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Gửi câu hỏi"
           onPress={handleSend}
-          disabled={sending || loadingHistory || historyFailed || showHistory || !input.trim()}
+          disabled={sending || uploadingImage || loadingHistory || historyFailed || showHistory || !input.trim()}
           style={[
             styles.sendBtn,
-            { backgroundColor: sending || !input.trim() ? theme.border : theme.primary },
+            { backgroundColor: sending || uploadingImage || !input.trim() ? theme.border : theme.primary },
           ]}
         >
           <Text style={[typography.caption, { color: theme.textOnPrimary }]}>Gửi</Text>
@@ -468,8 +835,63 @@ const styles = StyleSheet.create({
   },
   errorRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
+  },
+  inlineActionBtn: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+  },
+  limitsBox: {
+    marginTop: spacing.xs,
+    padding: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    gap: 2,
+  },
+  previewCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderTopWidth: 1,
+    gap: spacing.sm,
+  },
+  previewThumb: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+  },
+  previewMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  previewActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  quickPromptChip: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    alignSelf: 'flex-start',
+    marginTop: 2,
+  },
+  attachBtn: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.sm,
   },
   composer: {
     flexDirection: 'row',
@@ -480,12 +902,17 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minHeight: 44,
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
   sendBtn: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,

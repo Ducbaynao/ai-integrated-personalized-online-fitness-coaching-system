@@ -446,7 +446,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                       proposal.proposedTitle !== (baseVersion?.title || currentGoal?.title)
                         ? themeColors.primary
                         : themeColors.textPrimary,
-                    fontFamily: proposal.proposedTitle ? fontFamily.bold : fontFamily.regular,
+                    fontFamily: proposal.proposedTitle ? fontFamily.bold : fontFamily.regular, fontWeight: proposal.proposedTitle ? '700' : '400',
                   },
                 ]}>
                 {proposal.proposedTitle || baseVersion?.title || currentGoal?.title || 'Không đổi'}
@@ -478,7 +478,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                       proposal.proposedDurationDays || proposal.proposedTargetDate
                         ? themeColors.primary
                         : themeColors.textPrimary,
-                    fontFamily: proposal.proposedDurationDays || proposal.proposedTargetDate ? fontFamily.bold : fontFamily.regular,
+                    fontFamily: proposal.proposedDurationDays || proposal.proposedTargetDate ? fontFamily.bold : fontFamily.regular, fontWeight: proposal.proposedDurationDays || proposal.proposedTargetDate ? '700' : '400',
                   },
                 ]}>
                 {proposal.proposedDurationDays
@@ -601,7 +601,7 @@ export function GoalProposalDetailScreen({ proposalId }: GoalProposalDetailScree
                     <Text
                       style={[
                         styles.metaVal,
-                        { color: themeColors.primary, fontFamily: fontFamily.bold },
+                        { color: themeColors.primary, fontFamily: fontFamily.bold, fontWeight: '700' },
                       ]}>
                       {tgt.targetValue !== null && tgt.targetValue !== undefined
                         ? withUnit(tgt.targetValue, tgt.unitCode, { metricCode: tgt.metricCode, symbol: tgt.unitSymbol })
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   screenTitle: {
     ...typography.h3,
@@ -854,18 +854,18 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   sourceBadge: {
     ...typography.caption,
   },
   reasonText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   decisionNoteText: {
     ...typography.caption,
-    fontFamily: fontFamily.mediumItalic,
+    fontFamily: fontFamily.mediumItalic, fontWeight: '500', fontStyle: 'italic',
     marginTop: spacing.xxs,
   },
   card: {
@@ -898,14 +898,14 @@ const styles = StyleSheet.create({
   },
   columnLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   columnValue: {
     ...typography.bodySmall,
   },
   emptySectionText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.regularItalic,
+    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   itemCard: {
     borderRadius: radius.md,
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   priorityBadge: {
     paddingHorizontal: spacing.xs,
@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
   },
   priorityText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   itemNotes: {
     ...typography.caption,
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
   acceptButtonText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   rejectButton: {
     minHeight: layout.minimumTouchTarget,
@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
   },
   rejectButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   primaryButton: {
     minHeight: layout.minimumTouchTarget,
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   modalOverlay: {
     flex: 1,
@@ -1017,11 +1017,11 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typography.caption,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   charCount: {
     ...typography.caption,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   noteInput: {
     borderWidth: 1,
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   modalConfirmText: {
     ...typography.label,
     color: '#FFFFFF',
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   errorActionRow: {
     flexDirection: 'row',
@@ -1079,6 +1079,6 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
 });

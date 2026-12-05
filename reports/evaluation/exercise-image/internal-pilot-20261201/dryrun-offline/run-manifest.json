@@ -1,0 +1,35 @@
+{
+  "runId": "dryrun-offline",
+  "generatedAtUtc": "2026-12-01T16:08:12.185665+00:00",
+  "gitHead": "521a77d",
+  "manifestPath": "reports\\evaluation\\exercise-image\\internal-pilot-20261201\\pilot-manifest.json",
+  "fixtureKind": "INTERNAL_PILOT_NOT_NEW_HOLDOUT",
+  "splitFilter": "dev",
+  "allowHoldout": false,
+  "liveApiEnabled": false,
+  "caseCount": 66,
+  "bootstrap": {
+    "seed": 20261201,
+    "iterations": 2000
+  },
+  "arms": {
+    "B": {
+      "modelId": "IMAGE-001",
+      "promptVersion": "classifier-closed-22-replay",
+      "loadMs": null,
+      "cArmMode": null
+    },
+    "A": {
+      "modelId": "mock-arm-a-vision-offline",
+      "promptVersion": "arm-a-v1",
+      "loadMs": null,
+      "cArmMode": null
+    },
+    "D": {
+      "modelId": "mock-arm-d-vision-offline",
+      "promptVersion": "arm-d-v1",
+      "loadMs": null,
+      "cArmMode": null
+    }
+  }
+}

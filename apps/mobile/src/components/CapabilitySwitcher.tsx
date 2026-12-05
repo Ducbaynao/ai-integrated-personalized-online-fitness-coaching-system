@@ -61,7 +61,7 @@ export function CapabilitySwitcher({ isDark: darkOverride }: { isDark?: boolean 
               color: isStudentActive
                 ? themeColors.textOnPrimary
                 : themeColors.textSecondary,
-              fontFamily: isStudentActive ? fontFamily.bold : fontFamily.medium,
+              fontFamily: isStudentActive ? fontFamily.bold : fontFamily.medium, fontWeight: isStudentActive ? '700' : '500',
             },
           ]}>
           Học viên
@@ -87,7 +87,7 @@ export function CapabilitySwitcher({ isDark: darkOverride }: { isDark?: boolean 
               color: isTrainerActive
                 ? themeColors.textOnPrimary
                 : themeColors.textSecondary,
-              fontFamily: isTrainerActive ? fontFamily.bold : fontFamily.medium,
+              fontFamily: isTrainerActive ? fontFamily.bold : fontFamily.medium, fontWeight: isTrainerActive ? '700' : '500',
             },
           ]}>
           Huấn luyện viên

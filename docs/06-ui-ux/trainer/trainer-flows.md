@@ -1,5 +1,7 @@
 # Trainer Flows
 
+Đọc [GymStar canonical](../references/gymstar-prototype-reference.md): index/unified-role có shell chung và presentation coaching; coach-dashboard/coach-students chỉ là coverage phụ một phần. Không thay shell bằng dashboard riêng hoặc suy mọi TR screen đã có mẫu. Màn thiếu mẫu dùng product specs/shared design system và ghi extension; authority vẫn theo hợp đồng bên dưới.
+
 ## 1. Trainer verification
 
 1. User tạo Trainer Profile (khuyến nghị giữ phân biệt rõ: `publicSlug` / "Định danh hồ sơ công khai" chỉ là định danh URL hồ sơ, **không** phải mã tìm kiếm để học viên thêm HLV và **không** tự động xác minh hay đưa HLV vào danh bạ học viên; mặc định onboarding giữ `acceptingStudents = false` cho đến khi HLV chủ động bật nhận học viên).

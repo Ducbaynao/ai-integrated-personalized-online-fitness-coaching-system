@@ -24,6 +24,13 @@ export interface AiProposalDraft {
   payload: Record<string, unknown>;
 }
 
+export interface UploadedAiExerciseImage {
+  mediaId: string;
+  sha256: string;
+  contentType: 'image/jpeg' | 'image/png';
+  sizeBytes: number;
+}
+
 export interface AiConversationTurn {
   turnId: string;
   turnIndex: number;
@@ -35,6 +42,7 @@ export interface AiConversationTurn {
   reasonCode: string | null;
   citations: KnowledgeCitation[];
   proposalDraft: AiProposalDraft | null;
+  attachedMediaId?: string | null;
   status: 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
   createdAt: string;
 }

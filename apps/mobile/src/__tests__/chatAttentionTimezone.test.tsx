@@ -33,7 +33,7 @@ import {
   parseExactInstant,
 } from '@/localization/instantDisplay';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn() }));
 jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));
@@ -243,7 +243,8 @@ describe('Chat and notifications are independent of the device timezone', () => 
 
   async function openLinks(tree: renderer.ReactTestRenderer) {
     await settle();
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đính kèm và chia sẻ' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chia sẻ lịch hoặc chỉ số' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Tệp PDF và tài nguyên huấn luyện' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chia sẻ tài nguyên' }).props.onPress());
     await settle();
   }

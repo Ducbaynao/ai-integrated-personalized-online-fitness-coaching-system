@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "pilot-3class-aba2c-v2_1-exec-v2-frozen-config-v1",
+  "generatedAtUtc": "2026-12-02T15:21:47.499891+00:00",
+  "liveExecutionEnabled": false,
+  "paidApiCalled": false,
+  "unchangedArtifacts": "manifest v5-dev, prompt v2.1 (stage1/A2/C), systemPrompt, responseSchema, model, routing, and CPU B replay are BYTE-IDENTICAL to frozen-aba2c-v2_1-runner.",
+  "executionPolicy": {
+    "maxRetriesPerStep": 2,
+    "baseBackoffSeconds": 1.0,
+    "maxBackoffSeconds": 30.0,
+    "honorsRetryAfterHeader": true,
+    "haltsWithoutTruncationIfRetryAfterExceedsMaxBackoff": true,
+    "maxConsecutive429CircuitBreaker": 8,
+    "captures429HeadersAndBody": true,
+    "skipsStage2WhenStage1OperationalError": true,
+    "distinguishesOperationalErrorFromValidAskAndOoc": true,
+    "resumeTreats429AndErrorAsIncomplete": true,
+    "preservesPriorLedgerWithoutResetting": true
+  },
+  "frozenHashes": {
+    "runnerScript": "tools/pilot_3class_v2_1_exp.py",
+    "runnerScriptSha256": "49e84046cd13732ae175abf3df3e6303e391da6eb3ef894285d2464c1b161ef3",
+    "promptVersion": "IMAGE-001-3class-pilot-v2.1-regression-draft",
+    "manifestFile": "pilot-3class-manifest-v5-dev.json",
+    "manifestVersion": "3class-pilot-v5-dev",
+    "manifestSha256": "100a7d1f7665416d39e03c5fd6dca9d037641c1266c60f97b8930b514a62a06d",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v2-owner-reviewed",
+    "sharedRulesSha256": "41b2f002a1ff5624f9c45d9e60bf447c258b717b64bfb32dad2fc7db2a39d0da",
+    "systemPromptSha256": "fe10c0e2ed5e9e1ca3958d59a43f51075978b69ac1d058eb73ed2839938f4afb",
+    "stage1PromptSha256": "d94f48029da89c37809f94d8d724436c85d49980193225f86a79624e5b89df31",
+    "stage2A2TemplateSha256": "4cf9424e49174eff0b7e90b0537a80d01233f5ae89b526e8cddbab1f8c4b458f",
+    "stage2CTemplateSha256": "c6a91e5f3132ca8080605a44086c9c838c40b89152fdbb5d2c1af720aeb6244c",
+    "responseSchemaName": "exercise_image_3class_pilot_v2_prediction",
+    "responseSchemaSha256": "c10c0ae6d4e49aa347202470b273337bcfa2682a10579619b6041c906571b6ce",
+    "bSummarySha256": "5561d11c10ff94d2c8ad21dcf377dd17ffd9927712ab5c1c98a0d7126fa050af",
+    "bPredictionsSha256": "a5c8f2df7107bfc74774361bb82b3d763d03a535f701c459bea2a473871f70c1",
+    "bModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "v5BaselineFrozenCompositeSha256": "64ea291c01bae0bdbbd67c921cdc68ce1c973eb9b37ad787d456aff35c2b9080",
+    "priorPromptV2_1FreezeCompositeSha256": "10d2d21297f442ac45ae14507794d969675e1a9c6d766f0c30f25ab95737c0fc",
+    "executionPolicySha256": "62d0a2eb1a21dbb0488d1894d9a611f238444787f05d143d212cd726fdb4b5bd",
+    "runnerConfigCompositeSha256": "cb5fbe2c7d834643be8fd3cf0ac973ae4214c54fddaae51442ebacc7779dfaec"
+  },
+  "resumePlan": {
+    "schemaVersion": "pilot-3class-v2_1-resume-plan-v1",
+    "readOnlyAuditOfDir": "reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-gpt41mini-20261202",
+    "priorLedgerPreservedUntouched": {
+      "totalRequestsMade": 463,
+      "completedPairsCount": 130,
+      "measuredUsageCostUsd": 0.131859,
+      "conservativeSpentOrReservedUsd": 0.660663,
+      "prior429UnknownCostAttempts": 333
+    },
+    "caseBreakdown": {
+      "totalCases": 134,
+      "completedCasesCount": 48,
+      "completedConsensusSkipCount": 7,
+      "remainingCasesCount": 86,
+      "partialWithPrior429Count": 56,
+      "unstartedCount": 30
+    },
+    "remainingCallsEstimate": {
+      "remainingNominalCallsMin": 86,
+      "remainingNominalCallsMax": 258,
+      "likelyRemainingCallsAt85PctDisagreement": 232,
+      "additionalRequestCapWith15PctHeadroom": 297,
+      "proposedCumulativeMaxRequests": 760
+    },
+    "remainingBudgetEstimateUsd": {
+      "note": "Dollar figures below are planning ESTIMATES under fixed assumptions (worstPromptTok=2771, maxCompletion=300), NOT guaranteed OpenAI spend ceilings. Enforced hard caps are ONLY: +297 additional requests (760 cumulative max_requests) and $1.25 cumulative conservative ledger cap (retaining $0.660663 prior conservative balance incl $0.528804 from 333 prior 429s).",
+      "nominalPerCallEstimateUsd": 0.001288,
+      "worstPerCallEstimateUsd": 0.001588,
+      "estimatedAdditionalRealUsdRange": [
+        0.110768,
+        0.332304
+      ],
+      "estimatedAdditionalUsdAtPlus297AssumedWorstPerCall": 0.471636,
+      "estimatedTotalRealUsdRangeAfterResume": [
+        0.242627,
+        0.464163
+      ],
+      "estimatedTotalRealUsdAtPlus297AssumedWorstPerCall": 0.603495,
+      "requiredConservativeLedgerFloorUsdAtPlus297": 1.132299
+    },
+    "enforcedHardCaps": {
+      "additionalRequestsAllowed": 297,
+      "cumulativeMaxRequestsCap": 760,
+      "cumulativeLedgerMaxBudgetUsdCap": 1.25,
+      "priorLedgerConservativeBalanceRetainedUsd": 0.660663
+    }
+  },
+  "commands": {
+    "preflightCommand": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py preflight --frozen-config reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-exec-v2-runner\\frozen-runner-config.json",
+    "liveResumeCommandTemplateNotAuthorizedYet": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py live --run-id live-aba2c-v2_1-gpt41mini-20261202 --frozen-config reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-exec-v2-runner\\frozen-runner-config.json --model gpt-4.1-mini-2025-04-14 --detail high --max-requests 760 --max-budget-usd 1.25 --out-dir reports\\evaluation\\exercise-image\\pilot-3class-20261202\\live-aba2c-v2_1-gpt41mini-20261202 --execute-live --confirm-live-budget-approved"
+  }
+}

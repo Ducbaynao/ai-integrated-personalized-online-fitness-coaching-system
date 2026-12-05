@@ -82,3 +82,7 @@ This map groups the physical PostgreSQL schema by business boundary. It is a nav
 4. Cross-module changes use application services, commands, or committed domain events.
 5. New physical tables or important ownership changes must update this map and `docs/04-database/data-model.md`.
 6. Do not add a permanent Coaching Mode field to `student_profiles`, collapse Goal/Plan/Target history, merge Appointment with Workout, or encode missing observations as zero.
+
+### Private chat media and shared snapshots
+
+Chat owns `chat_message_contents` and `chat_content_audience`. A committed snapshot belongs to one message and contains only the selected projection of the sender's source. Revocation removes its payload and retains the message. Media reuse private `media_files` and `message_attachments`. A durable `chat_upload_cleanup` reservation covers the interval between object upload and message commit. The worker reconciles abandoned reservations. Account erasure conceals the payload and uses the existing chat binary erasure path.

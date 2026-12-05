@@ -1,0 +1,99 @@
+# GymStar — nguồn visual hiện hành
+
+Cập nhật **03/12/2026** theo prototype owner đã chọn và các điều chỉnh trực tiếp của owner. Đây là điểm vào canonical cho nguồn hình ảnh/interaction; không phải báo cáo nghiệm thu hay nguồn cấp quyền nghiệp vụ.
+
+## Thứ tự áp dụng và ranh giới
+
+Tuân thủ instructions hệ thống/developer và chỉ dẫn trực tiếp hiện hành của owner theo thứ tự ưu tiên thực tế. Trong phạm vi repository:
+
+- Prototype GymStar HTML được owner chọn, cùng các điều chỉnh owner đã chốt, là chuẩn visual/interaction cho bề mặt có coverage. Quyết định trực tiếp mới hơn của owner thay phần hình ảnh cũ tương ứng.
+- [Core skill](../../../.agent/skills/digital-fitness-core/SKILL.md), business contracts và domain rules kiểm soát dữ liệu, quyền, lifecycle và persistence. Prototype không cấp authority, không thay contract.
+- [Tokens](../design-tokens.md), [components](../component-specifications.md) và [navigation](../navigation-architecture.md) phải theo quyết định visual hiện hành. Token/component legacy lệch chuẩn là gap triển khai, không phải lý do quay về UI cũ.
+- [SuperFit/Figma](superfit-reference.md) là lịch sử hoặc tham khảo bổ sung khi chưa có mẫu mới tương ứng; không ghi đè GymStar. Không bắt buộc mở Figma cho màn đã có HTML.
+- Với mâu thuẫn thật về quyền/nghiệp vụ, nêu đúng actor, action và contract; tiếp tục phần không phụ thuộc. Không xin duyệt lại font/layout đã chốt.
+
+Disabled theo quyền, unknown, loading/error/busy hoặc dữ liệu thật khác mock không tự động là lỗi visual.
+
+## Xác định đúng source
+
+Nguồn local đã kiểm:
+
+`C:\VScode\CodePTIT\Đồ Án Tốt Nghiệp\fitness-home-prototype (1)`
+
+Entry chính là `index.html`, bao gồm shell Student/Trainer qua `unified-role.js`. Nếu worktree ở nơi khác, tìm thư mục prototype owner bàn giao trong project parent hoặc vị trí được owner chỉ định, đối chiếu entry và import bên dưới. Nếu thiếu source, báo chính xác nguồn thiếu; không tự lấy một SuperFit/template khác làm bản thay thế.
+
+Runtime tham khảo: http://localhost:18790/index.html. App QA hiện dùng http://localhost:18781/. URL chỉ là tiện ích, có thể không còn chạy hoặc có source khác; kiểm source/process trước khi dùng. Không sửa prototype hoặc chạy các `check*.cjs` có thể ghi vào thư mục đó.
+
+Kiểm source tĩnh ngày 03/12/2026, 11:23 Bangkok: SHA256 của riêng `index.html` là
+`8853021d53e97e02904dd87d82299e7552a15fccae58981bf8e555f9f16c0609`.
+Hash này không chứng nhận toàn bộ dependency hay runtime. Không gán version mới cho package; tên GymStar3.10 là tên quyết định sản phẩm đã có.
+
+### Import đã kiểm trực tiếp
+
+`index.html` khai báo:
+
+- CSS: `student-messenger.css`, `personal-planner.css`, `plan-library.css`, `unified-role.css`, `coach-application.css`.
+- Scripts theo thứ tự: `assets/jspdf.umd.min.js`, `assets/pdf-fonts.js`, `inbody-report.js`, `home-dashboard.js`; sau script inline là `student-messenger.js`, `messenger-connections.js`, `plan-library.js`, `personal-planner.js`, `coach-planner.js`, `unified-role.js`, `coach-application.js`, `qa-demo-plans-20261202.js`.
+- Các script trên dùng DOM/global chung và thứ tự load, không phải các module độc lập. `qa-demo-plans-20261202.js` là fixture demo đang được import, không phải dữ liệu production.
+
+Entry phụ `coach-dashboard.html` import `coach-students.css`, `personal-planner.css`, `plan-library.css`, `coach-students.js`, `plan-library.js`, `coach-planner.js`. Có source riêng cho Home/calendar, inbox/học viên và builder; không vì vậy thay shell chung của entry chính bằng dashboard riêng.
+
+Đã kiểm khai báo import, file tồn tại và presentation/helper liên quan; không coi đây là audit đầy đủ thư viện PDF/font bên thứ ba. Presence/handler trong source chỉ chứng minh coverage thiết kế tĩnh, không chứng minh Browser/native hoặc backend PASS. File còn nằm trong thư mục nhưng không được entry import không tự động là chuẩn hiện hành. Assets/PDF không mặc định có quyền sao chép vào app.
+
+## Mapping coverage đã kiểm
+
+| Bề mặt | Entry/selector và source liên quan | Phạm vi và giới hạn |
+|---|---|---|
+| Home | `index.html#home-page`, `home-dashboard.js`, CSS/JS inline | Hai metric cards, popup chart/calendar, timeline ăn/tập. Mock clock/completion/data không thành domain semantics. |
+| Cá nhân hóa | `#personal-planner-page`, `personal-planner.css/js` | Calendar, editor ngày, thao tác ngày và proposal presentation; persistence/authority lấy từ API thật. |
+| Kho | `plan-library.css/js`, các dialog/entry trong index | Browse/create/preview mẫu; không copy localStorage/rebase logic demo làm contract. |
+| Tin nhắn | `#social-page`, `student-messenger.css/js`, `messenger-connections.js` | Inbox cards, thread/composer, dialog lịch/chỉ số, QR/contact/group presentation. Không suy có backend media/call/friendship chỉ vì mẫu có control. |
+| Profile/body | `#student-profile-page`, CSS/JS inline index | Profile, social icons, body map/rulers; metric identity/unknown/ranges theo catalog thật. |
+| InBody | `#advanced-profile-page`, form/schema inline index, `inbody-report.js`, PDF helper assets | Form và PDF visual. PDF font là luồng riêng; không suy measurement/report persistence hay đủ backend fields từ mock. |
+| Hồ sơ HLV | `#coach-application-page`, `coach-application.css/js`; trainer-profile dialog trong index | Form/status/file-selection và profile presentation; submit/verification/eligibility dùng contract thật. |
+| Trainer chung | `index.html` + `unified-role.js` + `coach-planner.js` | Shell chung, target bản thân/giáo án/học viên và proposal presentation; demo role switch không phải xác thực. |
+| Trainer phụ | `coach-dashboard.html`, `coach-students.css/js`, builder helpers trên | Coverage một phần dashboard/calendar/inbox/builder. Không bao phủ toàn bộ TR-01..TR-12, attention/review/permission hoặc mọi state. |
+| Admin | Không thấy entry Admin trong tập HTML/import đã kiểm | Dùng Admin product specs và shared design system, giữ mật độ desktop; ghi thiết kế bổ sung, không áp Student layout bằng suy đoán. |
+
+Student/Trainer/Admin specs mô tả sản phẩm rộng hơn prototype. Không suy coverage từ tên file hoặc coi màn đã code là VERIFIED. [Screen inventory](../screen-inventory.md) và [traceability](traceability-matrix.md) tách yêu cầu, implementation và evidence.
+
+## Quyết định visual hiện hành
+
+- UI Web: `"Segoe UI", Arial, sans-serif`; native dùng font hệ thống (`System` trên iOS, `sans-serif` trên Android). Kiểm family/weight/italic thực tế, không còn quy tắc cấm chung `fontWeight/fontStyle` của baseline Be Vietnam Pro.
+- PDF có thể giữ Be Vietnam Pro nhúng hoặc font PDF được cấu hình để đủ glyph. Không đổi PDF theo UI, không xóa asset/audit lịch sử chỉ vì thấy tên font cũ.
+- Toàn app light theo owner, kể cả Chatbot/QR/modal/navigation; dark rules còn trong HTML/lịch sử không ghi đè quyết định này. Live camera giữ hình thật.
+- Source có purple `#7055DB`, ink `#25223A`, muted `#777488`, border `#EEEDF3`, light handset canvas `#FAF9FD`; background desktop quanh handset khác canvas app. Semantic danger/success khác accent metric.
+- Shell chính năm tab: Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân. Nội dung handset bounded, cards viền nhẹ/bo góc, sheet cuộn và footer tới được; giữ safe area, focus và touch target44px khi chuyển sang app.
+- Composer thường một hàng: + / camera / album / microphone / ô nhập có emoji bên phải / like viền tím, nền trong suốt; có text chuyển gửi. Recording/preview mở có chủ ý, không bỏ control để ép một hàng.
+- Preview/detail lịch chia sẻ dùng presentation ăn/tập Home và cùng snapshot renderer chỉ đọc: thứ tự giờ thật, unknown trung thực, không kéo editor/completion/current-time highlight vào.
+
+### Extension cần ghi rõ
+
+Media authenticated download/viewer/player, retry/session/revoke/loading/error; shared snapshot timeline theo Home; authority-aware proposal/confirmation; native accessibility/save/keyboard và Admin/Trainer ngoài bảng coverage là thiết kế bổ sung khi mẫu không vẽ đủ. Không gọi chúng là frame hoàn chỉnh của prototype. Gọi thoại/video/STT/reaction hoặc tự áp lịch nhận được không thuộc phạm vi sửa chat hiện tại.
+
+Đối chiếu [token/code parity](../design-tokens.md#typography) của đúng checkout khi triển khai. Cập nhật hướng dẫn không tự sửa code/font hoặc chứng minh visual PASS; gap code không được dùng để bác quyết định hình ảnh mới.
+
+## So sánh và evidence
+
+Theo [workflow](../../../.agent/skills/digital-fitness-ui/references/implementation-workflow.md) và [checklist](../../../.agent/skills/digital-fitness-ui/references/review-checklist.md): mở đúng màn/state app và mẫu ở CSS360/390/430, ghi innerWidth/zoom thực; phân biệt khác dữ liệu với khác cấu trúc. Kiểm header/icon order/type/spacing/cards/composer/sheet/bottom nav/scroll/keyboard, loading/empty/error/permission/busy/revoked và focus.
+
+Ghi source/commit/dirty delta, prototype entry/import/hash nếu dùng, runtime API/JAR/DB, actor/fixture, steps, ảnh và PASS/FAIL/NOT RUN theo layer. Geometry/unit/HTTP hoặc component render không thay Browser/native visual PASS. Không có capability/device hoặc bị policy/upload chặn thì ghi NOT RUN, không lách quyền. Không viết lại evidence cũ hay nâng NOT RUN thành VERIFIED bằng cập nhật tài liệu.
+
+Liên quan: [nguyên tắc](../design-principles.md), [tokens](../design-tokens.md), [components](../component-specifications.md), [navigation](../navigation-architecture.md), [traceability](traceability-matrix.md), [checkpoint triển khai lịch sử](../../07-development/gymstar-v310-implementation.md).
+
+
+### Điều chỉnh chat trực tiếp của owner — 03/12/2026
+Áp dụng cho direct/group/coaching, thay hình ảnh chat cũ tương ứng:
+- Header surface trắng/sáng, viền dưới mảnh; quay lại → avatar → tên đậm tối/quan hệ thật → ⓘ. Tên truncate, không dựng online. Bỏ nút gọi thoại/video và khoảng trống; không khôi phục header tím hoặc fade/gradient nền hội thoại.
+- Bubble gửi tím GymStar, nhận surface sáng; media/snapshot sở hữu một lớp trình bày, không bọc khung tím lớn hoặc bubble kép. Ảnh giữ tỷ lệ. Metadata gửi/đọc chỉ từ server.
+- Voice là pill inline, play/pause trái và tiến trình/thời lượng từ playback engine; không sheet chọn Phát/Tải âm thanh và không download voice. Không tự phát tin nhận, chỉ một player; retry chỉ GET, recheck quyền khi resume/replay, hủy request/resource/listener khi đổi thread/session. Bản ghi nháp vẫn nghe trước/gửi/hủy, không tự gửi sau dừng.
+- Composer giữ +/camera/album/mic/field có emoji/like hoặc send trên một hàng, vùng chạm44px. Empty trở40px sau multiline/clear/send/code; tăng tới104px rồi cuộn bên trong. Kiểm CSS360/390/430, focus/disabled/draft/emoji.
+- Shared snapshot vẫn read-only theo Home, giữ unknown/time/count/revoke. Riêng tên bữa14px/700; không đổi font PDF.
+- ⓘ mở “Chi tiết cuộc trò chuyện”: danh tính/quan hệ thật, profile chỉ khi route/quyền hiện có, nhóm có thành viên. Bốn danh mục Ảnh/Tin nhắn thoại/Lịch ăn & tập/Chỉ số cơ thể dùng metadata keyset20mục từ GET /chat-content/{channel}/{thread}/items, không tải lịch sử/binary để lọc. Chọn mục recheck quyền qua viewer/player/snapshot. Error che dữ liệu cũ; có empty/loading/retry/tải thêm; không suy count toàn bộ.
+Implementation và test source không phải Browser/native acceptance. Native và các ca lịch sử NOT RUN chỉ đổi trạng thái khi có evidence mới.
+
+
+### Recorder inline — bổ sung owner03/12/2026
+Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
+Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
+Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.

@@ -246,6 +246,7 @@
       "enum": [
         "KNOWLEDGE_CITATIONS",
         "DOMAIN_DATA_OBSERVED",
+        "EXERCISE_IMAGE_OBSERVED",
         "DATA_UNAVAILABLE_NOTICE",
         "NONE"
       ],

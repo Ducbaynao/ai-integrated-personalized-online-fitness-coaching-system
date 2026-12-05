@@ -1,0 +1,85 @@
+{
+  "checkedAtUtc": "2026-12-02T07:26:22.020587+00:00",
+  "modelId": "gpt-4.1-mini-2025-04-14",
+  "imageDetail": "high",
+  "maxBudgetUsd": 0.5,
+  "maxRequestsIncludingRetries": 242,
+  "maxRetriesPerStep": 1,
+  "maxCompletionTokens": 250,
+  "temperature": 0,
+  "stage1SharedAsA": true,
+  "armBReused": true,
+  "routingUnchanged": true,
+  "validTestOpened": false,
+  "lifecycleNote": "Official model page currently marks snapshot Deprecated; GET availability verified.",
+  "officialSources": [
+    "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+    "https://developers.openai.com/api/docs/guides/images-vision"
+  ],
+  "pricingUsdPerMillionTokens": {
+    "input": 0.4,
+    "cachedInput": 0.1,
+    "output": 1.6
+  },
+  "imageAccounting": "32px patches; ceil(patches*1.62); 640x640 = 648 tokens",
+  "frozenHashes": {
+    "runnerScriptFile": "tools/pilot_3class.py",
+    "runnerScriptSha256": "f0d5cab5364fdfa5860df3cbb0afdc6c64f951ae301c4ff9b27917dc7f812fc6",
+    "manifestFile": "pilot-3class-manifest-v3-dev.json",
+    "manifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v1",
+    "systemPromptSha256": "ba80bcfaaff3eb1c08e6dfb73a603b9dd8d986be710e196b9fb5ce5e519e36cf",
+    "responseSchemaName": "exercise_image_3class_pilot_v1_prediction",
+    "responseSchemaSha256": "1d96584fff821452d14eab096794a793cea1d9ea190c7b08d330c3b5142eec84",
+    "armAPromptVersion": "arm-a-3class-v1",
+    "armAPromptSha256": "60f4e1419ec3853de609af535c8ae854ec7b6eb9d9705eb4273ff5b7b332d82c",
+    "armCPromptTemplateVersion": "arm-c-3class-vision-reconcile-v1",
+    "armCPromptTemplateSha256": "24fdd763e8ff95029fb74ede335cd06be1633232228213a64120c6bddfa3f109",
+    "reusedArmBSummarySha256": "0109bec8081d29602661e9a538c6b535bb0e72755f0e99b9e59d8aa207044eef",
+    "reusedArmBPredictionsSha256": "2143ac05cee57e8d1687530192538fdfb6d3db3c4b5e295ea60fd42fd5b40e3d",
+    "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "runnerConfigCompositeSha256": "8e163f831c95ead32ef2189aa0e6a73478597433c8c491e6b20e07f727b18bef"
+  },
+  "preflight": {
+    "preflightPassed": true,
+    "liveEnabled": false,
+    "paidApiCalled": false,
+    "verifiedCasesCount": 105,
+    "runnerConfigCompositeSha256": "8e163f831c95ead32ef2189aa0e6a73478597433c8c491e6b20e07f727b18bef",
+    "manifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+    "askSamplesWarning": "askTotal=0 (ASK cannot be evaluated yet)"
+  },
+  "availability": {
+    "httpStatus": 200,
+    "requestedModel": "gpt-4.1-mini-2025-04-14",
+    "returnedModel": "gpt-4.1-mini-2025-04-14",
+    "requestId": "8ff41eb4-75d3-41f0-9e61-87be6673bdeb"
+  },
+  "estimate": {
+    "model": "gpt-4.1-mini-2025-04-14",
+    "detail": "high",
+    "imageResolution": "640x640",
+    "imageTokensPerCall": 648,
+    "worstPromptTokensPerCall": 1348,
+    "maxCompletionTokens": 250,
+    "pricingUsdPer1M": {
+      "input": 0.4,
+      "cached_input": 0.1,
+      "output": 1.6
+    },
+    "lifecycleNote": "Active long-lived mini generation (recommended replacement for deprecated gpt-4o-mini-2024-07-18; pin exact dated snapshot at preflight GET /v1/models).",
+    "nominalPerCallUsd": 0.000631,
+    "worstPerCallUsd": 0.000939,
+    "nominalCallsMinConsensus100Pct": 105,
+    "nominalCallsMaxDisagreement100Pct": 210,
+    "hardRequestCapWithRetryHeadroom": 242,
+    "uncapped100PctRetryCalls": 420,
+    "expectedNominalUsdRange": [
+      0.066255,
+      0.13251
+    ],
+    "worstCaseAtHardRequestCapUsd": 0.227238,
+    "uncapped100PctRetryWorstUsd": 0.39438,
+    "recommendedStandaloneHardUsdCap": 0.5
+  }
+}

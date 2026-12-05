@@ -893,7 +893,7 @@ export function CurrentGoalScreen({ goalId }: CurrentGoalScreenProps) {
                           color: isSelected
                             ? themeColors.primary
                             : themeColors.textSecondary,
-                          fontFamily: isSelected ? fontFamily.bold : fontFamily.medium,
+                          fontFamily: isSelected ? fontFamily.bold : fontFamily.medium, fontWeight: isSelected ? '700' : '500',
                         },
                       ]}>
                       {label}
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     ...typography.label,
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.semiBold, fontWeight: '600',
   },
   screenTitle: {
     ...typography.h3,
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   secondaryActionText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   pauseActionButton: {
     minHeight: layout.minimumTouchTarget,
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   pauseActionText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   resumeActionButton: {
     minHeight: layout.minimumTouchTarget,
@@ -1085,7 +1085,7 @@ const styles = StyleSheet.create({
   },
   resumeActionText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#FFFFFF',
   },
   primaryActionButton: {
@@ -1098,7 +1098,7 @@ const styles = StyleSheet.create({
   },
   primaryActionText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#FFFFFF',
   },
   tabBar: {
@@ -1142,7 +1142,7 @@ const styles = StyleSheet.create({
   },
   reconciliationCardTitle: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     marginBottom: 2,
   },
   reconciliationCardSubtitle: {
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
   },
   retryActionText: {
     ...typography.label,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     color: '#FFFFFF',
   },
 });

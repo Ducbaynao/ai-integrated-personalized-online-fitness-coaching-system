@@ -1,0 +1,3300 @@
+{
+  "schemaVersion": "exercise-image-benchmark-manifest-v1",
+  "manifestVersion": "3class-pilot-v2-dev",
+  "taxonomyVersion": "IMAGE-001-3class-pilot-v1",
+  "supportedClasses": [
+    "plank",
+    "push-up",
+    "squat"
+  ],
+  "internalClassifierClassesCount": 22,
+  "fixtureKind": "PILOT_3CLASS_DEV_V2_WITH_REVIEWED_SIDE_PLANK_SUPPLEMENT",
+  "isUnseenHoldout": false,
+  "splitScope": "DEV_ONLY (train/ source only; includes prior-analyzed dev side_plank; valid/ and test/ UNOPENED)",
+  "previousPilotManifestFile": "pilot-3class-manifest-v1.json",
+  "previousPilotManifestSha256": "b97c841860bada66b5e9d8162dda8db87bc8e42190b8c267bbc62a9bdddfd0d8",
+  "sidePlankSourceManifestFile": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+  "sidePlankSourceManifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+  "sidePlankIndependenceClaim": "NONE_PRIOR_ANALYZED_DEV_SUPPLEMENT_NOT_NEW_INDEPENDENT_DATA",
+  "provisionalLabelStatus": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+  "independentDualSpecialistReviewCompleted": false,
+  "sourceAndPersonIndependenceVerified": false,
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+  "droppedFromV1": 0,
+  "counts": {
+    "totalCases": 82,
+    "uniqueSourceGroups": 82,
+    "supportedTotal": 45,
+    "supportedByClass": {
+      "plank": 13,
+      "push-up": 16,
+      "squat": 16
+    },
+    "outOfScopeTotal": 37,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:crunches": 6,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:lunge": 8,
+      "OUT_OF_SCOPE:side_plank": 15,
+      "OUT_OF_SCOPE:standing": 1,
+      "OUT_OF_SCOPE:superman": 1
+    },
+    "askReviewedTotal": 0
+  },
+  "cases": [
+    {
+      "case_id": "c2cand-001",
+      "image_sha256": "81376e79a5498a2911752baec8c909d268631abd2960b19b1e8103deba6af9c5",
+      "protected_uri": "D2/train/00000132_jpg.rf.1afe3123e3cce24c82341f626737d8a8.jpg",
+      "source_group": "c2src_0849",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "EDIT_LABEL",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": true,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:superman",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:superman",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-002",
+      "image_sha256": "b51d14cc10a5e17e07bd72c56758ecd406504ecb2cc9071e007bbde4a13a96e3",
+      "protected_uri": "D2/train/00000137_jpg.rf.3cf77e2689d9dc83dfbce8c5f28fc254.jpg",
+      "source_group": "c2src_0852",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-003",
+      "image_sha256": "681f75f4f1b625ce80d18cef1fcfabc2c04882576f75a430e22d475518aac13a",
+      "protected_uri": "D2/train/00000149_jpg.rf.2e14f806f60d4c5d6375eb1c932e510f.jpg",
+      "source_group": "c2src_0856",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "EDIT_LABEL",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-004",
+      "image_sha256": "d492b80aca92b841fe46c5a45c68b3bab0a7ca9f17be9e44824d31f16fd46c9c",
+      "protected_uri": "D2/train/00000150_jpg.rf.1f957b412635f288bcb4286b68092c0a.jpg",
+      "source_group": "c2src_0857",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-005",
+      "image_sha256": "46f81c783fd49e3ab0426dab1cddcd1a247ef5f04040c406ed628c183aedf0b2",
+      "protected_uri": "D2/train/00000172_jpg.rf.36a3d4369586d08c1ef7b201aba5e12f.jpg",
+      "source_group": "c2src_0869",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-006",
+      "image_sha256": "9bd8e262b1a24b3faa165a3fbbef9dc4cdc82d79affe8a9e1c554943e444bd98",
+      "protected_uri": "D2/train/00000192_jpg.rf.0a23f04e0a1e87c3f6a066fd55e84c95.jpg",
+      "source_group": "c2src_0883",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-007",
+      "image_sha256": "2ef4597ddb9377aa04e42facfbdee651c940cb83ae1f9f0e515f9e3fe4b29e31",
+      "protected_uri": "D2/train/00000214_jpg.rf.9c0a138869f57d6a0652a586fcf030ff.jpg",
+      "source_group": "c2src_0893",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-008",
+      "image_sha256": "d425f24ea918c24ae40e3618952704d3c98d094d3fc27d07f7a641e33ace755a",
+      "protected_uri": "D2/train/00000250_jpg.rf.b4a465172ee7f2f4957bfcc80ae2e5d9.jpg",
+      "source_group": "c2src_0909",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-009",
+      "image_sha256": "567e95f76582ce0648f303d4bbca4478b6c3bbd477de177149d98bd9e3a834b6",
+      "protected_uri": "D2/train/00000267_png.rf.341fb1fd0b1c62670538014500a44a43.jpg",
+      "source_group": "c2src_0918",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-010",
+      "image_sha256": "f86e77e6c61a698aed2f7f4acb2de56df550aafdde9ede90b83030a43ca8488e",
+      "protected_uri": "D2/train/00000277_jpg.rf.65b787610ff584be5c06ab0c78067536.jpg",
+      "source_group": "c2src_0924",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-011",
+      "image_sha256": "7ff741f01873efbfa0e295e3d97529cafb89a4b1c05d0c55aea5d5bc7378949a",
+      "protected_uri": "D2/train/00000279_jpg.rf.036195b924bd32d272e495d2b14f9e00.jpg",
+      "source_group": "c2src_0926",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-012",
+      "image_sha256": "1973a4cd17dcaf90f0d806e1b4bfcc4b76843573bcae8082f4c3ede494d85404",
+      "protected_uri": "D2/train/00000323_jpg.rf.27bd29a6d7c607436b6cddfe41c0ece8.jpg",
+      "source_group": "c2src_0942",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-013",
+      "image_sha256": "24e525df68757c732134cb31d3c4bb4b654ffe00afdce536c6cc44ca7cde251f",
+      "protected_uri": "D2/train/00000329_jpg.rf.39be8854ce1072c44aff0526f348f87c.jpg",
+      "source_group": "c2src_0946",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-014",
+      "image_sha256": "f39d62d440a5e9a448c8adc83b67f0e5bf7f076af06666d58a34067addc5270a",
+      "protected_uri": "D2/train/00000342_jpg.rf.1c6b6b6cdcb59863090b4673c4db9328.jpg",
+      "source_group": "c2src_0950",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "plank",
+      "v2_reviewed_ground_truth": "plank",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-015",
+      "image_sha256": "a0ae199f9cf134550a1500f1e41bf460ad2d924b7c0a4ed1784a09a87b88eb02",
+      "protected_uri": "D2/train/maxresdefault-1-_jpg.rf.a875ea2cd1b04c57625c29be67e77afd.jpg",
+      "source_group": "c2src_0956",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "multi_bbox_review",
+        "pilot_3class_v1",
+        "raw_cat_plank",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "MULTI_BBOX_IDENTIFY_PRIMARY_SUBJECT",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "EDIT_LABEL",
+      "previous_provisional_label": "plank",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": true,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-016",
+      "image_sha256": "44c0374a3dfb594c98085f255d6edcea8998a0cc305bab44cdb5a0bc69f1a05e",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-13_jpg.rf.55e995cfbd82ec0d98bdfa66bce4cc71.jpg",
+      "source_group": "c2src_0325",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-017",
+      "image_sha256": "b78892686610d7659611bdbda466941f3084b624c675009e4143e20ca242bb09",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-1_jpg.rf.162681187bca9f83642ad987ab8bd0c9.jpg",
+      "source_group": "c2src_0327",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-018",
+      "image_sha256": "58cb83e136f6789792dc3eb048a2dd32cfd4f821c8f05847a6dc3fc6a2fafc89",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-23_jpg.rf.0a89ca9bd823edde9af339c50789b22f.jpg",
+      "source_group": "c2src_0328",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-019",
+      "image_sha256": "852d5b7a5cfaa4f83007e489e49c89fef3f9c71a91611c3f7344c872c4629db1",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-34_jpg.rf.0534a3f7062612cd7e562e11c900421e.jpg",
+      "source_group": "c2src_0331",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-020",
+      "image_sha256": "14f65d6243a4f7a4676fc9bbeca46e0f6486c05dcefae590837f4805b124732f",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-36_jpg.rf.0fe3f657d3688fabe428499c15afc6c0.jpg",
+      "source_group": "c2src_0332",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-021",
+      "image_sha256": "bb493f903199d076b1fd8e6947afad9d0985b55fb5f4b273e69a917dff3e4b75",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-45_jpg.rf.1833557845aa051905f41eb3c450af8a.jpg",
+      "source_group": "c2src_0335",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-022",
+      "image_sha256": "7641f82ebd34c8eca49ad0e8af3129b42ab5ecd92789dc98447a11c783f8773e",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-5_jpg.rf.4c64748688b59901031ab612e3f81ea8.jpg",
+      "source_group": "c2src_0336",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-023",
+      "image_sha256": "b7f30d23b4f1a40805a257b38df4604164c29aa07ff2da64c3c2b46f02298be7",
+      "protected_uri": "D1/train/push up/frame_0000_jpg.rf.0317b6db7e114991f36d2cd8d6158bd4.jpg",
+      "source_group": "c2src_0338",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-024",
+      "image_sha256": "cab74b805b118a7e57cd13b4e44c41f8e0672c79027c1715b6da1622a633abc8",
+      "protected_uri": "D1/train/push up/frame_0011_jpg.rf.13a66eef0d3d5026a2f26f02e199c248.jpg",
+      "source_group": "c2src_0344",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-025",
+      "image_sha256": "824335eae6083e2f29b9a5e01f298ee5ecf84650f395c34863e498e3fd21d9f1",
+      "protected_uri": "D1/train/push up/frame_0013_jpg.rf.17ac9a432ac3bc54791256bce37df8c3.jpg",
+      "source_group": "c2src_0345",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-026",
+      "image_sha256": "b5b8c8d49cf4a96004a0a167fa63dfae27a3f90d66f1a0c4b81dabca2dbfe97a",
+      "protected_uri": "D1/train/push up/frame_0031_jpg.rf.123dc2e4f7b0cf2a3575396c7ff15f49.jpg",
+      "source_group": "c2src_0354",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-027",
+      "image_sha256": "1bf0cf0ad410da5ec2c1056757654568ddce8e1cae84c1abd638549adddad0c0",
+      "protected_uri": "D1/train/push up/frame_0048_jpg.rf.9841fcb86bbec7845962dd5f9f90757f.jpg",
+      "source_group": "c2src_0360",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-028",
+      "image_sha256": "69d417849263c5e18a8a7b7f3f7e92d1a30916fddf4a4903f912e57b59332214",
+      "protected_uri": "D1/train/push up/frame_0104_jpg.rf.752e1ffd4a8e6463d25fa62303ea7aeb.jpg",
+      "source_group": "c2src_0380",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-029",
+      "image_sha256": "14adb85371b3b1709db17a9f07c9599a1c9c358636901ceb356771925e51ee51",
+      "protected_uri": "D1/train/push up/push-up_39_mp4-0001_jpg.rf.3954fbeaba729217ffe34daa2ef65ed8.jpg",
+      "source_group": "c2src_0396",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_push_up",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-030",
+      "image_sha256": "8a6c956255fab27471289c237980ea456a7c13340efdac98a9d17b45a86ef7ff",
+      "protected_uri": "D2/train/youtube-100_jpg.rf.a79f0bc53943df111ead8818c00b3d16.jpg",
+      "source_group": "c2src_0767",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_pushdown",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "push-up",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "push-up",
+      "v2_reviewed_ground_truth": "push-up",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-031",
+      "image_sha256": "6a805e03a7513d190391a41d73a84abe7346202b224dd7732b93dbf3651266a1",
+      "protected_uri": "D1/train/squat/041_png_jpg.rf.4492f6fbcf4f075570e10ce65efdb421.jpg",
+      "source_group": "c2src_0587",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-032",
+      "image_sha256": "c8fccee56de556eacd355d9fc878a5592ab73656e89536c3719ebe04cbf2326a",
+      "protected_uri": "D1/train/squat/049e-0c9003292d157d777c0dd5f6e0e4d441_jpg.rf.2dbf5c1ae6f75627309569dc5438241d.jpg",
+      "source_group": "c2src_0589",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-033",
+      "image_sha256": "345feabf1c7e65b0dc357ab987442937daabe4113328925d7044e91f50f1b674",
+      "protected_uri": "D1/train/squat/068_png_jpg.rf.7f95b2b99ed2c7ed8532bcf2c3ba50a0.jpg",
+      "source_group": "c2src_0590",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-034",
+      "image_sha256": "354bcc5fa5ce06d37552b851cfe327368b024d5f6a30bfb5917cdd7fa0e4b62d",
+      "protected_uri": "D1/train/squat/10324306_jpg.rf.72d1ca1d22798d23cb5ced56ecaaeb3a.jpg",
+      "source_group": "c2src_0595",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-035",
+      "image_sha256": "943fdd28a408694146c5573f8005ce74591098a2eea2389e1c26718dcb66dab5",
+      "protected_uri": "D1/train/squat/11_160816095523_1_jpg.rf.ced5ac260801f0474b17f3540ad4222b.jpg",
+      "source_group": "c2src_0597",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-036",
+      "image_sha256": "abb2965610570b49d9538a15b4b2d280922632c64d4fa203df10423813fb82d2",
+      "protected_uri": "D1/train/squat/153-1ZS01KJ4291_jpg.rf.104d51ded6c2354bc5bd7ecd8b2d137d.jpg",
+      "source_group": "c2src_0609",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-037",
+      "image_sha256": "9f7aff60dad733652ea1e2a9a4f35a37073d189532b269bd642793d4212006d4",
+      "protected_uri": "D1/train/squat/24_190916134538_1_jpg.rf.5d8bcde618b5560390f5c8006f6ccf60.jpg",
+      "source_group": "c2src_0630",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-038",
+      "image_sha256": "7a4299335ed5d0b7aa09344f9ab123b65840e9cf51d88d7f653a090e2b42cd60",
+      "protected_uri": "D1/train/squat/v2-2f90077e962dd544da60bcd85536c0e6_r_jpg.rf.51bec40d12be891e9ff85ab7866f6c7b.jpg",
+      "source_group": "c2src_0743",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squat",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-039",
+      "image_sha256": "4db1d358fd376b199d92afe66145bc31f884a54fe2605226818623b1ba14de68",
+      "protected_uri": "D2/train/123332_jpg.rf.20fc1eaf9917d6b775c2d5548318f65f.jpg",
+      "source_group": "c2src_0986",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "EDIT_LABEL",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-040",
+      "image_sha256": "c072bc55e0a89db23b1fb001830780877151dc6eeb8d88980eb14a16d6408e87",
+      "protected_uri": "D2/train/233_jpg.rf.1d5d427eb784b928304c2ead2201fea0.jpg",
+      "source_group": "c2src_0989",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-041",
+      "image_sha256": "97c83abf26fba73e43f3a5fd07090e70305004afe1e293b4cc8f246bcf649306",
+      "protected_uri": "D2/train/355_jpg.rf.5f3af113f6b15926c59691e54cf41a5f.jpg",
+      "source_group": "c2src_0992",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-042",
+      "image_sha256": "cce2735ed8676eadab2f3c6652105457faaefea45fc9a5ac60fd6353426d4398",
+      "protected_uri": "D2/train/3_jpg.rf.0155c1c01a6e10602c3546d0f2ecb1b3.jpg",
+      "source_group": "c2src_0993",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-043",
+      "image_sha256": "dff8e5f65b8bfecfe35579727d4bbaff608bf3b85a2fced4f9c2e09cc25e16c6",
+      "protected_uri": "D2/train/dumbbell-squat-1000x1000_jpg.rf.4f133223b0ee1b7b8c9258ee95ce1c66.jpg",
+      "source_group": "c2src_0998",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-044",
+      "image_sha256": "395a591193b7c1b80d5693c80c0c17c913c35e894ed94b6a5b815148e82fd652",
+      "protected_uri": "D2/train/ezgif-com-webp-to-jpg-1-_jpg.rf.3ca23e446d3823cb6071a4ab2d1d3d3b.jpg",
+      "source_group": "c2src_1000",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-045",
+      "image_sha256": "116401c8ecf1d8ee808cd18cec6e0a09e1042193e615a4a22ce295911e9bfb4f",
+      "protected_uri": "D2/train/gallery_image_dumbbell-sumo-squat_997B_png.rf.13230efa02cdddeedb2091af1a1e3a13.jpg",
+      "source_group": "c2src_1001",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_squats",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "squat",
+      "previous_provisional_evaluability": "KNOWN_IN_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "c2cand-046",
+      "image_sha256": "64a0f98adec087e7ea6172b5910805a0d77bc8dfa16569e02d8f5e43d3126ea5",
+      "protected_uri": "D2/train/RZVupkv_jpg.rf.544380195bc9480dfde011ff981ea63f.jpg",
+      "source_group": "c2src_0770",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "multi_bbox_review",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "MULTI_BBOX_IDENTIFY_PRIMARY_SUBJECT; NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-047",
+      "image_sha256": "7eab7f7985b2cedf4a1835f960836dcb07ab57182c01f810dba977a88116c589",
+      "protected_uri": "D2/train/bicycle-crunch-1548880579_jpg.rf.355da07840c6aef7620483869bb9ba23.jpg",
+      "source_group": "c2src_0773",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-048",
+      "image_sha256": "7948048589767bdc216198f2b9b4fcdb08777cde85b2fa229adb7f4616161517",
+      "protected_uri": "D2/train/bicycle_abs_jpg.rf.ab55e40e3a13ceba8f2be821dc5100da.jpg",
+      "source_group": "c2src_0777",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-049",
+      "image_sha256": "f1a23de4d2db935ef0ca4e3f32267d94b08fa47b8a303b048da937977c4745d9",
+      "protected_uri": "D2/train/cc_jpg.rf.640f188214e005f3b661a269813b3a9f.jpg",
+      "source_group": "c2src_0778",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-050",
+      "image_sha256": "b1c22d15031bea0c12cba75c0e40d65aa06cf7c1899e4a5aea9b18839ed5d99c",
+      "protected_uri": "D2/train/d_jpg.rf.7d17e8f62a8b63fd454e4aa90ae95c6c.jpg",
+      "source_group": "c2src_0779",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-051",
+      "image_sha256": "d6d4c98d54e62a1887f8653434ec47cca4d3322e83f29565bc3f6aa15ae70c0d",
+      "protected_uri": "D2/train/smiling-athletic-man-doing-sit-ups-in-health-club-royalty-free-image-1592511010_jpg.rf.0b2bea27d16cd6fcb1acb10cee58c9de.jpg",
+      "source_group": "c2src_0783",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:crunches",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "multi_bbox_review",
+        "pilot_3class_v1",
+        "raw_cat_crunches",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "MULTI_BBOX_IDENTIFY_PRIMARY_SUBJECT; NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:crunches",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:crunches",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:crunches",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-052",
+      "image_sha256": "a9ef7614aac2c0eeb6f572989c3efbccefb4b9cd15853df2e1364682b1c6a5cf",
+      "protected_uri": "D2/train/1_1_jpg.rf.3aec7f5dd373aaa3a161ca6920a16139.jpg",
+      "source_group": "c2src_0785",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-053",
+      "image_sha256": "94fd42bf063b9ec0d488958573a7c1cb1d7a31a9ec90a98f255640139099664a",
+      "protected_uri": "D2/train/3_4_jpg.rf.0a2e07a4b00923d4d637df8d0650d70f.jpg",
+      "source_group": "c2src_0789",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-054",
+      "image_sha256": "95bf79a6d82111913f501b6d9b91f13ab7593f821150e4e2d6311d0b11af4af4",
+      "protected_uri": "D2/train/500_1569407897_JumpingJack1_jpg.rf.275acf90d6dd1e438f0a2fabcbba9304.jpg",
+      "source_group": "c2src_0791",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-055",
+      "image_sha256": "ddd400a933c8f3501a1afa89deb4c4de8dbe7b5d1e7c7ee3591d72be8b67a775",
+      "protected_uri": "D2/train/5e43d01403e9c62a67888fce_DOMYOS-panoplie-AH19-077-Expires-on-26-04-2023-min_jpg.rf.26f31da8e5eb9bb48ce6a327f6a96ba9.jpg",
+      "source_group": "c2src_0792",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "multi_bbox_review",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "MULTI_BBOX_IDENTIFY_PRIMARY_SUBJECT; NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-056",
+      "image_sha256": "913ec09ccd240b32a9a79ea376596ba9db77000ba6a30b566aa13fa8af4f5da6",
+      "protected_uri": "D2/train/GettyImages-1285364960-Jumping-Jacks_jpg.rf.24c0b681d9b934fb7706e981471d1b18.jpg",
+      "source_group": "c2src_0796",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-057",
+      "image_sha256": "74b0823e61f7afcc3e3221b7b916ea15bca97c73c79a8718d64759fb13ea36f4",
+      "protected_uri": "D2/train/jumping-jacks_jpg.rf.43b0244afd50002aa42f0c5c37dad1e6.jpg",
+      "source_group": "c2src_0803",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:jumping_jacks",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_jumping_jacks",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:jumping_jacks",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:jumping_jacks",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:jumping_jacks",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-058",
+      "image_sha256": "10ed5631e63dabf5f51bea7e2833f5653cc7bcdd6f8d0b3d2d11eed9ea27f46f",
+      "protected_uri": "D1/train/lunge/0000023_jpg.rf.162d0728120df7c1c063fcbc9d314d25.jpg",
+      "source_group": "c2src_0016",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lunge",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-059",
+      "image_sha256": "b4cb275703b80523c937d5f1eae9234d58b428ed67e85814ab3c49aa23d40f45",
+      "protected_uri": "D1/train/lunge/071e2ad87d581a03d08d21dff1c83baf_jpg.rf.0bbde4309f2a4840570ca3499d358563.jpg",
+      "source_group": "c2src_0079",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lunge",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-060",
+      "image_sha256": "1237fbbbfcf5173bb2c2de11942c52d30f7c4c422a6dc0ac00f08b394c730240",
+      "protected_uri": "D1/train/lunge/img_140_jpg.rf.2eae7a984bb320fdc0d67c5a074658a7.jpg",
+      "source_group": "c2src_0248",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lunge",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-061",
+      "image_sha256": "762eee43f40b69e7c1f2544d3d3095258dbda00a9e21f315531ecff0bfc420df",
+      "protected_uri": "D1/train/lunge/vitaly-gariev-funsezUxxe4-unsplash_jpg.rf.419e9ab718fbc9604b22b9337102dea7.jpg",
+      "source_group": "c2src_0322",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lunge",
+        "source_d1"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D1_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-062",
+      "image_sha256": "ab2c3467cb655c7f78e9c7779afe0785211e1c40fedb3480fc2752c556a032c1",
+      "protected_uri": "D2/train/Reverse-Lunge_jpg.rf.0ac68b4a400b15547cf8ddb86e0835f1.jpg",
+      "source_group": "c2src_0817",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lungees",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK; HAS_ROBOFLOW_CUTOUT_SQUARES",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-063",
+      "image_sha256": "629e691cd7d1b9e99cda5b6af5f623e83d1195543c929976b7a6ddb093ba6e05",
+      "protected_uri": "D2/train/adsdasd_jpg.rf.0213535c088d6ad16cc863bbf5a80210.jpg",
+      "source_group": "c2src_0823",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lungees",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-064",
+      "image_sha256": "e9480099db20dce49686ced531e40fcb94084da3b7481e2ca4074fc39fa84e7b",
+      "protected_uri": "D2/train/image_iphone_jpg.rf.6abe490a48623fb38f682890cbcda481.jpg",
+      "source_group": "c2src_0830",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lungees",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-065",
+      "image_sha256": "ad78a3b0b0b793922cacf284b9c12aaa50582d48cb8a4f9a46b35a3475f5ac6d",
+      "protected_uri": "D2/train/istockphoto-924163426-612x612_jpg.rf.04dce70f849a6e1b69bce6f1afd1bf6f.jpg",
+      "source_group": "c2src_0831",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:lunge",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_lungees",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:lunge",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:lunge",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:lunge",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-066",
+      "image_sha256": "ba43c77d5348994af087a8498a83a43ab5faf59767e022fc04b10cea92e78d94",
+      "protected_uri": "D2/train/00000240_jpg.rf.25d352147a0d3920326db383750135fa.jpg",
+      "source_group": "c2src_1010",
+      "split": "dev",
+      "ground_truth": "OUT_OF_SCOPE:standing",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_standing",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "AGREE",
+      "previous_provisional_label": "OUT_OF_CATALOG:standing",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": false,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:standing",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:standing",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG"
+    },
+    {
+      "case_id": "c2cand-067",
+      "image_sha256": "eb783ad203a8e87d8351d760bd34e8ebb123d5bcc3d029a172b97724fc337ba9",
+      "protected_uri": "D2/train/front-squat-1662029944_jpg.rf.8e7eb16253aefaecb44cf017d04e0865.jpg",
+      "source_group": "c2src_1011",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_wave_a_v2_reviewed",
+        "pilot_3class_v1",
+        "raw_cat_standing",
+        "source_d2"
+      ],
+      "consent_reference": "ROBOFLOW_CC_BY_4_0_D2_TRAIN_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "provisional_unreviewed": false,
+      "user_confirmed": true,
+      "review_flag": "NEEDS_REVIEW_OOC_OR_ASK",
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "user_decision": "EDIT_LABEL",
+      "previous_provisional_label": "OUT_OF_CATALOG:standing",
+      "previous_provisional_evaluability": "OUT_OF_CATALOG",
+      "label_changed_in_review": true,
+      "review_provenance": {
+        "confirmationType": "USER_CONFIRMED_IMAGE_LABELS_SINGLE_REVIEWER",
+        "independentDualSpecialistReviewCompleted": false,
+        "sourceCsvSha256": "0aea9620f9bb5fe6dfa6fbc7ddfc0b0efe2b20bec7813b733c1c863b94d67c36"
+      },
+      "is_unseen_holdout": false,
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "SUPPORTED",
+      "pilot_label": "squat",
+      "v2_reviewed_ground_truth": "squat",
+      "v2_reviewed_evaluability": "KNOWN_IN_CATALOG"
+    },
+    {
+      "case_id": "p3dev-sp-001",
+      "prior_case_id": "p2dev-004",
+      "image_sha256": "a85407600e97a78247053e6883b9da30d14f689a7751749197e270bca272bdae",
+      "protected_uri": "PREV/train/Sideplank_059_jpg.rf.11df1d04f9582441b80d1687f64d8f6f.jpg",
+      "source_group": "fitcoco_src_0127",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-002",
+      "prior_case_id": "p2dev-009",
+      "image_sha256": "131ac90b888eb1e6eba5f41b19f276d71d7a54b787b5500b38663196a77de999",
+      "protected_uri": "PREV/train/Sideplank_042_jpg.rf.038e589b2f1eab4477ffee156c1d9164.jpg",
+      "source_group": "fitcoco_src_0112",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-003",
+      "prior_case_id": "p2dev-021",
+      "image_sha256": "6b11b7bf9a650792756231d732b7c8a993eeb868f7ab268f14fbdb6dfad14155",
+      "protected_uri": "PREV/train/Sideplank_005_jpg.rf.37e50383b78ccb56aeee31fa211fbccf.jpg",
+      "source_group": "fitcoco_src_0083",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-004",
+      "prior_case_id": "p2dev-023",
+      "image_sha256": "86363ac00b00e105031bf2ba3a9599d13cf4e7a78779237a32c66c6b001c2708",
+      "protected_uri": "PREV/train/Sideplank_007_jpg.rf.9fea634ba254aea167670d598e1738e8.jpg",
+      "source_group": "fitcoco_src_0084",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-005",
+      "prior_case_id": "p2dev-024",
+      "image_sha256": "7b9b1f1b0ab9ce70bc3d98902438e96f66d8922d665b37cfa1c5512960d774cb",
+      "protected_uri": "PREV/train/Sideplank_037_jpg.rf.016aee2b1c6dbcdca9f4d4872704843c.jpg",
+      "source_group": "fitcoco_src_0107",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-006",
+      "prior_case_id": "p2dev-025",
+      "image_sha256": "b919e17e6a37e44f34c0086b2d9ed58e3b486ca8f242f0fffdaddc7806578aef",
+      "protected_uri": "PREV/train/Sideplank_025_jpeg.rf.e91d386aa782e049ae5dd55dbdaf6bc6.jpg",
+      "source_group": "fitcoco_src_0098",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-007",
+      "prior_case_id": "p2dev-027",
+      "image_sha256": "9a0086dda7374622c3122cd9577d63d7fb0844cd0c6ffe5d4142b5edc5aaecfc",
+      "protected_uri": "PREV/train/Sideplank_009_jpg.rf.675cd7e317dc70d06c00977bb261bf0e.jpg",
+      "source_group": "fitcoco_src_0086",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-008",
+      "prior_case_id": "p2dev-035",
+      "image_sha256": "47a5845badb444b77abfbf0f8fe37622837d93e55f11c389bb5af3a874227e4b",
+      "protected_uri": "PREV/train/Sideplank_020_jpg.rf.167002c83fe2f35298526faf663472cf.jpg",
+      "source_group": "fitcoco_src_0093",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-009",
+      "prior_case_id": "p2dev-043",
+      "image_sha256": "b7b7fbc12988aaf4d06fa09344ff312b9b794607581f66b608f2b2c887aa6281",
+      "protected_uri": "PREV/train/Sideplank_047_jpg.rf.0b681d4475dfedd93fa750782ca6221a.jpg",
+      "source_group": "fitcoco_src_0116",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-010",
+      "prior_case_id": "p2dev-045",
+      "image_sha256": "d001b1c04788b526100539b7ceac60f707ec73d113d3be640c41d9f07a64323c",
+      "protected_uri": "PREV/train/Sideplank_031_jpg.rf.2b7b083f2fcb57879e841a6f9da25412.jpg",
+      "source_group": "fitcoco_src_0102",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-011",
+      "prior_case_id": "p2dev-056",
+      "image_sha256": "54bf827da25d79d45b25948e6211d094fa80a76539199dd7060659c20ebbacab",
+      "protected_uri": "PREV/train/Sideplank_058_jpg.rf.20e81ca43f521f76e9d1a90d0e5c0107.jpg",
+      "source_group": "fitcoco_src_0126",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-012",
+      "prior_case_id": "p2dev-059",
+      "image_sha256": "df9d7c5ff68fd418d4d1a005f0817fde0a9aa5618dea017d88de3bdef1834fdd",
+      "protected_uri": "PREV/train/Sideplank_053_jpg.rf.09efe494a683779358f9b538856e33c9.jpg",
+      "source_group": "fitcoco_src_0122",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-013",
+      "prior_case_id": "p2dev-066",
+      "image_sha256": "e315be9ba1fd07867e91ad5ca88ba65494aef9d8457ee8aed6b98f8799fa0e17",
+      "protected_uri": "PREV/train/Sideplank_017_png.rf.1debe01629c8d59f841eb75b62fe070f.jpg",
+      "source_group": "fitcoco_src_0091",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-014",
+      "prior_case_id": "p2dev-067",
+      "image_sha256": "44d7ffedeb006de0a470a2112dd1303b2bef8c1480d77686429426e1cdb88cac",
+      "protected_uri": "PREV/train/Sideplank_040_jpg.rf.415676249928e08f642b270e30cd05f9.jpg",
+      "source_group": "fitcoco_src_0110",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    },
+    {
+      "case_id": "p3dev-sp-015",
+      "prior_case_id": "p2dev-069",
+      "image_sha256": "c076ed8f3d5fda0b80bb1410ba2aa03c4b0fa2115a36357d38102e4bc906ebc7",
+      "protected_uri": "PREV/train/Sideplank_023_jpg.rf.2500734532849916229b36b9ef275ad9.jpg",
+      "source_group": "fitcoco_src_0096",
+      "split": "dev",
+      "is_unseen_holdout": false,
+      "ground_truth": "OUT_OF_SCOPE:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "pilot_scope_classes": [
+        "plank",
+        "push-up",
+        "squat"
+      ],
+      "pilot_status": "OUT_OF_SCOPE",
+      "pilot_label": "OUT_OF_SCOPE:side_plank",
+      "v2_reviewed_ground_truth": "OUT_OF_CATALOG:side_plank",
+      "v2_reviewed_evaluability": "OUT_OF_CATALOG",
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-3class-pilot-v1",
+      "user_confirmed": true,
+      "provisional_unreviewed": false,
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+      "origin_provenance_status": "ROBOFLOW_UNIVERSE_FITNESS_V1_TRAIN_ONLY_PRIOR_ANALYZED",
+      "prior_reviewed_manifest": "unseen-train-holdaside-75-manifest-v2-reviewed.json",
+      "prior_reviewed_manifest_sha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+      "prior_analyzed_history": [
+        "COHORT1_P2_SHARED_STAGE1_DEV_20261202",
+        "COHORT1_H1_A_V2_1_DEV_20261202"
+      ],
+      "independent_from_prior_dev_tuning": false,
+      "slice_tags": [
+        "pilot_3class_v2_dev",
+        "ooc_side_plank",
+        "prior_reviewed_dev_supplement"
+      ]
+    }
+  ]
+}

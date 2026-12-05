@@ -1,0 +1,42 @@
+{
+  "runId": "live-h1-a-v2-1-high-20261202",
+  "generatedAtUtc": "2026-12-01T18:59:10.871732+00:00",
+  "gitHead": "521a77d",
+  "evidenceKind": "LIVE_API_EVIDENCE",
+  "manifestPath": "reports\\evaluation\\exercise-image\\p2-dev-experiment-20261202-v2-reviewed\\unseen-train-holdaside-75-manifest-v2-reviewed.json",
+  "manifestSha256": "dcd7cbd9e1da48ad4d18335c8fd527644cd020f1599b284e43d1abfb79221156",
+  "baselineStage1PredictionsSha256": "41266449ad59538a014029b3447e9e692e75916d37e7e85bfcc47af118b0f913",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "promptVersion": "arm-a-v2.1-h1",
+  "promptAv2Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+  "promptAv21Sha256": "3cf624a5e6800765169f44ae3028c5ba2924e92edc56082c7f80ce2ab96fbb6e",
+  "systemPromptSha256": "287663f7f7ed5442e0ee94cca55256639c9a4b3be7d4df7ef13b2cb32891d448",
+  "responseSchemaV2Sha256": "aa0564998e3aea0f76f6bd103c6cd65a9617d411067ba4089c07dfe61ff4cca5",
+  "modelId": "gpt-4o-mini-2024-07-18",
+  "modelCheck": {
+    "checked": true,
+    "id": "gpt-4o-mini-2024-07-18",
+    "ownedBy": "system"
+  },
+  "imageDetail": "high",
+  "temperature": 0.0,
+  "maxCompletionTokens": 300,
+  "reconcileCalled": false,
+  "h2Executed": false,
+  "caveats": {
+    "evidenceKind": "LIVE_API_EVIDENCE",
+    "isDevTuningOnAnalyzedCohort": true,
+    "isSupplementalDevNotUnseenHoldout": true,
+    "subjectToRunToRunVarianceBetweenSeparateCalls": true,
+    "cannotAttributeAllChangesSolelyToPrompt": true,
+    "crossCohortComparisonPilot70Prohibited": true,
+    "noReconcileOrH2Executed": true,
+    "fullTaxonomySpecialistApproved": false
+  },
+  "budget": {
+    "maxBudgetUsd": 0.5,
+    "maxRequests": 90,
+    "totalRequestsMade": 75,
+    "measuredUsageCostUsd": 0.296859
+  }
+}

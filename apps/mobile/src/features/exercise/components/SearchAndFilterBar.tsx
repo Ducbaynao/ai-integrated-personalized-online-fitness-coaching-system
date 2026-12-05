@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...typography.caption, fontFamily: fontFamily.bold },
+  countText: { ...typography.caption, fontFamily: fontFamily.bold, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: layout.minimumTouchTarget,
@@ -145,5 +145,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
-  chipText: { ...typography.caption, fontFamily: fontFamily.semiBold },
+  chipText: { ...typography.caption, fontFamily: fontFamily.semiBold, fontWeight: '600' },
 });
