@@ -1,3 +1,5 @@
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { aiRunApi } from '../../services/aiRunApi.ts'
@@ -70,17 +72,13 @@ export function ConfigurationPage() {
       {query.isPending ? (
         <StatePanel title="Đang tải cấu hình…" />
       ) : query.isError || !feature ? (
-        <StatePanel
-          title="Không thể tải cấu hình"
-          tone="danger"
-          action={<button onClick={() => void query.refetch()}>Thử lại</button>}
-        />
+        <QueryErrorPanel title="Không thể tải cấu hình" error={query.error} onRetry={()=>void query.refetch()} />
       ) : (
         <div className="surface page-stack">
           <div className="section-header-row">
             <div>
               <h2>Hỏi đáp tri thức thể hình</h2>
-              <span className="code-badge">{feature.featureCode}</span>
+              <TechnicalDetails items={[{label:'Mã tính năng',value:feature.featureCode},{label:'Quyền kỹ thuật',value:'SYSTEM_CONFIG_MANAGE'},{label:'Mã người cập nhật',value:feature.updatedBy}]} />
             </div>
             <span
               className={`status-badge status-badge--${feature.enabled ? 'active' : 'archived'}`}
@@ -108,7 +106,7 @@ export function ConfigurationPage() {
             </div>
             <div>
               <dt>Quyền yêu cầu</dt>
-              <dd>SYSTEM_CONFIG_MANAGE</dd>
+              <dd>Quản lý cấu hình hệ thống</dd>
             </div>
           </dl>
           <div className="inline-actions">

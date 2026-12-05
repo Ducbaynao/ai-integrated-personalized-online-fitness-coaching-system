@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { dialogFocusables } from './dialogFocus.ts'
 
 interface ConfirmationDialogProps {
   open: boolean
@@ -58,8 +59,7 @@ export function ConfirmationDialog({
         return
       }
       if (event.key !== 'Tab' || !dialogRef.current) return
-      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-        .filter((element) => !element.hasAttribute('disabled'))
+      const focusable = dialogFocusables(dialogRef.current)
       if (focusable.length === 0) {
         event.preventDefault()
         dialogRef.current.focus()

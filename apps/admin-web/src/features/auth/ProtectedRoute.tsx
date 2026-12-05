@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { useAuth } from './authContextValue.ts'
 
@@ -47,7 +47,10 @@ export function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
       <StatePanel
         title="Bạn không có quyền truy cập"
         description="Hãy liên hệ quản trị viên nếu bạn cần sử dụng chức năng này."
-        action={<button className="button-secondary" onClick={() => void auth.signOut()}>Đăng xuất</button>}
+        action={<div className="inline-actions">
+          {auth.user?.roles.includes('ADMIN') && <Link className="button-link" to="/">Về trang tổng quan</Link>}
+          <button className="button-secondary" onClick={() => void auth.signOut()}>Đăng xuất</button>
+        </div>}
         tone="danger"
       />
     )

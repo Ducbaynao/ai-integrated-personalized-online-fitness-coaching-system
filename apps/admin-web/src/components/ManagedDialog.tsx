@@ -1,19 +1,16 @@
 import { useEffect, useRef, type HTMLAttributes } from 'react'
+import { dialogFocusables } from './dialogFocus.ts'
 export function ManagedDialog({
   children,
+  className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     const dialog = ref.current
-    const focusable = () =>
-      [
-        ...(dialog?.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ) ?? []),
-      ].filter((e) => !e.hasAttribute('disabled'))
-    focusable()[0]?.focus()
+    const focusable = () => dialogFocusables(dialog)
+    ;(focusable()[0] ?? dialog)?.focus()
     const key = (e: KeyboardEvent) => {
       const nodes = focusable(),
         first = nodes[0],
@@ -26,6 +23,11 @@ export function ManagedDialog({
           e.preventDefault()
           cancel.click()
         }
+      }
+      if (e.key === 'Tab' && (!first || !dialog?.contains(document.activeElement))) {
+        e.preventDefault()
+        ;(e.shiftKey ? last ?? dialog : first ?? dialog)?.focus()
+        return
       }
       if (e.key === 'Tab' && e.shiftKey && document.activeElement === first) {
         e.preventDefault()
@@ -43,7 +45,7 @@ export function ManagedDialog({
     }
   }, [])
   return (
-    <div ref={ref} tabIndex={-1} aria-label="Xử lý quản trị" {...props}>
+    <div ref={ref} tabIndex={-1} className={['managed-dialog', className].filter(Boolean).join(' ')} aria-label="Xử lý quản trị" {...props}>
       {children}
     </div>
   )

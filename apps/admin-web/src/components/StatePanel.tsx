@@ -17,7 +17,7 @@ export function StatePanel({
 }: StatePanelProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2'
   return (
-    <section className={`state-panel state-panel--${tone}`} aria-live="polite">
+    <section className={`state-panel state-panel--${tone}`} aria-live="polite" aria-busy={title.startsWith('Đang tải')}>
       <Heading>{title}</Heading>
       {description ? <p>{description}</p> : null}
       {action ? <div className="state-panel__action">{action}</div> : null}

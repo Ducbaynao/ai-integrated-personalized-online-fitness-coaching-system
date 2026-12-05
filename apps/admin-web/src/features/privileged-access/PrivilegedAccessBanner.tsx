@@ -1,3 +1,5 @@
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { enumLabel } from '../../components/adminPresentation.ts'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router-dom'
@@ -56,16 +58,17 @@ export function PrivilegedAccessBanner() {
         <div>
           <strong>Phiên truy cập đặc quyền</strong>
           <p>
-            Mục đích: {access.purpose} · Đối tượng:{' '}
-            {access.targetUserName ?? access.targetUserId}
+            Mục đích: {enumLabel(access.purpose)} · Đối tượng:{' '}
+            {access.targetUserName ?? 'Chưa có tên đối tượng'}
           </p>
           <p className="small">
-            Phạm vi: {access.accessScopeJson ?? 'Theo quyền đã cấp'} · Hết hạn:{' '}
+            Hết hạn:{' '}
             {access.expiresAt
               ? new Date(access.expiresAt).toLocaleString('vi-VN')
               : 'Chưa xác định'}
           </p>
         </div>
+        <TechnicalDetails items={[{label:'Mã đối tượng',value:access.targetUserId},{label:'Phạm vi được cấp',value:access.accessScopeJson},{label:'Mã mục đích',value:access.purpose}]} />
         <Link to="/privileged-access">Chi tiết quyền truy cập</Link>
       </div>
       <form

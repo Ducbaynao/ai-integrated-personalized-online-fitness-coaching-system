@@ -287,6 +287,8 @@ public class DataCorrectionService implements DataCorrectionUseCase {
                     ? request.proposedData().get("phoneNumber").toString().trim()
                     : (existing.get("phone_number") != null ? existing.get("phone_number").toString() : null);
 
+            if (newPhone != null && newPhone.isBlank()) newPhone = null;
+
             if (!preview) persistence.updateUserProfile(request.targetId(), newDisplayName, newPhone, now);
 
             appliedDataMap.put("displayName", newDisplayName);
@@ -307,7 +309,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
                     .occurredAt(now).build());
             return new DataCorrectionModel(null, request.supportCaseId(), supportCase.caseNumber(), targetType,
                     request.targetId(), beforeDataJson, proposedDataJson, appliedDataJson,
-                    "{\"status\":\"PREVIEW_VALID\"}", adminUserId, null, null, null, now, null);
+                    "{\"status\":\"PREVIEW_VALID\"}", adminUserId, null, null, null, now, null, request.reason().trim());
         }
 
         UUID correctionId = UUID.randomUUID();
@@ -321,7 +323,7 @@ public class DataCorrectionService implements DataCorrectionUseCase {
         persistence.insertAdminAction(
                 adminActionId, adminUserId, "DATA_CORRECTION", targetType, request.targetId(),
                 request.reason().trim(), "DATA_CORRECTION_EXECUTE", stepUpId,
-                privAccess.id(), request.supportCaseId(), now
+                privAccess.id(), request.supportCaseId(), now, correctionId
         );
 
         supportCasePersistence.insertEvent(

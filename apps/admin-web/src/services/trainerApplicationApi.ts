@@ -28,8 +28,10 @@ export const trainerApplicationApi = {
   getApplicationCertificates: (applicationId: string) =>
     apiRequest<AdminTrainerCertificateResponse[]>(`/admin/trainer-applications/${applicationId}/certificates`),
 
-  downloadDocument: (applicationId: string, mediaId: string) =>
-    apiBlobRequest(`/admin/trainer-applications/${applicationId}/documents/${mediaId}/download`),
+  downloadDocument: (applicationId: string, mediaId: string, signal?: AbortSignal) => {
+    const path = `/admin/trainer-applications/${applicationId}/documents/${mediaId}/download`
+    return signal ? apiBlobRequest(path, { signal }) : apiBlobRequest(path)
+  },
 
   decideApplication: (applicationId: string, payload: DecideTrainerApplicationRequest) =>
     apiRequest<AdminTrainerApplicationResponse>(`/admin/trainer-applications/${applicationId}/decisions`, {

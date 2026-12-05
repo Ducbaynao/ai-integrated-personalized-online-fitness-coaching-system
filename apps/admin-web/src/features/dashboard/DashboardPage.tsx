@@ -66,7 +66,7 @@ export function DashboardPage() {
       failed: support.isError,
       to: '/support-cases?status=OPEN',
       description: 'Tiếp nhận yêu cầu và phân công người phụ trách.',
-      source: 'Support cases · trạng thái OPEN',
+      source: 'Phiếu hỗ trợ mới tiếp nhận',
     })
   if (can('MODERATION_MANAGE'))
     queues.push({
@@ -77,7 +77,7 @@ export function DashboardPage() {
       failed: moderation.isError,
       to: '/moderation-cases?status=OPEN',
       description: 'Xem báo cáo, bằng chứng được phép và lịch sử xử lý.',
-      source: 'Moderation cases · trạng thái OPEN',
+      source: 'Phiếu kiểm duyệt mới tiếp nhận',
     })
   if (can('AI_RUN_VIEW') || can('SYSTEM_CONFIG_MANAGE'))
     queues.push({
@@ -88,7 +88,7 @@ export function DashboardPage() {
       failed: ai.isError,
       to: '/ai/operations?status=FAILED',
       description: 'Tra cứu lỗi và kết quả kiểm định để xác định bước xử lý.',
-      source: 'AI runs · trạng thái FAILED · toàn bộ lịch sử',
+      source: 'Yêu cầu AI thất bại · toàn bộ lịch sử',
     })
   const s = summary.data
   return (
@@ -176,13 +176,13 @@ export function DashboardPage() {
         <div className="metric-grid">
           {[
             ['Tổng tài khoản', s.totalUsers, 'Tất cả trạng thái'],
-            ['Đang hoạt động', s.activeUsers, 'Trạng thái ACTIVE'],
+            ['Đang hoạt động', s.activeUsers, 'Tài khoản đang hoạt động'],
             [
               'Chờ xác thực',
               s.pendingVerificationUsers,
-              'PENDING_VERIFICATION',
+              'Chưa xác minh email',
             ],
-            ['Tạm đình chỉ', s.suspendedUsers, 'Trạng thái SUSPENDED'],
+            ['Tạm đình chỉ', s.suspendedUsers, 'Tài khoản đang bị đình chỉ'],
           ].map(([label, count, definition]) => (
             <div className="metric-card" key={label}>
               <p>{label}</p>

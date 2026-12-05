@@ -1,3 +1,4 @@
+import { enumLabel } from '../../components/adminPresentation.ts'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../../services/apiClient.ts'
@@ -60,25 +61,25 @@ export function KnowledgeImportPanel() {
   }
 
   return <section className="surface page-stack" aria-label="Import tri thức">
-    <h2>Import bundle tri thức</h2>
-    <p>Nhập JSON theo ImportCorpusBundleRequest. Nội dung được kiểm tra và tạo phiên bản DRAFT; cần review và publish riêng.</p>
+    <h2>Nhập gói tài liệu tri thức</h2>
+    <p>Nhập gói JSON theo cấu trúc được hỗ trợ. Nội dung được kiểm tra và tạo bản nháp; cần kiểm định và công bố riêng.</p>
     <div className="form-group">
-      <label htmlFor="knowledge-import-json">Bundle JSON</label>
+      <label htmlFor="knowledge-import-json">Gói dữ liệu JSON</label>
       <textarea id="knowledge-import-json" rows={8} value={bundleText}
         onChange={(event) => { setBundleText(event.target.value); mutation.reset(); setValidationError('') }} disabled={mutation.isPending}
         placeholder='{"items":[{"documentCode":"...","sourceId":"...","title":"...","versionLabel":"...","contentHash":"...","content":"..."}]}' />
     </div>
     <button className="button-primary" type="button" onClick={submit} disabled={mutation.isPending || !bundleText.trim()}>
-      {mutation.isPending ? 'Đang import…' : 'Import bundle'}
+      {mutation.isPending ? 'Đang nhập…' : 'Nhập gói tài liệu'}
     </button>
     {validationError ? <div className="banner banner--danger" role="alert">{validationError}</div> : null}
     {mutation.isError ? <div className="banner banner--danger" role="alert">{importErrorMessage(mutation.error)}</div> : null}
     {mutation.data ? <div className="page-stack" role="status">
-      <strong>Kết quả import: {mutation.data.importedCount} imported, {mutation.data.skippedCount} skipped / {mutation.data.totalItems} mục.</strong>
+      <strong>Kết quả nhập: {mutation.data.importedCount} mục đã nhập, {mutation.data.skippedCount} mục bỏ qua / {mutation.data.totalItems} mục.</strong>
       {mutation.data.importedItems.length > 0 ? <div>
-        <h3>Đã import (DRAFT)</h3>
+        <h3>Đã nhập bản nháp</h3>
         <ul>{mutation.data.importedItems.map((item) => <li key={item.versionId}>
-          {item.documentCode} · {item.versionLabel} · {item.status} · {item.technicalReadiness}
+          {item.documentCode} · {item.versionLabel} · {enumLabel(item.status)} · {enumLabel(item.technicalReadiness)}
         </li>)}</ul>
       </div> : null}
       {mutation.data.skippedItems.length > 0 ? <div>

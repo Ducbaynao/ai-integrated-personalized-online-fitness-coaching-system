@@ -932,6 +932,22 @@ class AdminSupportModerationAuditIntegrationTest {
                 "SELECT count(1) FROM fitness.data_correction_actions WHERE target_id = ?",
                 Integer.class, targetUserId);
         assertThat(count).isEqualTo(1);
+        mockMvc.perform(get("/api/v1/admin/data-corrections").param("supportCaseId",supportCaseId.toString()).with(adminJwt(adminId)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].reason").value("Cập nhật họ tên chính xác theo giấy tờ tùy thân"));
+        mockMvc.perform(get("/api/v1/admin/privileged-access/active/data-correction").with(adminJwt(adminId)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(privAccessId.toString()));
+        UUID otherAdmin=createAdmin("corr_other_reader@fitcoach.vn");
+        mockMvc.perform(get("/api/v1/admin/privileged-access/active/data-correction").with(adminJwt(otherAdmin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        // Omitted phone PATCH keeps the value; explicit empty string is the supported clear intent.
+        String omitPhone=correctionJson.replaceAll(",\\s*\"phoneNumber\"\\s*:\\s*\"[^\"]*\"", "");
+        mockMvc.perform(post("/api/v1/admin/data-corrections/preview").with(adminJwt(adminId))
+                .contentType(MediaType.APPLICATION_JSON).content(omitPhone))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.appliedDataJson").value(org.hamcrest.Matchers.containsString("+84988776655")));
+        String clearPhone=correctionJson.replace("+84988776655", "");
+        mockMvc.perform(post("/api/v1/admin/data-corrections").with(adminJwt(adminId))
+                .contentType(MediaType.APPLICATION_JSON).content(clearPhone)).andExpect(status().isCreated());
+        assertThat(jdbcTemplate.queryForObject("SELECT phone_number FROM fitness.users WHERE id=?",String.class,targetUserId)).isNull();
     }
 
     @Test

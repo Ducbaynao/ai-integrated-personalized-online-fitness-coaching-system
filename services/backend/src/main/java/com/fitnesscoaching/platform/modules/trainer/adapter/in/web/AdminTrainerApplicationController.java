@@ -115,8 +115,20 @@ public class AdminTrainerApplicationController {
     ) {
         UUID adminUserId = UUID.fromString(jwt.getSubject());
         TrainerApplication app = getApplicationDetailUseCase.getApplicationDetail(adminUserId, applicationId);
-        var display = userDirectory.findDisplaySummaries(java.util.List.of(app.trainerId())).get(app.trainerId());
-        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app, display == null ? null : display.displayName()));
+        var history = getApplicationDetailUseCase.getApplicationHistory(adminUserId, applicationId);
+        var identityIds = new java.util.HashSet<UUID>();
+        identityIds.add(app.trainerId());
+        history.stream().map(com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplicationHistory::changedBy)
+                .filter(java.util.Objects::nonNull).forEach(identityIds::add);
+        var identities = userDirectory.findDisplaySummaries(identityIds);
+        var display = identities.get(app.trainerId());
+        var historyResponse = history.stream().map(item -> {
+            var actor = item.changedBy() == null ? null : identities.get(item.changedBy());
+            return com.fitnesscoaching.platform.modules.trainer.adapter.in.web.dto.AdminTrainerApplicationHistoryResponse
+                    .fromDomain(item, actor == null ? null : actor.displayName());
+        }).toList();
+        return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app,
+                display == null ? null : display.displayName(), historyResponse));
     }
 
     @PostMapping("/{applicationId}/decisions")

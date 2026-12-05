@@ -129,6 +129,8 @@ export interface PerformModerationActionRequest {
 }
 
 export interface PrivilegedAccess {
+  requestedByName?: string | null
+  approvedByName?: string | null
   id: string
   requestedByAdminId: string | null
   requestedByAdminName: string | null
@@ -174,6 +176,7 @@ export interface RevokePrivilegedAccessDto {
 }
 
 export interface DataCorrection {
+  reason?: string | null
   id: string
   supportCaseId: string
   caseNumber: string | null

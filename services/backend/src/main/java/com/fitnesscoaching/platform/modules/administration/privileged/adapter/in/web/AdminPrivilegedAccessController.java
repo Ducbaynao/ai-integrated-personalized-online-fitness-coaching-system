@@ -71,6 +71,15 @@ public class AdminPrivilegedAccessController {
         return ResponseEntity.ok(PrivilegedAccessResponse.fromDomain(list.get(0), now));
     }
 
+    @GetMapping("/active/data-correction")
+    public ResponseEntity<List<PrivilegedAccessResponse>> getActiveCorrectionRequests(@AuthenticationPrincipal Jwt jwt) {
+        Instant now = Instant.now(clock);
+        var list = privilegedAccessUseCase.getActiveRequestsForAdmin(UUID.fromString(jwt.getSubject())).stream()
+                .filter(m -> "DATA_CORRECTION".equals(m.purpose()))
+                .map(m -> PrivilegedAccessResponse.fromDomain(m, now)).toList();
+        return ResponseEntity.ok(list);
+    }
+
     @GetMapping("/{requestId}")
     public ResponseEntity<PrivilegedAccessResponse> getRequest(
             @AuthenticationPrincipal Jwt jwt,

@@ -119,6 +119,16 @@ class AdminTrainerVerificationServiceUnitTest {
     // --- Authorization Tests ---
 
     @Test
+    void history_requiresTrainerVerifyBeforeReadingPersistence() {
+        when(userAccountStatusQuery.getAccountStatus(ADMIN_ID)).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        when(userRoleQuery.hasActiveRole(ADMIN_ID, "ADMIN")).thenReturn(true);
+        when(userPermissionQuery.hasActivePermission(ADMIN_ID, "TRAINER_VERIFY")).thenReturn(false);
+        assertThatThrownBy(() -> service.getApplicationHistory(ADMIN_ID, APP_ID)).isInstanceOf(AccessDeniedException.class);
+        verify(trainerApplicationPort, never()).findStatusHistory(any());
+        verify(trainerApplicationPort, never()).findById(any());
+    }
+
+    @Test
     @DisplayName("Admin check: throws AccessDeniedException when admin account does not exist")
     void authorization_adminNotFound_throwsAccessDenied() {
         when(userAccountStatusQuery.getAccountStatus(ADMIN_ID)).thenReturn(Optional.empty());

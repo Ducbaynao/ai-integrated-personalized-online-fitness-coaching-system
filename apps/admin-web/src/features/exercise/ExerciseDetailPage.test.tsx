@@ -408,3 +408,8 @@ describe('exercise detail', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(3, `/api/v1/admin/exercises/${NEXT_EXERCISE_ID}`, expect.anything())
   })
 })
+
+vi.mock('../../services/exerciseApi.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../services/exerciseApi.ts')>()
+  return { ...actual, exerciseMediaApi: { ...actual.exerciseMediaApi, list: vi.fn().mockResolvedValue([]) } }
+})

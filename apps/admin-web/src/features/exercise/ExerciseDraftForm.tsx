@@ -14,7 +14,7 @@ import type {
   ExerciseDraftFormValue,
   ExerciseVariationFormValue,
 } from './exerciseDraftForm.ts'
-import { difficultyLabels } from './exercisePresentation.ts'
+import { difficultyLabels, exerciseCatalogLabel } from './exercisePresentation.ts'
 
 interface ExerciseDraftFormProps {
   mode: 'create' | 'edit'
@@ -150,7 +150,7 @@ export function ExerciseDraftForm({
             <MetadataSelect
               id="exercise-movement"
               value={value.movementPattern}
-              options={metadata.movementPatterns}
+              options={metadata.movementPatterns.map(option => ({...option, name: exerciseCatalogLabel(option.code, option.name)}))}
               emptyLabel="Không chọn"
               aria-invalid={Boolean(errors.movementPattern)}
               aria-describedby={errors.movementPattern ? 'exercise-movement-error' : undefined}

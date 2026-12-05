@@ -1,205 +1,23 @@
-import { useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { AuthContext } from '../auth/authContextValue.ts'
+import { useContext, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
-import { aiRunApi, type AdminAiRunSummary } from '../../services/aiRunApi.ts'
-
-const PAGE_SIZE = 15
-
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { formatAdminDate, formatOptionalNumber } from '../../components/adminPresentation.ts'
+import { aiRunApi } from '../../services/aiRunApi.ts'
+import { aiStatusLabels, aiRequestLabel, aiPurposeLabel } from './aiPresentation.ts'
 export function AiOperationsPage() {
-  const [urlParams] = useSearchParams()
-
-  // AI Runs filter & pagination state
-  const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? '')
-  const [requestTypeFilter, setRequestTypeFilter] = useState<string>('')
-  const [page, setPage] = useState(0)
-
-  // Query AI Runs list
-  const runsQuery = useQuery({
-    queryKey: ['admin-ai-runs', page, statusFilter, requestTypeFilter],
-    queryFn: () =>
-      aiRunApi.listRuns({
-        page,
-        size: PAGE_SIZE,
-        status: statusFilter || undefined,
-        requestType: requestTypeFilter || undefined,
-      }),
-    retry: false,
-  })
-
-  const runsData = runsQuery.data
-  const items: AdminAiRunSummary[] = runsData?.items ?? []
-  const total = runsData?.total ?? 0
-
-  return (
-    <section className="page-stack">
-      <header className="page-header">
-        <h1>Vận hành AI</h1>
-        <p>
-          Kiểm soát tính khả dụng của dịch vụ AI và giám sát nhật ký thực thi (đã che thông tin nhạy cảm).
-        </p>
-      </header>
-
-      <div className="section-header-row"><span className="privacy-badge">Metadata vận hành · dữ liệu riêng tư được giới hạn</span><Link to="/configuration">Cấu hình AI</Link></div>
-      {/* SECTION 2: AI RUN MONITORING TABLE */}
-      <div className="surface page-stack">
-        <div className="section-header-row">
-          <h2>Nhật ký thực thi AI</h2>
-          <div className="privacy-badge">
-            <span role="img" aria-label="Privacy Shield">&#128737;</span> Redacted: Không lưu prompt thô hoặc câu hỏi học viên
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="filter-bar">
-          <label>
-            Trạng thái:
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <option value="">Tất cả trạng thái</option>
-              <option value="SUCCEEDED">SUCCEEDED</option>
-              <option value="FAILED">FAILED</option><option value="REJECTED_BY_VALIDATOR">REJECTED_BY_VALIDATOR</option>
-              <option value="CANCELLED">CANCELLED</option>
-              <option value="RUNNING">RUNNING</option>
-              <option value="QUEUED">QUEUED</option>
-            </select>
-          </label>
-
-          <label>
-            Loại yêu cầu:
-            <select
-              value={requestTypeFilter}
-              onChange={(e) => {
-                setRequestTypeFilter(e.target.value)
-                setPage(0)
-              }}
-            >
-              <option value="">Tất cả loại yêu cầu</option>
-              <option value="F01_GENERAL_KNOWLEDGE">Hỏi đáp tri thức</option><option value="F02_WORKOUT_PLAN_PROPOSAL">Tạo giáo án</option><option value="F03_WORKOUT_ADJUSTMENT_PROPOSAL">Điều chỉnh bài tập</option><option value="F04_PROGRESS_SUMMARY">Giải thích tiến độ</option><option value="F05_WORKOUT_RESCHEDULE_PROPOSAL">Sắp xếp lịch tập</option>
-            </select>
-          </label>
-
-          <button
-            className="button-secondary"
-            onClick={() => {
-              setStatusFilter('')
-              setRequestTypeFilter('')
-              setPage(0)
-            }}
-          >
-            Đặt lại bộ lọc
-          </button>
-        </div>
-
-        {runsQuery.isPending ? (
-          <StatePanel title="Đang tải danh sách AI Runs…" />
-        ) : runsQuery.isError ? (
-          <StatePanel
-            title="Không thể tải danh sách AI Runs"
-            description="Vui lòng thử lại hoặc kiểm tra quyền truy cập."
-            action={
-              <button className="button-secondary" onClick={() => void runsQuery.refetch()}>
-                Tải lại
-              </button>
-            }
-            tone="danger"
-          />
-        ) : items.length === 0 ? (
-          <StatePanel
-            title="Không có bản ghi AI Run nào"
-            description="Không tìm thấy bản ghi nào phù hợp với bộ lọc hiện tại."
-          />
-        ) : (
-          <>
-            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Bảng nhật ký AI Runs">
-              <thead>
-                <tr>
-                  <th>Run ID</th>
-                  <th>Loại yêu cầu / Mục đích</th>
-                  <th>Trạng thái</th>
-                  <th>Token Usage</th>
-                  <th>Độ trễ</th>
-                  <th>Lỗi kỹ thuật</th>
-                  <th>Thời gian</th>
-                  <th>Chi tiết</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((run) => (
-                  <tr key={run.id}>
-                    <td>
-                      <code title={run.id}>{run.id ? `${run.id.substring(0, 8)}…` : '—'}</code>
-                    </td>
-                    <td>
-                      <div><strong>{run.requestType}</strong></div>
-                      <div className="text-muted small">{run.purpose || '—'}</div>
-                    </td>
-                    <td>
-                      <span className={`status-badge status-badge--${run.status ? run.status.toLowerCase() : 'queued'}`}>
-                        {run.status}
-                      </span>
-                      {run.evaluationOnly ? <span className="badge badge--warning small">Eval</span> : null}
-                    </td>
-                    <td>
-                      {run.totalTokenCount !== null && run.totalTokenCount !== undefined ? (
-                        <span>{run.totalTokenCount.toLocaleString()} tokens</span>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                    <td>{run.latencyMs !== null && run.latencyMs !== undefined ? `${run.latencyMs} ms` : <span className="text-muted">—</span>}</td>
-                    <td>
-                      {run.errorCode ? (
-                        <div>
-                          <strong className="text-danger small">{run.errorCode}</strong>
-                        </div>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                    <td>{new Date(run.createdAt).toLocaleString()}</td>
-                    <td>
-                      <Link to={`/ai/runs/${run.id}`} className="button-link">
-                        Xem chi tiết
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table></div>
-
-            {/* Pagination */}
-            <div className="pagination-bar">
-              <span className="text-muted">
-                Trang {runsData?.page !== undefined ? runsData.page + 1 : 1} / {runsData?.totalPages || 1} (Tổng số: {total} bản ghi)
-              </span>
-              <div className="button-group">
-                <button
-                  className="button-secondary"
-                  disabled={page === 0}
-                  onClick={() => setPage((prev) => Math.max(0, prev - 1))}
-                >
-                  Trang trước
-                </button>
-                <button
-                  className="button-secondary"
-                  disabled={runsData ? page + 1 >= runsData.totalPages : true}
-                  onClick={() => setPage((prev) => prev + 1)}
-                >
-                  Trang sau
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-    </section>
-  )
+ const auth=useContext(AuthContext)
+ const [params,setParams]=useSearchParams()
+ const page=Math.max(0,Number(params.get('page'))||0), status=params.get('status')??'', type=params.get('requestType')??''
+ const [input,setInput]=useState(type)
+ const query=useQuery({queryKey:['admin-ai-runs',page,status,type],queryFn:()=>aiRunApi.listRuns({page,size:15,status:status||undefined,requestType:type||undefined}),retry:false})
+ function update(key:string,value:string) { const next=new URLSearchParams(params); if(value) next.set(key,value); else next.delete(key); if(key!=='page') next.delete('page');setParams(next) }
+ return <section className="page-stack"><header className="page-header"><h1>Vận hành AI</h1><p>Theo dõi yêu cầu AI, thời gian xử lý, lỗi và nguồn kiểm định. Nội dung và danh tính riêng tư được giới hạn bởi API vận hành.</p></header>
+ <div className="section-header-row"><span>Trang chỉ theo dõi; quyết định nghiệp vụ thuộc người có thẩm quyền.</span>{auth?.user?.permissions.includes('SYSTEM_CONFIG_MANAGE') && <Link to="/configuration">Cấu hình AI</Link>}</div>
+ <form className="toolbar" onSubmit={e=>{e.preventDefault();update('requestType',input.trim())}}><label className="toolbar-group">Trạng thái<select value={status} onChange={e=>update('status',e.target.value)}><option value="">Tất cả trạng thái</option>{Object.entries(aiStatusLabels).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label><label className="toolbar-group">Loại yêu cầu (mã nghiệp vụ)<input value={input} onChange={e=>setInput(e.target.value)} placeholder="Ví dụ F01_GENERAL_KNOWLEDGE" /></label><button type="submit">Lọc yêu cầu</button><button type="button" className="button-secondary" onClick={()=>{setInput('');setParams({})}}>Xóa bộ lọc</button></form>
+ {query.isPending?<StatePanel title="Đang tải nhật ký AI…" />:query.isError?<QueryErrorPanel title="Không tải được nhật ký AI" error={query.error} onRetry={()=>void query.refetch()} />:!query.data.items.length?<StatePanel title="Không có yêu cầu AI phù hợp" description="Thử bộ lọc khác. Chưa có hoạt động không đồng nghĩa dịch vụ đã được kiểm chứng." />:<div className="surface table-surface"><div className="table-summary"><h2>Nhật ký thực thi AI</h2><span>{query.data.total} yêu cầu</span></div><div className="table-scroll" role="region" tabIndex={0} aria-label="Nhật ký AI"><table><thead><tr><th>Công việc / mục đích</th><th>Trạng thái</th><th>Đối tượng</th><th>Mức sử dụng</th><th>Cập nhật được ghi nhận</th><th>Bước tiếp theo</th></tr></thead><tbody>{query.data.items.map(run=><tr key={run.id}><td><strong>{aiRequestLabel(run.requestType)}</strong><span className="cell-detail">{aiPurposeLabel(run.purpose)}</span><TechnicalDetails items={[{label:'Mã lượt xử lý',value:run.id},{label:'Mã yêu cầu',value:run.requestType},{label:'Mã truy vết',value:run.correlationId},{label:'Mã lỗi',value:run.errorCode}]} /></td><td><span className={`status-badge status-badge--${run.status.toLowerCase()}`}>{aiStatusLabels[run.status]??'Trạng thái chưa có nhãn'}</span><p className="muted">{run.evaluationOnly?'Chỉ đánh giá':'Yêu cầu nghiệp vụ'}</p>{run.errorCode&&<p className="text-danger">Có lỗi được ghi nhận</p>}</td><td>{run.requestType==='F01_GENERAL_KNOWLEDGE'?'Kiến thức chung':'Đối tượng được ẩn trong dữ liệu vận hành'}</td><td>{formatOptionalNumber(run.totalTokenCount,'token')}<span className="cell-detail">{formatOptionalNumber(run.latencyMs,'ms')}</span></td><td>{formatAdminDate(run.completedAt??run.startedAt??run.createdAt)}</td><td><Link to={`/ai/runs/${run.id}`}>Xem chi tiết</Link><p className="muted">{run.status==='FAILED'?'Kiểm tra lỗi và kết quả kiểm định':'Theo dõi trạng thái và nguồn sử dụng'}</p></td></tr>)}</tbody></table></div><nav className="pagination" aria-label="Phân trang AI"><button className="button-secondary" disabled={!page} onClick={()=>update('page',String(page-1))}>Trang trước</button><span>Trang {page+1} / {Math.max(1,query.data.totalPages)}</span><button className="button-secondary" disabled={page+1>=query.data.totalPages} onClick={()=>update('page',String(page+1))}>Trang sau</button></nav></div>}
+ </section>
 }

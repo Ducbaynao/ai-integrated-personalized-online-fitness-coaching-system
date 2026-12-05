@@ -97,7 +97,7 @@ describe('KnowledgeListPage', () => {
       <KnowledgeListPage />
     </MemoryRouter></QueryClientProvider>)
     await screen.findByText('Chưa có tài liệu tri thức nào')
-    expect(screen.queryByRole('button', { name: 'Import bundle' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nhập gói tài liệu' })).not.toBeInTheDocument()
     expect(knowledgeApi.importCorpus).not.toHaveBeenCalled()
   })
 
@@ -107,7 +107,7 @@ describe('KnowledgeListPage', () => {
       <KnowledgeListPage />
     </MemoryRouter></QueryClientProvider>)
     expect(await screen.findByText('Không thể tải danh sách tài liệu tri thức')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Import bundle' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nhập gói tài liệu' })).not.toBeInTheDocument()
     expect(knowledgeApi.importCorpus).not.toHaveBeenCalled()
   })
 
@@ -123,11 +123,11 @@ describe('KnowledgeListPage', () => {
       { documentCode: 'DOC-1', sourceId: 'source-1', title: 'Strength', versionLabel: 'v1', contentHash: 'abc', content: 'content' },
       { documentCode: 'DOC-2', sourceId: 'source-2', title: 'Recovery', versionLabel: 'v1', contentHash: 'def', content: 'more content' },
     ] }
-    fireEvent.change(screen.getByLabelText('Bundle JSON'), { target: { value: JSON.stringify(bundle) } })
-    await userEvent.click(screen.getByRole('button', { name: 'Import bundle' }))
+    fireEvent.change(screen.getByLabelText('Gói dữ liệu JSON'), { target: { value: JSON.stringify(bundle) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập gói tài liệu' }))
     await waitFor(() => expect(vi.mocked(knowledgeApi.importCorpus).mock.calls[0][0]).toEqual(bundle))
-    expect(await screen.findByText(/1 imported, 2 skipped \/ 3 mục/)).toBeInTheDocument()
-    expect(screen.getByText(/DOC-1 · v1 · DRAFT · DRAFT_STAGED/)).toBeInTheDocument()
+    expect(await screen.findByText(/1 mục đã nhập, 2 mục bỏ qua \/ 3 mục/)).toBeInTheDocument()
+    expect(screen.getByText(/DOC-1 · v1 · Bản nháp · Bản nháp đã tiếp nhận/)).toBeInTheDocument()
     const skippedElements = screen.getAllByText('DOC-2:v1')
     expect(skippedElements).toHaveLength(2)
     expect(knowledgeApi.publishVersion).not.toHaveBeenCalled()
@@ -141,8 +141,8 @@ describe('KnowledgeListPage', () => {
     </MemoryRouter></QueryClientProvider>)
     const bundle = { items: [{ documentCode: 'DOC-1', sourceId: 'source-1', title: 'Strength',
       versionLabel: 'v1', contentHash: 'abc', content: 'content' }] }
-    fireEvent.change(screen.getByLabelText('Bundle JSON'), { target: { value: JSON.stringify(bundle) } })
-    await userEvent.click(screen.getByRole('button', { name: 'Import bundle' }))
+    fireEvent.change(screen.getByLabelText('Gói dữ liệu JSON'), { target: { value: JSON.stringify(bundle) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập gói tài liệu' }))
     expect(await screen.findByText(/Đã dừng thao tác import/)).toBeInTheDocument()
 
     // simulate auth update losing KNOWLEDGE_IMPORT permission
@@ -155,7 +155,7 @@ describe('KnowledgeListPage', () => {
       <KnowledgeListPage />
     </MemoryRouter></QueryClientProvider>)
     expect(screen.getByText(/Đã dừng thao tác import/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Import bundle' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nhập gói tài liệu' })).not.toBeInTheDocument()
   })
 
   it('does not resend an import after timeout and stops the action after 403', async () => {
@@ -167,13 +167,13 @@ describe('KnowledgeListPage', () => {
     </MemoryRouter></QueryClientProvider>)
     const bundle = { items: [{ documentCode: 'DOC-1', sourceId: 'source-1', title: 'Strength',
       versionLabel: 'v1', contentHash: 'abc', content: 'content' }] }
-    fireEvent.change(screen.getByLabelText('Bundle JSON'), { target: { value: JSON.stringify(bundle) } })
-    await userEvent.click(screen.getByRole('button', { name: 'Import bundle' }))
+    fireEvent.change(screen.getByLabelText('Gói dữ liệu JSON'), { target: { value: JSON.stringify(bundle) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập gói tài liệu' }))
     expect(await screen.findByText(/Chưa rõ kết quả import/)).toBeInTheDocument()
     expect(knowledgeApi.importCorpus).toHaveBeenCalledTimes(1)
-    await userEvent.click(screen.getByRole('button', { name: 'Import bundle' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập gói tài liệu' }))
     expect(await screen.findByText(/Đã dừng thao tác import/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Import bundle' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nhập gói tài liệu' })).not.toBeInTheDocument()
     expect(knowledgeApi.importCorpus).toHaveBeenCalledTimes(2)
   })
 
@@ -183,10 +183,10 @@ describe('KnowledgeListPage', () => {
     render(<QueryClientProvider client={createTestQueryClient()}><MemoryRouter initialEntries={['/knowledge']}>
       <KnowledgeListPage />
     </MemoryRouter></QueryClientProvider>)
-    fireEvent.change(screen.getByLabelText('Bundle JSON'), { target: { value: JSON.stringify({ items: [
+    fireEvent.change(screen.getByLabelText('Gói dữ liệu JSON'), { target: { value: JSON.stringify({ items: [
       { documentCode: 'DOC-1', sourceId: 'source-1', title: 'Strength', versionLabel: 'v1', contentHash: 'abc', content: 'content' },
     ] }) } })
-    await userEvent.click(screen.getByRole('button', { name: 'Import bundle' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập gói tài liệu' }))
     expect(await screen.findByText(/Phiên bản hoặc thông tin nguồn xung đột/)).toBeInTheDocument()
     expect(knowledgeApi.importCorpus).toHaveBeenCalledTimes(1)
   })
@@ -272,11 +272,11 @@ describe('KnowledgeDetailPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'ACSM Guidelines for Strength Training' })).toBeInTheDocument()
     expect(screen.getByText('v1.0.0')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Duyệt (Approve)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Phê duyệt' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Từ chối' })).toBeInTheDocument()
 
     // Click Duyệt -> opens confirmation dialog
-    await userEvent.click(screen.getByRole('button', { name: 'Duyệt (Approve)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Phê duyệt' }))
     expect(await screen.findByRole('heading', { name: 'Chấp thuận phiên bản v1.0.0' })).toBeInTheDocument()
 
     // Confirm dialog

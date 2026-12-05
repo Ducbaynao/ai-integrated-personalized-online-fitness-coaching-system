@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { enumLabel } from '../../components/adminPresentation.ts'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { StatePanel } from '../../components/StatePanel.tsx'
@@ -26,20 +28,22 @@ export function KnowledgeListPage() {
     queryFn: () => knowledgeApi.listDocuments(page, PAGE_SIZE),
     retry: false,
   })
-  const documents = query.data ?? []
+  const [filter,setFilter] = useState('')
+  const documents = (query.data ?? []).filter(doc => `${doc.title} ${doc.documentCode} ${doc.sourceName??''}`.toLocaleLowerCase('vi-VN').includes(filter.toLocaleLowerCase('vi-VN')))
   const accessError = query.error instanceof ApiError && (query.error.status === 401 || query.error.status === 403)
   const changePage = (nextPage: number) => setSearchParams(nextPage === 0 ? {} : { page: String(nextPage) })
 
   return (
     <section className="page-stack">
       <header className="page-header">
-        <h1>Quản lý cơ sở tri thức (Knowledge Base)</h1>
+        <h1>Quản lý cơ sở tri thức</h1>
         <p>
-          Xem danh mục tài liệu nguồn, lịch sử phiên bản và trạng thái kiểm định sẵn sàng cho AI Retrieval (F09).
+          Xem danh mục tài liệu nguồn, lịch sử phiên bản và trạng thái kiểm định sẵn sàng cho truy xuất tri thức AI (F09).
         </p>
       </header>
 
       {!accessError ? <KnowledgeImportPanel /> : null}
+      <label className="toolbar-group">Lọc tài liệu trong trang hiện tại<input type="search" value={filter} onChange={e=>setFilter(e.target.value)} /></label>
 
       {query.isPending ? <StatePanel title="Đang tải danh sách tài liệu tri thức…" /> : null}
       {query.isError ? <StatePanel title="Không thể tải danh sách tài liệu tri thức"
@@ -47,7 +51,7 @@ export function KnowledgeListPage() {
         action={<button className="button-secondary" onClick={() => void query.refetch()}>Tải lại</button>} /> : null}
       {query.isSuccess && documents.length === 0 ? (
         <StatePanel
-          title={page === 0 ? 'Chưa có tài liệu tri thức nào' : 'Trang này không có tài liệu tri thức'}
+          title={filter ? 'Không có tài liệu phù hợp trong trang này' : page === 0 ? 'Chưa có tài liệu tri thức nào' : 'Trang này không có tài liệu tri thức'}
           description={page === 0 ? 'Hệ thống chưa có tài liệu tri thức nào được import vào cơ sở dữ liệu.' : 'Quay lại trang trước để xem tài liệu.'}
         />
       ) : null}
@@ -84,8 +88,8 @@ export function KnowledgeListPage() {
                       doc.sourceName || '—'
                     )}
                   </td>
-                  <td>{doc.documentType || '—'}</td>
-                  <td>{doc.language || '—'}</td>
+                  <td>{enumLabel(doc.documentType)}</td>
+                  <td>{doc.language === 'vi' ? 'Tiếng Việt' : doc.language === 'en' ? 'Tiếng Anh' : doc.language || 'Chưa có thông tin ngôn ngữ'}</td>
                   <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
                   <td>
                     <Link
