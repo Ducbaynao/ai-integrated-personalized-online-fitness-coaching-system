@@ -1,5 +1,9 @@
 import { apiRequest } from './apiClient.ts'
 export interface OperationalRecord {
+  subjectName?: string | null
+  subjectDocumentId?: string | null
+  updatedAt?: string | null
+  errorPresent?: boolean
   id: string | null
   kind: string
   status: string

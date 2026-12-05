@@ -44,7 +44,12 @@ public class NutritionCatalogService {
                        long aggregateVersion, UUID revisionId, int revisionNumber, String name,
                        BigDecimal energyKcalPer100g, BigDecimal proteinGPer100g,
                        BigDecimal carbohydrateGPer100g, BigDecimal fatGPer100g,
-                       String sourceRecordVersion, String sourceUrl, List<Portion> portions) {}
+                       String sourceRecordVersion, String sourceUrl, List<Portion> portions) {
+        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+        public NutritionCatalogProvenance.Assessment getSourceAssessment() {
+            return NutritionCatalogProvenance.assess(name,sourceName,sourceRelease,sourceRecordVersion,sourceUrl,fdcId,dataType,sourceDate);
+        }
+    }
 
     @Transactional
     public Food draft(UUID admin, DraftInput input) {

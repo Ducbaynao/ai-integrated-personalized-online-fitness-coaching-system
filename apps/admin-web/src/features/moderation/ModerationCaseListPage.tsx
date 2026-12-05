@@ -1,3 +1,7 @@
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { enumLabel } from '../../components/adminPresentation.ts'
+import { UserSelect } from '../../components/UserSelect.tsx'
 import { useQuery } from '@tanstack/react-query'
 import { ManagedDialog } from '../../components/ManagedDialog.tsx'
 import { useSearchParams } from 'react-router-dom'
@@ -13,7 +17,7 @@ export function ModerationCaseListPage() {
   const [priorityFilter, setPriorityFilter] = useState('')
   const [page, setPage] = useState(0)
 
-  // Create case modal
+  // Create phiếu modal
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [targetId, setTargetId] = useState('')
   const [reason, setReason] = useState('')
@@ -30,6 +34,7 @@ export function ModerationCaseListPage() {
 
   const handleCreateCase = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!targetId.trim()) { setModalError('Vui lòng tìm và chọn người dùng.'); return }
     setSubmitting(true)
     setModalError(null)
     try {
@@ -60,7 +65,7 @@ export function ModerationCaseListPage() {
           </p>
         </div>
         <button className="button-primary" onClick={() => setShowCreateModal(true)}>
-          + Tạo case kiểm duyệt
+          + Tạo phiếu kiểm duyệt
         </button>
       </div>
 
@@ -74,7 +79,7 @@ export function ModerationCaseListPage() {
           aria-label="Lọc theo trạng thái"
         >
           <option value="">Tất cả trạng thái</option>
-          {(Object.keys(moderationStatusLabels) as ModerationStatus[]).map(status => <option key={status} value={status}>{moderationStatusLabels[status]} ({status})</option>)}
+          {(Object.keys(moderationStatusLabels) as ModerationStatus[]).map(status => <option key={status} value={status}>{moderationStatusLabels[status]}</option>)}
         </select>
         <select
           value={priorityFilter}
@@ -85,10 +90,10 @@ export function ModerationCaseListPage() {
           aria-label="Lọc theo mức độ ưu tiên"
         >
           <option value="">Tất cả mức ưu tiên</option>
-          <option value="LOW">Thấp (LOW)</option>
-          <option value="MEDIUM">Trung bình (MEDIUM)</option>
-          <option value="HIGH">Cao (HIGH)</option>
-          <option value="CRITICAL">Khẩn cấp (CRITICAL)</option>
+          <option value="LOW">Thấp</option>
+          <option value="MEDIUM">Trung bình</option>
+          <option value="HIGH">Cao</option>
+          <option value="CRITICAL">Khẩn cấp</option>
         </select>
 
         <button className="button-secondary" onClick={() => void loadData()}>
@@ -96,11 +101,11 @@ export function ModerationCaseListPage() {
         </button>
       </div>
 
-      {loading && <p>Đang tải danh sách case kiểm duyệt...</p>}
-      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
+      {loading && <p>Đang tải danh sách phiếu kiểm duyệt...</p>}
+      {error && <QueryErrorPanel title="Không tải được dữ liệu" error={query.error} onRetry={() => void query.refetch()} />}
 
       {!loading && !error && cases.length === 0 && (
-        <p>Không có case kiểm duyệt nào.</p>
+        <p>Không có phiếu kiểm duyệt nào.</p>
       )}
 
       {!loading && !error && cases.length > 0 && (
@@ -120,9 +125,9 @@ export function ModerationCaseListPage() {
             {cases.map((c) => (
               <tr key={c.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                 <td style={{ padding: '0.75rem' }}>
-                  <strong>{c.targetType}</strong>
+                  <strong>{enumLabel(c.targetType)}</strong>
                   <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                    {c.targetDisplayName ?? c.targetId}
+                    {c.targetDisplayName ?? 'Chưa có tên đối tượng'}<TechnicalDetails items={[{label:'Mã đối tượng',value:c.targetId},{label:'Mã phiếu kiểm duyệt',value:c.id}]} />
                   </div>
                 </td>
                 <td style={{ padding: '0.75rem' }}>
@@ -154,7 +159,7 @@ export function ModerationCaseListPage() {
                               : '#4b5563',
                     }}
                   >
-                    {moderationStatusLabels[c.status]} ({c.status})
+                    {moderationStatusLabels[c.status]}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem' }}>
@@ -167,7 +172,7 @@ export function ModerationCaseListPage() {
                       fontWeight: c.priority === 'CRITICAL' ? 'bold' : 'normal',
                     }}
                   >
-                    {c.priority}
+                    {enumLabel(c.priority)}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem' }}>{c.assignedToAdminName ?? 'Chưa phân công'}</td>
@@ -201,6 +206,7 @@ export function ModerationCaseListPage() {
         <ManagedDialog
           role="dialog"
           aria-modal="true"
+          aria-label="Tạo phiếu kiểm duyệt"
           style={{
             position: 'fixed',
             inset: 0,
@@ -220,21 +226,13 @@ export function ModerationCaseListPage() {
               width: '100%',
             }}
           >
-            <h3>Tạo case kiểm duyệt mới</h3>
+            <h3>Tạo phiếu kiểm duyệt mới</h3>
             {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateCase(e)}>
               <p>Phiếu kiểm duyệt này áp dụng cho tài khoản người dùng. Lý do mở phiếu được lưu trong lịch sử.</p>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="ModerationCaseListPage-field-2">Mã người dùng (UUID):</label>
-                <input id="ModerationCaseListPage-field-2"
-                  type="text"
-                  required
-                  style={{ width: '100%' }}
-                  value={targetId}
-                  onChange={(e) => setTargetId(e.target.value)}
-                  placeholder="UUID tài khoản cần kiểm duyệt..."
-                />
+                <UserSelect label="Người dùng cần kiểm duyệt" value={targetId} onChange={setTargetId} disabled={submitting} />
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
@@ -256,10 +254,10 @@ export function ModerationCaseListPage() {
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
                 >
-                  <option value="LOW">Thấp (LOW)</option>
-                  <option value="MEDIUM">Trung bình (MEDIUM)</option>
-                  <option value="HIGH">Cao (HIGH)</option>
-                  <option value="CRITICAL">Khẩn cấp (CRITICAL)</option>
+                  <option value="LOW">Thấp</option>
+                  <option value="MEDIUM">Trung bình</option>
+                  <option value="HIGH">Cao</option>
+                  <option value="CRITICAL">Khẩn cấp</option>
                 </select>
               </div>
 
@@ -275,7 +273,7 @@ export function ModerationCaseListPage() {
                   Hủy
                 </button>
                 <button type="submit" className="button-primary" disabled={submitting}>
-                  {submitting ? 'Đang tạo...' : 'Tạo case'}
+                  {submitting ? 'Đang tạo...' : 'Tạo phiếu'}
                 </button>
               </div>
             </form>

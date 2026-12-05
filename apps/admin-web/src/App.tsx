@@ -1,3 +1,5 @@
+import { StatePanel } from './components/StatePanel.tsx'
+import { Link } from 'react-router-dom'
 import { DataCorrectionEditorPage } from './features/data-correction/DataCorrectionEditorPage.tsx'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { OperationsPage } from './features/operations/OperationsPage.tsx'
@@ -205,7 +207,7 @@ function App() {
             }
           />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<StatePanel title="Không tìm thấy trang" description="Đường dẫn không tồn tại. Hãy quay về trang tổng quan để tiếp tục." action={<Link to="/">Về trang tổng quan</Link>} />} />
       </Routes>
     </AuthProvider>
   )

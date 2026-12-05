@@ -1,3 +1,6 @@
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { enumLabel } from '../../components/adminPresentation.ts'
+import { UserSelect } from '../../components/UserSelect.tsx'
 import { useQuery } from '@tanstack/react-query'
 import { ManagedDialog } from '../../components/ManagedDialog.tsx'
 import { useSearchParams } from 'react-router-dom'
@@ -12,7 +15,7 @@ export function SupportCaseListPage() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
 
-  // Create case modal
+  // Create phiếu modal
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [requesterId, setRequesterId] = useState('')
   const [subject, setSubject] = useState('')
@@ -36,6 +39,7 @@ export function SupportCaseListPage() {
 
   const handleCreateCase = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!requesterId.trim()) { setModalError('Vui lòng tìm và chọn người dùng.'); return }
     setSubmitting(true)
     setModalError(null)
     try {
@@ -88,10 +92,10 @@ export function SupportCaseListPage() {
           aria-label="Lọc theo trạng thái"
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="OPEN">Mở (OPEN)</option>
-          <option value="IN_PROGRESS">Đang xử lý (IN_PROGRESS)</option>
-          <option value="RESOLVED">Đã giải quyết (RESOLVED)</option>
-          <option value="CLOSED">Đã đóng (CLOSED)</option>
+          <option value="OPEN">Mở</option>
+          <option value="IN_PROGRESS">Đang xử lý</option>
+          <option value="RESOLVED">Đã giải quyết</option>
+          <option value="CLOSED">Đã đóng</option>
         </select>
         <select
           value={priorityFilter}
@@ -102,10 +106,10 @@ export function SupportCaseListPage() {
           aria-label="Lọc theo mức độ ưu tiên"
         >
           <option value="">Tất cả mức ưu tiên</option>
-          <option value="LOW">Thấp (LOW)</option>
-          <option value="MEDIUM">Trung bình (MEDIUM)</option>
-          <option value="HIGH">Cao (HIGH)</option>
-          <option value="CRITICAL">Khẩn cấp (CRITICAL)</option>
+          <option value="LOW">Thấp</option>
+          <option value="MEDIUM">Trung bình</option>
+          <option value="HIGH">Cao</option>
+          <option value="CRITICAL">Khẩn cấp</option>
         </select>
         <button type="submit" className="button-secondary">
           Tìm kiếm
@@ -113,7 +117,7 @@ export function SupportCaseListPage() {
       </form>
 
       {loading && <p>Đang tải danh sách phiếu hỗ trợ...</p>}
-      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
+      {error && <QueryErrorPanel title="Không tải được dữ liệu" error={query.error} onRetry={() => void query.refetch()} />}
 
       {!loading && !error && cases.length === 0 && (
         <p>Không tìm thấy phiếu hỗ trợ nào phù hợp.</p>
@@ -166,7 +170,7 @@ export function SupportCaseListPage() {
                               : '#4b5563',
                     }}
                   >
-                    {c.status}
+                    {enumLabel(c.status)}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem' }}>
@@ -179,7 +183,7 @@ export function SupportCaseListPage() {
                       fontWeight: c.priority === 'CRITICAL' ? 'bold' : 'normal',
                     }}
                   >
-                    {c.priority}
+                    {enumLabel(c.priority)}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem' }}>{c.assignedToAdminName ?? 'Chưa phân công'}</td>
@@ -213,6 +217,7 @@ export function SupportCaseListPage() {
         <ManagedDialog
           role="dialog"
           aria-modal="true"
+          aria-label="Tạo phiếu hỗ trợ"
           style={{
             position: 'fixed',
             inset: 0,
@@ -236,15 +241,7 @@ export function SupportCaseListPage() {
             {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateCase(e)}>
               <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="SupportCaseListPage-field-1">Requester User ID (UUID):</label>
-                <input id="SupportCaseListPage-field-1"
-                  type="text"
-                  required
-                  style={{ width: '100%' }}
-                  value={requesterId}
-                  onChange={(e) => setRequesterId(e.target.value)}
-                  placeholder="UUID người yêu cầu hỗ trợ..."
-                />
+                <UserSelect label="Người yêu cầu hỗ trợ" value={requesterId} onChange={setRequesterId} disabled={submitting} />
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
@@ -279,10 +276,10 @@ export function SupportCaseListPage() {
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
                   >
-                    <option value="LOW">Thấp (LOW)</option>
-                    <option value="MEDIUM">Trung bình (MEDIUM)</option>
-                    <option value="HIGH">Cao (HIGH)</option>
-                    <option value="CRITICAL">Khẩn cấp (CRITICAL)</option>
+                    <option value="LOW">Thấp</option>
+                    <option value="MEDIUM">Trung bình</option>
+                    <option value="HIGH">Cao</option>
+                    <option value="CRITICAL">Khẩn cấp</option>
                   </select>
                 </div>
 

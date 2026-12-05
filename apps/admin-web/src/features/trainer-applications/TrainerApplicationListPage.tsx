@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { trainerApplicationApi } from '../../services/trainerApplicationApi.ts'
-import type { TrainerVerificationStatus } from '../../types/trainerApplication.ts'
+import { enumLabel, statusBadgeClass, formatAdminDate } from '../../components/adminPresentation.ts'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
 
 const PAGE_SIZE = 15
 
@@ -23,36 +24,6 @@ export function TrainerApplicationListPage() {
       }),
     retry: false,
   })
-
-  const getStatusBadgeClass = (status: TrainerVerificationStatus) => {
-    switch (status) {
-      case 'VERIFIED':
-        return 'badge-success'
-      case 'PENDING':
-        return 'badge-warning'
-      case 'REJECTED':
-        return 'badge-danger'
-      case 'SUSPENDED':
-        return 'badge-danger'
-      default:
-        return 'badge-neutral'
-    }
-  }
-
-  const getStatusLabel = (status: TrainerVerificationStatus) => {
-    switch (status) {
-      case 'VERIFIED':
-        return 'Đã phê duyệt'
-      case 'PENDING':
-        return 'Chờ xét duyệt'
-      case 'REJECTED':
-        return 'Đã từ chối'
-      case 'SUSPENDED':
-        return 'Đình chỉ'
-      default:
-        return status
-    }
-  }
 
   return (
     <div className="page-container">
@@ -82,10 +53,10 @@ export function TrainerApplicationListPage() {
             className="select-input"
           >
             <option value="ALL">Tất cả trạng thái</option>
-            <option value="PENDING">Chờ xét duyệt (PENDING)</option>
-            <option value="VERIFIED">Đã phê duyệt (VERIFIED)</option>
-            <option value="REJECTED">Đã từ chối (REJECTED)</option>
-            <option value="SUSPENDED">Đình chỉ (SUSPENDED)</option>
+            <option value="PENDING">Chờ xét duyệt</option>
+            <option value="VERIFIED">Đã phê duyệt</option>
+            <option value="REJECTED">Đã từ chối</option>
+            <option value="SUSPENDED">Tạm đình chỉ</option>
           </select>
         </div>
       </div>
@@ -94,21 +65,12 @@ export function TrainerApplicationListPage() {
       {isLoading ? (
         <StatePanel title="Đang tải danh sách hồ sơ…" />
       ) : isError ? (
-        <StatePanel
-          title="Không thể tải danh sách hồ sơ"
-          description={error instanceof Error ? error.message : 'Lỗi kết nối tới máy chủ.'}
-          tone="danger"
-          action={
-            <button className="button-primary" onClick={() => void refetch()}>
-              Thử lại
-            </button>
-          }
-        />
+        <QueryErrorPanel title="Không thể tải danh sách hồ sơ" error={error} onRetry={() => void refetch()} />
       ) : !data || data.items.length === 0 ? (
         <StatePanel
           title="Không tìm thấy hồ sơ nào"
           description={
-            statusFilter
+            statusFilter !== 'ALL'
               ? 'Không có hồ sơ nào phù hợp với bộ lọc hiện tại.'
               : 'Hiện chưa có hồ sơ đăng ký xác minh nào.'
           }
@@ -132,18 +94,18 @@ export function TrainerApplicationListPage() {
                 {data.items.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <strong>{app.trainerName ?? 'Hồ sơ xác minh HLV'}</strong><small className="cell-detail" title={app.id}>Hồ sơ {app.id.slice(0, 8)}</small>
+                      <strong>{app.trainerName ?? 'Chưa có tên người nộp'}</strong>
                     </td>
                     <td>
                       <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>
                     </td>
                     <td>
-                      <span className={`badge ${getStatusBadgeClass(app.status)}`}>
-                        {getStatusLabel(app.status)}
+                      <span className={`badge ${statusBadgeClass(app.status)}`}>
+                        {enumLabel(app.status)}
                       </span>
                     </td>
-                    <td>{app.submittedAt ? new Date(app.submittedAt).toLocaleString('vi-VN') : '—'}</td>
-                    <td>{app.reviewedAt ? new Date(app.reviewedAt).toLocaleString('vi-VN') : '—'}</td>
+                    <td>{app.submittedAt ? formatAdminDate(app.submittedAt) : 'Chưa ghi nhận'}</td>
+                    <td>{app.reviewedAt ? formatAdminDate(app.reviewedAt) : 'Chưa xét duyệt'}</td>
                     <td>
                       {app.rejectionReason ? (
                         <span className="text-danger" title={app.rejectionReason}>
@@ -152,14 +114,14 @@ export function TrainerApplicationListPage() {
                             : app.rejectionReason}
                         </span>
                       ) : (
-                        '—'
+                        app.status === 'REJECTED' ? 'Chưa có dữ liệu' : 'Không áp dụng'
                       )}
                     </td>
                     <td>
                       <Link
                         to={`/trainer-applications/${app.id}`}
                         className="button-link"
-                        aria-label={`Xem chi tiết hồ sơ ${app.id}`}
+                        aria-label={`Xem chi tiết hồ sơ ${app.trainerName || 'chưa có tên'}`}
                       >
                         Chi tiết
                       </Link>

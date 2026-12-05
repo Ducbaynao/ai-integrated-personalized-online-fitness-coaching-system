@@ -31,7 +31,7 @@ describe('exercise draft form foundation', () => {
     expect(screen.getByRole('form', { name: 'Biểu mẫu tạo bài tập' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Thông tin chung' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Strength' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Squat' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Ngồi xổm' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tạo bản nháp' })).toBeInTheDocument()
   })
 

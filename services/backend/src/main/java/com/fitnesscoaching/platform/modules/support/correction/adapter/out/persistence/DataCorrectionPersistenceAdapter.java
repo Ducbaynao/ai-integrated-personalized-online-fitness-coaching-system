@@ -31,6 +31,9 @@ public class DataCorrectionPersistenceAdapter {
                        dca.validation_result::text AS validation_result_json,
                        dca.requested_by, rb.display_name AS requested_by_name,
                        dca.applied_by, ab.display_name AS applied_by_name,
+                       (SELECT aa.reason FROM fitness.admin_actions aa
+                        WHERE aa.metadata->>'correctionId'=dca.id::text AND aa.action_type='DATA_CORRECTION'
+                        ORDER BY aa.created_at DESC,aa.id DESC LIMIT 1) AS correction_reason,
                        dca.created_at, dca.applied_at
                 FROM fitness.data_correction_actions dca
                 JOIN fitness.support_cases sc ON sc.id = dca.support_case_id
@@ -87,6 +90,9 @@ public class DataCorrectionPersistenceAdapter {
                        dca.validation_result::text AS validation_result_json,
                        dca.requested_by, rb.display_name AS requested_by_name,
                        dca.applied_by, ab.display_name AS applied_by_name,
+                       (SELECT aa.reason FROM fitness.admin_actions aa
+                        WHERE aa.metadata->>'correctionId'=dca.id::text AND aa.action_type='DATA_CORRECTION'
+                        ORDER BY aa.created_at DESC,aa.id DESC LIMIT 1) AS correction_reason,
                        dca.created_at, dca.applied_at
                 FROM fitness.data_correction_actions dca
                 JOIN fitness.support_cases sc ON sc.id = dca.support_case_id
@@ -132,7 +138,7 @@ public class DataCorrectionPersistenceAdapter {
 
     public void insertAdminAction(UUID id, UUID adminUserId, String actionType, String targetType, UUID targetId,
                                   String reason, String permissionCode, UUID stepUpAuthId,
-                                  UUID privilegedAccessRequestId, UUID supportCaseId, Instant completedAt) {
+                                  UUID privilegedAccessRequestId, UUID supportCaseId, Instant completedAt, UUID correctionId) {
         String sql = """
                 INSERT INTO fitness.admin_actions (
                     id, admin_user_id, action_type, target_type, target_id,
@@ -140,7 +146,7 @@ public class DataCorrectionPersistenceAdapter {
                     privileged_access_request_id, related_support_case_id, completed_at, created_at
                 ) VALUES (
                     :id, :adminUserId, :actionType, :targetType, :targetId,
-                    :reason, '{}'::jsonb,
+                    :reason, :correctionMetadata::jsonb,
                     (SELECT id FROM fitness.permissions WHERE code = :permissionCode),
                     :stepUpAuthId, :privilegedAccessRequestId, :supportCaseId, :completedAt, :completedAt
                 )
@@ -152,6 +158,7 @@ public class DataCorrectionPersistenceAdapter {
                 .addValue("targetType", targetType)
                 .addValue("targetId", targetId)
                 .addValue("reason", reason)
+                .addValue("correctionMetadata", "{\"correctionId\":\"" + correctionId + "\"}")
                 .addValue("permissionCode", permissionCode)
                 .addValue("stepUpAuthId", stepUpAuthId)
                 .addValue("privilegedAccessRequestId", privilegedAccessRequestId)
@@ -284,7 +291,8 @@ public class DataCorrectionPersistenceAdapter {
                 rs.getObject("applied_by", UUID.class),
                 rs.getString("applied_by_name"),
                 rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toInstant() : null,
-                rs.getTimestamp("applied_at") != null ? rs.getTimestamp("applied_at").toInstant() : null
+                rs.getTimestamp("applied_at") != null ? rs.getTimestamp("applied_at").toInstant() : null,
+                rs.getString("correction_reason")
         );
     }
 }

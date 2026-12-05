@@ -129,7 +129,7 @@ export async function apiRequest<T>(
   const requestHeaders = new Headers(headers)
   const session = readSession()
 
-  if (requestInit.body && !requestHeaders.has('Content-Type')) {
+  if (requestInit.body && !(requestInit.body instanceof FormData) && !requestHeaders.has('Content-Type')) {
     requestHeaders.set('Content-Type', 'application/json')
   }
   if (authenticated && session) {

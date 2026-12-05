@@ -10,7 +10,7 @@ import type {
   ExerciseVersionRequest,
   UpdateAdminExerciseRequest,
 } from '../types/exercise.ts'
-import { apiRequest } from './apiClient.ts'
+import { apiBlobRequest, apiRequest } from './apiClient.ts'
 
 export const exerciseQueryKeys = {
   all: ['admin-exercises'] as const,
@@ -98,4 +98,18 @@ export function setAdminExerciseCanonicalReplacement(
     method: 'PUT',
     body: JSON.stringify(request),
   })
+}
+
+export const exerciseMediaApi = {
+  list: (id: string) => apiRequest<import('../types/exercise.ts').AdminExerciseMedia[]>(`/admin/exercises/${id}/media`),
+  content: (id: string, mediaId: string, signal: AbortSignal) => apiBlobRequest(`/admin/exercises/${id}/media/${mediaId}/content`, { signal }),
+  upload: (id: string, variationId: string, expectedVersion: number, file: File, signal: AbortSignal) => {
+    const body = new FormData()
+    body.set('variationId', variationId)
+    body.set('expectedVersion', String(expectedVersion))
+    body.set('file', file)
+    return apiRequest<void>(`/admin/exercises/${id}/media`, { method: 'POST', body, signal, responseType: 'void' })
+  },
+  remove: (id: string, variationId: string, expectedVersion: number, signal: AbortSignal) =>
+    apiRequest<void>(`/admin/exercises/${id}/media/${variationId}?expectedVersion=${expectedVersion}`, { method: 'DELETE', signal, responseType: 'void' }),
 }

@@ -20,7 +20,8 @@ public record DataCorrectionResponse(
         UUID appliedBy,
         String appliedByName,
         Instant createdAt,
-        Instant appliedAt
+        Instant appliedAt,
+        String reason
 ) {
     public static DataCorrectionResponse fromDomain(DataCorrectionModel model) {
         if (model == null) return null;
@@ -39,7 +40,8 @@ public record DataCorrectionResponse(
                 model.appliedBy(),
                 model.appliedByName(),
                 model.createdAt(),
-                model.appliedAt()
+                model.appliedAt(),
+                model.reason()
         );
     }
 }

@@ -5,7 +5,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { AdminActionDialog } from '../../components/AdminActionDialog.tsx'
 import { userAdminApi } from '../../services/userAdminApi.ts'
-import type { AccountStatus } from '../../types/userAdmin.ts'
+import { enumLabel, statusBadgeClass, formatOptionalNumber, formatAdminDate } from '../../components/adminPresentation.ts'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { errorDescription } from '../../components/adminErrors.ts'
 
 export function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>()
@@ -40,8 +43,8 @@ export function UserDetailPage() {
       setActionError(null)
       setFeedbackMessage('Tài khoản đã được chuyển sang trạng thái TẠM ĐÌNH CHỈ thành công.')
     },
-    onError: (err: any) => {
-      setActionError(err?.message || 'Không thể tạm đình chỉ tài khoản.')
+    onError: (err: unknown) => {
+      setActionError(errorDescription(err))
     },
   })
 
@@ -56,8 +59,8 @@ export function UserDetailPage() {
       setActionError(null)
       setFeedbackMessage('Tài khoản đã được KHÔI PHỤC hoạt động thành công.')
     },
-    onError: (err: any) => {
-      setActionError(err?.message || 'Không thể khôi phục tài khoản.')
+    onError: (err: unknown) => {
+      setActionError(errorDescription(err))
     },
   })
 
@@ -72,8 +75,8 @@ export function UserDetailPage() {
       setActionError(null)
       setFeedbackMessage('Tài khoản đã bị VÔ HIỆU HÓA vĩnh viễn thành công.')
     },
-    onError: (err: any) => {
-      setActionError(err?.message || 'Không thể vô hiệu hóa tài khoản.')
+    onError: (err: unknown) => {
+      setActionError(errorDescription(err))
     },
   })
 
@@ -86,8 +89,8 @@ export function UserDetailPage() {
       setActionError(null)
       setFeedbackMessage(`Đã thu hồi thành công ${res.revokedSessionCount} phiên làm việc của người dùng.`)
     },
-    onError: (err: any) => {
-      setActionError(err?.message || 'Không thể buộc đăng xuất người dùng.')
+    onError: (err: unknown) => {
+      setActionError(errorDescription(err))
     },
   })
 
@@ -101,25 +104,10 @@ export function UserDetailPage() {
       setActionError(null)
       setFeedbackMessage('Cập nhật vai trò người dùng thành công.')
     },
-    onError: (err: any) => {
-      setActionError(err?.message || 'Không thể thay đổi vai trò người dùng.')
+    onError: (err: unknown) => {
+      setActionError(errorDescription(err))
     },
   })
-
-  const getStatusBadgeClass = (status: AccountStatus) => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'badge-success'
-      case 'SUSPENDED':
-        return 'badge-warning'
-      case 'DISABLED':
-      case 'DELETED':
-        return 'badge-danger'
-      case 'PENDING_VERIFICATION':
-      default:
-        return 'badge-neutral'
-    }
-  }
 
   const isBusy =
     suspendMutation.isPending ||
@@ -156,21 +144,8 @@ export function UserDetailPage() {
   if (isError || !user) {
     return (
       <div className="page-container">
-        <StatePanel
-          title="Không thể tải thông tin người dùng"
-          description={error instanceof Error ? error.message : 'Tài khoản không tồn tại hoặc lỗi kết nối.'}
-          tone="danger"
-          action={
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button className="button-primary" onClick={() => void refetch()}>
-                Thử lại
-              </button>
-              <Link to="/users" className="button-secondary">
-                Quay lại danh sách
-              </Link>
-            </div>
-          }
-        />
+        <QueryErrorPanel title="Không thể tải thông tin người dùng" error={error} onRetry={() => void refetch()} />
+        <Link to="/users" className="button-secondary">Quay lại danh sách</Link>
       </div>
     )
   }
@@ -190,9 +165,9 @@ export function UserDetailPage() {
             </Link>
           </nav>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <h1 className="page-title">{user.displayName}</h1>
-            <span className={`badge ${getStatusBadgeClass(user.status)}`} style={{ fontSize: '0.9rem' }}>
-              {user.status}
+            <h1 className="page-title">{user.displayName || 'Chưa có tên hiển thị'}</h1>
+            <span className={`badge ${statusBadgeClass(user.status)}`} style={{ fontSize: '0.9rem' }}>
+              {enumLabel(user.status)}
             </span>
           </div>
           <p className="page-subtitle">{user.email}</p>
@@ -222,7 +197,7 @@ export function UserDetailPage() {
             onClick={() => setFeedbackMessage(null)}
             style={{ fontWeight: 'bold' }}
           >
-            ✕
+            Đóng thông báo
           </button>
         </div>
       ) : null}
@@ -296,13 +271,12 @@ export function UserDetailPage() {
         ) : null}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', margin: '1rem 0' }}>
+      <div className="details-grid">
         {/* Account Info Card */}
         <div className="surface">
           <h2>Thông tin tài khoản</h2>
           <dl className="details-list">
-            <dt>Mã định danh (ID):</dt>
-            <dd><code>{user.id}</code></dd>
+
 
             <dt>Email:</dt>
             <dd>{user.email}</dd>
@@ -317,13 +291,13 @@ export function UserDetailPage() {
             <dd>{user.preferredLocale} ({user.timezone})</dd>
 
             <dt>Email đã xác thực:</dt>
-            <dd>{user.emailVerifiedAt ? new Date(user.emailVerifiedAt).toLocaleString('vi-VN') : 'Chưa xác thực'}</dd>
+            <dd>{user.emailVerifiedAt ? formatAdminDate(user.emailVerifiedAt) : 'Chưa xác thực'}</dd>
 
             <dt>Ngày tạo tài khoản:</dt>
-            <dd>{new Date(user.createdAt).toLocaleString('vi-VN')}</dd>
+            <dd>{formatAdminDate(user.createdAt)}</dd>
 
             <dt>Lần đăng nhập cuối:</dt>
-            <dd>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('vi-VN') : 'Chưa đăng nhập'}</dd>
+            <dd>{user.lastLoginAt ? formatAdminDate(user.lastLoginAt) : 'Chưa đăng nhập'}</dd>
           </dl>
         </div>
 
@@ -336,14 +310,14 @@ export function UserDetailPage() {
               {user.roles && user.roles.length > 0 ? (
                 user.roles.map((r) => (
                   <span
-                    key={r}
+                    key={enumLabel(r)}
                     className="badge badge-neutral"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.6rem' }}
                   >
-                    {r}
+                    {enumLabel(r)}
                     <button
                       type="button"
-                      disabled={!can('USER_ROLE_MANAGE') || (isSelf && r === 'ADMIN')} aria-label={`Thu hồi vai trò ${r}`}
+                      disabled={!can('USER_ROLE_MANAGE') || (isSelf && r === 'ADMIN')} aria-label={`Thu hồi vai trò ${enumLabel(r)}`}
                       onClick={() => {
                         setTargetRole(r)
                         setActionError(null)
@@ -373,7 +347,7 @@ export function UserDetailPage() {
               <label htmlFor="assign-role-select" className="field-label">
                 Gán thêm vai trò:
               </label>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="inline-actions">
                 <select
                   id="assign-role-select"
                   className="select-input"
@@ -382,8 +356,8 @@ export function UserDetailPage() {
                 >
                   <option value="">Chọn vai trò để gán…</option>
                   {availableRolesToAssign.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
+                    <option key={enumLabel(r)} value={enumLabel(r)}>
+                      {enumLabel(r)}
                     </option>
                   ))}
                 </select>
@@ -403,48 +377,38 @@ export function UserDetailPage() {
           ) : null}
 
           <div style={{ marginTop: '1.25rem' }}>
-            <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Quyền hạn hiệu lực:</h3>
-            {user.permissions && user.permissions.length > 0 ? (
-              <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', maxHeight: '160px', overflowY: 'auto' }}>
-                {user.permissions.map((p) => (
-                  <code key={p} style={{ fontSize: '0.75rem', padding: '0.15rem 0.35rem', background: '#f4f5f7', borderRadius: '3px' }}>
-                    {p}
-                  </code>
-                ))}
-              </div>
-            ) : (
-              <span className="text-muted">Không có quyền hạn riêng</span>
-            )}
+            <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Quyền hạn hiệu lực: {user.permissions.length}</h3>
+            <p className="text-muted">{user.permissions.length ? 'Xem mã quyền trong Thông tin kỹ thuật bên dưới.' : 'Không có quyền quản trị hiệu lực.'}</p>
           </div>
         </div>
       </div>
 
       {/* Profiles Detail Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', margin: '1rem 0' }}>
+      <div className="details-grid">
         {/* Student Profile Card */}
         <div className="surface">
           <h2>Hồ sơ Học viên</h2>
           {user.studentProfile ? (
             <dl className="details-list">
               <dt>Ngày sinh:</dt>
-              <dd>{user.studentProfile.dateOfBirth || '—'}</dd>
+              <dd>{formatAdminDate(user.studentProfile.dateOfBirth, 'Chưa cung cấp', true)}</dd>
 
               <dt>Giới tính:</dt>
-              <dd>{user.studentProfile.gender || '—'}</dd>
+              <dd>{enumLabel(user.studentProfile.gender)}</dd>
 
               <dt>Kinh nghiệm luyện tập:</dt>
               <dd>
-                {user.studentProfile.trainingExperienceLevel || '—'}
-                {user.studentProfile.trainingExperienceMonths ? ` (${user.studentProfile.trainingExperienceMonths} tháng)` : ''}
+                {enumLabel(user.studentProfile.trainingExperienceLevel)}
+                {user.studentProfile.trainingExperienceMonths != null ? ` (${user.studentProfile.trainingExperienceMonths} tháng)` : ''}
               </dd>
 
               <dt>Số ngày tập / tuần:</dt>
-              <dd>{user.studentProfile.availableDaysPerWeek ? `${user.studentProfile.availableDaysPerWeek} ngày` : '—'}</dd>
+              <dd>{formatOptionalNumber(user.studentProfile.availableDaysPerWeek, 'ngày')}</dd>
 
               <dt>Thời lượng mỗi buổi:</dt>
-              <dd>{user.studentProfile.preferredSessionMinutes ? `${user.studentProfile.preferredSessionMinutes} phút` : '—'}</dd>
+              <dd>{formatOptionalNumber(user.studentProfile.preferredSessionMinutes, 'phút')}</dd>
 
-              <dt>Onboarding:</dt>
+              <dt>Thiết lập ban đầu:</dt>
               <dd>{user.studentProfile.onboardingCompleted ? '✓ Đã hoàn tất' : 'Chưa hoàn tất'}</dd>
             </dl>
           ) : (
@@ -459,25 +423,25 @@ export function UserDetailPage() {
             <dl className="details-list">
               <dt>Trạng thái xác minh:</dt>
               <dd>
-                <span className={`badge ${user.trainerProfile.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-warning'}`}>
-                  {user.trainerProfile.verificationStatus}
+                <span className={`badge ${statusBadgeClass(user.trainerProfile.verificationStatus)}`}>
+                  {enumLabel(user.trainerProfile.verificationStatus)}
                 </span>
               </dd>
 
               <dt>Trạng thái hoạt động:</dt>
-              <dd>{user.trainerProfile.activityStatus}</dd>
+              <dd>{enumLabel(user.trainerProfile.activityStatus)}</dd>
 
               <dt>Số năm kinh nghiệm:</dt>
-              <dd>{user.trainerProfile.yearsExperience ? `${user.trainerProfile.yearsExperience} năm` : '—'}</dd>
+              <dd>{formatOptionalNumber(user.trainerProfile.yearsExperience, 'năm')}</dd>
 
               <dt>Đang nhận học viên:</dt>
               <dd>{user.trainerProfile.isAcceptingStudents ? '✓ Có' : 'Không'}</dd>
 
               <dt>Thời gian xác minh:</dt>
-              <dd>{user.trainerProfile.verifiedAt ? new Date(user.trainerProfile.verifiedAt).toLocaleString('vi-VN') : 'Chưa xác minh'}</dd>
+              <dd>{user.trainerProfile.verifiedAt ? formatAdminDate(user.trainerProfile.verifiedAt) : 'Chưa xác minh'}</dd>
 
-              <dt>Tiểu sử (Bio):</dt>
-              <dd style={{ whiteSpace: 'pre-line' }}>{user.trainerProfile.bio || '—'}</dd>
+              <dt>Giới thiệu:</dt>
+              <dd style={{ whiteSpace: 'pre-line' }}>{user.trainerProfile.bio || 'Chưa cung cấp'}</dd>
             </dl>
           ) : (
             <p className="text-muted">Người dùng chưa tạo hồ sơ huấn luyện viên.</p>
@@ -487,7 +451,7 @@ export function UserDetailPage() {
 
       {/* Account Status History Timeline */}
       <div className="surface" style={{ marginTop: '1.5rem' }}>
-        <h2>Lịch sử thay đổi trạng thái tài khoản (Status History)</h2>
+        <h2>Lịch sử thay đổi trạng thái tài khoản </h2>
         {user.statusHistory && user.statusHistory.length > 0 ? (
           <div className="table-responsive">
             <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table className="data-table" aria-label="Lịch sử trạng thái tài khoản">
@@ -503,22 +467,22 @@ export function UserDetailPage() {
               <tbody>
                 {user.statusHistory.map((h) => (
                   <tr key={h.id}>
-                    <td>{new Date(h.changedAt).toLocaleString('vi-VN')}</td>
+                    <td>{formatAdminDate(h.changedAt)}</td>
                     <td>
                       {h.fromStatus ? (
-                        <span className={`badge ${getStatusBadgeClass(h.fromStatus)}`}>
-                          {h.fromStatus}
+                        <span className={`badge ${statusBadgeClass(h.fromStatus)}`}>
+                          {enumLabel(h.fromStatus)}
                         </span>
                       ) : (
-                        '—'
+                        'Chưa ghi nhận trạng thái trước'
                       )}
                     </td>
                     <td>
-                      <span className={`badge ${getStatusBadgeClass(h.toStatus)}`}>
-                        {h.toStatus}
+                      <span className={`badge ${statusBadgeClass(h.toStatus)}`}>
+                        {enumLabel(h.toStatus)}
                       </span>
                     </td>
-                    <td>{h.changedByName || (h.changedBy ? `Admin (${h.changedBy.substring(0, 8)})` : 'Hệ thống')}</td>
+                    <td>{h.changedByName || (h.changedBy ? 'Chưa có tên người thực hiện' : 'Chưa có thông tin người thực hiện')}</td>
                     <td style={{ maxWidth: '350px' }}>{h.reason}</td>
                   </tr>
                 ))}
@@ -530,6 +494,17 @@ export function UserDetailPage() {
         )}
       </div>
 
+      <TechnicalDetails items={[
+        { label: 'Mã người dùng', value: user.id },
+        { label: 'Trạng thái tài khoản', value: user.status },
+        { label: 'Giới tính API', value: user.studentProfile?.gender },
+        { label: 'Kinh nghiệm API', value: user.studentProfile?.trainingExperienceLevel },
+        { label: 'Trạng thái hoạt động HLV API', value: user.trainerProfile?.activityStatus },
+        ...user.permissions.map(value => ({ label: 'Mã quyền • ' + value, value })),
+        { label: 'Vai trò API', value: user.roles.join(', ') },
+        { label: 'Cập nhật lúc', value: user.updatedAt },
+        ...user.statusHistory.filter(h => h.changedBy).map(h => ({ label: 'Người thực hiện • ' + h.changedAt, value: h.changedBy })),
+      ]} />
       {/* Sensitive Action Dialogs */}
       <AdminActionDialog
         open={activeDialog === 'SUSPEND'}
@@ -553,7 +528,7 @@ export function UserDetailPage() {
         title="Khôi phục tài khoản người dùng"
         targetName={`${user.displayName} (${user.email})`}
         actionLabel="Xác nhận khôi phục"
-        impactWarning="Tài khoản sẽ được chuyển lại trạng thái HOẠT ĐỘNG (ACTIVE). Người dùng có thể đăng nhập bình thường. Các phiên làm việc cũ không tự động phục hồi."
+        impactWarning="Tài khoản sẽ được chuyển lại trạng thái HOẠT ĐỘNG. Người dùng có thể đăng nhập bình thường. Các phiên làm việc cũ không tự động phục hồi."
         requiredPermission="USER_SUSPEND"
         destructive={false}
         busy={isBusy}
@@ -570,7 +545,7 @@ export function UserDetailPage() {
         title="Vô hiệu hóa vĩnh viễn tài khoản"
         targetName={`${user.displayName} (${user.email})`}
         actionLabel="Xác nhận vô hiệu hóa"
-        impactWarning="CẢNH BÁO NGUY HIỂM: Tài khoản sẽ bị vô hiệu hóa vĩnh viễn (DISABLED), toàn bộ phiên làm việc, mã xác thực và yếu tố bảo mật MFA sẽ bị hủy ngay lập tức. Đây là hành động không thể hoàn tác thông thường."
+        impactWarning="CẢNH BÁO NGUY HIỂM: Tài khoản sẽ bị vô hiệu hóa vĩnh viễn, toàn bộ phiên làm việc, mã xác thực và yếu tố bảo mật MFA sẽ bị hủy ngay lập tức. Đây là hành động không thể hoàn tác thông thường."
         requiredPermission="USER_DISABLE"
         destructive={true}
         busy={isBusy}
@@ -601,10 +576,10 @@ export function UserDetailPage() {
 
       <AdminActionDialog
         open={activeDialog === 'ASSIGN_ROLE'}
-        title={`Gán vai trò ${targetRole}`}
+        title={`Gán vai trò ${enumLabel(targetRole)}`}
         targetName={`${user.displayName} (${user.email})`}
         actionLabel="Xác nhận gán vai trò"
-        impactWarning={`Người dùng sẽ được cấp thêm quyền hạn tương ứng với vai trò ${targetRole} trên hệ thống.`}
+        impactWarning={`Người dùng sẽ được cấp thêm quyền hạn tương ứng với vai trò ${enumLabel(targetRole)} trên hệ thống.`}
         requiredPermission="USER_ROLE_MANAGE"
         destructive={false}
         busy={isBusy}
@@ -618,10 +593,10 @@ export function UserDetailPage() {
 
       <AdminActionDialog
         open={activeDialog === 'REVOKE_ROLE'}
-        title={`Thu hồi vai trò ${targetRole}`}
+        title={`Thu hồi vai trò ${enumLabel(targetRole)}`}
         targetName={`${user.displayName} (${user.email})`}
         actionLabel="Xác nhận thu hồi vai trò"
-        impactWarning={`Người dùng sẽ bị tước bỏ quyền hạn của vai trò ${targetRole}. Các chức năng thuộc vai trò này sẽ không còn khả dụng.`}
+        impactWarning={`Người dùng sẽ bị tước bỏ quyền hạn của vai trò ${enumLabel(targetRole)}. Các chức năng thuộc vai trò này sẽ không còn khả dụng.`}
         requiredPermission="USER_ROLE_MANAGE"
         destructive={true}
         busy={isBusy}

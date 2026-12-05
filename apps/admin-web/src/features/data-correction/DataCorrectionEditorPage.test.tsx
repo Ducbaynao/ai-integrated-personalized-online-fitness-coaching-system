@@ -1,13 +1,17 @@
+import { userAdminApi } from '../../services/userAdminApi.ts'
+vi.mock('../../services/userAdminApi.ts')
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DataCorrectionEditorPage } from './DataCorrectionEditorPage.tsx'
-import { dataCorrectionApi } from '../../services/supportModerationAuditApi.ts'
+import { dataCorrectionApi, supportApi, privilegedAccessApi } from '../../services/supportModerationAuditApi.ts'
 import { ApiError } from '../../services/apiClient.ts'
 import type { DataCorrection } from '../../types/supportModerationAudit.ts'
 vi.mock('../../services/supportModerationAuditApi.ts', () => ({
   dataCorrectionApi: { previewCorrection: vi.fn(), executeCorrection: vi.fn() },
+  supportApi: { getSupportCaseDetail: vi.fn(), getSupportCases: vi.fn() },
+  privilegedAccessApi: { getActiveCorrectionRequests: vi.fn() },
 }))
 const preview: DataCorrection = {
   id: '',
@@ -26,7 +30,7 @@ const preview: DataCorrection = {
   createdAt: '2026-12-03T00:00:00Z',
   appliedAt: null,
 }
-function setup() {
+async function setup() {
   render(
     <QueryClientProvider
       client={
@@ -40,12 +44,10 @@ function setup() {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  fireEvent.change(screen.getByLabelText('Mã quyền truy cập đặc quyền'), {
-    target: { value: 'grant-1' },
-  })
-  fireEvent.change(screen.getByLabelText('Mã bản ghi cần sửa'), {
-    target: { value: 'fixture-1' },
-  })
+  fireEvent.change(screen.getByLabelText('Tìm theo tên, email hoặc số điện thoại'), { target: { value: 'Fixture' } })
+  fireEvent.click(await screen.findByRole('button', { name: /Chọn Fixture/ }))
+  await screen.findByRole('option', { name: /Fixture.*SUP-1/ })
+  fireEvent.change(screen.getByLabelText('Quyền hiệu chỉnh đang hiệu lực'), { target: { value: 'grant-1' } })
   fireEvent.change(screen.getByLabelText('Tên hiển thị mới'), {
     target: { value: 'After' },
   })
@@ -60,10 +62,15 @@ async function review() {
 describe('data correction review workflow', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(supportApi.getSupportCaseDetail).mockResolvedValue({ summary: { id:'case-1', caseNumber:'SUP-1',subject:'Fixture support',requesterName:'Fixture' } as never,events:[] })
+    vi.mocked(privilegedAccessApi.getActiveCorrectionRequests).mockResolvedValue([{id:'grant-1',targetUserId:'fixture-1',targetUserName:'Fixture',purpose:'DATA_CORRECTION',currentlyActive:true,relatedSupportCaseId:'case-1',supportCaseNumber:'SUP-1',expiresAt:'2026-12-31T00:00:00Z'} as never])
+    vi.mocked(userAdminApi.getUsers).mockResolvedValue({ content: [{
+      id: 'fixture-1', email: 'fixture@example.test', displayName: 'Fixture', phoneNumber: null, status: 'ACTIVE', roles: [], hasStudentProfile: false, hasTrainerProfile: false, trainerVerificationStatus: null, createdAt: '2026-12-04T00:00:00Z', lastLoginAt: null,
+    }], page: 0, size: 10, totalElements: 1, totalPages: 1 })
     vi.mocked(dataCorrectionApi.previewCorrection).mockResolvedValue(preview)
   })
   it('submits the reviewed snapshot only after a separate password confirmation', async () => {
-    setup()
+    await setup()
     await review()
     expect(dataCorrectionApi.executeCorrection).not.toHaveBeenCalled()
     expect(
@@ -89,7 +96,7 @@ describe('data correction review workflow', () => {
     )
   })
   it('invalidates the review when the proposed data changes', async () => {
-    setup()
+    await setup()
     await review()
     fireEvent.change(screen.getByLabelText('Tên hiển thị mới'), {
       target: { value: 'Different proposal' },
@@ -100,7 +107,7 @@ describe('data correction review workflow', () => {
     expect(dataCorrectionApi.executeCorrection).not.toHaveBeenCalled()
   })
   it('requires a fresh review after a source conflict', async () => {
-    setup()
+    await setup()
     await review()
     vi.mocked(dataCorrectionApi.executeCorrection).mockRejectedValue(
       new ApiError(409, 'Conflict'),

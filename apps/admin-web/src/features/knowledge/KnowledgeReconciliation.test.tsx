@@ -37,7 +37,7 @@ it('after commit, failed readback blocks stale decisions and offers read-only re
   expect(client.getQueryState(['admin-knowledge-documents', 0])?.isInvalidated).toBe(true)
   expect(client.getQueryState(['admin-knowledge-version', version.id])?.isInvalidated).toBe(true)
   await userEvent.click(screen.getByRole('button', { name: 'Đọc lại trạng thái' }))
-  expect(await screen.findByText('ACTIVE')).toBeInTheDocument()
+  expect(await screen.findByText('Hoạt động')).toBeInTheDocument()
   await waitFor(() => expect(screen.queryByText(/Thao tác đã thành công. Chưa xác nhận/)).not.toBeInTheDocument())
   expect(knowledgeApi.publishVersion).toHaveBeenCalledTimes(1)
   expect(knowledgeApi.listVersions).toHaveBeenCalledTimes(3)

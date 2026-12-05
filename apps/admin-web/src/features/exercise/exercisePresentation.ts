@@ -1,4 +1,5 @@
 import { ApiError } from '../../services/apiClient.ts'
+import { formatAdminDate } from '../../components/adminPresentation.ts'
 import type { ExerciseDifficulty, ExerciseLifecycleStatus } from '../../types/exercise.ts'
 
 export const lifecycleLabels: Record<ExerciseLifecycleStatus, string> = {
@@ -14,10 +15,7 @@ export const difficultyLabels: Record<ExerciseDifficulty, string> = {
 }
 
 export function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat('vi-VN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value))
+  return formatAdminDate(value)
 }
 
 export interface ExerciseErrorContent {
@@ -109,4 +107,19 @@ export function getExerciseErrorContent(
     description: 'Yêu cầu không hợp lệ hoặc dữ liệu hiện không khả dụng.',
     retryable: false,
   }
+}
+
+const catalogLabels: Record<string, string> = {
+  CORE: 'Cơ trung tâm', FULL_BODY: 'Toàn thân', CHEST: 'Ngực', LEGS: 'Chân', GLUTES: 'Mông',
+  ARMS: 'Tay', BACK: 'Lưng', SHOULDERS: 'Vai', ABS: 'Bụng', CALVES: 'Bắp chân',
+  QUADRICEPS: 'Đùi trước', HAMSTRINGS: 'Đùi sau', BICEPS: 'Tay trước', TRICEPS: 'Tay sau',
+  BODYWEIGHT: 'Trọng lượng cơ thể', BARBELL: 'Tạ đòn', DUMBBELL: 'Tạ đơn', BENCH: 'Ghế tập',
+  MACHINE: 'Máy tập', CABLE: 'Cáp', KETTLEBELL: 'Tạ ấm', RESISTANCE_BAND: 'Dây kháng lực',
+  SQUAT: 'Ngồi xổm', HINGE: 'Gập hông', LUNGE: 'Chùng chân', PUSH: 'Đẩy', PULL: 'Kéo',
+  HIP_HINGE: 'Gập hông', LOADED_CARRY: 'Mang tải', CARRY: 'Mang tải', ROTATION: 'Xoay', CORE_STABILITY: 'Ổn định cơ trung tâm',
+  LOCOMOTION: 'Di chuyển', ISOLATION: 'Cô lập', MOBILITY: 'Linh hoạt', BALANCE: 'Thăng bằng',
+  PRIMARY: 'Chính', SECONDARY: 'Phụ', STABILIZER: 'Ổn định', REQUIRED: 'Bắt buộc', OPTIONAL: 'Tùy chọn', ALTERNATIVE: 'Thay thế',
+}
+export function exerciseCatalogLabel(code: string | null | undefined, fallback?: string): string {
+  return code ? catalogLabels[code] ?? fallback ?? `Chưa có nhãn (${code})` : 'Chưa có dữ liệu'
 }

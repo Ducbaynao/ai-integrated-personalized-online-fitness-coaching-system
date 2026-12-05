@@ -72,11 +72,11 @@ describe('AiOperationsPage', () => {
       </QueryClientProvider>
     )
 
-    expect(screen.getByRole('link', { name: 'Cấu hình AI' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cấu hình AI' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tắt tính năng F01' })).not.toBeInTheDocument()
     // Verify AI Run item display
-    expect(await screen.findByText('c1d2e3f4…')).toBeInTheDocument()
-    expect(screen.getByText('200 tokens')).toBeInTheDocument()
+    expect(await screen.findByText('Hỏi đáp kiến thức chung')).toBeInTheDocument()
+    expect(screen.getByText('200 token')).toBeInTheDocument()
     expect(screen.getByText('350 ms')).toBeInTheDocument()
     expect(screen.getByText('General fitness knowledge inquiry')).toBeInTheDocument()
 

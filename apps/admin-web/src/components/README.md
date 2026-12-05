@@ -1,3 +1,13 @@
 # Admin components
 
 Place reusable presentation components here. Domain workflows stay within their feature folders.
+
+Đợt 1 Admin UX (04/12/2026): `adminPresentation` formats enum/date/nullable numbers without changing API values. Unknown enum labels remain unknown, with raw codes in `TechnicalDetails`; zero is a value. `QueryErrorPanel` distinguishes forbidden/not found/conflict/network failures; errors are not empty results. `TechnicalDetails` is a native disclosure with copy and failure feedback. `UserSelect` uses the authorized, paginated user directory (2-character search, debounce, explicit selection); only the selected ID reaches the existing command. Admin assignment filters active Admins; the server still validates eligibility. No bulk identity lookups or private-domain data are loaded.
+
+Tables own one horizontal scroll region; parents remain flow containers. `StatePanel` is compact; shared dialogs trap/restore keyboard focus, retain field labels and lock busy commands. Existing GymStar tokens/system font remain authoritative for this worktree. The route/form inventory, evidence and limitations live in `docs/admin-ux-progress.md`.
+
+A reopened form may already have a selected user ID. UserSelect caches the minimal identity and uses at most one existing authorized user-detail request to restore its display name when needed; the query retains only id/name. This is independent of the paginated result list and does not add per-row requests. Search results from a previous input are hidden while the current query settles.
+
+All three dialog variants share dialogFocusables: native summary is reachable, content inside closed details and controls disabled by a fieldset are excluded, and an empty focus list stays on the dialog. Trainer decision responses arriving after route/auth unmount do not recreate a cleared cache; server decisions and immutable audit still complete.
+
+A–D extension (05/12/2026): TechnicalDetails accepts an optional disclosure title for provenance while retaining copy/status/focus behavior. SupportCaseSelect uses authorized ten-row search/detail queries, business case numbers and titles, excluding closed cases for new correction workflows; list filters may include history. CorrectionGrantSelect reads only the current administrator's active correction grants and filters target/case locally; the server still revalidates authority/scope/expiry. CorrectionComparison normalizes only whitelisted domain fields and renders raw JSON inside a closed technical disclosure, under existing correction permission. It never treats absent PATCH keys as deletion or compares measurement unit codes to numeric IDs.

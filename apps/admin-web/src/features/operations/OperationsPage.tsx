@@ -1,3 +1,6 @@
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { operationStates, operationKind, nextAttemptLabel, operationNextAction } from './operationsPresentation.ts'
 import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom'
 import { StatePanel } from '../../components/StatePanel.tsx'
@@ -9,16 +12,16 @@ const sources: Record<
   health: {
     title: 'Sức khỏe tích hợp',
     description:
-      'Kiểm tra kết nối PostgreSQL, object storage và bộ quét media tại thời điểm tải. Chưa cấu hình được giữ là UNKNOWN.',
+      'Kiểm tra kết nối PostgreSQL, object storage và bộ quét media tại thời điểm tải. Thông tin chưa xác định được hiển thị riêng.',
     statuses: ['UP', 'DOWN', 'UNKNOWN', 'OUT_OF_SERVICE'],
-    source: 'Health indicators của backend · chỉ trạng thái kết nối',
+    source: 'Kiểm tra kết nối dịch vụ tại thời điểm tải',
   },
   jobs: {
     title: 'Tác vụ nền',
     description:
-      'Theo dõi xử lý và lập chỉ mục tri thức. Worker tự thực hiện retry theo lease và giới hạn lần thử.',
+      'Theo dõi xử lý và lập chỉ mục tri thức. Hệ thống xử lý tự động và giới hạn số lần thử. Trang này chỉ cung cấp thao tác mà hệ thống hỗ trợ.',
     statuses: ['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED'],
-    source: 'Knowledge processing · PostgreSQL',
+    source: 'Lịch sử xử lý tri thức trong cơ sở dữ liệu',
   },
   deliveries: {
     title: 'Giao thông báo',
@@ -32,14 +35,14 @@ const sources: Record<
       'SKIPPED',
       'CANCELLED',
     ],
-    source: 'Notification deliveries · PostgreSQL',
+    source: 'Lịch sử giao thông báo',
   },
   media: {
     title: 'Quét media',
     description:
       'Tổng hợp kết quả quét các tệp chưa bị xóa. Mở tài liệu theo từng hồ sơ và quyền tương ứng.',
     statuses: ['PENDING', 'CLEAN', 'REJECTED', 'FAILED'],
-    source: 'Media files · PostgreSQL · không bao gồm tệp đã xóa',
+    source: 'Metadata tệp · không bao gồm tệp đã xóa',
   },
 }
 export function OperationsPage() {
@@ -86,7 +89,7 @@ export function OperationsPage() {
           <select value={status} onChange={(e) => update(0, e.target.value)}>
             <option value="">Tất cả trạng thái</option>
             {config.statuses.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>{operationStates[s] ?? 'Chưa có nhãn'}</option>
             ))}
           </select>
         </label>
@@ -101,12 +104,7 @@ export function OperationsPage() {
       {query.isPending ? (
         <StatePanel title="Đang tải dữ liệu vận hành…" />
       ) : query.isError ? (
-        <StatePanel
-          tone="danger"
-          title="Không thể tải dữ liệu vận hành"
-          description="Kiểm tra kết nối và quyền truy cập rồi thử lại."
-          action={<button onClick={() => void query.refetch()}>Thử lại</button>}
-        />
+        <QueryErrorPanel title="Không thể tải dữ liệu vận hành" error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
           <div className="surface table-surface">
@@ -156,8 +154,8 @@ export function OperationsPage() {
                       {!compact && (
                         <>
                           <th>Lần thử tiếp</th>
-                          <th>Thời điểm ghi nhận</th>
-                          <th>Tham chiếu</th>
+                          <th>Cập nhật gần nhất được ghi nhận</th>
+                          <th>Bước tiếp theo</th>
                         </>
                       )}
                     </tr>
@@ -165,45 +163,13 @@ export function OperationsPage() {
                   <tbody>
                     {query.data.items.map((row) => (
                       <tr key={row.id ?? row.kind + row.status}>
-                        <td>
-                          <strong>{row.kind}</strong>
-                          {row.id && (
-                            <small className="cell-detail" title={row.id}>
-                              {row.id.slice(0, 8)}
-                            </small>
-                          )}
+                        <td><strong>{operationKind(row.kind)}</strong>
+                          {row.subjectName ? <span className="cell-detail">{row.subjectDocumentId ? <Link to={`/knowledge/${row.subjectDocumentId}`}>{row.subjectName}</Link> : row.subjectName}</span> : !compact && <span className="cell-detail">{kind === 'deliveries' ? 'Đối tượng nhận được ẩn theo quyền vận hành' : 'Chưa có tên tài liệu trong dữ liệu trả về'}</span>}
+                          <TechnicalDetails items={[{label:'Mã tác vụ',value:row.id},{label:'Loại gốc',value:row.kind},{label:'Mã liên quan',value:row.relatedId},{label:'Trạng thái gốc',value:row.status}]} />
                         </td>
-                        <td>
-                          <span
-                            className={`status-badge status-badge--${row.status.toLowerCase()}`}
-                          >
-                            {row.status}
-                          </span>
-                        </td>
-                        <td>
-                          {kind === 'health'
-                            ? date(query.data.observedAt)
-                            : (row.count ??
-                              (row.attemptCount === null
-                                ? 'Chưa có dữ liệu'
-                                : `${row.attemptCount}${row.maxAttempts === null ? '' : ` / ${row.maxAttempts}`}`))}
-                        </td>
-                        {!compact && (
-                          <>
-                            <td>{date(row.nextAttemptAt)}</td>
-                            <td>{date(row.createdAt)}</td>
-                            <td>
-                              {row.relatedId ? (
-                                <details>
-                                  <summary>Xem mã liên quan</summary>
-                                  <code>{row.relatedId}</code>
-                                </details>
-                              ) : (
-                                'Chưa có dữ liệu'
-                              )}
-                            </td>
-                          </>
-                        )}
+                        <td><span className={`status-badge status-badge--${row.status.toLowerCase()}`}>{operationStates[row.status] ?? 'Chưa có nhãn trạng thái'}</span>{row.errorPresent && <p className="text-danger">Có lỗi xử lý được lưu trong lịch sử.</p>}</td>
+                        <td>{kind === 'health' ? date(query.data.observedAt) : row.count ?? (row.attemptCount == null ? 'Chưa có dữ liệu' : `${row.attemptCount}${row.maxAttempts == null ? '' : ` / ${row.maxAttempts}`}`)}</td>
+                        {!compact && <><td>{nextAttemptLabel(row,kind)}</td><td>{date(row.updatedAt ?? row.createdAt)}</td><td>{operationNextAction(row,kind)}</td></>}
                       </tr>
                     ))}
                   </tbody>

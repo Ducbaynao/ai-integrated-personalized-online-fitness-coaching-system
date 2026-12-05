@@ -1,3 +1,4 @@
+import { ExerciseImageInput, ExerciseMediaPanel } from './ExerciseMediaPanel.tsx'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -34,6 +35,7 @@ export function ExerciseCreatePage() {
   const [formError, setFormError] = useState<string>()
   const [terminalError, setTerminalError] = useState<TerminalFormError>()
   const [createdExerciseId, setCreatedExerciseId] = useState<string>()
+  const [imageFile, setImageFile] = useState<File>()
   const dirty = serializeDraft(value) !== baseline
   const { requestNavigation, unsavedChangesDialog } = useUnsavedChanges(dirty)
   const metadataQuery = useQuery({
@@ -52,11 +54,18 @@ export function ExerciseCreatePage() {
   })
 
   useEffect(() => {
-    if (createdExerciseId && !dirty) {
+    if (createdExerciseId && !dirty && !imageFile) {
       navigate(`/exercises/${createdExerciseId}`, { replace: true })
     }
-  }, [createdExerciseId, dirty, navigate])
+  }, [createdExerciseId, dirty, navigate, imageFile])
 
+  if (createdExerciseId && mutation.data && imageFile) {
+    return <section className="page-stack"><h1>Đã tạo {mutation.data.name}</h1>
+      <p>Bản nháp đã được lưu. Tải ảnh lên để hoàn tất; lỗi tải ảnh không tạo lại bài tập.</p>
+      <ExerciseMediaPanel exercise={queryClient.getQueryData(exerciseQueryKeys.detail(createdExerciseId)) ?? mutation.data} initialFile={imageFile} />
+      <button type="button" onClick={() => navigate(`/exercises/${createdExerciseId}`)}>Mở chi tiết đã lưu</button>
+    </section>
+  }
   if (terminalError) {
     return <TerminalFormState error={terminalError} onCatalog={() => navigate('/exercises')} />
   }
@@ -70,6 +79,7 @@ export function ExerciseCreatePage() {
     <section className="page-stack">
       <FormHeading eyebrow="Tạo bản nháp" title="Tạo bài tập" description="Bài tập mới sẽ được lưu ở trạng thái Bản nháp." />
       <EmptyMetadataNotice metadata={metadataQuery.data} />
+      <section className="surface"><ExerciseImageInput file={imageFile} onChange={setImageFile} disabled={mutation.isPending} /></section>
       <ExerciseDraftForm
         mode="create"
         value={value}
@@ -239,6 +249,7 @@ export function ExerciseEditPage() {
 
   return (
     <section className="page-stack">
+      <p className="muted">Để thay hoặc gỡ ảnh, lưu nội dung rồi mở mục Ảnh động tác mẫu ở trang chi tiết.</p>
       <FormHeading eyebrow="Chỉnh sửa bản nháp" title={value.name} description={`Phiên bản ${loadedVersion.toLocaleString('vi-VN')}`} />
       {canRenderStaleDetail ? (
         <div className="inline-alert" role="status">

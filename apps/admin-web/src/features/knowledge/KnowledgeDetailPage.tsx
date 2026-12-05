@@ -1,3 +1,5 @@
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { enumLabel, formatFileSize } from '../../components/adminPresentation.ts'
 import { useAuth } from '../auth/authContextValue.ts'
 import { useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
@@ -165,15 +167,15 @@ export function KnowledgeDetailPage() {
           </div>
           <div>
             <dt>Tác giả / Tổ chức:</dt>
-            <dd>{doc.author || '—'}</dd>
+            <dd>{doc.author || 'Chưa có dữ liệu tác giả / tổ chức'}</dd>
           </div>
           <div>
             <dt>Loại tài liệu:</dt>
-            <dd>{doc.documentType || '—'}</dd>
+            <dd>{enumLabel(doc.documentType)}</dd>
           </div>
           <div>
             <dt>Ngôn ngữ:</dt>
-            <dd>{doc.language || '—'}</dd>
+            <dd>{doc.language === 'vi' ? 'Tiếng Việt' : doc.language === 'en' ? 'Tiếng Anh' : doc.language || 'Chưa có dữ liệu ngôn ngữ'}</dd>
           </div>
           <div>
             <dt>Ngày ghi nhận:</dt>
@@ -194,7 +196,7 @@ export function KnowledgeDetailPage() {
                 <th>Trạng thái</th>
                 <th>Kỹ thuật</th>
                 <th>Dung lượng</th>
-                <th>Content Hash</th>
+                <th>Thông tin kỹ thuật</th>
                 <th>Ngày tạo</th>
                 <th>Thao tác quản trị</th>
               </tr>
@@ -212,13 +214,13 @@ export function KnowledgeDetailPage() {
                     </td>
                     <td>
                       <span className={`status-badge status-badge--${ver.status.toLowerCase()}`}>
-                        {ver.status}
+                        {enumLabel(ver.status)}
                       </span>
                     </td>
                     <td>
                       {ver.technicalReadiness ? (
                         <span className={`status-badge status-badge--${ver.technicalReadiness.toLowerCase()}`}>
-                          {ver.technicalReadiness}
+                          {enumLabel(ver.technicalReadiness)}
                         </span>
                       ) : (
                         '—'
@@ -227,11 +229,9 @@ export function KnowledgeDetailPage() {
                         <div className="text-danger small">Lý do: {ver.holdReason}</div>
                       ) : null}
                     </td>
-                    <td>{ver.sourceBytes ? `${Math.round(ver.sourceBytes / 1024)} KB` : '—'}</td>
+                    <td>{ver.sourceBytes == null ? 'Chưa có dữ liệu' : formatFileSize(ver.sourceBytes)}</td>
                     <td>
-                      <code title={ver.contentHash}>
-                        {ver.contentHash ? ver.contentHash.substring(0, 10) + '…' : '—'}
-                      </code>
+                      <TechnicalDetails items={[{label:'Hash nội dung',value:ver.contentHash},{label:'Mã phiên bản',value:ver.id}]} />
                     </td>
                     <td>{new Date(ver.createdAt).toLocaleDateString()}</td>
                     <td>
@@ -245,7 +245,7 @@ export function KnowledgeDetailPage() {
                                 setActionReason('')
                               }}
                             >
-                              Duyệt (Approve)
+                              Phê duyệt
                             </button>
                             <button
                               className="button-small button-danger"

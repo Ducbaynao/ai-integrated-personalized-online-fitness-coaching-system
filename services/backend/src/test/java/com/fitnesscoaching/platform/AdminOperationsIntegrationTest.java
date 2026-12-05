@@ -24,7 +24,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+ properties = "spring.jackson.deserialization.fail-on-unknown-properties=true")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class AdminOperationsIntegrationTest {
@@ -109,4 +110,19 @@ class AdminOperationsIntegrationTest {
   mvc.perform(get("/api/v1/admin/nutrition/catalog/foods/page?search=987123&status=PUBLISHED").with(as(actor))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
   mvc.perform(get("/api/v1/admin/nutrition/catalog/foods/page?page=-1").with(as(actor))).andExpect(status().isBadRequest());
  }
+ @Test void jobsExposeRealDocumentContextWithoutPrivateErrorTextOrChangingQueuedState() throws Exception {
+  UUID doc=UUID.randomUUID(),version=UUID.randomUUID(),job=UUID.randomUUID();
+  jdbc.update("INSERT INTO fitness.knowledge_documents(id,title,document_code) VALUES (?,'Synthetic operational document',?)",doc,"QA-OPS-"+doc);
+  jdbc.update("INSERT INTO fitness.knowledge_versions(id,knowledge_document_id,version_number,content_hash) VALUES (?,?,1,?)",version,doc,"a".repeat(64));
+  jdbc.update("INSERT INTO fitness.knowledge_processing_runs(id,knowledge_version_id,run_type,status,operation_key,error_message) VALUES (?,?,'REINDEX','QUEUED',?,'private test text')",job,version,"QA-OPS-"+job);
+  var response=mvc.perform(get("/api/v1/admin/operations/jobs?status=QUEUED").with(as(actor))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+  var rows=json.readTree(response).path("items");
+  tools.jackson.databind.JsonNode selected=null;
+  for(var row:rows) if(job.toString().equals(row.path("id").asText())) selected=row;
+  assertThat(selected).isNotNull();assertThat(selected.path("subjectName").asText()).isEqualTo("Synthetic operational document");
+  assertThat(selected.path("subjectDocumentId").asText()).isEqualTo(doc.toString());
+  assertThat(selected.path("status").asText()).isEqualTo("QUEUED");assertThat(selected.path("attemptCount").asInt()).isZero();
+  assertThat(selected.path("errorPresent").asBoolean()).isTrue();assertThat(response).doesNotContain("private test text");
+ }
+
 }

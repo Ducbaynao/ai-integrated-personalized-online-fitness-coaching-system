@@ -7973,6 +7973,92 @@ paths:
         '403': { description: No edit authority }
         '409': { description: Source or receipt conflict }
 
+  /admin/exercises/{exerciseId}/media:
+    parameters:
+      - name: exerciseId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Admin Exercises]
+      summary: List authorized exercise demo images including scan state
+      operationId: getAdminExerciseMedia
+      responses:
+        '200':
+          description: Demo image metadata, not public storage URLs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminExerciseMedia' }
+        '403': { description: CATALOG_MANAGE required }
+    post:
+      tags: [Admin Exercises]
+      summary: Validate, scan and replace a draft variation demo image atomically
+      operationId: uploadAdminExerciseMedia
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [variationId, expectedVersion, file]
+              properties:
+                variationId: { type: string, format: uuid }
+                expectedVersion: { type: integer, format: int64, minimum: 0 }
+                file: { type: string, format: binary, description: PNG or JPEG up to 10 MiB and 16 megapixels; server decodes content and requires a clean scan }
+      responses:
+        '204': { description: Stored and associated; exercise version incremented }
+        '400': { description: Invalid or rejected image }
+        '403': { description: CATALOG_MANAGE required }
+        '409': { description: Stale exercise version or non-draft lifecycle }
+        '503': { description: Storage or scanner unavailable; image not usable }
+  /admin/exercises/{exerciseId}/media/{variationId}:
+    parameters:
+      - { name: exerciseId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: variationId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [Admin Exercises]
+      summary: Detach draft demo image, retaining stored assets
+      operationId: removeAdminExerciseMedia
+      parameters:
+        - { name: expectedVersion, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+      responses:
+        '204': { description: Detached; exercise version incremented }
+        '403': { description: CATALOG_MANAGE required }
+        '409': { description: Stale version or non-draft lifecycle }
+  /admin/exercises/{exerciseId}/media/{mediaId}/content:
+    parameters:
+      - { name: exerciseId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: mediaId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Admin Exercises]
+      summary: Read only linked clean images with authorization
+      operationId: readAdminExerciseMedia
+      responses:
+        '200':
+          description: Private image bytes with no-store and nosniff
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+        '403': { description: CATALOG_MANAGE required }
+        '404': { description: Missing, detached, deleted or unclean image }
+
+  /admin/privileged-access/active/data-correction:
+    get:
+      tags: [Admin Privileged Access]
+      summary: List only the authenticated administrator's active correction grants
+      operationId: getMyActiveCorrectionGrants
+      responses:
+        '200':
+          description: Own active DATA_CORRECTION grants, existing permission and scope rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PrivilegedAccessResponse' }
+        '403': { description: PRIVILEGED_ACCESS_MANAGE required }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -8440,9 +8526,26 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   schemas:
+    AdminExerciseMedia:
+      type: object
+      required: [mediaId, variationId, variationName, contentType, scanStatus]
+      properties:
+        mediaId: { type: string, format: uuid }
+        variationId: { type: string, format: uuid }
+        variationName: { type: string }
+        filename: { type: [string, 'null'] }
+        contentType: { type: string, enum: [image/png, image/jpeg] }
+        sizeBytes: { type: [integer, 'null'], format: int64 }
+        scanStatus: { type: string, enum: [PENDING, CLEAN, REJECTED, FAILED] }
+
     AdminOperationalRecord:
       type: object
       properties:
+        subjectName: { type: [string, 'null'], description: Source document title from one joined operations query; no recipient identity }
+        subjectDocumentId: { type: [string, 'null'], format: uuid }
+        updatedAt: { type: [string, 'null'], format: date-time, description: Latest recorded creation/start/claim/completion time }
+        errorPresent: { type: boolean, description: Error presence only; private error text is not exposed }
+
         id: { type: string, format: uuid, nullable: true }
         kind: { type: string }
         status: { type: string }
@@ -9621,6 +9724,14 @@ components:
       additionalProperties: false
       required: [id, fdcId, dataType, sourceName, sourceRelease, sourceDate, status, aggregateVersion, revisionId, revisionNumber, name, energyKcalPer100g, proteinGPer100g, carbohydrateGPer100g, fatGPer100g, sourceRecordVersion, sourceUrl, portions]
       properties:
+        sourceAssessment:
+          type: object
+          description: Derived from original source metadata; never a verification claim; explicit synthetic markers override default USDA attribution
+          required: [status, label]
+          properties:
+            status: { type: string, enum: [SYNTHETIC, MISSING, CONFLICT, DECLARED] }
+            label: { type: string }
+
         id: { type: string, format: uuid }
         fdcId: { type: integer, format: int64 }
         dataType: { type: string, enum: [Foundation] }
@@ -12099,6 +12210,20 @@ components:
       required: [id, trainerId, status, submittedAt, certificateIds, documentMediaIds, createdAt, updatedAt]
       properties:
         trainerName: { type: string, nullable: true, description: Privacy-minimal display name from User directory }
+        statusHistory:
+          type: [array, 'null']
+          description: Immutable persisted transitions, returned on authorized detail reads. Null or absent means not loaded; an empty array means no recorded transitions. Names are resolved in one batch without contact fields.
+          items:
+            type: object
+            required: [id, toStatus, changedAt]
+            properties:
+              id: { type: string, format: uuid }
+              fromStatus: { type: [string, 'null'] }
+              toStatus: { $ref: '#/components/schemas/TrainerVerificationStatus' }
+              changedBy: { type: [string, 'null'], format: uuid }
+              changedByName: { type: [string, 'null'] }
+              reason: { type: [string, 'null'] }
+              changedAt: { type: string, format: date-time }
         id: { type: string, format: uuid }
         trainerId: { type: string, format: uuid }
         status: { $ref: '#/components/schemas/TrainerVerificationStatus' }
@@ -12526,6 +12651,8 @@ components:
       type: object
       required: [id, supportCaseId, targetType, targetId, beforeDataJson, proposedDataJson, appliedDataJson, validationResultJson, requestedBy, createdAt]
       properties:
+        reason: { type: [string, 'null'], description: Exact reason linked by correctionId in immutable admin action metadata; legacy history can be unavailable }
+
         id: { type: string, format: uuid }
         supportCaseId: { type: string, format: uuid }
         caseNumber: { type: [string, 'null'] }
@@ -13080,6 +13207,7 @@ components:
           uniqueItems: true
           description: Deterministically ordered equipment codes used across this Exercise's variations.
           items: { type: string }
+        thumbnailMediaId: { type: [string, 'null'], format: uuid, description: Clean static demo image, read through the authorized content endpoint }
         mediaAvailable:
           type: boolean
           description: True only when at least one linked media file is clean and not deleted; storage references are not exposed.

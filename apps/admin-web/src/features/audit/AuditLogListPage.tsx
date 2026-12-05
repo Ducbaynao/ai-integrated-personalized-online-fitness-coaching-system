@@ -1,3 +1,6 @@
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { enumLabel, actionLabel } from '../../components/adminPresentation.ts'
 import { useQuery } from '@tanstack/react-query'
 import { ManagedDialog } from '../../components/ManagedDialog.tsx'
 import { useState } from 'react'
@@ -81,7 +84,7 @@ export function AuditLogListPage() {
       </form>
 
       {loading && <p>Đang tải nhật ký kiểm toán...</p>}
-      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
+      {error && <QueryErrorPanel title="Không tải được dữ liệu" error={query.error} onRetry={() => void query.refetch()} />}
 
       {!loading && !error && logs.length === 0 && (
         <p>Không có bản ghi nhật ký kiểm toán nào khớp với bộ lọc.</p>
@@ -96,7 +99,7 @@ export function AuditLogListPage() {
               <th style={{ padding: '0.75rem' }}>Vai trò</th>
               <th style={{ padding: '0.75rem' }}>Hành động</th>
               <th style={{ padding: '0.75rem' }}>Đối tượng</th>
-              <th style={{ padding: '0.75rem' }}>IP / User Agent</th>
+              <th style={{ padding: '0.75rem' }}>Thông tin truy vết</th>
               <th style={{ padding: '0.75rem' }}>Chi tiết</th>
             </tr>
           </thead>
@@ -107,7 +110,7 @@ export function AuditLogListPage() {
                   {new Date(log.occurredAt).toLocaleString()}
                 </td>
                 <td style={{ padding: '0.75rem' }}>
-                  <strong>{(log.actorUserName ?? log.actorName) ?? (log.actorUserId ? log.actorUserId.substring(0, 8) : 'Hệ thống')}</strong>
+                  <strong>{(log.actorUserName ?? log.actorName) ?? 'Chưa xác định người thực hiện'}</strong>
                 </td>
                 <td style={{ padding: '0.75rem' }}>
                   <span
@@ -120,18 +123,18 @@ export function AuditLogListPage() {
                       color: log.actorRole === 'ADMIN' ? '#991b1b' : '#374151',
                     }}
                   >
-                    {log.actorRole}
+                    {enumLabel(log.actorRole)}
                   </span>
                 </td>
-                <td style={{ padding: '0.75rem', fontWeight: '500' }}>{log.action}</td>
+                <td style={{ padding: '0.75rem', fontWeight: '500' }}>{actionLabel(log.action)}</td>
                 <td style={{ padding: '0.75rem', fontSize: '0.85rem' }}>
-                  <div>{log.targetType}</div>
+                  <div>{enumLabel(log.targetType)}</div>
                   <div style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', fontFamily: 'monospace' }}>
-                    {log.targetId.substring(0, 8)}...
+                    <TechnicalDetails items={[{label:'Mã đối tượng',value:log.targetId},{label:'Mã hành động',value:log.action},{label:'Mã người thực hiện',value:log.actorUserId},{label:'Địa chỉ IP',value:log.ipAddress}]} />
                   </div>
                 </td>
                 <td style={{ padding: '0.75rem', fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                  {log.ipAddress ?? '-'}
+                  Chỉ xem trong thông tin kỹ thuật
                 </td>
                 <td style={{ padding: '0.75rem' }}>
                   <button
@@ -139,7 +142,7 @@ export function AuditLogListPage() {
                     style={{ fontSize: '0.8rem' }}
                     onClick={() => setSelectedLog(log)}
                   >
-                    Xem JSON
+                    Xem chi tiết
                   </button>
                 </td>
               </tr>
@@ -165,6 +168,7 @@ export function AuditLogListPage() {
         <ManagedDialog
           role="dialog"
           aria-modal="true"
+          aria-label="Chi tiết bản ghi kiểm toán"
           style={{
             position: 'fixed',
             inset: 0,
@@ -186,11 +190,12 @@ export function AuditLogListPage() {
               overflowY: 'auto',
             }}
           >
-            <h3>Chi tiết bản ghi kiểm toán #{selectedLog.id}</h3>
+            <h3>Chi tiết bản ghi kiểm toán</h3>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
-              {selectedLog.action} | {selectedLog.targetType} ({selectedLog.targetId}) | {new Date(selectedLog.occurredAt).toLocaleString()}
+              {actionLabel(selectedLog.action)} · {enumLabel(selectedLog.targetType)} · {new Date(selectedLog.occurredAt).toLocaleString()}
             </p>
 
+            <details className="technical-details"><summary>Dữ liệu kỹ thuật kiểm toán</summary>
             <div style={{ marginTop: '1rem' }}>
               <p>Mã liên kết yêu cầu: <code>{selectedLog.requestId ?? 'Chưa có dữ liệu'}</code></p><h4>Dữ liệu trước (Before Data):</h4>
               <pre
@@ -236,6 +241,7 @@ export function AuditLogListPage() {
               </pre>
             </div>
 
+            </details>
             <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
               <button className="button-secondary" onClick={() => setSelectedLog(null)}>
                 Đóng

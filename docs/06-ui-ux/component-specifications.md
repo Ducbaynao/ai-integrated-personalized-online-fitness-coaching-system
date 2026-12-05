@@ -2,6 +2,14 @@
 
 > Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
+## Admin GymStar — UX đợt 1 (04/12/2026)
+
+- Giữ token và font hệ thống hiện tại của Admin worktree. Nền tảng dùng chung có nhãn enum tiếng Việt; giá trị API giữ nguyên và mã chưa biết không được suy thành trạng thái nghiệp vụ.
+- `StatePanel` gọn, `QueryErrorPanel` tách lỗi/quyền/không tồn tại/xung đột khỏi rỗng. `TechnicalDetails` là disclosure native, giữ mã nguồn thật và sao chép có phản hồi. Dữ liệu số 0 khác null; ngày hết hạn null không đồng nghĩa vô thời hạn.
+- `UserSelect` tìm bằng tên/email/điện thoại qua danh bạ có quyền, debounce và phân trang; chỉ chọn rõ ràng mới chuyển ID cho lệnh hiện có. Giữ focus khi chọn/chọn lại. Phân công Admin chỉ tìm Admin đang hoạt động; server vẫn xét điều kiện và quyền.
+- Bảng có một vùng cuộn ngang, cards dùng cột minmax(0,1fr), chuyển một cột ở màn hình hẹp; dialog trap/restore focus, lý do/step-up/busy theo nghiệp vụ hiện có.
+- Chi tiết HLV dẫn bằng danh tính; chứng chỉ/tài liệu/ghi chú/lịch sử tách rõ. Lịch sử lấy từ bản ghi persisted dưới `TRAINER_VERIFY`, batch tên người thực hiện qua User directory, không suy lịch sử từ trạng thái cuối. Blob xem/tải đi qua endpoint được xác thực và audit; không dùng URL công khai. Ca kiểm tra và giới hạn ở `docs/admin-ux-progress.md`.
+
 ## GymStar 3.10 / V310-01 — 01/12/2026
 
 - Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
@@ -218,3 +226,9 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 Tables keep overflow in a named keyboard-focusable region. `ManagedDialog` supplies focus/escape/restore for retained workflow forms; `ConfirmationDialog` is used for reviewed sensitive commands. Query keys include filters, pagination and resource IDs; auth cleanup clears query state. `StatePanel` distinguishes loading/empty/error with retry where supported; unknown operational values stay unknown. Data correction uses its own scoped preview/review/apply page. A persistent privileged-access banner survives navigation and rechecks grants.
 
 Nutrition uses a provenance table with server search/status/pagination and grouped source, nutrient and portion fields. HLV application rows show display names from the privacy-minimal User directory port. Infrastructure views share one navigation entry and tabbed jobs/delivery/media/health workspace; no pretend retry/cancel.
+
+### Admin catalog and correction extension — 05/12/2026
+
+Exercise images use private authenticated reads, static thumbnails, PNG/JPEG content validation, 10 MiB/16 MP limits and clean scanning before association. Create saves a real draft before attaching its selected image; failed upload retries that draft. Only DRAFT media can change with expectedVersion, increment and audit; detaching retains storage assets. Blob URLs are revoked presentation resources, never persistence. GIF is explicitly unsupported.
+
+Food provenance prioritizes explicit synthetic metadata over legacy default source labels. A source declaration is not verification; missing/conflicting metadata remain distinct. FDC identifiers and original declarations are in source disclosure; nutrients use per100g basis and preserve null versus0. CorrectionComparison presents schema-normalized business fields, actual changes, actor/time/case/reason and Vietnamese validation. Raw snapshots remain closed technical detail within correction permission. User profile absent/null phone PATCH means keep; explicit blank clears to null, with history. Support-case and own active-grant pickers replace internal ID entry where APIs support selection.

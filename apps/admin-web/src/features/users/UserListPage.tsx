@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { userAdminApi } from '../../services/userAdminApi.ts'
-import type { AccountStatus } from '../../types/userAdmin.ts'
+import { enumLabel, statusBadgeClass, formatAdminDate } from '../../components/adminPresentation.ts'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
 
 const PAGE_SIZE = 15
 
@@ -28,40 +29,9 @@ export function UserListPage() {
     retry: false,
   })
 
-  const getStatusBadgeClass = (status: AccountStatus) => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'badge-success'
-      case 'SUSPENDED':
-        return 'badge-warning'
-      case 'DISABLED':
-      case 'DELETED':
-        return 'badge-danger'
-      case 'PENDING_VERIFICATION':
-      default:
-        return 'badge-neutral'
-    }
-  }
-
-  const getStatusLabel = (status: AccountStatus) => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'Hoạt động (ACTIVE)'
-      case 'SUSPENDED':
-        return 'Tạm đình chỉ (SUSPENDED)'
-      case 'DISABLED':
-        return 'Vô hiệu hóa (DISABLED)'
-      case 'PENDING_VERIFICATION':
-        return 'Chờ xác minh (PENDING)'
-      case 'DELETION_PENDING':
-        return 'Chờ xóa (DELETION_PENDING)'
-      case 'DELETED':
-        return 'Đã xóa (DELETED)'
-      default:
-        return status
-    }
-  }
-
+  const hasFilters = Boolean(searchQuery.trim() || statusFilter || roleFilter)
+  const getStatusBadgeClass = statusBadgeClass
+  const getStatusLabel = enumLabel
   const handleResetFilters = () => {
     setSearchQuery('')
     setStatusFilter('')
@@ -75,7 +45,7 @@ export function UserListPage() {
         <div>
           <h1 className="page-title">Quản trị Người dùng & Vai trò</h1>
           <p className="page-subtitle">
-            Danh bạ tài khoản, trạng thái vòng đời, cấp quyền và quản lý phiên đăng nhập (AD-02).
+            Danh bạ tài khoản, trạng thái vòng đời, cấp quyền và quản lý phiên đăng nhập.
           </p>
         </div>
       </div>
@@ -114,10 +84,10 @@ export function UserListPage() {
             className="select-input"
           >
             <option value="">Tất cả trạng thái</option>
-            <option value="ACTIVE">Hoạt động (ACTIVE)</option>
-            <option value="SUSPENDED">Tạm đình chỉ (SUSPENDED)</option>
-            <option value="DISABLED">Vô hiệu hóa (DISABLED)</option>
-            <option value="PENDING_VERIFICATION">Chờ xác minh (PENDING)</option>
+            <option value="ACTIVE">Hoạt động</option>
+            <option value="SUSPENDED">Tạm đình chỉ</option>
+            <option value="DISABLED">Vô hiệu hóa</option>
+            <option value="PENDING_VERIFICATION">Chờ xác minh email</option>
           </select>
         </div>
 
@@ -136,10 +106,10 @@ export function UserListPage() {
             className="select-input"
           >
             <option value="">Tất cả vai trò</option>
-            <option value="STUDENT">Học viên (STUDENT)</option>
-            <option value="TRAINER">Huấn luyện viên (TRAINER)</option>
-            <option value="ADMIN">Quản trị viên (ADMIN)</option>
-            <option value="CONTENT_ADMIN">Quản trị nội dung (CONTENT_ADMIN)</option><option value="OPERATIONS_ADMIN">Quản trị vận hành (OPERATIONS_ADMIN)</option>
+            <option value="STUDENT">Học viên</option>
+            <option value="TRAINER">Huấn luyện viên</option>
+            <option value="ADMIN">Quản trị viên</option>
+            <option value="CONTENT_ADMIN">Quản trị nội dung</option><option value="OPERATIONS_ADMIN">Quản trị vận hành</option>
           </select>
         </div>
 
@@ -158,22 +128,13 @@ export function UserListPage() {
       {isLoading ? (
         <StatePanel title="Đang tải danh sách người dùng…" />
       ) : isError ? (
-        <StatePanel
-          title="Không thể tải danh sách người dùng"
-          description={error instanceof Error ? error.message : 'Lỗi kết nối tới máy chủ.'}
-          tone="danger"
-          action={
-            <button className="button-primary" onClick={() => void refetch()}>
-              Thử lại
-            </button>
-          }
-        />
+        <QueryErrorPanel title="Không thể tải danh sách người dùng" error={error} onRetry={() => void refetch()} />
       ) : !data || data.content.length === 0 ? (
         <StatePanel
-          title="Không tìm thấy người dùng phù hợp"
-          description="Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt các tiêu chí lọc."
+          title={hasFilters ? 'Không tìm thấy người dùng phù hợp' : 'Chưa có người dùng'}
+          description={hasFilters ? 'Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt các tiêu chí lọc.' : 'Chưa có tài khoản được trả về trong phạm vi truy cập hiện tại.'}
           tone="neutral"
-          action={
+          action={hasFilters &&
             <button className="button-secondary" onClick={handleResetFilters}>
               Xóa bộ lọc
             </button>
@@ -197,22 +158,22 @@ export function UserListPage() {
               {data.content.map((user) => (
                 <tr key={user.id}>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{user.displayName}</div>
+                    <div style={{ fontWeight: 600 }}>{user.displayName || 'Chưa có tên hiển thị'}</div>
                     <div className="text-muted" style={{ fontSize: '0.85rem' }}>
                       {user.email}
                     </div>
                   </td>
-                  <td>{user.phoneNumber || '—'}</td>
+                  <td>{user.phoneNumber || 'Chưa cung cấp'}</td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                       {user.roles && user.roles.length > 0 ? (
                         user.roles.map((r) => (
                           <span key={r} className="badge badge-neutral">
-                            {r}
+                            {enumLabel(r)}
                           </span>
                         ))
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-muted">Chưa có vai trò</span>
                       )}
                     </div>
                   </td>
@@ -224,16 +185,10 @@ export function UserListPage() {
                           ✓ HLV{' '}
                           {user.trainerVerificationStatus ? (
                             <span
-                              className={`badge ${
-                                user.trainerVerificationStatus === 'VERIFIED'
-                                  ? 'badge-success'
-                                  : user.trainerVerificationStatus === 'PENDING'
-                                  ? 'badge-warning'
-                                  : 'badge-danger'
-                              }`}
+                              className={`badge ${statusBadgeClass(user.trainerVerificationStatus)}`}
                               style={{ fontSize: '0.75rem', padding: '0.1rem 0.35rem' }}
                             >
-                              {user.trainerVerificationStatus}
+                              {enumLabel(user.trainerVerificationStatus)}
                             </span>
                           ) : null}
                         </div>
@@ -249,15 +204,13 @@ export function UserListPage() {
                     </span>
                   </td>
                   <td style={{ fontSize: '0.85rem' }}>
-                    {user.lastLoginAt
-                      ? new Date(user.lastLoginAt).toLocaleString('vi-VN')
-                      : 'Chưa đăng nhập'}
+                    {formatAdminDate(user.lastLoginAt, 'Chưa đăng nhập')}
                   </td>
                   <td>
                     <Link
                       to={`/users/${user.id}`}
                       className="button-link"
-                      aria-label={`Chi tiết tài khoản ${user.displayName}`}
+                      aria-label={`Chi tiết tài khoản ${user.displayName || 'Chưa có tên hiển thị'}`}
                     >
                       Chi tiết
                     </Link>

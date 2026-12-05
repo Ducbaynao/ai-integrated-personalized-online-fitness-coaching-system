@@ -1,9 +1,12 @@
+import { SupportCaseSelect } from '../../components/SupportCaseSelect.tsx'
+import { CorrectionGrantSelect } from './CorrectionGrantSelect.tsx'
+import { UserSelect } from '../../components/UserSelect.tsx'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { dataCorrectionApi } from '../../services/supportModerationAuditApi.ts'
 import { ApiError } from '../../services/apiClient.ts'
-import { JsonDetail } from '../../components/JsonDetail.tsx'
+import { CorrectionComparison } from './CorrectionComparison.tsx'
 import type {
   DataCorrection,
   ExecuteDataCorrectionRequest,
@@ -18,6 +21,7 @@ export function DataCorrectionEditorPage() {
     [reason, setReason] = useState(''),
     [name, setName] = useState(''),
     [phone, setPhone] = useState(''),
+    [clearPhone, setClearPhone] = useState(false),
     [value, setValue] = useState(''),
     [unit, setUnit] = useState('KG'),
     [password, setPassword] = useState('')
@@ -36,7 +40,7 @@ export function DataCorrectionEditorPage() {
         ? { value: Number(value), unit: unit.trim() }
         : {
             displayName: name.trim(),
-            ...(phone.trim() ? { phoneNumber: phone.trim() } : {}),
+            ...(clearPhone ? { phoneNumber: '' } : phone.trim() ? { phoneNumber: phone.trim() } : {}),
           },
   })
   const run = async (apply: boolean) => {
@@ -93,10 +97,7 @@ export function DataCorrectionEditorPage() {
           <div role="status" className="banner banner--success">
             Đã áp dụng hiệu chỉnh, lưu lịch sử và ghi audit.
           </div>
-          <h2>Trước thay đổi</h2>
-          <JsonDetail value={result.beforeDataJson} />
-          <h2>Sau thay đổi</h2>
-          <JsonDetail value={result.appliedDataJson} />
+          <CorrectionComparison correction={result} reason={reason} />
           <Link to={`/support-cases/${result.supportCaseId}`}>
             Trở lại phiếu hỗ trợ
           </Link>
@@ -116,29 +117,16 @@ export function DataCorrectionEditorPage() {
           >
             <h2>1. Phạm vi hiệu chỉnh</h2>
             <div className="form-grid">
-              <label className="form-field">
-                Mã phiếu hỗ trợ
-                <input
-                  required
-                  value={caseId}
-                  onChange={(e) => setCaseId(e.target.value)}
-                />
-              </label>
-              <label className="form-field">
-                Mã quyền truy cập đặc quyền
-                <input
-                  required
-                  value={grant}
-                  onChange={(e) => setGrant(e.target.value)}
-                />
-              </label>
+              <SupportCaseSelect value={caseId} onChange={id => { setCaseId(id); setGrant(''); setPreview(null); setPassword('') }} disabled={busy} />
+              <CorrectionGrantSelect value={grant} onChange={id => { setGrant(id); setPreview(null); setPassword('') }} targetUserId={kind === 'USER_PROFILE' ? target : undefined} caseId={caseId} disabled={busy} />
               <label className="form-field">
                 Loại dữ liệu
-                <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                <select value={kind} onChange={(e) => { setKind(e.target.value); setTarget(''); setGrant('') }}>
                   <option value="USER_PROFILE">Hồ sơ người dùng</option>
                   <option value="MEASUREMENT">Số đo</option>
                 </select>
               </label>
+              {kind === 'USER_PROFILE' ? <UserSelect label="Người dùng cần hiệu chỉnh hồ sơ" value={target} onChange={id => { setTarget(id); setGrant(''); setPreview(null); setPassword('') }} disabled={busy} /> : (
               <label className="form-field">
                 Mã bản ghi cần sửa
                 <input
@@ -147,6 +135,7 @@ export function DataCorrectionEditorPage() {
                   onChange={(e) => setTarget(e.target.value)}
                 />
               </label>
+              )}
             </div>
             <p className="muted small">
               Cần quyền có mục đích DATA_CORRECTION, còn hiệu lực và đúng đối
@@ -170,9 +159,12 @@ export function DataCorrectionEditorPage() {
                     Số điện thoại mới (tùy chọn)
                     <input
                       value={phone}
+                      disabled={clearPhone}
                       onChange={(e) => setPhone(e.target.value)}
                     />
                   </label>
+                  <label className="checkbox-field"><input type="checkbox" checked={clearPhone} onChange={e => setClearPhone(e.target.checked)} />Xóa số điện thoại hiện có</label>
+                  <p className="muted">Để trống số điện thoại mới sẽ giữ nguyên. Chọn Xóa để yêu cầu gỡ giá trị.</p>
                 </>
               ) : (
                 <>
@@ -207,7 +199,7 @@ export function DataCorrectionEditorPage() {
               />
             </label>
             <div className="inline-actions">
-              <button type="submit" disabled={busy}>
+              <button type="submit" disabled={busy || !target.trim() || !caseId || !grant}>
                 {busy ? 'Đang kiểm tra…' : 'Kiểm tra và xem trước'}
               </button>
             </div>
@@ -215,16 +207,7 @@ export function DataCorrectionEditorPage() {
           {preview && (
             <div className="surface page-stack">
               <h2>3. Kiểm tra trước / sau</h2>
-              <div className="form-grid">
-                <div>
-                  <h3>Dữ liệu hiện tại</h3>
-                  <JsonDetail value={preview.beforeDataJson} />
-                </div>
-                <div>
-                  <h3>Thay đổi dự kiến</h3>
-                  <JsonDetail value={preview.proposedDataJson} />
-                </div>
-              </div>
+              <CorrectionComparison correction={preview} reason={reason} />
               <p className="policy-note">
                 Bản xem trước đã qua kiểm tra. Hệ thống sẽ kiểm lại nguồn,
                 quyền, phạm vi và thời hạn khi áp dụng. Lịch sử dữ liệu được giữ

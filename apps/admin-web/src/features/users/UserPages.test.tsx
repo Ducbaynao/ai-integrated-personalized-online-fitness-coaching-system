@@ -96,8 +96,8 @@ describe('UserListPage', () => {
 
     expect(screen.getByText('Nguyễn Văn Học Viên')).toBeInTheDocument()
     expect(screen.getByText('Trần Thị Huấn Luyện')).toBeInTheDocument()
-    expect(screen.getAllByText('Hoạt động (ACTIVE)').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Tạm đình chỉ (SUSPENDED)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Hoạt động').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Tạm đình chỉ').length).toBeGreaterThan(0)
   })
 
   it('filters by status and searches', async () => {
@@ -136,7 +136,7 @@ describe('UserListPage', () => {
     renderListPage()
 
     await waitFor(() => {
-      expect(screen.getByText('Không tìm thấy người dùng phù hợp')).toBeInTheDocument()
+      expect(screen.getByText('Chưa có người dùng')).toBeInTheDocument()
     })
   })
 })
@@ -212,7 +212,7 @@ describe('UserDetailPage', () => {
     await waitFor(() => {
       expect(screen.getAllByText('student1@fitcoach.internal').length).toBeGreaterThan(0)
       expect(screen.getByText('Hồ sơ Học viên')).toBeInTheDocument()
-      expect(screen.getByText('Lịch sử thay đổi trạng thái tài khoản (Status History)')).toBeInTheDocument()
+      expect(screen.getByText('Lịch sử thay đổi trạng thái tài khoản')).toBeInTheDocument()
     })
 
     expect(screen.getByText('WORKOUT_READ')).toBeInTheDocument()

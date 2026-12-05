@@ -15,7 +15,7 @@ export function AdminLayout() {
   const accountRef = useRef<HTMLDivElement>(null)
   const current = navigation
     .flatMap((g) => g.items)
-    .filter((i) => i.to !== '/' && location.pathname.startsWith(i.to))
+    .filter((i) => i.to !== '/' && (location.pathname.startsWith(i.to) || (i.to === '/ai/operations' && location.pathname.startsWith('/ai/runs/'))))
     .at(-1)
   const group =
     navigation.find((g) => g.items.some((i) => i === current))?.label ??

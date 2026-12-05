@@ -36,10 +36,10 @@ describe('exercise catalog list', () => {
     expect(screen.getByRole('columnheader', { name: 'Tên bài tập' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Nhóm cơ' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Thiết bị' })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Tư liệu khả dụng' })).toBeInTheDocument()
-    expect(screen.getByText('QUADRICEPS')).toBeInTheDocument()
-    expect(screen.getByText('BARBELL')).toBeInTheDocument()
-    expect(screen.getByText('Chưa có tư liệu khả dụng')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Ảnh' })).toBeInTheDocument()
+    expect(screen.getByText('Đùi trước')).toBeInTheDocument()
+    expect(screen.getByText('Tạ đòn')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có dữ liệu ảnh')).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Tìm kiếm' })).toHaveAttribute(
       'placeholder',
       'Tìm theo tên hoặc mã bài tập',
@@ -60,7 +60,7 @@ describe('exercise catalog list', () => {
 
     expect(await screen.findByRole('link', { name: 'Barbell Squat' })).toBeInTheDocument()
     expect(screen.getAllByText('Chưa có dữ liệu')).toHaveLength(2)
-    expect(screen.getByText('Chưa có tư liệu khả dụng')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có dữ liệu ảnh')).toBeInTheDocument()
   })
 
   it('shows edit only for DRAFT rows', async () => {
