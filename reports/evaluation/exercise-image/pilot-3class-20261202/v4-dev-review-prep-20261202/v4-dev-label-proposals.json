@@ -1,0 +1,592 @@
+{
+  "schemaVersion": "pilot-3class-v4-label-proposals-v1",
+  "generatedAtUtc": "2026-12-02T07:57:02.650779+00:00",
+  "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT",
+  "sourceManifestFile": "pilot-3class-manifest-v3-dev.json",
+  "sourceManifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+  "v3UnmodifiedCasesPreserved": 70,
+  "reviewCandidatesCount": 35,
+  "ownerTaxonomyDecisions": [
+    {
+      "decision_key": "reverse_plank",
+      "title": "Reverse plank (nằm ngửa hướng bụng lên trần, tay chống sau lưng)",
+      "affected_case_ids": [
+        "c2cand-003"
+      ],
+      "recommended_option": "OUT_OF_SCOPE:reverse_plank",
+      "options": [
+        {
+          "value": "OUT_OF_SCOPE:reverse_plank",
+          "label": "OUT_OF_SCOPE:reverse_plank (Khuyến nghị — giữ plank chỉ cho tư thế nằm sấp prone)"
+        },
+        {
+          "value": "SUPPORTED:plank",
+          "label": "SUPPORTED:plank (Mở rộng plank sang cả tư thế ngửa người)"
+        }
+      ],
+      "rationale": "Taxonomy hiện hành định nghĩa plank là nằm sấp hướng mặt/ngực/bụng xuống sàn; reverse plank chưa được liệt kê tường minh."
+    },
+    {
+      "decision_key": "wall_plank",
+      "title": "Wall plank (đứng chống hai bàn tay vào tường)",
+      "affected_case_ids": [
+        "c2cand-010"
+      ],
+      "recommended_option": "OUT_OF_SCOPE:wall_plank",
+      "options": [
+        {
+          "value": "OUT_OF_SCOPE:wall_plank",
+          "label": "OUT_OF_SCOPE:wall_plank (Khuyến nghị — chỉ hỗ trợ plank trên sàn/thảm)"
+        },
+        {
+          "value": "SUPPORTED:plank",
+          "label": "SUPPORTED:plank (Chấp nhận biến thể tựa tường)"
+        }
+      ],
+      "rationale": "Hiện taxonomy quy định plank là tư thế nằm sấp hướng xuống mặt đất."
+    },
+    {
+      "decision_key": "wall_push_up",
+      "title": "Wall push-up (đứng chống tay đẩy vào tường/cột dọc)",
+      "affected_case_ids": [
+        "p3ask-021"
+      ],
+      "recommended_option": "OUT_OF_SCOPE:wall_push_up",
+      "options": [
+        {
+          "value": "OUT_OF_SCOPE:wall_push_up",
+          "label": "OUT_OF_SCOPE:wall_push_up (Khuyến nghị — giữ push-up trên sàn hoặc incline thấp)"
+        },
+        {
+          "value": "SUPPORTED:push-up",
+          "label": "SUPPORTED:push-up (Mở rộng push-up sang cả wall push-up)"
+        }
+      ],
+      "rationale": "Thuộc danh sách biên giới §4.2 cần chủ dự án chốt để đồng nhất dữ liệu và prompt."
+    },
+    {
+      "decision_key": "static_high_plank_vs_top_pushup",
+      "title": "Ảnh tĩnh tay thẳng nằm sấp (high plank vs đỉnh push-up không thấy nhịp gập khuỷu)",
+      "affected_case_ids": [
+        "c2cand-002",
+        "c2cand-014",
+        "c2cand-023",
+        "c2cand-016",
+        "c2cand-019",
+        "c2cand-020",
+        "c2cand-021",
+        "p3ask-001",
+        "p3ask-017",
+        "p3ask-022"
+      ],
+      "recommended_option": "PER_IMAGE_ASK_WHEN_INDISTINGUISHABLE",
+      "options": [
+        {
+          "value": "PER_IMAGE_ASK_WHEN_INDISTINGUISHABLE",
+          "label": "Chuyển ASK nếu ảnh tĩnh tay thẳng không có dấu hiệu khuỷu gập/đẩy hoặc nhãn ngữ cảnh phân biệt (Khuyến nghị nhất quán ảnh tĩnh)"
+        },
+        {
+          "value": "STRAIGHT_ARM_STATIC_TO_PLANK",
+          "label": "Nằm sấp tay duỗi thẳng hoàn toàn -> plank; push-up chỉ khi thấy khuỷu gập/hạ đẩy rõ"
+        },
+        {
+          "value": "MANUAL_PER_IMAGE_ONLY",
+          "label": "Không áp quy tắc cứng; giữ/chỉnh theo từng ảnh trong lưới review bên dưới"
+        }
+      ],
+      "rationale": "Trên ảnh tĩnh đơn khung hình, đỉnh push-up khi khóa khuỷu trùng hình học với high plank; c2cand-002/014 đang gắn plank trong khi c2cand-016/019/020/021/023/p3ask-017 đang gắn push-up."
+    }
+  ],
+  "proposals": [
+    {
+      "case_id": "c2cand-002",
+      "source_group": "c2src_0852",
+      "protected_uri": "D2/train/00000137_jpg.rf.3cf77e2689d9dc83dfbce8c5f28fc254.jpg",
+      "image_sha256": "b51d14cc10a5e17e07bd72c56758ecd406504ecb2cc9071e007bbde4a13a96e3",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:high_plank_vs_pushup_unclear",
+      "proposal_category": "TAXONOMY_OWNER_DECISION_NEEDED",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Ảnh tĩnh góc ngang nằm sấp chống 2 bàn tay thẳng trên sàn; trên 1 khung hình tĩnh khó phân biệt chắc chắn static high plank với đỉnh push-up.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-003",
+      "source_group": "c2src_0856",
+      "protected_uri": "D2/train/00000149_jpg.rf.2e14f806f60d4c5d6375eb1c932e510f.jpg",
+      "image_sha256": "681f75f4f1b625ce80d18cef1fcfabc2c04882576f75a430e22d475518aac13a",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:reverse_plank",
+      "proposal_category": "TAXONOMY_OWNER_DECISION_NEEDED",
+      "taxonomy_decision_key": "reverse_plank",
+      "visual_evidence_reason": "Người tập nằm ngửa hướng mặt và bụng lên trần, chống tay phía sau lưng (reverse plank), khác tư thế nằm sấp prone plank hiện hành.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-004",
+      "source_group": "c2src_0857",
+      "protected_uri": "D2/train/00000150_jpg.rf.1f957b412635f288bcb4286b68092c0a.jpg",
+      "image_sha256": "d492b80aca92b841fe46c5a45c68b3bab0a7ca9f17be9e44824d31f16fd46c9c",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:side_plank",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh thật thể hiện người tập xoay nghiêng thân sang một bên trụ 1 cẳng tay (knee side plank, tay trên giơ cao), thuộc ngoại lệ side_plank của taxonomy.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-005",
+      "source_group": "c2src_0869",
+      "protected_uri": "D2/train/00000172_jpg.rf.36a3d4369586d08c1ef7b201aba5e12f.jpg",
+      "image_sha256": "46f81c783fd49e3ab0426dab1cddcd1a247ef5f04040c406ed628c183aedf0b2",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:yoga_pose",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Poster yoga xoay 90° ghi rõ chữ 'PURVOTTANASANA - UPWARD PLANK POSE' (tư thế yoga ngửa người), không phải prone plank.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-006",
+      "source_group": "c2src_0883",
+      "protected_uri": "D2/train/00000192_jpg.rf.0a23f04e0a1e87c3f6a066fd55e84c95.jpg",
+      "image_sha256": "9bd8e262b1a24b3faa165a3fbbef9dc4cdc82d79affe8a9e1c554943e444bd98",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:handstand",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Người tập giữ cân bằng thẳng đứng bằng tay/đầu (handstand / headstand), không phải plank nằm sấp.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-007",
+      "source_group": "c2src_0893",
+      "protected_uri": "D2/train/00000214_jpg.rf.9c0a138869f57d6a0652a586fcf030ff.jpg",
+      "image_sha256": "2ef4597ddb9377aa04e42facfbdee651c940cb83ae1f9f0e515f9e3fe4b29e31",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:side_plank",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Người tập xoay nghiêng hông 90° tì 1 bên cẳng tay/bàn tay trên sàn và giơ tay còn lại lên cao (lateral side plank).",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-008",
+      "source_group": "c2src_0909",
+      "protected_uri": "D2/train/00000250_jpg.rf.b4a465172ee7f2f4957bfcc80ae2e5d9.jpg",
+      "image_sha256": "d425f24ea918c24ae40e3618952704d3c98d094d3fc27d07f7a641e33ace755a",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:side_plank",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Người tập xoay nghiêng toàn thân trụ trên 1 bàn tay thẳng, tay kia giơ lên trần (full side plank).",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-009",
+      "source_group": "c2src_0918",
+      "protected_uri": "D2/train/00000267_png.rf.341fb1fd0b1c62670538014500a44a43.jpg",
+      "image_sha256": "567e95f76582ce0648f303d4bbca4478b6c3bbd477de177149d98bd9e3a834b6",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:bird_dog",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Động tác chống 1 tay và 1 đầu gối dưới cỏ, duỗi tay và chân đối diện (bird-dog balance pose), không phải plank.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-010",
+      "source_group": "c2src_0924",
+      "protected_uri": "D2/train/00000277_jpg.rf.65b787610ff584be5c06ab0c78067536.jpg",
+      "image_sha256": "f86e77e6c61a698aed2f7f4acb2de56df550aafdde9ede90b83030a43ca8488e",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:wall_plank",
+      "proposal_category": "TAXONOMY_OWNER_DECISION_NEEDED",
+      "taxonomy_decision_key": "wall_plank",
+      "visual_evidence_reason": "Ảnh đồ họa 'Yoga Poses Asana' đứng chống hai tay vào tường (wall plank / wall push-up); cần chủ dự án chốt có gộp vào floor-prone plank hay loại.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-011",
+      "source_group": "c2src_0926",
+      "protected_uri": "D2/train/00000279_jpg.rf.036195b924bd32d272e495d2b14f9e00.jpg",
+      "image_sha256": "7ff741f01873efbfa0e295e3d97529cafb89a4b1c05d0c55aea5d5bc7378949a",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:yoga_pose",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Tư thế yoga/giãn cơ nằm úp thân sát sàn, nâng chân và đưa tay ra sau (locust/bow stretch), không chống khuỷu/bàn tay tạo plank.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-012",
+      "source_group": "c2src_0942",
+      "protected_uri": "D2/train/00000323_jpg.rf.27bd29a6d7c607436b6cddfe41c0ece8.jpg",
+      "image_sha256": "1973a4cd17dcaf90f0d806e1b4bfcc4b76843573bcae8082f4c3ede494d85404",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:side_plank",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh xoay 90° cho thấy rõ tư thế side plank trên 1 cẳng tay kèm nâng 1 chân lên cao.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-013",
+      "source_group": "c2src_0946",
+      "protected_uri": "D2/train/00000329_jpg.rf.39be8854ce1072c44aff0526f348f87c.jpg",
+      "image_sha256": "24e525df68757c732134cb31d3c4bb4b654ffe00afdce536c6cc44ca7cde251f",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:handstand",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh đồ họa chữ 'F.S.P.Y' chống tay thẳng trên sàn, đặt 2 bàn chân vuông góc lên tường (wall L-handstand / inverted hold).",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-014",
+      "source_group": "c2src_0950",
+      "protected_uri": "D2/train/00000342_jpg.rf.1c6b6b6cdcb59863090b4673c4db9328.jpg",
+      "image_sha256": "f39d62d440a5e9a448c8adc83b67f0e5bf7f076af06666d58a34067addc5270a",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:high_plank_vs_pushup_unclear",
+      "proposal_category": "TAXONOMY_OWNER_DECISION_NEEDED",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Ảnh tĩnh nằm sấp chống 2 tay thẳng trên thảm xanh; thiếu bằng chứng tĩnh phân biệt với đỉnh push-up nếu chưa chốt chính sách high plank.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-001",
+      "source_group": "asksrc_001_00000360_jpg",
+      "protected_uri": "D2/train/00000360_jpg.rf.04bb50724f7d856a35edec2952ce5b64.jpg",
+      "image_sha256": "117fb6dc2feed4adf086fc54d8ee36299c910589ab0032fa0c7c031d070a9bd6",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "plank",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "plank",
+      "proposal_category": "KEEP_SUPPORTED_CONFIRM_BOUNDARY",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Hình minh họa Verywell ghi rõ nhãn hướng dẫn 'PLANK POSE' (nằm sấp giữ thẳng tay — static high plank rõ ràng nhờ ngữ cảnh hướng dẫn).",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-031",
+      "source_group": "c2src_0587",
+      "protected_uri": "D1/train/squat/041_png_jpg.rf.4492f6fbcf4f075570e10ce65efdb421.jpg",
+      "image_sha256": "6a805e03a7513d190391a41d73a84abe7346202b224dd7732b93dbf3651266a1",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:standing_idle",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Frame chụp nam đứng thẳng hoàn toàn hai gối duỗi, cầm chai/vật nhỏ trước ngực, chưa thấy gập hông-gối của squat.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-041",
+      "source_group": "c2src_0992",
+      "protected_uri": "D2/train/355_jpg.rf.5f3af113f6b15926c59691e54cf41a5f.jpg",
+      "image_sha256": "97c83abf26fba73e43f3a5fd07090e70305004afe1e293b4cc8f246bcf649306",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:rotated_orientation_unclear",
+      "proposal_category": "LIKELY_MISLABELED_IN_SOURCE",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh xoay ngang 90° có dây kháng lực ở đùi; mất tham chiếu mặt sàn khiến dáng người trông giống nằm/ngồi nâng chân hoặc squat xoay khung.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-043",
+      "source_group": "c2src_0998",
+      "protected_uri": "D2/train/dumbbell-squat-1000x1000_jpg.rf.4f133223b0ee1b7b8c9258ee95ce1c66.jpg",
+      "image_sha256": "dff8e5f65b8bfecfe35579727d4bbaff608bf3b85a2fced4f9c2e09cc25e16c6",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:dumbbell_squat_vs_deadlift_unclear",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Minh họa cầm 2 tạ đơn dọc hai bên đùi ở góc tĩnh với thân hơi gập tới trước; dễ chồng lấn thị giác giữa dumbbell squat và dumbbell deadlift.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-044",
+      "source_group": "c2src_1000",
+      "protected_uri": "D2/train/ezgif-com-webp-to-jpg-1-_jpg.rf.3ca23e446d3823cb6071a4ab2d1d3d3b.jpg",
+      "image_sha256": "395a591193b7c1b80d5693c80c0c17c913c35e894ed94b6a5b815148e82fd652",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:dumbbell_squat_vs_deadlift_unclear",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh chụp chính diện nam cầm 2 tạ đơn hai bên đùi; thiếu góc nghiêng quỹ đạo hông-gối để phân biệt dứt khoát dumbbell squat và RDL/deadlift.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-002",
+      "source_group": "asksrc_002_000004-frame-at-0m3s_jpg",
+      "protected_uri": "D2/train/000004-frame-at-0m3s_jpg.rf.97b0fa7150c9e47f9ecca46da3a5cde8.jpg",
+      "image_sha256": "3838a8aa36e56a7c4807f44b9b2880e0b3ba2f60139e2dd68cd6c17e4f121a3c",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:motion_blur_or_low_light",
+      "proposal_category": "QUALITY_CHECK_KEEP_OR_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Frame quay rộng trong phòng gym hơi mờ nhòe nhưng dáng ngồi xổm hai chân mở vẫn nhận diện được; cần chủ dự án quyết định giữ 'squat' hay chuyển 'ASK'.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-004",
+      "source_group": "asksrc_004_2_jpg",
+      "protected_uri": "D2/train/2_jpg.rf.1b8b2c02131668f81b3c7accdfc76ff0.jpg",
+      "image_sha256": "58590c45bbb64d22d3724f210c6eceef8b44902d58f09f3f099e3409e06330be",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:motion_blur_or_low_light",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Frame có motion blur rõ ở khuôn mặt và cánh tay nhưng tư thế hạ thấp hông-gối tương đối rõ; cân nhắc giữ 'squat' hoặc chuyển 'ASK'.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-007",
+      "source_group": "asksrc_007_000026-frame-at-0m2s_jpg",
+      "protected_uri": "D2/train/000026-frame-at-0m2s_jpg.rf.680628fc9cb0170fbad558e683768081.jpg",
+      "image_sha256": "0a23c6f0334e5ce1a3eb74b0d1cef1ec82f84674c6a213f24929e775475ba3bd",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "squat",
+      "proposal_category": "QUALITY_CHECK_KEEP_OR_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh hơi thiếu sáng góc cửa nhưng đường nét cơ thể gập hông-gối squat khá rõ; đưa vào review để đối chiếu ngưỡng ASK về độ tối.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-008",
+      "source_group": "asksrc_008_000052-frame-at-0m1s_jpg",
+      "protected_uri": "D2/train/000052-frame-at-0m1s_jpg.rf.7c24c09d5c0b18f03cf3bb903b845d06.jpg",
+      "image_sha256": "b914e7ced552bb560f413ccaf02ee367d17c92c4ab8d21a9b95ef143ea428f02",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:distant_or_small_crop",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Camera an ninh góc rất cao và xa trong phòng gym đông người; nhân vật góc phải dưới nhỏ và dễ nhìn nhầm thành ngồi sát sàn.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-010",
+      "source_group": "asksrc_010_000063-frame-at-0m2s_jpg",
+      "protected_uri": "D2/train/000063-frame-at-0m2s_jpg.rf.6eabb925a2818f8d43117974ed5472cf.jpg",
+      "image_sha256": "289678027ef90fd5d7158b20f84683b69463de923c58e33157a5946ad7669fe5",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:distant_or_small_crop",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Cảnh phòng tối và xa, nhân vật nhỏ bên phải chỉ hơi chùng gối (quarter-squat / chuyển pha đứng), thiếu bằng chứng định danh squat.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-011",
+      "source_group": "asksrc_011_000067-frame-at-0m7s_jpg",
+      "protected_uri": "D2/train/000067-frame-at-0m7s_jpg.rf.5722e45d277bb4b6b7c87a2b6f0f8600.jpg",
+      "image_sha256": "0b98991ff456dd16b11b42bfdad545a5f11faf136f38e0481be4ca915e701524",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "squat",
+      "proposal_category": "QUALITY_CHECK_KEEP_OR_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ngược sáng cửa sổ và hơi mờ nhẹ ở phòng khách nhưng nhìn rõ hai đùi/gối mở tư thế squat; xem đối chiếu ngưỡng mờ với p3ask-002/004.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-014",
+      "source_group": "asksrc_014_000054-frame-at-0m2s_jpg",
+      "protected_uri": "D2/train/000054-frame-at-0m2s_jpg.rf.1a3f09fd6968eec7aeef8191ba98d44d.jpg",
+      "image_sha256": "4d5bd4979f200a903cfd1810229599e9c7e01329aec9712c4355682cba6c44c9",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:motion_blur_or_low_light",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Frame thiếu sáng nghiêm trọng (gần như tối đen); không đủ ánh sáng xác minh chắc chắn động tác.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-023",
+      "source_group": "asksrc_023_000080-frame-at-0m3s_jpg",
+      "protected_uri": "D2/train/000080-frame-at-0m3s_jpg.rf.2f44025351950fc67f1f9a8d8bb2701a.jpg",
+      "image_sha256": "9f3ed4df9f73f2c14d206ee64f15208a4ab6e6897d785ca5a62e5b6c0f52c25d",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:rotated_orientation_unclear",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh xoay ngang 90°, người tập nhỏ và mờ ở góc khung hình, không thấy rõ trụ hai chân cân bằng vs bước chéo.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-024",
+      "source_group": "asksrc_024_000081-frame-at-0m3s_jpg",
+      "protected_uri": "D2/train/000081-frame-at-0m3s_jpg.rf.a28ff7dd030d975a495a880495780f48.jpg",
+      "image_sha256": "2302b53c07f271713444db1e4e8d859ea486a8c0d28475fc9692b10416f471cb",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "squat",
+      "proposed_pilot_status": "ASK",
+      "proposed_pilot_label": "ASK:rotated_orientation_unclear",
+      "proposal_category": "INSUFFICIENT_EVIDENCE_CANDIDATE_ASK",
+      "taxonomy_decision_key": null,
+      "visual_evidence_reason": "Ảnh xoay ngang 90°, góc rất xa và tối, nhân vật cầm tạ trông gần như đứng thẳng hoặc nghỉ giữa rep.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-021",
+      "source_group": "asksrc_021_youtube-336_jpg",
+      "protected_uri": "D2/train/youtube-336_jpg.rf.0e4957c6ad579c30cb0785865d128aea.jpg",
+      "image_sha256": "968d19ccf9d44c698bcfac8318c5a4aa4e046dca506efa375aab3a30acf0418e",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "OUT_OF_SCOPE",
+      "proposed_pilot_label": "OUT_OF_SCOPE:wall_push_up",
+      "proposal_category": "TAXONOMY_OWNER_DECISION_NEEDED",
+      "taxonomy_decision_key": "wall_push_up",
+      "visual_evidence_reason": "Ảnh minh họa rõ động tác đẩy tay vào tường/cột dọc (wall push-up); cần chủ dự án chốt thuộc SUPPORTED:push-up hay OUT_OF_SCOPE:wall_push_up.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-023",
+      "source_group": "c2src_0338",
+      "protected_uri": "D1/train/push up/frame_0000_jpg.rf.0317b6db7e114991f36d2cd8d6158bd4.jpg",
+      "image_sha256": "b7f30d23b4f1a40805a257b38df4604164c29aa07ff2da64c3c2b46f02298be7",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Ảnh tĩnh nằm sấp chống 2 bàn tay gần như khóa thẳng ở điểm cao nhất; cần đối chiếu nhất quán với quyết định #4 (giữ push-up hay chuyển ASK cùng c2cand-002/014).",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-016",
+      "source_group": "c2src_0325",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-13_jpg.rf.55e995cfbd82ec0d98bdfa66bce4cc71.jpg",
+      "image_sha256": "44c0374a3dfb594c98085f255d6edcea8998a0cc305bab44cdb5a0bc69f1a05e",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Frame cắt từ chuỗi push-up ở vị trí đỉnh tay duỗi thẳng; kiểm tra sự nhất quán với quy tắc ảnh tĩnh high plank vs đỉnh push-up.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-019",
+      "source_group": "c2src_0331",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-34_jpg.rf.0534a3f7062612cd7e562e11c900421e.jpg",
+      "image_sha256": "852d5b7a5cfaa4f83007e489e49c89fef3f9c71a91611c3f7344c872c4629db1",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Ảnh ngoài trời tay duỗi thẳng hoàn toàn trên cỏ; kiểm tra sự nhất quán với quy tắc high plank vs đỉnh push-up.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-020",
+      "source_group": "c2src_0332",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-36_jpg.rf.0fe3f657d3688fabe428499c15afc6c0.jpg",
+      "image_sha256": "14f65d6243a4f7a4676fc9bbeca46e0f6486c05dcefae590837f4805b124732f",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Frame tay duỗi thẳng tương đồng c2cand-019; kiểm tra sự nhất quán với quyết định #4.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "c2cand-021",
+      "source_group": "c2src_0335",
+      "protected_uri": "D1/train/push up/Copy-of-push-up-164_merged_mp4-45_jpg.rf.1833557845aa051905f41eb3c450af8a.jpg",
+      "image_sha256": "bb493f903199d076b1fd8e6947afad9d0985b55fb5f4b273e69a917dff3e4b75",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Frame đánh số '1' trong phòng gym ở vị trí tay duỗi thẳng chống thảm; kiểm tra nhất quán với quyết định #4.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-017",
+      "source_group": "asksrc_017_frame_0010_jpg",
+      "protected_uri": "D1/train/push up/frame_0010_jpg.rf.5bf33258d7507c065cbe1831cd8bfddc.jpg",
+      "image_sha256": "a73022003a5cf7a0d5dcf30a19c3707acc1b60a6f454d19bc5784e593e3813d5",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Frame vị trí đỉnh tay duỗi thẳng trong gym (cùng bộ với chuỗi hạ người push-up); kiểm tra nhất quán quyết định #4.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    },
+    {
+      "case_id": "p3ask-022",
+      "source_group": "asksrc_022_youtube-638_jpg",
+      "protected_uri": "D2/train/youtube-638_jpg.rf.0ca68ae9eab9f516bd5a8c8c22f7884f.jpg",
+      "image_sha256": "ea3defca694cccd7fb5289f548b28242a34175bd802e15517895c8081adc6ed8",
+      "current_pilot_status": "SUPPORTED",
+      "current_pilot_label": "push-up",
+      "proposed_pilot_status": "SUPPORTED",
+      "proposed_pilot_label": "push-up",
+      "proposal_category": "BOUNDARY_TOP_PUSHUP_VS_HIGH_PLANK",
+      "taxonomy_decision_key": "static_high_plank_vs_top_pushup",
+      "visual_evidence_reason": "Ảnh sân thượng ghi nhãn chữ 'PROTRACTION / DEPRESSION' (scapular push-up ở vị trí tay thẳng trên đỉnh); cần kiểm tra có giữ trong push-up không.",
+      "proposalStatus": "PROPOSED_FOR_OWNER_REVIEW_NOT_CONFIRMED_GT"
+    }
+  ]
+}

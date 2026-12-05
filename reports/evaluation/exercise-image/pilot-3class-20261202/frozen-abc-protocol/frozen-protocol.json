@@ -1,0 +1,563 @@
+{
+  "schemaVersion": "pilot-3class-frozen-abc-protocol-v1",
+  "generatedAtUtc": "2026-12-01T21:11:58.742912+00:00",
+  "liveExecutionStatus": "FROZEN_NOT_EXECUTED_LIVE_ENABLED_FALSE",
+  "paidApiCalled": false,
+  "datasetScope": {
+    "manifestFile": "pilot-3class-manifest-v3-dev.json",
+    "manifestVersion": "3class-pilot-v3-dev",
+    "manifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+    "isUnseenHoldout": false,
+    "counts": {
+      "totalCases": 105,
+      "uniqueSourceGroups": 105,
+      "uniqueImageSha256": 105,
+      "supportedTotal": 66,
+      "supportedByClass": {
+        "plank": 14,
+        "push-up": 23,
+        "squat": 29
+      },
+      "outOfScopeTotal": 39,
+      "outOfScopeByLabel": {
+        "OUT_OF_SCOPE:crunches": 7,
+        "OUT_OF_SCOPE:jumping_jacks": 6,
+        "OUT_OF_SCOPE:lunge": 9,
+        "OUT_OF_SCOPE:side_plank": 15,
+        "OUT_OF_SCOPE:standing": 1,
+        "OUT_OF_SCOPE:superman": 1
+      },
+      "askTotal": 0,
+      "excludedFromAskReviewCount": 1
+    },
+    "askSamplesInManifest": 0,
+    "canEvaluateAskDeferPerformance": false,
+    "warning": "Manifest contains 0 ASK samples (DEV_ONLY); CANNOT conclude ASK/clarification defer capability or replace an independent Verification Holdout."
+  },
+  "frozenHashes": {
+    "devManifestFile": "pilot-3class-manifest-v3-dev.json",
+    "devManifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v1",
+    "responseSchemaSha256": "1d96584fff821452d14eab096794a793cea1d9ea190c7b08d330c3b5142eec84",
+    "armAPromptVersion": "arm-a-3class-v1",
+    "armAPromptSha256": "60f4e1419ec3853de609af535c8ae854ec7b6eb9d9705eb4273ff5b7b332d82c",
+    "armBPolicyVersion": "b-3class-scope-policy-no-threshold-v1",
+    "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "armCMode": "HYBRID_TWO_STEP_C_VISION_SHARED_STAGE1",
+    "armCPromptTemplateVersion": "arm-c-3class-vision-reconcile-v1",
+    "armCPromptTemplateSha256": "24fdd763e8ff95029fb74ede335cd06be1633232228213a64120c6bddfa3f109"
+  },
+  "responseSchema": {
+    "name": "exercise_image_3class_pilot_v1_prediction",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "SUPPORTED",
+            "OUT_OF_SCOPE",
+            "ASK"
+          ]
+        },
+        "predicted_label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "plank",
+            "push-up",
+            "squat",
+            null
+          ]
+        },
+        "observed_exercise": {
+          "type": "string"
+        },
+        "out_of_scope_detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ask_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "top3": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "decision",
+        "predicted_label",
+        "observed_exercise",
+        "out_of_scope_detail",
+        "ask_reason",
+        "top3"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "prompts": {
+    "armA_v1": "Classify the primary gym exercise shown in the attached image under taxonomy IMAGE-001-3class-pilot-v1. Supported in-scope classes (exact strings only): [plank, push-up, squat]. Category definitions: (1) 'plank': prone body facing downward toward the floor on two forearms or static straight arms (high plank); camera angle 45-90 degrees from the side where chest/abdomen/toes remain prone facing the floor IS still 'plank' even if the far arm is partially hidden by the torso/near arm. (2) 'push-up': prone hands supporting upper body with visibly bent elbows or active lowering/pressing chest position (including knee or incline hands push-up if clearly pressing). (3) 'squat': bilateral hip-and-knee flexion with both feet planted (includes bodyweight squat, goblet/dumbbell squat, barbell back/front squat). CRITICAL decision boundaries: - Set decision='OUT_OF_SCOPE', predicted_label=null, and fill out_of_scope_detail when a movement/scene IS identifiable but is NOT one of [plank, push-up, squat] — including lateral 'side plank' (torso/hips rotated sideways onto ONE forearm/hand), lunge/split squat, crunches, jumping jacks, yoga child/cobra/superman, deadlift, bench press, standing idle, or non-exercise scenes. - Set decision='ASK', predicted_label=null, and fill ask_reason when visual evidence is insufficient to tell reliably (e.g. severe motion blur, very dark/overexposed frame, heavy occlusion hiding key joints, extreme crop, multiple people doing different exercises, collage, or single-frame static high-plank vs top-of-push-up with no discriminating elbow bend/posture). Never guess or force an out-of-scope or ambiguous image into [plank, push-up, squat]. Return strict JSON matching the schema with decision, predicted_label, observed_exercise, out_of_scope_detail, ask_reason, and top3.",
+    "armC_reconcile_template_v1": "Verify and classify the attached image under taxonomy IMAGE-001-3class-pilot-v1. Supported product classes: [plank, push-up, squat]. Rule reminder: side-profile prone planks belong to 'plank'; lateral side planks on one forearm/hand, lunges, crunches, jumping jacks, yoga poses, or other gym exercises are 'OUT_OF_SCOPE'; insufficient visual evidence is 'ASK'. Independent Vision Step-1 assessment (made BEFORE seeing classifier): [<stage1_summary>]. Local classifier IMAGE-001 (frozen 22-class EfficientNet-B0, top-3 scoreType=uncalibrated_softmax): [<top3_candidates>], 3-class raw scope mapping: [<b_scope_mapping>]. CRITICAL WARNINGS: IMAGE-001 outputs closed-set labels across 22 exercises and CANNOT output OUT_OF_SCOPE or ASK. A high softmax score on 'plank', 'push-up', or 'squat' does NOT exclude OUT_OF_SCOPE (such as side plank, crunches, lunge, or superman), and predictions outside [plank, push-up, squat] can also occur on true plank/push-up/squat photos under domain shift. Inspect the ORIGINAL IMAGE directly alongside the prior signals; return strict JSON with decision ('SUPPORTED'|'OUT_OF_SCOPE'|'ASK'), predicted_label ('plank'|'push-up'|'squat'|null), observed_exercise, out_of_scope_detail, ask_reason, and top3."
+  },
+  "armsDefinition": {
+    "A": {
+      "role": "Primary independent Vision LLM baseline",
+      "seesImage": true,
+      "seesImage001": false,
+      "allowedOutputs": [
+        "SUPPORTED(plank|push-up|squat)",
+        "OUT_OF_SCOPE",
+        "ASK"
+      ]
+    },
+    "B": {
+      "role": "Local IMAGE-001 classifier under 3-class scope policy",
+      "seesImage": true,
+      "preprocess": "EXIF/RGB/pad-224/ImageNet (22 frozen labels)",
+      "other19Handling": "Mapped to OUT_OF_SCOPE (never renormalize 3-class softmax; mispredicting outside-19 on knowns counts as error)"
+    },
+    "C": {
+      "role": "Hybrid 2-step Vision Reconcile (C-vision, explicitly distinct from runtime C-text)",
+      "seesImage": true,
+      "seesImage001": true,
+      "stage1": "INDEPENDENT_VISION_LLM (arm-a-3class-v1, N LLM calls BEFORE seeing IMAGE-001; saved once and SHARED/REUSED as Baseline Arm A so Arm A + C Stage-1 NEVER double-call)",
+      "classifierParallelStep": "IMAGE-001 CPU (Arm B, N local CPU inferences, 0 paid LLM calls) producing 22-class top-3 and 3-class scope mapping",
+      "consensusSkipRule": "Stage-2 Reconcile is SKIPPED ONLY when BOTH stage1.decision == 'SUPPORTED' AND b.scope_decision == 'SUPPORTED' AND stage1.predicted_label == b.scope_predicted_label; all disagreements, OUT_OF_SCOPE, ASK, or errors invoke Stage-2",
+      "stage2": "VISION_LLM_RECONCILE (arm-c-3class-vision-reconcile-v1, k <= N LLM calls) receiving original image bytes + Stage-1 summary + IMAGE-001 22-class top-3 + scope mapping",
+      "actualCallCountsFormula": {
+        "armA_calls": "N (reused from shared Stage-1)",
+        "armB_llmCalls": 0,
+        "armC_stage1Calls": "N (shared with Arm A; 0 extra beyond A)",
+        "armC_stage2ReconcileCalls": "k (0 <= k <= N disagreements between Stage-1 and B)",
+        "totalExperimentLlmCallsMin_100PctConsensus": 105,
+        "totalExperimentLlmCallsMax_0PctConsensus": 210,
+        "avoidedDuplicateCallsViaSharing": 105,
+        "note": "In SHARED_STAGE1 mode, total paid LLM calls for A+B+C together is N + k (max 2N), NEVER 3N."
+      },
+      "costDeduplicationRule": {
+        "reuseStage1AsA": true,
+        "stage1CostUsd": "Baseline Arm A cost (counted once)",
+        "incrementalCostOfCOverAUsd": "Stage-2 Reconcile cost only (stage2_cost_usd + local CPU tracked separately)",
+        "totalExperimentCostUsd": "stage1_cost_usd + stage2_cost_usd (NEVER stage1 + stage1 + stage2)",
+        "reconcileSkipDoesNotMakeCCheaperThanA": true
+      },
+      "incrementalValueRequirement": "C MUST demonstrate positive net gain over standalone A (C - A), NOT merely C - B!",
+      "twoStepAccounting": "Sum Stage-1 latency + Stage-2 HTTP latency (plus B CPU time) and Stage-1 + Stage-2 USD (incl. retries); report fixed_A_errors, broken_A_corrects, fixed_B_errors, broken_B_corrects.",
+      "auditFixNote": "Corrected prior protocol description mismatch where 'step1' ambiguously named IMAGE-001 while arm-c prompt template and 2N budget expected Stage-1 = Independent Vision LLM shared with Arm A."
+    }
+  },
+  "modelSnapshotOptions": {
+    "option1_repoPinnedDevWindowOnly": {
+      "model": "gpt-4o-mini-2024-07-18",
+      "pricingUsdPer1M": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "lifecycleWarning": "Deprecated 2026-10-14; scheduled shutdown 2027-01-14. Suitable for short-lived dev A/B/C comparison ONLY; do NOT use for post-shutdown production.",
+      "budgetEstimates": {
+        "currentManifest_high": {
+          "nCases": 105,
+          "detail": "high",
+          "nominalRequestsSharedStage1": 210,
+          "hardRequestCapWith15PctHeadroom": 242,
+          "estimatedCostPerCallUsd": 0.003954,
+          "expectedTotalUsd": 0.830372,
+          "worstCaseAtCapUsd": 0.956904,
+          "recommendedStandaloneHardUsdCap": 1.25
+        },
+        "currentManifest_low": {
+          "nCases": 105,
+          "detail": "low",
+          "nominalRequestsSharedStage1": 210,
+          "hardRequestCapWith15PctHeadroom": 242,
+          "estimatedCostPerCallUsd": 0.000554,
+          "expectedTotalUsd": 0.11633,
+          "worstCaseAtCapUsd": 0.134056,
+          "recommendedStandaloneHardUsdCap": 0.5
+        },
+        "projectedIfAdding15Ask_high": {
+          "nCases": 120,
+          "detail": "high",
+          "nominalRequestsSharedStage1": 240,
+          "hardRequestCapWith15PctHeadroom": 276,
+          "estimatedCostPerCallUsd": 0.003954,
+          "expectedTotalUsd": 0.948996,
+          "worstCaseAtCapUsd": 1.091345,
+          "recommendedStandaloneHardUsdCap": 1.5
+        }
+      }
+    },
+    "option2_replacementBeforeHoldoutOrRollout": {
+      "candidates": [
+        "gpt-4o-2024-11-20",
+        "gpt-4.1-mini (exact dated snapshot verified at preflight)"
+      ],
+      "pricingStatus": "VERIFY_EXACT_SNAPSHOT_AVAILABILITY_AND_OPENAI_BILLING_BEFORE_LIVE_RUN"
+    },
+    "productionPolicyInvariant": "Do NOT auto-change runtime OpenAiAgentModelAdapter config (config.py remains gpt-4o-mini-2024-07-18 for text F01 until approved)."
+  },
+  "acceptanceCriteria": {
+    "releaseGateStatus": "G-IMG0..4 ALL OPEN",
+    "primaryComparisons": [
+      "C - A (Known Top-1 pp, Macro F1, OOC FAR, ASK Defer) MUST justify hybrid complexity/cost/latency over A alone (C - A > 0 with cluster bootstrap 95% CI > 0 by source_group/person_code, or verified lower cost/latency without quality loss).",
+      "Do NOT claim success solely from C - B."
+    ],
+    "proposedHoldoutThresholdsToApproveBeforeHoldout": {
+      "knownTop1Accuracy": "To be locked after dev A/B/C with ASK included",
+      "oocFalseAcceptanceRateMax": 0.05,
+      "sidePlankFalseAcceptanceTarget": "<= 1/20 on holdout",
+      "askCorrectDeferMinRate": 0.75,
+      "operationalFailureMaxRate": 0.01,
+      "requireIndependentMultiSourceHoldout": true
+    }
+  },
+  "baselineB_reference": {
+    "denominators": {
+      "totalCases": 105,
+      "supportedKnownCases": 66,
+      "outOfScopeCases": 39,
+      "askCases": 0
+    },
+    "operational": {
+      "okCases": 105,
+      "timeoutCount": 0,
+      "invalidOutputCount": 0,
+      "errorCount": 0,
+      "failedTotal": 0,
+      "latencyMs": {
+        "p50": 19.715,
+        "mean": 20.009,
+        "p95": 25.035,
+        "max": 45.059
+      }
+    },
+    "raw22ClassSummary": {
+      "knownTop3HitCount": 32,
+      "knownTop3HitRate": 0.484848,
+      "knownPredictedOutside3ClassCount": 32,
+      "knownPredictedOutside3ClassLabels": {
+        "bench press": 1,
+        "deadlift": 1,
+        "hammer curl": 2,
+        "incline bench press": 1,
+        "lat pulldown": 1,
+        "lateral raise": 2,
+        "leg extension": 2,
+        "leg raises": 2,
+        "pull up": 3,
+        "russian twist": 10,
+        "t bar row": 3,
+        "tricep dips": 4
+      },
+      "rawTop1HistogramAll67": {
+        "bench press": 1,
+        "chest fly machine": 1,
+        "deadlift": 2,
+        "hammer curl": 4,
+        "hip thrust": 1,
+        "incline bench press": 2,
+        "lat pulldown": 1,
+        "lateral raise": 3,
+        "leg extension": 2,
+        "leg raises": 3,
+        "plank": 13,
+        "pull up": 5,
+        "push-up": 43,
+        "russian twist": 16,
+        "t bar row": 3,
+        "tricep dips": 5
+      },
+      "rawTop1HistogramKnown45": {
+        "bench press": 1,
+        "deadlift": 1,
+        "hammer curl": 2,
+        "incline bench press": 1,
+        "lat pulldown": 1,
+        "lateral raise": 2,
+        "leg extension": 2,
+        "leg raises": 2,
+        "plank": 10,
+        "pull up": 3,
+        "push-up": 24,
+        "russian twist": 10,
+        "t bar row": 3,
+        "tricep dips": 4
+      },
+      "rawTop1HistogramOoc22": {
+        "chest fly machine": 1,
+        "deadlift": 1,
+        "hammer curl": 2,
+        "hip thrust": 1,
+        "incline bench press": 1,
+        "lateral raise": 1,
+        "leg raises": 1,
+        "plank": 3,
+        "pull up": 2,
+        "push-up": 19,
+        "russian twist": 6,
+        "tricep dips": 1
+      }
+    },
+    "scope3ClassKnownMetrics": {
+      "knownCorrectCount": 10,
+      "knownTotal": 66,
+      "knownTop1Accuracy": 0.151515,
+      "knownAnsweredInScopeCount": 34,
+      "knownCoverage": 0.515152,
+      "knownSelectiveAccuracy": 0.294118,
+      "knownRejectedViaOutside19Count": 32,
+      "knownOperationalFailedCount": 0,
+      "macroF1WithinKnown": 0.141844,
+      "macroF1IncludingOocFp": 0.10101,
+      "perClass": {
+        "plank": {
+          "support": 14,
+          "tp": 0,
+          "fnTotal": 14,
+          "fnBreakdown": {
+            "confusedWithOtherSupportedClass": 9,
+            "predictedOutside19InternalClass": 5,
+            "operationalError": 0
+          },
+          "fpWithinKnown": 10,
+          "fpFromOutOfScope": 3,
+          "precisionWithinKnown": 0.0,
+          "recall": 0.0,
+          "f1WithinKnown": 0.0,
+          "precisionIncludingOocFp": 0.0,
+          "f1IncludingOocFp": 0.0,
+          "outside19PredictedLabels": {
+            "leg raises": 2,
+            "hammer curl": 1,
+            "pull up": 2
+          }
+        },
+        "push-up": {
+          "support": 23,
+          "tp": 10,
+          "fnTotal": 13,
+          "fnBreakdown": {
+            "confusedWithOtherSupportedClass": 9,
+            "predictedOutside19InternalClass": 4,
+            "operationalError": 0
+          },
+          "fpWithinKnown": 14,
+          "fpFromOutOfScope": 19,
+          "precisionWithinKnown": 0.416667,
+          "recall": 0.434783,
+          "f1WithinKnown": 0.425532,
+          "precisionIncludingOocFp": 0.232558,
+          "f1IncludingOocFp": 0.30303,
+          "outside19PredictedLabels": {
+            "tricep dips": 2,
+            "hammer curl": 1,
+            "russian twist": 1
+          }
+        },
+        "squat": {
+          "support": 29,
+          "tp": 0,
+          "fnTotal": 29,
+          "fnBreakdown": {
+            "confusedWithOtherSupportedClass": 6,
+            "predictedOutside19InternalClass": 23,
+            "operationalError": 0
+          },
+          "fpWithinKnown": 0,
+          "fpFromOutOfScope": 0,
+          "precisionWithinKnown": 0.0,
+          "recall": 0.0,
+          "f1WithinKnown": 0.0,
+          "precisionIncludingOocFp": 0.0,
+          "f1IncludingOocFp": 0.0,
+          "outside19PredictedLabels": {
+            "t bar row": 3,
+            "russian twist": 9,
+            "lat pulldown": 1,
+            "incline bench press": 1,
+            "pull up": 1,
+            "lateral raise": 2,
+            "deadlift": 1,
+            "bench press": 1,
+            "tricep dips": 2,
+            "leg extension": 2
+          }
+        }
+      }
+    },
+    "confusionMatrix": {
+      "rows": [
+        "plank",
+        "push-up",
+        "squat",
+        "OUT_OF_SCOPE"
+      ],
+      "columns": [
+        "plank",
+        "push-up",
+        "squat",
+        "OUTSIDE_19_AS_OOC",
+        "ASK",
+        "OP_ERROR"
+      ],
+      "matrix": {
+        "plank": {
+          "plank": 0,
+          "push-up": 9,
+          "squat": 0,
+          "OUTSIDE_19_AS_OOC": 5,
+          "ASK": 0,
+          "OP_ERROR": 0
+        },
+        "push-up": {
+          "plank": 9,
+          "push-up": 10,
+          "squat": 0,
+          "OUTSIDE_19_AS_OOC": 4,
+          "ASK": 0,
+          "OP_ERROR": 0
+        },
+        "squat": {
+          "plank": 1,
+          "push-up": 5,
+          "squat": 0,
+          "OUTSIDE_19_AS_OOC": 23,
+          "ASK": 0,
+          "OP_ERROR": 0
+        },
+        "OUT_OF_SCOPE": {
+          "plank": 3,
+          "push-up": 19,
+          "squat": 0,
+          "OUTSIDE_19_AS_OOC": 17,
+          "ASK": 0,
+          "OP_ERROR": 0
+        }
+      }
+    },
+    "outOfScopeMetrics": {
+      "oocTotal": 39,
+      "oocFalseAcceptanceCount": 22,
+      "oocFalseAcceptanceRate": 0.564103,
+      "oocMappedToOutOfScopeFromOther19Count": 17,
+      "oocOperationalFailedCount": 0,
+      "breakdownByGroundTruth": {
+        "OUT_OF_SCOPE:crunches": {
+          "total": 7,
+          "falseAcceptanceCount": 5,
+          "falseAcceptanceRate": 0.714286,
+          "falseAcceptedAs": {
+            "push-up": 5
+          },
+          "mappedToOutOfScopeViaOther19Count": 2,
+          "raw22Top1Histogram": {
+            "russian twist": 2,
+            "push-up": 5
+          }
+        },
+        "OUT_OF_SCOPE:jumping_jacks": {
+          "total": 6,
+          "falseAcceptanceCount": 1,
+          "falseAcceptanceRate": 0.166667,
+          "falseAcceptedAs": {
+            "plank": 1
+          },
+          "mappedToOutOfScopeViaOther19Count": 5,
+          "raw22Top1Histogram": {
+            "leg raises": 1,
+            "lateral raise": 1,
+            "chest fly machine": 1,
+            "deadlift": 1,
+            "plank": 1,
+            "pull up": 1
+          }
+        },
+        "OUT_OF_SCOPE:lunge": {
+          "total": 9,
+          "falseAcceptanceCount": 4,
+          "falseAcceptanceRate": 0.444444,
+          "falseAcceptedAs": {
+            "push-up": 3,
+            "plank": 1
+          },
+          "mappedToOutOfScopeViaOther19Count": 5,
+          "raw22Top1Histogram": {
+            "russian twist": 1,
+            "pull up": 1,
+            "hip thrust": 1,
+            "push-up": 3,
+            "incline bench press": 1,
+            "plank": 1,
+            "hammer curl": 1
+          }
+        },
+        "OUT_OF_SCOPE:side_plank": {
+          "total": 15,
+          "falseAcceptanceCount": 11,
+          "falseAcceptanceRate": 0.733333,
+          "falseAcceptedAs": {
+            "push-up": 11
+          },
+          "mappedToOutOfScopeViaOther19Count": 4,
+          "raw22Top1Histogram": {
+            "push-up": 11,
+            "russian twist": 3,
+            "tricep dips": 1
+          }
+        },
+        "OUT_OF_SCOPE:standing": {
+          "total": 1,
+          "falseAcceptanceCount": 0,
+          "falseAcceptanceRate": 0.0,
+          "falseAcceptedAs": {},
+          "mappedToOutOfScopeViaOther19Count": 1,
+          "raw22Top1Histogram": {
+            "hammer curl": 1
+          }
+        },
+        "OUT_OF_SCOPE:superman": {
+          "total": 1,
+          "falseAcceptanceCount": 1,
+          "falseAcceptanceRate": 1.0,
+          "falseAcceptedAs": {
+            "plank": 1
+          },
+          "mappedToOutOfScopeViaOther19Count": 0,
+          "raw22Top1Histogram": {
+            "plank": 1
+          }
+        }
+      }
+    },
+    "askMetrics": {
+      "askTotal": 0,
+      "askCorrectDeferCount": 0,
+      "askCorrectDeferRate": null,
+      "note": "Wave A contains 0 ASK images; MUST collect ASK images before concluding defer performance."
+    }
+  }
+}

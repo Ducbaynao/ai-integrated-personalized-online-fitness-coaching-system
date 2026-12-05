@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "pilot-3class-normalized-cost-report-v1",
+  "generatedAtUtc": "2026-12-02T16:58:03.682250+00:00",
+  "runId": "live-aba2c-v2_1-gpt41mini-20261202",
+  "legacySummaryNote": "summary.json showed UNKNOWN on arm*_totalCostUsd because legacy per-step rollup flagged any step with a historical 429 retry; this report keeps summary.json immutable and separates measured OK usage, conservative reserve for 429 unknown-cost attempts, and UNKNOWN billing status cleanly.",
+  "experimentTotals": {
+    "totalRequestsMade": 688,
+    "maxRequestsCap": 760,
+    "okCallsCount": 354,
+    "measuredOkUsageUsd": 0.358733,
+    "unknownCostAttemptsCount": 334,
+    "conservativeReserveForUnknownUsd": 0.530392,
+    "totalConservativeLedgerUsd": 0.889125,
+    "maxBudgetUsdCap": 1.25,
+    "billingReconciledUsd": "NOT_RECONCILED_WITH_OPENAI_BILLING"
+  },
+  "byStep": {
+    "stage1": {
+      "okCallsCount": 134,
+      "measuredOkUsageUsd": 0.126852,
+      "unknownCostAttemptsCount": 113,
+      "conservativeReserveForUnknownUsd": 0.179444,
+      "totalConservativeLedgerUsd": 0.306296,
+      "okInputTokens": 229274,
+      "okCachedInputTokens": 0,
+      "okOutputTokens": 21962,
+      "http429Count": 113,
+      "otherErrorCount": 0
+    },
+    "stage2_a2": {
+      "okCallsCount": 110,
+      "measuredOkUsageUsd": 0.111908,
+      "unknownCostAttemptsCount": 111,
+      "conservativeReserveForUnknownUsd": 0.176268,
+      "totalConservativeLedgerUsd": 0.288176,
+      "okInputTokens": 210264,
+      "okCachedInputTokens": 0,
+      "okOutputTokens": 17377,
+      "http429Count": 111,
+      "otherErrorCount": 0
+    },
+    "stage2_c": {
+      "okCallsCount": 110,
+      "measuredOkUsageUsd": 0.119973,
+      "unknownCostAttemptsCount": 110,
+      "conservativeReserveForUnknownUsd": 0.17468,
+      "totalConservativeLedgerUsd": 0.294653,
+      "okInputTokens": 226420,
+      "okCachedInputTokens": 0,
+      "okOutputTokens": 18379,
+      "http429Count": 110,
+      "otherErrorCount": 0
+    }
+  },
+  "byArmV2_1": {
+    "A_stage1Shared": {
+      "okCalls": 134,
+      "measuredOkUsageUsd": 0.126852,
+      "unknownCostAttempts": 113,
+      "conservativeReserveForUnknownUsd": 0.179444,
+      "totalConservativeLedgerUsd": 0.306296,
+      "billingReconciliationStatus": "MEASURED_OK_USAGE_KNOWN_429_BILLED_STATUS_UNKNOWN"
+    },
+    "B_cpuOffline": {
+      "okCalls": 0,
+      "measuredOkUsageUsd": 0.0,
+      "unknownCostAttempts": 0,
+      "conservativeReserveForUnknownUsd": 0.0,
+      "totalConservativeLedgerUsd": 0.0,
+      "billingReconciliationStatus": "OFFLINE_CPU_REPLAY_NO_LLM_API"
+    },
+    "A2_endToEnd": {
+      "okCalls": 244,
+      "measuredOkUsageUsd": 0.23876,
+      "unknownCostAttempts": 224,
+      "conservativeReserveForUnknownUsd": 0.355712,
+      "totalConservativeLedgerUsd": 0.594472,
+      "billingReconciliationStatus": "MEASURED_OK_USAGE_KNOWN_429_BILLED_STATUS_UNKNOWN"
+    },
+    "C_endToEnd": {
+      "okCalls": 244,
+      "measuredOkUsageUsd": 0.246825,
+      "unknownCostAttempts": 223,
+      "conservativeReserveForUnknownUsd": 0.354124,
+      "totalConservativeLedgerUsd": 0.600949,
+      "billingReconciliationStatus": "MEASURED_OK_USAGE_KNOWN_429_BILLED_STATUS_UNKNOWN"
+    }
+  },
+  "v5BaselineReference": {
+    "runId": "live-aba2c-v5-gpt41mini-20261202",
+    "okCallsCount": 356,
+    "unknownCostAttempts": 0,
+    "armA_usageUsd": 0.115102,
+    "armA2_usageUsd": 0.216563,
+    "armC_usageUsd": 0.223665,
+    "totalExperimentUsageUsd": 0.325126
+  }
+}

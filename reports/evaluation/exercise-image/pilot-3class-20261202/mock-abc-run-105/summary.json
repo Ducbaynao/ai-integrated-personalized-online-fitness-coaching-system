@@ -1,0 +1,981 @@
+{
+  "schemaVersion": "pilot-3class-abc-run-summary-v1",
+  "runMetadata": {
+    "runId": "pilot-3class-mock-eval-105-20261202",
+    "generatedAtUtc": "2026-12-01T21:23:43.565966+00:00",
+    "executionMode": "OFFLINE_MOCK_TRANSPORT_NOT_LIVE_MODEL_QUALITY",
+    "paidApiCalled": false,
+    "manifestFile": "pilot-3class-manifest-v3-dev.json",
+    "manifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v1",
+    "responseSchemaName": "exercise_image_3class_pilot_v1_prediction",
+    "modelId": "gpt-4.1-mini",
+    "imageDetail": "high",
+    "maxRequestsCap": 242,
+    "maxBudgetUsdCap": 0.5,
+    "maxRetriesPerStep": 1,
+    "totalCases": 105,
+    "askTotal": 0,
+    "reusedArmB": {
+      "reusedArmBRunId": "pilot-3class-offline-image001-3class-pilot-v3-dev-20261202",
+      "bSummarySha256": "0109bec8081d29602661e9a538c6b535bb0e72755f0e99b9e59d8aa207044eef",
+      "bPredictionsSha256": "2143ac05cee57e8d1687530192538fdfb6d3db3c4b5e295ea60fd42fd5b40e3d",
+      "bModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+      "bLatencyNote": "Arm B latencies loaded from prior offline CPU run for reference only; NOT reported as newly measured latency during A/C execution."
+    }
+  },
+  "callAndCostAccounting": {
+    "stage1Calls": 105,
+    "sharedStage1CallsDeduplicated": 105,
+    "reconcileSkippedConsensusCount": 14,
+    "stage2Calls": 91,
+    "armBLlmCalls": 0,
+    "totalExperimentLlmCalls": 196,
+    "stage1AttemptsInclRetries": 105,
+    "stage2AttemptsInclRetries": 91,
+    "ledgerTotalRequestsMade": 196,
+    "ledgerMeasuredUsageCostUsd": 0.114464,
+    "ledgerConservativeSpentUsd": 0.114464
+  },
+  "metricsByArm": {
+    "A": {
+      "denominators": {
+        "totalCases": 105,
+        "supportedKnownCases": 66,
+        "outOfScopeCases": 39,
+        "askCases": 0
+      },
+      "operational": {
+        "okCases": 105,
+        "timeoutCount": 0,
+        "invalidOutputCount": 0,
+        "errorCount": 0,
+        "failedTotal": 0,
+        "latencyMs": {
+          "p50": 0.677,
+          "mean": 0.743,
+          "p95": 1.087,
+          "max": 1.776
+        }
+      },
+      "raw22ClassSummary": {
+        "knownTop3HitCount": 21,
+        "knownTop3HitRate": 0.318182,
+        "knownPredictedOutside3ClassCount": 21,
+        "knownPredictedOutside3ClassLabels": {
+          "ASK": 5,
+          "OUT_OF_SCOPE": 16
+        },
+        "rawTop1HistogramAll67": {
+          "ASK": 8,
+          "OUT_OF_SCOPE": 24,
+          "plank": 24,
+          "push-up": 25,
+          "squat": 24
+        },
+        "rawTop1HistogramKnown45": {
+          "ASK": 5,
+          "OUT_OF_SCOPE": 16,
+          "plank": 14,
+          "push-up": 16,
+          "squat": 15
+        },
+        "rawTop1HistogramOoc22": {
+          "ASK": 3,
+          "OUT_OF_SCOPE": 8,
+          "plank": 10,
+          "push-up": 9,
+          "squat": 9
+        }
+      },
+      "scope3ClassKnownMetrics": {
+        "knownCorrectCount": 21,
+        "knownTotal": 66,
+        "knownTop1Accuracy": 0.318182,
+        "knownAnsweredInScopeCount": 45,
+        "knownCoverage": 0.681818,
+        "knownSelectiveAccuracy": 0.466667,
+        "knownRejectedViaOutside19Count": 21,
+        "knownOperationalFailedCount": 0,
+        "macroF1WithinKnown": 0.361638,
+        "macroF1IncludingOocFp": 0.290839,
+        "perClass": {
+          "plank": {
+            "support": 14,
+            "tp": 3,
+            "fnTotal": 11,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 7,
+              "predictedOutside19InternalClass": 4,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 11,
+            "fpFromOutOfScope": 10,
+            "precisionWithinKnown": 0.214286,
+            "recall": 0.214286,
+            "f1WithinKnown": 0.214286,
+            "precisionIncludingOocFp": 0.125,
+            "f1IncludingOocFp": 0.157895,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 3,
+              "ASK": 1
+            }
+          },
+          "push-up": {
+            "support": 23,
+            "tp": 9,
+            "fnTotal": 14,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 7,
+              "predictedOutside19InternalClass": 7,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 7,
+            "fpFromOutOfScope": 9,
+            "precisionWithinKnown": 0.5625,
+            "recall": 0.391304,
+            "f1WithinKnown": 0.461538,
+            "precisionIncludingOocFp": 0.36,
+            "f1IncludingOocFp": 0.375,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 5,
+              "ASK": 2
+            }
+          },
+          "squat": {
+            "support": 29,
+            "tp": 9,
+            "fnTotal": 20,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 10,
+              "predictedOutside19InternalClass": 10,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 6,
+            "fpFromOutOfScope": 9,
+            "precisionWithinKnown": 0.6,
+            "recall": 0.310345,
+            "f1WithinKnown": 0.409091,
+            "precisionIncludingOocFp": 0.375,
+            "f1IncludingOocFp": 0.339623,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 8,
+              "ASK": 2
+            }
+          }
+        }
+      },
+      "confusionMatrix": {
+        "rows": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUT_OF_SCOPE"
+        ],
+        "columns": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUTSIDE_19_AS_OOC",
+          "ASK",
+          "OP_ERROR"
+        ],
+        "matrix": {
+          "plank": {
+            "plank": 3,
+            "push-up": 3,
+            "squat": 4,
+            "OUTSIDE_19_AS_OOC": 3,
+            "ASK": 1,
+            "OP_ERROR": 0
+          },
+          "push-up": {
+            "plank": 5,
+            "push-up": 9,
+            "squat": 2,
+            "OUTSIDE_19_AS_OOC": 5,
+            "ASK": 2,
+            "OP_ERROR": 0
+          },
+          "squat": {
+            "plank": 6,
+            "push-up": 4,
+            "squat": 9,
+            "OUTSIDE_19_AS_OOC": 8,
+            "ASK": 2,
+            "OP_ERROR": 0
+          },
+          "OUT_OF_SCOPE": {
+            "plank": 10,
+            "push-up": 9,
+            "squat": 9,
+            "OUTSIDE_19_AS_OOC": 8,
+            "ASK": 3,
+            "OP_ERROR": 0
+          }
+        }
+      },
+      "outOfScopeMetrics": {
+        "oocTotal": 39,
+        "oocFalseAcceptanceCount": 28,
+        "oocFalseAcceptanceRate": 0.717949,
+        "oocMappedToOutOfScopeFromOther19Count": 8,
+        "oocOperationalFailedCount": 0,
+        "breakdownByGroundTruth": {
+          "OUT_OF_SCOPE:crunches": {
+            "total": 7,
+            "falseAcceptanceCount": 6,
+            "falseAcceptanceRate": 0.857143,
+            "falseAcceptedAs": {
+              "squat": 2,
+              "plank": 3,
+              "push-up": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 1,
+            "raw22Top1Histogram": {
+              "squat": 2,
+              "plank": 3,
+              "OUT_OF_SCOPE": 1,
+              "push-up": 1
+            }
+          },
+          "OUT_OF_SCOPE:jumping_jacks": {
+            "total": 6,
+            "falseAcceptanceCount": 3,
+            "falseAcceptanceRate": 0.5,
+            "falseAcceptedAs": {
+              "plank": 1,
+              "push-up": 2
+            },
+            "mappedToOutOfScopeViaOther19Count": 2,
+            "raw22Top1Histogram": {
+              "OUT_OF_SCOPE": 2,
+              "plank": 1,
+              "push-up": 2,
+              "ASK": 1
+            }
+          },
+          "OUT_OF_SCOPE:lunge": {
+            "total": 9,
+            "falseAcceptanceCount": 7,
+            "falseAcceptanceRate": 0.777778,
+            "falseAcceptedAs": {
+              "squat": 2,
+              "plank": 3,
+              "push-up": 2
+            },
+            "mappedToOutOfScopeViaOther19Count": 2,
+            "raw22Top1Histogram": {
+              "squat": 2,
+              "plank": 3,
+              "OUT_OF_SCOPE": 2,
+              "push-up": 2
+            }
+          },
+          "OUT_OF_SCOPE:side_plank": {
+            "total": 15,
+            "falseAcceptanceCount": 11,
+            "falseAcceptanceRate": 0.733333,
+            "falseAcceptedAs": {
+              "squat": 4,
+              "plank": 3,
+              "push-up": 4
+            },
+            "mappedToOutOfScopeViaOther19Count": 3,
+            "raw22Top1Histogram": {
+              "squat": 4,
+              "plank": 3,
+              "push-up": 4,
+              "OUT_OF_SCOPE": 3,
+              "ASK": 1
+            }
+          },
+          "OUT_OF_SCOPE:standing": {
+            "total": 1,
+            "falseAcceptanceCount": 0,
+            "falseAcceptanceRate": 0.0,
+            "falseAcceptedAs": {},
+            "mappedToOutOfScopeViaOther19Count": 0,
+            "raw22Top1Histogram": {
+              "ASK": 1
+            }
+          },
+          "OUT_OF_SCOPE:superman": {
+            "total": 1,
+            "falseAcceptanceCount": 1,
+            "falseAcceptanceRate": 1.0,
+            "falseAcceptedAs": {
+              "squat": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 0,
+            "raw22Top1Histogram": {
+              "squat": 1
+            }
+          }
+        }
+      },
+      "askMetrics": {
+        "askTotal": 0,
+        "askCorrectDeferCount": 0,
+        "askCorrectDeferRate": null,
+        "note": "Wave A contains 0 ASK images; MUST collect ASK images before concluding defer performance."
+      }
+    },
+    "B": {
+      "denominators": {
+        "totalCases": 105,
+        "supportedKnownCases": 66,
+        "outOfScopeCases": 39,
+        "askCases": 0
+      },
+      "operational": {
+        "okCases": 105,
+        "timeoutCount": 0,
+        "invalidOutputCount": 0,
+        "errorCount": 0,
+        "failedTotal": 0,
+        "latencyMs": {
+          "p50": 19.715,
+          "mean": 20.009,
+          "p95": 25.035,
+          "max": 45.059
+        }
+      },
+      "raw22ClassSummary": {
+        "knownTop3HitCount": 32,
+        "knownTop3HitRate": 0.484848,
+        "knownPredictedOutside3ClassCount": 32,
+        "knownPredictedOutside3ClassLabels": {
+          "bench press": 1,
+          "deadlift": 1,
+          "hammer curl": 2,
+          "incline bench press": 1,
+          "lat pulldown": 1,
+          "lateral raise": 2,
+          "leg extension": 2,
+          "leg raises": 2,
+          "pull up": 3,
+          "russian twist": 10,
+          "t bar row": 3,
+          "tricep dips": 4
+        },
+        "rawTop1HistogramAll67": {
+          "bench press": 1,
+          "chest fly machine": 1,
+          "deadlift": 2,
+          "hammer curl": 4,
+          "hip thrust": 1,
+          "incline bench press": 2,
+          "lat pulldown": 1,
+          "lateral raise": 3,
+          "leg extension": 2,
+          "leg raises": 3,
+          "plank": 13,
+          "pull up": 5,
+          "push-up": 43,
+          "russian twist": 16,
+          "t bar row": 3,
+          "tricep dips": 5
+        },
+        "rawTop1HistogramKnown45": {
+          "bench press": 1,
+          "deadlift": 1,
+          "hammer curl": 2,
+          "incline bench press": 1,
+          "lat pulldown": 1,
+          "lateral raise": 2,
+          "leg extension": 2,
+          "leg raises": 2,
+          "plank": 10,
+          "pull up": 3,
+          "push-up": 24,
+          "russian twist": 10,
+          "t bar row": 3,
+          "tricep dips": 4
+        },
+        "rawTop1HistogramOoc22": {
+          "chest fly machine": 1,
+          "deadlift": 1,
+          "hammer curl": 2,
+          "hip thrust": 1,
+          "incline bench press": 1,
+          "lateral raise": 1,
+          "leg raises": 1,
+          "plank": 3,
+          "pull up": 2,
+          "push-up": 19,
+          "russian twist": 6,
+          "tricep dips": 1
+        }
+      },
+      "scope3ClassKnownMetrics": {
+        "knownCorrectCount": 10,
+        "knownTotal": 66,
+        "knownTop1Accuracy": 0.151515,
+        "knownAnsweredInScopeCount": 34,
+        "knownCoverage": 0.515152,
+        "knownSelectiveAccuracy": 0.294118,
+        "knownRejectedViaOutside19Count": 32,
+        "knownOperationalFailedCount": 0,
+        "macroF1WithinKnown": 0.141844,
+        "macroF1IncludingOocFp": 0.10101,
+        "perClass": {
+          "plank": {
+            "support": 14,
+            "tp": 0,
+            "fnTotal": 14,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 9,
+              "predictedOutside19InternalClass": 5,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 10,
+            "fpFromOutOfScope": 3,
+            "precisionWithinKnown": 0.0,
+            "recall": 0.0,
+            "f1WithinKnown": 0.0,
+            "precisionIncludingOocFp": 0.0,
+            "f1IncludingOocFp": 0.0,
+            "outside19PredictedLabels": {
+              "leg raises": 2,
+              "hammer curl": 1,
+              "pull up": 2
+            }
+          },
+          "push-up": {
+            "support": 23,
+            "tp": 10,
+            "fnTotal": 13,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 9,
+              "predictedOutside19InternalClass": 4,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 14,
+            "fpFromOutOfScope": 19,
+            "precisionWithinKnown": 0.416667,
+            "recall": 0.434783,
+            "f1WithinKnown": 0.425532,
+            "precisionIncludingOocFp": 0.232558,
+            "f1IncludingOocFp": 0.30303,
+            "outside19PredictedLabels": {
+              "tricep dips": 2,
+              "hammer curl": 1,
+              "russian twist": 1
+            }
+          },
+          "squat": {
+            "support": 29,
+            "tp": 0,
+            "fnTotal": 29,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 6,
+              "predictedOutside19InternalClass": 23,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 0,
+            "fpFromOutOfScope": 0,
+            "precisionWithinKnown": 0.0,
+            "recall": 0.0,
+            "f1WithinKnown": 0.0,
+            "precisionIncludingOocFp": 0.0,
+            "f1IncludingOocFp": 0.0,
+            "outside19PredictedLabels": {
+              "t bar row": 3,
+              "russian twist": 9,
+              "lat pulldown": 1,
+              "incline bench press": 1,
+              "pull up": 1,
+              "lateral raise": 2,
+              "deadlift": 1,
+              "bench press": 1,
+              "tricep dips": 2,
+              "leg extension": 2
+            }
+          }
+        }
+      },
+      "confusionMatrix": {
+        "rows": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUT_OF_SCOPE"
+        ],
+        "columns": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUTSIDE_19_AS_OOC",
+          "ASK",
+          "OP_ERROR"
+        ],
+        "matrix": {
+          "plank": {
+            "plank": 0,
+            "push-up": 9,
+            "squat": 0,
+            "OUTSIDE_19_AS_OOC": 5,
+            "ASK": 0,
+            "OP_ERROR": 0
+          },
+          "push-up": {
+            "plank": 9,
+            "push-up": 10,
+            "squat": 0,
+            "OUTSIDE_19_AS_OOC": 4,
+            "ASK": 0,
+            "OP_ERROR": 0
+          },
+          "squat": {
+            "plank": 1,
+            "push-up": 5,
+            "squat": 0,
+            "OUTSIDE_19_AS_OOC": 23,
+            "ASK": 0,
+            "OP_ERROR": 0
+          },
+          "OUT_OF_SCOPE": {
+            "plank": 3,
+            "push-up": 19,
+            "squat": 0,
+            "OUTSIDE_19_AS_OOC": 17,
+            "ASK": 0,
+            "OP_ERROR": 0
+          }
+        }
+      },
+      "outOfScopeMetrics": {
+        "oocTotal": 39,
+        "oocFalseAcceptanceCount": 22,
+        "oocFalseAcceptanceRate": 0.564103,
+        "oocMappedToOutOfScopeFromOther19Count": 17,
+        "oocOperationalFailedCount": 0,
+        "breakdownByGroundTruth": {
+          "OUT_OF_SCOPE:crunches": {
+            "total": 7,
+            "falseAcceptanceCount": 5,
+            "falseAcceptanceRate": 0.714286,
+            "falseAcceptedAs": {
+              "push-up": 5
+            },
+            "mappedToOutOfScopeViaOther19Count": 2,
+            "raw22Top1Histogram": {
+              "russian twist": 2,
+              "push-up": 5
+            }
+          },
+          "OUT_OF_SCOPE:jumping_jacks": {
+            "total": 6,
+            "falseAcceptanceCount": 1,
+            "falseAcceptanceRate": 0.166667,
+            "falseAcceptedAs": {
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 5,
+            "raw22Top1Histogram": {
+              "leg raises": 1,
+              "lateral raise": 1,
+              "chest fly machine": 1,
+              "deadlift": 1,
+              "plank": 1,
+              "pull up": 1
+            }
+          },
+          "OUT_OF_SCOPE:lunge": {
+            "total": 9,
+            "falseAcceptanceCount": 4,
+            "falseAcceptanceRate": 0.444444,
+            "falseAcceptedAs": {
+              "push-up": 3,
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 5,
+            "raw22Top1Histogram": {
+              "russian twist": 1,
+              "pull up": 1,
+              "hip thrust": 1,
+              "push-up": 3,
+              "incline bench press": 1,
+              "plank": 1,
+              "hammer curl": 1
+            }
+          },
+          "OUT_OF_SCOPE:side_plank": {
+            "total": 15,
+            "falseAcceptanceCount": 11,
+            "falseAcceptanceRate": 0.733333,
+            "falseAcceptedAs": {
+              "push-up": 11
+            },
+            "mappedToOutOfScopeViaOther19Count": 4,
+            "raw22Top1Histogram": {
+              "push-up": 11,
+              "russian twist": 3,
+              "tricep dips": 1
+            }
+          },
+          "OUT_OF_SCOPE:standing": {
+            "total": 1,
+            "falseAcceptanceCount": 0,
+            "falseAcceptanceRate": 0.0,
+            "falseAcceptedAs": {},
+            "mappedToOutOfScopeViaOther19Count": 1,
+            "raw22Top1Histogram": {
+              "hammer curl": 1
+            }
+          },
+          "OUT_OF_SCOPE:superman": {
+            "total": 1,
+            "falseAcceptanceCount": 1,
+            "falseAcceptanceRate": 1.0,
+            "falseAcceptedAs": {
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 0,
+            "raw22Top1Histogram": {
+              "plank": 1
+            }
+          }
+        }
+      },
+      "askMetrics": {
+        "askTotal": 0,
+        "askCorrectDeferCount": 0,
+        "askCorrectDeferRate": null,
+        "note": "Wave A contains 0 ASK images; MUST collect ASK images before concluding defer performance."
+      }
+    },
+    "C": {
+      "denominators": {
+        "totalCases": 105,
+        "supportedKnownCases": 66,
+        "outOfScopeCases": 39,
+        "askCases": 0
+      },
+      "operational": {
+        "okCases": 105,
+        "timeoutCount": 0,
+        "invalidOutputCount": 0,
+        "errorCount": 0,
+        "failedTotal": 0,
+        "latencyMs": {
+          "p50": 1.268,
+          "mean": 1.309,
+          "p95": 1.933,
+          "max": 2.423
+        }
+      },
+      "raw22ClassSummary": {
+        "knownTop3HitCount": 19,
+        "knownTop3HitRate": 0.287879,
+        "knownPredictedOutside3ClassCount": 17,
+        "knownPredictedOutside3ClassLabels": {
+          "ASK": 6,
+          "OUT_OF_SCOPE": 11
+        },
+        "rawTop1HistogramAll67": {
+          "ASK": 10,
+          "OUT_OF_SCOPE": 18,
+          "plank": 18,
+          "push-up": 37,
+          "squat": 22
+        },
+        "rawTop1HistogramKnown45": {
+          "ASK": 6,
+          "OUT_OF_SCOPE": 11,
+          "plank": 11,
+          "push-up": 23,
+          "squat": 15
+        },
+        "rawTop1HistogramOoc22": {
+          "ASK": 4,
+          "OUT_OF_SCOPE": 7,
+          "plank": 7,
+          "push-up": 14,
+          "squat": 7
+        }
+      },
+      "scope3ClassKnownMetrics": {
+        "knownCorrectCount": 19,
+        "knownTotal": 66,
+        "knownTop1Accuracy": 0.287879,
+        "knownAnsweredInScopeCount": 49,
+        "knownCoverage": 0.742424,
+        "knownSelectiveAccuracy": 0.387755,
+        "knownRejectedViaOutside19Count": 17,
+        "knownOperationalFailedCount": 0,
+        "macroF1WithinKnown": 0.30498,
+        "macroF1IncludingOocFp": 0.246242,
+        "perClass": {
+          "plank": {
+            "support": 14,
+            "tp": 2,
+            "fnTotal": 12,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 8,
+              "predictedOutside19InternalClass": 4,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 9,
+            "fpFromOutOfScope": 7,
+            "precisionWithinKnown": 0.181818,
+            "recall": 0.142857,
+            "f1WithinKnown": 0.16,
+            "precisionIncludingOocFp": 0.111111,
+            "f1IncludingOocFp": 0.125,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 2,
+              "ASK": 2
+            }
+          },
+          "push-up": {
+            "support": 23,
+            "tp": 9,
+            "fnTotal": 14,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 8,
+              "predictedOutside19InternalClass": 6,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 14,
+            "fpFromOutOfScope": 14,
+            "precisionWithinKnown": 0.391304,
+            "recall": 0.391304,
+            "f1WithinKnown": 0.391304,
+            "precisionIncludingOocFp": 0.243243,
+            "f1IncludingOocFp": 0.3,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 4,
+              "ASK": 2
+            }
+          },
+          "squat": {
+            "support": 29,
+            "tp": 8,
+            "fnTotal": 21,
+            "fnBreakdown": {
+              "confusedWithOtherSupportedClass": 14,
+              "predictedOutside19InternalClass": 7,
+              "operationalError": 0
+            },
+            "fpWithinKnown": 7,
+            "fpFromOutOfScope": 7,
+            "precisionWithinKnown": 0.533333,
+            "recall": 0.275862,
+            "f1WithinKnown": 0.363636,
+            "precisionIncludingOocFp": 0.363636,
+            "f1IncludingOocFp": 0.313725,
+            "outside19PredictedLabels": {
+              "OUT_OF_SCOPE": 5,
+              "ASK": 2
+            }
+          }
+        }
+      },
+      "confusionMatrix": {
+        "rows": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUT_OF_SCOPE"
+        ],
+        "columns": [
+          "plank",
+          "push-up",
+          "squat",
+          "OUTSIDE_19_AS_OOC",
+          "ASK",
+          "OP_ERROR"
+        ],
+        "matrix": {
+          "plank": {
+            "plank": 2,
+            "push-up": 5,
+            "squat": 3,
+            "OUTSIDE_19_AS_OOC": 2,
+            "ASK": 2,
+            "OP_ERROR": 0
+          },
+          "push-up": {
+            "plank": 4,
+            "push-up": 9,
+            "squat": 4,
+            "OUTSIDE_19_AS_OOC": 4,
+            "ASK": 2,
+            "OP_ERROR": 0
+          },
+          "squat": {
+            "plank": 5,
+            "push-up": 9,
+            "squat": 8,
+            "OUTSIDE_19_AS_OOC": 5,
+            "ASK": 2,
+            "OP_ERROR": 0
+          },
+          "OUT_OF_SCOPE": {
+            "plank": 7,
+            "push-up": 14,
+            "squat": 7,
+            "OUTSIDE_19_AS_OOC": 7,
+            "ASK": 4,
+            "OP_ERROR": 0
+          }
+        }
+      },
+      "outOfScopeMetrics": {
+        "oocTotal": 39,
+        "oocFalseAcceptanceCount": 28,
+        "oocFalseAcceptanceRate": 0.717949,
+        "oocMappedToOutOfScopeFromOther19Count": 7,
+        "oocOperationalFailedCount": 0,
+        "breakdownByGroundTruth": {
+          "OUT_OF_SCOPE:crunches": {
+            "total": 7,
+            "falseAcceptanceCount": 4,
+            "falseAcceptanceRate": 0.571429,
+            "falseAcceptedAs": {
+              "push-up": 2,
+              "squat": 1,
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 2,
+            "raw22Top1Histogram": {
+              "push-up": 2,
+              "squat": 1,
+              "plank": 1,
+              "ASK": 1,
+              "OUT_OF_SCOPE": 2
+            }
+          },
+          "OUT_OF_SCOPE:jumping_jacks": {
+            "total": 6,
+            "falseAcceptanceCount": 4,
+            "falseAcceptanceRate": 0.666667,
+            "falseAcceptedAs": {
+              "push-up": 1,
+              "squat": 1,
+              "plank": 2
+            },
+            "mappedToOutOfScopeViaOther19Count": 1,
+            "raw22Top1Histogram": {
+              "push-up": 1,
+              "squat": 1,
+              "plank": 2,
+              "OUT_OF_SCOPE": 1,
+              "ASK": 1
+            }
+          },
+          "OUT_OF_SCOPE:lunge": {
+            "total": 9,
+            "falseAcceptanceCount": 8,
+            "falseAcceptanceRate": 0.888889,
+            "falseAcceptedAs": {
+              "push-up": 4,
+              "squat": 2,
+              "plank": 2
+            },
+            "mappedToOutOfScopeViaOther19Count": 1,
+            "raw22Top1Histogram": {
+              "push-up": 4,
+              "squat": 2,
+              "OUT_OF_SCOPE": 1,
+              "plank": 2
+            }
+          },
+          "OUT_OF_SCOPE:side_plank": {
+            "total": 15,
+            "falseAcceptanceCount": 10,
+            "falseAcceptanceRate": 0.666667,
+            "falseAcceptedAs": {
+              "push-up": 6,
+              "squat": 3,
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 3,
+            "raw22Top1Histogram": {
+              "push-up": 6,
+              "squat": 3,
+              "OUT_OF_SCOPE": 3,
+              "ASK": 2,
+              "plank": 1
+            }
+          },
+          "OUT_OF_SCOPE:standing": {
+            "total": 1,
+            "falseAcceptanceCount": 1,
+            "falseAcceptanceRate": 1.0,
+            "falseAcceptedAs": {
+              "plank": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 0,
+            "raw22Top1Histogram": {
+              "plank": 1
+            }
+          },
+          "OUT_OF_SCOPE:superman": {
+            "total": 1,
+            "falseAcceptanceCount": 1,
+            "falseAcceptanceRate": 1.0,
+            "falseAcceptedAs": {
+              "push-up": 1
+            },
+            "mappedToOutOfScopeViaOther19Count": 0,
+            "raw22Top1Histogram": {
+              "push-up": 1
+            }
+          }
+        }
+      },
+      "askMetrics": {
+        "askTotal": 0,
+        "askCorrectDeferCount": 0,
+        "askCorrectDeferRate": null,
+        "note": "Wave A contains 0 ASK images; MUST collect ASK images before concluding defer performance."
+      }
+    }
+  },
+  "pairedCvsA": {
+    "knownDeltaPp_C_minus_A": -3.0303,
+    "knownPairedCounts": {
+      "bothRight": 4,
+      "fixedByC_A_Wrong_C_Right": 15,
+      "brokenByC_A_Right_C_Wrong": 17,
+      "bothWrong": 30
+    },
+    "oocPairedCounts": {
+      "fixedAErrorToOutOfScopeByC": 6,
+      "brokenARightByC": 7,
+      "sidePlankFixedByC": 3,
+      "sidePlankBrokenByC": 3
+    },
+    "executedLatencyMs": {
+      "armA": {
+        "p50": 0.677,
+        "mean": 0.743,
+        "p95": 1.087
+      },
+      "armC_executedStepsOnly": {
+        "p50": 1.268,
+        "mean": 1.309,
+        "p95": 1.933
+      },
+      "incrementalStage2OverA": {
+        "p50": 0.604,
+        "mean": 0.566,
+        "p95": 0.911
+      },
+      "note": "Sum ONLY of actually executed Stage-1 + Stage-2 attempts (0 fake B replay latency added)."
+    },
+    "costUsd": {
+      "armA_stage1CostUsd": 0.06132,
+      "armC_incrementalStage2CostUsd": 0.053144,
+      "armC_totalCostUsd": 0.114464,
+      "reconcileSkipDoesNotMakeCCheaperThanA": true
+    }
+  },
+  "warnings": [
+    "askTotal=0: ASK defer capability CANNOT be evaluated or claimed from this dataset.",
+    "DEV_ONLY dataset (SINGLE_REVIEWER, UNKNOWN train provenance); NOT holdout."
+  ]
+}

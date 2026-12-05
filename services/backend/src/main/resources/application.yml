@@ -64,6 +64,8 @@ ai:
   agent:
     enabled: ${AI_AGENT_ENABLED:true}
     proposals-enabled: ${AI_AGENT_PROPOSALS_ENABLED:false}
+  exercise-image:
+    enabled: ${AI_EXERCISE_IMAGE_ENABLED:false}
   retrieval:
     hybrid-enabled: ${AI_RETRIEVAL_HYBRID_ENABLED:false}
   knowledge:

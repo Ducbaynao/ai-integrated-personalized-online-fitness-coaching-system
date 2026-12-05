@@ -1,0 +1,43 @@
+{
+  "proposalStatus": "FROZEN_P2_DEV_EXPERIMENT_AWAITING_APPROVAL_NO_PAID_CALLS_MADE",
+  "budgetInheritancePolicy": "NONE_SEPARATE_BUDGET_REQUIRED (no inheritance from internal-pilot or external-dev-v2-reviewed)",
+  "model": "gpt-4o-mini-2024-07-18",
+  "modelDeprecationNotice": "Deprecated Oct 14, 2026; shutdown scheduled Jan 14, 2027 (verify/pin replacement if preferred before run)",
+  "costAccountingRule": "P2 total cost = P2-Stage1 (100% of cases) + P2-Stage2 (disagreements); skipping Reconcile saves vs 2N Stage1+2, NEVER below A-v2 alone.",
+  "cohort1UnseenTrain75": {
+    "caseCount": 75,
+    "nominalRequestsMinConsensus100Pct": 150,
+    "nominalRequestsMaxDisagreement100Pct": 225,
+    "hardMaxRequestsWithRetries": 259,
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedActualCostUsdApprox": 0.8186,
+      "worstCaseAtHardCapUsd": 1.0684,
+      "recommendedSeparateHardUsdCap": 1.25
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedActualCostUsdApprox": 0.1181,
+      "worstCaseAtHardCapUsd": 0.1878,
+      "recommendedSeparateHardUsdCap": 0.3
+    }
+  },
+  "cohort2ExpandedMultiSource280Estimate": {
+    "caseCount": 280,
+    "nominalRequestsMinConsensus100Pct": 560,
+    "nominalRequestsMaxDisagreement100Pct": 840,
+    "hardMaxRequestsWithRetries": 966,
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedActualCostUsdApprox": 3.0597,
+      "worstCaseAtHardCapUsd": 3.9849,
+      "recommendedSeparateHardUsdCap": 4.25
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedActualCostUsdApprox": 0.4416,
+      "worstCaseAtHardCapUsd": 0.7003,
+      "recommendedSeparateHardUsdCap": 0.9
+    }
+  }
+}

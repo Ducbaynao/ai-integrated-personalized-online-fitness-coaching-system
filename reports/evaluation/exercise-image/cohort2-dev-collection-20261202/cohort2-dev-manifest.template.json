@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "exercise-image-benchmark-manifest-v1",
+  "collectionSpecVersion": "cohort2-dev-collection-v1",
+  "fixtureKind": "COHORT2_MULTI_SOURCE_DEV_TEMPLATE_EMPTY",
+  "templateOnly": true,
+  "actualCollectedImages": 0,
+  "actualReviewedLabels": 0,
+  "splitScope": "DEV_ONLY (verification holdout NOT collected and NOT opened)",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+  "deduplicationClaim": "NOT_EXHAUSTIVELY_VERIFIED_AGAINST_TRAIN",
+  "note": "TEMPLATE ONLY (0 real images collected yet). Replace example rows via `scan-intake` and blind dual-specialist review. Never put model/LLM predictions in ground_truth, and never include PII or host user paths.",
+  "exampleEntries": [
+    {
+      "case_id": "c2dev-example-0001",
+      "image_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "protected_uri": "known/plank/c2_gym_p001_s01_plank_side_01.jpg",
+      "source_group": "c2_gym_p001_s01",
+      "person_code": "P001",
+      "source_origin": "SELF_CAPTURED_GYM_CONSENTED",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "cohort2_dev",
+        "wave_1",
+        "angle_side_left",
+        "arm_occluded_far"
+      ],
+      "consent_reference": "CONSENT-C2-2026-P001",
+      "label_version": "IMAGE-001-tax-v2-proposed",
+      "boundary_confirmation_status": "USER_CONFIRMED_BOUNDARY_ON_70_PILOT",
+      "review_provenance": {
+        "reviewer_1_id": "SPEC_01",
+        "reviewer_2_id": "SPEC_02",
+        "adjudicator_id": null,
+        "blind_review_verified": true
+      },
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST"
+    },
+    {
+      "case_id": "c2dev-example-0002",
+      "image_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "protected_uri": "ooc/side-plank/c2_gym_p002_s01_side_plank_01.jpg",
+      "source_group": "c2_gym_p002_s01",
+      "person_code": "P002",
+      "source_origin": "SELF_CAPTURED_GYM_CONSENTED",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "cohort2_dev",
+        "wave_1",
+        "ooc_side_plank",
+        "angle_front_oblique"
+      ],
+      "consent_reference": "CONSENT-C2-2026-P002",
+      "label_version": "IMAGE-001-tax-v2-proposed",
+      "boundary_confirmation_status": "USER_CONFIRMED_BOUNDARY_ON_70_PILOT",
+      "review_provenance": {
+        "reviewer_1_id": "SPEC_01",
+        "reviewer_2_id": "SPEC_02",
+        "adjudicator_id": null,
+        "blind_review_verified": true
+      },
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST"
+    },
+    {
+      "case_id": "c2dev-example-0003",
+      "image_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "protected_uri": "ambiguous-unreadable/hidden-bench-angle/c2_gym_p003_s01_bench_front_01.jpg",
+      "source_group": "c2_gym_p003_s01",
+      "person_code": "P003",
+      "source_origin": "SELF_CAPTURED_GYM_CONSENTED",
+      "split": "dev",
+      "ground_truth": "AMBIGUOUS:hidden_bench_angle",
+      "evaluability": "AMBIGUOUS",
+      "slice_tags": [
+        "cohort2_dev",
+        "wave_2",
+        "ambiguous_ask",
+        "hidden_bench_angle"
+      ],
+      "consent_reference": "CONSENT-C2-2026-P003",
+      "label_version": "IMAGE-001-tax-v2-proposed",
+      "boundary_confirmation_status": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW",
+      "review_provenance": {
+        "reviewer_1_id": "SPEC_01",
+        "reviewer_2_id": "SPEC_02",
+        "adjudicator_id": "ADJ_01",
+        "blind_review_verified": true
+      },
+      "train_provenance_status": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST"
+    }
+  ],
+  "cases": []
+}

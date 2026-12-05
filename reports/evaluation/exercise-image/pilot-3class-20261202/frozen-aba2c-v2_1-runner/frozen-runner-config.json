@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "pilot-3class-aba2c-v2_1-frozen-config-v1",
+  "generatedAtUtc": "2026-12-02T10:28:59.654160+00:00",
+  "liveExecutionEnabled": false,
+  "paidApiCalled": false,
+  "isolatedVariable": "USER_PROMPT_ONLY (v2 -> v2.1; schema, systemPrompt, model, detail, routing, manifest v5, and CPU B replay identical to frozen v5)",
+  "offlineRiskWarning": "Any expected improvement or low-risk projection is an offline hypothesis only, NOT verified recognition evidence.",
+  "pinnedModel": "gpt-4.1-mini-2025-04-14",
+  "imageDetail": "high",
+  "frozenHashes": {
+    "runnerScript": "tools/pilot_3class_v2_1_exp.py",
+    "runnerScriptSha256": "d414828ddbf1aaae2aafb9f20e6d7ac36511c02723e44d6c49b6ba2688021d4c",
+    "promptVersion": "IMAGE-001-3class-pilot-v2.1-regression-draft",
+    "manifestFile": "pilot-3class-manifest-v5-dev.json",
+    "manifestVersion": "3class-pilot-v5-dev",
+    "manifestSha256": "100a7d1f7665416d39e03c5fd6dca9d037641c1266c60f97b8930b514a62a06d",
+    "taxonomyVersion": "IMAGE-001-3class-pilot-v2-owner-reviewed",
+    "sharedRulesSha256": "41b2f002a1ff5624f9c45d9e60bf447c258b717b64bfb32dad2fc7db2a39d0da",
+    "systemPromptSha256": "fe10c0e2ed5e9e1ca3958d59a43f51075978b69ac1d058eb73ed2839938f4afb",
+    "stage1PromptSha256": "d94f48029da89c37809f94d8d724436c85d49980193225f86a79624e5b89df31",
+    "stage2A2TemplateSha256": "4cf9424e49174eff0b7e90b0537a80d01233f5ae89b526e8cddbab1f8c4b458f",
+    "stage2CTemplateSha256": "c6a91e5f3132ca8080605a44086c9c838c40b89152fdbb5d2c1af720aeb6244c",
+    "responseSchemaName": "exercise_image_3class_pilot_v2_prediction",
+    "responseSchemaSha256": "c10c0ae6d4e49aa347202470b273337bcfa2682a10579619b6041c906571b6ce",
+    "bSummarySha256": "5561d11c10ff94d2c8ad21dcf377dd17ffd9927712ab5c1c98a0d7126fa050af",
+    "bPredictionsSha256": "a5c8f2df7107bfc74774361bb82b3d763d03a535f701c459bea2a473871f70c1",
+    "bModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+    "v5BaselineFrozenCompositeSha256": "64ea291c01bae0bdbbd67c921cdc68ce1c973eb9b37ad787d456aff35c2b9080",
+    "runnerConfigCompositeSha256": "10d2d21297f442ac45ae14507794d969675e1a9c6d766f0c30f25ab95737c0fc"
+  },
+  "budgetEstimate": {
+    "model": "gpt-4.1-mini-2025-04-14",
+    "detail": "high",
+    "imageResolution": "640x640",
+    "imageTokensPerCall": 648,
+    "worstTextTokensBound": 2123,
+    "worstPromptTokensPerCall": 2771,
+    "maxCompletionTokens": 300,
+    "pricingUsdPer1M": {
+      "input": 0.4,
+      "cached_input": 0.1,
+      "output": 1.6
+    },
+    "lifecycleNote": "Active long-lived mini generation (recommended replacement for deprecated gpt-4o-mini-2024-07-18; pin exact dated snapshot at preflight GET /v1/models).",
+    "nominalPerCallUsd": 0.001288,
+    "worstPerCallUsd": 0.001588,
+    "nominalCallsMinConsensus100Pct": 134,
+    "nominalCallsMaxDisagreement100Pct": 402,
+    "hardRequestCapWithRetryHeadroom": 463,
+    "uncapped100PctRetryCalls": 804,
+    "expectedNominalUsdRange": [
+      0.172592,
+      0.517776
+    ],
+    "expectedLikelyUsdBasedOnV5RunCalls356": 0.458528,
+    "worstCaseAtHardRequestCapUsd": 0.735244,
+    "uncapped100PctRetryWorstUsd": 1.276752,
+    "recommendedStandaloneHardUsdCap": 1.0
+  },
+  "commands": {
+    "preflightCommand": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py preflight --frozen-config reports\\evaluation\\exercise-image\\pilot-3class-20261202\\frozen-aba2c-v2_1-runner\\frozen-runner-config.json",
+    "liveCommandTemplateNotAuthorizedYet": "services\\ai-service\\.venv\\Scripts\\python.exe tools\\pilot_3class_v2_1_exp.py live --run-id live-aba2c-v2_1-gpt41mini-YYYYMMDD --model gpt-4.1-mini-2025-04-14 --detail high --max-requests 463 --max-budget-usd 1.00 --out-dir reports\\evaluation\\exercise-image\\pilot-3class-20261202\\live-aba2c-v2_1-gpt41mini-YYYYMMDD --execute-live --confirm-live-budget-approved"
+  }
+}

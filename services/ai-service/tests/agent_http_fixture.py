@@ -4,7 +4,11 @@ Launched by AiAgentCrossLayerHttpE2EIntegrationTest on loopback, never by produc
 """
 import asyncio
 import json
+import logging
 import os
+from pathlib import Path
+
+logging.basicConfig(level=logging.INFO)
 
 from fastapi import Request
 
@@ -58,6 +62,22 @@ def final(result_type="INFORMATION", keys=None, question=None, answer=None, answ
 @app.post("/test/model")
 async def model(request: Request):
     body = await request.json()
+    has_vision_image = any(
+        isinstance(m.get("content"), list)
+        and any(isinstance(part, dict) and part.get("type") == "image_url" for part in m["content"])
+        for m in body.get("messages", [])
+    )
+    if has_vision_image:
+        control["vision_calls"] = control.get("vision_calls", 0) + 1
+        if not control["release"]:
+            control["waiting"] = True
+            while not control["release"]:
+                await asyncio.sleep(0.02)
+        # Replay the immutable paid-smoke response bodies over local HTTP only.
+        responses = json.loads(
+            (Path(__file__).parent / "fixtures/exercise_image_smoke_responses.json").read_text(encoding="utf-8")
+        )
+        return responses[control.get("vision_case_index", 0)]
     user = next(m["content"] for m in reversed(body["messages"])
                 if "[UNTRUSTED_USER_MESSAGE_START]" in m.get("content", ""))
     observations = []
@@ -74,6 +94,45 @@ async def model(request: Request):
         control["waiting"] = True
         while not control["release"]:
             await asyncio.sleep(0.02)
+    if "EXERCISE_IMAGE_REVOKE_MID_TURN" in user:
+        called = [o["toolName"] for o in observations]
+        if "recognize_exercise_image" not in called:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-img-rev", "type": "function",
+                "function": {"name": "recognize_exercise_image", "arguments": json.dumps({"mediaId": None})}}]}}]}
+        control["waiting"] = True
+        while not control["release"]:
+            await asyncio.sleep(0.02)
+        img_obs = next((o for o in observations if o["toolName"] == "recognize_exercise_image"), {})
+        if img_obs.get("status") != "OK":
+            return final("INSUFFICIENT_DATA", answer="")
+        top1 = img_obs.get("data", {}).get("prediction", "unknown")
+        return final(
+            "INFORMATION",
+            keys=[],
+            answer=f"Ứng viên nhận diện bài tập: {top1} (uncalibrated_softmax).",
+            answer_basis="EXERCISE_IMAGE_OBSERVED",
+        )
+    if "EXERCISE_IMAGE_E2E" in user:
+        called = [o["toolName"] for o in observations]
+        if "recognize_exercise_image" not in called:
+            return {"choices": [{"message": {"tool_calls": [{"id": "call-img-e2e", "type": "function",
+                "function": {"name": "recognize_exercise_image", "arguments": json.dumps({"mediaId": None})}}]}}]}
+        img_obs = next((o for o in observations if o["toolName"] == "recognize_exercise_image"), {})
+        if img_obs.get("status") != "OK":
+            return final("INSUFFICIENT_DATA", answer="")
+        data = img_obs.get("data", {})
+        top3 = data.get("top3", [])
+        cand_str = ", ".join(f"{c['label']} ({c['score']:.3f})" for c in top3[:3])
+        return final(
+            "INFORMATION",
+            keys=[],
+            answer=(
+                f"Ứng viên bài tập từ model {data.get('modelVersion', 'IMAGE-001')} "
+                f"(hash {str(data.get('modelSha256', ''))[:12]}): {cand_str}. "
+                "Điểm là uncalibrated_softmax, chưa map ID catalog ACTIVE và không đánh giá rep/kỹ thuật."
+            ),
+            answer_basis="EXERCISE_IMAGE_OBSERVED",
+        )
     if "DOMAIN_REVOKE_MID_TURN" in user:
         called = [o["toolName"] for o in observations]
         if "get_current_plan" not in called:

@@ -1,0 +1,24 @@
+{
+  "conversationId": "d73269b5-2f58-4b1e-a674-f9d9d81573b8",
+  "actorRole": "STUDENT",
+  "subjectId": "d3333333-3333-4333-8333-000000000001",
+  "title": "UX offline ask",
+  "status": "ACTIVE",
+  "turns": [
+    {
+      "turnId": "dd7e0709-a373-4407-b178-32761c484e0b",
+      "turnIndex": 1,
+      "aiRunId": "0ac371d0-d0b3-4e64-9d9c-7f72908fd4f7",
+      "userMessage": "Nhận diện ảnh bài tập",
+      "assistantMessage": "",
+      "clarificationQuestion": "Ảnh này chưa cho thấy đủ dấu hiệu để xác định bài tập. Bạn có thể gửi ảnh khác chụp rõ toàn thân và vị trí tay, chân ở góc ngang, ưu tiên tư thế đặc trưng của động tác không? Tôi đang hỗ trợ plank, chống đẩy (push-up) và squat.",
+      "resultType": "CLARIFICATION_REQUIRED",
+      "reasonCode": "CLARIFICATION_REQUIRED",
+      "citations": [],
+      "proposalDraft": null,
+      "status": "SUCCEEDED",
+      "createdAt": "2026-12-02T21:13:20.810369Z",
+      "attachedMediaId": "27c063d5-2ba0-4927-8dd2-be8020dea35f"
+    }
+  ]
+}

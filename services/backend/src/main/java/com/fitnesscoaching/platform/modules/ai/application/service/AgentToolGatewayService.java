@@ -19,6 +19,8 @@ import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.Auth
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityRequest;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
+import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort;
+import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort.AuthorizedMediaBytes;
 import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery;
 import com.fitnesscoaching.platform.modules.progress.domain.ProgressError;
 import com.fitnesscoaching.platform.modules.progress.domain.ProgressFailure;
@@ -72,8 +74,44 @@ public class AgentToolGatewayService {
     private final ObjectProvider<CurrentUserQuery> currentUserQueryProvider;
     private final ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider;
     private final ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider;
+    private final ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
     private final Clock clock;
     private final boolean proposalsEnabled;
+    private final boolean exerciseImageEnabled;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AgentToolGatewayService(
+            AiRunRepository aiRunRepository,
+            ObjectProvider<AiRunF01UseCase> aiRunF01UseCaseProvider,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
+            ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider,
+            ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider,
+            ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            org.springframework.jdbc.core.JdbcTemplate jdbcTemplate,
+            Clock clock,
+            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled,
+            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled
+    ) {
+        this.aiRunRepository = aiRunRepository;
+        this.aiRunF01UseCaseProvider = aiRunF01UseCaseProvider;
+        this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
+        this.workoutPlanQueryProvider = workoutPlanQueryProvider;
+        this.progressEngineQueryProvider = progressEngineQueryProvider;
+        this.scheduleCalendarProvider = scheduleCalendarProvider;
+        this.currentUserQueryProvider = currentUserQueryProvider;
+        this.workoutAdjustmentUseCaseProvider = workoutAdjustmentUseCaseProvider;
+        this.workoutRescheduleUseCaseProvider = workoutRescheduleUseCaseProvider;
+        this.exerciseImageMediaPortProvider = exerciseImageMediaPortProvider;
+        this.jdbcTemplate = jdbcTemplate;
+        this.clock = clock != null ? clock : Clock.systemUTC();
+        this.proposalsEnabled = proposalsEnabled;
+        this.exerciseImageEnabled = exerciseImageEnabled;
+    }
 
     public AgentToolGatewayService(
             AiRunRepository aiRunRepository,
@@ -86,19 +124,12 @@ public class AgentToolGatewayService {
             ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider,
             ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider,
             Clock clock,
-            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled
+            boolean proposalsEnabled
     ) {
-        this.aiRunRepository = aiRunRepository;
-        this.aiRunF01UseCaseProvider = aiRunF01UseCaseProvider;
-        this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
-        this.workoutPlanQueryProvider = workoutPlanQueryProvider;
-        this.progressEngineQueryProvider = progressEngineQueryProvider;
-        this.scheduleCalendarProvider = scheduleCalendarProvider;
-        this.currentUserQueryProvider = currentUserQueryProvider;
-        this.workoutAdjustmentUseCaseProvider = workoutAdjustmentUseCaseProvider;
-        this.workoutRescheduleUseCaseProvider = workoutRescheduleUseCaseProvider;
-        this.clock = clock != null ? clock : Clock.systemUTC();
-        this.proposalsEnabled = proposalsEnabled;
+        this(aiRunRepository, aiRunF01UseCaseProvider, coachingAuthorityQueryProvider,
+                workoutPlanQueryProvider, progressEngineQueryProvider, scheduleCalendarProvider,
+                currentUserQueryProvider, workoutAdjustmentUseCaseProvider, workoutRescheduleUseCaseProvider,
+                null, null, clock, proposalsEnabled, false);
     }
 
     public record ToolCallInput(
@@ -462,6 +493,40 @@ public class AgentToolGatewayService {
     public ToolCallOutput authorizeKnowledgeSearch(ToolCallInput input) {
         verifyRunAndResolveSubject(input);
         return new ToolCallOutput("OK", "Current run authorization verified.", Map.of(), List.of(), null);
+    }
+
+    public AuthorizedMediaBytes getExerciseImageBytes(ToolCallInput input) {
+        if (!exerciseImageEnabled) {
+            throw new AiRunAccessDeniedException("Exercise image recognition feature is disabled.");
+        }
+        UUID subjectId = verifyRunAndResolveSubject(input);
+        if (!input.actorId().equals(subjectId)) {
+            throw new AiRunAccessDeniedException("Exercise image access is restricted to Student-own requests.");
+        }
+        UUID mediaId = uuidArg(input.arguments(), "mediaId");
+        if (mediaId == null) {
+            throw new AiRunAccessDeniedException("mediaId is required.");
+        }
+        Integer boundCount = jdbcTemplate.queryForObject("""
+                SELECT count(*)
+                FROM fitness.ai_conversation_turns
+                WHERE ai_run_id = ?
+                  AND attached_media_id = ?
+                  AND status = 'PENDING'
+                """, Integer.class, input.runId(), mediaId);
+        if (boundCount == null || boundCount == 0) {
+            throw new AiRunAccessDeniedException("Requested mediaId is not bound to this active AI run.");
+        }
+        ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
+        if (mediaPort == null) {
+            throw new AiRunAccessDeniedException("Exercise image media service is unavailable.");
+        }
+        return mediaPort.loadCleanOwnedMediaBytes(
+                mediaId,
+                input.actorId(),
+                ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE,
+                10 * 1024 * 1024
+        );
     }
 
     private UUID verifyRunAndResolveSubject(ToolCallInput input) {

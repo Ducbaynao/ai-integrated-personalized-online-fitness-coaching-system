@@ -1,0 +1,43 @@
+{
+  "runId": "live-gpt4o-mini-high-20261202-reviewed",
+  "generatedAtUtc": "2026-12-01T17:39:18.109320+00:00",
+  "gitHead": "521a77d",
+  "manifestPath": "reports\\evaluation\\exercise-image\\external-dev-pilot-20261202-v2-reviewed\\pilot-manifest.json",
+  "manifestSha256": "90edbe5484330b7540d11fd00892d8f52fb36d9e8955a122d77743c6b922cde9",
+  "replayPredictionsSha256": "47f5c8a24f7f7b1f98fd25f536c9c70fc95933c1ae6c4d4ef2dd2a1be5b18ccd",
+  "promptASha256": "a6175854804aaec90c34dac4d75498a55df244525f15cc09f7e3fba99ae147c1",
+  "promptDTemplateSha256": "945b4e80270ab56dd535c32c112529438458b5522b8092166cdafc84e4d6883b",
+  "responseSchemaSha256": "0898267abdcbbd340c715e6368f78fda7a5f9e3204b19632a8dea91feda0ce08",
+  "fixtureKind": "EXTERNAL_DEV_PILOT_PROVISIONAL",
+  "splitFilter": "dev",
+  "allowHoldout": false,
+  "liveApiEnabled": true,
+  "caseCount": 70,
+  "pinnedModel": "gpt-4o-mini-2024-07-18",
+  "modelAvailabilityCheck": {
+    "checked": true,
+    "id": "gpt-4o-mini-2024-07-18",
+    "ownedBy": "system"
+  },
+  "modelDeprecationNotice": "Deprecated Oct 14, 2026; shutdown scheduled Jan 14, 2027",
+  "imageDetail": "high",
+  "pricingPerMillionTokensUsd": {
+    "input": 0.15,
+    "cached_input": 0.075,
+    "output": 0.6
+  },
+  "budget": {
+    "maxBudgetUsd": 1.0,
+    "maxRequests": 161,
+    "preflightNominalReserveUsd": 0.567021,
+    "totalRequestsMade": 140,
+    "measuredUsageCostUsd": 0.546325,
+    "conservativeSpentOrReservedUsd": 0.546325,
+    "unknownCostAttempts": 0,
+    "billingReconciledUsd": "NOT_RECONCILED_WITH_OPENAI_BILLING_DASHBOARD"
+  },
+  "bootstrap": {
+    "seed": 20261201,
+    "iterations": 2000
+  }
+}

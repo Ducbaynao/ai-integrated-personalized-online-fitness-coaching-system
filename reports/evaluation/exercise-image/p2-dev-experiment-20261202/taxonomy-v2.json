@@ -1,0 +1,75 @@
+{
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "status": "PROPOSED_FOR_DEV_EXPERIMENT_NOT_PRODUCTION_APPROVED",
+  "canonicalLabels22": [
+    "barbell biceps curl",
+    "bench press",
+    "chest fly machine",
+    "deadlift",
+    "decline bench press",
+    "hammer curl",
+    "hip thrust",
+    "incline bench press",
+    "lat pulldown",
+    "lateral raise",
+    "leg extension",
+    "leg raises",
+    "plank",
+    "pull up",
+    "push-up",
+    "romanian deadlift",
+    "russian twist",
+    "shoulder press",
+    "squat",
+    "t bar row",
+    "tricep dips",
+    "tricep pushdown"
+  ],
+  "confirmationProvenance": {
+    "USER_CONFIRMED_BOUNDARY_ON_70_PILOT": {
+      "receipt": "external-dev-pilot-20261202-v2-reviewed/review-and-authorization-receipt.json",
+      "reviewType": "AI review plus user confirmation; independent dual-specialist review not established",
+      "confirmedClasses": {
+        "plank": "Prone forearm or high plank (body facing down, symmetric over both forearms/hands).",
+        "squat": "Includes bodyweight squat as well as goblet/dumbbell/barbell squat.",
+        "OUT_OF_CATALOG:side_plank": "Lateral plank on ONE forearm or hand (body rotated sideways); NEVER map to 'plank'.",
+        "OUT_OF_CATALOG:child_pose": "Yoga Child's Pose (Balasana); return UNKNOWN_OUT_OF_CATALOG.",
+        "OUT_OF_CATALOG:cobra_pose": "Yoga Cobra / Upward-Facing Dog; return UNKNOWN_OUT_OF_CATALOG.",
+        "OUT_OF_CATALOG:superman": "Prone superman / back extension on floor; return UNKNOWN_OUT_OF_CATALOG."
+      }
+    },
+    "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW": {
+      "remaining20Classes": [
+        "barbell biceps curl",
+        "bench press",
+        "chest fly machine",
+        "deadlift",
+        "decline bench press",
+        "hammer curl",
+        "hip thrust",
+        "incline bench press",
+        "lat pulldown",
+        "lateral raise",
+        "leg extension",
+        "leg raises",
+        "pull up",
+        "push-up",
+        "romanian deadlift",
+        "russian twist",
+        "shoulder press",
+        "t bar row",
+        "tricep dips",
+        "tricep pushdown"
+      ],
+      "boundaryRules": {
+        "plank_vs_push_up": "Prone static plank on forearms or straight arms -> 'plank'; bent elbows / active lowering or pressing -> 'push-up'; ambiguous high-plank static vs push-up -> AMBIGUOUS_DEFER.",
+        "bench_variants": "Use visible bench backrest angle (flat ~0 deg -> 'bench press', inclined up -> 'incline bench press', declined head-down -> 'decline bench press'); if camera angle hides bench incline -> AMBIGUOUS_DEFER.",
+        "hinge_pair": "'deadlift' has bar near floor / deeper knee bend; 'romanian deadlift' has soft/nearly straight knees with hips pushed back and bar mid-thigh to shin.",
+        "curl_pair": "'barbell biceps curl' uses barbell/EZ-bar supinated; 'hammer curl' uses neutral-grip dumbbells (palms facing each other).",
+        "vertical_pull_pair": "'lat pulldown' is seated pulling cable bar down; 'pull up' is body suspended hanging from bar.",
+        "fly_and_tricep": "'chest fly machine' requires seated pec-deck/fly machine (dumbbell/cable fly -> UNKNOWN_OUT_OF_CATALOG); 'tricep dips' supports body on parallel bars/bench; 'tricep pushdown' pushes cable attachment down standing.",
+        "near_ooc_policy": "Near variants outside the 22 classes (side plank, lunges, leg press, dumbbell fly, kettlebell swing, glute bridge, seated cable row) MUST return UNKNOWN_OUT_OF_CATALOG, never forced to closest label."
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "verificationPassed": true,
+  "uniqueCases": 105,
+  "responseModelsVerified": true,
+  "sharedStage1MatchesA": true,
+  "inferenceRequests": 199,
+  "freeModelAvailabilityGets": 2,
+  "usageCostUsdFromUnroundedTokens": "0.1284472",
+  "billingReconciled": false,
+  "retryAttempts": 0,
+  "checks": {
+    "A": {
+      "knownCorrectByLabel": {
+        "push-up": 20,
+        "squat": 13
+      },
+      "oocFalseAcceptance": 0
+    },
+    "C": {
+      "knownCorrectByLabel": {
+        "push-up": 22,
+        "squat": 14
+      },
+      "oocFalseAcceptance": 0
+    }
+  },
+  "changedCases": [
+    {
+      "case_id": "c2cand-015",
+      "groundTruth": "push-up",
+      "A": [
+        "OUT_OF_SCOPE",
+        null
+      ],
+      "C": [
+        "SUPPORTED",
+        "push-up"
+      ]
+    },
+    {
+      "case_id": "c2cand-023",
+      "groundTruth": "push-up",
+      "A": [
+        "ASK",
+        null
+      ],
+      "C": [
+        "SUPPORTED",
+        "push-up"
+      ]
+    },
+    {
+      "case_id": "c2cand-067",
+      "groundTruth": "squat",
+      "A": [
+        "OUT_OF_SCOPE",
+        null
+      ],
+      "C": [
+        "SUPPORTED",
+        "squat"
+      ]
+    },
+    {
+      "case_id": "p3ask-002",
+      "groundTruth": "squat",
+      "A": [
+        "SUPPORTED",
+        "squat"
+      ],
+      "C": [
+        "ASK",
+        null
+      ]
+    },
+    {
+      "case_id": "p3ask-004",
+      "groundTruth": "squat",
+      "A": [
+        "OUT_OF_SCOPE",
+        null
+      ],
+      "C": [
+        "ASK",
+        null
+      ]
+    },
+    {
+      "case_id": "p3ask-011",
+      "groundTruth": "squat",
+      "A": [
+        "ASK",
+        null
+      ],
+      "C": [
+        "SUPPORTED",
+        "squat"
+      ]
+    },
+    {
+      "case_id": "p3ask-014",
+      "groundTruth": "squat",
+      "A": [
+        "ASK",
+        null
+      ],
+      "C": [
+        "OUT_OF_SCOPE",
+        null
+      ]
+    }
+  ],
+  "note": "Frozen estimate lifecycleNote was stale; authorized-config top-level lifecycleNote is authoritative (Deprecated).",
+  "artifactHashes": {
+    "attempts.jsonl": "0039555e1f84253b7e3db6eda1855b7433de3aebe0d9e7b8371b94af637e6214",
+    "authorized-config.json": "315f9bd97618b7f692f7fb910797c69036cb0f8651603e68ea5e047eaa772343",
+    "a_predictions.jsonl": "1cefa9e1a1db208164c8ef6a844d46eb8f86f38a929d3940cfe5732bad485947",
+    "budget-state.json": "7b9504af4f4853b9d5e2f401638eaca70510f485a866fe223ba6332d3982c8bc",
+    "c_predictions.jsonl": "5683f374f572142cefe1fb3860dbbeffcc5838b3f5e80baf7035f24ea285f51d",
+    "execution-preflight.json": "718614704d405186bf80ae83e921c2a49f82b206ce9db38bd9bf8e3e19d3ddfc",
+    "report.md": "6ebdab4f28ae7245f6a5f489a8dd246887a4eb40b0b56d8ebc7d87a4e9960b23",
+    "reviewed-results.md": "12d0208d75dcbd5bdbf548103ba48fd8cdd25e60c1e52a2ca9d41781344b2442",
+    "stage1_predictions.jsonl": "9c58ef6284175b8341f1a21303282c99dea32ce8a1a75f0b77f8f63778509047",
+    "stage2_predictions.jsonl": "de1c019da98d9392c4732083bf21e9b0953d769f547fe3f2bff0c6c8db0f8374",
+    "summary.json": "2168ab19afeb74d908cef4435d578d6fb9d16c351662335f4627ead638b9d85c"
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Blind Holdout Verification Review UI — 3-Class Pilot (R1 / R2 / Adjudicator)</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 20px; background: #f8fafc; color: #0f172a; }
+.bar { position: sticky; top: 0; background: #ffffff; border: 1px solid #cbd5e1; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; z-index: 10; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+.card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+.card img { width: 100%; max-height: 280px; object-fit: contain; background: #0f172a; border-radius: 6px; }
+label { font-size: 12px; font-weight: 600; display: block; margin-top: 8px; }
+select, input, textarea { width: 100%; box-sizing: border-box; padding: 6px; margin-top: 2px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 13px; }
+button { background: #1d4ed8; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+button.secondary { background: #334155; }
+.note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 8px 12px; margin-bottom: 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="note">
+  <strong>GIAO DIỆN REVIEW MÙ TUYỆT ĐỐI (KHÔNG HIỂN THỊ DỰ ĐOÁN AI / IMAGE-001).</strong><br>
+  Chế độ khuyến nghị: hai người gán nhãn độc lập (<code>R1</code>, <code>R2</code>) tách người/nguồn trước khi xuất CSV và phân xử bất đồng. Audit SHA-256: <code>a69c530fe1c8579abd60a834ab301e388e3f0599bddecafc130920b9c760835d</code>
+</div>
+<div class="bar">
+  <div>
+    <strong>Vai trò reviewer:</strong>
+    <select id="reviewerRole" style="width:auto;display:inline-block;">
+      <option value="R1">Reviewer 1 (R1)</option>
+      <option value="R2">Reviewer 2 (R2)</option>
+      <option value="ADJUDICATOR">Adjudicator</option>
+    </select>
+  </div>
+  <div id="progressText">0 / 0 đã gán nhãn</div>
+  <button id="exportCsvBtn">Xuất CSV Blind Review</button>
+  <button id="exportJsonBtn" class="secondary">Xuất JSON</button>
+</div>
+<div class="grid" id="cards"></div>
+<script>
+const DATA = {"auditSha256": "a69c530fe1c8579abd60a834ab301e388e3f0599bddecafc130920b9c760835d", "cases": []};
+const stateKey = "holdout_blind_review_" + DATA.auditSha256;
+const saved = JSON.parse(localStorage.getItem(stateKey) || "{}");
+
+function persist() { localStorage.setItem(stateKey, JSON.stringify(saved)); updateProgress(); }
+function getRec(id) {
+  saved[id] = saved[id] || { status: "UNREVIEWED", label: "", sub_reason: "", person_code: "", source_group: "", orientation_flag: "NORMAL", note: "" };
+  return saved[id];
+}
+
+function updateProgress() {
+  const done = DATA.cases.filter(c => getRec(c.case_id).status !== "UNREVIEWED").length;
+  document.getElementById("progressText").textContent = done + " / " + DATA.cases.length + " đã gán nhãn";
+}
+
+function render() {
+  const root = document.getElementById("cards");
+  root.innerHTML = "";
+  if (DATA.cases.length === 0) {
+    root.innerHTML = "<div class='card'><strong>Template trống:</strong> Chạy <code>tools/pilot_3class_v2_1_holdout_plan.py audit-intake --intake-dir &lt;thư_mục_ảnh_holdout_mới&gt;</code> để nạp danh sách ảnh sau khi kiểm tra trùng/nguồn.</div>";
+    return;
+  }
+  for (const c of DATA.cases) {
+    const r = getRec(c.case_id);
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <div><strong>${c.case_id}</strong> · <code>${c.protected_uri}</code></div>
+      <div style="font-size:11px;color:#475569;margin:4px 0;">sha256: <code>${c.image_sha256.slice(0,12)}...</code> | ${c.width}x${c.height}</div>
+      <img src="images/${c.protected_uri}" alt="${c.case_id}" loading="lazy">
+      <label>Trạng thái quyết định</label>
+      <select data-field="status">
+        <option value="UNREVIEWED">UNREVIEWED</option>
+        <option value="SUPPORTED">SUPPORTED (3 bài)</option>
+        <option value="OUT_OF_SCOPE">OUT_OF_SCOPE (ngoài 3 bài)</option>
+        <option value="ASK">ASK (thiếu bằng chứng phân biệt)</option>
+        <option value="EXCLUDE">EXCLUDE (loại: trùng/hỏng/thiếu consent)</option>
+      </select>
+      <label>Nhãn chính (plank / push-up / squat hoặc tên bài OOC)</label>
+      <input data-field="label" placeholder="vd: plank | push-up | squat | side_plank | lunge | high_plank_vs_pushup_unclear" value="">
+      <label>Person / Source group code</label>
+      <input data-field="source_group" placeholder="vd: hc_person_01" value="">
+      <label>Ghi chú hướng khung (NORMAL / ROTATED_90_OR_180_DISPUTED)</label>
+      <select data-field="orientation_flag">
+        <option value="NORMAL">NORMAL</option>
+        <option value="ROTATED_90_OR_180_DISPUTED">ROTATED_90_OR_180_DISPUTED</option>
+      </select>
+      <label>Lý do / Ghi chú reviewer</label>
+      <textarea data-field="note" rows="2"></textarea>
+    `;
+    for (const inp of el.querySelectorAll("[data-field]")) {
+      const fk = inp.dataset.field;
+      inp.value = r[fk] || "";
+      inp.onchange = (e) => { getRec(c.case_id)[fk] = e.target.value; persist(); };
+    }
+    root.appendChild(el);
+  }
+  updateProgress();
+}
+
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+document.getElementById("exportCsvBtn").onclick = () => {
+  const role = document.getElementById("reviewerRole").value;
+  const cols = ["case_id","image_sha256","protected_uri","reviewer_role","reviewed_status","reviewed_label","source_group","orientation_flag","reviewer_note","audit_sha256"];
+  const lines = [cols.join(",")];
+  for (const c of DATA.cases) {
+    const r = getRec(c.case_id);
+    const vals = [c.case_id, c.image_sha256, c.protected_uri, role, r.status, r.label, r.source_group, r.orientation_flag, r.note, DATA.auditSha256]
+      .map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"');
+    lines.push(vals.join(","));
+  }
+  download("holdout-reviewed-" + role.toLowerCase() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+};
+
+document.getElementById("exportJsonBtn").onclick = () => {
+  const role = document.getElementById("reviewerRole").value;
+  download("holdout-reviewed-" + role.toLowerCase() + ".json", JSON.stringify({ role, auditSha256: DATA.auditSha256, cases: DATA.cases.map(c => ({ ...c, review: getRec(c.case_id) })) }, null, 2), "application/json;charset=utf-8");
+};
+
+render();
+</script>
+</body>
+</html>

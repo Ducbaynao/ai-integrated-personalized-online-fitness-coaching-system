@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "exercise-image-p2-experiment-freeze-v1",
+  "freezeStatus": "FROZEN_BEFORE_LIVE_RUN_NO_PAID_CALLS_MADE",
+  "frozenAtUtc": "2026-12-01T17:57:53.007972+00:00",
+  "gitHead": "521a77d",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "arms": {
+    "A-v2": {
+      "role": "Independent Vision Baseline (taxonomy v2)",
+      "promptVersion": "arm-a-v2",
+      "promptTemplate": "Classify the primary gym exercise shown in the attached image. Allowed closed-catalog labels (exact string match only): [barbell biceps curl, bench press, chest fly machine, deadlift, decline bench press, hammer curl, hip thrust, incline bench press, lat pulldown, lateral raise, leg extension, leg raises, plank, pull up, push-up, romanian deadlift, russian twist, shoulder press, squat, t bar row, tricep dips, tricep pushdown]. Taxonomy version: IMAGE-001-tax-v2-proposed. Boundary rules: 'plank' ONLY covers prone symmetric planks on both forearms or straight arms facing the floor; lateral 'side plank' (on one forearm/hand), yoga 'child pose', 'cobra pose', and 'superman' are OUTSIDE the 22 classes -> return UNKNOWN_OUT_OF_CATALOG. 'push-up' requires bent elbows or pressing/lowering posture (if static high-plank vs push-up is unclear -> AMBIGUOUS_DEFER). 'squat' covers bodyweight, goblet/dumbbell, and barbell squats (lunges/leg press -> UNKNOWN_OUT_OF_CATALOG). 'bench press' vs 'incline bench press' vs 'decline bench press' depends on visible bench angle (if angle is hidden -> AMBIGUOUS_DEFER). 'deadlift' (bar from floor/deeper knee bend) vs 'romanian deadlift' (soft straight knees, hip hinge). 'barbell biceps curl' (supinated barbell/EZ-bar) vs 'hammer curl' (neutral-grip dumbbells). 'lat pulldown' (seated cable) vs 'pull up' (hanging on bar). 'chest fly machine' (pec-deck machine only; dumbbell/cable fly -> UNKNOWN_OUT_OF_CATALOG). If the image shows an exercise outside those 22 classes (including side plank or near variants), set decision='ABSTAIN_UNKNOWN' (UNKNOWN_OUT_OF_CATALOG) and predicted_label=null. If the image is unreadable, cropped, occluded, multi-person conflicting, or lacks angle evidence, set decision='DEFER_AMBIGUOUS' (ASK) and predicted_label=null. Always record a short plain name of what you visually observe in observed_exercise. Return strict JSON with keys: decision ('PREDICT'|'ABSTAIN_UNKNOWN'|'DEFER_AMBIGUOUS'), predicted_label (string or null), observed_exercise (string), top3 (up to 3 candidate objects {label, score} or [])."
+    },
+    "B": {
+      "role": "IMAGE-001 (top1_argmax, 0 LLM calls)",
+      "modelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507"
+    },
+    "P2": {
+      "role": "Two-Stage Independent-First (Stage 1 = arm-a-v2 saved before classifier) + Guarded Reconcile (Stage 2 on Stage1 != B.top1)",
+      "stage1PromptVersion": "p2-stage1-v2",
+      "stage2PromptVersion": "p2-reconcile-v2",
+      "stage2Template": "Reconcile a prior independent vision assessment against a closed-set classifier hint for the attached image. Allowed closed-catalog labels (exact string match only): [barbell biceps curl, bench press, chest fly machine, deadlift, decline bench press, hammer curl, hip thrust, incline bench press, lat pulldown, lateral raise, leg extension, leg raises, plank, pull up, push-up, romanian deadlift, russian twist, shoulder press, squat, t bar row, tricep dips, tricep pushdown]. Taxonomy version: IMAGE-001-tax-v2-proposed. Boundary rules: 'plank' ONLY covers prone symmetric planks on both forearms or straight arms facing the floor; lateral 'side plank' (on one forearm/hand), yoga 'child pose', 'cobra pose', and 'superman' are OUTSIDE the 22 classes -> return UNKNOWN_OUT_OF_CATALOG. 'push-up' requires bent elbows or pressing/lowering posture (if static high-plank vs push-up is unclear -> AMBIGUOUS_DEFER). 'squat' covers bodyweight, goblet/dumbbell, and barbell squats (lunges/leg press -> UNKNOWN_OUT_OF_CATALOG). 'bench press' vs 'incline bench press' vs 'decline bench press' depends on visible bench angle (if angle is hidden -> AMBIGUOUS_DEFER). 'deadlift' (bar from floor/deeper knee bend) vs 'romanian deadlift' (soft straight knees, hip hinge). 'barbell biceps curl' (supinated barbell/EZ-bar) vs 'hammer curl' (neutral-grip dumbbells). 'lat pulldown' (seated cable) vs 'pull up' (hanging on bar). 'chest fly machine' (pec-deck machine only; dumbbell/cable fly -> UNKNOWN_OUT_OF_CATALOG). Stage-1 independent LLM vision prediction (made BEFORE seeing classifier): [<stage1_summary>]. Closed-catalog classifier IMAGE-001 top-3 (scoreType=uncalibrated_softmax): [<top3_candidates>]. CRITICAL: IMAGE-001 is a closed-set 22-class model that MUST pick one of the 22 labels and CANNOT output UNKNOWN; high softmax on 'plank' or 'push-up' does NOT exclude an out-of-catalog variant such as 'side plank'. Verify directly against the attached image. You are NOT forced to pick from top-3 and NOT forced to override Stage-1: you may confirm Stage-1, select ANY of the 22 canonical labels (including outside top-3), return ABSTAIN_UNKNOWN (UNKNOWN_OUT_OF_CATALOG), or return DEFER_AMBIGUOUS (ASK). Return strict JSON matching the schema with decision, predicted_label, observed_exercise, top3.",
+      "neverSimulatedByDv1": true
+    }
+  },
+  "sharedModelParams": {
+    "modelId": "gpt-4o-mini-2024-07-18",
+    "imageDetail": "high",
+    "temperature": 0.0,
+    "maxCompletionTokens": 300,
+    "responseSchema": {
+      "name": "exercise_image_taxonomy_v2_prediction",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PREDICT",
+              "ABSTAIN_UNKNOWN",
+              "DEFER_AMBIGUOUS"
+            ]
+          },
+          "predicted_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_exercise": {
+            "type": "string"
+          },
+          "top3": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "score"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "decision",
+          "predicted_label",
+          "observed_exercise",
+          "top3"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "frozenHashes": {
+    "taxonomySha256": "ab79f973b10b52ff4de134e0a1569973f00d4e056445ec59cb6bdc5e63618b7f",
+    "unseenManifest75Sha256": "951705f50d137840cc8a39fbaa8d3d34f8d99675cae84d0dc619025739bb22c5",
+    "armBReplay75Sha256": "65b910fc6a3a86412c273197a076a75d25be3f0300dc8df7e8eeae4f795e8f32",
+    "promptAv2Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+    "promptP2Stage1Sha256": "baa771dec14af58940c4e6eb07657fd30dd711fa073fbf64742576ce02303036",
+    "promptP2ReconcileTemplateSha256": "96666d835372746e6dd6dbad8c5b52a2341d04e92bfd12d52a88212389009c82",
+    "systemPromptSha256": "287663f7f7ed5442e0ee94cca55256639c9a4b3be7d4df7ef13b2cb32891d448",
+    "responseSchemaV2Sha256": "aa0564998e3aea0f76f6bd103c6cd65a9617d411067ba4089c07dfe61ff4cca5",
+    "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507"
+  },
+  "disjointnessCheck": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "budgetProposal": {
+    "proposalStatus": "FROZEN_P2_DEV_EXPERIMENT_AWAITING_APPROVAL_NO_PAID_CALLS_MADE",
+    "budgetInheritancePolicy": "NONE_SEPARATE_BUDGET_REQUIRED (no inheritance from internal-pilot or external-dev-v2-reviewed)",
+    "model": "gpt-4o-mini-2024-07-18",
+    "modelDeprecationNotice": "Deprecated Oct 14, 2026; shutdown scheduled Jan 14, 2027 (verify/pin replacement if preferred before run)",
+    "costAccountingRule": "P2 total cost = P2-Stage1 (100% of cases) + P2-Stage2 (disagreements); skipping Reconcile saves vs 2N Stage1+2, NEVER below A-v2 alone.",
+    "cohort1UnseenTrain75": {
+      "caseCount": 75,
+      "nominalRequestsMinConsensus100Pct": 150,
+      "nominalRequestsMaxDisagreement100Pct": 225,
+      "hardMaxRequestsWithRetries": 259,
+      "detailHigh": {
+        "imageTokensPerCall": 25501,
+        "expectedActualCostUsdApprox": 0.8186,
+        "worstCaseAtHardCapUsd": 1.0684,
+        "recommendedSeparateHardUsdCap": 1.25
+      },
+      "detailLow": {
+        "imageTokensPerCall": 2833,
+        "expectedActualCostUsdApprox": 0.1181,
+        "worstCaseAtHardCapUsd": 0.1878,
+        "recommendedSeparateHardUsdCap": 0.3
+      }
+    },
+    "cohort2ExpandedMultiSource280Estimate": {
+      "caseCount": 280,
+      "nominalRequestsMinConsensus100Pct": 560,
+      "nominalRequestsMaxDisagreement100Pct": 840,
+      "hardMaxRequestsWithRetries": 966,
+      "detailHigh": {
+        "imageTokensPerCall": 25501,
+        "expectedActualCostUsdApprox": 3.0597,
+        "worstCaseAtHardCapUsd": 3.9849,
+        "recommendedSeparateHardUsdCap": 4.25
+      },
+      "detailLow": {
+        "imageTokensPerCall": 2833,
+        "expectedActualCostUsdApprox": 0.4416,
+        "worstCaseAtHardCapUsd": 0.7003,
+        "recommendedSeparateHardUsdCap": 0.9
+      }
+    }
+  }
+}

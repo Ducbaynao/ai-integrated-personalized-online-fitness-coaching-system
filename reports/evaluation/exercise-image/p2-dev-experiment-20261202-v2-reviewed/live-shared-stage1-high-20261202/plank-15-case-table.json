@@ -1,0 +1,647 @@
+{
+  "run_id": "live-shared-stage1-high-20261202",
+  "scope": "OFFLINE_ANALYSIS_15_PLANK_FALSE_REJECTIONS",
+  "plank_case_count": 15,
+  "stage1_correct": 0,
+  "p2_final_correct": 0,
+  "b_replay_correct": 8,
+  "b_replay_top3_hits": 15,
+  "stage1_abstain_unknown_count": 15,
+  "stage1_defer_ambiguous_count": 0,
+  "stage2_abstain_unknown_count": 14,
+  "stage2_defer_ambiguous_count": 1,
+  "all_15_stage1_observed_exercise_eq_plank": true,
+  "all_15_stage2_observed_exercise_eq_plank": true,
+  "cases": [
+    {
+      "case_id": "p2dev-003",
+      "source_group": "fitcoco_src_0054",
+      "protected_uri": "plank012_jpg.rf.2f4bfcc0a0f0f623e82c3590857fe9ea.jpg",
+      "image_sha256": "10e265039822661e99f0411a5f2428515fef9996ecd7d0ac7107f30ab7a3401e",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.9997
+        },
+        {
+          "label": "push-up",
+          "score": 0.0003
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 62
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_right",
+        "two_arms_visible": "partial_front_occludes_far_arm",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-008",
+      "source_group": "fitcoco_src_0078",
+      "protected_uri": "plank059_png.rf.56280f5499488c620308e354f87cb078.jpg",
+      "image_sha256": "093cbf01a1b1f736e9816ddc8059a90752448a33cb561a83fb783e9917934ff5",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.6196
+        },
+        {
+          "label": "russian twist",
+          "score": 0.3102
+        },
+        {
+          "label": "plank",
+          "score": 0.0687
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left_low_key",
+        "two_arms_visible": "partial_dark_background",
+        "ambiguity": "LOW-MEDIUM (dark lighting, clear prone plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-010",
+      "source_group": "fitcoco_src_0057",
+      "protected_uri": "plank017_jpg.rf.174d7aa43342b8004a61c845b72e11fa.jpg",
+      "image_sha256": "75936c0fac70b294df0d54c42325b9af23f40d6641299568ce4a099c6da539f9",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.8487
+        },
+        {
+          "label": "push-up",
+          "score": 0.1499
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0009
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_clearly_visible_far_occluded",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + faint center box"
+      }
+    },
+    {
+      "case_id": "p2dev-017",
+      "source_group": "fitcoco_src_0072",
+      "protected_uri": "plank051_jpg.rf.3430b3e97c174fce6267776d9ec77ed1.jpg",
+      "image_sha256": "c986090c7599c80a61fc85a0623f3d314281cfb906becc81f1663a47e19ffa4a",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7115
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.1458
+        },
+        {
+          "label": "plank",
+          "score": 0.0925
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_oblique_elevated_left",
+        "two_arms_visible": "both_forearms_visible",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-030",
+      "source_group": "fitcoco_src_0052",
+      "protected_uri": "plank009_png.rf.06cf69b7101d1ef10341e7d5aefafc01.jpg",
+      "image_sha256": "5c563f366f5f17af78482f51901b156ad7d17bb8e57792a27c33f904165ee3f0",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.7332
+        },
+        {
+          "label": "push-up",
+          "score": 0.2627
+        },
+        {
+          "label": "russian twist",
+          "score": 0.004
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_visible_other_hand_tip",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-032",
+      "source_group": "fitcoco_src_0069",
+      "protected_uri": "plank034_jpg.rf.4170caccc68e1379461db684eb74df57.jpg",
+      "image_sha256": "7e73eefd8dd7eb5ee1cb593471c7d3db25eec96bb16e91b3c256c9011ef01375",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.867
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.1032
+        },
+        {
+          "label": "plank",
+          "score": 0.0288
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 62
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_visible_clasped_hands",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-036",
+      "source_group": "fitcoco_src_0065",
+      "protected_uri": "plank029_jpg.rf.76876e5939923f723ed80b857abf04e7.jpg",
+      "image_sha256": "b53bd44aaead40651b943f447af324f9a303d40628d429aea642021b85180fcf",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.7701
+        },
+        {
+          "label": "push-up",
+          "score": 0.2256
+        },
+        {
+          "label": "lateral raise",
+          "score": 0.0019
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_slight_oblique_right",
+        "two_arms_visible": "both_forearms_visible",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + white background"
+      }
+    },
+    {
+      "case_id": "p2dev-037",
+      "source_group": "fitcoco_src_0074",
+      "protected_uri": "plank053_jpg.rf.6e2184a819b925514d08ef53bb14d1de.jpg",
+      "image_sha256": "7fdba842cbbf3e8a384eca9f318d986e9f2899fdd8ba4f5fc6b1ca199ac5df13",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.5596
+        },
+        {
+          "label": "push-up",
+          "score": 0.3765
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0398
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_clearly_visible_far_occluded",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + box + watermark"
+      }
+    },
+    {
+      "case_id": "p2dev-038",
+      "source_group": "fitcoco_src_0058",
+      "protected_uri": "plank018_jpg.rf.3b97dfed7bb90f807776ccc8bdbcd14c.jpg",
+      "image_sha256": "81dda5bc2caf4b7f425d4d44a2502d00d8dfa8992cd86efd821b552ab14d635b",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9852
+        },
+        {
+          "label": "plank",
+          "score": 0.0148
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_right",
+        "two_arms_visible": "both_hands_visible",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-041",
+      "source_group": "fitcoco_src_0068",
+      "protected_uri": "plank033_jpg.rf.569bdf7fab7ac4ba20b956cd4884b194.jpg",
+      "image_sha256": "a37782ae8bf736501f7476353aa2dd80441edbe0c21cabc3b94f65aaf1dbc24d",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.9974
+        },
+        {
+          "label": "plank",
+          "score": 0.0022
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0004
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_clearly_visible_far_occluded",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + dim upper area"
+      }
+    },
+    {
+      "case_id": "p2dev-054",
+      "source_group": "fitcoco_src_0055",
+      "protected_uri": "plank015_jpg.rf.679a433ec868b8ad30a51b5ee1e8e4a0.jpg",
+      "image_sha256": "96574e6c45ef4e5e29533ece5df9cb05bd6d1a02e2e84b40020d646b31879164",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.7485
+        },
+        {
+          "label": "push-up",
+          "score": 0.2419
+        },
+        {
+          "label": "russian twist",
+          "score": 0.0046
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 64
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_right",
+        "two_arms_visible": "one_forearm_clearly_visible_far_occluded",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness + INTO SPORT"
+      }
+    },
+    {
+      "case_id": "p2dev-055",
+      "source_group": "fitcoco_src_0060",
+      "protected_uri": "plank022_jpg.rf.4e3cd0009a932c4d6e7b2f57bbff150c.jpg",
+      "image_sha256": "65cae667094afe229bc54be962a31201e31924339e20bdaea5874c588f7d7322",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.7898
+        },
+        {
+          "label": "push-up",
+          "score": 0.2034
+        },
+        {
+          "label": "hip thrust",
+          "score": 0.0063
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "both_forearms_partially_visible",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box brightness"
+      }
+    },
+    {
+      "case_id": "p2dev-062",
+      "source_group": "fitcoco_src_0079",
+      "protected_uri": "plank060_png.rf.238e5e03551837d546eb5a461274d1dd.jpg",
+      "image_sha256": "86648add4c301404b8824e4acddc9bb779c461246e79da151a5ad7a8752a85c0",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.7184
+        },
+        {
+          "label": "plank",
+          "score": 0.2632
+        },
+        {
+          "label": "t bar row",
+          "score": 0.0131
+        }
+      ],
+      "stage2_decision": "DEFER_AMBIGUOUS",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 66
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "rear_oblique_elevated_left",
+        "two_arms_visible": "both_forearms_visible",
+        "ambiguity": "LOW (clear prone forearm plank, clipped bottom caption)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + bottom edge text"
+      }
+    },
+    {
+      "case_id": "p2dev-070",
+      "source_group": "fitcoco_src_0056",
+      "protected_uri": "plank016_jpg.rf.18b0ba051127c5fafde78c34ff489b54.jpg",
+      "image_sha256": "83ea597c24dad5aa4bacfbedff1eda8dc2e8a34133c3cce2e4cd671b1ebc0029",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "plank",
+          "score": 0.8505
+        },
+        {
+          "label": "push-up",
+          "score": 0.1308
+        },
+        {
+          "label": "hammer curl",
+          "score": 0.0096
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26256,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_clearly_visible_far_occluded",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + white box"
+      }
+    },
+    {
+      "case_id": "p2dev-073",
+      "source_group": "fitcoco_src_0051",
+      "protected_uri": "plank007_jpg.rf.12a97ad309c67be594e4bc71004ed593.jpg",
+      "image_sha256": "d588d3702c6f5b7175bcac92d1cb69ef09262561ed741ebaa836414c5864c6d5",
+      "user_confirmed_ground_truth": "plank",
+      "stage1_decision": "ABSTAIN_UNKNOWN",
+      "stage1_predicted_label": null,
+      "stage1_observed_exercise": "plank",
+      "stage1_tokens": {
+        "in": 26173,
+        "out": 26
+      },
+      "b_top3": [
+        {
+          "label": "push-up",
+          "score": 0.8411
+        },
+        {
+          "label": "plank",
+          "score": 0.1496
+        },
+        {
+          "label": "leg raises",
+          "score": 0.0069
+        }
+      ],
+      "stage2_decision": "ABSTAIN_UNKNOWN",
+      "stage2_predicted_label": null,
+      "stage2_observed_exercise": "plank",
+      "stage2_tokens": {
+        "in": 26255,
+        "out": 63
+      },
+      "visual_review": {
+        "visual_pose": "prone_forearm_plank",
+        "view_angle": "side_profile_left",
+        "two_arms_visible": "one_forearm_visible_clasped_hands",
+        "ambiguity": "LOW (clear prone forearm plank)",
+        "preprocess_artifact": "Roboflow 640x640 stretch + center box"
+      }
+    }
+  ]
+}

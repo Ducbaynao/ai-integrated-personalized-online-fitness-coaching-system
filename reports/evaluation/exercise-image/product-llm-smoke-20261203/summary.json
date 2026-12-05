@@ -1,0 +1,141 @@
+{
+  "status": "SMOKE_COMPLETED_WITH_UX_OBSERVATIONS",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "detail": "high",
+  "imagesSent": 3,
+  "inferenceRequests": 3,
+  "freeSnapshotGets": 1,
+  "totalOpenAiHttpRequestsIncludingSnapshot": 4,
+  "retryCount": 0,
+  "measuredUsageUsd": "0.0016848",
+  "budgetCapUsd": ".01",
+  "requestCap": 6,
+  "billingReconciled": false,
+  "cases": [
+    {
+      "role": "supported",
+      "httpStatus": 200,
+      "requestId": "req_0dc567cb32984b23b6532aededf396b5",
+      "output": {
+        "decision": "SUPPORTED",
+        "predicted_label": "plank",
+        "observed_exercise": "plank",
+        "reasoning_brief": "The person is in a prone position supported on forearms with body aligned horizontally, consistent with a plank hold.",
+        "out_of_scope_detail": null,
+        "ask_reason": null
+      },
+      "usage": {
+        "prompt_tokens": 1092,
+        "completion_tokens": 59,
+        "total_tokens": 1151,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costUsd": "0.0005312",
+      "providerLatencyMs": 3321.42
+    },
+    {
+      "role": "out-of-scope",
+      "httpStatus": 200,
+      "requestId": "req_116c5c049a2f446b97ddba8565fd0387",
+      "output": {
+        "decision": "OUT_OF_SCOPE",
+        "predicted_label": null,
+        "observed_exercise": "side plank",
+        "reasoning_brief": "The person is supporting their body on one forearm and one foot with the body rotated sideways, which matches a side plank position, not a supported exercise.",
+        "out_of_scope_detail": "side_plank",
+        "ask_reason": null
+      },
+      "usage": {
+        "prompt_tokens": 1092,
+        "completion_tokens": 71,
+        "total_tokens": 1163,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costUsd": "0.0005504",
+      "providerLatencyMs": 2847.71
+    },
+    {
+      "role": "ask",
+      "httpStatus": 200,
+      "requestId": "req_a8c0f03c471b4baba44270354b016513",
+      "output": {
+        "decision": "ASK",
+        "predicted_label": null,
+        "observed_exercise": "prone high plank or top-of-push-up position",
+        "reasoning_brief": "The person is in a prone position with straight arms and body aligned horizontally, but there is no visible elbow flexion or chest lowering to confirm push-up lowering phase.",
+        "out_of_scope_detail": null,
+        "ask_reason": "Single still image with straight/extended elbows in prone high-plank/top-of-push-up position without clear lowering/pressing evidence."
+      },
+      "usage": {
+        "prompt_tokens": 1092,
+        "completion_tokens": 104,
+        "total_tokens": 1196,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costUsd": "0.0006032",
+      "providerLatencyMs": 3617.92
+    }
+  ],
+  "backendConversationId": "e03fa4af-2b0c-42c8-8ada-976193a341eb",
+  "authChecks": {
+    "bucketCreateHttp": 409,
+    "authenticatedUploadHttp": 201,
+    "uploaded": {
+      "mediaId": "96169dee-c519-49ad-b972-6766fffc3957",
+      "sha256": "e5f1bd937394a9c4bbf1bc5adc23afad88a55c9a642005933b1a2e3c36240285",
+      "contentType": "image/jpeg",
+      "sizeBytes": 39928
+    },
+    "crossActorConversationHttp": 403,
+    "unauthenticatedUploadHttp": 401,
+    "openAiRequestsAfterNegativeChecks": 0,
+    "foreignMediaInOwnConversationHttp": 403,
+    "negativeChecksNoAdditionalOpenAiRequests": true
+  },
+  "uiEvidence": [
+    "screenshots/03-supported-result.png",
+    "screenshots/04-out-of-scope-result.png",
+    "screenshots/05-ask-result.png"
+  ],
+  "observations": [
+    "ASK persists as INSUFFICIENT_DATA with generic message, no clarificationQuestion or ask_reason displayed.",
+    "SUPPORTED explanation includes English reasoning from provider."
+  ],
+  "artifactHashes": {
+    "auth-upload-checks.json": "7df729ba81232e411e3ed6c32747839a5c0d4c5e413b148118ca2043260d6d17",
+    "backend-process.json": "59cbee398d1887f44ca84c89b10b76e22a9b5fb8a8649616ccf578515b883554",
+    "budget-state.json": "cf49cbc1df3894a98c28d49fa2083d6021ef619d5ad54295c60b3e8412e6075d",
+    "conversation-detail.json": "5ffb2f7bd42c77d48bf9d93f779ccd2abe9d92dd375e5f276e462e5bb7d2512d",
+    "conversation-list.json": "e54a64e1149b832f3ccae6497807f6bde9722730e4d9e2600404770ae677f812",
+    "preflight.json": "7623534078c86f6680484682922ef647888fc6db4ca9fff67d255a60b13e1354",
+    "processes.json": "97432c8e4b147048e386d050b92c8640f41264362fb9da517f5720c1b813355b"
+  },
+  "smokeRuntimeStopped": true
+}

@@ -1,0 +1,123 @@
+{
+  "proposalStatus": "FROZEN_AWAITING_BUDGET_AND_LABEL_CONFIRMATION_NO_PAID_CALLS_MADE",
+  "scopeNotice": "EXTERNAL_DEV_PILOT_PROVISIONAL (fitness.v1i.coco/train ONLY; valid/test UNOPENED; provisional 1-reviewer labels; 47 NEEDS_USER_CONFIRMATION groups excluded)",
+  "budgetInheritancePolicy": "NONE_SEPARATE_BUDGET_REQUIRED (does NOT inherit remaining balance from internal-pilot-20261201)",
+  "samplingPolicy": {
+    "samplingSeed": "extdev-pilot-20261202-v1",
+    "blindToImage001Outcomes": true,
+    "oneRepresentativePerSourceGroup": true,
+    "excludedControversialGroupCount": 47,
+    "classQuotasAndPools": {
+      "plank": {
+        "clean_provisional_pool": 30,
+        "excluded_controversial": 17,
+        "selected_for_pilot": 15
+      },
+      "squat": {
+        "clean_provisional_pool": 40,
+        "excluded_controversial": 0,
+        "selected_for_pilot": 15
+      },
+      "OUT_OF_CATALOG:side_plank": {
+        "clean_provisional_pool": 46,
+        "excluded_controversial": 3,
+        "selected_for_pilot": 10
+      },
+      "OUT_OF_CATALOG:child_pose": {
+        "clean_provisional_pool": 39,
+        "excluded_controversial": 9,
+        "selected_for_pilot": 10
+      },
+      "OUT_OF_CATALOG:cobra_pose": {
+        "clean_provisional_pool": 31,
+        "excluded_controversial": 7,
+        "selected_for_pilot": 10
+      },
+      "OUT_OF_CATALOG:superman": {
+        "clean_provisional_pool": 31,
+        "excluded_controversial": 8,
+        "selected_for_pilot": 10
+      }
+    }
+  },
+  "frozenHashes": {
+    "pilotManifestSha256": "adfd93c0f665a0450ab3af022f01cd29319687148f060f4581a1a3f7dc48cf49",
+    "excludedControversialManifestSha256": "d1b4e0cdb82285aa4fa49e7cf2cde1b2e039ec27d5aa7826781e99f5e8eecba7",
+    "armBReplayPredictionsSha256": "47f5c8a24f7f7b1f98fd25f536c9c70fc95933c1ae6c4d4ef2dd2a1be5b18ccd",
+    "sourceDevManifestSha256": "214e0541fcfef965c4544e5756a1ad533b8ac819919621f3fb7e9349385327e0",
+    "sourceDevAuditPredictionsSha256": "41cf80d71d9d91616e9c5702f40acfc473eb9faa2e363a7900aac7e8d28b7a58",
+    "promptASha256": "a6175854804aaec90c34dac4d75498a55df244525f15cc09f7e3fba99ae147c1",
+    "promptDTemplateSha256": "945b4e80270ab56dd535c32c112529438458b5522b8092166cdafc84e4d6883b",
+    "systemPromptSha256": "287663f7f7ed5442e0ee94cca55256639c9a4b3be7d4df7ef13b2cb32891d448",
+    "responseSchemaSha256": "0898267abdcbbd340c715e6368f78fda7a5f9e3204b19632a8dea91feda0ce08",
+    "bundleModelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507"
+  },
+  "arms": {
+    "A": {
+      "role": "Independent Multimodal LLM Vision (no B candidates, no ground_truth, opaque extdev-XXX ID)",
+      "proposedPrimaryModel": "gpt-4o-mini-2024-07-18",
+      "modelDeprecationNotice": "Deprecated Oct 14, 2026; shutdown scheduled Jan 14, 2027",
+      "optionalHighCapacityAlternative": "gpt-4o-2024-11-20",
+      "recommendedImageDetail": "high",
+      "temperature": 0.0,
+      "maxCompletionTokens": 250,
+      "promptVersion": "arm-a-v1",
+      "systemPrompt": "You are an independent gym exercise classification evaluator. Return strict JSON matching the schema without guessing when evidence is insufficient.",
+      "promptTemplate": "Classify the primary gym exercise shown in the attached image. Allowed closed-catalog labels (exact string match only): [barbell biceps curl, bench press, chest fly machine, deadlift, decline bench press, hammer curl, hip thrust, incline bench press, lat pulldown, lateral raise, leg extension, leg raises, plank, pull up, push-up, romanian deadlift, russian twist, shoulder press, squat, t bar row, tricep dips, tricep pushdown]. If the image shows an exercise outside those 22 classes, return UNKNOWN_OUT_OF_CATALOG. If the image is unreadable, cropped, occluded, or contains multiple conflicting exercises, return AMBIGUOUS_DEFER. Return strict JSON with keys: decision ('PREDICT'|'ABSTAIN_UNKNOWN'|'DEFER_AMBIGUOUS'), predicted_label (string or null), top3 (up to 3 candidate objects {label, score} or [])."
+    },
+    "B": {
+      "role": "IMAGE-001 (top1_argmax, no threshold tuning, 0 API requests)",
+      "modelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+      "policy": "top1_argmax (verified from existing train/ audit & CPU replay)"
+    },
+    "D": {
+      "role": "Multimodal LLM Vision + IMAGE-001 Top-3 (NOT forced inside top-3; allows UNKNOWN / ASK)",
+      "proposedPrimaryModel": "gpt-4o-mini-2024-07-18",
+      "recommendedImageDetail": "high",
+      "temperature": 0.0,
+      "maxCompletionTokens": 250,
+      "promptVersion": "arm-d-v1",
+      "systemPrompt": "You are an independent gym exercise classification evaluator. Return strict JSON matching the schema without guessing when evidence is insufficient.",
+      "promptTemplate": "Classify the primary gym exercise shown in the attached image. Allowed closed-catalog labels (exact string match only): [barbell biceps curl, bench press, chest fly machine, deadlift, decline bench press, hammer curl, hip thrust, incline bench press, lat pulldown, lateral raise, leg extension, leg raises, plank, pull up, push-up, romanian deadlift, russian twist, shoulder press, squat, t bar row, tricep dips, tricep pushdown]. If the image shows an exercise outside those 22 classes, return UNKNOWN_OUT_OF_CATALOG. If the image is unreadable, cropped, occluded, or contains multiple conflicting exercises, return AMBIGUOUS_DEFER. Return strict JSON with keys: decision ('PREDICT'|'ABSTAIN_UNKNOWN'|'DEFER_AMBIGUOUS'), predicted_label (string or null), top3 (up to 3 candidate objects {label, score} or []). Additional hint from closed-catalog classifier IMAGE-001 (scoreType=uncalibrated_softmax; may be wrong): [<top3_candidates>]. Verify directly against the attached image. Do NOT blindly trust these candidates and you are NOT forced to pick from top-3: you may choose ANY of the 22 canonical labels, return UNKNOWN_OUT_OF_CATALOG, or return AMBIGUOUS_DEFER (ASK) if uncertain."
+    }
+  },
+  "requestBudget": {
+    "pilotCaseCount": 70,
+    "knownCaseCount": 30,
+    "oocCaseCount": 40,
+    "armARequestsNominal": 70,
+    "armBRequests": 0,
+    "armDRequestsNominal": 70,
+    "totalRequestsNominal": 140,
+    "hardMaxRequestsWithRetries": 161
+  },
+  "tokenAndCostEstimate": {
+    "pricingStatus": "ESTIMATE_VERIFY_OPENAI_BILLING_AT_RUN_TIME",
+    "pricingPerMillionTokensUsd": {
+      "input": 0.15,
+      "cached_input": 0.075,
+      "output": 0.6
+    },
+    "imageDimensions": [
+      "640x640"
+    ],
+    "detailHigh": {
+      "imageTokensPerCall": 25501,
+      "expectedTotalInputTokensNominal": 3623060,
+      "expectedTotalOutputTokensNominal": 9100,
+      "expectedActualCostUsdNominal": 0.548919,
+      "conservativeNominalReserveUsd": 0.567021,
+      "worstCaseAtHardRequestCapUsd": 0.652074,
+      "recommendedSeparateHardUsdCap": 1.0
+    },
+    "detailLow": {
+      "imageTokensPerCall": 2833,
+      "expectedTotalInputTokensNominal": 449540,
+      "expectedTotalOutputTokensNominal": 9100,
+      "expectedActualCostUsdNominal": 0.072891,
+      "conservativeNominalReserveUsd": 0.090993,
+      "worstCaseAtHardRequestCapUsd": 0.104642,
+      "recommendedSeparateHardUsdCap": 0.25
+    }
+  }
+}
