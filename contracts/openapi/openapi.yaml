@@ -7790,6 +7790,109 @@ paths:
         '403': { $ref: '#/components/responses/AppointmentForbidden' }
         '404': { $ref: '#/components/responses/AppointmentConcealed' }
         '409': { $ref: '#/components/responses/AppointmentConflict' }
+  /inbody-reports/latest:
+    get:
+      operationId: getSavedInbodyReport
+      tags: [Measurements]
+      summary: Read the authenticated actor's latest saved transcription
+      responses:
+        '200':
+          description: Immutable saved report, or version zero with empty fields
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedInbodyReport' }
+    put:
+      operationId: saveInbodyReport
+      tags: [Measurements]
+      summary: Save actor-owned report with version and receipt guards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedVersion, commandKey, fields, history]
+              properties:
+                expectedVersion: { type: integer, minimum: 0 }
+                commandKey: { type: string }
+                fields: { type: object, additionalProperties: { type: string } }
+                history: { type: array, maxItems: 8, items: { type: object, additionalProperties: { type: string } } }
+      responses:
+        '200':
+          description: Saved version; identical receipt replay returns original response
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedInbodyReport' }
+        '400': { description: Invalid transcription }
+        '403': { description: Inactive actor }
+        '409': { description: Version or command conflict }
+  /planner-days:
+    get:
+      operationId: listCanonicalPlannerDays
+      tags: [Schedules]
+      summary: Read an authorized range of canonical planner days
+      parameters:
+      - { name: from, in: query, required: true, schema: { type: string, format: date } }
+      - { name: until, in: query, required: true, schema: { type: string, format: date } }
+      - { name: timezone, in: query, required: true, schema: { type: string } }
+      - { name: studentId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: From inclusive until exclusive, up to 62 days; each item carries sourceToken and canonical workout/meal projections, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        '403': { description: No owner/coaching authority }
+  /planner-days/{date}:
+    parameters:
+    - { name: date, in: path, required: true, schema: { type: string, format: date } }
+    - { name: timezone, in: query, required: true, schema: { type: string } }
+    get:
+      operationId: getCanonicalPlannerDay
+      summary: Read one authorized canonical planner day
+      parameters:
+      - { name: studentId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Canonical day with sourceToken, content: { application/json: { schema: { type: object } } } }
+        '403': { description: No owner/coaching authority }
+    put:
+      operationId: saveCanonicalPlannerDay
+      summary: Save own planner day under canonical authority and source guards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandKey, sourceToken, content]
+              properties:
+                commandKey: { type: string }
+                sourceToken: { type: string }
+                content: { type: object }
+      responses:
+        '200': { description: Saved canonical day, content: { application/json: { schema: { type: object } } } }
+        '403': { description: No edit authority }
+        '409': { description: Source or receipt conflict }
+  /planner-days/{date}/move:
+    post:
+      operationId: moveCanonicalPlannerDay
+      summary: Move own planner content using source and destination guards
+      parameters:
+      - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      - { name: timezone, in: query, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandKey, destination, sourceToken, destinationToken]
+              properties:
+                commandKey: { type: string }
+                destination: { type: string, format: date }
+                sourceToken: { type: string }
+                destinationToken: { type: string }
+      responses:
+        '200': { description: Moved canonical day, content: { application/json: { schema: { type: object } } } }
+        '403': { description: No edit authority }
+        '409': { description: Source or receipt conflict }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -8257,6 +8360,15 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   schemas:
+    SavedInbodyReport:
+      type: object
+      required: [version, fields, history]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        version: { type: integer, minimum: 0 }
+        fields: { type: object, additionalProperties: { type: string } }
+        history: { type: array, items: { type: object, additionalProperties: { type: string } } }
+        savedAt: { type: string, format: date-time, nullable: true }
     SocialPerson:
       type: object
       additionalProperties: false
