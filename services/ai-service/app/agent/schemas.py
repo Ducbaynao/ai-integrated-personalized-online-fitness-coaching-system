@@ -24,6 +24,7 @@ class AgentRunBinding(BaseModel):
     coachingMode: Literal["SELF_DIRECTED", "HUMAN_COACH"] | None = None
     allowedActions: list[str] = Field(default_factory=list)
     allowedSourceIds: list[str] = Field(default_factory=list)
+    attachedMediaId: UUID | None = None
 
 
 class ConversationMessageDto(BaseModel):
@@ -92,7 +93,13 @@ class AgentTurnResponse(BaseModel):
     runStatus: Literal["SUCCEEDED", "FAILED", "REJECTED_BY_VALIDATOR", "CANCELLED"]
     resultType: Literal["INFORMATION", "CLARIFICATION_REQUIRED", "PROPOSAL_DRAFT", "INSUFFICIENT_DATA", "BLOCKED"]
     reasonCode: str = "NONE"
-    answerBasis: Literal["KNOWLEDGE_CITATIONS", "DOMAIN_DATA_OBSERVED", "DATA_UNAVAILABLE_NOTICE", "NONE"] = "NONE"
+    answerBasis: Literal[
+        "KNOWLEDGE_CITATIONS",
+        "DOMAIN_DATA_OBSERVED",
+        "EXERCISE_IMAGE_OBSERVED",
+        "DATA_UNAVAILABLE_NOTICE",
+        "NONE",
+    ] = "NONE"
     answer: str = ""
     clarificationQuestion: str | None = None
     citations: list[CitationDto] = Field(default_factory=list)

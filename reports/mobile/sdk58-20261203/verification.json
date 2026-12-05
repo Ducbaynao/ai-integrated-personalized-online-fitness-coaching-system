@@ -1,0 +1,65 @@
+{
+  "sdk": 58,
+  "versions": {
+    "expo": "58.1.1",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "expo-router": "58.0.34",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.16",
+    "react-test-renderer": "19.3.0"
+  },
+  "tests": {
+    "suitesPassed": 114,
+    "suitesFailed": 0,
+    "passed": 1144,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "expoDoctor": {
+    "passed": 20,
+    "total": 20
+  },
+  "expoDependencyCheck": "PASS",
+  "androidHermesExport": "PASS",
+  "nativePrebuild": "PASS",
+  "nativeApk": {
+    "status": "PASS",
+    "exitCode": 0,
+    "abi": "x86_64",
+    "sizeBytes": 98062193,
+    "sha256": "16b31c4f5fa8d38929c3b31b06ab83c06f0961a0a359034cadb7d3d4357fc88d",
+    "gradle": "9.4.1",
+    "cmake": "3.31.6",
+    "ninja": "1.12.1",
+    "buildTools": 37,
+    "compileSdk": 37,
+    "targetSdk": 36,
+    "minSdk": 24
+  },
+  "paidLlmApiCalls": 0,
+  "packageLockSha256": "5d345369798c46be1b8d270daa8d84fbb9bba04588353e68815362f6d092fe5f",
+  "nativeRuntime": {
+    "apiMode": "OFFLINE_FIXTURE",
+    "device": "Pixel_8_SDK58",
+    "androidApi": 36,
+    "avdRamMb": 1536,
+    "appPackage": "com.anonymous.aifitnesscoaching",
+    "login": true,
+    "deepLink": true,
+    "askHistory": true,
+    "nativeImagePicker": true,
+    "nativeMultipartJpegBytes": 39928,
+    "uploadSha256MatchesInput": true,
+    "turnOperationKeyPresent": true,
+    "sessionRestoredAfterForceStop": true,
+    "historyRestoredAfterForceStop": true,
+    "appFatalExceptionCount": 0,
+    "paidLlmApiCalls": 0
+  },
+  "finalAndroidExport": "PASS",
+  "changedFilesEslint": "PASS",
+  "testServersStopped": true,
+  "dedicatedAvdStopped": true,
+  "unrelatedExistingChangesPreserved": true
+}

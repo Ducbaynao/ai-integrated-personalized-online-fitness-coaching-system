@@ -1,0 +1,62 @@
+{
+  "proposalStatus": "AWAITING_USER_APPROVAL_NO_PAID_CALLS_MADE",
+  "scopeNotice": "INTERNAL_PILOT_NOT_NEW_HOLDOUT (uses already-analyzed internal test set; NEVER update model weights/thresholds from results)",
+  "arms": {
+    "A": {
+      "role": "Independent Multimodal LLM Vision (no B candidates, no ground_truth, opaque case_id)",
+      "proposedPrimaryModel": "gpt-4o-mini-2024-07-18",
+      "optionalHighCapacityModel": "gpt-4o-2024-11-20",
+      "imageDetailOptions": [
+        "low",
+        "high"
+      ],
+      "temperature": 0.0,
+      "maxCompletionTokens": 250,
+      "promptTemplate": "Classify the primary gym exercise shown in the attached image. Allowed closed-catalog labels (exact string match only): [barbell biceps curl, bench press, chest fly machine, deadlift, decline bench press, hammer curl, hip thrust, incline bench press, lat pulldown, lateral raise, leg extension, leg raises, plank, pull up, push-up, romanian deadlift, russian twist, shoulder press, squat, t bar row, tricep dips, tricep pushdown]. If the image shows an exercise outside those 22 classes, return UNKNOWN_OUT_OF_CATALOG. If the image is unreadable, cropped, occluded, or contains multiple conflicting exercises, return AMBIGUOUS_DEFER. Return strict JSON with keys: decision ('PREDICT'|'ABSTAIN_UNKNOWN'|'DEFER_AMBIGUOUS'), predicted_label (string or null), top3 (up to 3 candidate objects {label, score} or [])."
+    },
+    "B": {
+      "role": "IMAGE-001 Replay Lookup (0 paid requests)",
+      "modelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+      "policy": "top1_argmax (reused identically by image_sha256)"
+    },
+    "D": {
+      "role": "Multimodal LLM Vision + IMAGE-001 Top-3 Candidates (NOT forced inside top-3; allows UNKNOWN / ASK)",
+      "proposedPrimaryModel": "gpt-4o-mini-2024-07-18",
+      "optionalHighCapacityModel": "gpt-4o-2024-11-20",
+      "imageDetailOptions": [
+        "low",
+        "high"
+      ],
+      "temperature": 0.0,
+      "maxCompletionTokens": 250,
+      "promptRule": "Same Arm A image+instructions plus IMAGE-001 top3 (scoreType=uncalibrated_softmax); explicitly allowed to choose any 22 labels, UNKNOWN_OUT_OF_CATALOG, or AMBIGUOUS_DEFER."
+    }
+  },
+  "requestBudget": {
+    "pilotCaseCount": 66,
+    "armARequestsNominal": 66,
+    "armBRequests": 0,
+    "armDRequestsNominal": 66,
+    "totalRequestsNominal": 132,
+    "hardMaxRequestsWithRetries": 151
+  },
+  "tokenAndCostEstimate": {
+    "pricingStatus": "ESTIMATE_VERIFY_OPENAI_BILLING_AT_RUN_TIME",
+    "estimatedInputTokensPerCall": {
+      "detailLow": 650,
+      "detailHigh": 1250
+    },
+    "estimatedOutputTokensPerCall": 110,
+    "totalEstimatedTokensNominal": {
+      "detailLow": {
+        "input": 85800,
+        "output": 14520
+      },
+      "detailHigh": {
+        "input": 165000,
+        "output": 14520
+      }
+    },
+    "recommendedHardUsdCap": 1.0
+  }
+}

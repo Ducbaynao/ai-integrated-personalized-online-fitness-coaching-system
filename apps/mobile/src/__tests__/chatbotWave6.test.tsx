@@ -103,9 +103,17 @@ describe('Chatbot frontend scope and honest single-turn requests', () => {
       renderer.act(() => key({ nativeEvent: { key: 'Enter' }, preventDefault })); await settle(); expect(preventDefault).toHaveBeenCalledTimes(1); expect(aiKnowledgeApi.queryKnowledge).toHaveBeenCalledTimes(1);
     } finally { (Platform as any).OS = original; }
   });
-  it('does not open file/microphone permissions or send a question when unavailable tools are pressed', () => {
+  it('opens the existing Student image conversation without sending or uploading from the knowledge tab', () => {
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Mở hội thoại AI và gửi ảnh' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/ai-knowledge/conversation');
+    expect(aiKnowledgeApi.queryKnowledge).not.toHaveBeenCalled();
+  });
+  it('keeps file attachment unavailable for a Trainer-only session without selecting a Student', () => {
+    (useAuth as jest.Mock).mockReturnValue({ status: 'AUTHENTICATED', user: { id: 'trainer', capabilities: { hasTrainerProfile: true } }, activeCapability: 'TRAINER' });
+    renderer.act(() => tree.update(<Harness owner="trainer-session" />));
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Khả năng đính kèm tệp' }).props.onPress());
     expect(JSON.stringify(tree.toJSON())).toContain('Chưa chọn hoặc tải tệp nào'); renderer.act(() => send()()); expect(aiKnowledgeApi.queryKnowledge).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
   });
   it('resets multiline composer height to 44 once draft clears and matches active send styling', async () => {
     expect(tree.root.findByProps({ testID: 'chatbot-send' }).props.iconColor).toBe(lightSemanticColors.primary);

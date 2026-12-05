@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api.routes.internal_agent import router as internal_agent_router
@@ -7,11 +10,34 @@ from app.api.routes.internal_progress_summary import router as internal_progress
 from app.api.routes.internal_workout_adjustment import router as internal_workout_adjustment_router
 from app.api.routes.internal_workout_proposal import router as internal_workout_proposal_router
 from app.api.routes.internal_workout_reschedule import router as internal_workout_reschedule_router
+from app.core.config import settings
+from app.services.exercise_image_limiter import (
+    get_shared_image_limiter,
+    shutdown_shared_image_limiter,
+)
+from app.services.exercise_image_vision import create_exercise_image_vision_recognizer_from_settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.exercise_image_recognizer = None
+    app.state.exercise_image_limiter = None
+    if settings.ai_exercise_image_enabled:
+        app.state.exercise_image_recognizer = create_exercise_image_vision_recognizer_from_settings(settings)
+        app.state.exercise_image_limiter = get_shared_image_limiter()
+    try:
+        yield
+    finally:
+        app.state.exercise_image_recognizer = None
+        app.state.exercise_image_limiter = None
+        shutdown_shared_image_limiter(wait=False)
+
 
 app = FastAPI(
     title="Fitness Coaching AI Service",
     version="0.1.0",
     description="Creates structured recommendations without applying business changes.",
+    lifespan=lifespan,
 )
 
 app.include_router(internal_agent_router)

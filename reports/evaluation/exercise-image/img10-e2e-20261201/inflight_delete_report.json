@@ -1,0 +1,23 @@
+{
+  "turnHttp": 200,
+  "turnBody": {
+    "turnId": "eac443dc-fd3f-4483-a788-c7004178684a",
+    "turnIndex": 1,
+    "aiRunId": "9bd43b71-da1a-4753-99ff-cac02e957f73",
+    "userMessage": "Đây là bài tập gì trong ảnh?",
+    "assistantMessage": null,
+    "clarificationQuestion": null,
+    "resultType": "BLOCKED",
+    "reasonCode": "VALIDATION_FAILED",
+    "citations": [],
+    "proposalDraft": null,
+    "status": "FAILED",
+    "createdAt": "2026-12-01T14:24:04.663497900Z",
+    "attachedMediaId": "bbfbd42b-8f57-475a-ba5e-ebf9743d0120"
+  },
+  "historyTurnsCount": 1,
+  "historyLeakedPrediction": false,
+  "historyStatuses": [
+    "FAILED"
+  ]
+}

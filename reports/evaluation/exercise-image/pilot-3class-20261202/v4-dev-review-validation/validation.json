@@ -1,0 +1,50 @@
+{
+  "status": "NEEDS_OWNER_CORRECTION",
+  "sourceCsvSha256": "3414c029f4432a59a95f1e2ce6abebc29daa6222a40d0243b86ab146a6d6b5a3",
+  "manifestV3Sha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+  "proposalsContentSha256": "6f0721fcc384987f5615b33bc7bc714ea5a1d3992cc2a78d0eeee918dfd1be69",
+  "proposalsFileSha256": "501143a2cbe4241d35521ca990d28324307cd3a121ecd3e5367be1cf93bc4332",
+  "verifiedRows": 35,
+  "uniqueImageHashes": 35,
+  "statusCounts": {
+    "ASK": 1,
+    "OUT_OF_SCOPE": 10,
+    "SUPPORTED": 23,
+    "UNREVIEWED": 1
+  },
+  "includeCounts": {
+    "YES": 35
+  },
+  "taxonomyChoices": {
+    "reverse_plank": "OUT_OF_SCOPE:reverse_plank",
+    "wall_plank": "OUT_OF_SCOPE:wall_plank",
+    "wall_push_up": "OUT_OF_SCOPE:wall_push_up",
+    "static_high_plank_vs_top_pushup": "PER_IMAGE_ASK_WHEN_INDISTINGUISHABLE"
+  },
+  "blockingIssues": [
+    {
+      "case_id": "p3ask-024",
+      "type": "INCOMPLETE_OR_INVALID_LABEL",
+      "status": "UNREVIEWED",
+      "label": ""
+    },
+    {
+      "case_id": "c2cand-010",
+      "type": "TAXONOMY_LABEL_CONFLICT",
+      "taxonomyKey": "wall_plank",
+      "taxonomyChoice": "OUT_OF_SCOPE:wall_plank",
+      "rowChoice": "SUPPORTED:plank"
+    },
+    {
+      "case_id": "p3ask-021",
+      "type": "TAXONOMY_LABEL_CONFLICT",
+      "taxonomyKey": "wall_push_up",
+      "taxonomyChoice": "OUT_OF_SCOPE:wall_push_up",
+      "rowChoice": "SUPPORTED:push-up"
+    }
+  ],
+  "applied": false,
+  "paidApiCalls": 0,
+  "validTestOpened": false,
+  "note": "Per-image owner changes differing from AI proposals are preserved; they are not validation errors. No automatic corrections."
+}

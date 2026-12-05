@@ -1,0 +1,299 @@
+{
+  "schemaVersion": "cohort2-wave-b-checklist-v1",
+  "generatedAtUtc": "2026-12-01T20:29:16.977569+00:00",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "splitScope": "DEV_ONLY (verification holdout NOT collected and NOT opened)",
+  "waveAManifestFile": "cohort2-wave-a-manifest-v2-reviewed.json",
+  "waveAManifestSha256": "54e07039f00e5a0fb3bd56df79afe8c067f2c2aa5ae7ef464651fb9a0097116f",
+  "waveARetained": {
+    "totalCasesRetainedIntact": 67,
+    "uniqueSourceGroups": 67,
+    "knownTotal": 45,
+    "knownByClass": {
+      "plank": 13,
+      "push-up": 16,
+      "squat": 16
+    },
+    "oocTotal": 22,
+    "oocByLabel": {
+      "OUT_OF_CATALOG:crunches": 6,
+      "OUT_OF_CATALOG:jumping_jacks": 6,
+      "OUT_OF_CATALOG:lunge": 8,
+      "OUT_OF_CATALOG:standing": 1,
+      "OUT_OF_CATALOG:superman": 1
+    },
+    "ambiguousAskTotal": 0,
+    "droppedFromWaveA": 0,
+    "policyNote": "Retained all 67 reviewed Wave A candidates intact; do NOT drop surplus before Wave B dual-specialist review."
+  },
+  "waveBChecklistTargets": {
+    "totalSlots": 228,
+    "missingKnownClassesCount": 19,
+    "missingKnownImagesNeeded": 190,
+    "missingKnownClasses": [
+      {
+        "label": "barbell biceps curl",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/barbell-biceps-curl/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "bench press",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/bench-press/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "chest fly machine",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/chest-fly-machine/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "deadlift",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/deadlift/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "decline bench press",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/decline-bench-press/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "hammer curl",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/hammer-curl/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "hip thrust",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/hip-thrust/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "incline bench press",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/incline-bench-press/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "lat pulldown",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/lat-pulldown/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "lateral raise",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/lateral-raise/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "leg extension",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/leg-extension/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "leg raises",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/leg-raises/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "pull up",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/pull-up/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "romanian deadlift",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/romanian-deadlift/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "russian twist",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/russian-twist/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "shoulder press",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/shoulder-press/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "t bar row",
+        "wave": "WAVE_3",
+        "targetSubfolder": "known/t-bar-row/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "tricep dips",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/tricep-dips/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "tricep pushdown",
+        "wave": "WAVE_2",
+        "targetSubfolder": "known/tricep-pushdown/",
+        "neededGroups": 10,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      }
+    ],
+    "sidePlankNeeded": 15,
+    "otherOocNeeded": 3,
+    "otherOocSuggestions": [
+      {
+        "label": "OUT_OF_CATALOG:dumbbell_or_cable_fly",
+        "wave": "WAVE_2",
+        "targetSubfolder": "ooc/gym-near-variants/dumbbell-cable-fly/",
+        "neededGroups": 1,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "OUT_OF_CATALOG:kettlebell_swing_or_good_morning",
+        "wave": "WAVE_2",
+        "targetSubfolder": "ooc/gym-near-variants/kettlebell-swing-good-morning/",
+        "neededGroups": 1,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      },
+      {
+        "label": "OUT_OF_CATALOG:seated_cable_or_bent_over_row",
+        "wave": "WAVE_3",
+        "targetSubfolder": "ooc/gym-near-variants/seated-cable-bent-over-row/",
+        "neededGroups": 1,
+        "boundaryStatus": "PROPOSED_DEV_ONLY_NEEDS_SPECIALIST_REVIEW"
+      }
+    ],
+    "ambiguousAskNeeded": 20,
+    "ambiguousAskBreakdown": [
+      {
+        "label": "UNREADABLE:motion_blur_low_light",
+        "evaluability": "UNREADABLE",
+        "wave": "WAVE_1",
+        "targetSubfolder": "ambiguous-unreadable/motion-blur-low-light/",
+        "neededGroups": 4
+      },
+      {
+        "label": "AMBIGUOUS:heavy_occlusion",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_1",
+        "targetSubfolder": "ambiguous-unreadable/heavy-occlusion/",
+        "neededGroups": 4
+      },
+      {
+        "label": "AMBIGUOUS:hidden_bench_angle",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_2",
+        "targetSubfolder": "ambiguous-unreadable/hidden-bench-angle/",
+        "neededGroups": 3
+      },
+      {
+        "label": "AMBIGUOUS:high_plank_vs_pushup_unclear",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_1",
+        "targetSubfolder": "ambiguous-unreadable/high-plank-vs-pushup-unclear/",
+        "neededGroups": 3
+      },
+      {
+        "label": "AMBIGUOUS:extreme_crop",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_3",
+        "targetSubfolder": "ambiguous-unreadable/extreme-crop/",
+        "neededGroups": 2
+      },
+      {
+        "label": "AMBIGUOUS:multi_person_conflicting",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_3",
+        "targetSubfolder": "ambiguous-unreadable/multi-person-conflicting/",
+        "neededGroups": 2
+      },
+      {
+        "label": "AMBIGUOUS:collage_multi_frame",
+        "evaluability": "AMBIGUOUS",
+        "wave": "WAVE_3",
+        "targetSubfolder": "ambiguous-unreadable/collage-multi-frame/",
+        "neededGroups": 2
+      }
+    ]
+  },
+  "poolVsTargetReconciliation": {
+    "waveARetainedCandidates": 67,
+    "waveBCollectionSlots": 228,
+    "combinedCandidatePoolIfWaveBComplete": 295,
+    "combinedCandidatePoolBreakdown": {
+      "known": 235,
+      "ooc": 40,
+      "ambiguousAsk": 20
+    },
+    "cohort2DevTargetTotal": 280,
+    "cohort2DevTargetBreakdown": {
+      "known": 220,
+      "ooc": 40,
+      "ambiguousAsk": 20
+    },
+    "retainedKnownSurplusOverTarget": 15,
+    "retainedKnownSurplusByClass": {
+      "plank": {
+        "waveAReviewed": 13,
+        "targetDev": 10,
+        "retainedSurplus": 3
+      },
+      "push-up": {
+        "waveAReviewed": 16,
+        "targetDev": 10,
+        "retainedSurplus": 6
+      },
+      "squat": {
+        "waveAReviewed": 16,
+        "targetDev": 10,
+        "retainedSurplus": 6
+      }
+    }
+  },
+  "externalWorkspaceStatus": {
+    "actualNewImagesInFoldersFound": 0,
+    "waveAOverlapInFolders": 0,
+    "reviewUiReady": true,
+    "copiedReviewFilesCount": 2
+  },
+  "outputs": {
+    "checklistSummaryCsv": "wave-b-checklist-summary.csv",
+    "intakeSlotsCsv": "wave-b-intake-slots-228.csv",
+    "collectionPlanMarkdown": "wave-b-collection-plan.md",
+    "manifestSummaryJson": "wave-b-manifest-summary.json"
+  },
+  "safetyBoundaries": {
+    "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST",
+    "h1CandidateAndImage001Untouched": true,
+    "validAndTestNotOpened": true,
+    "modelOrPaidApiCalled": false,
+    "externalImagesDownloaded": false
+  }
+}

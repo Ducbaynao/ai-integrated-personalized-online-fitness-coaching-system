@@ -1,0 +1,92 @@
+{
+  "cases": 75,
+  "predictions": 225,
+  "stage1Calls": 75,
+  "stage2Calls": 75,
+  "extraBaselineCalls": 0,
+  "actualRequests": 150,
+  "requestCap": 173,
+  "allHttp200": true,
+  "responseModelVerified": true,
+  "retryCount": 0,
+  "unknownUsageAttempts": 0,
+  "costUsd": 0.594172,
+  "maxBudgetUsd": 1,
+  "billingReconciliation": "NOT_RECONCILED",
+  "manifestAndSharedBaselineVerified": true,
+  "disjointness": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "perClassCorrect": {
+    "A": {
+      "plank": 0,
+      "squat": 14
+    },
+    "B": {
+      "plank": 8,
+      "squat": 0
+    },
+    "D": {
+      "plank": 0,
+      "squat": 14
+    }
+  },
+  "decisionCounts": {
+    "A": {
+      "KNOWN_IN_CATALOG": {
+        "PREDICT": 14,
+        "ABSTAIN_UNKNOWN": 16
+      },
+      "OUT_OF_CATALOG": {
+        "ABSTAIN_UNKNOWN": 45
+      }
+    },
+    "B": {
+      "KNOWN_IN_CATALOG": {
+        "PREDICT": 30
+      },
+      "OUT_OF_CATALOG": {
+        "PREDICT": 45
+      }
+    },
+    "D": {
+      "KNOWN_IN_CATALOG": {
+        "PREDICT": 14,
+        "ABSTAIN_UNKNOWN": 15,
+        "DEFER_AMBIGUOUS": 1
+      },
+      "OUT_OF_CATALOG": {
+        "ABSTAIN_UNKNOWN": 45
+      }
+    }
+  },
+  "changedDecisions": [
+    {
+      "case_id": "p2dev-062",
+      "ground_truth": "plank",
+      "stage1": "ABSTAIN_UNKNOWN",
+      "final": "DEFER_AMBIGUOUS"
+    }
+  ],
+  "stage1ApiLatency": {
+    "mean_ms": 1652.038,
+    "p50_ms": 1575.761,
+    "p95_ms": 2228.273
+  },
+  "incrementalReconcileApiLatency": {
+    "mean_ms": 2070.383,
+    "p50_ms": 1975.811,
+    "p95_ms": 2926.149
+  },
+  "totalP2ApiLatency": {
+    "mean_ms": 3722.42,
+    "p50_ms": 3604.8,
+    "p95_ms": 4737.467
+  },
+  "latencyNotice": "HTTP durations only; excludes Mobile/storage/classifier wall time. Existing summary adds fixed 21.922ms replay metadata; not measured classifier latency. No retries in this run.",
+  "runnerSha256": "050bac85aebdab5f332586b0d0e5336fb2647a307cd374111364df0e74ed1d08",
+  "tests": "12 passed, 1 skipped (real Torch in non-vision env)"
+}

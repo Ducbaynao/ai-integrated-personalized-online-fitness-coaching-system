@@ -1,0 +1,1323 @@
+{
+  "schemaVersion": "exercise-image-benchmark-manifest-v1",
+  "fixtureKind": "PROVISIONAL_UNSEEN_BY_LLM_TRAIN_HOLDASIDE",
+  "scope": "TRAIN_SPLIT_ONLY (valid and test UNOPENED)",
+  "taxonomyVersion": "IMAGE-001-tax-v2-proposed",
+  "provisionalLabelStatus": "PROVISIONAL_SINGLE_REVIEWER_AWAITING_USER_CONFIRMATION",
+  "disjointnessCheck": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "note": "Disjoint source_group and sha256 from all 70 v2-reviewed, 47 excluded, and 66 internal-pilot cases; covers only 2/22 known classes (plank, squat) + 4 OOC.",
+  "classQuotasAndPools": {
+    "plank": {
+      "clean_provisional_pool": 15,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 15
+    },
+    "squat": {
+      "clean_provisional_pool": 25,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 15
+    },
+    "OUT_OF_CATALOG:side_plank": {
+      "clean_provisional_pool": 36,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 15
+    },
+    "OUT_OF_CATALOG:child_pose": {
+      "clean_provisional_pool": 29,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 10
+    },
+    "OUT_OF_CATALOG:cobra_pose": {
+      "clean_provisional_pool": 21,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 10
+    },
+    "OUT_OF_CATALOG:superman": {
+      "clean_provisional_pool": 21,
+      "excluded_controversial": 0,
+      "selected_for_pilot": 10
+    }
+  },
+  "cases": [
+    {
+      "case_id": "p2dev-001",
+      "image_sha256": "0c1952a29ebe1199fa0bc441ccea8aceaf26b5b5944c5465826d45ef830b2729",
+      "protected_uri": "Baby_09_png.rf.bbe503d1d7c1bfa536fd3b4829b4bacf.jpg",
+      "source_group": "fitcoco_src_0007",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-002",
+      "image_sha256": "b4cb9bfc10a8afc77953211e3ab5f8612f14c6c1c0c1284793c92812d7dfa44d",
+      "protected_uri": "squat47_jpg.rf.03ff25ab5084d1ac0448f8e500a81dfe.jpg",
+      "source_group": "fitcoco_src_0188",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-003",
+      "image_sha256": "10e265039822661e99f0411a5f2428515fef9996ecd7d0ac7107f30ab7a3401e",
+      "protected_uri": "plank012_jpg.rf.2f4bfcc0a0f0f623e82c3590857fe9ea.jpg",
+      "source_group": "fitcoco_src_0054",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-004",
+      "image_sha256": "a85407600e97a78247053e6883b9da30d14f689a7751749197e270bca272bdae",
+      "protected_uri": "Sideplank_059_jpg.rf.11df1d04f9582441b80d1687f64d8f6f.jpg",
+      "source_group": "fitcoco_src_0127",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-005",
+      "image_sha256": "2b2a84b3513a4c03b06e558a40be832a54542d8040f35885843173cf6f0d91d3",
+      "protected_uri": "Superman_007_jpg.rf.8647494043d403b23a0b062baf988d86.jpg",
+      "source_group": "fitcoco_src_0212",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-006",
+      "image_sha256": "7d195b2b2a474b75c380fe735c836eadd2aa843298aa41fb8ac0df88328596a5",
+      "protected_uri": "squat48_jpg.rf.24b137f86dc8e151041487a37605bf2a.jpg",
+      "source_group": "fitcoco_src_0189",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-007",
+      "image_sha256": "9bd032f32332926d8e00dcf95622f01dba25dcdb8d13a53d51988e8e4f3e6cef",
+      "protected_uri": "Superman_047_jpg.rf.0b491906cb92de17e2b6382ddcc60aa1.jpg",
+      "source_group": "fitcoco_src_0236",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-008",
+      "image_sha256": "093cbf01a1b1f736e9816ddc8059a90752448a33cb561a83fb783e9917934ff5",
+      "protected_uri": "plank059_png.rf.56280f5499488c620308e354f87cb078.jpg",
+      "source_group": "fitcoco_src_0078",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-009",
+      "image_sha256": "131ac90b888eb1e6eba5f41b19f276d71d7a54b787b5500b38663196a77de999",
+      "protected_uri": "Sideplank_042_jpg.rf.038e589b2f1eab4477ffee156c1d9164.jpg",
+      "source_group": "fitcoco_src_0112",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-010",
+      "image_sha256": "75936c0fac70b294df0d54c42325b9af23f40d6641299568ce4a099c6da539f9",
+      "protected_uri": "plank017_jpg.rf.174d7aa43342b8004a61c845b72e11fa.jpg",
+      "source_group": "fitcoco_src_0057",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-011",
+      "image_sha256": "47d075f69254c5c1343db00ffeb4bf51ca568a2034ee3b08fc87e8244f951ffd",
+      "protected_uri": "Baby_19_png.rf.77e8f59f9bb712ffeefcd9785c13ceac.jpg",
+      "source_group": "fitcoco_src_0016",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-012",
+      "image_sha256": "33d22bb1e509d45170b517962d62db0134a80a2d722b69033fb8bff38dfe0a8e",
+      "protected_uri": "squat23_png.rf.72bd651304f04b5df1792275cd008f2e.jpg",
+      "source_group": "fitcoco_src_0170",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-013",
+      "image_sha256": "c00d5fc5e0c73bbbcfd65294ca4f1736790fc250618dadaad9d526cd079d671d",
+      "protected_uri": "squat30_png.rf.0e97d8b51c27e9fe0801630533559959.jpg",
+      "source_group": "fitcoco_src_0174",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-014",
+      "image_sha256": "944084f5a34cdfb43b937421c16db4cc78d8353d7b4643a9031ead368858c876",
+      "protected_uri": "squat55_jpg.rf.adb9b9eba8a687220d7775cece3e11db.jpg",
+      "source_group": "fitcoco_src_0197",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-015",
+      "image_sha256": "7c8ea822cb6f0b21f48228b69985cc08ff951b27d148310513846240cc2138d2",
+      "protected_uri": "squat37_png.rf.33052ddbd1b9acc78e0094149b2606e8.jpg",
+      "source_group": "fitcoco_src_0180",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-016",
+      "image_sha256": "f8ebee354e2c62af0c1038c81d8e3372da66fb74c02e5b7fbf4d3208a7e60485",
+      "protected_uri": "--_jpg.rf.09ed66593a1602237f7cb99d287a2cf5.jpg",
+      "source_group": "fitcoco_src_0130",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-017",
+      "image_sha256": "c986090c7599c80a61fc85a0623f3d314281cfb906becc81f1663a47e19ffa4a",
+      "protected_uri": "plank051_jpg.rf.3430b3e97c174fce6267776d9ec77ed1.jpg",
+      "source_group": "fitcoco_src_0072",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-018",
+      "image_sha256": "a576e586e7b69c4029e3ed5e306990298aca51c72d6792c0fffbbcce5c7875d5",
+      "protected_uri": "Baby_56_jpg.rf.6c48f39d7431f9d47789ed15d01eb15d.jpg",
+      "source_group": "fitcoco_src_0045",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-019",
+      "image_sha256": "d7f5758ee9cdc2a481562ce13d747554d28d3ee449c6444c460a05ea88d4d254",
+      "protected_uri": "Superman_009_jpg.rf.2911c144e96aa48c21e1679f1e36d921.jpg",
+      "source_group": "fitcoco_src_0213",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-020",
+      "image_sha256": "8156a9e2ebdd38fedc4ec80a87cdf18f25735a1d16d2a3401e0f68adfb8097ec",
+      "protected_uri": "Superman_023_jpeg.rf.134b4a50456a2e54d78ac39701abbada.jpg",
+      "source_group": "fitcoco_src_0221",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-021",
+      "image_sha256": "6b11b7bf9a650792756231d732b7c8a993eeb868f7ab268f14fbdb6dfad14155",
+      "protected_uri": "Sideplank_005_jpg.rf.37e50383b78ccb56aeee31fa211fbccf.jpg",
+      "source_group": "fitcoco_src_0083",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-022",
+      "image_sha256": "0e7856d01fb8c0b958789c3d623e13c73f9aebddc3ee122f7735adf4392d1fc9",
+      "protected_uri": "squat21_png.rf.74ba839cdd75b039e789ed56d7b7795a.jpg",
+      "source_group": "fitcoco_src_0169",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-023",
+      "image_sha256": "86363ac00b00e105031bf2ba3a9599d13cf4e7a78779237a32c66c6b001c2708",
+      "protected_uri": "Sideplank_007_jpg.rf.9fea634ba254aea167670d598e1738e8.jpg",
+      "source_group": "fitcoco_src_0084",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-024",
+      "image_sha256": "7b9b1f1b0ab9ce70bc3d98902438e96f66d8922d665b37cfa1c5512960d774cb",
+      "protected_uri": "Sideplank_037_jpg.rf.016aee2b1c6dbcdca9f4d4872704843c.jpg",
+      "source_group": "fitcoco_src_0107",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-025",
+      "image_sha256": "b919e17e6a37e44f34c0086b2d9ed58e3b486ca8f242f0fffdaddc7806578aef",
+      "protected_uri": "Sideplank_025_jpeg.rf.e91d386aa782e049ae5dd55dbdaf6bc6.jpg",
+      "source_group": "fitcoco_src_0098",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-026",
+      "image_sha256": "ecc2a5cdf57485b7f09373461b14934b7eab7977ffd0029644906628c660610e",
+      "protected_uri": "Superman_004_jpg.rf.2f149c5cfd500480f2ea62385d596c96.jpg",
+      "source_group": "fitcoco_src_0209",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-027",
+      "image_sha256": "9a0086dda7374622c3122cd9577d63d7fb0844cd0c6ffe5d4142b5edc5aaecfc",
+      "protected_uri": "Sideplank_009_jpg.rf.675cd7e317dc70d06c00977bb261bf0e.jpg",
+      "source_group": "fitcoco_src_0086",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-028",
+      "image_sha256": "12489016896116863c65810de987437230b81493c66f89bb39b8961b2bdd5193",
+      "protected_uri": "images_jpg.rf.2dc1814d1fb29a46b3c993095108378e.jpg",
+      "source_group": "fitcoco_src_0162",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-029",
+      "image_sha256": "337507e5471ef141e49229fcf10e8ce8deefd3fa031a79c90180ae20d0be5659",
+      "protected_uri": "squat6_jpeg.rf.98d20c6ddbab27cc62e039ccafd68f0d.jpg",
+      "source_group": "fitcoco_src_0202",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-030",
+      "image_sha256": "5c563f366f5f17af78482f51901b156ad7d17bb8e57792a27c33f904165ee3f0",
+      "protected_uri": "plank009_png.rf.06cf69b7101d1ef10341e7d5aefafc01.jpg",
+      "source_group": "fitcoco_src_0052",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-031",
+      "image_sha256": "25cc8e9aa8da978757400e1d63a20cbd94dbe23358cebc64772ac36f2f259e00",
+      "protected_uri": "squat34_png.rf.106a381137262edfba1c3a3d73f9ccb1.jpg",
+      "source_group": "fitcoco_src_0177",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-032",
+      "image_sha256": "7e73eefd8dd7eb5ee1cb593471c7d3db25eec96bb16e91b3c256c9011ef01375",
+      "protected_uri": "plank034_jpg.rf.4170caccc68e1379461db684eb74df57.jpg",
+      "source_group": "fitcoco_src_0069",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-033",
+      "image_sha256": "ffed4011b2a40c071f378803cd2d8bd190a36076435e47fed44c7fb4b736c2b5",
+      "protected_uri": "74-0_png.rf.38f3dbcb0fd42714122d3d170de21548.jpg",
+      "source_group": "fitcoco_src_0150",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-034",
+      "image_sha256": "8dbfd828ae7a2b68c6e173ad3a0b3c708995629132114bd71d4e568c8bde1e70",
+      "protected_uri": "squat10_jpg.rf.2fc96ca70ac0dbfc0939e63701800830.jpg",
+      "source_group": "fitcoco_src_0163",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-035",
+      "image_sha256": "47a5845badb444b77abfbf0f8fe37622837d93e55f11c389bb5af3a874227e4b",
+      "protected_uri": "Sideplank_020_jpg.rf.167002c83fe2f35298526faf663472cf.jpg",
+      "source_group": "fitcoco_src_0093",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-036",
+      "image_sha256": "b53bd44aaead40651b943f447af324f9a303d40628d429aea642021b85180fcf",
+      "protected_uri": "plank029_jpg.rf.76876e5939923f723ed80b857abf04e7.jpg",
+      "source_group": "fitcoco_src_0065",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-037",
+      "image_sha256": "7fdba842cbbf3e8a384eca9f318d986e9f2899fdd8ba4f5fc6b1ca199ac5df13",
+      "protected_uri": "plank053_jpg.rf.6e2184a819b925514d08ef53bb14d1de.jpg",
+      "source_group": "fitcoco_src_0074",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-038",
+      "image_sha256": "81dda5bc2caf4b7f425d4d44a2502d00d8dfa8992cd86efd821b552ab14d635b",
+      "protected_uri": "plank018_jpg.rf.3b97dfed7bb90f807776ccc8bdbcd14c.jpg",
+      "source_group": "fitcoco_src_0058",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-039",
+      "image_sha256": "1ceda517c797bb2a241c408117bc55488173b51eb3b1de667512fa2038e9c0fa",
+      "protected_uri": "Baby_52_jpg.rf.16da861bec6edb1cd53bcfcd6fcf978f.jpg",
+      "source_group": "fitcoco_src_0043",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-040",
+      "image_sha256": "fcb961e4ea7ac34a38894517ba9aafd18fd2fef3e735cd5ddaccd0c67a9b64a6",
+      "protected_uri": "images--8-_jpg.rf.32e629828d40acb07389f5f601abbe6a.jpg",
+      "source_group": "fitcoco_src_0161",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-041",
+      "image_sha256": "a37782ae8bf736501f7476353aa2dd80441edbe0c21cabc3b94f65aaf1dbc24d",
+      "protected_uri": "plank033_jpg.rf.569bdf7fab7ac4ba20b956cd4884b194.jpg",
+      "source_group": "fitcoco_src_0068",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-042",
+      "image_sha256": "9a227cbb98f23974b707bfee8da911c93fc7c09ba2cc133178f509160f7264ab",
+      "protected_uri": "19-0_png.rf.0d13bc9d7028d492e8460bb6b5a47fa0.jpg",
+      "source_group": "fitcoco_src_0135",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-043",
+      "image_sha256": "b7b7fbc12988aaf4d06fa09344ff312b9b794607581f66b608f2b2c887aa6281",
+      "protected_uri": "Sideplank_047_jpg.rf.0b681d4475dfedd93fa750782ca6221a.jpg",
+      "source_group": "fitcoco_src_0116",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-044",
+      "image_sha256": "9084a26b4a1dfaeb1fd970be9f1194ab170ba13bb608aa08930e9f766009bcd9",
+      "protected_uri": "squat58_jpeg.rf.256dcfab00062a7b72dd68fbcab2f63b.jpg",
+      "source_group": "fitcoco_src_0199",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-045",
+      "image_sha256": "d001b1c04788b526100539b7ceac60f707ec73d113d3be640c41d9f07a64323c",
+      "protected_uri": "Sideplank_031_jpg.rf.2b7b083f2fcb57879e841a6f9da25412.jpg",
+      "source_group": "fitcoco_src_0102",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-046",
+      "image_sha256": "8952c51d36439df57a89087c84029aff6f9b2054364493a6261a7be5e7a7eef4",
+      "protected_uri": "33-0_png.rf.056d9de2acaebf234db48d396bcf1780.jpg",
+      "source_group": "fitcoco_src_0138",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-047",
+      "image_sha256": "72485dc77c1bd0c2fdee5636f0a0f89e9fa7cd56faf89d912c9e4825ecdfd197",
+      "protected_uri": "squat9_jpg.rf.7eaaceb3bd2fb3e978a4883fda725ad0.jpg",
+      "source_group": "fitcoco_src_0205",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-048",
+      "image_sha256": "a63c23763bfb7b37b547f07a5213b9835f914a21f09ea4e8733a6e4a41a9860d",
+      "protected_uri": "99-0_png.rf.00a76b372f4c4194215f373bbc501edc.jpg",
+      "source_group": "fitcoco_src_0157",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-049",
+      "image_sha256": "e55055c6f58093d77f1c94989f0110218d7c337d7af221fe54be9f6d3207a594",
+      "protected_uri": "Superman_042_jpg.rf.19857c16a8f47b17866edc5e1e593d9a.jpg",
+      "source_group": "fitcoco_src_0232",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-050",
+      "image_sha256": "9426e4819a989482fa49b337f049e85bebec16c92a42bc2c6d5e2b78760497d0",
+      "protected_uri": "Baby_24_png.rf.147d2645baea3d77d6b864e5a0870921.jpg",
+      "source_group": "fitcoco_src_0019",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-051",
+      "image_sha256": "871d35fb7189e02cccf2f7c8e5ca7b6179bfeaa8ad1f83a70e03c78f589b4706",
+      "protected_uri": "77-0_png.rf.14a2d544823f3bd3f4799e58c07168b0.jpg",
+      "source_group": "fitcoco_src_0151",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-052",
+      "image_sha256": "851e4f7e7b78db750e6b4dfce23c5a614e83dccf7baed79bca58ff57a7c63dcc",
+      "protected_uri": "Baby_39_png.rf.53459ef136b91be7e4adfa872d263fdc.jpg",
+      "source_group": "fitcoco_src_0033",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-053",
+      "image_sha256": "9b8cae80da949d4cd8a826a22983e4b2873d04367232c760f86dcdc749f6b67d",
+      "protected_uri": "squat43_jpeg.rf.004da637582eb12c19c89d9e394adb4c.jpg",
+      "source_group": "fitcoco_src_0185",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-054",
+      "image_sha256": "96574e6c45ef4e5e29533ece5df9cb05bd6d1a02e2e84b40020d646b31879164",
+      "protected_uri": "plank015_jpg.rf.679a433ec868b8ad30a51b5ee1e8e4a0.jpg",
+      "source_group": "fitcoco_src_0055",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-055",
+      "image_sha256": "65cae667094afe229bc54be962a31201e31924339e20bdaea5874c588f7d7322",
+      "protected_uri": "plank022_jpg.rf.4e3cd0009a932c4d6e7b2f57bbff150c.jpg",
+      "source_group": "fitcoco_src_0060",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-056",
+      "image_sha256": "54bf827da25d79d45b25948e6211d094fa80a76539199dd7060659c20ebbacab",
+      "protected_uri": "Sideplank_058_jpg.rf.20e81ca43f521f76e9d1a90d0e5c0107.jpg",
+      "source_group": "fitcoco_src_0126",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-057",
+      "image_sha256": "b9d3305a4ed7658f004a3c83be60e956c199baa34ad61de457d35de2fa59178f",
+      "protected_uri": "Baby_37_png.rf.6eb0a1dcc60abf9ce22fb5fd49f716c7.jpg",
+      "source_group": "fitcoco_src_0031",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-058",
+      "image_sha256": "8e458d59ce3395dd84ee07e5cb135f490e260d564f82b4fb9be3231c44335a38",
+      "protected_uri": "Superman_013_jpg.rf.5bcd72a036bf118e26609c70625685cd.jpg",
+      "source_group": "fitcoco_src_0215",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-059",
+      "image_sha256": "df9d7c5ff68fd418d4d1a005f0817fde0a9aa5618dea017d88de3bdef1834fdd",
+      "protected_uri": "Sideplank_053_jpg.rf.09efe494a683779358f9b538856e33c9.jpg",
+      "source_group": "fitcoco_src_0122",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-060",
+      "image_sha256": "ee54459a488d2c05a66a07f824909a3e2e489520e231fd27b42230eae6f84981",
+      "protected_uri": "squat36_png.rf.2abd1ddc450a0c514765e83c2e39b330.jpg",
+      "source_group": "fitcoco_src_0179",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-061",
+      "image_sha256": "2bdc817aaa8bbacf1e541043cfbd688051855f44ed7974de69487e8f4aceaab6",
+      "protected_uri": "squat15_png.rf.9fe170ed0e0b4d3c43d0f3039cc642d6.jpg",
+      "source_group": "fitcoco_src_0166",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_squat",
+        "source_squat"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-062",
+      "image_sha256": "86648add4c301404b8824e4acddc9bb779c461246e79da151a5ad7a8752a85c0",
+      "protected_uri": "plank060_png.rf.238e5e03551837d546eb5a461274d1dd.jpg",
+      "source_group": "fitcoco_src_0079",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-063",
+      "image_sha256": "69200f52857a7dae9643da8e0bdc2f1ba6d8f9c55a57167765e3aa77d236f21d",
+      "protected_uri": "Baby_29_png.rf.079e995211c65fbcbf1be8970cc08d99.jpg",
+      "source_group": "fitcoco_src_0023",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-064",
+      "image_sha256": "a2eb64d4d22acde9fd5f15ce79877daee5e7f9152afb6c76a6f35fc9da89bc5b",
+      "protected_uri": "Baby_35_png.rf.92668eec1a496bfbe84ec77daf57f963.jpg",
+      "source_group": "fitcoco_src_0029",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-065",
+      "image_sha256": "f83d4ae06283f59db2251a2ce3e4a766ebd966e4f0fa027e290c06cd9cffb1ea",
+      "protected_uri": "Superman_002_png.rf.2f8403aee9882b8f3285178b7c78b191.jpg",
+      "source_group": "fitcoco_src_0207",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-066",
+      "image_sha256": "e315be9ba1fd07867e91ad5ca88ba65494aef9d8457ee8aed6b98f8799fa0e17",
+      "protected_uri": "Sideplank_017_png.rf.1debe01629c8d59f841eb75b62fe070f.jpg",
+      "source_group": "fitcoco_src_0091",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-067",
+      "image_sha256": "44d7ffedeb006de0a470a2112dd1303b2bef8c1480d77686429426e1cdb88cac",
+      "protected_uri": "Sideplank_040_jpg.rf.415676249928e08f642b270e30cd05f9.jpg",
+      "source_group": "fitcoco_src_0110",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-068",
+      "image_sha256": "6d399dbe4329f7b6e64fe95a41f31ba34e9f295861068e11e7d4b446ccfa6160",
+      "protected_uri": "Superman_015_jpg.rf.676dbabddaf425c470205355f05439d7.jpg",
+      "source_group": "fitcoco_src_0216",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-069",
+      "image_sha256": "c076ed8f3d5fda0b80bb1410ba2aa03c4b0fa2115a36357d38102e4bc906ebc7",
+      "protected_uri": "Sideplank_023_jpg.rf.2500734532849916229b36b9ef275ad9.jpg",
+      "source_group": "fitcoco_src_0096",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:side_plank",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_side_plank",
+        "source_sideplank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-070",
+      "image_sha256": "83ea597c24dad5aa4bacfbedff1eda8dc2e8a34133c3cce2e4cd671b1ebc0029",
+      "protected_uri": "plank016_jpg.rf.18b0ba051127c5fafde78c34ff489b54.jpg",
+      "source_group": "fitcoco_src_0056",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-071",
+      "image_sha256": "bb92e232c8a42b33c6866716d3c4ec302952cb7e110f7f1357d62de0b2d84e8f",
+      "protected_uri": "89-0_png.rf.6df216bf7103b7b8e5e1cfeb0fb24530.jpg",
+      "source_group": "fitcoco_src_0153",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-072",
+      "image_sha256": "3326bc1789174c44f00aefc441ff15a4bbbec57b4a21b1decb4e9524ec53623e",
+      "protected_uri": "Superman_001_jpg.rf.096b3a6797dc32e084551a06ee595e57.jpg",
+      "source_group": "fitcoco_src_0206",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:superman",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_superman",
+        "source_superman"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-073",
+      "image_sha256": "d588d3702c6f5b7175bcac92d1cb69ef09262561ed741ebaa836414c5864c6d5",
+      "protected_uri": "plank007_jpg.rf.12a97ad309c67be594e4bc71004ed593.jpg",
+      "source_group": "fitcoco_src_0051",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "known_in_catalog",
+        "class_plank",
+        "source_plank"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-074",
+      "image_sha256": "1859ad4b5b89acdfb41bf330f19d584858730f098f3afe65f43f53b8e4f70b6f",
+      "protected_uri": "60-0_png.rf.21265823c92c38540cafd8640f1fc403.jpg",
+      "source_group": "fitcoco_src_0147",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:cobra_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_cobra_pose",
+        "source_snake"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "p2dev-075",
+      "image_sha256": "378b2bc902ebf8c659f14bc5c6bd8c2890fa05910bc2e470ce44eaea6c48035b",
+      "protected_uri": "Baby_57_jpg.rf.25c36b32db2fb2e4c2d2efb8faa7f19d.jpg",
+      "source_group": "fitcoco_src_0046",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG:child_pose",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "external_dev_pilot_provisional",
+        "out_of_catalog",
+        "class_child_pose",
+        "source_baby"
+      ],
+      "consent_reference": "ROBOFLOW_SCU_FITNESS_V1_TRAIN_ONLY_ORIGIN_UNVERIFIED",
+      "label_version": "IMAGE-001-v1"
+    }
+  ]
+}

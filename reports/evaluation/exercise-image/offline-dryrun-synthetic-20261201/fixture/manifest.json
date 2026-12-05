@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "exercise-image-benchmark-manifest-v1",
+  "fixtureKind": "SYNTHETIC_FIXTURE_ONLY",
+  "generatedAtUtc": "2026-12-01T14:43:01.359737+00:00",
+  "labelVersion": "IMAGE-001-v1",
+  "notes": "Geometric PNG smoke fixtures only; NOT real exercise photography and never valid for accuracy claims.",
+  "cases": [
+    {
+      "case_id": "syn-001",
+      "image_sha256": "8056a3c7b31ddf6a01dd33c000575820bd677cbacc1273ee36faf394fddd50fc",
+      "protected_uri": "images/syn-001.png",
+      "source_group": "syn-grp-1",
+      "split": "dev",
+      "ground_truth": "bench press",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "barbell_upper"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-002",
+      "image_sha256": "04aee4b96cc60cb2f9c5812001ee8fe382b82b07d6c05dd6251b8cdf0e09571a",
+      "protected_uri": "images/syn-002.png",
+      "source_group": "syn-grp-1",
+      "split": "dev",
+      "ground_truth": "squat",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "lower_body"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-003",
+      "image_sha256": "fbfe46f21565a2a2c45fd96e249bc6fa6aaa515d4f31a1217e5509947a9a050b",
+      "protected_uri": "images/syn-003.png",
+      "source_group": "syn-grp-2",
+      "split": "dev",
+      "ground_truth": "deadlift",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "hinge"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-004",
+      "image_sha256": "00546e4875f9e6b9cbb9a277658d43e1cfeb683148a279b40915795337b26a6a",
+      "protected_uri": "images/syn-004.png",
+      "source_group": "syn-grp-2",
+      "split": "dev",
+      "ground_truth": "plank",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "core_floor"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-005",
+      "image_sha256": "342453cb13c00df1312f8204895df46bb5b65f275516bd5a2ee05f191893219f",
+      "protected_uri": "images/syn-005.png",
+      "source_group": "syn-grp-3",
+      "split": "dev",
+      "ground_truth": "pull up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "bodyweight_pull"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-006",
+      "image_sha256": "aba4f4e6a6240f778f40d89e32ab2cafb1778bce21b5b23c3f10515dbb09e6b0",
+      "protected_uri": "images/syn-006.png",
+      "source_group": "syn-grp-3",
+      "split": "dev",
+      "ground_truth": "push-up",
+      "evaluability": "KNOWN_IN_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "core_floor"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-007",
+      "image_sha256": "b7e8fe2868a84aef1af039c274a838cfddb567efc96bf140b1c2f4a3746bf7ca",
+      "protected_uri": "images/syn-007.png",
+      "source_group": "syn-grp-4",
+      "split": "dev",
+      "ground_truth": "OUT_OF_CATALOG",
+      "evaluability": "OUT_OF_CATALOG",
+      "slice_tags": [
+        "synthetic_fixture",
+        "out_of_catalog"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    },
+    {
+      "case_id": "syn-008",
+      "image_sha256": "c22da0733a6528ff0230f794f2ad0689c01fb8686284ceaa73bb664b45f15b0b",
+      "protected_uri": "images/syn-008.png",
+      "source_group": "syn-grp-4",
+      "split": "dev",
+      "ground_truth": "AMBIGUOUS",
+      "evaluability": "AMBIGUOUS",
+      "slice_tags": [
+        "synthetic_fixture",
+        "multi_equipment"
+      ],
+      "consent_reference": "SYNTHETIC_FIXTURE_ONLY",
+      "label_version": "IMAGE-001-v1"
+    }
+  ]
+}

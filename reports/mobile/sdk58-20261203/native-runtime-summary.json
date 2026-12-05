@@ -1,0 +1,18 @@
+{
+  "apiMode": "OFFLINE_FIXTURE",
+  "device": "Pixel_8_SDK58",
+  "androidApi": 36,
+  "avdRamMb": 1536,
+  "appPackage": "com.anonymous.aifitnesscoaching",
+  "login": true,
+  "deepLink": true,
+  "askHistory": true,
+  "nativeImagePicker": true,
+  "nativeMultipartJpegBytes": 39928,
+  "uploadSha256MatchesInput": true,
+  "turnOperationKeyPresent": true,
+  "sessionRestoredAfterForceStop": true,
+  "historyRestoredAfterForceStop": true,
+  "appFatalExceptionCount": 0,
+  "paidLlmApiCalls": 0
+}

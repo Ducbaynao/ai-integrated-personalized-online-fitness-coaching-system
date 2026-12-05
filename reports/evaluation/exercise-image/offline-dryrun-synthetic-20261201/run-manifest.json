@@ -1,0 +1,41 @@
+{
+  "runId": "offline-dryrun-synthetic-20261201",
+  "generatedAtUtc": "2026-12-01T14:43:04.246890+00:00",
+  "gitHead": "521a77d",
+  "manifestPath": "reports\\evaluation\\exercise-image\\offline-dryrun-synthetic-20261201\\fixture\\manifest.json",
+  "fixtureKind": "SYNTHETIC_FIXTURE_ONLY",
+  "splitFilter": "dev",
+  "allowHoldout": false,
+  "liveApiEnabled": false,
+  "caseCount": 8,
+  "bootstrap": {
+    "seed": 20261201,
+    "iterations": 2000
+  },
+  "arms": {
+    "A": {
+      "modelId": "mock-arm-a-offline",
+      "promptVersion": "offline-mock-v1",
+      "loadMs": null,
+      "cArmMode": null
+    },
+    "B": {
+      "modelId": "IMAGE-001",
+      "promptVersion": "classifier-closed-22",
+      "loadMs": 2582.202,
+      "cArmMode": null
+    },
+    "C-text": {
+      "modelId": "mock-c-text-offline",
+      "promptVersion": "offline-mock-v1",
+      "loadMs": null,
+      "cArmMode": "C-text (classifier JSON only, no pixels)"
+    },
+    "C-vision": {
+      "modelId": "unimplemented-c-vision",
+      "promptVersion": "none",
+      "loadMs": null,
+      "cArmMode": null
+    }
+  }
+}

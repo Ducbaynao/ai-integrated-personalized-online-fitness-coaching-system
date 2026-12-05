@@ -752,7 +752,7 @@ class AccountErasureHttpIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM pg_constraint
                 WHERE contype='f' AND confrelid='fitness.media_files'::regclass
-                """, Integer.class)).isEqualTo(11);
+                """, Integer.class)).isEqualTo(12); // V70 adds ai_conversation_turns.attached_media_id.
         String body = mvc.perform(post("/api/v1/account-erasure-requests")
                         .with(jwt().jwt(j -> j.subject(user.toString())))
                         .contentType("application/json")

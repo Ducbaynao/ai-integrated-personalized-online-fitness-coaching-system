@@ -16,13 +16,13 @@ public class JdbcMediaErasureOwnership implements MediaErasureOwnership {
     @Override
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public boolean hasNoNonChatReferences(UUID mediaId) {
-        // V6–V50 have 11 FK columns to media_files, including Chat and the
-        // erasure worklist. A new unclassified FK fails closed until reviewed.
+        // V6–V70 have 12 FK columns to media_files, including Chat, AI conversation
+        // turn media binding, and the erasure worklist. A new unclassified FK fails closed.
         Integer knownFks = jdbc.queryForObject("""
                 SELECT count(*) FROM pg_constraint
                 WHERE contype='f' AND confrelid='fitness.media_files'::regclass
                 """, Integer.class);
-        if (knownFks == null || knownFks != 11) return false;
+        if (knownFks == null || knownFks != 12) return false;
         return Boolean.FALSE.equals(jdbc.queryForObject("""
                 SELECT EXISTS (
                     SELECT 1 FROM fitness.users WHERE avatar_media_id=?
@@ -34,8 +34,9 @@ public class JdbcMediaErasureOwnership implements MediaErasureOwnership {
                     UNION ALL SELECT 1 FROM fitness.user_report_attachments WHERE media_id=?
                     UNION ALL SELECT 1 FROM fitness.pose_analysis_sessions WHERE source_video_media_id=?
                     UNION ALL SELECT 1 FROM fitness.pose_keypoint_artifacts WHERE media_id=?
+                    UNION ALL SELECT 1 FROM fitness.ai_conversation_turns WHERE attached_media_id=?
                 )
                 """, Boolean.class, mediaId, mediaId, mediaId, mediaId, mediaId,
-                mediaId, mediaId, mediaId, mediaId));
+                mediaId, mediaId, mediaId, mediaId, mediaId));
     }
 }

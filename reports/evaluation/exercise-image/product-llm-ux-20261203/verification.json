@@ -1,0 +1,24 @@
+{
+  "paidApiCalls": 0,
+  "costUsd": 0,
+  "sourceSha256": "086e36b84c2e8a46e1c8e32aa3bfa03cd081491a2c7310c10c130561e530f498",
+  "fixtureSha256": "bcb040632c9efdcb72ed7b2f54e0b6d7d259a780adabdfaa5c00fe5097d342ee",
+  "fixtureMatchesOriginalResponses": true,
+  "tests": {
+    "aiPassed": 94,
+    "mobilePassed": 20,
+    "backendPassed": 1,
+    "backendSkipped": 0
+  },
+  "ruff": "PASS",
+  "eslint": "PASS",
+  "mobileTypecheck": "PASS",
+  "gitDiffWhitespace": "PASS",
+  "androidCases": [
+    "SUPPORTED",
+    "OUT_OF_SCOPE",
+    "ASK-history",
+    "ASK-font-scale-1.3"
+  ],
+  "originalSmokeEvidenceModified": false
+}

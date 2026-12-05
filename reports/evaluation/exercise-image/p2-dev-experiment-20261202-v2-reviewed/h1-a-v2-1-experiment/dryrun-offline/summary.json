@@ -1,0 +1,643 @@
+{
+  "run_id": "dryrun-offline",
+  "experiment_kind": "H1_A_V2_1_SINGLE_FACTOR_DEV_TUNING",
+  "evidence_kind": "OFFLINE_MOCK_DRYRUN_NOT_MODEL_QUALITY",
+  "fixture_kind": "PROVISIONAL_UNSEEN_BY_LLM_TRAIN_HOLDASIDE",
+  "taxonomy_version": "IMAGE-001-tax-v2-proposed",
+  "prompt_version": "arm-a-v2.1-h1",
+  "live_api_enabled": false,
+  "case_count": 75,
+  "disjointness_check": {
+    "checkedAnalyzedManifestCount": 3,
+    "excludedSourceGroupsCount": 183,
+    "excludedSha256Count": 183,
+    "candidateCasesVerifiedDisjoint": 75
+  },
+  "caveats": {
+    "evidenceKind": "OFFLINE_MOCK_DRYRUN_NOT_MODEL_QUALITY",
+    "isDevTuningOnAnalyzedCohort": true,
+    "isSupplementalDevNotUnseenHoldout": true,
+    "subjectToRunToRunVarianceBetweenSeparateCalls": true,
+    "cannotAttributeAllChangesSolelyToPrompt": true,
+    "crossCohortComparisonPilot70Prohibited": true,
+    "noReconcileOrH2Executed": true,
+    "fullTaxonomySpecialistApproved": false
+  },
+  "metrics_overall": {
+    "total_cases": 75,
+    "known_cases": 30,
+    "known_correct_top1_count": 0,
+    "known_top3_hit_count": 0,
+    "out_of_catalog_cases": 45,
+    "ambiguous_unreadable_cases": 0,
+    "known_top1_accuracy": 0.0,
+    "known_top3_hit_rate": 0.0,
+    "known_macro_f1_22": 0.0,
+    "known_weighted_f1_22": 0.0,
+    "per_class_f1": {
+      "barbell biceps curl": 0.0,
+      "bench press": 0.0,
+      "chest fly machine": 0.0,
+      "deadlift": 0.0,
+      "decline bench press": 0.0,
+      "hammer curl": 0.0,
+      "hip thrust": 0.0,
+      "incline bench press": 0.0,
+      "lat pulldown": 0.0,
+      "lateral raise": 0.0,
+      "leg extension": 0.0,
+      "leg raises": 0.0,
+      "plank": 0.0,
+      "pull up": 0.0,
+      "push-up": 0.0,
+      "romanian deadlift": 0.0,
+      "russian twist": 0.0,
+      "shoulder press": 0.0,
+      "squat": 0.0,
+      "t bar row": 0.0,
+      "tricep dips": 0.0,
+      "tricep pushdown": 0.0
+    },
+    "per_class_metrics": {
+      "barbell biceps curl": {
+        "support": 0,
+        "predicted": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "bench press": {
+        "support": 0,
+        "predicted": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "chest fly machine": {
+        "support": 0,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "deadlift": {
+        "support": 0,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "decline bench press": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "hammer curl": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "hip thrust": {
+        "support": 0,
+        "predicted": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "incline bench press": {
+        "support": 0,
+        "predicted": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "lat pulldown": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "lateral raise": {
+        "support": 0,
+        "predicted": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "leg extension": {
+        "support": 0,
+        "predicted": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "leg raises": {
+        "support": 0,
+        "predicted": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "plank": {
+        "support": 15,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": 0.0
+      },
+      "pull up": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "push-up": {
+        "support": 0,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "romanian deadlift": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "russian twist": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "shoulder press": {
+        "support": 0,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "squat": {
+        "support": 15,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": 0.0
+      },
+      "t bar row": {
+        "support": 0,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "tricep dips": {
+        "support": 0,
+        "predicted": 3,
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      },
+      "tricep pushdown": {
+        "support": 0,
+        "predicted": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "top3_hits": 0,
+        "top3_hit_rate": null
+      }
+    },
+    "confusion_matrix_known": {
+      "barbell biceps curl": {},
+      "bench press": {},
+      "chest fly machine": {},
+      "deadlift": {},
+      "decline bench press": {},
+      "hammer curl": {},
+      "hip thrust": {},
+      "incline bench press": {},
+      "lat pulldown": {},
+      "lateral raise": {},
+      "leg extension": {},
+      "leg raises": {},
+      "plank": {
+        "romanian deadlift": 1,
+        "leg raises": 3,
+        "lateral raise": 4,
+        "decline bench press": 2,
+        "tricep dips": 2,
+        "bench press": 1,
+        "hammer curl": 1,
+        "tricep pushdown": 1
+      },
+      "pull up": {},
+      "push-up": {},
+      "romanian deadlift": {},
+      "russian twist": {},
+      "shoulder press": {},
+      "squat": {
+        "romanian deadlift": 1,
+        "lat pulldown": 2,
+        "hip thrust": 1,
+        "leg raises": 1,
+        "incline bench press": 1,
+        "leg extension": 1,
+        "hammer curl": 1,
+        "pull up": 2,
+        "russian twist": 2,
+        "barbell biceps curl": 1,
+        "tricep pushdown": 1,
+        "tricep dips": 1
+      },
+      "t bar row": {},
+      "tricep dips": {},
+      "tricep pushdown": {}
+    },
+    "top_confusions": [
+      {
+        "ground_truth": "plank",
+        "predicted": "lateral raise",
+        "count": 4
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "leg raises",
+        "count": 3
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "decline bench press",
+        "count": 2
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "tricep dips",
+        "count": 2
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "lat pulldown",
+        "count": 2
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "pull up",
+        "count": 2
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "russian twist",
+        "count": 2
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "hammer curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "romanian deadlift",
+        "count": 1
+      },
+      {
+        "ground_truth": "plank",
+        "predicted": "tricep pushdown",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "barbell biceps curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "hammer curl",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "hip thrust",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "incline bench press",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "leg extension",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "leg raises",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "romanian deadlift",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "tricep dips",
+        "count": 1
+      },
+      {
+        "ground_truth": "squat",
+        "predicted": "tricep pushdown",
+        "count": 1
+      }
+    ],
+    "out_of_catalog_false_acceptance_rate": 0.0,
+    "ambiguous_correct_defer_rate": null,
+    "known_coverage": 1.0,
+    "known_selective_accuracy": 0.0,
+    "operational": {
+      "ok_count": 30,
+      "abstain_count": 45,
+      "timeout_count": 0,
+      "invalid_output_count": 0,
+      "error_count": 0,
+      "not_implemented_count": 0,
+      "latency_ms_min": 0.107,
+      "latency_ms_mean": 0.11753333333333332,
+      "latency_ms_p50": 0.111,
+      "latency_ms_p95": 0.13909999999999997,
+      "latency_ms_p99": 0.15204,
+      "latency_ms_max": 0.155,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_estimated_cost_usd": "UNKNOWN"
+    }
+  },
+  "h1_evaluation": {
+    "known_by_class": {
+      "plank": {
+        "total": 15,
+        "correct": 0,
+        "recall": 0.0,
+        "predict_count": 15,
+        "wrong_predict_count": 15,
+        "abstain_unknown_count": 0,
+        "defer_ambiguous_count": 0,
+        "failure_count": 0
+      },
+      "squat": {
+        "total": 15,
+        "correct": 0,
+        "recall": 0.0,
+        "predict_count": 15,
+        "wrong_predict_count": 15,
+        "abstain_unknown_count": 0,
+        "defer_ambiguous_count": 0,
+        "failure_count": 0
+      }
+    },
+    "ooc_by_group": {
+      "side_plank": {
+        "total": 15,
+        "false_acceptance_count": 0,
+        "false_acceptance_rate": 0.0,
+        "false_accepted_labels": [],
+        "abstain_unknown_count": 15,
+        "defer_ambiguous_count": 0,
+        "failure_count": 0
+      },
+      "other_ooc": {
+        "total": 30,
+        "false_acceptance_count": 0,
+        "false_acceptance_rate": 0.0,
+        "false_accepted_labels": [],
+        "abstain_unknown_count": 30,
+        "defer_ambiguous_count": 0,
+        "failure_count": 0
+      },
+      "overall_ooc": {
+        "total": 45,
+        "false_acceptance_count": 0,
+        "false_acceptance_rate": 0.0,
+        "false_accepted_labels": [],
+        "abstain_unknown_count": 45,
+        "defer_ambiguous_count": 0,
+        "failure_count": 0
+      }
+    },
+    "unknown_vs_ask": {
+      "known_30": {
+        "abstain_unknown": 0,
+        "defer_ambiguous": 0
+      },
+      "plank_15": {
+        "abstain_unknown": 0,
+        "defer_ambiguous": 0
+      },
+      "squat_15": {
+        "abstain_unknown": 0,
+        "defer_ambiguous": 0
+      },
+      "side_plank_15": {
+        "abstain_unknown": 15,
+        "defer_ambiguous": 0
+      },
+      "other_ooc_30": {
+        "abstain_unknown": 30,
+        "defer_ambiguous": 0
+      },
+      "total_75": {
+        "predict": 30,
+        "abstain_unknown": 45,
+        "defer_ambiguous": 0,
+        "failure": 0
+      }
+    },
+    "paired_vs_saved_a_v2": {
+      "known_paired": {
+        "n_known_paired": 30,
+        "acc_a": 0.4666666666666667,
+        "acc_x": 0.0,
+        "delta_percentage_points": -46.666666666666664,
+        "relative_error_reduction_pct": -87.5,
+        "paired_counts": {
+          "both_right": 0,
+          "only_a": 14,
+          "only_x": 0,
+          "both_wrong": 16
+        },
+        "cluster_bootstrap": {
+          "seed": 20261202,
+          "bootstrap_iterations": 2000,
+          "group_count": 30,
+          "delta_pp_ci95_low": -63.33333333333333,
+          "delta_pp_ci95_high": -30.0
+        }
+      },
+      "known_fixed_vs_saved_a_v2": {
+        "total": 0,
+        "plank_case_ids": [],
+        "squat_case_ids": []
+      },
+      "known_broken_vs_saved_a_v2": {
+        "total": 14,
+        "plank_case_ids": [],
+        "squat_case_ids": [
+          "p2dev-002",
+          "p2dev-006",
+          "p2dev-012",
+          "p2dev-013",
+          "p2dev-014",
+          "p2dev-015",
+          "p2dev-022",
+          "p2dev-029",
+          "p2dev-031",
+          "p2dev-034",
+          "p2dev-044",
+          "p2dev-053",
+          "p2dev-060",
+          "p2dev-061"
+        ]
+      },
+      "ooc_newly_false_accepted_vs_saved_a_v2": {
+        "total": 0,
+        "side_plank": [],
+        "other_ooc": []
+      },
+      "ooc_newly_rejected_vs_saved_a_v2": {
+        "total": 0,
+        "side_plank_case_ids": [],
+        "other_ooc_case_ids": []
+      },
+      "unknown_to_ask_case_ids": [],
+      "ask_to_unknown_case_ids": []
+    }
+  },
+  "budget": {
+    "maxBudgetUsd": 0.5,
+    "maxRequests": 90,
+    "totalRequestsMade": 75,
+    "measuredUsageCostUsd": 0.0
+  }
+}

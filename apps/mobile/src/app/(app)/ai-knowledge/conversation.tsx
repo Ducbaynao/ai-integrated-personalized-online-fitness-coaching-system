@@ -3,6 +3,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessAiKnowledge } from '@/features/auth/routeGuard';
 import { AiAgentConversationScreen } from '@/features/ai-knowledge/AiAgentConversationScreen';
+import { screenBack } from '@/features/shared/screenBack';
 
 export default function AiAgentConversationRoute() {
   const { user, activeCapability, isLoading } = useAuth();
@@ -17,7 +18,7 @@ export default function AiAgentConversationRoute() {
   }
 
   if (!canAccessAiKnowledge(user)) {
-    return <Redirect href="/" />;
+    return <Redirect href="/(app)/(tabs)" />;
   }
 
   const studentId =
@@ -31,7 +32,7 @@ export default function AiAgentConversationRoute() {
       initialConversationId={params.conversationId}
       subjectId={studentId}
       actorRole={actorRole}
-      onBack={() => router.back()}
+      onBack={() => screenBack(router, '/chatbot')}
     />
   );
 }

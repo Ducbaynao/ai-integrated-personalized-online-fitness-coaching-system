@@ -1,0 +1,305 @@
+{
+  "schemaVersion": "pilot-3class-v3-receipt-v1",
+  "generatedAtUtc": "2026-12-01T21:06:02.462379+00:00",
+  "v2ManifestFile": "pilot-3class-manifest-v2-dev.json",
+  "v2ManifestSha256": "27d318d4608db1c3d3520fade45e6a6bcc108298728312c3fb787b7527aff2eb",
+  "askProvisionalManifestFile": "ask-candidates-provisional.json",
+  "askProvisionalManifestSha256": "42361c56487a16b83b873bad862f1558cde99e4df9ff81ab951ea2d1bf994b8b",
+  "reviewedCsvFile": "pilot-3class-ask-reviewed.csv",
+  "reviewedCsvSha256": "0e15a46c1f2fd45df64eae17c1c384524c6e36af37ba2045698c81af42584ff6",
+  "v3ManifestFile": "pilot-3class-manifest-v3-dev.json",
+  "v3ManifestSha256": "78f5e36b5c764603faf3d165797a74ec9e3a976147c3889db2b15133a4e7ba53",
+  "diskImagesVerifiedCount": 24,
+  "duplicateChecks": {
+    "duplicateImageSha256AfterMerge": 0,
+    "duplicateSourceGroupsAfterMerge": 0
+  },
+  "excludedCases": [
+    {
+      "case_id": "p3ask-012",
+      "source_group": "asksrc_012_000078-frame-at-0m3s_jpg",
+      "image_sha256": "55d220ec6a16063461c50ef3e0f1ba3cc3b6ff7eb2eeae0e394182523f358ef7",
+      "protected_uri": "D2/train/000078-frame-at-0m3s_jpg.rf.0bca5e3ac490969aed284e41d6f130c9.jpg",
+      "heuristic_reason_tag": "TINY_SUBJECT_BBOX",
+      "user_decision": "UNCERTAIN",
+      "user_confirmed_label": "AMBIGUOUS:reviewer_uncertain",
+      "user_confirmed_evaluability": "AMBIGUOUS",
+      "include_in_pilot": "NO",
+      "reviewer_note": ""
+    }
+  ],
+  "counts": {
+    "totalCases": 105,
+    "uniqueSourceGroups": 105,
+    "uniqueImageSha256": 105,
+    "supportedTotal": 66,
+    "supportedByClass": {
+      "plank": 14,
+      "push-up": 23,
+      "squat": 29
+    },
+    "outOfScopeTotal": 39,
+    "outOfScopeByLabel": {
+      "OUT_OF_SCOPE:crunches": 7,
+      "OUT_OF_SCOPE:jumping_jacks": 6,
+      "OUT_OF_SCOPE:lunge": 9,
+      "OUT_OF_SCOPE:side_plank": 15,
+      "OUT_OF_SCOPE:standing": 1,
+      "OUT_OF_SCOPE:superman": 1
+    },
+    "askTotal": 0,
+    "excludedFromAskReviewCount": 1
+  },
+  "askAdditionsByStatusAndLabel": {
+    "OUT_OF_SCOPE|OUT_OF_SCOPE:crunches": 1,
+    "OUT_OF_SCOPE|OUT_OF_SCOPE:lunge": 1,
+    "SUPPORTED|plank": 1,
+    "SUPPORTED|push-up": 7,
+    "SUPPORTED|squat": 13
+  },
+  "changeHistory": [
+    {
+      "case_id": "p3ask-001",
+      "source_group": "asksrc_001_00000360_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "plank",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-002",
+      "source_group": "asksrc_002_000004-frame-at-0m3s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-003",
+      "source_group": "asksrc_003_1-32_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "OUT_OF_SCOPE:lunge",
+      "pilot_status": "OUT_OF_SCOPE",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-004",
+      "source_group": "asksrc_004_2_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-005",
+      "source_group": "asksrc_005_crunches-16432605673x2_j",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "OUT_OF_SCOPE:crunches",
+      "pilot_status": "OUT_OF_SCOPE",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-006",
+      "source_group": "asksrc_006_youtube-159_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-007",
+      "source_group": "asksrc_007_000026-frame-at-0m2s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-008",
+      "source_group": "asksrc_008_000052-frame-at-0m1s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-009",
+      "source_group": "asksrc_009_000055-frame-at-0m2s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-010",
+      "source_group": "asksrc_010_000063-frame-at-0m2s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-011",
+      "source_group": "asksrc_011_000067-frame-at-0m7s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-012",
+      "source_group": "asksrc_012_000078-frame-at-0m3s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "AMBIGUOUS:reviewer_uncertain",
+      "user_decision": "UNCERTAIN",
+      "include_in_pilot": "NO",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-013",
+      "source_group": "asksrc_013_000024-frame-at-0m3s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-014",
+      "source_group": "asksrc_014_000054-frame-at-0m2s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-015",
+      "source_group": "asksrc_015_frame_0006_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-016",
+      "source_group": "asksrc_016_frame_0009_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-017",
+      "source_group": "asksrc_017_frame_0010_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-018",
+      "source_group": "asksrc_018_frame_0019_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-019",
+      "source_group": "asksrc_019_-_20241017134118_png_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-020",
+      "source_group": "asksrc_020_-_20241017134250_png_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-021",
+      "source_group": "asksrc_021_youtube-336_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-022",
+      "source_group": "asksrc_022_youtube-638_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "push-up",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-023",
+      "source_group": "asksrc_023_000080-frame-at-0m3s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    },
+    {
+      "case_id": "p3ask-024",
+      "source_group": "asksrc_024_000081-frame-at-0m3s_jpg",
+      "from_label": "AMBIGUOUS:needs_ask_review",
+      "to_label": "squat",
+      "pilot_status": "SUPPORTED",
+      "user_decision": "EDIT_LABEL",
+      "include_in_pilot": "YES",
+      "actual_changed": true
+    }
+  ],
+  "warnings": [
+    "askTotal = 0: dataset has ZERO ASK cases — CANNOT evaluate or claim ASK clarification capability.",
+    "DEV_ONLY (train/ sources, single-reviewer user confirmation, trainProvenanceStatus=UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST); NOT independent holdout."
+  ]
+}

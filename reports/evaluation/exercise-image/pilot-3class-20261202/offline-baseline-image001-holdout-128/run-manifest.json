@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "pilot-3class-run-manifest-v1",
+  "runId": "pilot-3class-offline-image001-3class-pilot-holdout-r1-128-20261202",
+  "generatedAtUtc": "2026-12-02T18:30:13.821688+00:00",
+  "arm": "B_3CLASS_RAW_NO_THRESHOLD",
+  "manifestFile": "pilot-3class-manifest-holdout-r1-128.json",
+  "manifestVersion": "3class-pilot-holdout-r1-128",
+  "manifestSha256": "e9ddb3bd48951ec0d0308ec812a288d996904cd05809084f1449f4f1302fcf81",
+  "verifiedDiskImagesCount": 128,
+  "taxonomyVersion": "IMAGE-001-3class-pilot-v1",
+  "modelVersion": "IMAGE-001",
+  "modelSha256": "d03ac6524cf19d48c79c0fc16cce6e226c0d23ac1d4a085d0f2602230f483507",
+  "device": "cpu",
+  "pythonVersion": "3.12.10",
+  "adapterLoadCount": 1,
+  "adapterLoadMs": 2460.322,
+  "totalWallMs": 2694.835,
+  "thresholdApplied": null,
+  "renormalizedOver3Classes": false,
+  "paidApiCalled": false,
+  "splitScope": "DEV_ONLY (not independent holdout; do not generalize to real user traffic)",
+  "trainProvenanceStatus": "UNKNOWN_NO_IMAGE001_TRAIN_MANIFEST"
+}
