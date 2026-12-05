@@ -14,9 +14,10 @@ import { Platform } from 'react-native';
  */
 export function resolveApiBaseUrl(
   envUrl: string | undefined = process.env.EXPO_PUBLIC_API_BASE_URL,
-  platformOS: typeof Platform.OS = Platform.OS
+  platformOS: typeof Platform.OS = Platform.OS,
+  webUrl: string | undefined = process.env.EXPO_PUBLIC_WEB_API_BASE_URL
 ): string {
-  const trimmed = envUrl?.trim();
+  const trimmed = (platformOS === 'web' ? webUrl?.trim() || envUrl : envUrl)?.trim();
   if (trimmed && (trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
     const sanitized = trimmed.replace(/\/+$/, '');
     if (platformOS === 'web') {
