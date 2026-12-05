@@ -8,15 +8,16 @@ import type {
 } from '../types/trainerApplication.ts'
 
 export const trainerApplicationApi = {
-  getApplications: (params?: { status?: string; page?: number; size?: number }) => {
+  getApplications: (params?: { status?: string; page?: number; size?: number; q?: string }, signal?: AbortSignal) => {
     const searchParams = new URLSearchParams()
     if (params?.status) searchParams.set('status', params.status)
+    if (params?.q?.trim()) searchParams.set('q', params.q.trim())
     if (params?.page !== undefined) searchParams.set('page', params.page.toString())
     if (params?.size !== undefined) searchParams.set('size', params.size.toString())
 
     const query = searchParams.toString()
     const path = `/admin/trainer-applications${query ? `?${query}` : ''}`
-    return apiRequest<AdminTrainerApplicationPageResponse>(path)
+    return signal ? apiRequest<AdminTrainerApplicationPageResponse>(path, { signal }) : apiRequest<AdminTrainerApplicationPageResponse>(path)
   },
 
   getApplicationDetail: (applicationId: string) =>

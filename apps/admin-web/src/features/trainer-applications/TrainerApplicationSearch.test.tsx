@@ -1,0 +1,42 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { TrainerApplicationListPage } from './TrainerApplicationListPage.tsx'
+import { trainerApplicationApi } from '../../services/trainerApplicationApi.ts'
+import type { AdminTrainerApplicationPageResponse } from '../../types/trainerApplication.ts'
+vi.mock('../../services/trainerApplicationApi.ts', () => ({ trainerApplicationApi: { getApplications: vi.fn() } }))
+const page = (name: string): AdminTrainerApplicationPageResponse => ({ items: [{ id: name, trainerId: name, trainerName: name, status: 'PENDING' } as never], page: 0, size: 15, totalItems: 31, totalPages: 3 })
+function setup() {
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><TrainerApplicationListPage /></MemoryRouter></QueryClientProvider>)
+}
+function search(value: string) {
+  fireEvent.change(screen.getByLabelText('Tên hoặc email người nộp'), { target: { value } })
+  fireEvent.submit(screen.getByRole('form', { name: 'Bộ lọc hồ sơ HLV' }))
+}
+beforeEach(() => vi.resetAllMocks())
+it('searches on the server with trimmed query, resets page for search/status and clears all filters', async () => {
+  vi.mocked(trainerApplicationApi.getApplications).mockResolvedValue(page('Ứng viên synthetic'))
+  setup(); await screen.findByText('Ứng viên synthetic')
+  fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
+  await waitFor(() => expect(trainerApplicationApi.getApplications).toHaveBeenLastCalledWith({ page: 1, size: 15, status: 'ALL' }, expect.any(AbortSignal)))
+  search('  ứng viên@example.test  ')
+  await waitFor(() => expect(trainerApplicationApi.getApplications).toHaveBeenLastCalledWith({ page: 0, size: 15, status: 'ALL', q: 'ứng viên@example.test' }, expect.any(AbortSignal)))
+  fireEvent.change(screen.getByLabelText('Lọc theo trạng thái'), { target: { value: 'VERIFIED' } })
+  await waitFor(() => expect(trainerApplicationApi.getApplications).toHaveBeenLastCalledWith({ page: 0, size: 15, status: 'VERIFIED', q: 'ứng viên@example.test' }, expect.any(AbortSignal)))
+  fireEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc' }))
+  await waitFor(() => expect(screen.getByLabelText('Tên hoặc email người nộp')).toHaveValue(''))
+  expect(screen.getByLabelText('Lọc theo trạng thái')).toHaveValue('ALL')
+})
+it('ignores a late result for a previous submitted search even when transport ignores cancellation', async () => {
+  let resolveOld!: (p: AdminTrainerApplicationPageResponse) => void
+  vi.mocked(trainerApplicationApi.getApplications).mockResolvedValueOnce(page('Ban đầu'))
+    .mockImplementationOnce(() => new Promise(resolve => { resolveOld = resolve }))
+    .mockResolvedValueOnce(page('Kết quả mới'))
+  setup(); await screen.findByText('Ban đầu')
+  search('old'); await waitFor(() => expect(trainerApplicationApi.getApplications).toHaveBeenCalledTimes(2))
+  search('new'); await screen.findByText('Kết quả mới')
+  await act(async () => resolveOld(page('Kết quả cũ')))
+  expect(screen.queryByText('Kết quả cũ')).not.toBeInTheDocument()
+  expect(screen.getByText('Kết quả mới')).toBeInTheDocument()
+})

@@ -243,6 +243,52 @@ class AdminTrainerApplicationIntegrationTest {
     // --- Tests ---
 
     @Test
+    void searchesWholeQueueByNameOrEmailBeforePaginationAndCombinesStatus() throws Exception {
+        UUID admin = createActiveUser("search-admin@example.test");
+        assignRole(admin, "ADMIN");
+        UUID last = null;
+        for (int n = 0; n < 18; n++) {
+            UUID trainer = createActiveUser("search-target" + n + "@example.test");
+            createTrainerProfile(trainer, "search-target" + n, TrainerVerificationStatus.PENDING);
+            if (n >= 16) jdbcTemplate.update("UPDATE fitness.users SET display_name = ? WHERE id = ?", "HLV Tìm Kiếm 100%_", trainer);
+            last = createApplication(trainer, n == 17 ? TrainerVerificationStatus.VERIFIED : TrainerVerificationStatus.PENDING,
+                    Instant.now().minus(30 - n, ChronoUnit.HOURS));
+        }
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
+                        .param("status", "ALL").param("q", "  SEARCH-TARGET17@EXAMPLE.TEST  ").param("size", "15"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(1)))
+                .andExpect(jsonPath("$.items[0].id", is(last.toString())));
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
+                        .param("status", "ALL").param("q", "tìm kiếm").param("size", "1").param("page", "1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(2)))
+                .andExpect(jsonPath("$.totalPages", is(2))).andExpect(jsonPath("$.items[0].id", is(last.toString())));
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
+                        .param("status", "PENDING").param("q", "%_"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(1)));
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
+                        .param("status", "ALL").param("q", "   "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(18)));
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin)).param("q", "' OR 1=1 --"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(0)));
+    }
+
+    @Test
+    void searchRetainsPermissionAndBounds() throws Exception {
+        UUID admin = createActiveUser("search-limits@example.test");
+        assignRole(admin, "ADMIN");
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin)).param("q", "x".repeat(201)))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin)).param("q", "test").param("size", "101"))
+                .andExpect(status().isBadRequest());
+        UUID outsider = createActiveUser("search-outsider@example.test");
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(userJwt(outsider)).param("q", "test"))
+                .andExpect(status().isForbidden());
+        revokeRole(admin, "ADMIN");
+        mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin)).param("q", "test"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("1. Admin hợp lệ xem pending applications (default queue PENDING, deterministic sorting submitted_at ASC, id ASC)")
     void getApplications_admin_defaultsToPendingQueueSorted() throws Exception {
         UUID adminId = createActiveUser("admin@example.com");
