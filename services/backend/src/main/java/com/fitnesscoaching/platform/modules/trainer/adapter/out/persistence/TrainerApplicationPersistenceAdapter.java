@@ -194,6 +194,37 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     }
 
     @Override
+    public List<TrainerApplication> findApplications(TrainerVerificationStatus status, String search, long offset, int limit) {
+        var parameters = searchParameters(status, search).addValue("limit", limit).addValue("offset", offset);
+        var apps = namedParameterJdbcTemplate.query("SELECT a.* " + searchFrom(status)
+                + " ORDER BY a.submitted_at ASC, a.id ASC LIMIT :limit OFFSET :offset", parameters, applicationRowMapper);
+        return apps.isEmpty() ? List.of() : populateAttachmentsBatch(apps);
+    }
+
+    @Override
+    public long countApplications(TrainerVerificationStatus status, String search) {
+        Long count = namedParameterJdbcTemplate.queryForObject("SELECT count(*) " + searchFrom(status),
+                searchParameters(status, search), Long.class);
+        return count == null ? 0L : count;
+    }
+
+    private String searchFrom(TrainerVerificationStatus status) {
+        // Literal, case-insensitive substring search; '%' and '_' are not wildcards.
+        return """
+                FROM fitness.trainer_applications a
+                JOIN fitness.users u ON u.id = a.trainer_id
+                WHERE (strpos(lower(u.display_name), lower(:search)) > 0
+                    OR strpos(lower(u.email::text), lower(:search)) > 0)
+                """ + (status == null ? "" : " AND a.status = CAST(:status AS fitness.trainer_verification_state)");
+    }
+
+    private MapSqlParameterSource searchParameters(TrainerVerificationStatus status, String search) {
+        var parameters = new MapSqlParameterSource("search", search);
+        if (status != null) parameters.addValue("status", status.name());
+        return parameters;
+    }
+
+    @Override
     public int updateDecision(
             UUID applicationId,
             TrainerVerificationStatus newStatus,

@@ -56,12 +56,14 @@ export function ExerciseImage({ exerciseId, mediaId, compact = false }: { exerci
 export function ExerciseMediaPanel({ exercise, initialFile }: { exercise: AdminExerciseDetail; initialFile?: File }) {
   const client = useQueryClient()
   const [savedVersion, setSavedVersion] = useState(exercise.version)
-  const version = Math.max(exercise.version, savedVersion)
+  const [retryVersion, setRetryVersion] = useState<number>()
+  const version = retryVersion ?? Math.max(exercise.version, savedVersion)
   const [file, setFile] = useState<File | undefined>(initialFile)
   const [variation, setVariation] = useState(exercise.variations[0]?.id ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [message, setMessage] = useState<string>()
+  const [readbackError, setReadbackError] = useState(false)
   const lock = useRef(false)
   const request = useRef<AbortController | undefined>(undefined)
   const mounted = useRef(true)
@@ -76,9 +78,12 @@ export function ExerciseMediaPanel({ exercise, initialFile }: { exercise: AdminE
       else await exerciseMediaApi.upload(exercise.id, variation, version, file!, request.current.signal)
       if (!mounted.current) return
       setSavedVersion(version + 1); setFile(undefined); setMessage(remove ? 'Đã gỡ liên kết ảnh. Tệp lưu trữ được bảo toàn.' : 'Đã quét và lưu ảnh. Có thể tải lại trang để kiểm tra.')
-      await client.invalidateQueries({ queryKey: exerciseQueryKeys.all })
+      setRetryVersion(undefined)
+      try { await client.invalidateQueries({ queryKey: exerciseQueryKeys.all }); if (mounted.current) setReadbackError(false) }
+      catch { if (mounted.current) setReadbackError(true) }
     } catch (cause) {
       if (!mounted.current) return
+      if (!(cause instanceof ApiError) || cause.status === 0 || cause.status >= 500) setRetryVersion(version)
       setError(cause instanceof ApiError && cause.status === 409 ? 'Bài tập đã thay đổi. Tệp vẫn được giữ; tải lại chi tiết trước khi thử lại.' : errorDescription(cause))
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
@@ -91,14 +96,16 @@ export function ExerciseMediaPanel({ exercise, initialFile }: { exercise: AdminE
         <TechnicalDetails items={[{ label: 'Mã tư liệu', value: item.mediaId }, { label: 'Loại nội dung', value: item.contentType }]} />
       </article>)}</div> : <p className="muted">Chưa có ảnh động tác mẫu.</p>}
     {exercise.status === 'DRAFT' ? <fieldset disabled={busy || query.isPending || query.isError}>
-      <label>Biến thể nhận ảnh<select value={variation} onChange={(e) => setVariation(e.target.value)}>{exercise.variations.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+      <label>Biến thể nhận ảnh<select value={variation} disabled={retryVersion !== undefined} onChange={(e) => setVariation(e.target.value)}>{exercise.variations.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
       {!variation && <p>Cần lưu ít nhất một biến thể trước khi thêm ảnh.</p>}
-      <ExerciseImageInput file={file} onChange={setFile} disabled={busy} />
+      <ExerciseImageInput file={file} onChange={next => { setFile(next); setRetryVersion(undefined); setError(undefined) }} disabled={busy} />
+      {retryVersion !== undefined && <p role="alert">Chưa xác định máy chủ đã lưu hay chưa. Thử lại giữ nguyên phiên bản và tệp của lần gửi trước để tránh ghi trùng. Hãy tải lại và kiểm tra ảnh hiện hành trước khi chủ động chọn tệp cho một thay đổi mới.</p>}
       <div className="inline-actions"><button type="button" disabled={!file || !variation} onClick={() => void submit(false)}>Tải lên và lưu ảnh</button>
         <button type="button" className="button-secondary" disabled={!query.data?.some((m) => m.variationId === variation)} onClick={() => void submit(true)}>Gỡ ảnh của biến thể</button></div>
     </fieldset> : <p className="muted">Ảnh chỉ được thay hoặc gỡ trong bản nháp. Bài tập đã phát hành giữ tư liệu hiện có.</p>}
     {busy && <div role="status"><progress aria-label="Đang tải, quét và lưu ảnh" /><p>Đang tải, quét và lưu ảnh…</p></div>}
     {error && <div role="alert">{error}<button type="button" className="button-secondary" onClick={() => void client.fetchQuery({ queryKey: exerciseQueryKeys.detail(exercise.id), queryFn: () => getAdminExerciseDetail(exercise.id), staleTime: 0 }).then((latest) => { if (mounted.current) { setSavedVersion(latest.version); setError(undefined) } }).catch((cause) => { if (mounted.current) setError(errorDescription(cause)) })}>Tải lại chi tiết</button></div>}
     {message && <p role="status">{message}</p>}
+    {readbackError && <div role="alert">Ảnh đã được lưu/gỡ nhưng chưa làm mới dữ liệu. Chỉ tải lại, không gửi lại thay đổi.<button type="button" onClick={() => void client.invalidateQueries({ queryKey: exerciseQueryKeys.all }).then(() => { if (mounted.current) setReadbackError(false) }).catch(() => {})}>Tải lại tư liệu</button></div>}
   </section>
 }
