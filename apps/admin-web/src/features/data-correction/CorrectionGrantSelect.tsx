@@ -2,9 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import { privilegedAccessApi } from '../../services/supportModerationAuditApi.ts'
 import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
 import { formatAdminDate } from '../../components/adminPresentation.ts'
-export function CorrectionGrantSelect({ value, onChange, targetUserId, caseId, disabled = false }: { value: string; onChange: (id: string) => void; targetUserId?: string; caseId: string; disabled?: boolean }) {
+// This only narrows the choices. The server revalidates the grant on every command.
+function matchesTargetType(scopeJson: string | null, targetType: string): boolean {
+ if (!scopeJson?.trim()) return true
+ try {
+  const scope: unknown = JSON.parse(scopeJson)
+  if (scope === null) return true
+  if (typeof scope !== 'object' || Array.isArray(scope)) return false
+  const matches = (value: unknown) => typeof value === 'string' && ['*', 'ALL', targetType.toUpperCase()].includes(value.trim().toUpperCase())
+  return Object.entries(scope).every(([key, value]) => {
+   if (key === 'targetType') return matches(value)
+   if (key === 'domains' || key === 'targetTypes') return Array.isArray(value) && value.every(item => typeof item === 'string') && value.some(matches)
+   return false
+  })
+ } catch { return false }
+}
+export function CorrectionGrantSelect({ value, onChange, targetUserId, caseId, targetType, disabled = false }: { value: string; onChange: (id: string) => void; targetUserId?: string; caseId: string; targetType: string; disabled?: boolean }) {
  const query = useQuery({ queryKey: ['my-active-correction-grants'], queryFn: privilegedAccessApi.getActiveCorrectionRequests, retry: false })
- const grants = query.data?.filter(g => g.currentlyActive && g.purpose === 'DATA_CORRECTION' && (!caseId || !g.relatedSupportCaseId || g.relatedSupportCaseId === caseId) && (!targetUserId || g.targetUserId === targetUserId)) ?? []
+ const grants = query.data?.filter(g => g.currentlyActive && g.purpose === 'DATA_CORRECTION' && matchesTargetType(g.accessScopeJson, targetType) && (!caseId || !g.relatedSupportCaseId || g.relatedSupportCaseId === caseId) && (!targetUserId || g.targetUserId === targetUserId)) ?? []
  return <div className="page-stack"><label>Quyền hiệu chỉnh đang hiệu lực<select value={grants.some(g=>g.id===value) ? value : ''} disabled={disabled || query.isPending || query.isError} required onChange={e=>onChange(e.target.value)}><option value="">Chọn quyền của bạn</option>{grants.map(g=><option key={g.id} value={g.id}>{g.targetUserName || 'Chưa có tên đối tượng'} · {g.supportCaseNumber || (g.relatedSupportCaseId ? 'Đã gắn phiếu hỗ trợ' : 'Không gắn phiếu riêng')} · Hết hạn {formatAdminDate(g.expiresAt)}</option>)}</select></label>
  {query.isPending ? <p role="status">Đang tải quyền hiệu chỉnh…</p> : query.isError ? <QueryErrorPanel title="Không tải được quyền hiệu chỉnh" error={query.error} onRetry={()=>void query.refetch()} /> : !grants.length ? <p>Chưa có quyền hiệu chỉnh còn hiệu lực phù hợp. Tạo quyền theo đúng đối tượng và phiếu hỗ trợ trước.</p> : <p className="muted">Chỉ liệt kê quyền của bạn; máy chủ kiểm lại phạm vi và hạn sử dụng khi xem trước và áp dụng.</p>}</div>
 }

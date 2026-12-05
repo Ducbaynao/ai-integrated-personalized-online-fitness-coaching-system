@@ -118,7 +118,7 @@ export function DataCorrectionEditorPage() {
             <h2>1. Phạm vi hiệu chỉnh</h2>
             <div className="form-grid">
               <SupportCaseSelect value={caseId} onChange={id => { setCaseId(id); setGrant(''); setPreview(null); setPassword('') }} disabled={busy} />
-              <CorrectionGrantSelect value={grant} onChange={id => { setGrant(id); setPreview(null); setPassword('') }} targetUserId={kind === 'USER_PROFILE' ? target : undefined} caseId={caseId} disabled={busy} />
+              <CorrectionGrantSelect value={grant} onChange={id => { setGrant(id); setPreview(null); setPassword('') }} targetUserId={kind === 'USER_PROFILE' ? target : undefined} caseId={caseId} targetType={kind} disabled={busy} />
               <label className="form-field">
                 Loại dữ liệu
                 <select value={kind} onChange={(e) => { setKind(e.target.value); setTarget(''); setGrant('') }}>
