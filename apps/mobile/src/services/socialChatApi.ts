@@ -3,7 +3,7 @@ export interface SocialPerson { id: string; displayName: string }
 export interface SocialConnection { id: string; person: SocialPerson; status: string; incoming: boolean; blockedByMe: boolean; version: number }
 export interface SocialThread { id: string; kind: 'DIRECT' | 'GROUP'; title: string; members: SocialPerson[]; sendAllowed: boolean; updatedAt: string; lastMessage: string | null; unread: number }
 export interface SocialMessage { contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean; id: string; senderId: string | null; senderName: string; body: string; sentAt: string; readCount: number; recipientCount: number }
-export interface SocialPage<T> { items: T[]; page: number; hasMore: boolean }
+export interface SocialPage<T> { items: T[]; page: number; hasMore: boolean; nextCursor?: string | null }
 function options(live: () => boolean) { const b = getAuthSessionBinding(); return { expectedAuthEpoch: b.authEpoch, expectedCapabilityEpoch: b.capabilityEpoch, shouldContinue: live }; }
 function read<T>(path: string, live: () => boolean) { return request<T>('/social-chat' + path, options(live)); }
 function write<T>(path: string, body: unknown, live: () => boolean) { return request<T>('/social-chat' + path, { ...options(live), method: 'POST', body, retryOn401: false }); }
@@ -14,7 +14,11 @@ export const socialChatApi = {
   decide: (id: string, body: { action: string; expectedVersion: number; commandKey: string }, live: () => boolean) => write<SocialConnection>(`/connections/${id}/decision`, body, live),
   qr: (live: () => boolean) => write<{ publicCode: string; qrUri: string }>('/qr', {}, live),
   resolve: (raw: string, live: () => boolean) => write<SocialPerson>('/qr/resolve', { raw }, live),
-  threads: (page: number, live: () => boolean) => read<SocialPage<SocialThread>>('/threads?page=' + page, live),
+  threads: (pageOrParams: number | { page?: number; cursor?: string | null }, live: () => boolean) => {
+    const page = typeof pageOrParams === 'number' ? pageOrParams : (pageOrParams.page ?? 0);
+    const cursor = typeof pageOrParams === 'number' ? null : (pageOrParams.cursor ?? null);
+    return read<SocialPage<SocialThread>>('/threads?page=' + page + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), live);
+  },
   thread: (id: string, live: () => boolean) => read<SocialThread>('/threads/' + id, live),
   open: (body: { userId: string; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/direct', body, live),
   group: (body: { title: string; memberIds: string[]; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/group', body, live),

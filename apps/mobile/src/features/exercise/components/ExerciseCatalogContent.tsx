@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { iconSize, layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { typography } from '@/design-system/tokens/typography';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -79,8 +80,9 @@ function CatalogSkeleton({ colors }: { colors: ReturnType<typeof getSemanticColo
 
 export interface ExerciseCatalogContentProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   backLabel: string;
+  headerMode?: 'stacked' | 'compact-inline';
   onBack: () => void;
   renderExercise: (exercise: ExerciseCatalogItem, isDark: boolean) => ReactElement | null;
   listExtraData?: unknown;
@@ -92,6 +94,7 @@ export function ExerciseCatalogContent({
   title,
   subtitle,
   backLabel,
+  headerMode = 'stacked',
   onBack,
   renderExercise,
   listExtraData,
@@ -150,19 +153,35 @@ export function ExerciseCatalogContent({
 
   const header = (
     <View testID="exercise-catalog-header" style={styles.headerContent}>
-      <View style={styles.titleRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={backLabel}
-          onPress={onBack}
-          style={styles.backButton}>
-          <Text style={[styles.backText, { color: colors.primary }]}>‹ {backLabel}</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
-          {title}
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
-      </View>
+      {headerMode === 'compact-inline' ? (
+        <View style={styles.inlineHeaderRow}>
+          <Pressable
+            testID="exercise-catalog-back"
+            accessibilityRole="button"
+            accessibilityLabel={backLabel || 'Quay lại'}
+            onPress={onBack}
+            style={styles.inlineBackButton}>
+            <AppIcon name="back" size={iconSize.medium} color={colors.primary} />
+          </Pressable>
+          <Text accessibilityRole="header" style={[styles.inlineTitle, { color: colors.textPrimary }]}>
+            {title}
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.titleRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={backLabel}
+            onPress={onBack}
+            style={styles.backButton}>
+            <Text style={[styles.backText, { color: colors.primary }]}>‹ {backLabel}</Text>
+          </Pressable>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
+            {title}
+          </Text>
+          {subtitle ? <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text> : null}
+        </View>
+      )}
       <SearchAndFilterBar
         value={search}
         onChangeText={setSearch}
@@ -338,6 +357,14 @@ const styles = StyleSheet.create({
   headerContent: { paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.lg },
   standaloneHeader: { paddingHorizontal: layout.mobileScreenPadding },
   titleRow: { gap: spacing.xs },
+  inlineHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  inlineBackButton: {
+    minWidth: layout.minimumTouchTarget,
+    minHeight: layout.minimumTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inlineTitle: { ...typography.h2, flex: 1 },
   backButton: { minHeight: layout.minimumTouchTarget, alignSelf: 'flex-start', justifyContent: 'center' },
   backText: { ...typography.label },
   title: { ...typography.h1 },

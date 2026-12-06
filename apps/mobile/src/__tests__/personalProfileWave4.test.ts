@@ -1,4 +1,14 @@
-import { createPersonalSaveIntent, executePersonalSave, personalDraft, personalInitials, personalProfileApi, validatePersonalDraft } from '@/features/student/personalProfileData';
+import {
+  createPersonalSaveIntent,
+  executePersonalSave,
+  hasSocialLinksChanged,
+  isValidSocialUrl,
+  personalDraft,
+  personalInitials,
+  personalProfileApi,
+  validatePersonalDraft,
+  validateSocialLinksDraft,
+} from '@/features/student/personalProfileData';
 import { StudentProfileResponse } from '@/types/student';
 import { request } from '@/services/apiClient';
 
@@ -57,5 +67,32 @@ describe('personal profile real PATCH and retry boundaries', () => {
     const guard = () => true;
     await personalProfileApi.updateName('An', guard);
     expect(request).toHaveBeenCalledWith('/users/me', { method: 'PATCH', requiresAuth: true, body: { displayName: 'An' }, shouldContinue: guard });
+  });
+  it('validates https domain-scoped social URLs and detects social draft diffs', () => {
+    expect(isValidSocialUrl('', 'zalo')).toBe(true);
+    expect(isValidSocialUrl('https://zalo.me/0901234567', 'zalo')).toBe(true);
+    expect(isValidSocialUrl('http://zalo.me/0901234567', 'zalo')).toBe(false);
+    expect(isValidSocialUrl('https://evil.example/0901234567', 'zalo')).toBe(false);
+    expect(isValidSocialUrl('https://user:pass@www.facebook.com/test', 'facebook')).toBe(false);
+    expect(isValidSocialUrl('https://www.instagram.com/fit.user', 'instagram')).toBe(true);
+    expect(
+      validateSocialLinksDraft({
+        zaloUrl: 'https://zalo.me/123',
+        facebookUrl: 'https://fb.example.com/nope',
+        instagramUrl: '',
+      }),
+    ).toContain('Facebook');
+    expect(
+      hasSocialLinksChanged(
+        { zaloUrl: ' https://zalo.me/123 ', facebookUrl: '', instagramUrl: '' },
+        { zaloUrl: 'https://zalo.me/123', facebookUrl: null, instagramUrl: null },
+      ),
+    ).toBe(false);
+    expect(
+      hasSocialLinksChanged(
+        { zaloUrl: '', facebookUrl: 'https://www.facebook.com/a', instagramUrl: '' },
+        { zaloUrl: null, facebookUrl: null, instagramUrl: null },
+      ),
+    ).toBe(true);
   });
 });

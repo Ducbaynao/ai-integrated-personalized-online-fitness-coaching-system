@@ -1,33 +1,302 @@
 /** Ephemeral design only. No storage or domain write is performed by this module. */
-export type PlannerExercise = { id: string; name: string; sets: string; kind: 'reps' | 'seconds'; count: string; load: string };
-export type PlannerMeal = { name: string; food: string; time: string; kcal: string };
+export type PlannerExerciseSource = 'CATALOG' | 'CUSTOM';
+export type PlannerExercise = {
+  id: string;
+  name: string;
+  sets: string;
+  kind: 'reps' | 'seconds';
+  count: string;
+  load: string;
+  time?: string;
+  source?: PlannerExerciseSource;
+  itemId?: string;
+  order?: number;
+};
+export type PlannerMeal = {
+  name: string;
+  food: string;
+  time: string;
+  kcal: string;
+  itemId?: string;
+  order?: number;
+};
 export type PlannerDayDraft = { title: string; workoutTime: string; exercises: PlannerExercise[]; meals: PlannerMeal[] };
+
 export function emptyPlannerDay(): PlannerDayDraft {
   return { title: '', workoutTime: '', exercises: [], meals: ['Bữa sáng', 'Bữa trưa', 'Bữa tối'].map(name => ({ name, food: '', time: '', kcal: '' })) };
 }
+
+export function emptyTemplatePlannerDay(): PlannerDayDraft {
+  return { title: '', workoutTime: '', exercises: [], meals: [] };
+}
+
+let fallbackSeq = 0;
+function nextFallbackId(prefix: string): string {
+  fallbackSeq += 1;
+  return `${prefix}-${fallbackSeq}`;
+}
+
+export function normalizeTemplateDay(
+  day?: PlannerDayDraft,
+  generateId: () => string = () => nextFallbackId('planner-item')
+): PlannerDayDraft {
+  if (!day) return emptyTemplatePlannerDay();
+  const exercises = (day.exercises ?? []).map((row, index) => ({
+    ...row,
+    time: row.time ?? '',
+    source: row.source ?? (row.id ? 'CATALOG' : 'CUSTOM'),
+    itemId: row.itemId && row.itemId.trim() ? row.itemId : generateId(),
+    order: typeof row.order === 'number' && row.order >= 0 ? row.order : index,
+  }));
+  const baseOrder = exercises.reduce((max, row) => Math.max(max, row.order ?? 0), -1) + 1;
+  const meals = (day.meals ?? [])
+    .filter(meal => Boolean(meal.food.trim() || meal.time || meal.kcal))
+    .map((meal, index) => ({
+      ...meal,
+      itemId: meal.itemId && meal.itemId.trim() ? meal.itemId : generateId(),
+      order: typeof meal.order === 'number' && meal.order >= 0 ? meal.order : baseOrder + index,
+    }));
+  return {
+    title: day.title ?? '',
+    workoutTime: day.workoutTime ?? '',
+    exercises,
+    meals,
+  };
+}
+
+export function nextPlannerOrder(day: PlannerDayDraft): number {
+  const exerciseMax = day.exercises.reduce((max, row, index) => Math.max(max, row.order ?? index), -1);
+  const mealMax = day.meals.reduce((max, row, index) => Math.max(max, row.order ?? day.exercises.length + index), -1);
+  return Math.max(exerciseMax, mealMax) + 1;
+}
+
+export type TemplateTimelineEntry =
+  | { kind: 'exercise'; itemId: string; order: number; time: string; exercise: PlannerExercise }
+  | { kind: 'meal'; itemId: string; order: number; time: string; meal: PlannerMeal };
+
+export function buildTemplateTimeline(day: PlannerDayDraft): TemplateTimelineEntry[] {
+  const entries: TemplateTimelineEntry[] = [
+    ...day.exercises.map((exercise, index) => ({
+      kind: 'exercise' as const,
+      itemId: exercise.itemId || `exercise-${index}`,
+      order: typeof exercise.order === 'number' ? exercise.order : index,
+      time: (exercise.time ?? '').trim(),
+      exercise,
+    })),
+    ...day.meals.map((meal, index) => ({
+      kind: 'meal' as const,
+      itemId: meal.itemId || `meal-${index}`,
+      order: typeof meal.order === 'number' ? meal.order : day.exercises.length + index,
+      time: (meal.time ?? '').trim(),
+      meal,
+    })),
+  ];
+  return entries.sort((a, b) => {
+    const aTimed = TIME_PATTERN.test(a.time);
+    const bTimed = TIME_PATTERN.test(b.time);
+    if (aTimed !== bTimed) return aTimed ? -1 : 1;
+    if (aTimed && bTimed && a.time !== b.time) return a.time.localeCompare(b.time);
+    return a.order - b.order;
+  });
+}
+
 export function plannerDraftKey(actor: string, capability: string, authEpoch: number, capabilityEpoch: number, recipient: string, date: string) {
   return JSON.stringify([actor, capability, authEpoch, capabilityEpoch, recipient, date]);
 }
-export function validatePlannerDay(day: PlannerDayDraft): string | null {
-  if (!day.title.trim()) return 'Nhập tên kế hoạch.';
-  if (day.workoutTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(day.workoutTime)) return 'Giờ tập cần có dạng HH:mm.';
-  for (const row of day.exercises) {
-    if (!row.id || !row.name.trim()) return 'Chọn bài từ danh mục.';
-    if (!/^[1-9]\d*$/.test(row.sets) || !/^[1-9]\d*$/.test(row.count)) return 'Số hiệp và số lần/giây phải là số nguyên dương.';
-    if (row.load && (!/^\d+(?:[.,]\d+)?$/.test(row.load) || !Number.isFinite(Number(row.load.replace(',', '.'))))) return 'Tạ phải là số không âm hoặc để trống.';
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const POSITIVE_INT_PATTERN = /^[1-9]\d{0,3}$/;
+const NUMBER_PATTERN = /^\d+(?:[.,]\d+)?$/;
+
+export function validatePlannerExercise(row: PlannerExercise): string | null {
+  const source: PlannerExerciseSource = row.source ?? (row.id ? 'CATALOG' : 'CUSTOM');
+  if (source === 'CATALOG' && !row.id) return 'Chọn bài từ thư viện.';
+  if (source === 'CUSTOM' && row.id) return 'Bài tự nhập không được gắn mã danh mục.';
+  if (!row.name.trim()) return 'Nhập tên bài tập.';
+  const time = (row.time ?? '').trim();
+  if (time && !TIME_PATTERN.test(time)) return 'Giờ tập cần có dạng HH:mm.';
+  const sets = row.sets.trim();
+  if (sets && !POSITIVE_INT_PATTERN.test(sets)) {
+    return 'Số hiệp phải là số nguyên dương hoặc để trống.';
   }
-  for (const meal of day.meals) {
-    if (meal.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(meal.time)) return `${meal.name}: giờ cần có dạng HH:mm.`;
-    if (meal.kcal && (!/^\d+(?:[.,]\d+)?$/.test(meal.kcal) || !Number.isFinite(Number(meal.kcal.replace(',', '.'))))) return `${meal.name}: calo không hợp lệ.`;
+  const count = row.count.trim();
+  if (count && !POSITIVE_INT_PATTERN.test(count)) {
+    return 'Số lần hoặc thời gian phải là số nguyên dương hoặc để trống.';
+  }
+  const load = row.load.trim();
+  if (load && (!NUMBER_PATTERN.test(load) || !Number.isFinite(Number(load.replace(',', '.'))))) {
+    return 'Tạ phải là số không âm hoặc để trống.';
   }
   return null;
 }
+
+export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
+  const sets = exercise.sets.trim();
+  const count = exercise.count.trim();
+  const load = exercise.load.trim();
+  const unit = exercise.kind === 'seconds' ? 'giây' : 'lần';
+  const parts: string[] = [];
+  if (sets && count) {
+    parts.push(`${sets} hiệp × ${count} ${unit}`);
+  } else if (sets) {
+    parts.push(`${sets} hiệp`);
+  } else if (count) {
+    parts.push(`${count} ${unit}`);
+  }
+  if (load) {
+    parts.push(`${load} kg`);
+  }
+  return parts.length ? parts.join(' · ') : 'Chưa nhập thông số';
+}
+
+function timelineEntryLabel(entry: TemplateTimelineEntry): string {
+  if (entry.kind === 'exercise') {
+    return `bài tập "${entry.exercise.name.trim() || 'chưa đặt tên'}"`;
+  }
+  return `bữa ăn "${entry.meal.name.trim() || 'chưa đặt tên'}"`;
+}
+
+export function findDuplicateTimeConflict(
+  day: PlannerDayDraft,
+  candidateTime: string,
+  excludeItemId?: string
+): string | null {
+  const normalized = candidateTime.trim();
+  if (!TIME_PATTERN.test(normalized)) return null;
+  for (const entry of buildTemplateTimeline(day)) {
+    if (excludeItemId && entry.itemId === excludeItemId) continue;
+    if (entry.time === normalized) {
+      return `Giờ ${normalized} đang được dùng bởi ${timelineEntryLabel(entry)}. Hãy chọn giờ khác.`;
+    }
+  }
+  return null;
+}
+
+export function findFirstDuplicateTimeError(day: PlannerDayDraft): string | null {
+  const seen = new Map<string, TemplateTimelineEntry>();
+  for (const entry of buildTemplateTimeline(day)) {
+    if (!TIME_PATTERN.test(entry.time)) continue;
+    const first = seen.get(entry.time);
+    if (!first) {
+      seen.set(entry.time, entry);
+      continue;
+    }
+    return `Giờ ${entry.time} bị trùng giữa ${timelineEntryLabel(first)} và ${timelineEntryLabel(entry)}. Hãy chọn giờ khác.`;
+  }
+  return null;
+}
+
+export type TemplateDayValidationErrors = {
+  items: Record<string, string>;
+  exercises: Record<number, string>;
+  meals: Record<number, string>;
+  firstMessage: string | null;
+};
+
+export function validatePlannerMeal(meal: PlannerMeal): string | null {
+  if (!meal.name.trim()) return 'Nhập tên hoặc chọn loại bữa ăn.';
+  if (meal.time && !TIME_PATTERN.test(meal.time)) return 'Giờ ăn cần có dạng HH:mm.';
+  if (meal.kcal && (!NUMBER_PATTERN.test(meal.kcal) || !Number.isFinite(Number(meal.kcal.replace(',', '.'))))) {
+    return 'Kcal dự kiến phải là số không âm hoặc để trống.';
+  }
+  if (!meal.food.trim() && !meal.time && !meal.kcal) {
+    return 'Nhập món ăn hoặc chọn giờ cho bữa ăn.';
+  }
+  if (meal.kcal && !meal.food.trim()) {
+    return 'Nhập món ăn cho bữa có kcal.';
+  }
+  return null;
+}
+
+export function validateTemplateDayDetails(day: PlannerDayDraft): TemplateDayValidationErrors {
+  const items: Record<string, string> = {};
+  const exercises: Record<number, string> = {};
+  const meals: Record<number, string> = {};
+  let firstMessage: string | null = null;
+
+  const exerciseIndexById = new Map<string, number>();
+  day.exercises.forEach((row, index) => {
+    const itemId = row.itemId || `exercise-${index}`;
+    exerciseIndexById.set(itemId, index);
+    const error = validatePlannerExercise(row) ?? (!(row.time ?? '').trim() ? 'Chọn giờ cho bài tập.' : null);
+    if (error) {
+      exercises[index] = error;
+      items[itemId] = error;
+      if (!firstMessage) firstMessage = error;
+    }
+  });
+
+  const mealIndexById = new Map<string, number>();
+  day.meals.forEach((meal, index) => {
+    const itemId = meal.itemId || `meal-${index}`;
+    mealIndexById.set(itemId, index);
+    const error = validatePlannerMeal(meal) ?? (!meal.time.trim() ? 'Chọn giờ cho bữa ăn.' : null);
+    if (error) {
+      meals[index] = error;
+      items[itemId] = error;
+      if (!firstMessage) firstMessage = error;
+    }
+  });
+
+  const seenTimes = new Map<string, TemplateTimelineEntry>();
+  for (const entry of buildTemplateTimeline(day)) {
+    if (!TIME_PATTERN.test(entry.time)) continue;
+    const first = seenTimes.get(entry.time);
+    if (!first) {
+      seenTimes.set(entry.time, entry);
+      continue;
+    }
+    const conflictForSecond = `Giờ ${entry.time} bị trùng với ${timelineEntryLabel(first)}. Hãy đổi giờ khác.`;
+    if (!items[entry.itemId]) {
+      items[entry.itemId] = conflictForSecond;
+    }
+    if (entry.kind === 'exercise') {
+      const idx = exerciseIndexById.get(entry.itemId);
+      if (idx !== undefined && !exercises[idx]) exercises[idx] = conflictForSecond;
+    } else {
+      const idx = mealIndexById.get(entry.itemId);
+      if (idx !== undefined && !meals[idx]) meals[idx] = conflictForSecond;
+    }
+    if (!items[first.itemId]) {
+      items[first.itemId] = `Giờ ${entry.time} bị trùng với ${timelineEntryLabel(entry)}. Hãy đổi giờ khác.`;
+    }
+    if (first.kind === 'exercise') {
+      const idx = exerciseIndexById.get(first.itemId);
+      if (idx !== undefined && !exercises[idx]) exercises[idx] = items[first.itemId];
+    } else {
+      const idx = mealIndexById.get(first.itemId);
+      if (idx !== undefined && !meals[idx]) meals[idx] = items[first.itemId];
+    }
+    if (!firstMessage) firstMessage = conflictForSecond;
+  }
+
+  return { items, exercises, meals, firstMessage };
+}
+
+export function validatePlannerDay(day: PlannerDayDraft): string | null {
+  if (!day.title.trim()) return 'Nhập tên kế hoạch.';
+  if (day.workoutTime && !TIME_PATTERN.test(day.workoutTime)) return 'Giờ tập cần có dạng HH:mm.';
+  for (const row of day.exercises) {
+    const error = validatePlannerExercise(row);
+    if (error) return error;
+  }
+  for (const meal of day.meals) {
+    if (!meal.name.trim()) return 'Nhập tên hoặc chọn loại bữa ăn.';
+    if (meal.time && !TIME_PATTERN.test(meal.time)) return `${meal.name}: giờ cần có dạng HH:mm.`;
+    if (meal.kcal && (!NUMBER_PATTERN.test(meal.kcal) || !Number.isFinite(Number(meal.kcal.replace(',', '.'))))) {
+      return `${meal.name}: calo không hợp lệ.`;
+    }
+  }
+  return findFirstDuplicateTimeError(day);
+}
+
 function dayNumber(value: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Ngày không hợp lệ.');
   const timestamp = Date.parse(value + 'T00:00:00Z');
   if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) throw new Error('Ngày không hợp lệ.');
   return timestamp / 86400000;
 }
+
 /** Snapshot preview preserves day offsets; it never assigns or reschedules anything. */
 export function rebasePlannerPreview(days: Record<string, PlannerDayDraft>, destination: string): Record<string, PlannerDayDraft> {
   const dates = Object.keys(days).sort();

@@ -94,7 +94,7 @@ export function TrainerApplicationListPage() {
                 {data.items.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <strong>{app.trainerName ?? 'Chưa có tên người nộp'}</strong>
+                      <strong>{app.fullName ?? app.trainerName ?? 'Chưa có tên người nộp'}</strong>
                     </td>
                     <td>
                       <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>

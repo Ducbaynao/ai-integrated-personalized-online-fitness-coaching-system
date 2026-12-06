@@ -14,10 +14,21 @@ import {
   requiresStudentOnboarding,
   requiresTrainerOnboarding,
   resolveActiveCapability,
+  resolveInitialCapability,
 } from '@/features/auth/routeGuard';
 import { CurrentUserResponse, RoleCode } from '@/types/auth';
 
 describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
+  it('selects the initial workspace from server profiles without granting coaching authority', () => {
+    expect(resolveInitialCapability(null)).toBeNull();
+    expect(resolveInitialCapability(createUser(false, false))).toBeNull();
+    expect(resolveInitialCapability(createUser(true, false))).toBe('STUDENT');
+    expect(resolveInitialCapability(createUser(false, true, true))).toBe('TRAINER');
+    expect(resolveInitialCapability(createUser(true, true, false))).toBe('STUDENT');
+    expect(resolveInitialCapability(createUser(true, true, true))).toBe('TRAINER');
+    expect(resolveInitialCapability(createUser(false, true, false))).toBeNull();
+    expect(getAuthenticatedHomeRoute(createUser(false, true, false))).toBe('/(onboarding)/student');
+  });
   const createUser = (
     hasStudentProfile: boolean,
     hasTrainerProfile: boolean = false,
@@ -71,7 +82,7 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
 
   // Scenario 3: Trainer-only
   it('Scenario 3: Trainer-only -> returns TRAINER, getAuthenticatedHomeRoute returns /(app), canAccessMainApp returns true', () => {
-    const user = createUser(false, true);
+    const user = createUser(false, true, true);
     expect(resolveActiveCapability(user)).toBe('TRAINER');
     expect(getAuthenticatedHomeRoute(user)).toBe('/(app)');
     expect(canAccessMainApp(user)).toBe(true);

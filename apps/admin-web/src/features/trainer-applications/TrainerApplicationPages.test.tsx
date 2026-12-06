@@ -343,5 +343,101 @@ describe('Trainer Application Pages', () => {
       expect(createObjectURLMock).toHaveBeenCalledWith(mockBlob)
       expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:http://localhost/dummy')
     })
+
+    it('renders structured applicant personal, experience, and certificate title snapshot sections', async () => {
+      vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue({
+        ...mockAppPending,
+        fullName: 'Nguyễn Ngọc Anh',
+        dateOfBirth: '1998-06-15',
+        gender: 'FEMALE',
+        contactEmail: 'ngocanh.pt@example.com',
+        contactPhone: '0901234567',
+        yearsExperience: 4.5,
+        specialties: 'Tăng cơ, giảm mỡ',
+        bio: 'Chuyên thiết kế giáo án cá nhân hóa.',
+        achievements: 'Chứng nhận NASM',
+        certificateTitle: 'NASM-CPT',
+      })
+
+      render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <MemoryRouter initialEntries={['/trainer-applications/app-pending-1234-5678-90ab']}>
+            <Routes>
+              <Route path="/trainer-applications/:applicationId" element={<TrainerApplicationDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText('01 · Thông tin cá nhân ứng viên')).toBeInTheDocument()
+      })
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Nguyễn Ngọc Anh' })).toBeInTheDocument()
+      expect(screen.getByText('Nguyễn Ngọc Anh', { selector: 'dd' })).toBeInTheDocument()
+      expect(screen.getByText('Nữ')).toBeInTheDocument()
+      expect(screen.getByText('ngocanh.pt@example.com')).toBeInTheDocument()
+      expect(screen.getByText('0901234567')).toBeInTheDocument()
+      expect(screen.getByText('4.5 năm')).toBeInTheDocument()
+      expect(screen.getByText('Tăng cơ, giảm mỡ')).toBeInTheDocument()
+      expect(screen.getByText('NASM-CPT')).toBeInTheDocument()
+    })
+
+    it('renders labeled identity verification documents (front, back, face) without relying on certificateTitle', async () => {
+      vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue({
+        ...mockAppPending,
+        fullName: 'Nguyễn Ngọc Anh',
+        certificateTitle: null,
+        documentMediaIds: ['doc-front', 'doc-back', 'doc-face'],
+      })
+      vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([
+        {
+          id: 'doc-front',
+          originalFilename: 'cccd-front.jpg',
+          contentType: 'image/jpeg',
+          sizeBytes: 120000,
+          scanStatus: 'CLEAN',
+          documentType: 'ID_CARD_FRONT',
+          downloadUrl: '/api/v1/admin/trainer-applications/app-pending-1234-5678-90ab/documents/doc-front/download',
+          createdAt: '2026-12-06T00:00:00Z',
+        },
+        {
+          id: 'doc-back',
+          originalFilename: 'cccd-back.jpg',
+          contentType: 'image/jpeg',
+          sizeBytes: 115000,
+          scanStatus: 'CLEAN',
+          documentType: 'ID_CARD_BACK',
+          downloadUrl: '/api/v1/admin/trainer-applications/app-pending-1234-5678-90ab/documents/doc-back/download',
+          createdAt: '2026-12-06T00:00:01Z',
+        },
+        {
+          id: 'doc-face',
+          originalFilename: 'face-capture.jpg',
+          contentType: 'image/jpeg',
+          sizeBytes: 98000,
+          scanStatus: 'CLEAN',
+          documentType: 'FACE_CAPTURE',
+          downloadUrl: '/api/v1/admin/trainer-applications/app-pending-1234-5678-90ab/documents/doc-face/download',
+          createdAt: '2026-12-06T00:00:02Z',
+        },
+      ])
+
+      render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <MemoryRouter initialEntries={['/trainer-applications/app-pending-1234-5678-90ab']}>
+            <Routes>
+              <Route path="/trainer-applications/:applicationId" element={<TrainerApplicationDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText('Mặt trước căn cước')).toBeInTheDocument()
+      })
+      expect(screen.getByText('Mặt sau căn cước')).toBeInTheDocument()
+      expect(screen.getByText('Ảnh khuôn mặt')).toBeInTheDocument()
+    })
   })
 })

@@ -8,6 +8,13 @@ export type AppDestinationRoute =
   | '/(onboarding)/student'
   | '/(onboarding)/trainer';
 
+/** Choose the workspace from server approval/eligibility, never a saved device choice. */
+export function resolveInitialCapability(user: CurrentUserResponse | null): ActiveCapability | null {
+  if (user?.capabilities?.hasTrainerProfile && user.capabilities.canCoach) return 'TRAINER';
+  if (user?.capabilities?.hasStudentProfile) return 'STUDENT';
+  return null;
+}
+
 /**
  * Pure resolver determining the active capability based on user's profile states
  * and optionally a preferred or persisted capability choice.
@@ -49,9 +56,13 @@ export function resolveActiveCapability(
 /**
  * Resolves the appropriate destination route for an authenticated user.
  * - If user has neither Student nor Trainer profile -> redirect to purpose selection (/(onboarding)/select)
- * - If user has at least one active profile -> redirect to main app (/(app))
+ * - A trainer awaiting approval needs a Student Profile to use the Student workspace.
+ * - A Student or eligible Trainer can enter the main app.
  */
 export function getAuthenticatedHomeRoute(user: CurrentUserResponse | null): AppDestinationRoute {
+  if (user && !resolveInitialCapability(user) && user.capabilities?.hasTrainerProfile) {
+    return '/(onboarding)/student';
+  }
   if (user && !user.capabilities?.hasStudentProfile && !user.capabilities?.hasTrainerProfile) {
     return '/(onboarding)/select';
   }
@@ -60,11 +71,10 @@ export function getAuthenticatedHomeRoute(user: CurrentUserResponse | null): App
 
 /**
  * Returns true if the user has active access to the main application
- * (has either Student Profile or Trainer Profile).
+ * (has a Student Profile or an eligible Trainer Profile).
  */
 export function canAccessMainApp(user: CurrentUserResponse | null): boolean {
-  if (!user) return false;
-  return Boolean(user.capabilities?.hasStudentProfile || user.capabilities?.hasTrainerProfile);
+  return resolveInitialCapability(user) !== null;
 }
 
 /**

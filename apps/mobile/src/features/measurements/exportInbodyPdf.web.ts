@@ -1,8 +1,10 @@
 import { SavedInbodyData } from './inbodySavedData';
-import { generateSavedInbodyPdf } from './inbodyPdf';
-import { loadInbodyFonts } from './inbodyFont';
 
 export async function exportInbodyPdf(data: SavedInbodyData, isCurrent: () => boolean): Promise<'exported' | 'cancelled' | 'unsupported'> {
+  const [{ loadInbodyFonts }, { generateSavedInbodyPdf }] = await Promise.all([
+    import('./inbodyFont'),
+    import('./inbodyPdf'),
+  ]);
   const fonts = await loadInbodyFonts(isCurrent);
   if (!fonts) return 'cancelled';
   const bytes = await generateSavedInbodyPdf(data, fonts[0], fonts[1]);

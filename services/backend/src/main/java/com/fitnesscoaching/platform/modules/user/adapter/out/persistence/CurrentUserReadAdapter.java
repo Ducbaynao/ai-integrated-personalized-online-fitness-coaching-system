@@ -43,7 +43,7 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
     public Optional<CurrentUserView> findCurrentUserById(UUID userId) {
         String userSql = """
                 SELECT id, email, display_name, status, preferred_locale, timezone,
-                       email_verified_at, created_at, phone_number
+                       email_verified_at, created_at, phone_number, avatar_media_id
                 FROM fitness.users
                 WHERE id = ?
                 """;
@@ -63,6 +63,7 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
                     Timestamp createdTs = rs.getTimestamp("created_at");
                     Instant createdAt = createdTs != null ? createdTs.toInstant() : null;
                     String phoneNumber = rs.getString("phone_number");
+                    UUID avatarMediaId = rs.getObject("avatar_media_id", UUID.class);
 
                     return new BaseUserData(
                             id,
@@ -73,7 +74,8 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
                             timezone,
                             emailVerifiedAt,
                             createdAt,
-                            phoneNumber
+                            phoneNumber,
+                            avatarMediaId
                     );
                 },
                 userId
@@ -165,7 +167,8 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
                 roles,
                 permissions,
                 capabilities,
-                settings
+                settings,
+                user.avatarMediaId()
         ));
     }
 
@@ -204,6 +207,7 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
             String timezone,
             Instant emailVerifiedAt,
             Instant createdAt,
-            String phoneNumber
+            String phoneNumber,
+            UUID avatarMediaId
     ) {}
 }

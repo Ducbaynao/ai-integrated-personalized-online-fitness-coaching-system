@@ -1,8 +1,20 @@
 package com.fitnesscoaching.platform.modules.user.application.port.in;
-import java.util.List;import java.util.UUID;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 /** Minimal identity projection for social discovery; no profile/health/email disclosure. */
 public interface SocialIdentityQuery {
  record Person(UUID id,String displayName) {}
  List<Person> search(String query);
  Person person(UUID id);
+ default Map<UUID, Person> persons(Collection<UUID> ids) {
+  if (ids == null || ids.isEmpty()) return Map.of();
+  Map<UUID, Person> map = new LinkedHashMap<>();
+  for (UUID id : ids) {
+   if (id != null && !map.containsKey(id)) map.put(id, person(id));
+  }
+  return map;
+ }
 }

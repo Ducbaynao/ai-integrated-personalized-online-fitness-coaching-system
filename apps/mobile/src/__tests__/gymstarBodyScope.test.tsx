@@ -1,7 +1,9 @@
 import React from 'react';
+import { Text } from 'react-native';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BodyMap } from '@/features/measurements/BodyMap';
+import { BodyMap, computeBmi } from '@/features/measurements/BodyMap';
+import { MeasurementsScreen } from '@/features/measurements/MeasurementsScreen';
 import { StudentTabShellProvider } from '@/features/daily-diary/StudentTabShellContext';
 import { measurementApi } from '@/services/measurementApi';
 import { MetricRuler } from '@/features/measurements/MetricRuler';
@@ -13,10 +15,10 @@ jest.mock('@/features/measurements/exportInbodyPdf', () => ({ exportInbodyPdf: j
 const mockBinding = { authEpoch: 1, capabilityEpoch: 1 };
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ ...mockBinding }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'synthetic-body-owner', capabilities: { hasStudentProfile: true } }, activeCapability: 'STUDENT' }) }));
-jest.mock('@/services/measurementApi', () => ({ measurementApi: { recordMeasurement: jest.fn(), getMeasurements: jest.fn() } }));
+jest.mock('@/services/measurementApi', () => ({ measurementApi: { recordMeasurement: jest.fn(), getMeasurements: jest.fn(), deleteMeasurement: jest.fn() } }));
 jest.mock('@/features/measurements/BodyFigure', () => ({ BodyFigure: () => null }));
 jest.mock('@/features/measurements/useBodySnapshot', () => ({ ...jest.requireActual('@/features/measurements/useBodySnapshot'), useBodySnapshot: () => ({
-  catalog: { isPending: false, isError: false }, definitions: [{ code: 'WEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'KG', validMin: 20, validMax: 500 }, { code: 'HEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'CM', validMin: 50, validMax: 260 }], queries: [{ isPending: false, isError: false }, { isPending: false, isError: false }], rows: { WEIGHT: { metricCode: 'WEIGHT', numericValue: 72, unitCode: 'KG', validationStatus: 'VALID', measuredAt: '2026-12-01T00:00:00Z' } }, value: () => null, prefix: ['body-snapshot', 'synthetic-body-owner', 1, 1],
+  catalog: { isPending: false, isError: false }, definitions: [{ code: 'WEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'KG', validMin: 20, validMax: 500 }, { code: 'HEIGHT', valueType: 'NUMERIC', defaultUnitCode: 'CM', validMin: 50, validMax: 260 }], queries: [{ isPending: false, isError: false }, { isPending: false, isError: false }], rows: { WEIGHT: { id: 'meas-weight-1', metricCode: 'WEIGHT', numericValue: 72, unitCode: 'KG', validationStatus: 'VALID', measuredAt: '2026-12-01T00:00:00Z', sourceName: 'Student manual entry' } }, value: (code: string) => (code === 'WEIGHT' ? 72 : null), prefix: ['body-snapshot', 'synthetic-body-owner', 1, 1],
 }) }));
 it('settles a single write after leaving the retained tab and does not leave the returning owner busy', async () => {
   let resolve!: (value: unknown) => void;
@@ -33,7 +35,29 @@ it('settles a single write after leaving the retained tab and does not leave the
   expect(tree.root.findByProps({ testID: 'weight-ruler' }).props.accessibilityState.disabled).toBe(false);
   renderer.act(() => tree.unmount()); client.clear();
 });
+
+it('renders locked single-metric journal in strict read-only mode with scoped empty state', async () => {
+  (measurementApi.getMetricDefinitions as jest.Mock) = jest.fn().mockResolvedValue([
+    { code: 'CALF_CIRCUMFERENCE', displayName: 'Calf Circumference', valueType: 'NUMERIC', defaultUnitCode: 'CM', defaultUnitSymbol: 'cm', isActive: true },
+  ]);
+  (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [], hasMore: false });
+  let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => {
+    tree = renderer.create(<MeasurementsScreen initialMetricCode="CALF_CIRCUMFERENCE" metricLocked />);
+  });
+  expect(measurementApi.getMeasurements).toHaveBeenCalledWith(
+    expect.objectContaining({ metricCode: 'CALF_CIRCUMFERENCE' }),
+    expect.any(Object),
+  );
+  const texts = tree.root.findAllByType(Text).map(n => Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')).join(' ');
+  expect(texts).toContain('Nhật ký bắp chân');
+  expect(texts).toContain('Chưa có nhật ký số đo này');
+  expect(tree.root.findAllByProps({ testID: 'add-measurement-btn' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'filter-all' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
+});
 it('does not request another history page or retry under a new session', async () => {
+  (measurementApi.getMeasurements as jest.Mock).mockClear();
   let resolve!: (value: unknown) => void;
   (measurementApi.getMeasurements as jest.Mock).mockReturnValue(new Promise(done => { resolve = done; }));
   const captured = { ...mockBinding };
@@ -52,16 +76,37 @@ it('a failed release writes once, restores the server reading and never claims s
   const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
   const ruler = () => tree.root.findByProps({ testID: 'weight-ruler' });
-  const event = (pageX: number) => ({ nativeEvent: { pageX, pageY: 100 } });
-  renderer.act(() => { ruler().props.onResponderGrant(event(100)); ruler().props.onResponderMove(event(84)); });
-  expect(ruler().props.accessibilityValue.now).toBe(71);
+  const weightHandlers = () => tree.root.findAllByProps({ testID: 'gesture-detector' }).find(d => d.findAllByProps({ testID: 'weight-ruler' }).length > 0)!.props.__gesture.__handlers;
+  renderer.act(() => { weightHandlers().onStart(); weightHandlers().onUpdate({ translationX: -16, translationY: 0 }); });
+  expect(ruler().props.accessibilityValue.now).toBe(73);
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
-  await renderer.act(async () => { ruler().props.onResponderRelease(); ruler().props.onResponderRelease(); });
+  await renderer.act(async () => { weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); });
   expect(measurementApi.recordMeasurement).toHaveBeenCalledTimes(1);
-  expect(ruler().props.accessibilityValue.text).toBe('Chưa có số đo');
+  expect(ruler().props.accessibilityValue.text).toBe('72 kg');
   expect(JSON.stringify(tree.toJSON())).toContain('Chưa xác định được kết quả lưu');
   expect(ruler().props.accessibilityState.disabled).toBe(true);
   renderer.act(() => tree.unmount()); client.clear();
+});
+
+it('renders locked single-metric journal in strict read-only mode with scoped empty state', async () => {
+  (measurementApi.getMetricDefinitions as jest.Mock) = jest.fn().mockResolvedValue([
+    { code: 'CALF_CIRCUMFERENCE', displayName: 'Calf Circumference', valueType: 'NUMERIC', defaultUnitCode: 'CM', defaultUnitSymbol: 'cm', isActive: true },
+  ]);
+  (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [], hasMore: false });
+  let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => {
+    tree = renderer.create(<MeasurementsScreen initialMetricCode="CALF_CIRCUMFERENCE" metricLocked />);
+  });
+  expect(measurementApi.getMeasurements).toHaveBeenCalledWith(
+    expect.objectContaining({ metricCode: 'CALF_CIRCUMFERENCE' }),
+    expect.any(Object),
+  );
+  const texts = tree.root.findAllByType(Text).map(n => Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')).join(' ');
+  expect(texts).toContain('Nhật ký bắp chân');
+  expect(texts).toContain('Chưa có nhật ký số đo này');
+  expect(tree.root.findAllByProps({ testID: 'add-measurement-btn' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'filter-all' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
 });
 
 it('holds InBody to confirm saved-source export and suppresses the following tap navigation', async () => {
@@ -77,5 +122,93 @@ it('holds InBody to confirm saved-source export and suppresses the following tap
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
   renderer.act(() => { const next = tree.root.findByProps({ accessibilityLabel: 'InBody' }); next.props.onPressIn(); next.props.onPress(); });
   expect(mockBodyPush).toHaveBeenCalledWith('/inbody');
+  expect(tree.root.findByProps({ testID: 'body-bmi-value' }).props.children).toBe('—');
+  const bodyTexts = tree.root.findAllByType(Text).map(n => n.props.children);
+  expect(bodyTexts).toContain('BMI');
+  expect(bodyTexts).not.toContain('BMI · Tự tính');
+  expect(bodyTexts).not.toContain('Trượt rồi thả để lưu · Giữ yên để nhập chính xác');
+  renderer.act(() => tree.root.findByProps({ testID: 'body-bmi-row' }).props.onPress());
+  expect(mockBodyPush).toHaveBeenCalledWith('/measurements');
+  expect(computeBmi(65, 170)?.toFixed(1)).toBe('22.5');
+  expect(computeBmi(null, 170)).toBeNull();
+  expect(computeBmi(65, 0)).toBeNull();
   renderer.act(() => tree.unmount()); client.clear();
+});
+
+it('renders locked single-metric journal in strict read-only mode with scoped empty state', async () => {
+  (measurementApi.getMetricDefinitions as jest.Mock) = jest.fn().mockResolvedValue([
+    { code: 'CALF_CIRCUMFERENCE', displayName: 'Calf Circumference', valueType: 'NUMERIC', defaultUnitCode: 'CM', defaultUnitSymbol: 'cm', isActive: true },
+  ]);
+  (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [], hasMore: false });
+  let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => {
+    tree = renderer.create(<MeasurementsScreen initialMetricCode="CALF_CIRCUMFERENCE" metricLocked />);
+  });
+  expect(measurementApi.getMeasurements).toHaveBeenCalledWith(
+    expect.objectContaining({ metricCode: 'CALF_CIRCUMFERENCE' }),
+    expect.any(Object),
+  );
+  const texts = tree.root.findAllByType(Text).map(n => Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')).join(' ');
+  expect(texts).toContain('Nhật ký bắp chân');
+  expect(texts).toContain('Chưa có nhật ký số đo này');
+  expect(tree.root.findAllByProps({ testID: 'add-measurement-btn' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'filter-all' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
+});
+
+it('streamlines the measurement sheet, opens metric history from header icon, and confirms single-record deletion', async () => {
+  mockBodyPush.mockClear();
+  (measurementApi.deleteMeasurement as jest.Mock).mockClear().mockResolvedValue({ id: 'meas-weight-1', validationStatus: 'REJECTED' });
+  const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
+  renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Nhập chính xác Cân nặng' }).props.onPress());
+
+  const sheetTexts = tree.root.findAllByType(Text).map(n => Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')).join(' ');
+  expect(sheetTexts).not.toContain('Ghi số đo mới');
+  expect(sheetTexts).not.toContain('Student manual entry');
+  expect(sheetTexts).toContain('Đã lưu gần nhất:');
+
+  // Delete confirmation flow
+  renderer.act(() => tree.root.findByProps({ label: 'Xóa' }).props.onPress());
+  const confirmBox = tree.root.findByProps({ testID: 'body-delete-confirm' });
+  const confirmText = confirmBox.findAllByType(Text).map(n => String(n.props.children ?? '')).join(' ');
+  expect(confirmText).toContain('Cân nặng');
+  expect(confirmText).toContain('72 kg');
+
+  // Cancel leaves DB untouched
+  renderer.act(() => tree.root.findByProps({ testID: 'body-delete-cancel' }).props.onPress());
+  expect(measurementApi.deleteMeasurement).not.toHaveBeenCalled();
+
+  // Confirm calls deleteMeasurement once for that record
+  renderer.act(() => tree.root.findByProps({ label: 'Xóa' }).props.onPress());
+  await renderer.act(async () => tree.root.findByProps({ testID: 'body-delete-confirm-btn' }).props.onPress());
+  expect(measurementApi.deleteMeasurement).toHaveBeenCalledTimes(1);
+  expect(measurementApi.deleteMeasurement).toHaveBeenCalledWith('meas-weight-1', expect.objectContaining({ authEpoch: mockBinding.authEpoch, capabilityEpoch: mockBinding.capabilityEpoch }));
+
+  // Reopen and verify history icon routes with metricCode
+  renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Nhập chính xác Cân nặng' }).props.onPress());
+  renderer.act(() => tree.root.findByProps({ testID: 'body-sheet-history' }).props.onPress());
+  expect(mockBodyPush).toHaveBeenCalledWith('/measurements?metricCode=WEIGHT&lockedMetric=1');
+  renderer.act(() => tree.unmount()); client.clear();
+});
+
+it('renders locked single-metric journal in strict read-only mode with scoped empty state', async () => {
+  (measurementApi.getMetricDefinitions as jest.Mock) = jest.fn().mockResolvedValue([
+    { code: 'CALF_CIRCUMFERENCE', displayName: 'Calf Circumference', valueType: 'NUMERIC', defaultUnitCode: 'CM', defaultUnitSymbol: 'cm', isActive: true },
+  ]);
+  (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [], hasMore: false });
+  let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => {
+    tree = renderer.create(<MeasurementsScreen initialMetricCode="CALF_CIRCUMFERENCE" metricLocked />);
+  });
+  expect(measurementApi.getMeasurements).toHaveBeenCalledWith(
+    expect.objectContaining({ metricCode: 'CALF_CIRCUMFERENCE' }),
+    expect.any(Object),
+  );
+  const texts = tree.root.findAllByType(Text).map(n => Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')).join(' ');
+  expect(texts).toContain('Nhật ký bắp chân');
+  expect(texts).toContain('Chưa có nhật ký số đo này');
+  expect(tree.root.findAllByProps({ testID: 'add-measurement-btn' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'filter-all' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
 });

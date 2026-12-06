@@ -18,6 +18,25 @@
 - Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
 - Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
 
+## Messenger refresh — 05/12/2026
+
+ST-19 (`/messages`, `/chat`, `/chat/[conversationId]`) uses the owner's local `fitness-home-prototype/student-messenger.css` and `student-messenger.js` as its visual reference: purple wash, pill search, horizontal participant strip, rounded conversation cards, coach avatar rings and light composer. `MessengerBackground` renders the wash with the existing SVG dependency on native and web; `MessengerAvatar` uses actual participant names, with no invented photo, presence or unread state. Search is accent-insensitive over loaded conversations. Compose opens the existing coaching relationships; QR retains coaching discovery semantics.
+
+Backend conversation identity, attachments, scoped resource sharing, retry command keys, explicit READ and historical read-only access remain authoritative. Loaded messages render chronologically, with incoming/outgoing grouping. Call actions remain disabled; prototype social groups and friendships do not create product authority. Action targets are at least 44px.
+
+Validation: TypeScript, 34 targeted chat tests and Android Metro bundle passed. Browser inspection used the actual screen components rendered with fixture data at 390px; preview icons were substituted, and this does not establish live backend or physical-device/keyboard acceptance.
+
+## Messenger — điều chỉnh owner 06/12/2026
+
+- Chia sẻ giáo án trong hội thoại: dấu cộng → Chia sẻ lịch → chọn giáo án trong Kho giáo án → xem trước bảng đủ 30 ngày → Gửi lịch. Bỏ chọn khoảng ngày và chọn riêng lịch tập/bữa ăn. Tin nhắn hiển thị thẻ giáo án rút gọn, căn phải nếu bản thân gửi và căn trái nếu người khác gửi. Chạm thẻ mới mở bảng lịch đủ 30 ngày với cùng `ScheduleDayCell`/style của kho; bỏ dòng “Kế hoạch · 30 ngày”, chạm ngày để xem `PlannerDaySummary` chỉ đọc; không có kéo, sửa hoặc áp dụng giáo án của người gửi. Snapshot do backend đọc theo chủ sở hữu và phiên bản, giữ nguyên nội dung đã gửi khi nguồn thay đổi; quyền hội thoại/audience/thu hồi vẫn được kiểm tra.
+  Kiểm tra bổ sung: 6 kiểm thử tích hợp PostgreSQL riêng PASS cho quyền nguồn, nguồn đổi, retry, snapshot và thu hồi. Đã quan sát luồng chọn giáo án/bảng đủ 30 ngày/chi tiết bài tập và bữa ăn trên trình duyệt local; không gửi tin vào hội thoại người dùng khi kiểm tra giao diện. Bảng trong tin đã gửi có kiểm thử component, chưa nghiệm thu gửi/nhận trên hai điện thoại thật.
+- Bổ sung cùng ngày: giữ thanh avatar cuộn ngang ngay dưới tìm kiếm, song song với danh sách thẻ dọc. Thanh gồm bạn bè đã chấp nhận và HLV hiện tại; nhãn dưới avatar chỉ hiện từ cuối cùng trong họ tên trên một dòng. Nhãn truy cập và tìm kiếm vẫn dùng đầy đủ họ tên. Tìm kiếm lọc cả thanh avatar và các thẻ, chấm online tiếp tục dùng presence thật. Chạm avatar mở luồng trò chuyện hiện có.
+- `/messages` dùng thẻ dọc cho cả hội thoại hiện có và bạn bè đã chấp nhận nhưng chưa có hội thoại. Một người có direct thread không bị lặp thành thẻ chưa nhắn. Tìm kiếm không phân biệt dấu/chữ hoa, bao gồm tên bạn chưa nhắn, tên hội thoại và người nhận trong các trang đã tải; giữ tải thêm cho lịch sử phân trang.
+- Header chỉ giữ Quét QR và Tạo nhóm chat; bỏ Chọn người trò chuyện ở góc phải. Sheet tạo nhóm không có Quay lại kết nối.
+- QR kết bạn mở thẳng camera sau quyền camera, có QR của tôi, Chọn ảnh QR và X của sheet. QR của tôi đổi qua lại QR cá nhân/camera; bỏ dán mã, Xem người dùng, nút bật/tắt camera và Quay lại kết nối. Kết quả quét vẫn cần người dùng gửi lời mời, không tự kết bạn. Từ chối quyền vẫn chọn ảnh được; background/đóng sheet dừng camera.
+- Chấm xanh góc dưới phải avatar chỉ dùng snapshot presence đã xác thực từ backend. Không suy online từ đăng nhập, lịch sử truy cập hoặc fixture. Heartbeat15s, hết hạn45s; mất kết nối/background/đổi tài khoản xóa ngay chấm xanh phía client. Presence hiện theo tiến trình backend đơn, chưa chia sẻ giữa nhiều instance.
+- Kiểm tra: TypeScript; 33 kiểm thử mobile liên quan và 5 kiểm thử WebSocket backend PASS. Browser local với tài khoản có 10 bạn bè đã kiểm tra thẻ dọc, tìm không dấu, sheet tạo nhóm và chấm xanh thật trên avatar; hai tài khoản thật xác nhận online/offline qua WebSocket. Camera/ảnh QR trên thiết bị thật và viewport360/390/430 chưa được coi là PASS nếu chưa có bằng chứng riêng.
+
 ## Quy tắc chung
 
 Mọi component hỗ trợ nội dung dài, localization, dynamic type và trạng thái disabled. Component nghiệp vụ không được chỉ thể hiện đẹp ở dữ liệu mẫu.
@@ -192,6 +211,32 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 `SavedInbodyExport` owns one frozen saved-data confirmation, duplicate/cancel guards and PDF retry state. Body map tap opens the form; hold400ms opens this confirmation without also opening the form on release. Confirm is inert when source availability or owner scope is lost. InBody history rows are explicitly unsaved drafts (maximum8), separate from saved measurements and excluded from PDF. Native keyboard/share and responsive visual checks remain NOT RUN by the agent.
 ## Modal bổ sung GymStar 3.10
 
+### Expo Go và hàng avatar Tin nhắn — 06/12/2026
+
+`chatPhotoEnvironment.ts` dùng nhận diện native `isRunningInExpoGo()` cùng Constants fallback cho cả composer và picker, tránh lệch nhánh khi `executionEnvironment` thiếu hoặc không phản ánh Expo Go. Trong Expo Go không gọi MediaLibrary permissions/grid, chọn ảnh qua system picker rồi hiển thị preview. Đã xác minh Metro cổng 8081 chạy từ `apps/mobile` của repo; kết quả thiết bị thật cần tải lại app để xác nhận. Avatar hàng ngang tăng riêng từ 46 lên 58, ô chứa rộng 70; avatar trong danh sách dọc giữ 46. Không đổi Avatar mặc định dùng ở các nơi khác.
+
+### Chọn ảnh trong Expo Go — 06/12/2026
+
+`ChatContentComposer` và `InlinePhotoPicker` dùng trình chọn ảnh hệ thống khi `Constants.executionEnvironment` là `StoreClient` (Expo Go), cũng như trên Web. Nút thư viện mở trực tiếp trình chọn khi chưa có ảnh trong bản soạn. Không gọi quyền đọc toàn bộ thư viện hoặc `getAssetsAsync` trong Expo Go; tránh hiển thị lỗi thiếu quyền giả do giới hạn native của Expo Go. Sau chọn, giữ vùng xem trước/thêm/bỏ ảnh và nút Gửi; đóng/mở bảng giữ bản soạn. Hủy chọn không gửi hoặc xóa nội dung soạn. Bản development/standalone vẫn có lưới ảnh nội bộ theo quyền đã cấp. Giới hạn số ảnh, dung lượng, MIME, frozen retry và xác thực upload không đổi. Kết quả picker đến sau khi mất scope được giải phóng và không thêm vào hội thoại khác. Native picker trên điện thoại thật cần người dùng kiểm tra lại; kiểm thử tự động dùng mock.
+
+### Tin nhắn gọn — 06/12/2026
+
+`MessageBubble` dùng chung cho hội thoại HLV, trực tiếp và nhóm: mặc định chỉ nội dung, chạm để hiện/ẩn ngày giờ và trạng thái. Tên người gửi trong nhóm vẫn giữ để phân biệt thành viên. Xem ngày giờ là UI cục bộ, không tự gửi READ receipt; thao tác đánh dấu đã đọc vẫn tường minh trong phần chi tiết mở rộng. Nút xem ảnh/giáo án giữ hành vi mở nội dung, đồng thời hiện metadata ở ô tin nhắn gốc, không bị wrapper che mất thao tác accessibility. Màn xem giáo án không hiển thị dòng người gửi/“Chia sẻ lúc…”; các snapshot loại khác giữ metadata hiện có. Các tệp chính: `features/chat/MessageBubble.tsx`, `ChatScreens.tsx`, `MessengerScreen.tsx`, `ChatContentCard.tsx`; kiểm thử `chatScreens.test.tsx`, `chatContentRead.test.tsx`.
+
+### Trang chủ theo fitness-home-prototype — 05/12/2026
+
+Timeline Trang chủ phân biệt lịch tập bằng thẻ tím hiện có, lịch ăn bằng thẻ vàng nhạt (`dashboard.energySoft`, viền `energyBorder`, tiêu đề/icon `energyText`), cùng bảng màu bữa ăn trong Cá nhân hóa. Giữ nhãn và biểu tượng để phân biệt ngoài màu sắc.
+
+`StudentDailyDiaryHome` đối chiếu HTML/CSS tại `D:\Projects\fitness-home-prototype`: phần đầu tím chuyển màu với safe area cùng màu, hai thẻ biểu đồ nhỏ, điều hướng ngày và một khung Lịch ăn & tập. `HomeScheduleTimeline` ghép bài tập/bữa ăn đã lưu từ Cá nhân hóa với các Workout occurrence còn hiệu lực theo giờ. Dữ liệu bài tập của occurrence tiếp tục đọc đúng phiên bản/session đã lên lịch, không suy từ giáo án hiện tại. Cột giờ nằm trái, thẻ tím nhạt nằm phải, vạch giờ hiện tại chỉ hiện cho hôm nay khi có đủ vị trí/giờ hợp lệ; không biểu thị đã hoàn thành. Giờ cũ chưa đặt được giữ là chưa biết, không gán giờ giả.
+
+Thẻ calo vẫn đọc Actual Food Log và giữ trạng thái thiếu dữ liệu/partial; kcal của bữa ăn trong lịch có nhãn dự kiến và không tự cộng thành lượng ăn thực tế. Trang chủ chỉ xem lịch, không có thao tác ghi/xóa. Giữ luồng popup biểu đồ, chọn ngày, khóa vuốt và tự phân giao diện theo capability. Không thay giao diện Trang chủ HLV trong lượt này. Đã kiểm tra mã nguồn tham chiếu; so sánh ảnh trực tiếp chưa chạy do browser access host không khả dụng với Opera/Chrome.
+
+Lịch tháng Cá nhân hóa giữ nguyên bố cục `ReadOnlyScheduleCalendar`, nhận thêm gesture từ `PersonalPlannerCalendar`. Timeline soạn ngày dùng chung với Kho giáo án qua `PlannerDayEditor` (timeline mode); lịch thật có nút Lưu kế hoạch. Popup xóa dùng chung `TemplateDayDeleteConfirmation`. Nhấc sau 400 ms, giữ mép 700 ms chuyển tháng, thả ngày đã có lịch yêu cầu xác nhận đổi chỗ; thùng rác chỉ xóa sau xác nhận. Ngày đã qua tối lại khi kéo và không nhận lịch thả vào; nhấc từ quá khứ chỉ sao chép sang hôm nay/tương lai, không xóa hoặc đổi chỗ ngày gốc. Thao tác qua hai tháng ghi atomically và giữ nguyên actual logs.
+
+`SavePlannerTemplateButton` cho lưu nhanh ngày 1–30 của tháng đang xem thành giáo án mới với tên và xác nhận. Sau thành công, bản sao lịch thu nhỏ rồi bay vào icon Kho giáo án; bản gốc không bị xóa. Giảm chuyển động theo cài đặt hệ thống; không phát hiệu ứng khi lưu lỗi. Intent/ID được giữ khi thử lại kết quả chưa xác định. Native visual acceptance chưa được kiểm tra trên điện thoại.
+
+Nút lưu nhanh và tiêu đề popup hiển thị “Lưu vào kho”, bỏ dòng mô tả “Lưu ngày 1–30…” trong popup; định dạng lưu không đổi. Khi nhấc lịch, header, danh mục bài tập, nút lưu, vùng đề xuất và số đếm giảm opacity về 0.15 và chặn tương tác nền. Toàn bộ container lịch được nâng zIndex/elevation, giữ thùng rác nền đặc ở trên các phần phía dưới để chữ không chồng lên nhau. Không bọc thêm container quanh hiệu ứng bay để giữ đúng hệ tọa độ của animation.
+
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 
 Coaching/Workout/Execution buttons dùng font UI hệ thống theo reference hiện hành, vùng bấm tối thiểu 44 và nhãn được wrap; busy đồng thời khóa thao tác, kể cả callback được giữ lại. Content supplementary dùng cùng cột handset 440, card trắng và semantic light tokens. Các màn không có HTML riêng là thiết kế bổ sung; chưa xác nhận visual/native khi Browser không truy cập được.
@@ -228,6 +273,8 @@ Tables keep overflow in a named keyboard-focusable region. `ManagedDialog` suppl
 Nutrition uses a provenance table with server search/status/pagination and grouped source, nutrient and portion fields. HLV application rows show display names from the privacy-minimal User directory port. Infrastructure views share one navigation entry and tabbed jobs/delivery/media/health workspace; no pretend retry/cancel.
 
 ### Admin catalog and correction extension — 05/12/2026
+
+Integration 07/12/2026: Trainer application pages retain the new Admin layout, authenticated document preview/download, partial-query retry and review history. Submitted personal/contact and experience snapshots, declared certificate title and identity-document type labels remain available within that layout; submitted full name takes precedence in list/detail headings. Trainer document storage uses the shared binary storage implementation while retaining identity image decoding and minimum 200×200 validation. Browser visual verification of the combined pages remains NOT RUN.
 
 Exercise images use private authenticated reads, static thumbnails, PNG/JPEG content validation, 10 MiB/16 MP limits and clean scanning before association. Create saves a real draft before attaching its selected image; failed upload retries that draft. Only DRAFT media can change with expectedVersion, increment and audit; detaching retains storage assets. Blob URLs are revoked presentation resources, never persistence. GIF is explicitly unsupported.
 

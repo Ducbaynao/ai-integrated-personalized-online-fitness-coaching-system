@@ -75,6 +75,9 @@ class TrainerApplicationControllerUnitTest {
     private com.fitnesscoaching.platform.modules.trainer.application.port.in.UploadTrainerVerificationDocumentUseCase uploadDocumentUseCase;
 
     @MockitoBean
+    private com.fitnesscoaching.platform.modules.trainer.application.port.in.DownloadOwnTrainerVerificationDocumentUseCase downloadOwnDocumentUseCase;
+
+    @MockitoBean
     private org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
 
     private static final UUID USER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");

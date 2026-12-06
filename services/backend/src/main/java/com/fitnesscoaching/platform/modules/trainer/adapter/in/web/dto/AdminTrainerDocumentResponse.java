@@ -11,6 +11,7 @@ public record AdminTrainerDocumentResponse(
         String contentType,
         long sizeBytes,
         String scanStatus,
+        String documentType,
         String downloadUrl,
         Instant createdAt
 ) {
@@ -23,6 +24,7 @@ public record AdminTrainerDocumentResponse(
                 doc.contentType(),
                 doc.sizeBytes(),
                 doc.scanStatus(),
+                doc.documentType(),
                 downloadUrl,
                 doc.createdAt()
         );

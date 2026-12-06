@@ -94,6 +94,17 @@ export const measurementApi = {
   },
 
   /**
+   * Reject/delete a single active measurement while preserving audit and history.
+   */
+  async deleteMeasurement(id: string, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }): Promise<Measurement> {
+    return request<Measurement>(`/measurements/${id}`, {
+      method: 'DELETE',
+      requiresAuth: true,
+      ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
+    });
+  },
+
+  /**
    * List paginated progress photos with date/viewType filters.
    */
   async listProgressPhotos(params?: {

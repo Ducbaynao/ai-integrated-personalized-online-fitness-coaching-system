@@ -155,7 +155,8 @@ public class CurrentUserController {
                         view.settings().measurementSystem(),
                         view.settings().accessibilityPreferences(),
                         view.settings().privacyPreferences()
-                )
+                ),
+                view.avatarMediaId()
         );
     }
 }

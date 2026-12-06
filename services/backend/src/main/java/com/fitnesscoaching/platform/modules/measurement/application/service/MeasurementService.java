@@ -364,6 +364,119 @@ public class MeasurementService {
         }
     }
 
+    public MeasurementResponse deleteMeasurement(UUID actorId, UUID measurementId) {
+        if (actorId == null || measurementId == null) {
+            throw new MeasurementFailure(MeasurementError.VALIDATION_FAILED, "Actor ID and measurement ID must not be null");
+        }
+
+        record DeleteTargetData(
+                UUID studentId,
+                int metricDefId,
+                BigDecimal numericValue,
+                String textValue,
+                Boolean booleanValue,
+                Short unitId,
+                Instant measuredAt,
+                Short sourceId,
+                Short methodId,
+                String notes,
+                UUID supersededById,
+                String validationStatus
+        ) {}
+
+        var rows = jdbc.query("""
+                SELECT student_id, metric_definition_id, numeric_value, text_value, boolean_value,
+                       unit_id, measured_at, source_id, method_id, notes, superseded_by_id, validation_status
+                FROM fitness.measurements
+                WHERE id = :id AND erased_at IS NULL
+                FOR UPDATE
+                """, Map.of("id", measurementId), (rs, rowNum) -> new DeleteTargetData(
+                (UUID) rs.getObject("student_id"),
+                rs.getInt("metric_definition_id"),
+                rs.getBigDecimal("numeric_value"),
+                rs.getString("text_value"),
+                (Boolean) rs.getObject("boolean_value"),
+                parseNullableShort(rs.getObject("unit_id")),
+                rs.getTimestamp("measured_at").toInstant(),
+                parseNullableShort(rs.getObject("source_id")),
+                parseNullableShort(rs.getObject("method_id")),
+                rs.getString("notes"),
+                (UUID) rs.getObject("superseded_by_id"),
+                rs.getString("validation_status")
+        ));
+
+        if (rows.isEmpty()) {
+            throw new MeasurementFailure(MeasurementError.MEASUREMENT_NOT_FOUND, "Measurement not found: " + measurementId);
+        }
+
+        var target = rows.get(0);
+        UUID studentId = target.studentId();
+        accessPolicy.evaluateWriteAccess(actorId, studentId);
+
+        if (target.supersededById() != null || "SUPERSEDED".equalsIgnoreCase(target.validationStatus())) {
+            throw new MeasurementFailure(MeasurementError.MEASUREMENT_CORRECTION_CONFLICT,
+                    "Measurement has already been superseded: " + measurementId);
+        }
+        if ("REJECTED".equalsIgnoreCase(target.validationStatus())) {
+            throw new MeasurementFailure(MeasurementError.MEASUREMENT_CORRECTION_CONFLICT,
+                    "Measurement has already been deleted: " + measurementId);
+        }
+
+        int updated = jdbc.update(
+                """
+                UPDATE fitness.measurements
+                SET validation_status = 'REJECTED'::fitness.measurement_validation_status
+                WHERE id = :id
+                  AND erased_at IS NULL
+                  AND superseded_by_id IS NULL
+                  AND validation_status <> 'REJECTED'::fitness.measurement_validation_status
+                """,
+                Map.of("id", measurementId)
+        );
+        if (updated != 1) {
+            throw new MeasurementFailure(MeasurementError.MEASUREMENT_CORRECTION_CONFLICT,
+                    "Measurement state changed concurrently: " + measurementId);
+        }
+
+        boolean isSelf = actorId.equals(studentId);
+        String prevStatus = target.validationStatus() != null ? target.validationStatus() : "VALID";
+        jdbc.update("""
+                INSERT INTO fitness.measurement_validation_events(
+                    measurement_id, previous_status, new_status, validator_type, validator_user_id, rule_code, reason
+                ) VALUES (
+                    :measurementId, :prevStatus::fitness.measurement_validation_status, 'REJECTED'::fitness.measurement_validation_status,
+                    :validatorType, :validatorUserId, 'USER_DELETE', 'Deleted by user'
+                )
+                """, Map.of(
+                "measurementId", measurementId,
+                "prevStatus", prevStatus,
+                "validatorType", isSelf ? "USER" : "TRAINER",
+                "validatorUserId", actorId
+        ));
+
+        String beforeDataJson = String.format("{\"validationStatus\":\"%s\",\"value\":%s,\"unitId\":%s}",
+                prevStatus,
+                target.numericValue() != null ? target.numericValue().toString() : (target.textValue() != null ? "\"" + target.textValue() + "\"" : "null"),
+                target.unitId() != null ? target.unitId().toString() : "null");
+        String afterDataJson = String.format("{\"validationStatus\":\"REJECTED\",\"value\":%s,\"unitId\":%s}",
+                target.numericValue() != null ? target.numericValue().toString() : (target.textValue() != null ? "\"" + target.textValue() + "\"" : "null"),
+                target.unitId() != null ? target.unitId().toString() : "null");
+
+        auditService.recordAudit(AuditRecord.builder()
+                .actorUserId(actorId)
+                .actorRole(isSelf ? "STUDENT" : "TRAINER")
+                .action("MEASUREMENT_DELETED")
+                .targetType("MEASUREMENT")
+                .targetId(measurementId)
+                .beforeDataJson(beforeDataJson)
+                .afterDataJson(afterDataJson)
+                .metadataJson("{\"ruleCode\":\"USER_DELETE\"}")
+                .occurredAt(Instant.now())
+                .build());
+
+        return fetchMeasurementById(measurementId);
+    }
+
     @Transactional
     public MeasurementPageResponse getHistory(
             UUID actorId,

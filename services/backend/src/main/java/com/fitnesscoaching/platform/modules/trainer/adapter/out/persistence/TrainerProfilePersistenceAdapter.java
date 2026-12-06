@@ -11,7 +11,11 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -91,6 +95,31 @@ public class TrainerProfilePersistenceAdapter implements TrainerProfilePort {
             return Optional.empty();
         }
         return Optional.of(results.get(0));
+    }
+
+    @Override
+    public Map<UUID, TrainerProfile> findByUserIds(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        UUID[] array = userIds.stream().filter(Objects::nonNull).distinct().toArray(UUID[]::new);
+        if (array.length == 0) {
+            return Map.of();
+        }
+        String sql = """
+                SELECT user_id, public_slug, bio, years_experience,
+                       verification_status, verified_at, verified_by,
+                       is_accepting_students, is_active, activity_status,
+                       created_at, updated_at
+                FROM fitness.trainer_profiles
+                WHERE user_id = ANY(?)
+                """;
+        List<TrainerProfile> results = jdbcTemplate.query(sql, rowMapper, (Object) array);
+        Map<UUID, TrainerProfile> map = new LinkedHashMap<>();
+        for (TrainerProfile profile : results) {
+            map.put(profile.userId(), profile);
+        }
+        return map;
     }
 
     @Override

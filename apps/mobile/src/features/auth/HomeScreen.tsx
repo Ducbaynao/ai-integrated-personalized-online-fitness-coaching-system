@@ -4,7 +4,6 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -51,10 +50,6 @@ export function HomeScreen() {
     }
   };
 
-  const isDualRole =
-    Boolean(user?.capabilities?.hasStudentProfile) &&
-    Boolean(user?.capabilities?.hasTrainerProfile);
-
   const canCrossActivateTrainer =
     Boolean(user?.capabilities?.hasStudentProfile) &&
     !user?.capabilities?.hasTrainerProfile;
@@ -75,7 +70,6 @@ export function HomeScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.canvas }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          {isDualRole && <CapabilitySwitcher />}
           <View style={styles.header}>
             <Text accessibilityRole="header" style={[styles.greeting, { color: theme.textPrimary }]}>
               Chào {user?.displayName || 'bạn'}!

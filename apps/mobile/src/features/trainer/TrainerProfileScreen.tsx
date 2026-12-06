@@ -3,7 +3,6 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 import { BodyMap } from '@/features/measurements/BodyMap';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { personalInitials } from '@/features/student/personalProfileData';
 import { StudentLogoutAction } from '@/features/student/StudentLogoutAction';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
@@ -739,7 +738,6 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
           <Text style={[typography.caption, { color: themeColors.textSecondary }]}>Ảnh đại diện và liên kết social chưa được hỗ trợ.</Text>
         </View>
 
-        {user?.capabilities?.hasStudentProfile ? <CapabilitySwitcher isDark={false} /> : <AppButton label="Thêm hồ sơ Học viên" variant="secondary" onPress={() => router.push('/(onboarding)/student' as never)} />}
 
         {successMessage && (
           <View

@@ -685,4 +685,101 @@ class TrainerApplicationServiceUnitTest {
         verify(documentStorageService).deleteFile(keyCaptor.capture());
         assertThat(keyCaptor.getValue()).startsWith("verification-docs/" + TRAINER_ID + "/");
     }
+
+    @Test
+    @DisplayName("uploadDocument: identity image validates pixel dimensions and records collectionSessionId")
+    void uploadDocument_identityImage_validatesDimensionsAndSession() {
+        byte[] bytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
+        when(userAccountStatusQuery.getAccountStatus(TRAINER_ID)).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        when(userRoleQuery.hasActiveRole(TRAINER_ID, "TRAINER")).thenReturn(true);
+        when(documentStorageService.validateAndDetectContentType(bytes, "image/png", "front.png"))
+                .thenReturn("image/png");
+        when(documentStorageService.validateAndReadIdentityImageDimensions(bytes))
+                .thenReturn(new TrainerDocumentStorageService.ImageDimensions(640, 480));
+        when(documentStorageService.scanAndVerifyClean(bytes)).thenReturn("CLEAN");
+        when(documentStorageService.computeSha256(bytes)).thenReturn("hash-front");
+
+        TrainerVerificationDocumentInfo doc = service.uploadDocument(
+                TRAINER_ID, "front.png", "image/png", bytes, "ID_CARD_FRONT", "sess-123");
+
+        assertThat(doc.documentType()).isEqualTo("ID_CARD_FRONT");
+        verify(trainerApplicationPort).saveIdentityUploadSession(
+                eq(doc.id()), eq(TRAINER_ID), eq("ID_CARD_FRONT"), eq("sess-123"), eq(640), eq(480), any());
+    }
+
+    @Test
+    @DisplayName("Submit: rejects identity bundle when collectionSessionId does not match uploaded session")
+    void submitApplication_collectionSessionMismatch_rejected() {
+        UUID frontId = UUID.randomUUID();
+        UUID backId = UUID.randomUUID();
+        UUID faceId = UUID.randomUUID();
+        when(userAccountStatusQuery.getAccountStatus(TRAINER_ID)).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        when(userRoleQuery.hasActiveRole(TRAINER_ID, "TRAINER")).thenReturn(true);
+        when(trainerProfilePort.findByUserId(TRAINER_ID))
+                .thenReturn(Optional.of(createTestProfile(TrainerVerificationStatus.NOT_SUBMITTED, true)));
+        when(trainerApplicationPort.hasActiveApplication(TRAINER_ID)).thenReturn(false);
+        when(mediaQueryPort.allMediaExistOwnedAndClean(List.of(frontId, backId, faceId), TRAINER_ID)).thenReturn(true);
+        when(trainerApplicationPort.findOwnedVerificationMediaMetadata(TRAINER_ID, List.of(frontId, backId, faceId)))
+                .thenReturn(List.of(
+                        new TrainerApplicationPort.OwnedVerificationMediaMetadata(frontId, "image/jpeg", "CLEAN", "h1"),
+                        new TrainerApplicationPort.OwnedVerificationMediaMetadata(backId, "image/jpeg", "CLEAN", "h2"),
+                        new TrainerApplicationPort.OwnedVerificationMediaMetadata(faceId, "image/jpeg", "CLEAN", "h3")
+                ));
+        when(trainerApplicationPort.findIdentityUploadSessions(TRAINER_ID, List.of(frontId, backId, faceId)))
+                .thenReturn(List.of(
+                        new TrainerApplicationPort.IdentityUploadSessionRecord(frontId, TRAINER_ID, "ID_CARD_FRONT", "sess-A", 640, 480),
+                        new TrainerApplicationPort.IdentityUploadSessionRecord(backId, TRAINER_ID, "ID_CARD_BACK", "sess-A", 640, 480),
+                        new TrainerApplicationPort.IdentityUploadSessionRecord(faceId, TRAINER_ID, "FACE_CAPTURE", "sess-B", 640, 480)
+                ));
+
+        SubmitTrainerApplicationCommand command = new SubmitTrainerApplicationCommand(
+                TRAINER_ID,
+                List.of(),
+                List.of(frontId, backId, faceId),
+                null,
+                "Nguyen Ngoc Anh",
+                java.time.LocalDate.of(2000, 5, 10),
+                "FEMALE",
+                "anh@example.com",
+                "0901234567",
+                BigDecimal.valueOf(3),
+                null,
+                null,
+                null,
+                null,
+                "sub-1",
+                frontId,
+                backId,
+                faceId,
+                "sess-A"
+        );
+
+        assertThatThrownBy(() -> service.submitApplication(command))
+                .isInstanceOf(ApplicationValidationException.class)
+                .hasMessageContaining("collection session");
+    }
+
+    @Test
+    @DisplayName("TrainerDocumentStorageService: rejects corrupt or undersized identity images and accepts >= 200x200")
+    void documentStorageService_validatesIdentityImageDimensions() throws Exception {
+        TrainerDocumentStorageService storage = new TrainerDocumentStorageService("", "", "", "", "", 3310, null);
+
+        assertThatThrownBy(() -> storage.validateAndReadIdentityImageDimensions("not-an-image".getBytes()))
+                .isInstanceOf(ApplicationValidationException.class)
+                .hasMessageContaining("decoded");
+
+        java.awt.image.BufferedImage small = new java.awt.image.BufferedImage(120, 120, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream smallOut = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(small, "png", smallOut);
+        assertThatThrownBy(() -> storage.validateAndReadIdentityImageDimensions(smallOut.toByteArray()))
+                .isInstanceOf(ApplicationValidationException.class)
+                .hasMessageContaining("200x200");
+
+        java.awt.image.BufferedImage valid = new java.awt.image.BufferedImage(320, 240, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream validOut = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(valid, "png", validOut);
+        TrainerDocumentStorageService.ImageDimensions dims = storage.validateAndReadIdentityImageDimensions(validOut.toByteArray());
+        assertThat(dims.width()).isEqualTo(320);
+        assertThat(dims.height()).isEqualTo(240);
+    }
 }

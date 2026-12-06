@@ -173,3 +173,29 @@ it('detects magic bytes and uploads exercise images on native File and web fetch
     await tokenStorage.clearTokens();
   }
 });
+
+it('supports cursor pagination on AI conversation summaries and turns while preserving default URLs', async () => {
+  const originalFetch = globalThis.fetch;
+  const fetchMock = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    headers: { get: () => 'application/json' },
+    json: async () => ({ items: [], nextCursor: '2026-12-01T00:00:00Z|c1', hasMore: true, turns: [] }),
+  });
+  globalThis.fetch = fetchMock;
+  try {
+    await tokenStorage.saveTokens('agent-test-access', 'agent-test-refresh');
+    await aiAgentApi.listConversationsPage({ cursor: '2026-12-01T00:00:00Z|c0', limit: 20 });
+    await aiAgentApi.getConversation('conv-1', { cursor: 'conv-1|31', limit: 30 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `${API_BASE_URL}/ai/conversations?cursor=2026-12-01T00%3A00%3A00Z%7Cc0&limit=20`,
+    );
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      `${API_BASE_URL}/ai/conversations/conv-1?cursor=conv-1%7C31&limit=30`,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    await tokenStorage.clearTokens();
+  }
+});

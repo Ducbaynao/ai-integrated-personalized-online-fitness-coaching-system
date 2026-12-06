@@ -25,6 +25,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.Base64;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -749,10 +751,31 @@ class AccountErasureHttpIntegrationTest {
                     'CHAT_ATTACHMENT','PRIVATE','CLEAN')
                 """, media, user);
         jdbc.update("INSERT INTO fitness.message_attachments(message_id,media_id) VALUES (?,?)", message, media);
-        assertThat(jdbc.queryForObject("""
-                SELECT count(*) FROM pg_constraint
-                WHERE contype='f' AND confrelid='fitness.media_files'::regclass
-                """, Integer.class)).isEqualTo(12); // V70 adds ai_conversation_turns.attached_media_id.
+        List<String> actualFkTables = jdbc.queryForList("""
+                SELECT c.relname
+                FROM pg_constraint con
+                JOIN pg_class c ON c.oid = con.conrelid
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE con.contype='f'
+                  AND con.confrelid='fitness.media_files'::regclass
+                  AND n.nspname='fitness'
+                ORDER BY c.relname
+                """, String.class);
+        assertThat(actualFkTables).containsExactlyInAnyOrder(
+                "account_erasure_objects",
+                "ai_conversation_turns",
+                "exercise_media",
+                "food_analysis_requests",
+                "message_attachments",
+                "pose_analysis_sessions",
+                "pose_keypoint_artifacts",
+                "progress_photos",
+                "trainer_certificates",
+                "trainer_identity_upload_sessions",
+                "trainer_verification_documents",
+                "user_report_attachments",
+                "users"
+        );
         String body = mvc.perform(post("/api/v1/account-erasure-requests")
                         .with(jwt().jwt(j -> j.subject(user.toString())))
                         .contentType("application/json")
@@ -760,10 +783,14 @@ class AccountErasureHttpIntegrationTest {
                                 + "\",\"statusKey\":\"" + newStatusKey() + "\"}"))
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
         UUID request = UUID.fromString(new tools.jackson.databind.ObjectMapper()
-                .readTree(body).get("id").asText());
+                .readTree(responseId(body)).get("id").asText());
         assertThat(jdbc.queryForObject("""
                 SELECT status FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
                 """, String.class, request, media)).isEqualTo("PENDING");
+    }
+
+    private static String responseId(String body) {
+        return body;
     }
 
     @Test void objectFailureRemainsRetryableAndTwoWorkersCannotClaimSameRequest() throws Exception {
@@ -1077,6 +1104,247 @@ class AccountErasureHttpIntegrationTest {
                 String.class, second)).isEqualTo("VERIFIED");
         assertThat(jdbc.queryForObject("SELECT status FROM fitness.account_erasure_requests WHERE id=?",
                 String.class, request)).isEqualTo("DOMAIN_REVIEW_PENDING");
+    }
+
+    @Test void trainerIdentityUploadSessionOnlyMediaIsBlockedFromReadAndRetainedWithoutChatDeletion() throws Exception {
+        UUID trainer = UUID.randomUUID(), otherTrainer = UUID.randomUUID();
+        UUID trainerMedia = UUID.randomUUID(), otherMedia = UUID.randomUUID();
+        for (UUID t : new UUID[]{trainer, otherTrainer}) {
+            jdbc.update("""
+                    INSERT INTO fitness.users(id,email,password_hash,display_name,status)
+                    VALUES (?,?,'hash','Identity Trainer','ACTIVE')
+                    """, t, t + "@example.com");
+            jdbc.update("""
+                    INSERT INTO fitness.user_roles(user_id,role_id,assigned_by,assigned_at)
+                    SELECT ?,id,?,clock_timestamp() FROM fitness.roles WHERE code='TRAINER'
+                    """, t, t);
+            jdbc.update("""
+                    INSERT INTO fitness.trainer_profiles(user_id,public_slug,bio,years_experience,is_accepting_students)
+                    VALUES (?,?,'Sensitive bio',4,true)
+                    """, t, "trainer-" + t);
+        }
+        jdbc.update("""
+                INSERT INTO fitness.media_files(id,owner_user_id,storage_provider,bucket_name,object_key,
+                    original_filename,content_type,size_bytes,media_purpose,visibility,scan_status)
+                VALUES (?,?,'S3','verification-docs','verification-docs/front.jpg','front.jpg','image/jpeg',1024,
+                    'VERIFICATION_DOCUMENT','PRIVATE','CLEAN')
+                """, trainerMedia, trainer);
+        jdbc.update("""
+                INSERT INTO fitness.media_files(id,owner_user_id,storage_provider,bucket_name,object_key,
+                    original_filename,content_type,size_bytes,media_purpose,visibility,scan_status)
+                VALUES (?,?,'S3','verification-docs','verification-docs/other-front.jpg','other.jpg','image/jpeg',1024,
+                    'VERIFICATION_DOCUMENT','PRIVATE','CLEAN')
+                """, otherMedia, otherTrainer);
+        jdbc.update("""
+                INSERT INTO fitness.trainer_identity_upload_sessions
+                  (media_id,trainer_id,document_type,collection_session_id,image_width,image_height)
+                VALUES (?,?,'ID_CARD_FRONT','sess-erasure',640,480),
+                       (?,?,'ID_CARD_FRONT','sess-other',640,480)
+                """, trainerMedia, trainer, otherMedia, otherTrainer);
+
+        String response = mvc.perform(post("/api/v1/account-erasure-requests")
+                        .with(jwt().jwt(j -> j.subject(trainer.toString())))
+                        .contentType("application/json")
+                        .content("{\"commandKey\":\"" + UUID.randomUUID()
+                                + "\",\"statusKey\":\"" + newStatusKey() + "\"}"))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        UUID request = UUID.fromString(new tools.jackson.databind.ObjectMapper().readTree(response).get("id").asText());
+
+        // Not queued into Chat's S3 erasure worklist
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
+                """, Integer.class, request, trainerMedia)).isZero();
+
+        // Owner read is immediately blocked while pending even before worker runs
+        mvc.perform(get("/api/v1/trainer-applications/documents/" + trainerMedia + "/download")
+                        .with(jwt().jwt(j -> j.subject(trainer.toString()).claim("roles", List.of("TRAINER")))))
+                .andExpect(status().isForbidden());
+
+        assertThat(worker.processOne()).isTrue();
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.never())
+                .deleteAndVerify(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+
+        // Trainer profile minimized; identity upload session & other trainer's media/profile untouched
+        assertThat(jdbc.queryForObject("SELECT public_slug FROM fitness.trainer_profiles WHERE user_id=?",
+                String.class, trainer)).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.trainer_identity_upload_sessions WHERE media_id=?",
+                Integer.class, trainerMedia)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT public_slug FROM fitness.trainer_profiles WHERE user_id=?",
+                String.class, otherTrainer)).isEqualTo("trainer-" + otherTrainer);
+        assertThat(jdbc.queryForObject("SELECT deleted_at FROM fitness.media_files WHERE id=?",
+                java.sql.Timestamp.class, otherMedia)).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.trainer_identity_upload_sessions WHERE media_id=?",
+                Integer.class, otherMedia)).isEqualTo(1);
+    }
+
+    @Test void chatMediaAlsoLinkedToTrainerIdentityUploadSessionRequiresOwnerReviewAndSkipsMinimization() throws Exception {
+        UUID user = UUID.randomUUID(), conversation = UUID.randomUUID();
+        UUID message = UUID.randomUUID(), media = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.users(id,email,password_hash,display_name,status)
+                VALUES (?,?,'hash','Shared Identity Chat User','ACTIVE')
+                """, user, user + "@example.com");
+        jdbc.update("INSERT INTO fitness.conversations(id,conversation_type,created_by) VALUES (?,'SUPPORT',?)",
+                conversation, user);
+        jdbc.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type) VALUES (?,?,?,'IMAGE')",
+                message, conversation, user);
+        jdbc.update("""
+                INSERT INTO fitness.media_files(id,owner_user_id,storage_provider,bucket_name,object_key,
+                    content_type,size_bytes,media_purpose,visibility,scan_status)
+                VALUES (?,?,'S3','disposable','shared/identity-and-chat','image/jpeg',1,
+                    'CHAT_ATTACHMENT','PRIVATE','CLEAN')
+                """, media, user);
+        jdbc.update("INSERT INTO fitness.message_attachments(message_id,media_id) VALUES (?,?)", message, media);
+        jdbc.update("""
+                INSERT INTO fitness.trainer_identity_upload_sessions
+                  (media_id,trainer_id,document_type,collection_session_id,image_width,image_height)
+                VALUES (?,?,'ID_CARD_FRONT','sess-cross',640,480)
+                """, media, user);
+
+        String response = mvc.perform(post("/api/v1/account-erasure-requests")
+                        .with(jwt().jwt(j -> j.subject(user.toString())))
+                        .contentType("application/json")
+                        .content("{\"commandKey\":\"" + UUID.randomUUID()
+                                + "\",\"statusKey\":\"" + newStatusKey() + "\"}"))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        UUID request = UUID.fromString(new tools.jackson.databind.ObjectMapper().readTree(response).get("id").asText());
+
+        assertThat(jdbc.queryForObject("""
+                SELECT status FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
+                """, String.class, request, media)).isEqualTo("OWNER_REVIEW_REQUIRED");
+        assertThat(jdbc.queryForObject("SELECT deleted_at FROM fitness.media_files WHERE id=?",
+                java.sql.Timestamp.class, media)).isNotNull();
+
+        assertThat(worker.processOne()).isTrue();
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.never())
+                .deleteAndVerify(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request)).isEqualTo("DOMAIN_REVIEW_PENDING");
+        assertThat(jdbc.queryForObject("SELECT last_error_code FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request)).isEqualTo("LEGACY_MEDIA_OWNER_UNVERIFIED");
+        // Provenance and identity remain intact until owner review completes
+        assertThat(jdbc.queryForObject("SELECT sender_id FROM fitness.messages WHERE id=?", UUID.class, message))
+                .isEqualTo(user);
+        assertThat(jdbc.queryForObject("SELECT display_name FROM fitness.users WHERE id=?", String.class, user))
+                .isEqualTo("Shared Identity Chat User");
+    }
+
+    @Test void unknownForeignKeyToMediaFilesFailsClosedWithoutS3Deletion() throws Exception {
+        UUID user = UUID.randomUUID(), conversation = UUID.randomUUID();
+        UUID message = UUID.randomUUID(), media = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.users(id,email,password_hash,display_name,status)
+                VALUES (?,?,'hash','Unknown FK User','ACTIVE')
+                """, user, user + "@example.com");
+        jdbc.update("INSERT INTO fitness.conversations(id,conversation_type,created_by) VALUES (?,'SUPPORT',?)",
+                conversation, user);
+        jdbc.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type) VALUES (?,?,?,'IMAGE')",
+                message, conversation, user);
+        jdbc.update("""
+                INSERT INTO fitness.media_files(id,owner_user_id,storage_provider,bucket_name,object_key,
+                    content_type,size_bytes,media_purpose,visibility,scan_status)
+                VALUES (?,?,'S3','disposable','unknown-fk/chat','image/png',1,
+                    'CHAT_ATTACHMENT','PRIVATE','CLEAN')
+                """, media, user);
+        jdbc.update("INSERT INTO fitness.message_attachments(message_id,media_id) VALUES (?,?)", message, media);
+
+        jdbc.execute("CREATE TABLE fitness.b08_unclassified_media_ref (media_id uuid PRIMARY KEY REFERENCES fitness.media_files(id))");
+        try {
+            String response = mvc.perform(post("/api/v1/account-erasure-requests")
+                            .with(jwt().jwt(j -> j.subject(user.toString())))
+                            .contentType("application/json")
+                            .content("{\"commandKey\":\"" + UUID.randomUUID()
+                                    + "\",\"statusKey\":\"" + newStatusKey() + "\"}"))
+                    .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+            UUID request = UUID.fromString(new tools.jackson.databind.ObjectMapper().readTree(response).get("id").asText());
+
+            assertThat(jdbc.queryForObject("""
+                    SELECT status FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
+                    """, String.class, request, media)).isEqualTo("OWNER_REVIEW_REQUIRED");
+            assertThat(worker.processOne()).isTrue();
+            org.mockito.Mockito.verify(storage, org.mockito.Mockito.never())
+                    .deleteAndVerify(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+            assertThat(jdbc.queryForObject("SELECT last_error_code FROM fitness.account_erasure_requests WHERE id=?",
+                    String.class, request)).isEqualTo("LEGACY_MEDIA_OWNER_UNVERIFIED");
+            assertThat(jdbc.queryForObject("SELECT sender_id FROM fitness.messages WHERE id=?", UUID.class, message))
+                    .isEqualTo(user);
+        } finally {
+            jdbc.execute("DROP TABLE IF EXISTS fitness.b08_unclassified_media_ref");
+        }
+    }
+
+    @Test void retryAfterSecondObjectFailureDoesNotReDeleteVerifiedFirstObjectAndFinalizesOnlyAfterAllVerified() throws Exception {
+        UUID user = UUID.randomUUID(), conversation = UUID.randomUUID(), message = UUID.randomUUID();
+        UUID media1 = UUID.fromString("00000000-0000-0000-0000-000000000011");
+        UUID media2 = UUID.fromString("00000000-0000-0000-0000-000000000022");
+        jdbc.update("""
+                INSERT INTO fitness.users(id,email,password_hash,display_name,status)
+                VALUES (?,?,'hash','Retry Two Objects','ACTIVE')
+                """, user, user + "@example.com");
+        jdbc.update("INSERT INTO fitness.conversations(id,conversation_type,created_by) VALUES (?,'SUPPORT',?)",
+                conversation, user);
+        jdbc.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type) VALUES (?,?,?,'IMAGE')",
+                message, conversation, user);
+        for (UUID media : new UUID[]{media1, media2}) {
+            jdbc.update("""
+                    INSERT INTO fitness.media_files(id,owner_user_id,storage_provider,bucket_name,object_key,
+                        content_type,size_bytes,media_purpose,visibility,scan_status)
+                    VALUES (?,?,'S3','disposable',?,'image/png',1,'CHAT_ATTACHMENT','PRIVATE','CLEAN')
+                    """, media, user, "erasure/multi/" + media);
+            jdbc.update("INSERT INTO fitness.message_attachments(message_id,media_id) VALUES (?,?)", message, media);
+        }
+        String response = mvc.perform(post("/api/v1/account-erasure-requests")
+                        .with(jwt().jwt(j -> j.subject(user.toString())))
+                        .contentType("application/json")
+                        .content("{\"commandKey\":\"" + UUID.randomUUID()
+                                + "\",\"statusKey\":\"" + newStatusKey() + "\"}"))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        UUID request = UUID.fromString(new tools.jackson.databind.ObjectMapper().readTree(response).get("id").asText());
+
+        List<UUID> orderedMedia = jdbc.queryForList("""
+                SELECT media_id FROM fitness.account_erasure_objects WHERE request_id=? ORDER BY id
+                """, UUID.class, request);
+        UUID firstMedia = orderedMedia.get(0);
+        UUID secondMedia = orderedMedia.get(1);
+
+        doThrow(new IllegalStateException("transient S3 error"))
+                .doNothing()
+                .when(storage).deleteAndVerify("disposable", "erasure/multi/" + secondMedia);
+
+        // First run: firstMedia verifies once, secondMedia fails transiently -> request must stay RETRYABLE without redacting sender
+        assertThat(worker.processOne()).isTrue();
+        assertThat(jdbc.queryForObject("""
+                SELECT status FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
+                """, String.class, request, firstMedia)).isEqualTo("VERIFIED");
+        assertThat(jdbc.queryForObject("""
+                SELECT status FROM fitness.account_erasure_objects WHERE request_id=? AND media_id=?
+                """, String.class, request, secondMedia)).isEqualTo("RETRYABLE");
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request)).isEqualTo("RETRYABLE");
+        assertThat(jdbc.queryForObject("SELECT sender_id FROM fitness.messages WHERE id=?", UUID.class, message))
+                .isEqualTo(user);
+
+        // Make request & secondMedia due for retry
+        jdbc.update("UPDATE fitness.account_erasure_requests SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE id=?", request);
+        jdbc.update("UPDATE fitness.account_erasure_objects SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE request_id=? AND media_id=?",
+                request, secondMedia);
+
+        // Second run: firstMedia must NOT be deleted again; secondMedia verifies; minimizeCurrentScope completes
+        assertThat(worker.processOne()).isTrue();
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.times(1))
+                .deleteAndVerify("disposable", "erasure/multi/" + firstMedia);
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.times(2))
+                .deleteAndVerify("disposable", "erasure/multi/" + secondMedia);
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request)).isEqualTo("DOMAIN_REVIEW_PENDING");
+        assertThat(jdbc.queryForObject("SELECT last_error_code FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request)).isNull();
+        assertThat(jdbc.queryForObject("SELECT sender_id FROM fitness.messages WHERE id=?", UUID.class, message))
+                .isNull();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM fitness.account_erasure_events
+                WHERE request_id=? AND event_type='ACCOUNT_CHAT_NOTIFICATION_MINIMIZED'
+                """, Integer.class, request)).isEqualTo(1);
     }
 
     private static String newStatusKey() {

@@ -5,6 +5,7 @@ import { PushReceiptListener } from '@/features/chat/PushReceiptListener';
 import { pushApi } from '@/services/pushApi';
 
 const mockRouter = { push: jest.fn() };
+jest.mock('expo', () => ({ isRunningInExpoGo: () => false }));
 let mockEpoch = 1;
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { appOwnership: 'standalone' } }));

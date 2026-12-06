@@ -99,7 +99,7 @@ describe('Session Restoration Navigation Resolution in Index', () => {
     expect(mockRedirect).toHaveBeenCalledWith('/(app)');
   });
 
-  it('resolves and redirects to /(app) after session restoration when authenticated user has trainer profile only', () => {
+  it('requires student onboarding for an unapproved trainer without a student profile', () => {
     (useAuth as jest.Mock).mockReturnValue({
       isLoading: false,
       status: 'AUTHENTICATED',
@@ -110,6 +110,14 @@ describe('Session Restoration Navigation Resolution in Index', () => {
       renderer.create(<Index />);
     });
 
+    expect(mockRedirect).toHaveBeenCalledWith('/(onboarding)/student');
+  });
+
+  it('opens the app for an approved trainer without a student profile', () => {
+    const user = createMockUser(false, true);
+    user.capabilities.canCoach = true;
+    (useAuth as jest.Mock).mockReturnValue({ isLoading: false, status: 'AUTHENTICATED', user });
+    renderer.act(() => { renderer.create(<Index />); });
     expect(mockRedirect).toHaveBeenCalledWith('/(app)');
   });
 

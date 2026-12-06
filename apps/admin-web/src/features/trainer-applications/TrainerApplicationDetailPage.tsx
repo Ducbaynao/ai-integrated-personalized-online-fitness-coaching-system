@@ -14,6 +14,38 @@ import type {
   AdminTrainerDocumentResponse,
 } from '../../types/trainerApplication.ts'
 
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  ID_CARD_FRONT: 'Mặt trước căn cước',
+  ID_CARD_BACK: 'Mặt sau căn cước',
+  FACE_CAPTURE: 'Ảnh khuôn mặt',
+  VERIFICATION_DOCUMENT: 'Tài liệu xác minh',
+}
+
+const GENDER_LABELS: Record<string, string> = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+  NON_BINARY: 'Phi nhị nguyên giới',
+  OTHER: 'Khác',
+  PREFER_NOT_TO_SAY: 'Không muốn tiết lộ',
+}
+
+function formatBirthAndAge(dob?: string | null): string {
+  if (!dob) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob.trim())
+  if (!match) return dob
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const now = new Date()
+  let age = now.getFullYear() - year
+  const mDiff = now.getMonth() + 1 - month
+  if (mDiff < 0 || (mDiff === 0 && now.getDate() < day)) {
+    age -= 1
+  }
+  const formatted = `${match[3]}/${match[2]}/${match[1]}`
+  return age >= 0 && age <= 120 ? `${formatted} (${age} tuổi)` : formatted
+}
+
 export function TrainerApplicationDetailPage() {
   const { applicationId } = useParams<{ applicationId: string }>()
   return <TrainerApplicationDetail key={applicationId} />
@@ -189,7 +221,7 @@ function TrainerApplicationDetail() {
       <div className="page-header">
         <div>
           <p className="page-kicker">Chi tiết hồ sơ xác minh HLV</p>
-          <h1 className="page-title">{application.trainerName || 'Chưa có tên người nộp'}</h1>
+          <h1 className="page-title">{application.fullName || application.trainerName || 'Chưa có tên người nộp'}</h1>
           <p className="page-subtitle"><Link to={'/users/' + application.trainerId}>Xem thông tin tài khoản và liên hệ</Link></p>
         </div>
 
@@ -247,6 +279,58 @@ function TrainerApplicationDetail() {
             <dt>Cập nhật gần nhất</dt><dd>{formatAdminDate(application.updatedAt)}</dd>
           </dl>
         </section>
+        {/* Personal Snapshot Card */}
+        {(application.fullName ||
+          application.dateOfBirth ||
+          application.gender ||
+          application.contactEmail ||
+          application.contactPhone) && (
+          <section className="card" aria-labelledby="applicant-info-heading">
+            <h2 id="applicant-info-heading" className="card-title">
+              01 · Thông tin cá nhân ứng viên
+            </h2>
+            <dl className="details-list">
+              <dt>Họ và tên:</dt>
+                <dd>{application.fullName || '—'}</dd>
+              <dt>Ngày sinh:</dt>
+                <dd>{formatBirthAndAge(application.dateOfBirth)}</dd>
+              <dt>Giới tính:</dt>
+                <dd>{application.gender ? GENDER_LABELS[application.gender] ?? application.gender : '—'}</dd>
+              <dt>Email liên hệ:</dt>
+                <dd>{application.contactEmail || '—'}</dd>
+              <dt>Số điện thoại:</dt>
+                <dd>{application.contactPhone || '—'}</dd>
+            </dl>
+          </section>
+        )}
+
+        {/* Experience & Specialties Card */}
+        {(application.yearsExperience !== null && application.yearsExperience !== undefined ||
+          application.specialties ||
+          application.bio ||
+          application.achievements) && (
+          <section className="card" aria-labelledby="experience-heading">
+            <h2 id="experience-heading" className="card-title">
+              02 · Kinh nghiệm & chuyên môn
+            </h2>
+            <dl className="details-list">
+              <dt>Kinh nghiệm làm PT:</dt>
+                <dd>
+                  {application.yearsExperience !== null && application.yearsExperience !== undefined
+                    ? `${application.yearsExperience} năm`
+                    : '—'}
+                </dd>
+              <dt>Chuyên môn:</dt>
+                <dd>{application.specialties || '—'}</dd>
+              <dt>Giới thiệu bản thân:</dt>
+                <dd className="pre-wrap-text">{application.bio || '—'}</dd>
+              <dt>Thành tích:</dt>
+                <dd className="pre-wrap-text">{application.achievements || '—'}</dd>
+            </dl>
+          </section>
+        )}
+
+
         <section className="card">
           <h2>Ghi chú và kết quả</h2>
           <h3 className="section-subtitle">Ghi chú từ ứng viên</h3>
@@ -258,6 +342,12 @@ function TrainerApplicationDetail() {
       </div>
       <section className="card">
         <h2>Chứng chỉ chuyên môn</h2>
+        {application.certificateTitle && (
+          <dl className="details-list">
+            <dt>Tên chứng nhận khai báo:</dt>
+            <dd>{application.certificateTitle}</dd>
+          </dl>
+        )}
         {isLoadingCerts ? <p role="status">Đang tải danh sách chứng chỉ…</p> : certsError ? <QueryErrorPanel title="Không thể tải chứng chỉ" error={certsError} onRetry={() => void refetchCerts()} /> : certificates.length ? <div className="table-scroll" role="region" aria-label="Bảng chứng chỉ cuộn ngang" tabIndex={0}>
           <table aria-label="Chứng chỉ chuyên môn"><thead><tr><th>Tên chứng chỉ / Đơn vị cấp</th><th>Số hiệu</th><th>Thời hạn</th><th>Trạng thái</th></tr></thead>
           <tbody>{certificates.map(cert => <tr key={cert.id}>
@@ -271,8 +361,9 @@ function TrainerApplicationDetail() {
       <section className="card">
         <h2>Tài liệu xác thực</h2>
         {isLoadingDocs ? <p role="status">Đang tải danh sách tài liệu…</p> : docsError ? <QueryErrorPanel title="Không thể tải tài liệu" error={docsError} onRetry={() => void refetchDocs()} /> : documents.length ? <div className="table-scroll" role="region" aria-label="Bảng tài liệu cuộn ngang" tabIndex={0}>
-          <table aria-label="Tài liệu xác thực"><thead><tr><th>Tên tài liệu</th><th>Loại / Dung lượng</th><th>Trạng thái quét</th><th>Thao tác</th></tr></thead>
+          <table aria-label="Tài liệu xác thực"><thead><tr><th>Loại tài liệu</th><th>Tên tài liệu</th><th>Loại / Dung lượng</th><th>Trạng thái quét</th><th>Thao tác</th></tr></thead>
           <tbody>{documents.map(doc => <tr key={doc.id}>
+            <td>{doc.documentType ? DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType : 'Tài liệu xác minh'}</td>
             <td>{doc.originalFilename || 'Chưa có tên tệp'}</td>
             <td>{doc.contentType === 'application/pdf' ? 'PDF' : doc.contentType.startsWith('image/') ? 'Hình ảnh' : 'Tệp đính kèm'}<span className="cell-detail">{formatFileSize(doc.sizeBytes)}</span></td>
             <td><span className={'badge ' + statusBadgeClass(doc.scanStatus)}>{scanStatusLabel(doc.scanStatus)}</span></td>

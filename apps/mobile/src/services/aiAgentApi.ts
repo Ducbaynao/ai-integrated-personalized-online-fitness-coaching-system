@@ -1,12 +1,37 @@
-import { File } from 'expo-file-system';
+import { File, FileMode } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { request } from '@/services/apiClient';
+import { AuthSessionBinding, downloadAuthenticated, request } from '@/services/apiClient';
 import {
   AiConversationDetail,
+  AiConversationPage,
   AiConversationSummary,
   AiConversationTurn,
   UploadedAiExerciseImage,
 } from '@/types/aiAgent';
+
+export interface AiAgentRequestScope extends AuthSessionBinding {
+  shouldContinue?: () => boolean;
+}
+
+export interface AiAgentCallOptions {
+  signal?: AbortSignal;
+  scope?: AiAgentRequestScope;
+  retryOn401?: boolean;
+}
+
+function buildScopeOptions(options?: AiAgentCallOptions) {
+  return {
+    signal: options?.signal,
+    ...(options?.scope
+      ? {
+          expectedAuthEpoch: options.scope.authEpoch,
+          expectedCapabilityEpoch: options.scope.capabilityEpoch,
+          shouldContinue: options.scope.shouldContinue,
+        }
+      : {}),
+    ...(options?.retryOn401 !== undefined ? { retryOn401: options.retryOn401 } : {}),
+  };
+}
 
 export const AI_EXERCISE_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const AI_EXERCISE_IMAGE_MAX_DIMENSION = 4096;
@@ -33,34 +58,89 @@ export function detectAllowedImageMagicMime(bytes: Uint8Array): 'image/jpeg' | '
 }
 
 export const aiAgentApi = {
-  createConversation(params?: {
-    actorRole?: 'STUDENT' | 'TRAINER' | 'ADMIN';
-    subjectId?: string;
-    title?: string;
-  }): Promise<AiConversationSummary> {
+  createConversation(
+    params?: {
+      actorRole?: 'STUDENT' | 'TRAINER' | 'ADMIN';
+      subjectId?: string;
+      title?: string;
+    },
+    options?: AiAgentCallOptions,
+  ): Promise<AiConversationSummary> {
     return request<AiConversationSummary>('/ai/conversations', {
       method: 'POST',
       body: params ?? {},
+      ...buildScopeOptions(options),
     });
   },
 
-  listConversations(signal?: AbortSignal): Promise<AiConversationSummary[]> {
-    return request<AiConversationSummary[]>('/ai/conversations', {
+  async listConversationsPage(
+    options?: {
+      cursor?: string | null;
+      limit?: number;
+      signal?: AbortSignal;
+      scope?: AiAgentRequestScope;
+      retryOn401?: boolean;
+    },
+  ): Promise<AiConversationPage> {
+    const params = new URLSearchParams();
+    if (options?.cursor) params.set('cursor', options.cursor);
+    if (typeof options?.limit === 'number') params.set('limit', String(options.limit));
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    const raw = await request<AiConversationPage | AiConversationSummary[]>(`/ai/conversations${suffix}`, {
       method: 'GET',
-      signal,
+      ...buildScopeOptions(options),
     });
+    if (Array.isArray(raw)) {
+      return { items: raw, nextCursor: null, hasMore: false };
+    }
+    return {
+      items: Array.isArray(raw?.items) ? raw.items : [],
+      nextCursor: raw?.nextCursor ?? null,
+      hasMore: Boolean(raw?.hasMore),
+    };
   },
 
-  getConversation(conversationId: string, signal?: AbortSignal): Promise<AiConversationDetail> {
-    return request<AiConversationDetail>(`/ai/conversations/${conversationId}`, {
+  async listConversations(signal?: AbortSignal): Promise<AiConversationSummary[]> {
+    const page = await aiAgentApi.listConversationsPage({ signal });
+    return page.items;
+  },
+
+  async getConversation(
+    conversationId: string,
+    signalOrOptions?:
+      | AbortSignal
+      | {
+          cursor?: string | null;
+          limit?: number;
+          signal?: AbortSignal;
+          scope?: AiAgentRequestScope;
+          retryOn401?: boolean;
+        },
+  ): Promise<AiConversationDetail> {
+    const opts =
+      signalOrOptions && 'aborted' in signalOrOptions
+        ? { signal: signalOrOptions }
+        : (signalOrOptions ?? {});
+    const params = new URLSearchParams();
+    if (opts.cursor) params.set('cursor', opts.cursor);
+    if (typeof opts.limit === 'number') params.set('limit', String(opts.limit));
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    const detail = await request<AiConversationDetail>(`/ai/conversations/${conversationId}${suffix}`, {
       method: 'GET',
-      signal,
+      ...buildScopeOptions(opts),
     });
+    return {
+      ...detail,
+      turns: Array.isArray(detail?.turns) ? detail.turns : [],
+      nextCursor: detail?.nextCursor ?? null,
+      hasMore: Boolean(detail?.hasMore),
+    };
   },
 
   async uploadExerciseImage(
     params: { fileUri: string; fileName: string; mimeType: 'image/jpeg' | 'image/png' },
     signal?: AbortSignal,
+    options?: AiAgentCallOptions,
   ): Promise<UploadedAiExerciseImage> {
     const formData = new FormData();
 
@@ -72,7 +152,17 @@ export const aiAgentApi = {
       if (localFile.size > AI_EXERCISE_IMAGE_MAX_BYTES) {
         throw new Error('Ảnh vượt quá giới hạn 10 MB.');
       }
-      const headerBytes = (await localFile.bytes()).subarray(0, 8);
+      let headerBytes: Uint8Array;
+      if (typeof localFile.open === 'function') {
+        const handle = localFile.open(FileMode.ReadOnly);
+        try {
+          headerBytes = await handle.readBytes(8);
+        } finally {
+          handle.close();
+        }
+      } else {
+        headerBytes = (await localFile.bytes()).subarray(0, 8);
+      }
       const detectedMime = detectAllowedImageMagicMime(headerBytes);
       if (!detectedMime || detectedMime !== params.mimeType) {
         throw new Error('Định dạng thực tế của tệp không phải ảnh JPEG hoặc PNG hợp lệ.');
@@ -107,15 +197,38 @@ export const aiAgentApi = {
       method: 'POST',
       requiresAuth: true,
       body: formData,
-      signal,
+      ...buildScopeOptions({
+        signal,
+        scope: options?.scope,
+        retryOn401: options?.retryOn401,
+      }),
     });
+  },
+
+  downloadExerciseImageBytes(
+    mediaId: string,
+    live: () => boolean = () => true,
+    signal?: AbortSignal,
+  ): Promise<Uint8Array> {
+    return downloadAuthenticated(
+      `/ai/media/exercise-images/${encodeURIComponent(mediaId)}/bytes`,
+      false,
+      live,
+      signal,
+    );
   },
 
   sendTurn(
     conversationId: string,
     message: string,
     signal?: AbortSignal,
-    options?: { turnId?: string; operationKey?: string; mediaId?: string },
+    options?: {
+      turnId?: string;
+      operationKey?: string;
+      mediaId?: string;
+      scope?: AiAgentRequestScope;
+      retryOn401?: boolean;
+    },
   ): Promise<AiConversationTurn> {
     return request<AiConversationTurn>(`/ai/conversations/${conversationId}/turns`, {
       method: 'POST',
@@ -125,14 +238,18 @@ export const aiAgentApi = {
         operationKey: options?.operationKey,
         ...(options?.mediaId ? { mediaId: options.mediaId } : {}),
       },
-      signal,
+      ...buildScopeOptions({
+        signal,
+        scope: options?.scope,
+        retryOn401: options?.retryOn401,
+      }),
     });
   },
 
-  cancelTurn(conversationId: string, turnId: string): Promise<AiConversationTurn> {
+  cancelTurn(conversationId: string, turnId: string, options?: AiAgentCallOptions): Promise<AiConversationTurn> {
     return request<AiConversationTurn>(
       `/ai/conversations/${conversationId}/turns/${turnId}/cancel`,
-      { method: 'POST' },
+      { method: 'POST', ...buildScopeOptions(options) },
     );
   },
 };

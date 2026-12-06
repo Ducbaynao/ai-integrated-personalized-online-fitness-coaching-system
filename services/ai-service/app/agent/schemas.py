@@ -44,7 +44,7 @@ class AgentTurnRequest(BaseModel):
     maxModelTurns: int = Field(default=5, ge=1, le=8)
     maxToolCalls: int = Field(default=8, ge=1, le=12)
     maxSearchCalls: int = Field(default=2, ge=1, le=4)
-    deadlineSeconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    deadlineSeconds: float = Field(default=45.0, ge=1.0, le=90.0)
 
 
 class ToolCallRequest(BaseModel):

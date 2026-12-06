@@ -174,7 +174,7 @@ public class AccountErasureService {
             // Preserve the stable UUID and FK-linked history; remove direct account identifiers.
             jdbc.update("""
                     UPDATE fitness.users SET email=('erased-'||id::text||'@invalid.local'),
-                      display_name='Tài khoản đã xóa',phone_number=NULL,
+                      display_name='Tài khoản đã xóa',phone_number=NULL,avatar_media_id=NULL,
                       password_hash='ERASED:'||id::text,deleted_at=COALESCE(deleted_at,clock_timestamp()),
                       updated_at=clock_timestamp() WHERE id=? AND status='DISABLED'
                     """, userId);

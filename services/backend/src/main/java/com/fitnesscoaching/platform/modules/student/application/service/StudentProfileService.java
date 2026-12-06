@@ -52,6 +52,12 @@ public class StudentProfileService implements CreateStudentProfileUseCase, GetSt
         return studentProfilePort.existsByUserId(userId);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> usersWithProfiles(java.util.Collection<UUID> userIds) {
+        return studentProfilePort.findExistingUserIds(userIds);
+    }
+
     public StudentProfileService(
             StudentProfilePort studentProfilePort,
             UserAccountStatusQuery userAccountStatusQuery,

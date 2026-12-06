@@ -56,6 +56,12 @@ import java.util.UUID;
 public class AiAgentConversationService {
 
     private static final int MAX_HISTORY_MESSAGES = 12;
+    private static final int MAX_CONTEXT_TURNS = MAX_HISTORY_MESSAGES / 2;
+    private static final int MAX_CONTEXT_CHARS = 8_000;
+    public static final int DEFAULT_CONVERSATIONS_LIMIT = 20;
+    public static final int MAX_CONVERSATIONS_LIMIT = 50;
+    public static final int DEFAULT_TURNS_LIMIT = 30;
+    public static final int MAX_TURNS_LIMIT = 50;
 
     private final JdbcTemplate jdbcTemplate;
     private final AiRunF01UseCase aiRunUseCase;
@@ -141,14 +147,33 @@ public class AiAgentConversationService {
             UUID attachedMediaId
     ) {}
 
+    public record ConversationPage(
+            List<ConversationSummary> items,
+            String nextCursor,
+            boolean hasMore
+    ) {}
+
     public record ConversationDetail(
             UUID conversationId,
             String actorRole,
             UUID subjectId,
             String title,
             String status,
-            List<TurnView> turns
-    ) {}
+            List<TurnView> turns,
+            String nextCursor,
+            boolean hasMore
+    ) {
+        public ConversationDetail(
+                UUID conversationId,
+                String actorRole,
+                UUID subjectId,
+                String title,
+                String status,
+                List<TurnView> turns
+        ) {
+            this(conversationId, actorRole, subjectId, title, status, turns, null, false);
+        }
+    }
 
     public ConversationSummary createConversation(UUID actorId, String actorRole, UUID subjectId, String title) {
         ensureEnabled();
@@ -185,43 +210,95 @@ public class AiAgentConversationService {
     }
 
     public List<ConversationSummary> listConversations(UUID actorId) {
+        return listConversationsPage(actorId, null, MAX_CONVERSATIONS_LIMIT).items();
+    }
+
+    public ConversationPage listConversationsPage(UUID actorId, String cursor, int limit) {
         ensureEnabled();
+        if (limit < 1 || limit > MAX_CONVERSATIONS_LIMIT) {
+            throw new AiRunValidationException("limit must be between 1 and " + MAX_CONVERSATIONS_LIMIT + ".");
+        }
+        ConversationCursor parsedCursor = parseConversationCursor(cursor);
         aiRunUseCase.revalidateActorAuthorization(actorId);
-        return jdbcTemplate.query("""
-                SELECT id, actor_role, subject_id, title, status, updated_at
-                FROM fitness.ai_conversations
-                WHERE owner_user_id = ?
-                ORDER BY updated_at DESC
-                LIMIT 50
-                """, (rs, rowNum) -> new ConversationSummary(
-                (UUID) rs.getObject("id"),
-                rs.getString("actor_role"),
-                (UUID) rs.getObject("subject_id"),
-                rs.getString("title"),
-                rs.getString("status"),
-                rs.getTimestamp("updated_at").toInstant()
-        ), actorId).stream().filter(conversation -> {
-            if (conversation.subjectId() == null || conversation.subjectId().equals(actorId)) return true;
-            try {
-                verifyTrainerScope(actorId, conversation.subjectId());
-                return true;
-            } catch (AiRunAccessDeniedException denied) {
-                return false;
+
+        List<ConversationSummary> authorized = new ArrayList<>(limit + 1);
+        Map<UUID, Boolean> subjectAllowed = new LinkedHashMap<>();
+        Instant batchUpdatedAt = parsedCursor != null ? parsedCursor.updatedAt() : null;
+        UUID batchId = parsedCursor != null ? parsedCursor.id() : null;
+        int batchSize = Math.max(limit * 2, 40);
+
+        while (authorized.size() <= limit) {
+            List<ConversationSummary> batch = batchUpdatedAt == null
+                    ? jdbcTemplate.query("""
+                            SELECT id, actor_role, subject_id, title, status, updated_at
+                            FROM fitness.ai_conversations
+                            WHERE owner_user_id = ?
+                            ORDER BY updated_at DESC, id DESC
+                            LIMIT ?
+                            """, (rs, rowNum) -> mapConversationSummary(rs), actorId, batchSize)
+                    : jdbcTemplate.query("""
+                            SELECT id, actor_role, subject_id, title, status, updated_at
+                            FROM fitness.ai_conversations
+                            WHERE owner_user_id = ?
+                              AND (updated_at, id) < (?, ?)
+                            ORDER BY updated_at DESC, id DESC
+                            LIMIT ?
+                            """, (rs, rowNum) -> mapConversationSummary(rs),
+                            actorId, java.sql.Timestamp.from(batchUpdatedAt), batchId, batchSize);
+
+            if (batch.isEmpty()) {
+                break;
             }
-        }).toList();
+            for (ConversationSummary conversation : batch) {
+                if (isConversationSubjectReadable(actorId, conversation.subjectId(), subjectAllowed)) {
+                    authorized.add(conversation);
+                    if (authorized.size() > limit) {
+                        break;
+                    }
+                }
+            }
+            if (batch.size() < batchSize) {
+                break;
+            }
+            ConversationSummary lastScanned = batch.getLast();
+            batchUpdatedAt = lastScanned.updatedAt();
+            batchId = lastScanned.conversationId();
+        }
+
+        boolean hasMore = authorized.size() > limit;
+        List<ConversationSummary> items = hasMore ? List.copyOf(authorized.subList(0, limit)) : List.copyOf(authorized);
+        String nextCursor = hasMore && !items.isEmpty() ? encodeConversationCursor(items.getLast()) : null;
+        return new ConversationPage(items, nextCursor, hasMore);
     }
 
     public ConversationDetail getConversation(UUID actorId, UUID conversationId) {
+        return getConversation(actorId, conversationId, null, DEFAULT_TURNS_LIMIT);
+    }
+
+    public ConversationDetail getConversation(UUID actorId, UUID conversationId, String cursor, int limit) {
         ensureEnabled();
+        if (limit < 1 || limit > MAX_TURNS_LIMIT) {
+            throw new AiRunValidationException("limit must be between 1 and " + MAX_TURNS_LIMIT + ".");
+        }
+        Integer beforeTurnIndex = parseTurnCursor(conversationId, cursor);
         ConversationSummary conv = loadAndVerifyAccess(actorId, conversationId);
-        List<TurnView> turns = loadTurns(conversationId);
+        List<TurnView> descRows = loadTurnsPageDesc(conversationId, beforeTurnIndex, limit + 1);
+        boolean hasMore = descRows.size() > limit;
+        List<TurnView> pageDesc = hasMore ? descRows.subList(0, limit) : descRows;
+        List<TurnView> orderedTurns = new ArrayList<>(pageDesc);
+        java.util.Collections.reverse(orderedTurns);
+        String nextCursor = hasMore && !orderedTurns.isEmpty()
+                ? conversationId + "|" + orderedTurns.getFirst().turnIndex()
+                : null;
         return new ConversationDetail(
                 conv.conversationId(),
                 conv.actorRole(),
                 conv.subjectId(),
                 conv.title(),
                 conv.status(),
-                turns
+                List.copyOf(orderedTurns),
+                nextCursor,
+                hasMore
         );
     }
 
@@ -308,22 +385,7 @@ public class AiAgentConversationService {
                 }
             }
 
-            List<TurnView> priorTurns = loadTurns(conversationId);
-            List<Map<String, String>> history = new ArrayList<>();
-            int startIdx = Math.max(0, priorTurns.size() - (MAX_HISTORY_MESSAGES / 2));
-            for (int i = startIdx; i < priorTurns.size(); i++) {
-                TurnView t = priorTurns.get(i);
-                if (!"SUCCEEDED".equals(t.status())) {
-                    continue;
-                }
-                history.add(Map.of("role", "user", "content", t.userMessage()));
-                String reply = t.clarificationQuestion() != null
-                        ? t.clarificationQuestion()
-                        : (t.assistantMessage() != null ? t.assistantMessage() : "");
-                if (!reply.isBlank()) {
-                    history.add(Map.of("role", "assistant", "content", reply));
-                }
-            }
+            List<Map<String, String>> history = loadRecentContextHistory(conversationId);
 
             UUID correlationId = UUID.randomUUID();
             AiRun run = aiRunUseCase.createF01Run(actorId, new CreateF01AiRunCommand(
@@ -757,15 +819,133 @@ public class AiAgentConversationService {
         }
     }
 
-    private List<TurnView> loadTurns(UUID conversationId) {
+    private record ConversationCursor(Instant updatedAt, UUID id) {}
+
+    private static ConversationSummary mapConversationSummary(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new ConversationSummary(
+                (UUID) rs.getObject("id"),
+                rs.getString("actor_role"),
+                (UUID) rs.getObject("subject_id"),
+                rs.getString("title"),
+                rs.getString("status"),
+                rs.getTimestamp("updated_at").toInstant()
+        );
+    }
+
+    private boolean isConversationSubjectReadable(UUID actorId, UUID subjectId, Map<UUID, Boolean> cache) {
+        if (subjectId == null || subjectId.equals(actorId)) {
+            return true;
+        }
+        return cache.computeIfAbsent(subjectId, target -> {
+            try {
+                verifyTrainerScope(actorId, target);
+                return true;
+            } catch (AiRunAccessDeniedException denied) {
+                return false;
+            }
+        });
+    }
+
+    private static ConversationCursor parseConversationCursor(String cursor) {
+        if (cursor == null || cursor.isBlank()) {
+            return null;
+        }
+        String[] parts = cursor.split("\\|", -1);
+        if (parts.length != 2) {
+            throw new AiRunValidationException("Invalid conversation cursor.");
+        }
+        try {
+            return new ConversationCursor(Instant.parse(parts[0]), UUID.fromString(parts[1]));
+        } catch (RuntimeException ex) {
+            throw new AiRunValidationException("Invalid conversation cursor.");
+        }
+    }
+
+    private static String encodeConversationCursor(ConversationSummary summary) {
+        return summary.updatedAt().toString() + "|" + summary.conversationId();
+    }
+
+    private static Integer parseTurnCursor(UUID expectedConversationId, String cursor) {
+        if (cursor == null || cursor.isBlank()) {
+            return null;
+        }
+        String[] parts = cursor.split("\\|", -1);
+        if (parts.length != 2) {
+            throw new AiRunValidationException("Invalid turn cursor.");
+        }
+        try {
+            UUID cursorConv = UUID.fromString(parts[0]);
+            int turnIndex = Integer.parseInt(parts[1]);
+            if (!expectedConversationId.equals(cursorConv) || turnIndex < 1) {
+                throw new AiRunValidationException("Invalid turn cursor scope.");
+            }
+            return turnIndex;
+        } catch (AiRunValidationException ex) {
+            throw ex;
+        } catch (RuntimeException ex) {
+            throw new AiRunValidationException("Invalid turn cursor.");
+        }
+    }
+
+    private List<TurnView> loadTurnsPageDesc(UUID conversationId, Integer beforeTurnIndex, int fetchLimit) {
+        if (beforeTurnIndex == null) {
+            return jdbcTemplate.query("""
+                    SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
+                           result_type, reason_code, citations_json::text AS citations_text,
+                           proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
+                    FROM fitness.ai_conversation_turns
+                    WHERE conversation_id = ?
+                    ORDER BY turn_index DESC
+                    LIMIT ?
+                    """, (rs, rowNum) -> mapTurnRow(rs), conversationId, fetchLimit);
+        }
         return jdbcTemplate.query("""
                 SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
                        result_type, reason_code, citations_json::text AS citations_text,
                        proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
                 FROM fitness.ai_conversation_turns
-                WHERE conversation_id = ?
-                ORDER BY turn_index ASC
-                """, (rs, rowNum) -> mapTurnRow(rs), conversationId);
+                WHERE conversation_id = ? AND turn_index < ?
+                ORDER BY turn_index DESC
+                LIMIT ?
+                """, (rs, rowNum) -> mapTurnRow(rs), conversationId, beforeTurnIndex, fetchLimit);
+    }
+
+    private List<Map<String, String>> loadRecentContextHistory(UUID conversationId) {
+        record ContextTurn(String userMessage, String reply) {}
+        List<ContextTurn> recentDesc = jdbcTemplate.query("""
+                SELECT user_message, assistant_message, clarification_question
+                FROM fitness.ai_conversation_turns
+                WHERE conversation_id = ? AND status = 'SUCCEEDED'
+                ORDER BY turn_index DESC
+                LIMIT ?
+                """, (rs, rowNum) -> {
+            String userMsg = rs.getString("user_message");
+            String clarification = rs.getString("clarification_question");
+            String assistantMsg = rs.getString("assistant_message");
+            String reply = clarification != null ? clarification : (assistantMsg != null ? assistantMsg : "");
+            return new ContextTurn(userMsg != null ? userMsg : "", reply);
+        }, conversationId, MAX_CONTEXT_TURNS);
+
+        List<ContextTurn> selectedAsc = new ArrayList<>();
+        int usedChars = 0;
+        for (ContextTurn turn : recentDesc) {
+            int turnChars = turn.userMessage().length() + turn.reply().length();
+            if (!selectedAsc.isEmpty() && usedChars + turnChars > MAX_CONTEXT_CHARS) {
+                break;
+            }
+            selectedAsc.add(turn);
+            usedChars += turnChars;
+        }
+        java.util.Collections.reverse(selectedAsc);
+
+        List<Map<String, String>> history = new ArrayList<>(selectedAsc.size() * 2);
+        for (ContextTurn turn : selectedAsc) {
+            history.add(Map.of("role", "user", "content", turn.userMessage()));
+            if (!turn.reply().isBlank()) {
+                history.add(Map.of("role", "assistant", "content", turn.reply()));
+            }
+        }
+        return history;
     }
 
     private Optional<TurnView> findTurnById(UUID conversationId, UUID turnId) {

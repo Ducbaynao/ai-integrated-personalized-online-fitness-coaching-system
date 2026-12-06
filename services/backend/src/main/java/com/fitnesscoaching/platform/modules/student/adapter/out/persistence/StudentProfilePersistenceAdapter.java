@@ -13,8 +13,12 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Component
@@ -89,6 +93,23 @@ public class StudentProfilePersistenceAdapter implements StudentProfilePort {
                 userId
         );
         return Boolean.TRUE.equals(exists);
+    }
+
+    @Override
+    public Set<UUID> findExistingUserIds(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Set.of();
+        }
+        UUID[] array = userIds.stream().filter(Objects::nonNull).distinct().toArray(UUID[]::new);
+        if (array.length == 0) {
+            return Set.of();
+        }
+        List<UUID> found = jdbcTemplate.query(
+                "SELECT user_id FROM fitness.student_profiles WHERE user_id = ANY(?)",
+                (rs, rowNum) -> rs.getObject("user_id", UUID.class),
+                (Object) array
+        );
+        return new LinkedHashSet<>(found);
     }
 
     @Override

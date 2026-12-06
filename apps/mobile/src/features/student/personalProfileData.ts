@@ -74,3 +74,74 @@ export async function executePersonalSave(intent: PersonalSaveIntent, live: () =
 export function isDefinitiveProfileFailure(error: unknown) {
   return error instanceof ApiError && error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status);
 }
+
+export type SocialPlatform = 'zalo' | 'facebook' | 'instagram';
+
+export const SOCIAL_DOMAINS: Record<SocialPlatform, string> = {
+  zalo: 'zalo.me',
+  facebook: 'facebook.com',
+  instagram: 'instagram.com',
+};
+
+export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
+  zalo: 'Zalo',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+};
+
+export interface SocialLinksDraft {
+  zaloUrl: string;
+  facebookUrl: string;
+  instagramUrl: string;
+}
+
+export function isValidSocialUrl(raw: string, platform: SocialPlatform): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.length > 512) return false;
+  try {
+    const parsed = new URL(trimmed);
+    const domain = SOCIAL_DOMAINS[platform];
+    const host = parsed.hostname.toLowerCase();
+    return (
+      parsed.protocol === 'https:' &&
+      !parsed.username &&
+      !parsed.password &&
+      (host === domain || host.endsWith('.' + domain))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function validateSocialLinksDraft(draft: SocialLinksDraft): string | null {
+  const checks: [SocialPlatform, string][] = [
+    ['zalo', draft.zaloUrl],
+    ['facebook', draft.facebookUrl],
+    ['instagram', draft.instagramUrl],
+  ];
+  for (const [platform, value] of checks) {
+    if (!isValidSocialUrl(value, platform)) {
+      return `Liên kết ${SOCIAL_LABELS[platform]} cần dùng https://${SOCIAL_DOMAINS[platform]}/…`;
+    }
+  }
+  return null;
+}
+
+export function hasSocialLinksChanged(
+  draft: SocialLinksDraft,
+  baseline: { zaloUrl: string | null; facebookUrl: string | null; instagramUrl: string | null },
+): boolean {
+  return (
+    (draft.zaloUrl.trim() || null) !== (baseline.zaloUrl ?? null) ||
+    (draft.facebookUrl.trim() || null) !== (baseline.facebookUrl ?? null) ||
+    (draft.instagramUrl.trim() || null) !== (baseline.instagramUrl ?? null)
+  );
+}
+
+export function createSocialCommandKey(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return `social-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}

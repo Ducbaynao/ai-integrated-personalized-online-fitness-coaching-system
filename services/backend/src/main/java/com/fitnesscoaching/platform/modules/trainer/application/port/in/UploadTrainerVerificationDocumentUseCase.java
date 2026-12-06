@@ -6,5 +6,26 @@ import java.util.UUID;
 
 public interface UploadTrainerVerificationDocumentUseCase {
 
-    TrainerVerificationDocumentInfo uploadDocument(UUID trainerId, String filename, String declaredContentType, byte[] bytes);
+    default TrainerVerificationDocumentInfo uploadDocument(UUID trainerId, String filename, String declaredContentType, byte[] bytes) {
+        return uploadDocument(trainerId, filename, declaredContentType, bytes, "VERIFICATION_DOCUMENT");
+    }
+
+    default TrainerVerificationDocumentInfo uploadDocument(
+            UUID trainerId,
+            String filename,
+            String declaredContentType,
+            byte[] bytes,
+            String documentType
+    ) {
+        return uploadDocument(trainerId, filename, declaredContentType, bytes, documentType, null);
+    }
+
+    TrainerVerificationDocumentInfo uploadDocument(
+            UUID trainerId,
+            String filename,
+            String declaredContentType,
+            byte[] bytes,
+            String documentType,
+            String collectionSessionId
+    );
 }

@@ -67,6 +67,8 @@ function TabViewportBody({
 }: ViewportProps) {
   const tabShell = useStudentTabShell();
   const swipeLocked = tabShell?.swipeLocked ?? false;
+  const overlay = tabShell?.overlay ?? null;
+  const shellRef = tabShell?.shellRef;
   const routes = state.routes;
   const activeRoute = routes[state.index];
   // SDK 58 creates state.routes lazily, in visit order. Only routeNames defines tab order.
@@ -272,7 +274,7 @@ function TabViewportBody({
   }
 
   return (
-    <View testID="student-tab-shell" style={styles.root}>
+    <View ref={shellRef} testID="student-tab-shell" style={styles.root}>
       <GestureDetector gesture={panGesture}>
         <View ref={viewportRef} testID="student-tab-viewport" onLayout={handleLayout} style={styles.viewport}>
           {routes.map((route) => {
@@ -329,12 +331,18 @@ function TabViewportBody({
         </View>
       </GestureDetector>
       <StudentBottomNav activeTab={activeTab} variant="light" />
+      {overlay ? (
+        <View testID="student-tab-overlay" pointerEvents="none" style={styles.overlayLayer}>
+          {overlay}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 export function StudentTabViewport(props: ViewportProps) {
   const { state, dispatch } = props;
+  const shellRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const routes = state.routes;
   const activeRoute = routes[state.index];
   const activeTab = getStudentTabByRouteName(activeRoute?.name ?? 'index');
@@ -359,7 +367,7 @@ export function StudentTabViewport(props: ViewportProps) {
   }
 
   return (
-    <StudentTabShellProvider activeTab={activeTab} navigateToTab={navigateToTab}>
+    <StudentTabShellProvider activeTab={activeTab} navigateToTab={navigateToTab} shellRef={shellRef}>
       <TabViewportBody {...props} />
     </StudentTabShellProvider>
   );
@@ -386,4 +394,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.canvas },
   viewport: { flex: 1, overflow: 'hidden', backgroundColor: palette.canvas },
   pane: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: palette.canvas },
+  overlayLayer: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 50, elevation: 50 },
 });

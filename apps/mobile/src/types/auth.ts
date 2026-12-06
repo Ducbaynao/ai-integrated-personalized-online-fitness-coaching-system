@@ -48,6 +48,7 @@ export interface CurrentUserResponse extends UserSummary {
   permissions: string[];
   capabilities: UserCapabilities;
   settings: UserSettings;
+  avatarMediaId?: string | null;
 }
 
 export interface TokenPairResponse {

@@ -17,9 +17,10 @@ class ChatContentController {
     @PostMapping(value="/media",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     ChatContentService.Sent media(@AuthenticationPrincipal Jwt jwt,@PathVariable ChatContentService.Channel channel,@PathVariable UUID thread,
-            @RequestParam UUID commandKey,@RequestPart MultipartFile file) throws IOException {
+            @RequestParam UUID commandKey,@RequestPart MultipartFile file,
+            @RequestParam(required=false) String caption) throws IOException {
         if(file.getSize()>ChatAttachmentPolicy.MAX_BYTES) throw new ChatFailure("CHAT_ATTACHMENT_SIZE_INVALID",400);
-        return content.media(actor(jwt),channel,thread,commandKey,file.getBytes(),file.getContentType());
+        return content.media(actor(jwt),channel,thread,commandKey,file.getBytes(),file.getContentType(),caption);
     }
     @PostMapping("/preview")
     ChatSnapshotSource.Preview preview(@AuthenticationPrincipal Jwt jwt,@PathVariable ChatContentService.Channel channel,@PathVariable UUID thread,@RequestBody ChatSnapshotSource.Selection selection){
