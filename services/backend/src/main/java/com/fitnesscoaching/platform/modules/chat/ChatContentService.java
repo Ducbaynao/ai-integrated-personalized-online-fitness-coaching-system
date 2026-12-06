@@ -91,10 +91,20 @@ class ChatContentService {
     }
     @Transactional
     public Sent media(UUID actor,Channel channel,UUID thread,UUID key,byte[] bytes,String declared) {
+        return media(actor,channel,thread,key,bytes,declared,null);
+    }
+
+    @Transactional
+    public Sent media(UUID actor,Channel channel,UUID thread,UUID key,byte[] bytes,String declared,String caption) {
         access(actor,channel,thread);
+        String cleanCaption = caption == null ? "" : caption.strip();
+        if (cleanCaption.length() > 4000) throw new ChatFailure("VALIDATION_FAILED", 400);
         var media=inspector.inspect(bytes,declared);
+        if (!"PHOTO".equals(media.kind()) && !cleanCaption.isEmpty()) throw new ChatFailure("VALIDATION_FAILED", 400);
         String checksum=hash(bytes);
-        UUID id=send(actor,channel,thread,key,"PHOTO".equals(media.kind())?"Ảnh":"Tin nhắn âm thanh",hash(("MEDIA:"+media.mime()+":"+checksum).getBytes(StandardCharsets.UTF_8)));
+        String bodyLabel = "PHOTO".equals(media.kind()) ? (cleanCaption.isEmpty() ? "Ảnh" : cleanCaption) : "Tin nhắn âm thanh";
+        String fingerprint = hash(("MEDIA:"+media.mime()+":"+checksum+(cleanCaption.isEmpty() ? "" : ":"+cleanCaption)).getBytes(StandardCharsets.UTF_8));
+        UUID id=send(actor,channel,thread,key,bodyLabel,fingerprint);
         if(committed(id)) return new Sent(id);
         saveAudience(actor,channel,thread,id);
         scanner.requireClean(bytes);

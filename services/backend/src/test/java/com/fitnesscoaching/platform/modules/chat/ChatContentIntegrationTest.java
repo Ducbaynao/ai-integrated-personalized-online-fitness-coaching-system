@@ -28,6 +28,8 @@ class ChatContentIntegrationTest {
     @Autowired ChatContentService content;
     @Autowired SocialChatService social;
     @Autowired JdbcTemplate db;
+    @Autowired tools.jackson.databind.ObjectMapper json;
+    @Autowired com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService library;
     final ChatContentService.Channel channel=ChatContentService.Channel.SOCIAL;
     UUID user(){
         UUID id=UUID.randomUUID();
@@ -40,6 +42,37 @@ class ChatContentIntegrationTest {
     SocialChatService.Connection connect(UUID a,UUID b){
         var c=social.request(a,new SocialChatService.Contact(b,key()));
         return social.decide(b,c.id(),new SocialChatService.Decision("ACCEPT",c.version(),key()));
+    }
+    @Test void libraryTemplateShareFreezesAllThirtyDaysAndRequiresOwnedCurrentSource() {
+        UUID a=user(),b=user(),other=user(); connect(a,b);
+        UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
+        UUID templateId=UUID.randomUUID();
+        var day=new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Day(
+                "Ngày cuối", "", List.of(), List.of(new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Meal("Bữa tối","Cá và rau","19:00","600")));
+        var saved=library.saveTemplate(a,templateId,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
+                "Giáo án 30 ngày",0,Map.of("30",day),key()));
+        var selection=new ChatSnapshotSource.Selection("PLAN",null,null,"Asia/Ho_Chi_Minh",null,null,null,templateId,saved.version());
+        assertThat(json.readValue(json.writeValueAsString(selection),ChatSnapshotSource.Selection.class)).isEqualTo(selection);
+        assertThat(json.writeValueAsString(new ChatSnapshotSource.Selection("PLAN",LocalDate.of(2026,12,3),LocalDate.of(2026,12,3),"Asia/Ho_Chi_Minh",true,true,null)))
+                .doesNotContain("templateId", "templateVersion");
+        var preview=content.preview(a,channel,thread,selection);
+        assertThat(preview.snapshot().version()).isEqualTo(3);
+        assertThat(preview.snapshot().template().days().get("30").meals().getFirst().food()).isEqualTo("Cá và rau");
+        var command=new ChatContentService.Share(selection,preview.version(),UUID.randomUUID());
+        UUID message=content.share(a,channel,thread,command).messageId();
+        assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+        library.saveTemplate(a,templateId,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
+                "Đã sửa",saved.version(),Map.of(),key()));
+        assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+        assertThat(content.share(a,channel,thread,command).messageId()).isEqualTo(message);
+        assertThatThrownBy(()->content.share(a,channel,thread,new ChatContentService.Share(selection,preview.version(),UUID.randomUUID())))
+                .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.code()).isEqualTo("CHAT_SOURCE_CHANGED"));
+        var foreignSelection=new ChatSnapshotSource.Selection("PLAN",null,null,"Asia/Ho_Chi_Minh",null,null,null,templateId,saved.version()+1);
+        assertThatThrownBy(()->content.preview(b,channel,thread,foreignSelection))
+                .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(404));
+        assertThatThrownBy(()->content.detail(other,channel,thread,message)).isInstanceOf(ChatFailure.class);
+        content.revoke(a,channel,thread,message);
+        assertThatThrownBy(()->content.detail(b,channel,thread,message)).isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(410));
     }
     @Test void filteredMetadataPagesKeepAudienceCurrentRightsAndStableCursor() {
         UUID a=user(),b=user(),c=user(),late=user(); connect(a,b);connect(a,c);
@@ -152,5 +185,39 @@ class ChatContentIntegrationTest {
         cleanup.reconcile();
         assertThat(objects).isEmpty();
         assertThat(db.queryForObject("SELECT count(*) FROM fitness.chat_upload_cleanup WHERE object_key=?",Integer.class,object)).isZero();
+    }
+
+    @Test void sendsPhotoWithCaptionAcrossDirectAndGroupThreadsWithIdempotentRetry() throws Exception {
+        UUID a=user(),b=user(),c=user();
+        connect(a,b); connect(a,c);
+        UUID direct=social.open(a,new SocialChatService.Open(b,key())).id();
+        UUID group=social.group(a,new SocialChatService.Group("Nhóm ảnh",List.of(b,c),key())).id();
+        var img=new java.awt.image.BufferedImage(8,8,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(img,"png",out);
+        byte[] png=out.toByteArray();
+        var objects=new java.util.HashMap<String,byte[]>();
+        org.mockito.Mockito.doNothing().when(scanner).requireClean(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.doReturn("fixture-private").when(storage).bucket();
+        org.mockito.Mockito.doAnswer(call->{
+            objects.put(call.getArgument(0,String.class),call.getArgument(1,byte[].class));
+            return null;
+        }).when(storage).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doAnswer(call->objects.get(call.getArgument(0,String.class)))
+            .when(storage).get(org.mockito.ArgumentMatchers.anyString());
+
+        UUID directKey=UUID.randomUUID();
+        UUID directMsg=content.media(a,channel,direct,directKey,png,"image/png","Bữa trưa hôm nay").messageId();
+        assertThat(content.media(a,channel,direct,directKey,png,"image/png","Bữa trưa hôm nay").messageId()).isEqualTo(directMsg);
+        assertThatThrownBy(()->content.media(a,channel,direct,directKey,png,"image/png","Chú thích khác"))
+            .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(409));
+        assertThat(social.messages(b,direct,0,null).items()).singleElement()
+            .satisfies(m->{assertThat(m.contentKind()).isEqualTo("PHOTO");assertThat(m.body()).isEqualTo("Bữa trưa hôm nay");});
+        assertThat(content.bytes(b,channel,direct,directMsg).bytes()).isEqualTo(png);
+
+        UUID groupMsg=content.media(a,channel,group,UUID.randomUUID(),png,"image/png",null).messageId();
+        assertThat(social.messages(c,group,0,null).items()).singleElement()
+            .satisfies(m->{assertThat(m.contentKind()).isEqualTo("PHOTO");assertThat(m.body()).isEqualTo("Ảnh");});
+        assertThat(content.bytes(c,channel,group,groupMsg).bytes()).isEqualTo(png);
     }
 }

@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.common.exception.AiRunAccessDeniedException;
 import com.fitnesscoaching.platform.common.exception.AiRunValidationException;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService.ConversationDetail;
+import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService.ConversationPage;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService.ConversationSummary;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService.TurnView;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +15,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -61,18 +62,24 @@ public class AiAgentConversationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ConversationSummary>> listConversations(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<ConversationPage> listConversations(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int limit
+    ) {
         UUID actorId = extractActorId(jwt);
-        return ResponseEntity.ok(conversationService.listConversations(actorId));
+        return ResponseEntity.ok(conversationService.listConversationsPage(actorId, cursor, limit));
     }
 
     @GetMapping("/{conversationId}")
     public ResponseEntity<ConversationDetail> getConversation(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID conversationId
+            @PathVariable UUID conversationId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "30") int limit
     ) {
         UUID actorId = extractActorId(jwt);
-        return ResponseEntity.ok(conversationService.getConversation(actorId, conversationId));
+        return ResponseEntity.ok(conversationService.getConversation(actorId, conversationId, cursor, limit));
     }
 
     @PostMapping("/{conversationId}/turns")

@@ -15,12 +15,13 @@ beforeEach(()=>{
 });
 afterEach(()=>{Object.defineProperty(Platform,'OS',{configurable:true,value:originalOS});global.Blob=originalBlob;global.FormData=originalForm;});
 it('uploads a native private file without constructing a typed-array Blob',async()=>{
- await contentApi.media({channel:'SOCIAL',thread:'thread',live:()=>true},{uri:'file:///cache/photo',mime:'image/png',name:'photo.png',key:'same-key'});
+ await contentApi.media({channel:'SOCIAL',thread:'thread',live:()=>true},{uri:'file:///cache/photo',mime:'image/jpg',name:'photo.jpg',key:'same-key',caption:'Ảnh tập luyện'});
  const options=(request as jest.Mock).mock.calls[0][1];
  const file=options.body.parts.find((p:unknown[])=>p[0]==='file')[1];
- expect(file.type).toBe('image/png');expect(file.name).toBe('photo.png');
+ expect(file.type).toBe('image/jpeg');expect(file.name).toBe('photo.jpg');
  expect(await file.bytes()).toEqual(new Uint8Array([1,2,3]));
  expect(options.body.parts.find((p:unknown[])=>p[0]==='commandKey')[1]).toBe('same-key');
+ expect(options.body.parts.find((p:unknown[])=>p[0]==='caption')[1]).toBe('Ảnh tập luyện');
 });
 it('blocks deferred native file serialization once its session is no longer current',async()=>{
  let current=true;

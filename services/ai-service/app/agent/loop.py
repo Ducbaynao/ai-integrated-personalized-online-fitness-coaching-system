@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import time
 from collections.abc import Callable
@@ -21,6 +22,8 @@ from app.agent.schemas import (
 )
 from app.agent.tools import ToolGateway
 from app.schemas.f01_schemas import CitationDto, LocatorDto
+
+logger = logging.getLogger(__name__)
 
 
 class BoundedAgentRunner:
@@ -54,7 +57,19 @@ class BoundedAgentRunner:
                 return await self._run(request, is_cancelled, steps)
         except TimeoutError:
             return self._timeout_response(request, steps)
-        except (httpx.HTTPError, RuntimeError, ValueError, KeyError, IndexError, TypeError):
+        except (httpx.HTTPError, RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:
+            status_detail = (
+                f" HTTP {exc.response.status_code}"
+                if isinstance(exc, httpx.HTTPStatusError)
+                else ""
+            )
+            logger.warning(
+                "Agent turn failed with %s%s (run_id=%s, correlation_id=%s)",
+                type(exc).__name__,
+                status_detail,
+                request.binding.runId,
+                request.binding.correlationId,
+            )
             return self._timeout_response(request, steps).model_copy(update={
                 "reasonCode": "PROVIDER_ERROR", "stopReason": "PROVIDER_ERROR",
             })

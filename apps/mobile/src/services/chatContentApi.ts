@@ -15,8 +15,76 @@ export type MediaDraft = {
   mime: string;
   name: string;
   key: string;
+  caption?: string;
+  assetId?: string;
+  fingerprint?: string;
+  file?: Blob;
   cleanup?: () => void;
 };
+
+export function canonicalizeChatMediaMime(mime: string | null | undefined): string {
+  const clean = (mime ?? "").split(";")[0].trim().toLowerCase();
+  if (clean === "image/jpg") return "image/jpeg";
+  return clean;
+}
+
+export function detectChatImageMime(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
+export function extensionForChatImageMime(mime: string): string {
+  if (mime === "image/png") return "png";
+  if (mime === "image/webp") return "webp";
+  return "jpg";
+}
+
+async function resolveNativeMediaUri(draft: MediaDraft): Promise<string> {
+  if (Platform.OS === "web") return draft.uri;
+  if (!draft.uri.startsWith("ph://") && !draft.uri.startsWith("assets-library://")) {
+    return draft.uri;
+  }
+  if (!draft.assetId) {
+    throw new Error("Không thể đọc ảnh từ thư viện thiết bị.");
+  }
+  const MediaLibrary = await import("expo-media-library/legacy");
+  const info = await MediaLibrary.getAssetInfoAsync(draft.assetId, {
+    shouldDownloadFromNetwork: true,
+  });
+  const localUri = info?.localUri || info?.uri;
+  if (!localUri || localUri.startsWith("ph://") || localUri.startsWith("assets-library://")) {
+    throw new Error("Chưa tải được bản cục bộ của ảnh đã chọn.");
+  }
+  return localUri;
+}
 export type Selection = {
   kind: "PLAN" | "METRICS";
   from?: string;
@@ -25,12 +93,15 @@ export type Selection = {
   workouts?: boolean;
   meals?: boolean;
   measurements?: string[];
+  templateId?: string;
+  templateVersion?: number;
 };
 export type Snapshot = {
   kind: Kind;
   timezone: string;
   sections: { heading: string; items: string[] }[];
   version?: number;
+  template?: import('./monthlyPlannerApi').PlannerTemplate | null;
   days?:
     | {
         date: string;
@@ -76,30 +147,66 @@ export const contentApi = {
     const options = scope(t);
     const body = new FormData();
     body.append("commandKey", draft.key);
+    const caption = draft.caption?.trim();
+    if (caption) {
+      body.append("caption", caption);
+    }
+    const normalizedMime = canonicalizeChatMediaMime(draft.mime);
     if (Platform.OS === "web") {
-      const response = await fetch(draft.uri, { signal: t.signal });
-      if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
-      const blob = await response.blob();
+      let blob: Blob;
+      if (draft.file) {
+        blob = draft.file;
+      } else {
+        const response = await fetch(draft.uri, { signal: t.signal });
+        if (!response.ok) throw new Error("Không đọc được tệp đã chọn.");
+        blob = await response.blob();
+      }
       check(t);
       if (!blob.size || blob.size > MAX_BYTES)
         throw new Error("Tệp phải có nội dung và tối đa 10 MiB.");
-      body.append("file", blob.slice(0, blob.size, draft.mime), draft.name);
+      let uploadMime = normalizedMime || canonicalizeChatMediaMime(blob.type);
+      if ((!uploadMime || uploadMime.startsWith("image/")) && typeof blob.slice === "function") {
+        const headerSlice = blob.slice(0, 12);
+        if (typeof headerSlice.arrayBuffer === "function") {
+          const detected = detectChatImageMime(new Uint8Array(await headerSlice.arrayBuffer()));
+          if (detected) {
+            uploadMime = detected;
+          } else if (uploadMime.startsWith("image/")) {
+            throw new Error("Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP tối đa 10 MiB.");
+          }
+        }
+      }
+      const finalMime = uploadMime || "image/jpeg";
+      const fileName = draft.name || (finalMime.startsWith("image/") ? `photo.${extensionForChatImageMime(finalMime)}` : "media");
+      body.append("file", blob.slice(0, blob.size, finalMime), fileName);
     } else {
-      const file = new File(draft.uri);
-      if (!file.exists || !file.size || file.size > MAX_BYTES)
+      const resolvedUri = await resolveNativeMediaUri(draft);
+      check(t);
+      const file = new File(resolvedUri);
+      if (!file.exists) {
+        throw new Error("Không tìm thấy tệp đã chọn. Vui lòng chọn lại.");
+      }
+      if (file.size !== null && file.size !== undefined && (file.size === 0 || file.size > MAX_BYTES)) {
         throw new Error("Tệp không có sẵn hoặc vượt 10 MiB.");
+      }
+      const finalMime = normalizedMime || "image/jpeg";
+      const fileName = draft.name || (finalMime.startsWith("image/") ? `photo.${extensionForChatImageMime(finalMime)}` : "media");
       // Expo 58 multipart accepts bytes() file parts. RN Blob rejects typed-array construction.
       const part = {
-        name: draft.name,
-        type: draft.mime,
+        uri: resolvedUri,
+        name: fileName,
+        type: finalMime,
         bytes: async () => {
           check(t);
           const bytes = await file.bytes();
           check(t);
+          if (!bytes.length || bytes.length > MAX_BYTES) {
+            throw new Error("Tệp phải có nội dung và tối đa 10 MiB.");
+          }
           return bytes;
         },
       };
-      body.append("file", part as unknown as Blob, draft.name);
+      body.append("file", part as unknown as Blob, fileName);
     }
     check(t);
     return request<{ messageId: string }>(base(t) + "/media", {

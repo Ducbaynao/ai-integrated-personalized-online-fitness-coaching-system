@@ -132,7 +132,7 @@ export function TrainerApplicationListPage() {
                 {data.items.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <strong>{app.trainerName ?? 'Hồ sơ xác minh HLV'}</strong><small className="cell-detail" title={app.id}>Hồ sơ {app.id.slice(0, 8)}</small>
+                      <strong>{app.fullName ?? app.trainerName ?? 'Hồ sơ xác minh HLV'}</strong><small className="cell-detail" title={app.id}>Hồ sơ {app.id.slice(0, 8)}</small>
                     </td>
                     <td>
                       <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>

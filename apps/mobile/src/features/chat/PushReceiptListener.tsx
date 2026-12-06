@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 import { pushApi } from '@/services/pushApi';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 
@@ -9,7 +10,7 @@ export function PushReceiptListener({ actor }: { actor: string }) {
   const router = useRouter();
   const live = useDiaryScope(`push-listener:${actor}`, Boolean(actor));
   useEffect(() => {
-    if (!actor || Constants.appOwnership === 'expo') return;
+    if (!actor || isRunningInExpoGo() || Constants.appOwnership === 'expo') return;
     let active = true;
     let cleanup: (() => void) | undefined;
     try {

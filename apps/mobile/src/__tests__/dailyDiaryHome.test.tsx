@@ -197,7 +197,7 @@ describe('StudentBottomNav', () => {
     );
     expect(tabs.map((t) => t.props.testID)).toEqual(STUDENT_NAV_ITEMS.map((i) => i.testID));
     expect(tabs[0].props.accessibilityState).toEqual({ selected: true });
-    expect(tabs[2].props.accessibilityLabel).toBe('Chatbot');
+    expect(tabs[2].props.accessibilityLabel).toBe('ChatGiHiHi');
 
     renderer.act(() => tabs[1].props.onPress());
     expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)/personalize');

@@ -28,7 +28,7 @@ type StudentBottomNavItem = {
 export const STUDENT_NAV_ITEMS: readonly StudentBottomNavItem[] = [
   { key: 'home', label: 'Trang chủ', route: STUDENT_TAB_ROUTES.home, icon: 'home', testID: 'student-tab-home' },
   { key: 'personalize', label: 'Cá nhân hóa lịch tập và bữa ăn', route: STUDENT_TAB_ROUTES.personalize, icon: 'calendarAdd', testID: 'student-tab-personalize' },
-  { key: 'chatbot', label: 'Chatbot', route: STUDENT_TAB_ROUTES.chatbot, icon: 'chatbot', testID: 'student-tab-chatbot' },
+  { key: 'chatbot', label: 'ChatGiHiHi', route: STUDENT_TAB_ROUTES.chatbot, icon: 'chatbot', testID: 'student-tab-chatbot' },
   { key: 'messages', label: 'Tin nhắn', route: STUDENT_TAB_ROUTES.messages, icon: 'chat', testID: 'student-tab-messages' },
   { key: 'profile', label: 'Cá nhân', route: STUDENT_TAB_ROUTES.profile, icon: 'profile', testID: 'student-tab-profile' },
 ];

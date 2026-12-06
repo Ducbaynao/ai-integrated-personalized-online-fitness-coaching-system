@@ -82,3 +82,16 @@ it('passes the captured actor scope to coaching inbox reads and retries', async 
     expectedAuthEpoch: 9, expectedCapabilityEpoch: 4, shouldContinue,
   });
 });
+
+it('forwards optional cursor parameter on coaching conversations and messages reads', async () => {
+  (request as jest.Mock).mockResolvedValue({ items: [], page: 0, size: 20, hasMore: false, nextCursor: null });
+  await chatApi.conversations(1, undefined, '2026-12-01T00:00:00Z|c-1');
+  expect(request).toHaveBeenCalledWith(
+    '/chat/conversations?page=1&size=20&cursor=2026-12-01T00%3A00%3A00Z%7Cc-1',
+    {},
+  );
+  await chatApi.messages('c-1', 1, 'c-1|2026-12-01T00:00:00Z|m-1');
+  expect(request).toHaveBeenCalledWith(
+    '/chat/conversations/c-1/messages?page=1&size=30&cursor=c-1%7C2026-12-01T00%3A00%3A00Z%7Cm-1',
+  );
+});

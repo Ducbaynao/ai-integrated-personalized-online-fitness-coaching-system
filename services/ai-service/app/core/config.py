@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_AI_SERVICE_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
@@ -55,7 +59,7 @@ class Settings(BaseSettings):
     exercise_image_max_bytes: int = 10 * 1024 * 1024
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_AI_SERVICE_ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )

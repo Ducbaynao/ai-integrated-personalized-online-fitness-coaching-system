@@ -1,0 +1,141 @@
+import React from 'react';
+import renderer, { act } from 'react-test-renderer';
+import { PersonalPlannerCalendar } from '@/features/daily-diary/components/PersonalPlannerCalendar';
+import { ReadOnlyScheduleCalendar } from '@/features/daily-diary/components/ReadOnlyScheduleCalendar';
+import { plannerCalendarBuckets, hasPlannerContent } from '@/features/daily-diary/monthlyPlanner';
+import type { PlannerMonth } from '@/services/monthlyPlannerApi';
+import type { PlannerDayDraft } from '@/features/daily-diary/plannerDraft';
+
+const plan = (name: string): PlannerDayDraft => ({ title: '', workoutTime: '', exercises: [
+  { id: '', name, source: 'CUSTOM', itemId: name, order: 0, time: '08:00', sets: '', kind: 'reps', count: '', load: '' },
+], meals: [{ name: 'Bữa phụ', food: 'Táo', time: '10:00', kcal: '', itemId: `meal-${name}`, order: 1 }] });
+const original: PlannerMonth = { month: '2026-12', version: 2, replacesMonth: false, days: { '8': plan('Squat'), '31': plan('Plank') } };
+let tree: renderer.ReactTestRenderer;
+let commit: jest.Mock;
+let navigate: jest.Mock;
+let select: jest.Mock;
+let dragging: jest.Mock;
+
+function render(month = original, overrides = {}) {
+  const [year, number] = month.month.split('-').map(Number);
+  return <PersonalPlannerCalendar month={month} disabled={false} onCommit={commit} onDraggingChange={dragging}
+    calendar={{ year, monthIndex: number - 1, today: '2026-12-05', selected: '', buckets: plannerCalendarBuckets(month.days, year, number - 1),
+      loading: false, error: false, onRetry: jest.fn(), onMonth: navigate, onSelect: select, ...overrides }} />;
+}
+function measureCells() {
+  const drag = tree.root.findByType(ReadOnlyScheduleCalendar).props.drag;
+  for (let day = 1; day <= 31; day++) {
+    const x = ((day - 1) % 7) * 44, y = Math.floor((day - 1) / 7) * 46 + 80;
+    drag.cellRef(day, { measureInWindow: (callback: (x: number, y: number, w: number, h: number) => void) => callback(x, y, 44, 46) });
+    drag.onCellLayout(day, { nativeEvent: { layout: { x, y, width: 44, height: 46 } } });
+  }
+  tree.root.findByProps({ testID: 'personal-planner-drag-root' }).instance.measureInWindow =
+    (callback: (x: number, y: number, w: number, h: number) => void) => callback(0, 0, 308, 500);
+}
+function point(day: number) { return { absoluteX: ((day - 1) % 7) * 44 + 22, absoluteY: Math.floor((day - 1) / 7) * 46 + 103 }; }
+function gesture(_day: number) { return tree.root.findByProps({ testID: 'gesture-detector' }).props.__gesture.__handlers; }
+beforeEach(() => { commit = jest.fn(); navigate = jest.fn(); select = jest.fn(); dragging = jest.fn(); act(() => { tree = renderer.create(render()); }); measureCells(); });
+afterEach(() => { act(() => tree.unmount()); jest.useRealTimers(); });
+
+it('moves full activity data while preserving day 31 and clearing the source with an explicit empty day', () => {
+  const held = gesture(8);
+  act(() => held.onStart(point(8)));
+  act(() => held.onEnd(point(30)));
+  const change = commit.mock.calls[0][0][0];
+  expect(change.expectedVersion).toBe(2);
+  expect(change.days['30']).toEqual(original.days['8']);
+  expect(hasPlannerContent(change.days['8'])).toBe(false);
+  expect(change.days['31']).toEqual(original.days['31']);
+  expect(original.days['8'].exercises[0].name).toBe('Squat');
+});
+it('only exchanges occupied days after confirmation', () => {
+  const held = gesture(8);
+  act(() => held.onStart(point(8)));
+  act(() => held.onEnd(point(31)));
+  expect(commit).not.toHaveBeenCalled();
+  act(() => tree.root.findByProps({ label: 'Đổi lịch' }).props.onPress());
+  const days = commit.mock.calls[0][0][0].days;
+  expect(days['8']).toEqual(original.days['31']);
+  expect(days['31']).toEqual(original.days['8']);
+});
+it.each([false, true])('uses the shared delete confirmation, confirming=%s', confirm => {
+  const held = gesture(8);
+  act(() => held.onStart(point(8)));
+  tree.root.findByProps({ testID: 'personal-planner-trash' }).instance.measureInWindow =
+    (callback: (x: number, y: number, w: number, h: number) => void) => callback(0, 400, 308, 72);
+  act(() => tree.root.findByProps({ testID: 'personal-planner-trash' }).props.onLayout());
+  act(() => held.onEnd({ absoluteX: 100, absoluteY: 430 }));
+  expect(commit).not.toHaveBeenCalled();
+  expect(tree.root.findByProps({ testID: 'template-clear-day-confirm' })).toBeTruthy();
+  act(() => tree.root.findByProps({ testID: confirm ? 'confirm-clear-day' : 'cancel-clear-day' }).props.onPress());
+  if (confirm) {
+    const days = commit.mock.calls[0][0][0].days;
+    expect(hasPlannerContent(days['8'])).toBe(false);
+    expect(days['31']).toEqual(original.days['31']);
+  } else expect(commit).not.toHaveBeenCalled();
+});
+it.each([1, 31])('keeps the lifted source across edge navigation and commits both versions, target day %s', target => {
+  jest.useFakeTimers();
+  const held = gesture(31);
+  act(() => held.onStart(point(31)));
+  act(() => held.onUpdate({ absoluteX: 306, absoluteY: 200 }));
+  act(() => jest.advanceTimersByTime(699));
+  expect(navigate).not.toHaveBeenCalled();
+  act(() => jest.advanceTimersByTime(1));
+  expect(navigate).toHaveBeenCalledWith(1);
+  act(() => tree.update(render({ month: '2027-01', version: 4, replacesMonth: false, days: {} })));
+  // Refresh native measurements for newly mounted month cells during the same gesture.
+  act(() => tree.update(render({ month: '2027-01', version: 4, replacesMonth: false, days: {} }, { loading: true })));
+  act(() => tree.update(render({ month: '2027-01', version: 4, replacesMonth: false, days: {} })));
+  expect(gesture(31)).toBe(held);
+  measureCells();
+  act(() => held.onEnd(point(target)));
+  const changes = commit.mock.calls[0][0];
+  expect(changes).toHaveLength(2);
+  expect(changes[0]).toMatchObject({ month: '2026-12', expectedVersion: 2 });
+  expect(hasPlannerContent(changes[0].days['31'])).toBe(false);
+  expect(changes[1]).toMatchObject({ month: '2027-01', expectedVersion: 4, days: { [target]: original.days['31'] } });
+});
+it('rejects drops into past days and cancels finalized drags', () => {
+  const held = gesture(8);
+  act(() => held.onStart(point(8)));
+  expect(tree.root.findByType(ReadOnlyScheduleCalendar).props.drag.appearance(1)).toBe('past-blocked');
+  act(() => held.onEnd(point(1)));
+  expect(commit).not.toHaveBeenCalled();
+  act(() => held.onStart(point(8)));
+  act(() => held.onFinalize());
+  expect(tree.root.findAllByProps({ testID: 'personal-planner-ghost' })).toHaveLength(0);
+});
+it('copies a past day to a future day without clearing history or offering trash', () => {
+  const month = { ...original, days: { ...original.days, '2': plan('Historical') } };
+  act(() => tree.update(render(month)));
+  measureCells();
+  const held = gesture(2);
+  act(() => held.onStart(point(2)));
+  expect(tree.root.findAllByProps({ testID: 'personal-planner-trash' })).toHaveLength(0);
+  act(() => held.onEnd(point(30)));
+  const changes = commit.mock.calls[0][0];
+  expect(changes).toHaveLength(1);
+  expect(changes[0].days['2']).toEqual(month.days['2']);
+  expect(changes[0].days['30']).toEqual(month.days['2']);
+  expect(changes[0].days['30']).not.toBe(changes[0].days['2']);
+});
+it.each([false, true])('confirms replacing a future occupied day with a copy across months, accept=%s', accept => {
+  const history = { month: '2026-11', version: 3, replacesMonth: false, days: { '30': plan('Past month') } };
+  act(() => tree.update(render(history)));
+  measureCells();
+  const held = gesture(30);
+  act(() => held.onStart(point(30)));
+  act(() => tree.update(render(original)));
+  measureCells();
+  act(() => held.onEnd(point(8)));
+  expect(commit).not.toHaveBeenCalled();
+  act(() => tree.root.findByProps({ label: accept ? 'Sao chép và thay thế' : 'Giữ lại' }).props.onPress());
+  if (accept) {
+    const changes = commit.mock.calls[0][0];
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ month: '2026-12', expectedVersion: 2 });
+    expect(changes[0].days['8']).toEqual(history.days['30']);
+    expect(history.days['30']).toEqual(plan('Past month'));
+  } else expect(commit).not.toHaveBeenCalled();
+});

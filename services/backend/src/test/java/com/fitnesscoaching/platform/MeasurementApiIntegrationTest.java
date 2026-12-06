@@ -1135,4 +1135,95 @@ class MeasurementApiIntegrationTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.errorCode").value("STORAGE_UNAVAILABLE"));
     }
+
+    @Test
+    @DisplayName("DELETE /api/v1/measurements/{id} rejects single record with audit and preserves earlier history and other metrics")
+    void deleteMeasurement_rejectsSingleRecordWithAuditAndPreservesHistory() throws Exception {
+        RecordMeasurementRequest olderReq = new RecordMeasurementRequest(
+                null, "WEIGHT", new BigDecimal("70.00"), null, null, "KG",
+                Instant.now().minusSeconds(7200), null, "Older reading"
+        );
+        RecordMeasurementRequest newerReq = new RecordMeasurementRequest(
+                null, "WEIGHT", new BigDecimal("72.50"), null, null, "KG",
+                Instant.now().minusSeconds(3600), null, "Newer reading"
+        );
+
+        String olderJson = mockMvc.perform(post("/api/v1/measurements")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(olderReq)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        UUID olderId = UUID.fromString(objectMapper.readTree(olderJson).get("id").asText());
+
+        String newerJson = mockMvc.perform(post("/api/v1/measurements")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(newerReq)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        UUID newerId = UUID.fromString(objectMapper.readTree(newerJson).get("id").asText());
+
+        // Another student cannot delete it
+        mockMvc.perform(delete("/api/v1/measurements/" + newerId)
+                        .header("Authorization", "Bearer " + otherStudentToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
+
+        // Owner deletes only the newer record
+        mockMvc.perform(delete("/api/v1/measurements/" + newerId)
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(newerId.toString()))
+                .andExpect(jsonPath("$.validationStatus").value("REJECTED"));
+
+        // Older record remains VALID with original numeric value intact
+        String olderStatus = jdbcTemplate.queryForObject(
+                "SELECT validation_status::text FROM fitness.measurements WHERE id = ?",
+                String.class, olderId
+        );
+        BigDecimal newerValue = jdbcTemplate.queryForObject(
+                "SELECT numeric_value FROM fitness.measurements WHERE id = ?",
+                BigDecimal.class, newerId
+        );
+        assertThat(olderStatus).isEqualTo("VALID");
+        assertThat(newerValue).isEqualByComparingTo("72.50");
+
+        // Validation event & audit record created
+        Integer eventCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM fitness.measurement_validation_events WHERE measurement_id = ? AND new_status = 'REJECTED' AND rule_code = 'USER_DELETE'",
+                Integer.class, newerId
+        );
+        Integer auditCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM fitness.audit_logs WHERE target_id = ? AND action = 'MEASUREMENT_DELETED'",
+                Integer.class, newerId
+        );
+        assertThat(eventCount).isEqualTo(1);
+        assertThat(auditCount).isEqualTo(1);
+
+        // Re-deleting same record returns 409 conflict
+        mockMvc.perform(delete("/api/v1/measurements/" + newerId)
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_CORRECTION_CONFLICT"));
+
+        // CALF_CIRCUMFERENCE seeded via V79 works end-to-end (record -> filter -> delete)
+        RecordMeasurementRequest calfReq = new RecordMeasurementRequest(
+                null, "CALF_CIRCUMFERENCE", new BigDecimal("36.50"), null, null, "CM",
+                Instant.now().minusSeconds(60), null, null
+        );
+        String calfJson = mockMvc.perform(post("/api/v1/measurements")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(calfReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.metricCode").value("CALF_CIRCUMFERENCE"))
+                .andReturn().getResponse().getContentAsString();
+        UUID calfId = UUID.fromString(objectMapper.readTree(calfJson).get("id").asText());
+
+        mockMvc.perform(get("/api/v1/measurements?metricCode=CALF_CIRCUMFERENCE")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(calfId.toString()));
+    }
 }

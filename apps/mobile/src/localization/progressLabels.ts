@@ -31,7 +31,9 @@ const SYSTEM_METRIC_LABELS: Record<string, string> = {
   CHEST_CIRCUMFERENCE: 'Vòng ngực',
   HIP_CIRCUMFERENCE: 'Vòng mông',
   ARM_CIRCUMFERENCE: 'Vòng tay',
+  FOREARM_CIRCUMFERENCE: 'Cẳng tay',
   THIGH_CIRCUMFERENCE: 'Vòng đùi',
+  CALF_CIRCUMFERENCE: 'Bắp chân',
   STRENGTH_LOAD: 'Mức tạ sức mạnh',
   RESTING_HEART_RATE: 'Nhịp tim khi nghỉ',
 };

@@ -255,6 +255,25 @@ class AiExerciseImageMediaIntegrationTest {
         JsonNode uploaded = objectMapper.readTree(uploadRes.getResponse().getContentAsString());
         UUID mediaId = UUID.fromString(uploaded.get("mediaId").asText());
 
+        // Owner can download clean image bytes; non-owner and unauthenticated are blocked
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/api/v1/ai/media/exercise-images/" + mediaId + "/bytes")
+                        .header("Authorization", "Bearer " + jwtFor(STUDENT_1, "STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .bytes(png));
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/api/v1/ai/media/exercise-images/" + mediaId + "/bytes")
+                        .header("Authorization", "Bearer " + jwtFor(STUDENT_2, "STUDENT")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/api/v1/ai/media/exercise-images/" + mediaId + "/bytes"))
+                .andExpect(status().isUnauthorized());
+
         // Upload a second clean PNG (unbound to turn 1)
         MvcResult uploadRes2 = mockMvc.perform(multipart("/api/v1/ai/media/exercise-images")
                         .file(file)
@@ -328,7 +347,7 @@ class AiExerciseImageMediaIntegrationTest {
                                 "mediaId", unboundMediaId.toString()))))
                 .andExpect(status().isConflict());
 
-        // Erasure ownership guard sees 12 FKs and detects bound media reference
+        // Erasure ownership guard classifies all known FKs and detects bound AI media reference
         Boolean referenced = txTemplate.execute(s -> mediaErasureOwnership.hasNoNonChatReferences(mediaId));
         assertThat(referenced).isFalse();
 

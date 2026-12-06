@@ -10,6 +10,38 @@ import type {
   TrainerVerificationStatus,
 } from '../../types/trainerApplication.ts'
 
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  ID_CARD_FRONT: 'Mặt trước căn cước',
+  ID_CARD_BACK: 'Mặt sau căn cước',
+  FACE_CAPTURE: 'Ảnh khuôn mặt',
+  VERIFICATION_DOCUMENT: 'Tài liệu xác minh',
+}
+
+const GENDER_LABELS: Record<string, string> = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+  NON_BINARY: 'Phi nhị nguyên giới',
+  OTHER: 'Khác',
+  PREFER_NOT_TO_SAY: 'Không muốn tiết lộ',
+}
+
+function formatBirthAndAge(dob?: string | null): string {
+  if (!dob) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob.trim())
+  if (!match) return dob
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const now = new Date()
+  let age = now.getFullYear() - year
+  const mDiff = now.getMonth() + 1 - month
+  if (mDiff < 0 || (mDiff === 0 && now.getDate() < day)) {
+    age -= 1
+  }
+  const formatted = `${match[3]}/${match[2]}/${match[1]}`
+  return age >= 0 && age <= 120 ? `${formatted} (${age} tuổi)` : formatted
+}
+
 export function TrainerApplicationDetailPage() {
   const { applicationId } = useParams<{ applicationId: string }>()
   const client = useQueryClient()
@@ -275,6 +307,75 @@ export function TrainerApplicationDetailPage() {
           </dl>
         </section>
 
+        {/* Personal Snapshot Card */}
+        {(application.fullName ||
+          application.dateOfBirth ||
+          application.gender ||
+          application.contactEmail ||
+          application.contactPhone) && (
+          <section className="card" aria-labelledby="applicant-info-heading">
+            <h2 id="applicant-info-heading" className="card-title">
+              01 · Thông tin cá nhân ứng viên
+            </h2>
+            <dl className="definition-list">
+              <div className="definition-item">
+                <dt>Họ và tên:</dt>
+                <dd>{application.fullName || '—'}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Ngày sinh:</dt>
+                <dd>{formatBirthAndAge(application.dateOfBirth)}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Giới tính:</dt>
+                <dd>{application.gender ? GENDER_LABELS[application.gender] ?? application.gender : '—'}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Email liên hệ:</dt>
+                <dd>{application.contactEmail || '—'}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Số điện thoại:</dt>
+                <dd>{application.contactPhone || '—'}</dd>
+              </div>
+            </dl>
+          </section>
+        )}
+
+        {/* Experience & Specialties Card */}
+        {(application.yearsExperience !== null && application.yearsExperience !== undefined ||
+          application.specialties ||
+          application.bio ||
+          application.achievements) && (
+          <section className="card" aria-labelledby="experience-heading">
+            <h2 id="experience-heading" className="card-title">
+              02 · Kinh nghiệm & chuyên môn
+            </h2>
+            <dl className="definition-list">
+              <div className="definition-item">
+                <dt>Kinh nghiệm làm PT:</dt>
+                <dd>
+                  {application.yearsExperience !== null && application.yearsExperience !== undefined
+                    ? `${application.yearsExperience} năm`
+                    : '—'}
+                </dd>
+              </div>
+              <div className="definition-item">
+                <dt>Chuyên môn:</dt>
+                <dd>{application.specialties || '—'}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Giới thiệu bản thân:</dt>
+                <dd className="pre-wrap-text">{application.bio || '—'}</dd>
+              </div>
+              <div className="definition-item">
+                <dt>Thành tích:</dt>
+                <dd className="pre-wrap-text">{application.achievements || '—'}</dd>
+              </div>
+            </dl>
+          </section>
+        )}
+
         {/* Applicant Note Card */}
         <section className="card" aria-labelledby="note-section-heading">
           <h2 id="note-section-heading" className="card-title">
@@ -318,6 +419,14 @@ export function TrainerApplicationDetailPage() {
             Bằng cấp và Chứng chỉ đính kèm
           </h2>
           <div className="content-block">
+            {application.certificateTitle && (
+              <dl className="definition-list" style={{ marginBottom: '1rem' }}>
+                <div className="definition-item">
+                  <dt>Tên chứng nhận khai báo:</dt>
+                  <dd className="font-medium">{application.certificateTitle}</dd>
+                </div>
+              </dl>
+            )}
             <h3 className="section-subtitle">
               Chứng chỉ chuyên môn ({certificates.length || application.certificateIds.length})
             </h3>
@@ -384,6 +493,7 @@ export function TrainerApplicationDetailPage() {
                 <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
                   <thead>
                     <tr>
+                      <th>Loại tài liệu</th>
                       <th>Tên tệp</th>
                       <th>Định dạng</th>
                       <th>Dung lượng</th>
@@ -394,6 +504,9 @@ export function TrainerApplicationDetailPage() {
                   <tbody>
                     {documents.map((doc) => (
                       <tr key={doc.id}>
+                        <td className="font-medium">
+                          {doc.documentType ? DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType : 'Tài liệu xác minh'}
+                        </td>
                         <td className="font-medium">{doc.originalFilename}</td>
                         <td>
                           <code className="code-inline">{doc.contentType}</code>

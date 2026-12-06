@@ -186,5 +186,5 @@ const styles = StyleSheet.create({
   detailValue: { flexBasis: '55%', flexGrow: 1, minWidth: 0, alignItems: 'flex-end' },
   value: { ...typography.label, textAlign: 'right', flexShrink: 1, maxWidth: '100%' },
   badge: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, maxWidth: '100%' },
-  badgeText: { ...typography.caption, color: colors.brand[700], fontFamily: fontFamily.semiBold, fontWeight: '600' },
+  badgeText: { ...typography.caption, color: colors.brand[700], fontFamily: fontFamily.semiBold },
 });

@@ -914,4 +914,80 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
     expect(texts.some((text) => text.includes('Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.'))).toBe(true);
     expect(texts).toContain('Không thể chạy dịch vụ nhận diện ảnh bài tập do lỗi kỹ thuật.');
   });
+
+  it('loads older turns and history pages via cursor without duplicating turns or losing selection', async () => {
+    const apiAny = aiAgentApi as unknown as { listConversationsPage?: jest.Mock };
+    apiAny.listConversationsPage = jest.fn()
+      .mockResolvedValueOnce({
+        items: [{ conversationId: 'conv-1', actorRole: 'STUDENT', subjectId: null, title: 'Cuộc 1', status: 'ACTIVE', updatedAt: '2026-12-02T00:00:00Z' }],
+        nextCursor: '2026-12-02T00:00:00Z|conv-1',
+        hasMore: true,
+      })
+      .mockResolvedValueOnce({
+        items: [
+          { conversationId: 'conv-1', actorRole: 'STUDENT', subjectId: null, title: 'Cuộc 1', status: 'ACTIVE', updatedAt: '2026-12-02T00:00:00Z' },
+          { conversationId: 'conv-2', actorRole: 'STUDENT', subjectId: null, title: 'Cuộc 2', status: 'ACTIVE', updatedAt: '2026-12-01T00:00:00Z' },
+        ],
+        nextCursor: null,
+        hasMore: false,
+      });
+
+    (aiAgentApi.getConversation as jest.Mock)
+      .mockResolvedValueOnce({
+        conversationId: 'conv-1',
+        actorRole: 'STUDENT',
+        subjectId: null,
+        title: 'Cuộc 1',
+        status: 'ACTIVE',
+        turns: [{ turnId: 't-2', turnIndex: 2, aiRunId: 'r-2', userMessage: 'Hỏi 2', assistantMessage: 'Đáp 2', clarificationQuestion: null, resultType: 'INFORMATION', reasonCode: 'NONE', citations: [], proposalDraft: null, status: 'SUCCEEDED', createdAt: '2026-12-02T00:00:00Z' }],
+        nextCursor: 'conv-1|2',
+        hasMore: true,
+      })
+      .mockResolvedValueOnce({
+        conversationId: 'conv-1',
+        actorRole: 'STUDENT',
+        subjectId: null,
+        title: 'Cuộc 1',
+        status: 'ACTIVE',
+        turns: [
+          { turnId: 't-1', turnIndex: 1, aiRunId: 'r-1', userMessage: 'Hỏi 1', assistantMessage: 'Đáp 1', clarificationQuestion: null, resultType: 'INFORMATION', reasonCode: 'NONE', citations: [], proposalDraft: null, status: 'SUCCEEDED', createdAt: '2026-12-01T00:00:00Z' },
+          { turnId: 't-2', turnIndex: 2, aiRunId: 'r-2', userMessage: 'Hỏi 2', assistantMessage: 'Đáp 2', clarificationQuestion: null, resultType: 'INFORMATION', reasonCode: 'NONE', citations: [], proposalDraft: null, status: 'SUCCEEDED', createdAt: '2026-12-02T00:00:00Z' },
+        ],
+        nextCursor: null,
+        hasMore: false,
+      });
+
+    let tree!: renderer.ReactTestRenderer;
+    try {
+      await act(async () => {
+        tree = renderer.create(<AiAgentConversationScreen initialConversationId="conv-1" />);
+      });
+
+      await act(async () => {
+        await tree.root.findByProps({ testID: 'ai-turns-load-older' }).props.onPress();
+      });
+
+      expect(aiAgentApi.getConversation).toHaveBeenNthCalledWith(2, 'conv-1', {
+        cursor: 'conv-1|2',
+        signal: expect.any(AbortSignal),
+      });
+      const turnTexts = tree.root.findAllByType(Text).map((t) => String(t.props.children));
+      expect(turnTexts.filter((t) => t === 'Đáp 2')).toHaveLength(1);
+      expect(turnTexts.filter((t) => t === 'Đáp 1')).toHaveLength(1);
+
+      const historyBtn = tree.root.findAllByProps({ accessibilityRole: 'button' })
+        .find((node) => node.findAllByType(Text).some((t) => t.props.children === 'Lịch sử'))!;
+      await act(async () => { historyBtn.props.onPress(); });
+      await act(async () => {
+        await tree.root.findByProps({ testID: 'ai-history-load-more' }).props.onPress();
+      });
+
+      const listTexts = tree.root.findAllByType(Text).map((t) => String(t.props.children));
+      expect(listTexts.filter((t) => t === 'Cuộc 1')).toHaveLength(1);
+      expect(listTexts.filter((t) => t === 'Cuộc 2')).toHaveLength(1);
+    } finally {
+      delete apiAny.listConversationsPage;
+      await act(async () => tree?.unmount());
+    }
+  });
 });

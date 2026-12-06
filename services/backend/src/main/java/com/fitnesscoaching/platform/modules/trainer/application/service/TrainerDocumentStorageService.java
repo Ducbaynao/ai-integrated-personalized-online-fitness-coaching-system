@@ -21,6 +21,9 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.DataOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -37,6 +40,9 @@ public class TrainerDocumentStorageService {
 
     private static final Logger log = LoggerFactory.getLogger(TrainerDocumentStorageService.class);
     public static final int MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    public static final int MIN_IDENTITY_IMAGE_DIM = 200;
+
+    public record ImageDimensions(int width, int height) {}
 
     private final String endpoint;
     private final String bucket;
@@ -107,6 +113,32 @@ public class TrainerDocumentStorageService {
         }
 
         return detected;
+    }
+
+    public ImageDimensions validateAndReadIdentityImageDimensions(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            throw new ApplicationValidationException("Uploaded identity image cannot be empty",
+                    List.of(new FieldErrorDto("file", "NotEmpty", "Uploaded identity image cannot be empty")));
+        }
+        BufferedImage image;
+        try {
+            image = ImageIO.read(new ByteArrayInputStream(bytes));
+        } catch (Exception ex) {
+            throw new ApplicationValidationException("Uploaded identity image cannot be decoded",
+                    List.of(new FieldErrorDto("file", "INVALID_IDENTITY_IMAGE", "Uploaded identity image cannot be decoded")));
+        }
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+            throw new ApplicationValidationException("Uploaded identity image cannot be decoded or is corrupt",
+                    List.of(new FieldErrorDto("file", "INVALID_IDENTITY_IMAGE", "Uploaded identity image cannot be decoded or is corrupt")));
+        }
+        if (image.getWidth() < MIN_IDENTITY_IMAGE_DIM || image.getHeight() < MIN_IDENTITY_IMAGE_DIM) {
+            throw new ApplicationValidationException(
+                    "Identity image resolution must be at least " + MIN_IDENTITY_IMAGE_DIM + "x" + MIN_IDENTITY_IMAGE_DIM + " pixels",
+                    List.of(new FieldErrorDto("file", "IMAGE_TOO_SMALL",
+                            "Identity image resolution must be at least " + MIN_IDENTITY_IMAGE_DIM + "x" + MIN_IDENTITY_IMAGE_DIM + " pixels"))
+            );
+        }
+        return new ImageDimensions(image.getWidth(), image.getHeight());
     }
 
     public String scanAndVerifyClean(byte[] bytes) {

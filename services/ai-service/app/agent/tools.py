@@ -481,7 +481,7 @@ class ToolGateway:
             "arguments": arguments,
         }
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
+            async with httpx.AsyncClient(timeout=5.0, trust_env=False) as client:
                 resp = await client.post(url, headers=headers, json=payload)
                 if resp.status_code == 403:
                     return (
@@ -730,7 +730,7 @@ class ToolGateway:
         max_bytes = max(1, settings.exercise_image_max_bytes)
         try:
             async with (
-                httpx.AsyncClient(timeout=5.0, transport=self._http_transport) as client,
+                httpx.AsyncClient(timeout=5.0, transport=self._http_transport, trust_env=False) as client,
                 client.stream("POST", url, headers=headers, json=payload) as resp,
             ):
                     if resp.status_code == 403:

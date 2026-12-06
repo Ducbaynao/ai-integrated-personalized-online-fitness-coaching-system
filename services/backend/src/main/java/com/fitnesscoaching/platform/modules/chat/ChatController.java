@@ -29,8 +29,9 @@ public class ChatController {
 
     @GetMapping("/conversations")
     public ChatService.Page<ChatService.Conversation> conversations(@AuthenticationPrincipal Jwt jwt,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return chat.conversations(actor(jwt), page, size);
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String cursor) {
+        return chat.conversations(actor(jwt), page, size, cursor);
     }
 
     @GetMapping("/conversations/{id}")
@@ -41,8 +42,9 @@ public class ChatController {
     @GetMapping("/conversations/{id}/messages")
     public ChatService.Page<ChatService.Message> messages(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "30") int size) {
-        return chat.messages(actor(jwt), id, page, size);
+            @RequestParam(defaultValue = "30") int size,
+            @RequestParam(required = false) String cursor) {
+        return chat.messages(actor(jwt), id, page, size, cursor);
     }
 
     @PostMapping("/students/{studentId}/messages")

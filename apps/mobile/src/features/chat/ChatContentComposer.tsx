@@ -1,57 +1,97 @@
-import React, { useCallback, useRef, useState } from "react";
-import { AppState, Image, Platform, Pressable, Text, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AppState,
+  BackHandler,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useFocusEffect } from "expo-router";
 import * as Picker from "expo-image-picker";
-import { AppButton } from "@/design-system/components/AppButton";
-import { AppIcon } from "@/design-system/components/AppIcon";
+import { usesChatSystemPhotoPicker } from './chatPhotoEnvironment';
+import { AppIcon, type AppIconName } from "@/design-system/components/AppIcon";
+import { colors } from "@/design-system/tokens/colors";
+import { typography } from "@/design-system/tokens/typography";
 import { GymStarSheet } from "@/features/daily-diary/components/GymStarSheet";
-import { createCommandKey } from "@/services/coachingApi";
 import {
   contentApi,
   MAX_PHOTOS,
-  MAX_BYTES,
   type MediaDraft,
   type Target,
 } from "@/services/chatContentApi";
 import { useAuth } from "@/features/auth/AuthContext";
-import { ChatVoicePlayer } from "./ChatVoicePlayer";
-import { InlineMicrophone, InlineVoiceRecorder, useInlineVoice } from "./InlineVoiceRecorder";
-import { ChatCapture } from "./ChatCapture";
+import { ApiError } from "@/types/auth";
+import { apiErrorMessage } from "@/localization/displayLabels";
+import { ChatCaptureModal } from "./ChatCapture";
 import { ChatSharePicker } from "./ChatSharePicker";
-import { stopPlayback, releaseLocal } from "./chatMediaFiles";
+import { InlinePhotoPicker, prepareMediaPickerAssets } from "./InlinePhotoPicker";
+import { releaseLocal, stopPlayback } from "./chatMediaFiles";
 
-type Panel =
-  "choose" | "PLAN" | "METRICS" | "camera" | "preview" | null;
+type InlinePanel = "plus" | "photo" | "emoji" | null;
+type ModalSheet = "PLAN" | "METRICS" | null;
+
+const EMOJIS = ["😊", "💪", "👍", "❤️", "🔥", "🎉", "👏", "✅", "🙂", "💜", "🏋️", "🥗"];
+
+function describeUploadError(error: unknown): string {
+  if (error instanceof ApiError) {
+    return apiErrorMessage(error, "Chưa gửi được ảnh. Hãy thử lại.");
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return "Chưa gửi được ảnh. Hãy thử lại.";
+}
+
 export function ChatContentComposer({
   target,
   recipient,
   refresh,
   entry,
+  onInsertEmoji,
+  ensureThread,
+  onThreadResolved,
+  onPickDocument,
+  onOpenResources,
+  resourcesOpen = false,
+  extraTrayContent,
   legacyTools,
   disabled = false,
+  plusAccessibilityLabel = "Đính kèm và chia sẻ",
 }: {
   target: Target;
   recipient: string;
   refresh: () => void;
   entry?: React.ReactNode;
+  onInsertEmoji?: (emoji: string) => void;
+  ensureThread?: () => Promise<string>;
+  onThreadResolved?: (threadId: string) => void;
+  onPickDocument?: () => void;
+  onOpenResources?: () => void;
+  resourcesOpen?: boolean;
+  extraTrayContent?: React.ReactNode;
   legacyTools?: () => void;
   disabled?: boolean;
+  plusAccessibilityLabel?: string;
 }) {
   const { user } = useAuth();
-  const voice = useInlineVoice(target, refresh);
-  const voiceActive = voice.state.phase !== "idle";
-  const [panel, setPanel] = useState<Panel>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [drafts, setDrafts] = useState<MediaDraft[]>([]),
-    [uncertain, setUncertain] = useState(false);
-  const owned = useRef<MediaDraft[]>([]),
-    lock = useRef(false),
-    generation = useRef(0);
-  const replace = (rows: MediaDraft[]) => {
+  const [panel, setPanel] = useState<InlinePanel>(null);
+  const [sheet, setSheet] = useState<ModalSheet>(null);
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [captureError, setCaptureError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [drafts, setDrafts] = useState<MediaDraft[]>([]);
+  const [uncertain, setUncertain] = useState(false);
+
+  const owned = useRef<MediaDraft[]>([]);
+  const lock = useRef(false);
+  const generation = useRef(0);
+
+  const replaceDrafts = (rows: MediaDraft[]) => {
     owned.current = rows;
     setDrafts(rows);
   };
+
   const clear = useCallback(() => {
     generation.current++;
     stopPlayback();
@@ -59,11 +99,15 @@ export function ChatContentComposer({
     owned.current = [];
     setDrafts([]);
     setPanel(null);
+    setSheet(null);
+    setCaptureOpen(false);
     setError("");
+    setCaptureError("");
     setBusy(false);
     setUncertain(false);
     lock.current = false;
   }, []);
+
   useFocusEffect(
     useCallback(() => {
       const sub = AppState.addEventListener("change", (state) => {
@@ -75,81 +119,32 @@ export function ChatContentComposer({
       };
     }, [clear]),
   );
-  const photos = async (camera: boolean) => {
-    if (lock.current || !target.live()) return;
-    const epoch = generation.current;
-    const live = () => target.live() && epoch === generation.current;
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      if (camera && Platform.OS === "web") {
-        setPanel("camera");
-        return;
+
+  useEffect(() => {
+    if (!panel || captureOpen || sheet) return;
+    if (typeof BackHandler?.addEventListener !== "function") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!lock.current) {
+        setPanel(null);
       }
-      if (camera && !(await Picker.requestCameraPermissionsAsync()).granted)
-        throw new Error(
-          "Chưa có quyền camera. Bạn vẫn có thể chọn ảnh từ album.",
-        );
-      if (!live()) return;
-      const options = {
-        mediaTypes: ["images"] as Picker.MediaType[],
-        quality: 0.9,
-      };
-      const result = camera
-        ? await Picker.launchCameraAsync(options)
-        : await Picker.launchImageLibraryAsync({
-            ...options,
-            allowsMultipleSelection: true,
-            selectionLimit: MAX_PHOTOS,
-            orderedSelection: true,
-          });
-      if (result.canceled) {
-        if (live()) setError("Đã hủy chọn ảnh.");
-        return;
-      }
-      const assets = result.assets;
-      if (!live()) {
-        assets.forEach((a) => releaseLocal(a.uri));
-        return;
-      }
-      const picked = assets.map((a) => {
-        const mime = a.mimeType ?? a.file?.type ?? "";
-        return {
-          uri: a.uri,
-          mime,
-          name: a.fileName || "photo",
-          key: createCommandKey(),
-          cleanup: () => releaseLocal(a.uri),
-        };
-      });
-      if (
-        assets.length > MAX_PHOTOS ||
-        assets.some(
-          (a, i) =>
-            !["image/jpeg", "image/png", "image/webp"].includes(
-              picked[i].mime,
-            ) || (a.fileSize ?? a.file?.size ?? 0) > MAX_BYTES,
-        )
-      ) {
-        picked.forEach((d) => d.cleanup());
-        throw new Error(
-          "Chọn tối đa 5 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 10 MiB.",
-        );
-      }
-      replace(picked);
-      setPanel("preview");
-    } catch (e) {
-      if (live())
-        setError(e instanceof Error ? e.message : "Không mở được bộ chọn ảnh.");
-    } finally {
-      if (live()) {
-        lock.current = false;
-        setBusy(false);
-      }
+      return true;
+    });
+    return () => {
+      sub?.remove?.();
+    };
+  }, [panel, captureOpen, sheet]);
+
+  const resolveThreadId = async (live: () => boolean): Promise<string> => {
+    if (target.thread) return target.thread;
+    if (ensureThread) {
+      const id = await ensureThread();
+      if (!live()) throw new Error("Phiên hội thoại đã thay đổi.");
+      return id;
     }
+    throw new Error("Chưa xác định được cuộc trò chuyện.");
   };
-  const send = async () => {
+
+  const sendPhotoBatch = async () => {
     if (lock.current || !owned.current.length || !target.live()) return;
     const epoch = generation.current;
     const live = () => epoch === generation.current && target.live();
@@ -158,20 +153,25 @@ export function ChatContentComposer({
     setUncertain(true);
     setError("");
     stopPlayback();
+
+    const queue = [...owned.current];
     try {
-      for (const draft of [...owned.current]) {
-        await contentApi.media({ ...target, live }, draft);
+      const threadId = await resolveThreadId(live);
+      const scopedTarget: Target = { ...target, thread: threadId, live };
+      for (const draft of queue) {
+        await contentApi.media(scopedTarget, draft);
         if (!live()) return;
         draft.cleanup?.();
-        replace(owned.current.filter((d) => d !== draft));
+        replaceDrafts(owned.current.filter((d) => d !== draft));
         refresh();
       }
-      if (live()) clear();
+      if (!live()) return;
+      clear();
+      onThreadResolved?.(threadId);
     } catch (e) {
-      if (live())
-        setError(
-          e instanceof Error ? e.message : "Chưa gửi được. Hãy thử lại.",
-        );
+      if (live()) {
+        setError(describeUploadError(e));
+      }
     } finally {
       if (live()) {
         lock.current = false;
@@ -179,191 +179,470 @@ export function ChatContentComposer({
       }
     }
   };
-  const sheetTitle =
-    panel === "PLAN"
-      ? "Chia sẻ lịch"
-      : panel === "METRICS"
-        ? "Chia sẻ chỉ số"
-        : panel === "camera"
-            ? "Camera"
-            : panel === "preview"
-              ? "Xem trước khi gửi"
-              : "Chia sẻ để xem";
+
+  const sendCapturedPhoto = async (draft: MediaDraft): Promise<boolean> => {
+    if (lock.current || !target.live()) return false;
+    const epoch = generation.current;
+    const live = () => epoch === generation.current && target.live();
+    lock.current = true;
+    setBusy(true);
+    setCaptureError("");
+    stopPlayback();
+    try {
+      const threadId = await resolveThreadId(live);
+      await contentApi.media({ ...target, thread: threadId, live }, draft);
+      if (!live()) return false;
+      draft.cleanup?.();
+      refresh();
+      setCaptureOpen(false);
+      setCaptureError("");
+      onThreadResolved?.(threadId);
+      return true;
+    } catch (e) {
+      if (live()) {
+        setCaptureError(describeUploadError(e));
+      }
+      return false;
+    } finally {
+      if (live()) {
+        lock.current = false;
+        setBusy(false);
+      }
+    }
+  };
+
+  const togglePlusPanel = () => {
+    if (busy || disabled) return;
+    Keyboard.dismiss();
+    setError("");
+    setPanel((prev) => (prev === "plus" ? null : "plus"));
+  };
+
+  const togglePhotoPanel = () => {
+    if (busy || disabled) return;
+    Keyboard.dismiss();
+    setError("");
+    if (panel === "photo") {
+      setPanel(null);
+      return;
+    }
+    setPanel("photo");
+    if (usesChatSystemPhotoPicker() && owned.current.length === 0) {
+      void (async () => {
+        const epoch = generation.current;
+        const live = () => epoch === generation.current && target.live();
+        try {
+          const picked = await Picker.launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            allowsMultipleSelection: true,
+            selectionLimit: MAX_PHOTOS,
+            orderedSelection: true,
+            quality: 0.9,
+          });
+          if (!live()) {
+            if (!picked.canceled) picked.assets.forEach(asset => releaseLocal(asset.uri));
+            return;
+          }
+          if (picked.canceled || !picked.assets.length) return;
+          const prepared = await prepareMediaPickerAssets(picked.assets.slice(0, MAX_PHOTOS));
+          if (!live()) {
+            prepared.forEach((d) => d.cleanup?.());
+            return;
+          }
+          handleAddDrafts(prepared);
+        } catch (e) {
+          if (live()) {
+            setError(e instanceof Error ? e.message : "Không mở được bộ chọn ảnh.");
+          }
+        }
+      })();
+    }
+  };
+
+  const openCameraCapture = () => {
+    if (busy || disabled) return;
+    Keyboard.dismiss();
+    setError("");
+    setCaptureError("");
+    setPanel(null);
+    setCaptureOpen(true);
+  };
+
+  const handleAddDrafts = (next: MediaDraft[]) => {
+    setError("");
+    setUncertain(false);
+    const merged = [...owned.current];
+    for (const item of next) {
+      if (merged.length >= MAX_PHOTOS) {
+        item.cleanup?.();
+        setError(`Chọn tối đa ${MAX_PHOTOS} ảnh mỗi lần.`);
+        break;
+      }
+      const isDuplicate = merged.some(
+        (m) =>
+          (item.assetId && m.assetId === item.assetId) ||
+          m.uri === item.uri ||
+          (item.fingerprint && m.fingerprint === item.fingerprint),
+      );
+      if (!isDuplicate) {
+        merged.push(item);
+      } else {
+        item.cleanup?.();
+      }
+    }
+    replaceDrafts(merged);
+  };
+
+  const handleRemoveDraft = (key: string) => {
+    if (busy) return;
+    const found = owned.current.find((d) => d.key === key);
+    if (found) found.cleanup?.();
+    const next = owned.current.filter((d) => d.key !== key);
+    replaceDrafts(next);
+    if (next.length === 0) {
+      setUncertain(false);
+    }
+    setError("");
+  };
+
+  const collapseInlinePanels = () => {
+    if (busy) return;
+    setPanel(null);
+  };
+
+  const renderedEntry =
+    React.isValidElement(entry)
+      ? React.cloneElement(
+          entry as React.ReactElement<{
+            onEmoji?: () => void;
+            onFocus?: () => void;
+          }>,
+          {
+            ...(onInsertEmoji
+              ? {
+                  onEmoji: () => {
+                    if (busy || disabled) return;
+                    Keyboard.dismiss();
+                    setError("");
+                    setPanel((prev) => (prev === "emoji" ? null : "emoji"));
+                  },
+                }
+              : {}),
+            onFocus: collapseInlinePanels,
+          },
+        )
+      : entry;
+
+  const sheetTitle = sheet === "PLAN" ? "Chia sẻ lịch" : "Chia sẻ chỉ số";
+
   return (
-    <View style={{ backgroundColor: "#FBF9FF" }}>
-      <View
-        testID="chat-composer-row"
-        accessibilityElementsHidden={voiceActive}
-        importantForAccessibility={voiceActive ? "no-hide-descendants" : "auto"}
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-end",
-          paddingHorizontal: 2,
-          paddingVertical: 4,
-          borderTopWidth: 1,
-          borderColor: "#EEEDF3",
-          backgroundColor: "white",
-          ...(voiceActive ? { position: "absolute", bottom: 0, left: 0, right: 0, opacity: 0, pointerEvents: "none" } as const : {}),
-        }}
-      >
+    <View style={s.root}>
+      <View testID="chat-composer-row" style={s.composerRow}>
         <Tool
+          testID="chat-plus-button"
           icon="plus"
-          label="Chia sẻ lịch hoặc chỉ số"
-          busy={busy || disabled || voiceActive}
-          onPress={() => setPanel("choose")}
+          label={plusAccessibilityLabel}
+          active={panel === "plus"}
+          busy={busy || disabled}
+          onPress={togglePlusPanel}
         />
         <Tool
+          testID="chat-camera-button"
           icon="camera"
           label="Chụp ảnh"
-          busy={busy || disabled || voiceActive}
-          onPress={() => void photos(true)}
+          busy={busy || disabled}
+          onPress={openCameraCapture}
         />
         <Tool
+          testID="chat-album-button"
           icon="photo"
           label="Chọn ảnh từ album"
-          busy={busy || disabled || voiceActive}
-          onPress={() => void photos(false)}
+          active={panel === "photo"}
+          busy={busy || disabled}
+          onPress={togglePhotoPanel}
         />
-        <InlineMicrophone session={voice.session} disabled={busy || disabled} hidden={voiceActive} />
-        {voiceActive && React.isValidElement(entry)
-          ? React.cloneElement(entry as React.ReactElement<{ locked?: boolean; busy?: boolean }>, { locked: true, busy: true }) : entry}
+        {renderedEntry}
       </View>
-      {voiceActive ? <InlineVoiceRecorder voice={voice} target={target} /> : voice.state.error ? <Text accessibilityRole="alert">{voice.state.error}</Text> : null}
-      {error && !panel ? <Text accessibilityRole="alert">{error}</Text> : null}
-      {panel ? (
+
+      {error && panel !== "photo" ? (
+        <Text accessibilityRole="alert" style={s.inlineError}>
+          {error}
+        </Text>
+      ) : null}
+
+      {panel === "plus" ? (
+        <View testID="chat-plus-tray" style={s.tray}>
+          <View style={s.tileGrid}>
+            <TrayTile
+              testID="plus-tile-plan"
+              icon="calendar"
+              label="Chia sẻ lịch"
+              disabled={busy || disabled}
+              onPress={() => {
+                setPanel(null);
+                setSheet("PLAN");
+              }}
+            />
+            <TrayTile
+              testID="plus-tile-metrics"
+              icon="measurement"
+              label="Chia sẻ chỉ số"
+              disabled={busy || disabled}
+              onPress={() => {
+                setPanel(null);
+                setSheet("METRICS");
+              }}
+            />
+            {onPickDocument ? (
+              <TrayTile
+                testID="plus-tile-document"
+                icon="summary"
+                label="Chọn tệp"
+                accessibilityLabel="Chọn JPEG, PNG hoặc PDF"
+                disabled={busy || disabled}
+                onPress={onPickDocument}
+              />
+            ) : null}
+            {onOpenResources || legacyTools ? (
+              <TrayTile
+                testID="plus-tile-resources"
+                icon="workout"
+                label={resourcesOpen ? "Đóng tài nguyên" : "Tài nguyên"}
+                accessibilityLabel="Chia sẻ tài nguyên"
+                disabled={busy || disabled}
+                onPress={() => {
+                  if (onOpenResources) onOpenResources();
+                  else {
+                    setPanel(null);
+                    legacyTools?.();
+                  }
+                }}
+              />
+            ) : null}
+          </View>
+          {extraTrayContent}
+        </View>
+      ) : null}
+
+      {panel === "photo" ? (
+        <InlinePhotoPicker
+          drafts={drafts}
+          busy={busy}
+          uncertain={uncertain}
+          error={error}
+          live={target.live}
+          onAddDrafts={handleAddDrafts}
+          onRemoveDraft={handleRemoveDraft}
+          onClearError={() => setError("")}
+          onSetError={setError}
+          onSend={() => void sendPhotoBatch()}
+        />
+      ) : null}
+
+      {panel === "emoji" && onInsertEmoji ? (
+        <View testID="chat-emoji-tray" style={s.tray}>
+          <View style={s.emojiGrid}>
+            {EMOJIS.map((value) => (
+              <Pressable
+                key={value}
+                accessibilityRole="button"
+                accessibilityLabel={`Chèn ${value}`}
+                disabled={busy || disabled}
+                onPress={() => onInsertEmoji(value)}
+                style={s.emojiCell}
+              >
+                <Text style={s.emojiGlyph}>{value}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {sheet ? (
         <GymStarSheet
           title={sheetTitle}
           onClose={() => {
-            if (!lock.current) clear();
+            if (!lock.current) setSheet(null);
           }}
         >
-          {panel === "choose" ? (
-            <>
-              {legacyTools ? (
-                <AppButton
-                  label="Tệp PDF và tài nguyên huấn luyện"
-                  variant="secondary"
-                  onPress={() => {
-                    setPanel(null);
-                    legacyTools();
-                  }}
-                />
-              ) : null}
-              <AppButton
-                label="Chia sẻ lịch"
-                onPress={() => setPanel("PLAN")}
-              />
-              <AppButton
-                label="Chia sẻ chỉ số"
-                onPress={() => setPanel("METRICS")}
-              />
-            </>
-          ) : null}
-          {panel === "PLAN" || panel === "METRICS" ? (
-            <ChatSharePicker
-              onSending={(value) => {
-                lock.current = value;
-              }}
-              kind={panel}
-              target={target}
-              recipient={recipient}
-              timezone={
-                user?.timezone ||
-                Intl.DateTimeFormat().resolvedOptions().timeZone
-              }
-              done={() => {
-                clear();
-                refresh();
-              }}
-            />
-          ) : null}
-          {panel === "camera" && Platform.OS === "web" ? (
-            <ChatCapture
-              album={() => void photos(false)}
-              picked={(uri) => {
-                replace([
-                  {
-                    uri,
-                    mime: "image/jpeg",
-                    name: "photo.jpg",
-                    key: createCommandKey(),
-                  },
-                ]);
-                setPanel("preview");
-              }}
-            />
-          ) : null}
-          {panel === "preview" ? (
-            <>
-              <Text>Gửi đến {recipient}</Text>
-              {drafts.map((d, i) => (
-                <View key={d.key} style={{ gap: 4 }}>
-                  {d.mime.startsWith("image/") ? (
-                    <Image
-                      accessibilityLabel={`Ảnh ${i + 1} trong ${drafts.length}`}
-                      source={{ uri: d.uri }}
-                      resizeMode="contain"
-                      style={{ width: "100%", height: 140 }}
-                    />
-                  ) : (
-                    <ChatVoicePlayer target={target} id={d.key} draftUri={d.uri} />
-                  )}
-                  {!uncertain ? (
-                    <AppButton
-                      label={`Bỏ ${d.mime.startsWith("image/") ? "ảnh " + (i + 1) : "bản ghi"}`}
-                      variant="secondary"
-                      onPress={() => {
-                        if (drafts.length === 1) {
-                          clear();
-                          return;
-                        }
-                        d.cleanup?.();
-                        replace(drafts.filter((x) => x !== d));
-                      }}
-                    />
-                  ) : null}
-                </View>
-              ))}
-              <AppButton
-                label={uncertain ? "Thử gửi lại" : "Xác nhận gửi"}
-                loading={busy}
-                disabled={busy}
-                onPress={() => void send()}
-              />
-            </>
-          ) : null}
-          {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+          <ChatSharePicker
+            onSending={(value) => {
+              lock.current = value;
+            }}
+            kind={sheet}
+            target={target}
+            recipient={recipient}
+            timezone={
+              user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+            }
+            done={() => {
+              clear();
+              refresh();
+            }}
+          />
         </GymStarSheet>
       ) : null}
+
+      <ChatCaptureModal
+        visible={captureOpen}
+        sending={busy}
+        error={captureError}
+        onResetError={() => setCaptureError("")}
+        onClose={() => {
+          if (!lock.current) {
+            setCaptureOpen(false);
+            setCaptureError("");
+          }
+        }}
+        onSend={sendCapturedPhoto}
+      />
     </View>
   );
 }
 
 function Tool({
+  testID,
   icon,
   label,
+  active = false,
   busy,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof AppIcon>["name"];
+  testID?: string;
+  icon: AppIconName;
   label: string;
+  active?: boolean;
   busy: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: busy, selected: active }}
       disabled={busy}
       onPress={onPress}
-      style={{
-        width: 44,
-        height: 44,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
+      style={[s.tool, active && s.toolActive]}
     >
-      <AppIcon name={icon} color="#7055A5" />
+      <AppIcon name={icon} color={colors.brand[500]} />
     </Pressable>
   );
 }
+
+function TrayTile({
+  testID,
+  icon,
+  label,
+  accessibilityLabel,
+  disabled,
+  onPress,
+}: {
+  testID?: string;
+  icon: AppIconName;
+  label: string;
+  accessibilityLabel?: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [s.tile, pressed && { opacity: 0.78 }]}
+    >
+      <View style={s.tileIconBox}>
+        <AppIcon name={icon} color={colors.brand[500]} size={24} />
+      </View>
+      <Text numberOfLines={2} style={s.tileLabel}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const s = StyleSheet.create({
+  root: {
+    backgroundColor: colors.neutral[50],
+  },
+  composerRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    paddingHorizontal: 2,
+    paddingVertical: 4,
+    borderTopWidth: 1,
+    borderColor: colors.neutral[200],
+    backgroundColor: colors.neutral[0],
+  },
+  tool: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toolActive: {
+    backgroundColor: colors.brand[50],
+  },
+  inlineError: {
+    ...typography.bodySmall,
+    color: colors.danger[700],
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  tray: {
+    borderTopWidth: 1,
+    borderColor: colors.neutral[200],
+    backgroundColor: colors.neutral[0],
+    paddingVertical: 12,
+  },
+  tileGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 12,
+    gap: 12,
+  },
+  tile: {
+    width: 78,
+    minHeight: 80,
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 4,
+  },
+  tileIconBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: colors.brand[50],
+    borderWidth: 1,
+    borderColor: colors.brand[100],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tileLabel: {
+    ...typography.caption,
+    color: colors.neutral[900],
+    textAlign: "center",
+  },
+  emojiGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 12,
+    gap: 8,
+  },
+  emojiCell: {
+    width: "15%",
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.brand[50],
+    borderRadius: 12,
+  },
+  emojiGlyph: {
+    fontSize: 22,
+  },
+});

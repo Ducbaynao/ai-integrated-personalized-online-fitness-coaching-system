@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/design-system/tokens/colors";
 import { typography } from "@/design-system/tokens/typography";
 import type { Snapshot } from "@/services/chatContentApi";
+import { SharedTemplateCalendar } from './SharedTemplateCalendar';
 
 type Day = NonNullable<Snapshot["days"]>[number];
 const clock = (time: string | null) =>
@@ -44,6 +45,7 @@ function dateLabel(date: string) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : date;
 }
 export function snapshotSummary(snapshot: Snapshot) {
+  if (snapshot.template) return `${snapshot.template.name} · 30 ngày`;
   const days = snapshotDays(snapshot);
   if (!days.length) return "";
   const items = days.flatMap((d) => d.items);
@@ -63,6 +65,7 @@ export function SharedSnapshotView({ snapshot }: { snapshot: Snapshot }) {
   const days = snapshotDays(snapshot);
   const [selected, setSelected] = useState(days[0]?.date);
   const day = days.find((d) => d.date === selected) ?? days[0];
+  if (snapshot.template) return <SharedTemplateCalendar key={`${snapshot.template.id}:${snapshot.template.version}`} template={snapshot.template} />;
   if (snapshot.kind !== "PLAN" || !day)
     return (
       <View style={s.stack}>

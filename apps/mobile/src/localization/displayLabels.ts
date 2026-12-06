@@ -112,6 +112,30 @@ export function apiErrorMessage(error: unknown, fallback = 'Có lỗi xảy ra. 
   if (errorCode === 'INVALID_LIFECYCLE_TRANSITION') {
     return 'Trạng thái hồ sơ hiện tại không cho phép thực hiện thao tác này. Vui lòng làm mới trạng thái.';
   }
+  if (errorCode === 'CHAT_MEDIA_INSPECTOR_UNAVAILABLE') {
+    return 'Dịch vụ kiểm tra ảnh/âm thanh trên máy chủ chưa sẵn sàng. Vui lòng thử lại sau.';
+  }
+  if (errorCode === 'CHAT_ATTACHMENT_SCANNER_UNAVAILABLE') {
+    return 'Dịch vụ quét an toàn tệp hiện chưa sẵn sàng. Vui lòng thử lại sau.';
+  }
+  if (errorCode === 'CHAT_ATTACHMENT_STORAGE_UNAVAILABLE') {
+    return 'Hệ thống lưu trữ tệp chat hiện chưa sẵn sàng. Vui lòng thử lại sau.';
+  }
+  if (errorCode === 'CHAT_MEDIA_BUSY') {
+    return 'Máy chủ đang bận xử lý tệp. Vui lòng thử lại sau vài giây.';
+  }
+  if (errorCode === 'CHAT_ATTACHMENT_SIZE_INVALID') {
+    return 'Ảnh vượt quá giới hạn 10 MiB hoặc tệp rỗng.';
+  }
+  if (errorCode === 'CHAT_MEDIA_INVALID') {
+    return 'Định dạng ảnh chưa hợp lệ. Hãy chọn ảnh JPEG, PNG hoặc WebP.';
+  }
+  if (errorCode === 'CHAT_ATTACHMENT_REJECTED') {
+    return 'Tệp không vượt qua kiểm tra an toàn nên không thể gửi.';
+  }
+  if (errorCode === 'CHAT_CONTEXT_CHANGED') {
+    return 'Kỳ huấn luyện hoặc cuộc trò chuyện đã thay đổi. Vui lòng mở lại cuộc trò chuyện.';
+  }
   switch (error.status) {
     case 0: return 'Không thể kết nối mạng. Vui lòng kiểm tra kết nối Internet.';
     case 400: return 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
