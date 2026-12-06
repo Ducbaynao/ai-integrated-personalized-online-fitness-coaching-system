@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
@@ -20,9 +19,6 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
   const logoutLock = useRef(false);
   const isLive = useDiaryScope(user?.id ?? 'anonymous');
 
-  const isDualRole =
-    Boolean(user?.capabilities?.hasStudentProfile) &&
-    Boolean(user?.capabilities?.hasTrainerProfile);
   const canCrossActivateTrainer =
     Boolean(user?.capabilities?.hasStudentProfile) &&
     !user?.capabilities?.hasTrainerProfile;
@@ -55,7 +51,6 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
     <View testID="student-profile-hub" style={styles.container}>
       {logoutFirst ? logoutAction : null}
       {headerContent}
-      {isDualRole ? <CapabilitySwitcher isDark={isDark} /> : null}
 
       <AppCard isDark={isDark} title="Tập luyện và kế hoạch" icon="workout">
         <NavigationAction isDark={isDark}

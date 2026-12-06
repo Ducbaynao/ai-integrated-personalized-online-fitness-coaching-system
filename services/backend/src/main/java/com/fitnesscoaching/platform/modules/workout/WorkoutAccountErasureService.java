@@ -16,6 +16,10 @@ public class WorkoutAccountErasureService implements WorkoutAccountErasure {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void minimizeAuthoredVersionSummaries(UUID userId) {
+        jdbc.update("DELETE FROM fitness.monthly_planner_receipts WHERE actor_id=?", userId);
+        jdbc.update("DELETE FROM fitness.monthly_planner_months WHERE student_id=?", userId);
+        jdbc.update("DELETE FROM fitness.monthly_planner_revisions WHERE student_id=?", userId);
+        jdbc.update("DELETE FROM fitness.monthly_planner_templates WHERE owner_id=?", userId);
         // V16 protects locked version content. Do not bypass historical immutability;
         // locked authored summaries remain unresolved for owner redaction review.
         jdbc.update("""

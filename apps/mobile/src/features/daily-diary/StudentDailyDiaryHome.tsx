@@ -5,7 +5,6 @@ import { useFocusEffect } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
 import { useAuth } from '@/features/auth/AuthContext';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { colors } from '@/design-system/tokens/colors';
@@ -19,6 +18,8 @@ import { GymStarSheet } from './components/GymStarSheet';
 import { ReadOnlyScheduleCalendar } from './components/ReadOnlyScheduleCalendar';
 import { HomeMetricCards, HomeMetricDetail } from './components/HomeMetricCards';
 import { HomeScheduleTimeline } from './components/HomeScheduleTimeline';
+import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
+import { plannerCalendarBuckets, plannerDayOrEmpty } from './monthlyPlanner';
 
 export function homeDateLabel(day: string, today: string) {
   const label = day === today ? 'Hôm nay' : day === moment(today).subtract(1, 'day').format('YYYY-MM-DD') ? 'Hôm qua' : null;
@@ -70,42 +71,60 @@ export function StudentDailyDiaryHome() {
   };
   const chooseDay = (key: string) => { setDay(key); setFollowToday(key === today); };
   const year = Number(selectedDay.slice(0, 4)), month = Number(selectedDay.slice(5, 7)) - 1;
+  const monthly = useMonthlyPlannerMonth(user?.id ?? '', selectedDay.slice(0, 7), canReadOwnDiary);
+  const calendarMonth = useMonthlyPlannerMonth(user?.id ?? '', `${browse.year}-${String(browse.month + 1).padStart(2, '0')}`, canReadOwnDiary && sheet === 'calendar');
   const schedule = useDiaryMonthSchedule(user?.id ?? '', year, month, timezone, canReadOwnDiary);
   const calendar = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, canReadOwnDiary && sheet === 'calendar');
   const weight = useSevenDayWeight(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
   const energy = useSevenDayEnergy(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
   const buckets = useMemo(() => buildMonthDayBuckets(year, month, schedule.data ?? [], [], timezone), [year, month, schedule.data, timezone]);
-  const calendarBuckets = useMemo(() => buildMonthDayBuckets(browse.year, browse.month, calendar.data ?? [], [], timezone), [browse, calendar.data, timezone]);
+  const calendarBuckets = useMemo(() => {
+    const legacy = buildMonthDayBuckets(browse.year, browse.month, calendar.data ?? [], [], timezone);
+    if (!calendarMonth.data || calendarMonth.isError) return legacy;
+    const planned = plannerCalendarBuckets(calendarMonth.data.days, browse.year, browse.month);
+    return Object.fromEntries(Object.entries(legacy).map(([date, bucket]) => {
+      const day = Number(date.slice(-2));
+      const replaced = (calendarMonth.data!.replacesMonth && day <= 30) || Object.hasOwn(calendarMonth.data!.days, String(day));
+      if (!replaced) return [date, bucket];
+      return [date, calendarMonth.data!.replacesMonth ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
+        : { ...bucket, hasPlanned: bucket.hasPlanned || Boolean(planned[date]) }];
+    }));
+  }, [browse, calendar.data, timezone, calendarMonth.data, calendarMonth.isError]);
+  const monthDay = Number(selectedDay.slice(-2));
+  const hasMonthPlan = canReadOwnDiary && !monthly.isError && monthly.data && ((monthly.data.replacesMonth && monthDay <= 30) || Object.hasOwn(monthly.data.days, String(monthDay)));
+  const timeline = <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
+    plannedDay={hasMonthPlan ? plannerDayOrEmpty(monthly.data!.days, monthDay) : undefined}
+    occurrences={hasMonthPlan && monthly.data!.replacesMonth && monthDay <= 30 ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
+    loading={schedule.isPending || (canReadOwnDiary && monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
   // Disabled queries are not loading forever on Trainer-only accounts.
   const unavailable = { data: undefined, isPending: false, isError: false, refetch: () => {} };
 
   return <SafeAreaView edges={['top']} style={styles.screen}>
-    <ScrollView testID="student-daily-diary-home" contentContainerStyle={styles.scroll}>
+    <ScrollView testID="student-daily-diary-home" style={styles.scrollCanvas} contentContainerStyle={styles.scroll}>
       <View style={styles.phone}>
         <View pointerEvents="none" style={styles.gradient} />
         <Text testID="home-greeting" accessibilityRole="header" style={styles.brand}>GymStar</Text>
-        {user?.capabilities?.hasStudentProfile && user?.capabilities?.hasTrainerProfile ? <CapabilitySwitcher /> : null}
         <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} />
         <View style={styles.section}>
           <View style={styles.dateNav}>
             <Pressable testID="home-prev-day" accessibilityRole="button" accessibilityLabel="Ngày trước" onPress={() => chooseDay(moment(selectedDay).subtract(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>
-            <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={() => open('calendar')} style={styles.dateButton}><AppIcon name="calendar" size={16} color={colors.neutral[700]} /><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text></Pressable>
+            <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={() => open('calendar')} style={styles.dateButton}><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text><AppIcon name="calendar" size={16} color={colors.neutral[700]} /></Pressable>
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
           {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
-          <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now} occurrences={buckets[selectedDay]?.plannedOccurrences ?? []} loading={schedule.isPending} error={schedule.isError} enabled={canReadOwnDiary} onRetry={() => void schedule.refetch()} />
+          {timeline}
         </View>
       </View>
     </ScrollView>
     {sheet ? <GymStarSheet title={sheet === 'calendar' ? 'Chọn ngày' : sheet === 'weight' ? 'Cân nặng' : 'Năng lượng đã ghi'} onClose={close}>
-      {sheet === 'calendar' ? <ReadOnlyScheduleCalendar year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && calendar.isPending} error={canReadOwnDiary && calendar.isError} onRetry={() => void calendar.refetch()} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+      {sheet === 'calendar' ? <ReadOnlyScheduleCalendar showLegend={false} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { void calendar.refetch(); void calendarMonth.refetch(); }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
         : <HomeMetricDetail kind={sheet} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} />}
     </GymStarSheet> : null}
     {!shell?.hostedInTabs ? <StudentBottomNav activeTab="home" /> : null}
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
+  screen: { flex: 1, backgroundColor: colors.brand[500] }, scrollCanvas: { backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
   phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, paddingHorizontal: layout.prototypeScreenPadding, paddingTop: 25, minHeight: 500 },
   gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 260, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientMid} 32%, ${colors.dashboard.gradientEnd} 68%, ${colors.neutral[50]} 100%)` },
   brand: { fontFamily: fontFamily.bold, fontWeight: '700', color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },

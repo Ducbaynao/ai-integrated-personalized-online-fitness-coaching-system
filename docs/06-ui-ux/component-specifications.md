@@ -10,6 +10,14 @@
 - Prototype content max 440px and padding 22px are explicit layout tokens; calendar on the personalization surface gets extra horizontal room to preserve 44px day targets at 360px. Sheet max 420px, scrollable body, separate backdrop and 44px close/previous/next actions. Actual viewport/accessibility/keyboard verification remains blocked by Browser permission; geometry from source is not visual acceptance.
 - Owner's final theme decision supersedes dark Chatbot/QR descriptions below: all surfaces, composer/navigation/modals light; only the live camera image keeps its real appearance.
 
+## Messenger refresh — 05/12/2026
+
+ST-19 (`/messages`, `/chat`, `/chat/[conversationId]`) uses the owner's local `fitness-home-prototype/student-messenger.css` and `student-messenger.js` as its visual reference: purple wash, pill search, horizontal participant strip, rounded conversation cards, coach avatar rings and light composer. `MessengerBackground` renders the wash with the existing SVG dependency on native and web; `MessengerAvatar` uses actual participant names, with no invented photo, presence or unread state. Search is accent-insensitive over loaded conversations. Compose opens the existing coaching relationships; QR retains coaching discovery semantics.
+
+Backend conversation identity, attachments, scoped resource sharing, retry command keys, explicit READ and historical read-only access remain authoritative. Loaded messages render chronologically, with incoming/outgoing grouping. Call actions remain disabled; prototype social groups and friendships do not create product authority. Action targets are at least 44px.
+
+Validation: TypeScript, 34 targeted chat tests and Android Metro bundle passed. Browser inspection used the actual screen components rendered with fixture data at 390px; preview icons were substituted, and this does not establish live backend or physical-device/keyboard acceptance.
+
 ## Quy tắc chung
 
 Mọi component hỗ trợ nội dung dài, localization, dynamic type và trạng thái disabled. Component nghiệp vụ không được chỉ thể hiện đẹp ở dữ liệu mẫu.
@@ -183,6 +191,20 @@ The same draft guard covers Student/Trainer profile edits and the workout plan b
 
 `SavedInbodyExport` owns one frozen saved-data confirmation, duplicate/cancel guards and PDF retry state. Body map tap opens the form; hold400ms opens this confirmation without also opening the form on release. Confirm is inert when source availability or owner scope is lost. InBody history rows are explicitly unsaved drafts (maximum8), separate from saved measurements and excluded from PDF. Native keyboard/share and responsive visual checks remain NOT RUN by the agent.
 ## Modal bổ sung GymStar 3.10
+
+### Trang chủ theo fitness-home-prototype — 05/12/2026
+
+Timeline Trang chủ phân biệt lịch tập bằng thẻ tím hiện có, lịch ăn bằng thẻ vàng nhạt (`dashboard.energySoft`, viền `energyBorder`, tiêu đề/icon `energyText`), cùng bảng màu bữa ăn trong Cá nhân hóa. Giữ nhãn và biểu tượng để phân biệt ngoài màu sắc.
+
+`StudentDailyDiaryHome` đối chiếu HTML/CSS tại `D:\Projects\fitness-home-prototype`: phần đầu tím chuyển màu với safe area cùng màu, hai thẻ biểu đồ nhỏ, điều hướng ngày và một khung Lịch ăn & tập. `HomeScheduleTimeline` ghép bài tập/bữa ăn đã lưu từ Cá nhân hóa với các Workout occurrence còn hiệu lực theo giờ. Dữ liệu bài tập của occurrence tiếp tục đọc đúng phiên bản/session đã lên lịch, không suy từ giáo án hiện tại. Cột giờ nằm trái, thẻ tím nhạt nằm phải, vạch giờ hiện tại chỉ hiện cho hôm nay khi có đủ vị trí/giờ hợp lệ; không biểu thị đã hoàn thành. Giờ cũ chưa đặt được giữ là chưa biết, không gán giờ giả.
+
+Thẻ calo vẫn đọc Actual Food Log và giữ trạng thái thiếu dữ liệu/partial; kcal của bữa ăn trong lịch có nhãn dự kiến và không tự cộng thành lượng ăn thực tế. Trang chủ chỉ xem lịch, không có thao tác ghi/xóa. Giữ luồng popup biểu đồ, chọn ngày, khóa vuốt và tự phân giao diện theo capability. Không thay giao diện Trang chủ HLV trong lượt này. Đã kiểm tra mã nguồn tham chiếu; so sánh ảnh trực tiếp chưa chạy do browser access host không khả dụng với Opera/Chrome.
+
+Lịch tháng Cá nhân hóa giữ nguyên bố cục `ReadOnlyScheduleCalendar`, nhận thêm gesture từ `PersonalPlannerCalendar`. Timeline soạn ngày dùng chung với Kho giáo án qua `PlannerDayEditor` (timeline mode); lịch thật có nút Lưu kế hoạch. Popup xóa dùng chung `TemplateDayDeleteConfirmation`. Nhấc sau 400 ms, giữ mép 700 ms chuyển tháng, thả ngày đã có lịch yêu cầu xác nhận đổi chỗ; thùng rác chỉ xóa sau xác nhận. Ngày đã qua tối lại khi kéo và không nhận lịch thả vào; nhấc từ quá khứ chỉ sao chép sang hôm nay/tương lai, không xóa hoặc đổi chỗ ngày gốc. Thao tác qua hai tháng ghi atomically và giữ nguyên actual logs.
+
+`SavePlannerTemplateButton` cho lưu nhanh ngày 1–30 của tháng đang xem thành giáo án mới với tên và xác nhận. Sau thành công, bản sao lịch thu nhỏ rồi bay vào icon Kho giáo án; bản gốc không bị xóa. Giảm chuyển động theo cài đặt hệ thống; không phát hiệu ứng khi lưu lỗi. Intent/ID được giữ khi thử lại kết quả chưa xác định. Native visual acceptance chưa được kiểm tra trên điện thoại.
+
+Nút lưu nhanh và tiêu đề popup hiển thị “Lưu vào kho”, bỏ dòng mô tả “Lưu ngày 1–30…” trong popup; định dạng lưu không đổi. Khi nhấc lịch, header, danh mục bài tập, nút lưu, vùng đề xuất và số đếm giảm opacity về 0.15 và chặn tương tác nền. Toàn bộ container lịch được nâng zIndex/elevation, giữ thùng rác nền đặc ở trên các phần phía dưới để chữ không chồng lên nhau. Không bọc thêm container quanh hiệu ứng bay để giữ đúng hệ tọa độ của animation.
 
 `ModalSurface` dùng cho editor/preview toàn màn: SafeAreaView sáng, cột nội dung tối đa 440, KeyboardAvoidingView iOS padding; ScrollView con nhận keyboard insets và giữ tap để tới thao tác cuối. `KeyboardSafeOverlay` dùng cho card popup hiện có, nền ngoài trong suốt để giữ backdrop; không thay onRequestClose, busy guard hoặc lifecycle của Modal chủ quản. Header/close và footer hiện có được giữ, tránh nhân đôi thanh điều hướng.
 

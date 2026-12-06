@@ -13,7 +13,6 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
 import { trainerProfileApi } from '@/services/trainerProfileApi';
 import { queryClient } from '@/services/queryClient';
@@ -129,10 +128,6 @@ export function TrainerHomeScreen() {
     }
   };
 
-  const isDualRole =
-    Boolean(user?.capabilities?.hasStudentProfile) &&
-    Boolean(user?.capabilities?.hasTrainerProfile);
-
   const canCrossActivateStudent =
     Boolean(user?.capabilities?.hasTrainerProfile) &&
     !user?.capabilities?.hasStudentProfile;
@@ -179,7 +174,6 @@ export function TrainerHomeScreen() {
       <ScrollView testID="trainer-home-screen" contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />} style={styles.container}>
         <View style={styles.content}>
-          {isDualRole && <CapabilitySwitcher />}
           <View style={styles.header}>
             <View style={[styles.roleTag, { backgroundColor: themeColors.brandSoft }]}>
               <Text style={[styles.roleTagText, { color: colors.brand[700] }]}>KHÔNG GIAN HUẤN LUYỆN VIÊN</Text>

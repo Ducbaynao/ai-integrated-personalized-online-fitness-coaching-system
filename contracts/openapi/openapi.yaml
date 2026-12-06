@@ -79,6 +79,16 @@ tags:
     description: Scoped AI conversations, bounded tool execution and pending proposals with no autonomous domain application.
 
 paths:
+  /planner/templates:
+    $ref: './monthly-planner.yaml#/paths/templates'
+  /planner/templates/{id}:
+    $ref: './monthly-planner.yaml#/paths/template'
+  /planner/months/{month}:
+    $ref: './monthly-planner.yaml#/paths/month'
+  /planner/calendars:
+    $ref: './monthly-planner.yaml#/paths/calendars'
+  /planner/templates/{id}/apply:
+    $ref: './monthly-planner.yaml#/paths/apply'
   /social-chat/people:
     get:
       tags:

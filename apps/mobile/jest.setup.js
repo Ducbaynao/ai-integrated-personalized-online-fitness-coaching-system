@@ -50,9 +50,15 @@ jest.mock('react-native-gesture-handler', () => {
     const handlers = {};
     const chain = {
       runOnJS: () => chain,
-      enabled: () => chain,
+      enabled: (value) => { handlers.enabled = value; return chain; },
+      activateAfterLongPress: (ms) => { handlers.activateAfterLongPress = ms; return chain; },
+      maxPointers: (count) => { handlers.maxPointers = count; return chain; },
+      shouldCancelWhenOutside: (value) => { handlers.shouldCancelWhenOutside = value; return chain; },
       activeOffsetX: () => chain,
       failOffsetY: () => chain,
+      onBegin: (fn) => { handlers.onBegin = fn; return chain; },
+      onTouchesMove: (fn) => { handlers.onTouchesMove = fn; return chain; },
+      onTouchesCancelled: (fn) => { handlers.onTouchesCancelled = fn; return chain; },
       onStart: (fn) => { handlers.onStart = fn; return chain; },
       onUpdate: (fn) => { handlers.onUpdate = fn; return chain; },
       onEnd: (fn) => { handlers.onEnd = fn; return chain; },

@@ -5,8 +5,8 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 
-export function GymStarSheet({ title, onClose, children, maxWidth = 420 }: {
-  title: string; onClose: () => void; children: React.ReactNode; maxWidth?: number;
+export function GymStarSheet({ title, onClose, children, maxWidth = 420, scrollEnabled = true }: {
+  title: string; onClose: () => void; children: React.ReactNode; maxWidth?: number; scrollEnabled?: boolean;
 }) {
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
     <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -18,7 +18,7 @@ export function GymStarSheet({ title, onClose, children, maxWidth = 420 }: {
             <AppIcon name="close" color={colors.neutral[700]} size={22} />
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       </View>
     </SafeAreaView>
     </KeyboardAvoidingView>

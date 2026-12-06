@@ -12,6 +12,7 @@ import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
 import ChatInboxRoute from '@/app/(app)/chat';
 
 jest.unmock('expo-router');
+jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({ useMonthlyPlannerMonth: () => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() }) }));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const ReactActual = require('react');
   const { View: NativeView } = require('react-native');
