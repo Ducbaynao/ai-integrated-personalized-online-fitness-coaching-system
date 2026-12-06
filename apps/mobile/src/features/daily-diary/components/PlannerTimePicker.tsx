@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   previewLabel: { ...typography.caption, color: palette.textSecondary },
-  previewValue: { fontFamily: fontFamily.bold, fontSize: 28, lineHeight: 34, color: palette.primary },
+  previewValue: { fontFamily: fontFamily.bold, fontWeight: '700', fontSize: 28, lineHeight: 34, color: palette.primary },
   columns: { flexDirection: 'row', gap: spacing.sm },
   columnCard: {
     flex: 1,
@@ -478,6 +478,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wheelText: { ...typography.body, color: palette.textSecondary },
-  wheelTextActive: { fontFamily: fontFamily.bold, fontSize: 18, color: palette.primary },
+  wheelTextActive: { fontFamily: fontFamily.bold, fontWeight: '700', fontSize: 18, color: palette.primary },
   conflictText: { ...typography.bodySmall, color: palette.dangerText },
 });

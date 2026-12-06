@@ -1613,7 +1613,7 @@ const styles = StyleSheet.create({
   },
   cancelButtonText: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   saveButton: {
     borderRadius: radius.md,
@@ -1672,7 +1672,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   authorityCard: {
     borderRadius: radius.lg,
@@ -1816,7 +1816,7 @@ const styles = StyleSheet.create({
   },
   uploadedDocName: {
     ...typography.bodySmall,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   uploadedDocStatus: {
     ...typography.caption,
@@ -1830,6 +1830,6 @@ const styles = StyleSheet.create({
   },
   removeDocText: {
     fontSize: 16,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
   },
 });

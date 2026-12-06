@@ -20,6 +20,12 @@ import { coachingApi } from '@/services/coachingApi';
 
 jest.unmock('expo-router');
 
+// Keep editable fixture days in the future, independently of the CI run date.
+jest.mock('@/features/daily-diary/dailyDiaryCalendar', () => ({
+  ...jest.requireActual('@/features/daily-diary/dailyDiaryCalendar'),
+  getTodayInTimezone: () => '2026-12-01',
+}));
+
 let mockCapability: 'STUDENT' | 'TRAINER' = 'STUDENT';
 let mockCapabilities = { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false };
 

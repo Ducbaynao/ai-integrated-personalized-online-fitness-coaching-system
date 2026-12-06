@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
     shadowRadius: 14,
   },
   dragGhostText: {
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     fontSize: 18,
     color: '#BE647F',
   },

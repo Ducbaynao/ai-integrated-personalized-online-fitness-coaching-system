@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     ...typography.caption,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
     color: palette.primary,
   },
 });

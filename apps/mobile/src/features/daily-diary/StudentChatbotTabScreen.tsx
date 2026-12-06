@@ -1984,12 +1984,12 @@ const styles = StyleSheet.create({
     color: palette.primary,
   },
   activeBadge: {
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
     fontSize: 11,
     color: palette.primary,
   },
   historyTime: {
-    fontFamily: fontFamily.regular,
+    fontFamily: fontFamily.regular, fontWeight: '400',
     fontSize: 11,
     color: palette.textSecondary,
   },
@@ -2018,7 +2018,7 @@ const styles = StyleSheet.create({
   lightboxCloseText: {
     ...typography.bodySmall,
     color: palette.textOnPrimary,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.medium, fontWeight: '500',
   },
   lightboxImage: {
     flex: 1,

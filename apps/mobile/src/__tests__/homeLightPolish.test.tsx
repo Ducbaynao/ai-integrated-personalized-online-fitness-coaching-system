@@ -86,7 +86,7 @@ describe('Student Home diary and Profile Hub preserve all legacy entries', () =>
     renderer.act(() => tree.unmount());
   });
 
-  it('retains all legacy Student entries, trainer activation, and dual-role switcher inside Profile Hub', () => {
+  it('retains legacy Student entries and trainer activation without a manual role switcher', () => {
     const tree = renderProfileHub(true, false);
     for (const [testID, route] of legacyHubEntries) {
       const button = action(tree, testID);
@@ -100,7 +100,7 @@ describe('Student Home diary and Profile Hub preserve all legacy entries', () =>
     renderer.act(() => tree.unmount());
 
     const dualTree = renderProfileHub(true, true);
-    expect(dualTree.root.findByProps({ testID: 'capability-switcher' })).toBeDefined();
+    expect(dualTree.root.findAllByProps({ testID: 'capability-switcher' })).toHaveLength(0);
     expect(dualTree.root.findAllByProps({ testID: 'profile-cross-activate-trainer-card' })).toHaveLength(0);
     renderer.act(() => dualTree.unmount());
   });

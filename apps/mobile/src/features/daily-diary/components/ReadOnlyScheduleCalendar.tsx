@@ -130,8 +130,8 @@ export const scheduleCalendarStyles = StyleSheet.create({
   pressableFill: { flex: 1 },
   weekday: { width: '14.285714%', textAlign: 'center', ...typography.caption, color: colors.neutral[500] },
   day: { flex: 1, backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200], borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: fontFamily.medium, fontSize: 14, color: colors.neutral[900] },
-  planned: { backgroundColor: colors.dashboard.plannedSoft, borderColor: '#FFD8DC' }, plannedText: { color: colors.dashboard.planned, fontFamily: fontFamily.bold },
+  number: { fontFamily: fontFamily.medium, fontWeight: '500', fontSize: 14, color: colors.neutral[900] },
+  planned: { backgroundColor: colors.dashboard.plannedSoft, borderColor: '#FFD8DC' }, plannedText: { color: colors.dashboard.planned, fontFamily: fontFamily.bold, fontWeight: '700' },
   today: { borderColor: colors.brand[600], borderWidth: 2 }, selected: { borderColor: colors.brand[300], borderWidth: 2 },
   dragOrigin: { opacity: 0.28, borderStyle: 'dashed' },
   pastBlocked: { opacity: 0.35, backgroundColor: colors.neutral[100], borderColor: colors.neutral[300] },
@@ -148,7 +148,7 @@ export const scheduleCalendarStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dropBlockedText: { color: '#D57291', fontSize: 22, fontFamily: fontFamily.bold, lineHeight: 24 },
+  dropBlockedText: { color: '#D57291', fontSize: 22, fontFamily: fontFamily.bold, fontWeight: '700', lineHeight: 24 },
   note: { ...typography.caption, color: colors.neutral[500], textAlign: 'center' },
 });
 const styles = scheduleCalendarStyles;

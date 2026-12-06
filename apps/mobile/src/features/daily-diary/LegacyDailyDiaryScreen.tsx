@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   },
   headerText: { flex: 1, gap: 2 },
   eyebrow: {
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.bold, fontWeight: '700',
     fontSize: 12,
     lineHeight: 16,
     letterSpacing: 1.5,

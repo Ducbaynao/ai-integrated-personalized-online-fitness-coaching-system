@@ -623,7 +623,18 @@ class ChatAndAiHistoryOptimizationIntegrationTest {
                 LIMIT 31
                 """, richSocialThread.toString());
         System.out.println("[EXPLAIN social_messages] " + String.join(" | ", msgPagePlan));
-        assertThat(String.join("\n", msgPagePlan)).contains("Index");
+        // Small fixtures may legitimately favor a sequential scan. Verify that the
+        // intended index is usable separately, without prescribing the natural plan.
+        List<String> msgPagePlanForced = explainAnalyzeWithSeqScanOff("""
+                EXPLAIN (ANALYZE, BUFFERS)
+                SELECT id, sender_id, body, sent_at, content_kind, content_revoked_at
+                FROM fitness.messages
+                WHERE conversation_id = ?::uuid AND deleted_at IS NULL
+                ORDER BY sent_at DESC, id DESC
+                LIMIT 31
+                """, richSocialThread.toString());
+        System.out.println("[EXPLAIN social_messages enable_seqscan=off] " + String.join(" | ", msgPagePlanForced));
+        assertThat(String.join("\n", msgPagePlanForced)).contains("ix_messages_active_page");
 
         List<String> unreadCountPlanNatural = explainAnalyze("""
                 EXPLAIN (ANALYZE, BUFFERS)
