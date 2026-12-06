@@ -37,8 +37,8 @@ it('names the status control and sends the canonical enum/resolution, then remov
   await waitFor(() => expect(moderationApi.updateStatus).toHaveBeenCalledWith('case', { status: 'RESOLVED', resolution: 'Đã xem xét tiếng Việt' }))
   expect(await screen.findByText(/Kết luận: Đã xem xét tiếng Việt/)).toBeInTheDocument()
   expect(screen.queryByRole('option', { name: /IN_REVIEW|RESOLVED/ })).not.toBeInTheDocument()
-  expect(screen.getByRole('option', { name: 'Đã đóng (CLOSED)' })).toBeInTheDocument()
-  expect(screen.getByText('Không áp dụng chế tài')).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'Đã đóng' })).toBeInTheDocument()
+  expect(screen.getByText('Không áp dụng chế tài', { selector: 'strong' })).toBeInTheDocument()
   expect(screen.queryByRole('option', { name: /SUSPENSION|DISABLE/ })).not.toBeInTheDocument()
 })
 it('keeps a closed case terminal and exposes its label to keyboard users', async () => {

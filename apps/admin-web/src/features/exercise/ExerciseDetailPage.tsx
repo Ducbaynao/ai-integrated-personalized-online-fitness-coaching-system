@@ -1,3 +1,5 @@
+import { ExerciseMediaPanel } from './ExerciseMediaPanel.tsx'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -20,6 +22,7 @@ import type {
 } from '../../types/exercise.ts'
 import { useDebouncedValue } from './useDebouncedValue.ts'
 import {
+  exerciseCatalogLabel,
   difficultyLabels,
   formatDateTime,
   getExerciseErrorContent,
@@ -347,7 +350,7 @@ function ExerciseDetailPageContent({ exerciseId }: { exerciseId: string }) {
         <div>
           <p className="eyebrow">Chi tiết bài tập</p>
           <h1>{exercise.name}</h1>
-          <p className="muted">{exercise.code}</p>
+          <TechnicalDetails items={[{ label: 'Mã bài tập', value: exercise.code }, { label: 'Mã kỹ thuật', value: exercise.id }]} />
         </div>
         <div className="detail-actions">
           <span className={`status-badge status-badge--${exercise.status.toLowerCase()}`}>
@@ -383,12 +386,14 @@ function ExerciseDetailPageContent({ exerciseId }: { exerciseId: string }) {
         </div>
       </header>
 
+      <ExerciseMediaPanel key={exercise.id} exercise={exercise} />
+
       <section className="surface" aria-labelledby="general-heading">
         <h2 id="general-heading">Thông tin chung</h2>
         <dl className="detail-grid">
-          <DetailField label="Danh mục" value={exercise.categoryCode} />
+          <DetailField label="Danh mục" value={exerciseCatalogLabel(exercise.categoryCode)} />
           <DetailField label="Độ khó" value={exercise.difficulty ? difficultyLabels[exercise.difficulty] : null} />
-          <DetailField label="Kiểu vận động" value={exercise.movementPattern} />
+          <DetailField label="Kiểu vận động" value={exerciseCatalogLabel(exercise.movementPattern)} />
           <DetailField label="Một bên cơ thể" value={exercise.unilateral ? 'Có' : 'Không'} />
           <DetailField label="Phiên bản" value={exercise.version.toLocaleString('vi-VN')} />
           <DetailField label="Tạo lúc" value={formatDateTime(exercise.createdAt)} />
@@ -744,15 +749,15 @@ function VariationCard({ variation }: { variation: AdminExerciseVariation }) {
           <span>{variation.active ? 'Đang hoạt động' : 'Không hoạt động'}</span>
         </div>
       </header>
-      <p className="muted">{variation.code}</p>
+      <TechnicalDetails items={[{ label: 'Mã biến thể', value: variation.code }, { label: 'Mã kỹ thuật', value: variation.id }]} />
       {variation.difficulty ? <p><strong>Độ khó:</strong> {difficultyLabels[variation.difficulty]}</p> : null}
       {variation.description ? <p>{variation.description}</p> : null}
       {variation.instructions ? <p className="pre-line"><strong>Hướng dẫn:</strong> {variation.instructions}</p> : null}
       {variation.muscles.length > 0 ? (
-        <p><strong>Nhóm cơ:</strong> {variation.muscles.map((muscle) => muscle.muscleGroupCode).join(', ')}</p>
+        <p><strong>Nhóm cơ:</strong> {variation.muscles.map((muscle) => exerciseCatalogLabel(muscle.muscleGroupCode)).join(', ')}</p>
       ) : null}
       {variation.equipment.length > 0 ? (
-        <p><strong>Thiết bị:</strong> {variation.equipment.map((equipment) => equipment.equipmentCode).join(', ')}</p>
+        <p><strong>Thiết bị:</strong> {variation.equipment.map((equipment) => exerciseCatalogLabel(equipment.equipmentCode)).join(', ')}</p>
       ) : null}
     </article>
   )

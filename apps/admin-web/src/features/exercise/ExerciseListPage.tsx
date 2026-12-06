@@ -1,3 +1,5 @@
+import { ExerciseImage } from './ExerciseMediaPanel.tsx'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
@@ -5,6 +7,7 @@ import { StatePanel } from '../../components/StatePanel.tsx'
 import { exerciseQueryKeys, getAdminExercises } from '../../services/exerciseApi.ts'
 import type { ExerciseLifecycleStatus, ExerciseSearchParams } from '../../types/exercise.ts'
 import {
+  exerciseCatalogLabel,
   difficultyLabels,
   formatDateTime,
   getExerciseErrorContent,
@@ -135,19 +138,16 @@ function ExerciseListContent() {
             <p><strong>{data.totalItems.toLocaleString('vi-VN')}</strong> bài tập</p>
             <p className="muted">Sắp xếp theo tên A–Z</p>
           </div>
-          <div className="table-scroll">
-            <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
+          <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
               <caption className="sr-only">Danh sách bài tập quản trị</caption>
               <thead>
                 <tr>
                   <th scope="col">Tên bài tập</th>
-                  <th scope="col">Mã</th>
+                  <th scope="col">Ảnh</th>
                   <th scope="col">Trạng thái</th>
                   <th scope="col">Độ khó</th>
                   <th scope="col">Nhóm cơ</th>
                   <th scope="col">Thiết bị</th>
-                  <th scope="col">Tư liệu khả dụng</th>
-                  <th scope="col">Biến thể</th>
                   <th scope="col">Cập nhật</th>
                   <th scope="col">Thao tác</th>
                 </tr>
@@ -162,15 +162,13 @@ function ExerciseListContent() {
                       >
                         {exercise.name}
                       </Link>
-                      {exercise.categoryCode ? <span className="cell-detail">{exercise.categoryCode}</span> : null}
+                      <TechnicalDetails items={[{ label: 'Mã bài tập', value: exercise.code }]} />
                     </td>
-                    <td>{exercise.code}</td>
+                    <td>{exercise.thumbnailMediaId ? <ExerciseImage exerciseId={exercise.id} mediaId={exercise.thumbnailMediaId} compact /> : <span className="muted">{exercise.thumbnailMediaId === undefined ? 'Chưa có dữ liệu ảnh' : 'Chưa có ảnh'}</span>}</td>
                     <td><span className={`status-badge status-badge--${exercise.status.toLowerCase()}`}>{lifecycleLabels[exercise.status]}</span></td>
                     <td>{exercise.difficulty ? difficultyLabels[exercise.difficulty] : '—'}</td>
                     <td>{formatCodes(exercise.muscleGroupCodes)}</td>
                     <td>{formatCodes(exercise.equipmentCodes)}</td>
-                    <td>{exercise.mediaAvailable ? 'Có tư liệu khả dụng' : 'Chưa có tư liệu khả dụng'}</td>
-                    <td>{exercise.variationCount.toLocaleString('vi-VN')}</td>
                     <td>{formatDateTime(exercise.updatedAt)}</td>
                     <td>
                       {exercise.status === 'DRAFT' ? (
@@ -181,7 +179,6 @@ function ExerciseListContent() {
                 ))}
               </tbody>
             </table></div>
-          </div>
           <div className="pagination" aria-label="Phân trang danh sách bài tập">
             <label>
               Số dòng
@@ -215,7 +212,7 @@ function ExerciseListContent() {
 }
 
 function formatCodes(codes: string[]) {
-  return codes.length > 0 ? codes.join(', ') : 'Chưa có dữ liệu'
+  return codes.length > 0 ? codes.map(code => exerciseCatalogLabel(code)).join(', ') : 'Chưa có dữ liệu'
 }
 
 function PageHeading() {

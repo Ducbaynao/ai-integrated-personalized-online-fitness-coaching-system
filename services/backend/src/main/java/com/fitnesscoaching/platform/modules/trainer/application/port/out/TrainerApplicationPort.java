@@ -20,6 +20,8 @@ public interface TrainerApplicationPort {
 
     Optional<TrainerApplication> findById(UUID id);
 
+    List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplicationHistory> findStatusHistory(UUID applicationId);
+
     Optional<TrainerApplication> findByIdForUpdate(UUID id);
 
     List<TrainerApplication> findApplications(TrainerVerificationStatus status, long offset, int limit);

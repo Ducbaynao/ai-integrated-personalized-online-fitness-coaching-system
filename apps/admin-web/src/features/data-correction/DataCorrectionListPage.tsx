@@ -1,10 +1,14 @@
+import { SupportCaseSelect } from '../../components/SupportCaseSelect.tsx'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { dataCorrectionApi } from '../../services/supportModerationAuditApi.ts'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { ManagedDialog } from '../../components/ManagedDialog.tsx'
-import { JsonDetail } from '../../components/JsonDetail.tsx'
+import { CorrectionComparison } from './CorrectionComparison.tsx'
+import { correctionIdentity } from './correctionComparison.ts'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
 import type { DataCorrection } from '../../types/supportModerationAudit.ts'
 export function DataCorrectionListPage() {
   const [params, setParams] = useSearchParams()
@@ -44,13 +48,7 @@ export function DataCorrectionListPage() {
         </Link>
       </header>
       <div className="toolbar">
-        <label className="toolbar-group">
-          Mã phiếu hỗ trợ
-          <input
-            value={supportCaseId}
-            onChange={(e) => change('supportCaseId', e.target.value)}
-          />
-        </label>
+        <SupportCaseSelect value={supportCaseId} onChange={id => change('supportCaseId', id)} includeClosed />
         <label className="toolbar-group">
           Loại dữ liệu
           <select
@@ -72,11 +70,7 @@ export function DataCorrectionListPage() {
       {query.isPending ? (
         <StatePanel title="Đang tải lịch sử hiệu chỉnh…" />
       ) : query.isError ? (
-        <StatePanel
-          title="Không thể tải lịch sử hiệu chỉnh"
-          tone="danger"
-          action={<button onClick={() => void query.refetch()}>Thử lại</button>}
-        />
+        <QueryErrorPanel title="Không thể tải lịch sử hiệu chỉnh" error={query.error} onRetry={() => void query.refetch()} />
       ) : !query.data.content.length ? (
         <StatePanel
           title="Chưa có hiệu chỉnh phù hợp"
@@ -107,9 +101,8 @@ export function DataCorrectionListPage() {
                       {c.targetType === 'MEASUREMENT'
                         ? 'Số đo'
                         : 'Hồ sơ người dùng'}
-                      <small className="cell-detail" title={c.targetId}>
-                        {c.targetId.slice(0, 8)}
-                      </small>
+                      <span className="cell-detail">{correctionIdentity(c.targetType, c.beforeDataJson)}</span>
+                      <TechnicalDetails items={[{label:'Mã đối tượng',value:c.targetId},{label:'Mã hiệu chỉnh',value:c.id}]} />
                     </td>
                     <td>
                       <Link to={`/support-cases/${c.supportCaseId}`}>
@@ -156,21 +149,16 @@ export function DataCorrectionListPage() {
           </div>
         </div>
       )}
-      {selected && (
+      {selected && !query.isError && (
         <ManagedDialog
           className="dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Chi tiết hiệu chỉnh"
         >
-          <div className="confirmation-dialog">
+          <div className="confirmation-dialog correction-detail-dialog">
             <h2>Chi tiết hiệu chỉnh</h2>
-            <h3>Trước thay đổi</h3>
-            <JsonDetail value={selected.beforeDataJson} />
-            <h3>Sau thay đổi</h3>
-            <JsonDetail value={selected.appliedDataJson} />
-            <h3>Kết quả xác thực</h3>
-            <JsonDetail value={selected.validationResultJson} />
+            <CorrectionComparison correction={selected} />
             <div className="dialog-actions">
               <button
                 className="button-secondary"

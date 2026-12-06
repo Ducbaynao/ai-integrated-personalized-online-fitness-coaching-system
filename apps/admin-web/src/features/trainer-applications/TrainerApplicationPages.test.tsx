@@ -325,7 +325,7 @@ describe('Trainer Application Pages', () => {
       expect(screen.getByText('nasm-cert.pdf')).toBeInTheDocument()
       expect(screen.getByText('application/pdf')).toBeInTheDocument()
       expect(screen.getByText('1.95 MB')).toBeInTheDocument()
-      expect(screen.getByText('Đã quét sạch (CLEAN)')).toBeInTheDocument()
+      expect(screen.getByText('Đã quét an toàn')).toBeInTheDocument()
 
       const downloadBtn = screen.getByRole('button', { name: 'Tải xuống nasm-cert.pdf' })
       expect(downloadBtn).toBeInTheDocument()
@@ -336,6 +336,7 @@ describe('Trainer Application Pages', () => {
         expect(trainerApplicationApi.downloadDocument).toHaveBeenCalledWith(
           'app-pending-1234-5678-90ab',
           'media-1',
+          expect.any(AbortSignal),
         )
       })
 
@@ -372,7 +373,8 @@ describe('Trainer Application Pages', () => {
         expect(screen.getByText('01 · Thông tin cá nhân ứng viên')).toBeInTheDocument()
       })
 
-      expect(screen.getByText('Nguyễn Ngọc Anh')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 1, name: 'Nguyễn Ngọc Anh' })).toBeInTheDocument()
+      expect(screen.getByText('Nguyễn Ngọc Anh', { selector: 'dd' })).toBeInTheDocument()
       expect(screen.getByText('Nữ')).toBeInTheDocument()
       expect(screen.getByText('ngocanh.pt@example.com')).toBeInTheDocument()
       expect(screen.getByText('0901234567')).toBeInTheDocument()

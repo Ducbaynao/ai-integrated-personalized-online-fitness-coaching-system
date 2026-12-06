@@ -8,6 +8,15 @@ export type TrainerVerificationStatus =
 export interface AdminTrainerApplicationResponse {
   id: string
   trainerName?: string | null
+  statusHistory?: {
+    id: string
+    fromStatus: TrainerVerificationStatus | null
+    toStatus: TrainerVerificationStatus
+    changedBy: string | null
+    changedByName: string | null
+    reason: string | null
+    changedAt: string
+  }[] | null
   trainerId: string
   status: TrainerVerificationStatus
   submittedAt: string | null

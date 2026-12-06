@@ -112,6 +112,7 @@ export const moderationApi = {
 }
 
 export const privilegedAccessApi = {
+  getActiveCorrectionRequests: () => apiRequest<PrivilegedAccess[]>('/admin/privileged-access/active/data-correction'),
   getRequests: (params?: {
     status?: string
     targetUserId?: string

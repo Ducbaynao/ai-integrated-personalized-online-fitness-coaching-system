@@ -54,6 +54,7 @@ vi.mock('../../services/supportModerationAuditApi.ts', () => ({
 describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pages', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(supportApi.getSupportCases).mockResolvedValue({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 10 })
   })
 
   it('renders SupportCaseListPage with cases table', async () => {
@@ -137,7 +138,7 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
 
     await waitFor(() => {
       expect(screen.getByText('Phiếu hỗ trợ #SUP-001')).toBeInTheDocument()
-      expect(screen.getByText('CASE_CREATED')).toBeInTheDocument()
+      expect(screen.getByText('Tạo phiếu')).toBeInTheDocument()
       expect(screen.getByText('Mở phiếu hỗ trợ')).toBeInTheDocument()
       expect(screen.queryByText('Invalid Date')).not.toBeInTheDocument()
       expect(screen.getByText('Cập nhật trạng thái')).toBeInTheDocument()
@@ -300,7 +301,7 @@ describe('Support, Moderation, Privileged Access, Data Correction, and Audit Pag
     await waitFor(() => {
       expect(screen.getByText('ADMIN_DATA_CORRECTION')).toBeInTheDocument()
       expect(screen.getByText('Admin Alpha')).toBeInTheDocument()
-      expect(screen.getByText('Xem JSON')).toBeInTheDocument()
+      expect(screen.getByText('Xem chi tiết')).toBeInTheDocument()
     })
   })
 })

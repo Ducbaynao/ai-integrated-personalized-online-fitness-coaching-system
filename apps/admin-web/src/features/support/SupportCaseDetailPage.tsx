@@ -1,4 +1,8 @@
-import { StatePanel } from '../../components/StatePanel.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { errorDescription } from '../../components/adminErrors.ts'
+import { enumLabel, actionLabel, formatAdminDate } from '../../components/adminPresentation.ts'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { UserSelect } from '../../components/UserSelect.tsx'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -39,7 +43,7 @@ export function SupportCaseDetailPage() {
       setDetail(res)
       setStatusNote('')
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(errorDescription(err))
     } finally {
       setActionBusy(false)
     }
@@ -55,7 +59,7 @@ export function SupportCaseDetailPage() {
       setDetail(res)
       setInternalNote('')
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(errorDescription(err))
     } finally {
       setActionBusy(false)
     }
@@ -71,14 +75,14 @@ export function SupportCaseDetailPage() {
       setDetail(res)
       setAssignAdminId('')
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(errorDescription(err))
     } finally {
       setActionBusy(false)
     }
   }
 
   if (loading) return <div>Đang tải chi tiết phiếu hỗ trợ...</div>
-  if (error || !detail) return <StatePanel title="Không thể tải phiếu hỗ trợ" description={error ?? 'Không tìm thấy phiếu hỗ trợ'} tone="danger" action={<button onClick={() => void loadCase()}>Thử lại</button>} />
+  if (error || !detail) return <QueryErrorPanel title="Không thể tải phiếu hỗ trợ" error={query.error} onRetry={()=>void loadCase()} />
 
   const { summary, events } = detail
 
@@ -88,13 +92,13 @@ export function SupportCaseDetailPage() {
         <Link to="/support-cases">Quay lại danh sách phiếu</Link>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+      <div className="section-header-row" style={{ marginBottom: '1.5rem' }}>
         <div>
           <h1>Phiếu hỗ trợ #{summary.caseNumber}</h1>
-          <Link className="button-secondary" to={`/data-corrections/new?supportCaseId=${summary.id}`}>Hiệu chỉnh qua phiếu hỗ trợ</Link>
+
           <h4 style={{ margin: '0.25rem 0', color: '#374151' }}>{summary.subject}</h4>
           <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-            Người yêu cầu: <strong>{summary.requesterName}</strong> ({summary.requesterId})
+            Người yêu cầu: <strong>{summary.requesterName ?? 'Chưa có tên người yêu cầu'}</strong>
           </span>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -107,7 +111,7 @@ export function SupportCaseDetailPage() {
               color: '#0369a1',
             }}
           >
-            {summary.status}
+            {enumLabel(summary.status)}
           </span>
           <Link
             to={`/data-corrections?supportCaseId=${summary.id}`}
@@ -119,6 +123,7 @@ export function SupportCaseDetailPage() {
         </div>
       </div>
 
+      <TechnicalDetails items={[{label:'Mã phiếu',value:summary.id},{label:'Mã người yêu cầu',value:summary.requesterId}]} />
       {summary.description && <div className="surface"><h2>Nội dung yêu cầu</h2><p style={{ whiteSpace: 'pre-wrap' }}>{summary.description}</p></div>}
 
       {actionError && (
@@ -145,13 +150,14 @@ export function SupportCaseDetailPage() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                    <strong>{ev.eventType}</strong>
-                    <span>{new Date(ev.occurredAt).toLocaleString()}</span>
+                    <strong>{actionLabel(ev.eventType)}</strong>
+                    <span>{formatAdminDate(ev.occurredAt)}</span>
                   </div>
                   <div style={{ marginTop: '0.25rem', fontWeight: '500' }}>{ev.note}</div>
                   <div style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.25rem' }}>
-                    Bởi: {ev.actorName ?? ev.actorId ?? 'Hệ thống'}
+                    Bởi: {ev.actorName ?? 'Chưa có tên người thực hiện'}
                   </div>
+                  <TechnicalDetails items={[{label:'Mã sự kiện',value:ev.id},{label:'Loại sự kiện',value:ev.eventType},{label:'Mã người thực hiện',value:ev.actorId}]} />
                 </div>
               ))}
             </div>
@@ -164,19 +170,20 @@ export function SupportCaseDetailPage() {
           <div className="card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
             <h4>Chuyển trạng thái</h4>
             <form onSubmit={handleStatusUpdate} style={{ marginTop: '0.75rem' }}>
-              <select
+              <label htmlFor="support-status">Trạng thái mới</label>
+              <select id="support-status"
                 value={newStatus || detail?.summary.status || ''}
                 onChange={(e) => setNewStatus(e.target.value)}
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
               >
-                <option value="OPEN">OPEN (Mở)</option>
-                <option value="IN_PROGRESS">IN_PROGRESS (Đang xử lý)</option>
-                <option value="RESOLVED">RESOLVED (Đã giải quyết)</option>
-                <option value="CLOSED">CLOSED (Đóng phiếu)</option>
+                <option value="OPEN">Mở</option>
+                <option value="IN_PROGRESS">Đang xử lý</option>
+                <option value="RESOLVED">Đã giải quyết</option>
+                <option value="CLOSED">Đã đóng</option>
               </select>
               <textarea
-                placeholder="Ghi chú chuyển trạng thái..."
+                aria-label="Ghi chú chuyển trạng thái" placeholder="Ghi chú chuyển trạng thái..."
                 rows={2}
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
@@ -194,7 +201,7 @@ export function SupportCaseDetailPage() {
             <h4>Thêm ghi chú nội bộ</h4>
             <form onSubmit={handleAddNote} style={{ marginTop: '0.75rem' }}>
               <textarea
-                placeholder="Nội dung ghi chú..."
+                aria-label="Nội dung ghi chú nội bộ" placeholder="Nội dung ghi chú..."
                 rows={3}
                 value={internalNote}
                 onChange={(e) => setInternalNote(e.target.value)}
@@ -214,14 +221,7 @@ export function SupportCaseDetailPage() {
               Hiện tại: {summary.assignedToAdminName ?? 'Chưa phân công'}
             </p>
             <form onSubmit={handleAssign} style={{ marginTop: '0.75rem' }}>
-              <input
-                type="text"
-                placeholder="UUID Admin phụ trách..."
-                value={assignAdminId}
-                onChange={(e) => setAssignAdminId(e.target.value)}
-                style={{ width: '100%', marginBottom: '0.5rem' }}
-                disabled={actionBusy}
-              />
+              <UserSelect label="Quản trị viên phụ trách" role="ADMIN" value={assignAdminId} onChange={setAssignAdminId} disabled={actionBusy} />
               <button type="submit" className="button-secondary" disabled={actionBusy || !assignAdminId.trim()}>
                 Phân công
               </button>

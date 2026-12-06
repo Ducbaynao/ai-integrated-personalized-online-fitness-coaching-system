@@ -353,4 +353,12 @@ public class AdminTrainerVerificationService implements
 
         return trainerApplicationPort.findCertificatesByApplicationId(applicationId);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplicationHistory> getApplicationHistory(UUID adminUserId, UUID applicationId) {
+        // Reuse the detail authorization and existence checks before exposing history.
+        getApplicationDetail(adminUserId, applicationId);
+        return trainerApplicationPort.findStatusHistory(applicationId);
+    }
 }

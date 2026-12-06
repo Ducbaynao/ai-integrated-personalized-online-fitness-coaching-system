@@ -1,4 +1,5 @@
 import { useState, useId, useEffect, useRef } from 'react'
+import { dialogFocusables } from './dialogFocus.ts'
 
 export interface AdminActionDialogProps {
   open: boolean
@@ -59,8 +60,7 @@ function AdminActionDialogModal({
     const previous = document.activeElement as HTMLElement | null
     const trapFocus = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || !dialogRef.current) return
-      const nodes = [...dialogRef.current.querySelectorAll<HTMLElement>('button, input, textarea, select, [href]')]
-        .filter(node => !node.hasAttribute('disabled'))
+      const nodes = dialogFocusables(dialogRef.current)
       const first = nodes[0], last = nodes.at(-1)
       if (!first) { event.preventDefault(); dialogRef.current.focus(); return }
       if (!dialogRef.current.contains(document.activeElement)) {
@@ -103,6 +103,7 @@ function AdminActionDialogModal({
         className="confirmation-dialog"
         role="alertdialog"
         aria-modal="true"
+        aria-busy={busy}
         aria-labelledby={titleId}
         aria-describedby={descId}
         style={{ maxWidth: '540px' }}
@@ -131,7 +132,7 @@ function AdminActionDialogModal({
           ) : null}
 
           {errorMessage ? (
-            <div className="state-panel error-inline" style={{ margin: '0.75rem 0', padding: '0.75rem', background: 'var(--color-bg-danger-subtle, #fde8e8)', border: '1px solid var(--color-border-danger, #f8b4b4)', borderRadius: '4px', color: 'var(--color-text-danger, #9b1c1c)' }}>
+            <div role="alert" className="state-panel error-inline" style={{ margin: '0.75rem 0', padding: '0.75rem', background: 'var(--color-bg-danger-subtle, #fde8e8)', border: '1px solid var(--color-border-danger, #f8b4b4)', borderRadius: '4px', color: 'var(--color-text-danger, #9b1c1c)' }}>
               {errorMessage}
             </div>
           ) : null}

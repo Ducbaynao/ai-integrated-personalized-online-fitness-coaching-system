@@ -46,6 +46,7 @@ export interface AdminExerciseSummary {
   canonicalReplacementId: string | null
   muscleGroupCodes: string[]
   equipmentCodes: string[]
+  thumbnailMediaId?: string | null
   mediaAvailable: boolean
   variationCount: number
   updatedAt: string
@@ -172,4 +173,14 @@ export interface CanonicalReplacementPreview {
     availability: 'NOT_AVAILABLE'
     count: number | null
   }
+}
+
+export interface AdminExerciseMedia {
+  mediaId: string
+  variationId: string
+  variationName: string
+  filename: string | null
+  contentType: string
+  sizeBytes: number | null
+  scanStatus: string
 }

@@ -1,9 +1,21 @@
+import { ConfirmationDialog } from '../../components/ConfirmationDialog.tsx'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { errorDescription } from '../../components/adminErrors.ts'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { enumLabel } from '../../components/adminPresentation.ts'
+import { SupportCaseSelect } from '../../components/SupportCaseSelect.tsx'
+import { Link } from 'react-router-dom'
+import { UserSelect } from '../../components/UserSelect.tsx'
 import { useQuery } from '@tanstack/react-query'
 import { ManagedDialog } from '../../components/ManagedDialog.tsx'
 import { useState } from 'react'
 import { privilegedAccessApi } from '../../services/supportModerationAuditApi.ts'
 
 export function PrivilegedAccessPage() {
+  const [revokeTarget,setRevokeTarget] = useState<string | null>(null)
+  const [revokeReason,setRevokeReason] = useState('')
+  const [revokeError,setRevokeError] = useState('')
+  const [revoking,setRevoking] = useState(false)
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(0)
 
@@ -28,6 +40,7 @@ export function PrivilegedAccessPage() {
 
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!targetUserId.trim()) { setModalError('Vui lòng tìm và chọn người dùng.'); return }
     setSubmitting(true)
     setModalError(null)
     try {
@@ -46,21 +59,19 @@ export function PrivilegedAccessPage() {
       setStepUpPassword('')
       void loadData()
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : String(err))
+      setModalError(errorDescription(err))
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleRevoke = async (id: string) => {
-    const revReason = prompt('Nhập lý do thu hồi quyền truy cập:')
-    if (!revReason || !revReason.trim()) return
-    try {
-      await privilegedAccessApi.revokeAccess(id, { reason: revReason.trim() })
-      void loadData()
-    } catch (err) {
-      alert('Thu hồi thất bại: ' + (err instanceof Error ? err.message : String(err)))
-    }
+  const handleRevoke = (id: string) => { setRevokeTarget(id); setRevokeReason(''); setRevokeError('') }
+  const confirmRevoke = async () => {
+    if (!revokeTarget || !revokeReason.trim() || revoking) return
+    setRevoking(true);setRevokeError('')
+    try { await privilegedAccessApi.revokeAccess(revokeTarget,{reason:revokeReason.trim()});setRevokeTarget(null);await loadData() }
+    catch(error) { setRevokeError(errorDescription(error)) }
+    finally { setRevoking(false) }
   }
 
   return (
@@ -87,10 +98,10 @@ export function PrivilegedAccessPage() {
           aria-label="Lọc theo trạng thái"
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="ACTIVE">Đang hoạt động (ACTIVE)</option>
-          <option value="EXPIRED">Đã hết hạn (EXPIRED)</option>
-          <option value="REVOKED">Đã thu hồi (REVOKED)</option>
-          <option value="REQUESTED">Đang chờ duyệt (REQUESTED)</option>
+          <option value="ACTIVE">Đang hoạt động</option>
+          <option value="EXPIRED">Đã hết hạn</option>
+          <option value="REVOKED">Đã thu hồi</option>
+          <option value="REQUESTED">Đang chờ duyệt</option>
         </select>
         <button className="button-secondary" onClick={() => void loadData()}>
           Làm mới
@@ -98,7 +109,7 @@ export function PrivilegedAccessPage() {
       </div>
 
       {loading && <p>Đang tải dữ liệu...</p>}
-      {error && <div className="error-message" style={{ color: 'var(--color-danger)' }}>{error}</div>}
+      {error && <QueryErrorPanel title="Không tải được dữ liệu" error={query.error} onRetry={() => void query.refetch()} />}
 
       {!loading && !error && requests.length === 0 && (
         <p>Không có yêu cầu truy cập đặc quyền nào.</p>
@@ -121,12 +132,12 @@ export function PrivilegedAccessPage() {
             {requests.map((req) => (
               <tr key={req.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                 <td style={{ padding: '0.75rem' }}>
-                  <strong>{req.purpose}</strong>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{req.reason}</div>
+                  <strong>{enumLabel(req.purpose)}</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{req.reason}</div><TechnicalDetails items={[{label:'Mã phiên truy cập',value:req.id},{label:'Mã đối tượng',value:req.targetUserId},{label:'Mục đích gốc',value:req.purpose},{label:'Phạm vi JSON',value:req.accessScopeJson}]} />
                 </td>
-                <td style={{ padding: '0.75rem' }}>{req.requestedByAdminName ?? req.requestedByAdminId}</td>
-                <td style={{ padding: '0.75rem' }}>{req.targetUserName ?? req.targetUserId}</td>
-                <td style={{ padding: '0.75rem' }}>{req.supportCaseNumber ?? (req.relatedSupportCaseId ? req.relatedSupportCaseId.substring(0, 8) : '-')}</td>
+                <td style={{ padding: '0.75rem' }}>{req.requestedByName ?? req.requestedByAdminName ?? 'Chưa có tên người yêu cầu'}</td>
+                <td style={{ padding: '0.75rem' }}>{req.targetUserName ?? 'Chưa có tên đối tượng'}</td>
+                <td style={{ padding: '0.75rem' }}>{req.relatedSupportCaseId ? <Link to={`/support-cases/${req.relatedSupportCaseId}`}>{req.supportCaseNumber || 'Xem phiếu hỗ trợ'}</Link> : 'Không gắn phiếu hỗ trợ'}</td>
                 <td style={{ padding: '0.75rem' }}>
                   <span
                     style={{
@@ -138,7 +149,7 @@ export function PrivilegedAccessPage() {
                       color: req.currentlyActive ? '#15803d' : '#4b5563',
                     }}
                   >
-                    {req.status} {req.currentlyActive ? '●' : ''}
+                    {enumLabel(req.status)} {req.currentlyActive ? '●' : ''}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem', fontSize: '0.85rem' }}>
@@ -177,6 +188,7 @@ export function PrivilegedAccessPage() {
         <ManagedDialog
           role="dialog"
           aria-modal="true"
+          aria-label="Yêu cầu truy cập đặc quyền"
           style={{
             position: 'fixed',
             inset: 0,
@@ -200,15 +212,7 @@ export function PrivilegedAccessPage() {
             {modalError && <p style={{ color: 'var(--color-danger)' }}>{modalError}</p>}
             <form onSubmit={(e) => void handleCreateRequest(e)}>
               <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="PrivilegedAccessPage-field-1">Target User ID (UUID):</label>
-                <input id="PrivilegedAccessPage-field-1"
-                  type="text"
-                  required
-                  style={{ width: '100%' }}
-                  value={targetUserId}
-                  onChange={(e) => setTargetUserId(e.target.value)}
-                  placeholder="UUID học viên cần truy cập..."
-                />
+                <UserSelect label="Người dùng cần truy cập" value={targetUserId} onChange={setTargetUserId} disabled={submitting} />
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
@@ -218,9 +222,9 @@ export function PrivilegedAccessPage() {
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                 >
-                  <option value="DATA_CORRECTION">Hiệu chỉnh dữ liệu (DATA_CORRECTION)</option>
-                  <option value="SUPPORT">Điều tra hỗ trợ (SUPPORT)</option>
-                  <option value="SECURITY">Kiểm tra bảo mật (SECURITY)</option>
+                  <option value="DATA_CORRECTION">Hiệu chỉnh dữ liệu</option>
+                  <option value="SUPPORT">Điều tra hỗ trợ</option>
+                  <option value="SECURITY">Kiểm tra bảo mật</option>
                 </select>
               </div>
 
@@ -242,13 +246,7 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="PrivilegedAccessPage-field-5">Support Case ID (nếu có):</label>
-                <input id="PrivilegedAccessPage-field-5"
-                  type="text"
-                  style={{ width: '100%' }}
-                  value={relatedSupportCaseId}
-                  onChange={(e) => setRelatedSupportCaseId(e.target.value)}
-                />
+                <SupportCaseSelect value={relatedSupportCaseId} onChange={setRelatedSupportCaseId} disabled={submitting} />
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
@@ -264,7 +262,7 @@ export function PrivilegedAccessPage() {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="PrivilegedAccessPage-field-7">Mật khẩu quản trị viên (Step-Up):</label>
+                <label htmlFor="PrivilegedAccessPage-field-7">Mật khẩu xác thực lại:</label>
                 <input id="PrivilegedAccessPage-field-7"
                   type="password"
                   required
@@ -292,6 +290,10 @@ export function PrivilegedAccessPage() {
           </div>
         </ManagedDialog>
       )}
+      <ConfirmationDialog open={!!revokeTarget} title="Thu hồi quyền truy cập?" description="Phiên truy cập đã thu hồi không tiếp tục được dùng. Lịch sử và lý do được giữ lại." confirmLabel="Thu hồi quyền" busy={revoking} destructive confirmDisabled={!revokeReason.trim()} onCancel={()=>setRevokeTarget(null)} onConfirm={()=>void confirmRevoke()}>
+        <label>Lý do thu hồi<textarea value={revokeReason} maxLength={1000} onChange={e=>setRevokeReason(e.target.value)} disabled={revoking} /></label>
+        {revokeError&&<p role="alert">{revokeError}</p>}
+      </ConfirmationDialog>
     </div>
   )
 }

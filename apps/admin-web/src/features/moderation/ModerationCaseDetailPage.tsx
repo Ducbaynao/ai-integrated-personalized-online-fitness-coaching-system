@@ -1,3 +1,7 @@
+import { errorDescription } from '../../components/adminErrors.ts'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { enumLabel, actionLabel } from '../../components/adminPresentation.ts'
 import { useAuth } from '../auth/authContextValue.ts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -47,7 +51,7 @@ export function ModerationCaseDetailPage() {
       setNewStatus('')
       void client.invalidateQueries({ queryKey: ['cases-ModerationCaseListPage'] })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(errorDescription(err))
     } finally {
       setActionBusy(false)
     }
@@ -69,28 +73,28 @@ export function ModerationCaseDetailPage() {
       setActionReason('')
       setStepUpPassword('')
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(errorDescription(err))
     } finally {
       setActionBusy(false)
     }
   }
 
-  if (loading) return <div>Đang tải chi tiết case kiểm duyệt...</div>
-  if (error || !detail) return <div style={{ color: 'var(--color-danger)' }}>{error ?? 'Không tìm thấy case kiểm duyệt'}</div>
+  if (loading) return <div>Đang tải chi tiết phiếu kiểm duyệt...</div>
+  if (error || !detail) return <QueryErrorPanel title="Không tải được phiếu kiểm duyệt" error={query.error} onRetry={()=>void query.refetch()} />
 
   const { summary, actions } = detail
 
   return (
     <div className="moderation-case-detail-page">
       <div style={{ marginBottom: '1rem' }}>
-        <Link to="/moderation-cases">Quay lại danh sách case kiểm duyệt</Link>
+        <Link to="/moderation-cases">Quay lại danh sách phiếu kiểm duyệt</Link>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h2>Case kiểm duyệt: {summary.targetType}</h2>
+          <h1>Phiếu kiểm duyệt: {enumLabel(summary.targetType)}</h1><TechnicalDetails items={[{label:'Mã đối tượng',value:summary.targetId},{label:'Mã phiếu kiểm duyệt',value:summary.id}]} />
           <h4 style={{ margin: '0.25rem 0', color: '#374151' }}>
-            Đối tượng: <strong>{summary.targetDisplayName ?? summary.targetId}</strong>
+            Đối tượng: <strong>{summary.targetDisplayName ?? 'Chưa có tên đối tượng'}</strong>
           </h4>
           <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
             Kết luận: {summary.resolution ?? 'Chưa có kết luận. Xem lý do mở phiếu trong lịch sử bên dưới.'}
@@ -106,7 +110,7 @@ export function ModerationCaseDetailPage() {
               color: '#92400e',
             }}
           >
-            {moderationStatusLabels[summary.status]} ({summary.status})
+            {moderationStatusLabels[summary.status]}
           </span>
         </div>
       </div>
@@ -121,7 +125,7 @@ export function ModerationCaseDetailPage() {
         {/* Left Column: Append-only Action Log */}
         <div>
           <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-            <h3>Lịch sử quyết định xử lý (Append-only Moderation Actions)</h3>
+            <h3>Lịch sử quyết định xử lý</h3>
             {actions.length === 0 && <p>Chưa có hành động xử lý nào.</p>}
             <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {actions.map((act) => (
@@ -141,14 +145,15 @@ export function ModerationCaseDetailPage() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                    <strong>{act.actionType}</strong>
+                    <strong>{actionLabel(act.actionType)}</strong>
                     <span>{new Date(act.performedAt).toLocaleString()}</span>
                   </div>
                   <div style={{ marginTop: '0.25rem', fontWeight: '500' }}>{act.reason}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
-                    Thực hiện bởi: {act.performedByAdminName ?? act.performedByAdminId ?? 'Hệ thống'}
+                    Thực hiện bởi: {act.performedByAdminName ?? 'Chưa có tên người thực hiện'}
                     {act.targetUserName && ` | Áp dụng cho: ${act.targetUserName}`}
                   </div>
+                  <TechnicalDetails items={[{label:'Mã quyết định',value:act.id},{label:'Loại quyết định',value:act.actionType},{label:'Mã người thực hiện',value:act.performedByAdminId},{label:'Mã đối tượng',value:act.targetUserId}]} />
                 </div>
               ))}
             </div>
@@ -168,10 +173,10 @@ export function ModerationCaseDetailPage() {
                 style={{ width: '100%', marginBottom: '0.5rem' }}
                 disabled={actionBusy}
               >
-                <option value="WARNING">Cảnh cáo (WARNING)</option>
-                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_SUSPEND') && <option value="SUSPENSION">Tạm đình chỉ tài khoản (SUSPENSION)</option>}
-                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_DISABLE') && <option value="DISABLE">Vô hiệu hóa tài khoản (DISABLE)</option>}
-                <option value="NO_ACTION">Ghi nhận không áp dụng chế tài (NO_ACTION)</option>
+                <option value="WARNING">Cảnh cáo</option>
+                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_SUSPEND') && <option value="SUSPENSION">Tạm đình chỉ tài khoản</option>}
+                {summary.targetId && summary.targetId !== auth.user?.id && can('USER_DISABLE') && <option value="DISABLE">Vô hiệu hóa tài khoản</option>}
+                <option value="NO_ACTION">Ghi nhận không áp dụng chế tài</option>
               </select>
 
               <label htmlFor="ModerationCaseDetailPage-field-2" style={{ fontSize: '0.85rem' }}>Lý do (bắt buộc):</label>
@@ -211,7 +216,7 @@ export function ModerationCaseDetailPage() {
 
           {/* Update Status Card */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <h4>Chuyển trạng thái case</h4>
+            <h4>Chuyển trạng thái phiếu</h4>
             <form onSubmit={handleStatusUpdate} style={{ marginTop: '0.75rem' }}>
               <label htmlFor="moderation-status">Trạng thái mới</label>
               <select id="moderation-status"
@@ -222,7 +227,7 @@ export function ModerationCaseDetailPage() {
                 disabled={actionBusy || !can('MODERATION_MANAGE') || moderationTransitions[summary.status].length === 0}
               >
                 <option value="">Chọn trạng thái tiếp theo</option>
-                {moderationTransitions[summary.status].map(status => <option key={status} value={status}>{moderationStatusLabels[status]} ({status})</option>)}
+                {moderationTransitions[summary.status].map(status => <option key={status} value={status}>{moderationStatusLabels[status]}</option>)}
               </select>
               <p id="moderation-status-help" className="text-muted">{summary.status === 'CLOSED' ? 'Phiếu đã đóng, không thể chuyển trạng thái.' : 'Chỉ hiển thị bước tiếp theo hợp lệ. Quyết định NO_ACTION không tự đóng phiếu.'}</p>
               <label htmlFor="moderation-resolution">Kết luận / ghi chú trạng thái (không bắt buộc)</label>

@@ -103,6 +103,12 @@ public class JdbcAdminExerciseRepository implements AdminExerciseRepository {
                        ) AS media_available,
                        (SELECT count(*) FROM fitness.exercise_variations v
                         WHERE v.exercise_id = selected.id) AS variation_count,
+                       (SELECT mf.id FROM fitness.exercise_variations v
+                        JOIN fitness.exercise_media xm ON xm.exercise_variation_id=v.id
+                        JOIN fitness.media_files mf ON mf.id=xm.media_id
+                        WHERE v.exercise_id=selected.id AND mf.scan_status='CLEAN' AND mf.deleted_at IS NULL
+                          AND mf.content_type IN ('image/png','image/jpeg') AND xm.purpose='DEMO_IMAGE'
+                        ORDER BY v.is_default DESC,xm.sort_order,xm.id LIMIT 1) AS thumbnail_media_id,
                        selected.updated_at
                 FROM selected
                 LEFT JOIN fitness.exercise_categories c ON c.id = selected.category_id
@@ -124,7 +130,8 @@ public class JdbcAdminExerciseRepository implements AdminExerciseRepository {
                         readStringArray(rs, "equipment_codes"),
                         rs.getBoolean("media_available"),
                         rs.getInt("variation_count"),
-                        rs.getTimestamp("updated_at").toInstant()
+                        rs.getTimestamp("updated_at").toInstant(),
+                        rs.getObject("thumbnail_media_id", UUID.class)
                 ),
                 pageParameters.toArray()
         );
@@ -295,8 +302,18 @@ public class JdbcAdminExerciseRepository implements AdminExerciseRepository {
             return false;
         }
         jdbcTemplate.update("DELETE FROM fitness.exercise_tag_assignments WHERE exercise_id = ?", exerciseId);
+        var retainedMedia = jdbcTemplate.queryForList("""
+            SELECT v.code,xm.media_id,xm.purpose,xm.sort_order FROM fitness.exercise_variations v
+            JOIN fitness.exercise_media xm ON xm.exercise_variation_id=v.id WHERE v.exercise_id=?
+            """, exerciseId);
         jdbcTemplate.update("DELETE FROM fitness.exercise_variations WHERE exercise_id = ?", exerciseId);
         insertDraftContent(exerciseId, data, now);
+        for (var row : retainedMedia) {
+            jdbcTemplate.update("""
+                INSERT INTO fitness.exercise_media(exercise_variation_id,media_id,purpose,sort_order)
+                SELECT id,?,?,? FROM fitness.exercise_variations WHERE exercise_id=? AND code=?
+                """,row.get("media_id"),row.get("purpose"),row.get("sort_order"),exerciseId,row.get("code"));
+        }
         return true;
     }
 

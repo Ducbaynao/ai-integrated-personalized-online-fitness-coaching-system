@@ -290,13 +290,32 @@ class AdminTrainerApplicationIntegrationTest {
         createTrainerProfile(trainerId, "coach-detail", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
 
+        jdbcTemplate.update("""
+                INSERT INTO fitness.trainer_application_status_history
+                (id, trainer_application_id, from_status, to_status, changed_by, reason, changed_at)
+                VALUES (gen_random_uuid(), ?, NULL, 'NOT_SUBMITTED', NULL, NULL, now() - interval '1 minute')
+                """, appId);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.trainer_application_status_history
+                (id, trainer_application_id, from_status, to_status, changed_by, reason, changed_at)
+                VALUES (gen_random_uuid(), ?, 'NOT_SUBMITTED', 'PENDING', ?, 'Submitted original evidence', now())
+                """, appId, trainerId);
+
         mockMvc.perform(get("/api/v1/admin/trainer-applications/" + appId)
                         .with(adminJwt(adminId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(appId.toString())))
                 .andExpect(jsonPath("$.trainerId", is(trainerId.toString())))
                 .andExpect(jsonPath("$.status", is("PENDING")))
-                .andExpect(jsonPath("$.applicantNote", is("Please verify me")));
+                .andExpect(jsonPath("$.applicantNote", is("Please verify me")))
+                .andExpect(jsonPath("$.statusHistory", hasSize(2)))
+                .andExpect(jsonPath("$.statusHistory[0].changedBy", nullValue()))
+                .andExpect(jsonPath("$.statusHistory[0].changedByName", nullValue()))
+                .andExpect(jsonPath("$.statusHistory[1].fromStatus", is("NOT_SUBMITTED")))
+                .andExpect(jsonPath("$.statusHistory[1].toStatus", is("PENDING")))
+                .andExpect(jsonPath("$.statusHistory[1].changedBy", is(trainerId.toString())))
+                .andExpect(jsonPath("$.statusHistory[1].changedByName", notNullValue()))
+                .andExpect(jsonPath("$.statusHistory[1].reason", is("Submitted original evidence")));
     }
 
     @Test

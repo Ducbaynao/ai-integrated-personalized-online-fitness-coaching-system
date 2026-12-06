@@ -77,10 +77,69 @@ class AdminExerciseCatalogIntegrationTest {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean(name="binaryMediaStorage")
+    private com.fitnesscoaching.platform.common.storage.BinaryMediaStorage imageStorage;
     @Autowired private MockMvc mockMvc;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private JwtEncoder jwtEncoder;
     @Autowired private JwtProperties jwtProperties;
+
+    @Test
+    void imageUploadPersistsReadsReplacesDetachesAndChecksVersionAndAuthority() throws Exception {
+        byte[] image;
+        try(var out=new java.io.ByteArrayOutputStream()) {
+            javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,java.awt.image.BufferedImage.TYPE_INT_RGB),"png",out);
+            image=out.toByteArray();
+        }
+        org.mockito.Mockito.when(imageStorage.bucket()).thenReturn("test-catalog");
+        org.mockito.Mockito.when(imageStorage.computeSha256(org.mockito.ArgumentMatchers.any())).thenReturn("a".repeat(64));
+        org.mockito.Mockito.when(imageStorage.loadFile(org.mockito.ArgumentMatchers.any())).thenReturn(image);
+        UUID variation=UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_default,is_active) VALUES (?,?,'DRAFT_EXERCISE_STANDARD','Draft image variation',true,true)",variation,DRAFT_ID);
+        long version=jdbcTemplate.queryForObject("SELECT version FROM fitness.exercises WHERE id=?",Long.class,DRAFT_ID);
+        var file=new org.springframework.mock.web.MockMultipartFile("file","test.png","image/png",image);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1/admin/exercises/{id}/media",DRAFT_ID)
+            .file(file).param("variationId",variation.toString()).param("expectedVersion",Long.toString(version))
+            .header("Authorization",bearer(ADMIN_ID,"ADMIN"))).andExpect(status().isNoContent());
+        UUID mediaId=jdbcTemplate.queryForObject("SELECT media_id FROM fitness.exercise_media WHERE exercise_variation_id=? AND purpose='DEMO_IMAGE'",UUID.class,variation);
+        mockMvc.perform(get("/api/v1/admin/exercises/{id}/media",DRAFT_ID).header("Authorization",bearer(ADMIN_ID,"ADMIN")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].scanStatus").value("CLEAN"));
+        mockMvc.perform(get("/api/v1/admin/exercises/{id}/media/{media}/content",DRAFT_ID,mediaId).header("Authorization",bearer(ADMIN_ID,"ADMIN")))
+            .andExpect(status().isOk()).andExpect(content().bytes(image));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1/admin/exercises/{id}/media",DRAFT_ID)
+            .file(file).param("variationId",variation.toString()).param("expectedVersion",Long.toString(version))
+            .header("Authorization",bearer(ADMIN_ID,"ADMIN"))).andExpect(status().isConflict());
+        // Same variation code survives a full draft content rewrite, with media association retained.
+        String body=completeDraftBody("DRAFT_EXERCISE","Draft Exercise","SQUAT");
+        String existingCode=jdbcTemplate.queryForObject("SELECT code FROM fitness.exercise_variations WHERE id=?",String.class,variation);
+        body=body.replace("DRAFT_EXERCISE_STANDARD",existingCode);
+        mockMvc.perform(put("/api/v1/admin/exercises/{id}",DRAFT_ID).header("Authorization",bearer(ADMIN_ID,"ADMIN"))
+            .contentType(MediaType.APPLICATION_JSON).content("{\"expectedVersion\":"+(version+1)+",\"exercise\":"+body+"}"))
+            .andExpect(status().isOk());
+        UUID newVariation=jdbcTemplate.queryForObject("SELECT id FROM fitness.exercise_variations WHERE exercise_id=? AND code=?",UUID.class,DRAFT_ID,existingCode);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.exercise_media WHERE exercise_variation_id=? AND media_id=?",Integer.class,newVariation,mediaId)).isEqualTo(1);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/v1/admin/exercises/{id}/media/{variation}?expectedVersion={version}",DRAFT_ID,newVariation,version+2)
+            .header("Authorization",bearer(ADMIN_ID,"ADMIN"))).andExpect(status().isNoContent());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.media_files WHERE id=? AND deleted_at IS NULL",Integer.class,mediaId)).isEqualTo(1);
+        mockMvc.perform(get("/api/v1/admin/exercises/{id}/media/{media}/content",DRAFT_ID,mediaId).header("Authorization",bearer(ADMIN_ID,"ADMIN")))
+            .andExpect(status().isNotFound());
+        org.mockito.Mockito.verify(imageStorage).scanAndVerifyClean(image);
+        org.mockito.Mockito.verify(imageStorage).storeFile(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.eq(image),org.mockito.ArgumentMatchers.eq("image/png"));
+        org.mockito.Mockito.verify(imageStorage,org.mockito.Mockito.never()).deleteFile(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void rejectsInvalidImageAndNonAdminWithoutStorageWrites() throws Exception {
+        UUID variation=UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_default,is_active) VALUES (?,?,'DRAFT_EXERCISE_STANDARD','Draft image variation',true,true)",variation,DRAFT_ID);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1/admin/exercises/{id}/media",DRAFT_ID)
+            .file(new org.springframework.mock.web.MockMultipartFile("file","fake.png","image/png","not an image".getBytes()))
+            .param("variationId",variation.toString()).param("expectedVersion","0")
+            .header("Authorization",bearer(ADMIN_ID,"ADMIN"))).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/admin/exercises/{id}/media",DRAFT_ID).header("Authorization",bearer(UUID.randomUUID(),"STUDENT")))
+            .andExpect(status().isForbidden());
+        org.mockito.Mockito.verifyNoInteractions(imageStorage);
+    }
 
     @BeforeEach
     void setUp() throws SQLException {

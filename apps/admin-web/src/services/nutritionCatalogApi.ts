@@ -7,7 +7,7 @@ export type RevisionInput = { name: string; energyKcalPer100g: number | null;
   fatGPer100g: number | null; sourceRecordVersion: string; sourceUrl: string;
   portions: PortionInput[] }
 export type CatalogFood = { id: string; fdcId: number; dataType: 'Foundation';
-  sourceName: string; sourceRelease: string; sourceDate: string;
+  sourceAssessment?: { status: 'SYNTHETIC' | 'MISSING' | 'CONFLICT' | 'DECLARED'; label: string }; sourceName: string; sourceRelease: string; sourceDate: string;
   status: 'DRAFT' | 'PUBLISHED' | 'RETIRED'; aggregateVersion: number;
   revisionId: string; revisionNumber: number; name: string;
   energyKcalPer100g: number | null; proteinGPer100g: number | null;

@@ -34,13 +34,19 @@ public record AdminTrainerApplicationResponse(
         List<AdminTrainerDocumentResponse> documents,
         Instant createdAt,
         Instant updatedAt,
-        String trainerName
+        String trainerName,
+        List<AdminTrainerApplicationHistoryResponse> statusHistory
 ) {
     public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app) {
         return fromDomain(app, null);
     }
 
     public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app, String trainerName) {
+        return fromDomain(app, trainerName, null);
+    }
+
+    public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app, String trainerName,
+            List<AdminTrainerApplicationHistoryResponse> statusHistory) {
         if (app == null) {
             return null;
         }
@@ -72,7 +78,8 @@ public record AdminTrainerApplicationResponse(
                 docs,
                 app.createdAt(),
                 app.updatedAt(),
-                trainerName
+                trainerName,
+                statusHistory
         );
     }
 }

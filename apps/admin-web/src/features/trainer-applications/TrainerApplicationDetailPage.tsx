@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
 import { ConfirmationDialog } from '../../components/ConfirmationDialog.tsx'
 import { trainerApplicationApi } from '../../services/trainerApplicationApi.ts'
 import { ApiError } from '../../services/apiClient.ts'
+import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
+import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
+import { errorDescription } from '../../components/adminErrors.ts'
+import { enumLabel, statusBadgeClass, formatAdminDate, formatFileSize, scanStatusLabel } from '../../components/adminPresentation.ts'
+import { TrainerDocumentPreview } from './TrainerDocumentPreview.tsx'
 import type {
   AdminTrainerDocumentResponse,
-  TrainerVerificationStatus,
 } from '../../types/trainerApplication.ts'
 
 const DOCUMENT_TYPE_LABELS: Record<string, string> = {
@@ -44,7 +48,22 @@ function formatBirthAndAge(dob?: string | null): string {
 
 export function TrainerApplicationDetailPage() {
   const { applicationId } = useParams<{ applicationId: string }>()
+  return <TrainerApplicationDetail key={applicationId} />
+}
+
+function TrainerApplicationDetail() {
+  const { applicationId } = useParams<{ applicationId: string }>()
   const client = useQueryClient()
+  const decisionLock = useRef(false)
+  const downloadRequest = useRef<AbortController | null>(null)
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; downloadRequest.current?.abort() }
+  }, [])
+  const [preview, setPreview] = useState<AdminTrainerDocumentResponse | null>(null)
+  const [decisionError, setDecisionError] = useState<unknown>(null)
+  const [conflict, setConflict] = useState(false)
 
   const [approveOpen, setApproveOpen] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
@@ -55,21 +74,21 @@ export function TrainerApplicationDetailPage() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [alertMessage, setAlertMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
 
-  const { data: application, isLoading, isError, error } = useQuery({
+  const { data: application, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-trainer-application', applicationId],
     queryFn: () => trainerApplicationApi.getApplicationDetail(applicationId!),
     enabled: Boolean(applicationId),
     retry: false,
   })
 
-  const { data: documents = [], isLoading: isLoadingDocs } = useQuery({
+  const { data: documents = [], isLoading: isLoadingDocs, error: docsError, refetch: refetchDocs } = useQuery({
     queryKey: ['admin-trainer-application-documents', applicationId],
     queryFn: () => trainerApplicationApi.getApplicationDocuments(applicationId!),
     enabled: Boolean(applicationId),
     retry: false,
   })
 
-  const { data: certificates = [], isLoading: isLoadingCerts } = useQuery({
+  const { data: certificates = [], isLoading: isLoadingCerts, error: certsError, refetch: refetchCerts } = useQuery({
     queryKey: ['admin-trainer-application-certificates', applicationId],
     queryFn: () => trainerApplicationApi.getApplicationCertificates(applicationId!),
     enabled: Boolean(applicationId),
@@ -77,10 +96,13 @@ export function TrainerApplicationDetailPage() {
   })
 
   const handleDownloadDocument = async (doc: AdminTrainerDocumentResponse) => {
-    if (!applicationId || downloadingId) return
+    if (!applicationId || downloadRequest.current) return
+    const request = new AbortController()
+    downloadRequest.current = request
     setDownloadingId(doc.id)
     try {
-      const blob = await trainerApplicationApi.downloadDocument(applicationId, doc.id)
+      const blob = await trainerApplicationApi.downloadDocument(applicationId, doc.id, request.signal)
+      if (request.signal.aborted) return
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -90,60 +112,40 @@ export function TrainerApplicationDetailPage() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
     } catch (err) {
-      const msg = err instanceof ApiError ? `Lỗi tải tài liệu: ${err.errorCode}` : 'Không thể tải tài liệu.'
-      setAlertMessage({ text: msg, tone: 'danger' })
+      if (!request.signal.aborted) setAlertMessage({ text: errorDescription(err), tone: 'danger' })
     } finally {
       setDownloadingId(null)
+      downloadRequest.current = null
     }
   }
 
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-  }
-
-  const getStatusBadgeClass = (status: TrainerVerificationStatus) => {
-    switch (status) {
-      case 'VERIFIED':
-        return 'badge-success'
-      case 'PENDING':
-        return 'badge-warning'
-      case 'REJECTED':
-      case 'SUSPENDED':
-        return 'badge-danger'
-      default:
-        return 'badge-neutral'
-    }
-  }
-
-  const getStatusLabel = (status: TrainerVerificationStatus) => {
-    switch (status) {
-      case 'VERIFIED':
-        return 'Đã phê duyệt (VERIFIED)'
-      case 'PENDING':
-        return 'Chờ xét duyệt (PENDING)'
-      case 'REJECTED':
-        return 'Đã từ chối (REJECTED)'
-      case 'SUSPENDED':
-        return 'Đình chỉ (SUSPENDED)'
-      default:
-        return status
+  const handleDecisionError = async (err: unknown) => {
+    setDecisionError(err)
+    if (err instanceof ApiError && err.status === 409) {
+      setConflict(true)
+      setApproveOpen(false)
+      setRejectOpen(false)
+      await client.invalidateQueries({ queryKey: ['admin-trainer-application', applicationId] })
+      await client.invalidateQueries({ queryKey: ['admin-trainer-applications'] })
     }
   }
 
   const handleApprove = async () => {
-    if (!applicationId || isBusy) return
+    if (!applicationId || decisionLock.current || conflict) return
+    decisionLock.current = true
     setIsBusy(true)
+    setDecisionError(null)
     setAlertMessage(null)
 
     try {
-      await trainerApplicationApi.decideApplication(applicationId, {
+      const updated = await trainerApplicationApi.decideApplication(applicationId, {
         decision: 'APPROVE',
         reviewNotes: reviewNotes.trim() || undefined,
       })
+      if (!mounted.current) return
+      client.setQueryData(['admin-trainer-application', applicationId], updated)
       setAlertMessage({
-        text: 'Phê duyệt hồ sơ HLV thành công. Quyền huấn luyện đã được cấp và đã ghi vết audit.',
+        text: 'Phê duyệt hồ sơ HLV thành công. Đã ghi nhận kết quả xét duyệt; quyền huấn luyện vẫn theo điều kiện hoạt động của hệ thống.',
         tone: 'success',
       })
       setApproveOpen(false)
@@ -151,30 +153,34 @@ export function TrainerApplicationDetailPage() {
       await client.invalidateQueries({ queryKey: ['admin-trainer-application', applicationId] })
       await client.invalidateQueries({ queryKey: ['admin-trainer-applications'] })
     } catch (err) {
-      const msg = err instanceof ApiError ? `Lỗi: ${err.errorCode}` : 'Không thể phê duyệt hồ sơ.'
-      setAlertMessage({ text: msg, tone: 'danger' })
+      if (mounted.current) await handleDecisionError(err)
     } finally {
-      setIsBusy(false)
+      decisionLock.current = false
+      if (mounted.current) setIsBusy(false)
     }
   }
 
   const handleReject = async () => {
-    if (!applicationId || isBusy) return
+    if (!applicationId || decisionLock.current || conflict) return
     const trimmedReason = rejectionReason.trim()
     if (!trimmedReason) {
       setRejectionError('Lý do từ chối không được để trống.')
       return
     }
 
+    decisionLock.current = true
     setIsBusy(true)
+    setDecisionError(null)
     setAlertMessage(null)
 
     try {
-      await trainerApplicationApi.decideApplication(applicationId, {
+      const updated = await trainerApplicationApi.decideApplication(applicationId, {
         decision: 'REJECT',
         rejectionReason: trimmedReason,
         reviewNotes: reviewNotes.trim() || undefined,
       })
+      if (!mounted.current) return
+      client.setQueryData(['admin-trainer-application', applicationId], updated)
       setAlertMessage({
         text: 'Đã từ chối hồ sơ HLV và ghi nhận lý do từ chối. Đã ghi vết audit.',
         tone: 'success',
@@ -186,10 +192,10 @@ export function TrainerApplicationDetailPage() {
       await client.invalidateQueries({ queryKey: ['admin-trainer-application', applicationId] })
       await client.invalidateQueries({ queryKey: ['admin-trainer-applications'] })
     } catch (err) {
-      const msg = err instanceof ApiError ? `Lỗi: ${err.errorCode}` : 'Không thể từ chối hồ sơ.'
-      setAlertMessage({ text: msg, tone: 'danger' })
+      if (mounted.current) await handleDecisionError(err)
     } finally {
-      setIsBusy(false)
+      decisionLock.current = false
+      if (mounted.current) setIsBusy(false)
     }
   }
 
@@ -199,16 +205,7 @@ export function TrainerApplicationDetailPage() {
 
   if (isError || !application) {
     return (
-      <StatePanel
-        title="Không tìm thấy hồ sơ"
-        description={error instanceof Error ? error.message : 'Hồ sơ không tồn tại hoặc đã bị xóa.'}
-        tone="danger"
-        action={
-          <Link to="/trainer-applications" className="button-secondary">
-            Quay lại danh sách
-          </Link>
-        }
-      />
+      <QueryErrorPanel title="Không thể tải hồ sơ" error={error} onRetry={() => void refetch()} />
     )
   }
 
@@ -223,17 +220,20 @@ export function TrainerApplicationDetailPage() {
 
       <div className="page-header">
         <div>
-          <h1 className="page-title">Chi tiết hồ sơ xác minh HLV</h1>
-          <p className="page-subtitle">Mã hồ sơ: {application.id}</p>
+          <p className="page-kicker">Chi tiết hồ sơ xác minh HLV</p>
+          <h1 className="page-title">{application.fullName || application.trainerName || 'Chưa có tên người nộp'}</h1>
+          <p className="page-subtitle"><Link to={'/users/' + application.trainerId}>Xem thông tin tài khoản và liên hệ</Link></p>
         </div>
 
         {/* Decision Actions for PENDING */}
-        {application.status === 'PENDING' && (
+        {application.status === 'PENDING' && !conflict && (
           <div className="header-actions">
             <button
               type="button"
               className="button-primary"
+              disabled={isBusy}
               onClick={() => {
+                setDecisionError(null)
                 setReviewNotes('')
                 setApproveOpen(true)
               }}
@@ -243,7 +243,9 @@ export function TrainerApplicationDetailPage() {
             <button
               type="button"
               className="button-danger"
+              disabled={isBusy}
               onClick={() => {
+                setDecisionError(null)
                 setReviewNotes('')
                 setRejectionReason('')
                 setRejectionError(null)
@@ -266,47 +268,17 @@ export function TrainerApplicationDetailPage() {
         </div>
       )}
 
-      {/* Main Details Grid */}
+      {decisionError && !approveOpen && !rejectOpen ? <QueryErrorPanel title="Không thể xét duyệt hồ sơ" error={decisionError} onRetry={() => { void refetch().then(result => { if (result.isSuccess) { setConflict(false); setDecisionError(null) } }) }} /> : null}
       <div className="details-grid">
-        {/* Status Card */}
-        <section className="card" aria-labelledby="status-section-heading">
-          <h2 id="status-section-heading" className="card-title">
-            Trạng thái xét duyệt
-          </h2>
-          <dl className="definition-list">
-            <div className="definition-item">
-              <dt>Trạng thái hiện tại:</dt>
-              <dd>
-                <span className={`badge ${getStatusBadgeClass(application.status)}`}>
-                  {getStatusLabel(application.status)}
-                </span>
-              </dd>
-            </div>
-            <div className="definition-item">
-              <dt>Mã huấn luyện viên:</dt>
-              <dd>
-                <code className="code-inline">{application.trainerId}</code>
-              </dd>
-            </div>
-            <div className="definition-item">
-              <dt>Ngày nộp:</dt>
-              <dd>{application.submittedAt ? new Date(application.submittedAt).toLocaleString('vi-VN') : '—'}</dd>
-            </div>
-            <div className="definition-item">
-              <dt>Ngày xét duyệt:</dt>
-              <dd>{application.reviewedAt ? new Date(application.reviewedAt).toLocaleString('vi-VN') : '—'}</dd>
-            </div>
-            {application.reviewedBy && (
-              <div className="definition-item">
-                <dt>Người duyệt (Admin ID):</dt>
-                <dd>
-                  <code className="code-inline">{application.reviewedBy}</code>
-                </dd>
-              </div>
-            )}
+        <section className="card">
+          <h2>Hồ sơ và trạng thái xét duyệt</h2>
+          <dl className="details-list">
+            <dt>Trạng thái</dt><dd><span className={'badge ' + statusBadgeClass(application.status)}>{enumLabel(application.status)}</span></dd>
+            <dt>Ngày nộp</dt><dd>{formatAdminDate(application.submittedAt, 'Chưa ghi nhận ngày nộp')}</dd>
+            <dt>Ngày xét duyệt</dt><dd>{formatAdminDate(application.reviewedAt, application.status === 'PENDING' ? 'Chưa xét duyệt' : 'Chưa có dữ liệu')}</dd>
+            <dt>Cập nhật gần nhất</dt><dd>{formatAdminDate(application.updatedAt)}</dd>
           </dl>
         </section>
-
         {/* Personal Snapshot Card */}
         {(application.fullName ||
           application.dateOfBirth ||
@@ -317,27 +289,17 @@ export function TrainerApplicationDetailPage() {
             <h2 id="applicant-info-heading" className="card-title">
               01 · Thông tin cá nhân ứng viên
             </h2>
-            <dl className="definition-list">
-              <div className="definition-item">
-                <dt>Họ và tên:</dt>
+            <dl className="details-list">
+              <dt>Họ và tên:</dt>
                 <dd>{application.fullName || '—'}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Ngày sinh:</dt>
+              <dt>Ngày sinh:</dt>
                 <dd>{formatBirthAndAge(application.dateOfBirth)}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Giới tính:</dt>
+              <dt>Giới tính:</dt>
                 <dd>{application.gender ? GENDER_LABELS[application.gender] ?? application.gender : '—'}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Email liên hệ:</dt>
+              <dt>Email liên hệ:</dt>
                 <dd>{application.contactEmail || '—'}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Số điện thoại:</dt>
+              <dt>Số điện thoại:</dt>
                 <dd>{application.contactPhone || '—'}</dd>
-              </div>
             </dl>
           </section>
         )}
@@ -351,214 +313,101 @@ export function TrainerApplicationDetailPage() {
             <h2 id="experience-heading" className="card-title">
               02 · Kinh nghiệm & chuyên môn
             </h2>
-            <dl className="definition-list">
-              <div className="definition-item">
-                <dt>Kinh nghiệm làm PT:</dt>
+            <dl className="details-list">
+              <dt>Kinh nghiệm làm PT:</dt>
                 <dd>
                   {application.yearsExperience !== null && application.yearsExperience !== undefined
                     ? `${application.yearsExperience} năm`
                     : '—'}
                 </dd>
-              </div>
-              <div className="definition-item">
-                <dt>Chuyên môn:</dt>
+              <dt>Chuyên môn:</dt>
                 <dd>{application.specialties || '—'}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Giới thiệu bản thân:</dt>
+              <dt>Giới thiệu bản thân:</dt>
                 <dd className="pre-wrap-text">{application.bio || '—'}</dd>
-              </div>
-              <div className="definition-item">
-                <dt>Thành tích:</dt>
+              <dt>Thành tích:</dt>
                 <dd className="pre-wrap-text">{application.achievements || '—'}</dd>
-              </div>
             </dl>
           </section>
         )}
 
-        {/* Applicant Note Card */}
-        <section className="card" aria-labelledby="note-section-heading">
-          <h2 id="note-section-heading" className="card-title">
-            Ghi chú từ ứng viên
-          </h2>
-          <div className="content-block">
-            {application.applicantNote ? (
-              <p className="pre-wrap-text">{application.applicantNote}</p>
-            ) : (
-              <p className="text-muted">Ứng viên không để lại ghi chú kèm theo.</p>
-            )}
-          </div>
-        </section>
 
-        {/* Review Outcome Card (if decided) */}
-        {(application.rejectionReason || application.reviewNotes) && (
-          <section className="card" aria-labelledby="review-outcome-heading">
-            <h2 id="review-outcome-heading" className="card-title">
-              Kết quả đánh giá từ quản trị viên
-            </h2>
-            <dl className="definition-list">
-              {application.rejectionReason && (
-                <div className="definition-item">
-                  <dt className="text-danger">Lý do từ chối:</dt>
-                  <dd className="text-danger font-medium">{application.rejectionReason}</dd>
-                </div>
-              )}
-              {application.reviewNotes && (
-                <div className="definition-item">
-                  <dt>Ghi chú xét duyệt nội bộ:</dt>
-                  <dd>{application.reviewNotes}</dd>
-                </div>
-              )}
-            </dl>
-          </section>
-        )}
-
-        {/* Attached Credentials */}
-        <section className="card" aria-labelledby="credentials-heading">
-          <h2 id="credentials-heading" className="card-title">
-            Bằng cấp và Chứng chỉ đính kèm
-          </h2>
-          <div className="content-block">
-            {application.certificateTitle && (
-              <dl className="definition-list" style={{ marginBottom: '1rem' }}>
-                <div className="definition-item">
-                  <dt>Tên chứng nhận khai báo:</dt>
-                  <dd className="font-medium">{application.certificateTitle}</dd>
-                </div>
-              </dl>
-            )}
-            <h3 className="section-subtitle">
-              Chứng chỉ chuyên môn ({certificates.length || application.certificateIds.length})
-            </h3>
-            {isLoadingCerts ? (
-              <p className="text-muted">Đang tải danh sách chứng chỉ…</p>
-            ) : certificates.length > 0 ? (
-              <div className="table-scroll" style={{ marginBottom: '1.25rem' }}>
-                <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
-                  <thead>
-                    <tr>
-                      <th>Tên chứng chỉ</th>
-                      <th>Đơn vị cấp</th>
-                      <th>Số hiệu</th>
-                      <th>Thời hạn</th>
-                      <th>Trạng thái</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {certificates.map((cert) => (
-                      <tr key={cert.id}>
-                        <td className="font-medium">{cert.name}</td>
-                        <td>{cert.issuer || 'Chưa cung cấp'}</td>
-                        <td>
-                          {cert.credentialNumber ? (
-                            <code className="code-inline">{cert.credentialNumber}</code>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td>
-                          {cert.issuedOn ? new Date(cert.issuedOn).toLocaleDateString('vi-VN') : '—'}
-                          {' → '}
-                          {cert.expiresOn ? new Date(cert.expiresOn).toLocaleDateString('vi-VN') : 'Vô thời hạn'}
-                        </td>
-                        <td>
-                          <span className="badge badge-neutral">{cert.verificationStatus}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table></div>
-              </div>
-            ) : application.certificateIds.length > 0 ? (
-              <ul className="item-list" style={{ marginBottom: '1.25rem' }}>
-                {application.certificateIds.map((certId) => (
-                  <li key={certId}>
-                    Mã chứng chỉ: <code className="code-inline">{certId}</code>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted" style={{ marginBottom: '1.25rem' }}>
-                Không có chứng chỉ đính kèm riêng.
-              </p>
-            )}
-
-            <h3 className="section-subtitle">
-              Tài liệu xác thực ({documents.length || application.documentMediaIds.length})
-            </h3>
-            {isLoadingDocs ? (
-              <p className="text-muted">Đang tải danh sách tài liệu…</p>
-            ) : documents.length > 0 ? (
-              <div className="table-scroll">
-                <div className="table-scroll" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0}><table>
-                  <thead>
-                    <tr>
-                      <th>Loại tài liệu</th>
-                      <th>Tên tệp</th>
-                      <th>Định dạng</th>
-                      <th>Dung lượng</th>
-                      <th>Trạng thái quét</th>
-                      <th>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {documents.map((doc) => (
-                      <tr key={doc.id}>
-                        <td className="font-medium">
-                          {doc.documentType ? DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType : 'Tài liệu xác minh'}
-                        </td>
-                        <td className="font-medium">{doc.originalFilename}</td>
-                        <td>
-                          <code className="code-inline">{doc.contentType}</code>
-                        </td>
-                        <td>{formatFileSize(doc.sizeBytes)}</td>
-                        <td>
-                          <span className={`badge ${doc.scanStatus === 'CLEAN' ? 'badge-success' : 'badge-warning'}`}>
-                            {doc.scanStatus === 'CLEAN' ? 'Đã quét sạch (CLEAN)' : doc.scanStatus}
-                          </span>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="button-secondary button-small"
-                            onClick={() => handleDownloadDocument(doc)}
-                            disabled={downloadingId === doc.id}
-                            aria-label={`Tải xuống ${doc.originalFilename}`}
-                          >
-                            {downloadingId === doc.id ? 'Đang tải…' : 'Tải xuống'}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table></div>
-              </div>
-            ) : application.documentMediaIds.length > 0 ? (
-              <ul className="item-list">
-                {application.documentMediaIds.map((mediaId) => (
-                  <li key={mediaId}>
-                    Tệp media: <code className="code-inline">{mediaId}</code>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted">Không có tài liệu đính kèm.</p>
-            )}
-          </div>
+        <section className="card">
+          <h2>Ghi chú và kết quả</h2>
+          <h3 className="section-subtitle">Ghi chú từ ứng viên</h3>
+          <p className="pre-wrap-text">{application.applicantNote || 'Ứng viên chưa cung cấp ghi chú.'}</p>
+          <h3 className="section-subtitle">Ghi chú xét duyệt nội bộ</h3>
+          <p className="pre-wrap-text">{application.reviewNotes || (application.status === 'PENDING' ? 'Chưa xét duyệt.' : 'Không có ghi chú xét duyệt.')}</p>
+          {application.status === 'REJECTED' && <><h3 className="section-subtitle text-danger">Lý do từ chối</h3><p className="pre-wrap-text">{application.rejectionReason || 'Chưa có dữ liệu lý do từ chối.'}</p></>}
         </section>
       </div>
+      <section className="card">
+        <h2>Chứng chỉ chuyên môn</h2>
+        {application.certificateTitle && (
+          <dl className="details-list">
+            <dt>Tên chứng nhận khai báo:</dt>
+            <dd>{application.certificateTitle}</dd>
+          </dl>
+        )}
+        {isLoadingCerts ? <p role="status">Đang tải danh sách chứng chỉ…</p> : certsError ? <QueryErrorPanel title="Không thể tải chứng chỉ" error={certsError} onRetry={() => void refetchCerts()} /> : certificates.length ? <div className="table-scroll" role="region" aria-label="Bảng chứng chỉ cuộn ngang" tabIndex={0}>
+          <table aria-label="Chứng chỉ chuyên môn"><thead><tr><th>Tên chứng chỉ / Đơn vị cấp</th><th>Số hiệu</th><th>Thời hạn</th><th>Trạng thái</th></tr></thead>
+          <tbody>{certificates.map(cert => <tr key={cert.id}>
+            <td><strong>{cert.name || 'Chưa có tên chứng chỉ'}</strong><span className="cell-detail">{cert.issuer || 'Chưa cung cấp đơn vị cấp'}</span></td>
+            <td>{cert.credentialNumber || 'Chưa cung cấp'}</td>
+            <td>{formatAdminDate(cert.issuedOn, 'Chưa có ngày cấp', true)} → {formatAdminDate(cert.expiresOn, 'Chưa cung cấp ngày hết hạn', true)}</td>
+            <td><span className={'badge ' + statusBadgeClass(cert.verificationStatus)}>{enumLabel(cert.verificationStatus)}</span></td>
+          </tr>)}</tbody></table>
+        </div> : <p className="text-muted">{application.certificateIds.length ? 'Hồ sơ có tham chiếu chứng chỉ nhưng chưa có dữ liệu chi tiết để hiển thị.' : 'Không có chứng chỉ đính kèm.'}</p>}
+      </section>
+      <section className="card">
+        <h2>Tài liệu xác thực</h2>
+        {isLoadingDocs ? <p role="status">Đang tải danh sách tài liệu…</p> : docsError ? <QueryErrorPanel title="Không thể tải tài liệu" error={docsError} onRetry={() => void refetchDocs()} /> : documents.length ? <div className="table-scroll" role="region" aria-label="Bảng tài liệu cuộn ngang" tabIndex={0}>
+          <table aria-label="Tài liệu xác thực"><thead><tr><th>Loại tài liệu</th><th>Tên tài liệu</th><th>Loại / Dung lượng</th><th>Trạng thái quét</th><th>Thao tác</th></tr></thead>
+          <tbody>{documents.map(doc => <tr key={doc.id}>
+            <td>{doc.documentType ? DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType : 'Tài liệu xác minh'}</td>
+            <td>{doc.originalFilename || 'Chưa có tên tệp'}</td>
+            <td>{doc.contentType === 'application/pdf' ? 'PDF' : doc.contentType.startsWith('image/') ? 'Hình ảnh' : 'Tệp đính kèm'}<span className="cell-detail">{formatFileSize(doc.sizeBytes)}</span></td>
+            <td><span className={'badge ' + statusBadgeClass(doc.scanStatus)}>{scanStatusLabel(doc.scanStatus)}</span></td>
+            <td><div className="inline-actions">
+              {['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(doc.contentType) && <button type="button" className="button-secondary" onClick={() => setPreview(doc)} disabled={doc.scanStatus !== 'CLEAN'} aria-label={'Xem ' + doc.originalFilename}>Xem</button>}
+              <button type="button" className="button-secondary" onClick={() => void handleDownloadDocument(doc)} disabled={Boolean(downloadingId) || doc.scanStatus !== 'CLEAN'} aria-label={'Tải xuống ' + doc.originalFilename}>{downloadingId === doc.id ? 'Đang tải…' : 'Tải xuống'}</button>
+            </div></td>
+          </tr>)}</tbody></table>
+        </div> : <p className="text-muted">{application.documentMediaIds.length ? 'Hồ sơ có tham chiếu tài liệu nhưng chưa có dữ liệu chi tiết để hiển thị.' : 'Không có tài liệu đính kèm.'}</p>}
+      </section>
+      {preview && <TrainerDocumentPreview key={application.id + preview.id} applicationId={application.id} document={preview} onClose={() => setPreview(null)} />}
+      <section className="card">
+        <h2>Lịch sử xét duyệt</h2>
+        {application.statusHistory == null ? <p className="text-muted">Máy chủ chưa cung cấp lịch sử xét duyệt. Không thể suy ra lịch sử từ trạng thái hiện tại.</p> : application.statusHistory.length === 0 ? <p className="text-muted">Chưa có chuyển trạng thái được ghi nhận.</p> : <ol className="review-timeline">{application.statusHistory.map(item => <li key={item.id}>
+          <strong>{item.fromStatus ? enumLabel(item.fromStatus) : 'Chưa ghi nhận trạng thái trước'} → {enumLabel(item.toStatus)}</strong>
+          <p>{formatAdminDate(item.changedAt)} · {item.changedByName || (item.changedBy ? 'Chưa có tên người thực hiện' : 'Chưa có thông tin người thực hiện')}</p>
+          <p className="pre-wrap-text">{item.reason || 'Không có ghi chú.'}</p>
+        </li>)}</ol>}
+      </section>
+      <TechnicalDetails items={[
+        { label: 'Mã hồ sơ', value: application.id },
+        { label: 'Mã người dùng HLV', value: application.trainerId },
+        { label: 'Người xét duyệt (mã)', value: application.reviewedBy },
+        { label: 'Trạng thái API', value: application.status },
+        ...application.certificateIds.map((value, index) => ({ label: 'Mã chứng chỉ ' + (index + 1), value })),
+        ...application.documentMediaIds.map((value, index) => ({ label: 'Mã tài liệu ' + (index + 1), value })),
+        ...certificates.map(cert => ({ label: 'Trạng thái chứng chỉ • ' + cert.id, value: cert.verificationStatus })),
+        ...(application.statusHistory ?? []).map(item => ({ label: 'Người thực hiện • ' + item.id, value: item.changedBy })),
+        ...documents.map(doc => ({ label: 'Trạng thái quét • ' + doc.id, value: doc.scanStatus })),
+        ...documents.map(doc => ({ label: 'Loại MIME • ' + doc.id, value: doc.contentType })),
+      ]} />
 
       {/* Approve Confirmation Dialog */}
       <ConfirmationDialog
         open={approveOpen}
         title="Phê duyệt hồ sơ huấn luyện viên"
-        description="Bạn có chắc chắn muốn phê duyệt hồ sơ này? Quyền huấn luyện (Coaching Authority) sẽ được kích hoạt cho HLV này."
+        description="Bạn có chắc chắn muốn phê duyệt hồ sơ này? Kết quả được ghi vào lịch sử và nhật ký kiểm toán; quyền huấn luyện còn phụ thuộc điều kiện hoạt động của HLV."
         confirmLabel="Xác nhận phê duyệt"
         cancelLabel="Hủy bỏ"
         busy={isBusy}
         onConfirm={handleApprove}
         onCancel={() => setApproveOpen(false)}
       >
+        {decisionError ? <div role="alert" className="field-error">{errorDescription(decisionError)}</div> : null}
         <div style={{ marginTop: '1rem' }}>
           <label htmlFor="approve-notes" className="field-label">
             Ghi chú xét duyệt (tùy chọn):
@@ -571,6 +420,7 @@ export function TrainerApplicationDetailPage() {
             placeholder="Nhập ghi chú hoặc kết quả thẩm tra bằng cấp..."
             rows={3}
             className="textarea-input"
+            disabled={isBusy}
             maxLength={2000}
           />
         </div>
@@ -589,6 +439,7 @@ export function TrainerApplicationDetailPage() {
         onConfirm={handleReject}
         onCancel={() => setRejectOpen(false)}
       >
+        {decisionError ? <div role="alert" className="field-error">{errorDescription(decisionError)}</div> : null}
         <div style={{ marginTop: '1rem' }}>
           <label htmlFor="reject-reason" className="field-label">
             Lý do từ chối <span className="text-danger">*</span>:
@@ -605,6 +456,7 @@ export function TrainerApplicationDetailPage() {
             rows={3}
             className={`textarea-input ${rejectionError ? 'input-error' : ''}`}
             required
+            disabled={isBusy}
             maxLength={2000}
           />
           {rejectionError && <p className="field-error">{rejectionError}</p>}
@@ -621,7 +473,8 @@ export function TrainerApplicationDetailPage() {
               placeholder="Ghi chú nội bộ dành cho đội ngũ admin..."
               rows={2}
               className="textarea-input"
-              maxLength={2000}
+              disabled={isBusy}
+            maxLength={2000}
             />
           </div>
         </div>

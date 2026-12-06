@@ -37,6 +37,20 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
+    @Override
+    public List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplicationHistory> findStatusHistory(UUID applicationId) {
+        return jdbcTemplate.query("""
+                SELECT id, from_status, to_status, changed_by, reason, changed_at
+                FROM fitness.trainer_application_status_history
+                WHERE trainer_application_id = ?
+                ORDER BY changed_at ASC, id ASC
+                """, (rs, row) -> new com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplicationHistory(
+                rs.getObject("id", UUID.class),
+                rs.getString("from_status") == null ? null : TrainerVerificationStatus.valueOf(rs.getString("from_status")),
+                TrainerVerificationStatus.valueOf(rs.getString("to_status")),
+                rs.getObject("changed_by", UUID.class), rs.getString("reason"), rs.getTimestamp("changed_at").toInstant()), applicationId);
+    }
+
     private final RowMapper<TrainerApplication> applicationRowMapper = (rs, rowNum) -> {
         UUID id = (UUID) rs.getObject("id");
         UUID trainerId = (UUID) rs.getObject("trainer_id");
