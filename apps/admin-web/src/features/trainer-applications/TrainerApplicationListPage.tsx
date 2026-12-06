@@ -41,7 +41,7 @@ export function TrainerApplicationListPage() {
 
       {/* Filter Toolbar */}
       <form className="toolbar" aria-label="Bộ lọc hồ sơ HLV" onSubmit={e => { e.preventDefault(); setSearch(searchInput.trim()); setSearchInput(searchInput.trim()); setPage(0) }}>
-        <label className="form-field">Tên hoặc email người nộp
+        <label className="form-field toolbar-group">Tên hoặc email người nộp
           <input type="search" maxLength={200} value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Nhập tên hoặc email" />
         </label>
         <div className="toolbar-group">

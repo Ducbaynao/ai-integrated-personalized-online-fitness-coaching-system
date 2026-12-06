@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { TrainerApplicationListPage } from './TrainerApplicationListPage.tsx'
 import { trainerApplicationApi } from '../../services/trainerApplicationApi.ts'
@@ -39,4 +39,23 @@ it('ignores a late result for a previous submitted search even when transport ig
   await act(async () => resolveOld(page('Kết quả cũ')))
   expect(screen.queryByText('Kết quả cũ')).not.toBeInTheDocument()
   expect(screen.getByText('Kết quả mới')).toBeInTheDocument()
+})
+it('renders filter controls and table inside a single horizontal scroll wrapper while keeping link navigation', async () => {
+  vi.mocked(trainerApplicationApi.getApplications).mockResolvedValue(page('Ứng viên synthetic'))
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={['/trainer-applications']}>
+        <Routes>
+          <Route path="/trainer-applications" element={<TrainerApplicationListPage />} />
+          <Route path="/users/:userId" element={<h1>Hồ sơ người dùng</h1>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  const trainerLink = await screen.findByRole('link', { name: 'Xem tài khoản HLV' })
+  const tableRegion = screen.getByRole('region', { name: 'Bảng dữ liệu cuộn ngang' })
+  expect(tableRegion).toContainElement(trainerLink)
+  expect(screen.getByLabelText('Tên hoặc email người nộp').closest('label')).toHaveClass('toolbar-group')
+  fireEvent.click(trainerLink)
+  expect(await screen.findByRole('heading', { name: 'Hồ sơ người dùng' })).toBeInTheDocument()
 })
