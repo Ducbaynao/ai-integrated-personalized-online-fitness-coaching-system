@@ -3798,6 +3798,13 @@ paths:
         Lists applications filtered by status (defaults to PENDING queue) with
         deterministic sorting (submitted_at ASC, id ASC) and pagination.
       parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+          description: Trimmed, case-insensitive literal substring of applicant display name or email. Empty means no search. Combined with status before pagination; percent and underscore are literal characters.
         - name: status
           in: query
           required: false

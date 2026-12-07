@@ -26,7 +26,11 @@ public interface TrainerApplicationPort {
 
     List<TrainerApplication> findApplications(TrainerVerificationStatus status, long offset, int limit);
 
+    List<TrainerApplication> findApplications(TrainerVerificationStatus status, String search, long offset, int limit);
+
     long countApplications(TrainerVerificationStatus status);
+
+    long countApplications(TrainerVerificationStatus status, String search);
 
     int updateDecision(
             UUID applicationId,
