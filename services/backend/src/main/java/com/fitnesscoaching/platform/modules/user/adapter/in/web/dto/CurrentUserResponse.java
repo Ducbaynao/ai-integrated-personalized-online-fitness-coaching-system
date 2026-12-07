@@ -20,8 +20,28 @@ public record CurrentUserResponse(
         List<String> roles,
         List<String> permissions,
         UserCapabilitiesDto capabilities,
-        UserSettingsDto settings
+        UserSettingsDto settings,
+        UUID avatarMediaId
 ) {
+    public CurrentUserResponse(
+            UUID id,
+            String email,
+            String displayName,
+            AccountStatus status,
+            String preferredLocale,
+            String timezone,
+            Instant emailVerifiedAt,
+            Instant createdAt,
+            String phoneNumber,
+            List<String> roles,
+            List<String> permissions,
+            UserCapabilitiesDto capabilities,
+            UserSettingsDto settings
+    ) {
+        this(id, email, displayName, status, preferredLocale, timezone, emailVerifiedAt, createdAt,
+                phoneNumber, roles, permissions, capabilities, settings, null);
+    }
+
     public CurrentUserResponse {
         roles = roles != null ? List.copyOf(roles) : List.of();
         permissions = permissions == null

@@ -1,6 +1,7 @@
 import React from 'react';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
+import { PlannerSessionProvider } from '@/features/daily-diary/PlannerSession';
 import { Redirect, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
@@ -34,13 +35,16 @@ export default function AppLayout() {
     return <Redirect href={getAuthenticatedHomeRoute(user) as any} />;
   }
 
+  const sessionKey = [user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':');
   return (
-    <ChatbotSessionProvider key={[user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':')}>
+    <ChatbotSessionProvider key={sessionKey}>
+    <PlannerSessionProvider key={sessionKey}>
     <Stack
       screenOptions={{
         headerShown: false,
       }}>
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="planner-library" />
       <Stack.Screen name="trainer-profile" />
       <Stack.Screen name="goals/index" />
       <Stack.Screen name="goals/[goalId]" />
@@ -111,6 +115,6 @@ export default function AppLayout() {
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
-    </Stack></ChatbotSessionProvider>
+    </Stack></PlannerSessionProvider></ChatbotSessionProvider>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { MessageDetailsContext } from './MessageBubble';
 import {
   ActivityIndicator,
   Dimensions,
@@ -57,6 +58,7 @@ function ContentCard({
   initialOpen?: boolean;
 }) {
   const { channel, thread, live } = target;
+  const revealMessageDetails = React.useContext(MessageDetailsContext);
   const [open, setOpen] = useState(!!initialOpen),
     [removed, setRemoved] = useState(false),
     [error, setError] = useState(""),
@@ -201,6 +203,7 @@ function ContentCard({
         : kind === "PLAN"
           ? "Lịch được chia sẻ"
           : "Chỉ số được chia sẻ";
+  const openContent = () => { revealMessageDetails?.(); setOpen(true); };
   const time =
     detail && Number.isFinite(Date.parse(detail.sharedAt))
       ? new Date(detail.sharedAt)
@@ -211,7 +214,7 @@ function ContentCard({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Mở ảnh đã nhận"
-          onPress={() => setOpen(true)}
+          onPress={openContent}
           style={s.thumbnail}
         >
           {uri ? (
@@ -238,15 +241,15 @@ function ContentCard({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={kind === "PLAN" ? "Xem lịch" : "Xem chỉ số"}
-          onPress={() => setOpen(true)}
+          onPress={openContent}
           style={s.card}
         >
-          <Text style={s.title}>{title}</Text>
-          {detail?.snapshot && kind === "PLAN" ? (
+          <Text style={s.title}>{kind === "PLAN" ? detail?.snapshot?.template?.name ?? title : title}</Text>
+          {detail?.snapshot && kind === "PLAN" && !detail.snapshot.template ? (
             <Text style={s.meta}>{snapshotSummary(detail.snapshot)}</Text>
           ) : null}
           <Text style={s.link}>
-            {kind === "PLAN" ? "Xem lịch" : "Xem chỉ số"} →
+            {kind === "PLAN" ? "Xem giáo án" : "Xem chỉ số"} →
           </Text>
         </Pressable>
       )}
@@ -307,12 +310,12 @@ function ContentCard({
           ) : null}
           {detail?.snapshot ? (
             <>
-              <Text style={s.meta}>
+              {kind !== "PLAN" ? <Text style={s.meta}>
                 {mine ? "Bạn" : senderName || "Người gửi"}
                 {time
                   ? ` · Chia sẻ lúc ${time.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: detail.snapshot.timezone })} · ${time.toLocaleDateString("vi-VN", { timeZone: detail.snapshot.timezone })}`
                   : ""}
-              </Text>
+              </Text> : null}
               <SharedSnapshotView snapshot={detail.snapshot} />
             </>
           ) : null}

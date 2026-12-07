@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import { request } from '@/services/apiClient';
@@ -38,7 +39,7 @@ async function deviceKey(): Promise<string> {
 }
 
 async function registerDevice(): Promise<void> {
-  if (Constants.appOwnership === 'expo') throw new Error('Thông báo đẩy cần bản dựng phát triển; Expo Go không hỗ trợ nhận thông báo đẩy trên Android.');
+  if (isRunningInExpoGo() || Constants.appOwnership === 'expo') throw new Error('Thông báo đẩy cần bản dựng phát triển; Expo Go không hỗ trợ nhận thông báo đẩy trên Android.');
   if (!Device.isDevice || Platform.OS === 'web') throw new Error('Thông báo đẩy cần thiết bị Android/iOS thật.');
   const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
   if (!projectId) throw new Error('Chưa cấu hình mã dự án EAS cho thông báo đẩy trên bản dựng này.');

@@ -25,8 +25,19 @@ export interface AdminTrainerApplicationResponse {
   rejectionReason: string | null
   reviewNotes: string | null
   applicantNote: string | null
+  fullName?: string | null
+  dateOfBirth?: string | null
+  gender?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  yearsExperience?: number | null
+  specialties?: string | null
+  bio?: string | null
+  achievements?: string | null
+  certificateTitle?: string | null
   certificateIds: string[]
   documentMediaIds: string[]
+  documents?: AdminTrainerDocumentResponse[]
   createdAt: string
   updatedAt: string
 }
@@ -51,6 +62,7 @@ export interface AdminTrainerDocumentResponse {
   contentType: string
   sizeBytes: number
   scanStatus: string
+  documentType?: string
   downloadUrl: string
   createdAt: string
 }

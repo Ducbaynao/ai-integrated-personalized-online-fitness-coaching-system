@@ -17,6 +17,7 @@ export function ChatTextEntry({
   onChange,
   onSend,
   onEmoji,
+  onFocus,
   locked,
   busy,
   retry,
@@ -26,6 +27,7 @@ export function ChatTextEntry({
   onChange: (text: string) => void;
   onSend: () => void;
   onEmoji: () => void;
+  onFocus?: () => void;
   locked: boolean;
   busy: boolean;
   retry?: boolean;
@@ -61,6 +63,7 @@ export function ChatTextEntry({
           placeholder="Nhắn tin"
           value={value}
           onChangeText={onChange}
+          onFocus={onFocus}
           editable={!locked}
           multiline
           maxLength={4000}

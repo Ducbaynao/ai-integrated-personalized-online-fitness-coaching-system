@@ -38,3 +38,26 @@ To rebuild disposable local data, use an explicit Docker volume operation only a
 - Update `docs/04-database/data-model.md` when conceptual entities or relationships change.
 - Keep seed data synthetic, repeatable, and free of secrets or personal data.
 - Document backup and restoration changes in `database/backup/README.md`.
+
+
+## Local V71 monthly-planner collision
+
+Main owns V71 (`user_social_links`). The formerly local V71 monthly planner SQL is unchanged at V78. Databases where the local monthly planner migration already ran must be backed up and restored to an isolated clone before reconciling its exact script/checksum entry to V78 and catching up main V71?V77. Validate all applied checksums and preserve old data. This is a local reconciliation, not permission to rewrite published migrations or reset databases. See `docs/07-development/monthly-planner-library-20261204.md`.
+
+## Chat and AI conversation history indexes (V83)
+
+`V83__optimize_chat_and_ai_history_queries.sql` adds keyset pagination and unread/context partial indexes (`idx_ai_conversations_owner_updated_id`, `idx_ai_conversation_turns_conv_succeeded_desc`, `ix_conversations_coaching_student_updated`, `ix_conversations_coaching_trainer_updated`, `ix_messages_active_page`, `ix_message_read_receipts_user_unread`, `ix_coaching_periods_trainer_started`) and drops superseded non-tie-breaker indexes (`idx_ai_conversations_owner_updated`, `idx_messages_conversation_time`). Apply forward via Flyway (`docker compose run --rm flyway`) or Spring Boot Flyway startup; do not edit prior applied migrations.
+
+### Verified SQL counts & PostgreSQL execution plans (Testcontainers PG 18)
+
+Measured via `ChatAndAiHistoryOptimizationIntegrationTest` (`ANALYZE` before `EXPLAIN (ANALYZE, BUFFERS)`):
+
+- **AI `sendTurn` (65-turn conversation)**: `29` SQL statements (constant regardless of total turns; context reads only last `SUCCEEDED` turns via `idx_ai_conversation_turns_conv_succeeded_desc`, `Index Scan`, `0.020 ms`, `shared hit=2`).
+- **AI conversations list (20/page)**: `Index Scan using idx_ai_conversations_owner_updated_id` (`0.046 ms`, `shared hit=3`).
+- **Coaching inbox (20 active of 25 active + 15 closed)**: `17` SQL statements (down from `36` prior to batching `StudentCapabilityQuery` / `TrainerCoachingEligibilityQuery`, and `~150+` before optimization; `ix_conversations_coaching_trainer_updated` verified on small 65-row fixture with `enable_seqscan=off` at `0.052 ms`).
+- **Social inbox (20 threads batched)**: `10` SQL statements (down from `~150+`; `ix_message_read_receipts_user_unread` `Index Only Scan` verified with `enable_seqscan=off` at `0.084 ms`).
+- **Social messages (30 msgs batched)**: `8` SQL statements (down from `~120+`; `Index Scan using ix_messages_active_page`, `0.033 ms`, `shared hit=5`).
+
+### Table-lock & production rollout note
+
+`V83` runs standard `CREATE INDEX IF NOT EXISTS` / `DROP INDEX IF EXISTS` inside Flyway's default transactional migration (PostgreSQL `SHARE` lock blocks concurrent writes during index build). On the local development database (`ai_conversations`: 0 rows, `ai_conversation_turns`: 0 rows, `conversations`: 3 rows, `messages`: 17 rows, `message_read_receipts`: 17 rows), index builds finish in milliseconds. For large high-traffic production tables, pre-create these `IF NOT EXISTS` indexes using `CREATE INDEX CONCURRENTLY` outside a transaction during a maintenance window before running Flyway `V83` (so `IF NOT EXISTS` becomes a metadata no-op), and drop the two superseded indexes cleanly afterward.

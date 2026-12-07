@@ -314,4 +314,36 @@ describe('ExercisePicker', () => {
       'Xác nhận bài tập đã chọn'
     );
   });
+
+  it('supports instant single-tap selection without footer actions or subtitle when instantSelect is enabled', () => {
+    const onConfirm = jest.fn();
+    const onCancel = jest.fn();
+    const { root } = renderPicker({
+      instantSelect: true,
+      selectedExercise: null,
+      onConfirm,
+      onCancel,
+    });
+
+    const allText = root
+      .findByProps({ testID: 'exercise-catalog-header' })
+      .findAllByType(Text)
+      .map((node) => node.props.children)
+      .join(' ');
+    expect(allText).toContain('Chọn bài tập');
+    expect(allText).not.toContain('Tìm và chọn một bài tập để thêm vào kế hoạch.');
+    expect(allText).not.toContain('Hủy');
+    expect(root.findAllByProps({ testID: 'exercise-picker-actions' })).toHaveLength(0);
+    expect(root.findAllByProps({ testID: 'exercise-picker-selection-summary' })).toHaveLength(0);
+
+    renderer.act(() => {
+      root.findByProps({ testID: 'exercise-row-exercise-1' }).props.onPress();
+    });
+    expect(onConfirm).toHaveBeenCalledWith(exercise);
+
+    renderer.act(() => {
+      root.findByProps({ testID: 'exercise-catalog-back' }).props.onPress();
+    });
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
 });

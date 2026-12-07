@@ -1,0 +1,228 @@
+paths:
+  calendars:
+    put:
+      tags: [Workout Plan]
+      operationId: savePlannerCalendarsAtomically
+      summary: Save one or two owned calendar months in one transaction
+      description: >-
+        Supports moving or exchanging planned exercise and meals across months. Both observed
+        versions are required. A failure rolls back both revisions, workout cancellations and receipts.
+        Changed days in the past are rejected in the actor's stored timezone. No actual logs are changed.
+        Retry the exact body and commandKey after an uncertain response. HUMAN_COACH changes remain Trainer-owned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [calendars, commandKey]
+              properties:
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+                calendars:
+                  type: array
+                  minItems: 1
+                  maxItems: 2
+                  items:
+                    type: object
+                    required: [month, expectedVersion, days]
+                    properties:
+                      month: { type: string, pattern: '^\d{4}-\d{2}$' }
+                      expectedVersion: { type: integer, minimum: 0 }
+                      days: { $ref: '#/components/schemas/Days' }
+      responses:
+        '200':
+          description: Both committed month revisions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [calendars]
+                properties:
+                  calendars: { type: array, items: { $ref: '#/components/schemas/Month' } }
+        '400': { description: Invalid calendar, duplicate month or changed past day }
+        '401': { description: Authentication required }
+        '403': { description: Student profile and self-directed planning authority required }
+        '409': { description: Stale month version, changed retry body or workout cannot be replaced }
+  templates:
+    get:
+      tags: [Workout Plan]
+      operationId: listMonthlyPlannerTemplates
+      summary: List the actor's private 30-day calendar templates
+      responses:
+        '200':
+          description: Private templates owned by the current account
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Template' } }
+        '401': { description: Authentication required }
+        '403': { description: Active Student or Trainer profile required }
+  template:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Workout Plan]
+      operationId: saveMonthlyPlannerTemplate
+      summary: Create or update an owned calendar template using an expected version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, expectedVersion, days, commandKey]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+                expectedVersion: { type: integer, minimum: 0 }
+                days: { $ref: '#/components/schemas/Days' }
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: Saved template; retrying the identical command returns its original result
+          content: { application/json: { schema: { $ref: '#/components/schemas/Template' } } }
+        '400': { description: Invalid day or content }
+        '401': { description: Authentication required }
+        '403': { description: Profile unavailable }
+        '404': { description: Template belongs to another account }
+        '409': { description: Version or command payload conflict }
+  month:
+    parameters:
+      - { name: month, in: path, required: true, schema: { type: string, pattern: '^20[0-9]{2}-(0[1-9]|1[0-2])$' } }
+    get:
+      tags: [Workout Plan]
+      operationId: getMonthlyPlannerCalendar
+      summary: Read the current actor's calendar design for a month
+      responses:
+        '200':
+          description: Latest immutable revision, or version zero when no calendar exists
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '400': { description: Invalid month }
+        '401': { description: Authentication required }
+        '403': { description: Active Student profile required }
+    put:
+      tags: [Workout Plan]
+      operationId: saveMonthlyPlannerCalendar
+      summary: Save an owned monthly calendar design without recording actual consumption or exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedVersion, days, commandKey]
+              properties:
+                expectedVersion: { type: integer, minimum: 0 }
+                days: { $ref: '#/components/schemas/Days' }
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: New immutable month revision
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '400': { description: Invalid calendar content }
+        '401': { description: Authentication required }
+        '403': { description: Student profile required; HUMAN_COACH planning remains Trainer-owned }
+        '409': { description: Stale version or a workout cannot be replaced }
+  apply:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Workout Plan]
+      operationId: applyMonthlyPlannerTemplate
+      summary: Replace days 1-30 of the current month atomically from an owned saved template
+      description: >-
+        Omitted template days clear corresponding calendar days. Day 31 is preserved.
+        Days absent in February are skipped, never rolled into March. Account, template,
+        month versions and command identity are checked. Replaceable SCHEDULED Workout
+        occurrences are cancelled through their owning domain command in the same transaction;
+        sealed or executed work and actual food/exercise logs are preserved. New calendar
+        design rows are not executable Workout occurrences and do not change Nutrition Goals.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedVersion, templateVersion, month, timezone, commandKey]
+              properties:
+                expectedVersion: { type: integer, minimum: 0 }
+                templateVersion: { type: integer, minimum: 1 }
+                month: { type: string, example: '2026-12' }
+                timezone: { type: string, example: Asia/Ho_Chi_Minh }
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: Applied month revision; identical retry returns the original response
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '403': { description: Student profile required; cannot override HUMAN_COACH authority }
+        '404': { description: Owned template not found }
+        '409': { description: Current month, source version or schedule changed; nothing applied }
+components:
+  schemas:
+    Days:
+      type: object
+      description: Day numbers as keys. Templates accept 1-30; monthly calendars accept only days existing in that month.
+      maxProperties: 31
+      propertyNames: { pattern: '^([1-9]|[12][0-9]|3[01])$' }
+      additionalProperties: { $ref: '#/components/schemas/Day' }
+    Day:
+      type: object
+      description: >-
+        Planned items for a single calendar day. Non-empty HH:mm times across exercises and meals
+        in the same day must be unique. In templates saved via saveMonthlyPlannerTemplate, every
+        exercise and meal must provide a non-empty unique HH:mm time.
+      required: [title, workoutTime, exercises, meals]
+      properties:
+        title: { type: string, maxLength: 160 }
+        workoutTime: { type: string, description: 'HH:mm or empty when unknown' }
+        exercises:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [name]
+            properties:
+              id: { type: string, maxLength: 60, description: Catalog exercise UUID for CATALOG source, or empty string for CUSTOM }
+              name: { type: string, minLength: 1, maxLength: 160 }
+              sets: { type: string, pattern: '^([1-9][0-9]{0,3})?$', description: Positive integer count or empty when unknown }
+              kind: { type: string, enum: [reps, seconds], default: reps }
+              count: { type: string, pattern: '^([1-9][0-9]{0,3})?$', description: Positive integer reps or seconds, or empty when unknown }
+              load: { type: string, description: Nonnegative kilograms or empty when unknown }
+              time: { type: string, description: 'Per-exercise unique planned time (HH:mm) or empty when unknown' }
+              source: { type: string, enum: [CATALOG, CUSTOM], default: CATALOG, description: Catalog-linked exercise or user-entered custom exercise }
+              itemId: { type: string, maxLength: 60, description: Optional stable item identifier within the day }
+              order: { type: integer, minimum: 0, nullable: true, description: Optional insertion order among untimed items }
+        meals:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [name, food, time, kcal]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 60 }
+              food: { type: string, maxLength: 1000 }
+              time: { type: string, description: 'Unique planned time (HH:mm) or empty when unknown' }
+              kcal: { type: string, description: Planned nonnegative kcal or empty when unknown; never actual intake }
+              itemId: { type: string, maxLength: 60, description: Optional stable item identifier within the day }
+              order: { type: integer, minimum: 0, nullable: true, description: Optional insertion order among untimed items }
+    Template:
+      type: object
+      required: [id, name, version, days]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        version: { type: integer, minimum: 1 }
+        days: { $ref: '#/components/schemas/Days' }
+    Month:
+      type: object
+      required: [month, version, days, replacesMonth]
+      properties:
+        month: { type: string, example: '2026-12' }
+        version: { type: integer, minimum: 0 }
+        days: { $ref: '#/components/schemas/Days' }
+        replacesMonth: { type: boolean, description: Whether days 1-30 replace the entire prior design including empty days }
+        sourceTemplateId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Template UUID whose apply produced the active month revision, or null when unapplied or edited manually

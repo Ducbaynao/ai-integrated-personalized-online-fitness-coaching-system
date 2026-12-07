@@ -1,6 +1,7 @@
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useChatScroll } from './useChatScroll';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -27,19 +28,10 @@ import { participantSearch } from './chatParticipants';
 import { ChatContentCard } from './ChatContentCard';
 import { ChatContentComposer } from './ChatContentComposer';
 import { useChatUpdates } from './useChatUpdates';
+import { MessageBubble } from './MessageBubble';
 
 function normalizeSearch(value: string) {
   return participantSearch(value).trim().replace(/\s+/g, ' ');
-}
-function shortContact(person: SocialPerson, contacts: SocialPerson[]) {
-  const words = person.displayName.trim().split(/\s+/);
-  const peers = contacts.filter(item => item.id !== person.id);
-  for (let count = 1; count <= words.length; count++) {
-    const suffix = words.slice(-count).join(' ');
-    if (peers.every(item => normalizeSearch(item.displayName).split(' ').slice(-count).join(' ') !== normalizeSearch(suffix))) return suffix;
-  }
-  const same = contacts.filter(item => normalizeSearch(item.displayName) === normalizeSearch(person.displayName)).map(item => item.id).sort();
-  return `${words.at(-1)} · ${same.indexOf(person.id) + 1}`;
 }
 function useSession(subject: string) {
   const { user, activeCapability } = useAuth(); const b = getAuthSessionBinding();
@@ -55,20 +47,27 @@ export function MessengerScreen() {
 function MessengerSession() {
   const session = useSession('inbox'); const { actor, role, live } = session;
   const router = useRouter(); const cache = useQueryClient();
-  useChatUpdates(actor, role);
+  const online = useChatUpdates(actor, role) ?? [];
   const [search, setSearch] = useState('');
   const [panel, setPanel] = useState<'menu' | 'choose' | 'group' | 'qr' | 'friends' | null>(null);
   const [groupTitle, setGroupTitle] = useState(''); const [selected, setSelected] = useState<string[]>([]);
   const [lookup, setLookup] = useState(''); const [lookupQuery, setLookupQuery] = useState('');
   const action = useFrozenAction(live);
-  const threads = useInfiniteQuery({ queryKey: [...session.key, 'threads'], initialPageParam: 0, queryFn: ({ pageParam }) => api.threads(pageParam, live), getNextPageParam: page => page.hasMore ? page.page + 1 : undefined, enabled: !!actor, gcTime: 0, refetchInterval: 15000 });
+  const threads = useInfiniteQuery({
+    queryKey: [...session.key, 'threads'],
+    initialPageParam: { page: 0, cursor: null as string | null },
+    queryFn: ({ pageParam }) => api.threads(pageParam.cursor ? pageParam : pageParam.page, live),
+    getNextPageParam: page => page.hasMore ? { page: page.page + 1, cursor: page.nextCursor ?? null } : undefined,
+    enabled: !!actor, gcTime: 0, refetchInterval: 15000,
+  });
   const friends = useQuery({ queryKey: [...session.key, 'connections'], queryFn: () => api.connections(live), enabled: !!actor, gcTime: 0, refetchInterval: 15000 });
   const people = useQuery({ queryKey: [...session.key, 'people', lookupQuery], queryFn: () => api.people(lookupQuery, live), enabled: lookupQuery.length >= 3 && panel === 'friends', gcTime: 0 });
   const coach = useQuery({ queryKey: [...session.key, 'coach-current'], queryFn: ({ signal }) => coachingApi.getCurrentContext(queryReadScope(session.binding, signal)), enabled: !!actor && role === 'STUDENT', gcTime: 0 });
   const coachingThreads = useInfiniteQuery({
-    queryKey: ['chat', actor, role, ...session.key.slice(2), 'coaching-threads'], initialPageParam: 0,
-    queryFn: ({ pageParam, signal }) => chatApi.conversations(pageParam, queryReadScope(session.binding, signal)),
-    getNextPageParam: page => page.hasMore ? page.page + 1 : undefined,
+    queryKey: ['chat', actor, role, ...session.key.slice(2), 'coaching-threads'],
+    initialPageParam: { page: 0, cursor: null as string | null },
+    queryFn: ({ pageParam, signal }) => chatApi.conversations(pageParam.page, queryReadScope(session.binding, signal), pageParam.cursor),
+    getNextPageParam: page => page.hasMore ? { page: page.page + 1, cursor: page.nextCursor ?? null } : undefined,
     enabled: !!actor, gcTime: 0, refetchInterval: 15000,
   });
   const accepted = friends.data?.filter(row => row.status === 'ACCEPTED') ?? [];
@@ -79,12 +78,18 @@ function MessengerSession() {
   const request = (person: SocialPerson) => { const body = { userId: person.id, commandKey: createCommandKey() }; action.run(() => api.request(body, live), refresh); };
   const createGroup = () => { const body = { title: groupTitle.trim(), memberIds: [...selected], commandKey: createCommandKey() }; action.run(() => api.group(body, live), async result => { await refresh(); if (live()) { setPanel(null); setSelected([]); setGroupTitle(''); router.push(`/social-chat/${result.id}` as never); } }); };
   const filter = normalizeSearch(search);
-  const socialMatches = rows.filter(row => normalizeSearch(row.title).includes(filter));
+  const socialMatches = rows.filter(row => normalizeSearch(row.title).includes(filter)
+    || row.members.some(person => person.id !== actor && normalizeSearch(person.displayName).includes(filter)));
   const coachingRows = [...new Map((coachingThreads.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()];
   const coachingMatches = coachingRows.filter(row => normalizeSearch(row.counterpartyName || 'Hội thoại huấn luyện').includes(filter));
   const currentCoach = !coach.isError && coach.data?.relationship?.status === 'ACTIVE' && coach.data.currentPeriod?.mode === 'HUMAN_COACH'
     && coach.data.currentPeriod.trainerId === coach.data.relationship.trainerId ? coach.data.relationship.counterparty : null;
-  const contacts = accepted.map(row => row.person);
+  const contacts = friends.isError ? [] : accepted.map(row => row.person);
+  const directContacts = new Set(rows.filter(row => row.kind === 'DIRECT').flatMap(row => row.members.filter(person => person.id !== actor).map(person => person.id)));
+  const contactMatches = contacts.filter(person => !directContacts.has(person.id) && normalizeSearch(person.displayName).includes(filter));
+  const showCoachCard = !!currentCoach && !coachingRows.some(row => row.coachingPeriodId === coach.data?.currentPeriod?.id)
+    && normalizeSearch(currentCoach.displayName).includes(filter);
+  const threadOnline = (members: SocialPerson[]) => members.some(person => person.id !== actor && online.includes(person.id));
   const coachPerson = currentCoach && { id: currentCoach.userId, displayName: currentCoach.displayName };
   const allContacts = coachPerson && !contacts.some(person => person.id === coachPerson.id) ? [...contacts, coachPerson] : contacts;
   const pickerLabel = (person: SocialPerson) => {
@@ -97,18 +102,20 @@ function MessengerSession() {
   };
   const complete = threads.isSuccess && coachingThreads.isSuccess && !threads.hasNextPage && !coachingThreads.hasNextPage;
   return <SafeAreaView edges={['top']} style={s.screen}><ScrollView contentContainerStyle={s.inbox} keyboardShouldPersistTaps="handled">
-    <View style={s.head}><View style={s.headRow}><Text accessibilityRole="header" style={s.title}>Tin nhắn</Text><View style={s.headActions}><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR kết bạn" disabled={action.locked} onPress={() => setPanel('qr')} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable><Pressable testID="messenger-create-group" accessibilityRole="button" accessibilityLabel="Tạo nhóm chat" disabled={action.locked} onPress={() => setPanel('group')} style={s.icon}><AppIcon name="plus" size={25} color={c.primary} /></Pressable><Pressable testID="messenger-choose-contact" accessibilityRole="button" accessibilityLabel="Chọn người trò chuyện" disabled={action.locked} onPress={() => setPanel('choose')} style={s.icon}><AppIcon name="compose" size={23} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
-    {currentCoach || contacts.length ? <ScrollView horizontal contentContainerStyle={s.people} showsHorizontalScrollIndicator={false}>
-      {coachPerson ? <Pressable accessibilityRole="button" accessibilityLabel={`Huấn luyện viên ${pickerLabel(coachPerson)}`} style={s.person} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar name={coachPerson.displayName} /><Text numberOfLines={2} style={s.personName}>{shortContact(coachPerson, allContacts)}</Text><Text style={s.personName}>HLV</Text></Pressable> : null}
-      {contacts.map(person => <Pressable accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${person.displayName}, ${shortContact(person, allContacts)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={s.person}><Avatar name={person.displayName} /><Text numberOfLines={2} style={s.personName}>{shortContact(person, allContacts)}</Text></Pressable>)}
+    <View style={s.head}><View style={s.headRow}><Text accessibilityRole="header" style={s.title}>Tin nhắn</Text><View style={s.headActions}><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR kết bạn" disabled={action.locked} onPress={() => setPanel('qr')} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable><Pressable testID="messenger-create-group" accessibilityRole="button" accessibilityLabel="Tạo nhóm chat" disabled={action.locked} onPress={() => setPanel('group')} style={s.icon}><AppIcon name="plus" size={25} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
+    {allContacts.length ? <ScrollView testID="messenger-avatar-strip" horizontal contentContainerStyle={s.people} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {coachPerson && normalizeSearch(coachPerson.displayName).includes(filter) ? <Pressable testID="messenger-coach-avatar" accessibilityRole="button" accessibilityLabel={`Huấn luyện viên ${pickerLabel(coachPerson)}`} disabled={action.locked} style={s.person} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar size={70} name={coachPerson.displayName} online={online.includes(coachPerson.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{coachPerson.displayName.trim().split(/\s+/).at(-1)}</Text><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>HLV</Text></Pressable> : null}
+      {contacts.map(person => normalizeSearch(person.displayName).includes(filter) ? <Pressable testID={`messenger-avatar-${person.id}`} accessibilityRole="button" accessibilityLabel={`Mở trò chuyện với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={s.person}><Avatar size={70} name={person.displayName} online={online.includes(person.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{person.displayName.trim().split(/\s+/).at(-1)}</Text></Pressable> : null)}
     </ScrollView> : null}
     <View style={s.list}>
+      {showCoachCard && coachPerson ? <Pressable accessibilityRole="button" accessibilityLabel={`Nhắn tin với huấn luyện viên ${pickerLabel(coachPerson)}`} style={[s.row, s.inboxCard]} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar name={coachPerson.displayName} online={online.includes(coachPerson.id)} /><View style={s.grow}><Text style={s.name}>{pickerLabel(coachPerson)}</Text><Text style={s.preview}>Huấn luyện viên · Bắt đầu trò chuyện</Text></View></Pressable> : null}
+      {contactMatches.map(person => <Pressable testID={`messenger-contact-${person.id}`} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={[s.row, s.inboxCard]}><Avatar name={person.displayName} online={online.includes(person.id)} /><View style={s.grow}><Text style={s.name}>{pickerLabel(person)}</Text><Text style={s.preview}>Bắt đầu trò chuyện</Text></View></Pressable>)}
       {threads.isPending ? <ActivityIndicator color={c.primary} /> : threads.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void threads.refetch()} /> : null}
-      {socialMatches.map(row => <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Mở ${row.title}`} onPress={() => router.push(`/social-chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={row.title} /><View style={s.grow}><Text style={s.name}>{row.title}</Text><Text style={s.preview} numberOfLines={1}>{row.lastMessage || (row.kind === 'GROUP' ? `${row.members.length} thành viên` : 'Bắt đầu trò chuyện')}</Text></View>{row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}</Pressable>)}
-      {coachingMatches.map(row => { const name = row.counterpartyName || 'Hội thoại huấn luyện'; return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${name}`} onPress={() => router.push(`/chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={name} /><View style={s.grow}><Text style={s.name}>{name}</Text><Text style={s.preview}>{currentCoach && coach.data?.currentPeriod?.id === row.coachingPeriodId ? 'Huấn luyện viên' : row.sendAllowed ? 'Trò chuyện huấn luyện' : 'Lịch sử · Chỉ đọc'}</Text></View></Pressable>; })}
-      {!filter && complete && !rows.length && !coachingRows.length ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Chọn người trò chuyện hoặc quét QR để kết nối.</Text><AppButton label="Chọn người trò chuyện" variant="secondary" onPress={() => setPanel('choose')} /></View> : null}
+      {socialMatches.map(row => <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Mở ${row.title}`} onPress={() => router.push(`/social-chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={row.title} online={row.kind === 'DIRECT' && threadOnline(row.members)} /><View style={s.grow}><Text style={s.name}>{row.title}</Text><Text style={s.preview} numberOfLines={1}>{row.lastMessage || (row.kind === 'GROUP' ? `${row.members.length} thành viên` : 'Bắt đầu trò chuyện')}</Text></View>{row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}</Pressable>)}
+      {coachingMatches.map(row => { const name = row.counterpartyName || 'Hội thoại huấn luyện'; return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${name}`} onPress={() => router.push(`/chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={name} online={online.includes(role === 'STUDENT' ? row.trainerId : row.studentId)} /><View style={s.grow}><Text style={s.name}>{name}</Text><Text style={s.preview}>{currentCoach && coach.data?.currentPeriod?.id === row.coachingPeriodId ? 'Huấn luyện viên' : row.sendAllowed ? 'Trò chuyện huấn luyện' : 'Lịch sử · Chỉ đọc'}</Text></View></Pressable>; })}
+      {!filter && complete && !rows.length && !coachingRows.length && !contacts.length && !showCoachCard ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Chọn người trò chuyện hoặc quét QR để kết nối.</Text><AppButton label="Chọn người trò chuyện" variant="secondary" onPress={() => setPanel('choose')} /></View> : null}
       {coachingThreads.isPending ? <ActivityIndicator color={c.primary} /> : coachingThreads.isError ? <Retry label="Chưa tải được hội thoại huấn luyện" onPress={() => void coachingThreads.refetch()} /> : null}
-      {filter && complete && !socialMatches.length && !coachingMatches.length ? <Text accessibilityLiveRegion="polite" style={s.preview}>Không tìm thấy người phù hợp.</Text> : null}
+      {filter && complete && !socialMatches.length && !coachingMatches.length && !contactMatches.length && !showCoachCard ? <Text accessibilityLiveRegion="polite" style={s.preview}>Không tìm thấy người phù hợp.</Text> : null}
       {threads.hasNextPage || coachingThreads.hasNextPage ? <AppButton label={filter ? "Tìm trong trang tiếp theo" : "Tải thêm"} variant="ghost" loading={threads.isFetchingNextPage || coachingThreads.isFetchingNextPage} onPress={() => {
         if (threads.hasNextPage && !threads.isFetching) void threads.fetchNextPage();
         if (coachingThreads.hasNextPage && !coachingThreads.isFetching) void coachingThreads.fetchNextPage();
@@ -140,29 +147,66 @@ function MessengerSession() {
         {people.data?.map(person => { const row = friends.data?.find(item => item.person.id === person.id); return <View key={person.id} style={s.row}><Avatar name={person.displayName} /><Text style={[s.name, s.grow]}>{person.displayName}</Text><AppButton label={row?.status === 'ACCEPTED' ? 'Bạn bè' : row?.status === 'PENDING' ? row.incoming ? 'Có lời mời' : 'Đã gửi' : 'Kết bạn'} disabled={action.locked || row?.status === 'ACCEPTED' || row?.status === 'PENDING'} variant="secondary" onPress={() => request(person)} /></View>; })}
         {(friends.data ?? []).map(row => <View key={row.id} style={s.friendCard}><View style={s.row}><Avatar name={row.person.displayName} /><View style={s.grow}><Text style={s.name}>{row.person.displayName}</Text><Text style={s.preview}>{row.status === 'ACCEPTED' ? 'Bạn bè' : row.status === 'BLOCKED' ? 'Đã chặn' : row.incoming ? 'Lời mời kết bạn' : 'Đã gửi lời mời'}</Text></View></View><View style={s.inputRow}>{row.status === 'PENDING' ? row.incoming ? <><AppButton label="Đồng ý" disabled={action.locked} onPress={() => decide(row, 'ACCEPT')} /><AppButton label="Từ chối" disabled={action.locked} variant="secondary" onPress={() => decide(row, 'REJECT')} /></> : <AppButton label="Hủy lời mời" variant="secondary" disabled={action.locked} onPress={() => decide(row, 'CANCEL')} /> : row.status === 'ACCEPTED' ? <><AppButton label="Nhắn tin" disabled={action.locked} onPress={() => open(row.person)} /><AppButton label="Hủy kết bạn" variant="ghost" disabled={action.locked} onPress={() => decide(row, 'REMOVE')} /><AppButton label="Chặn" tone="danger" variant="ghost" disabled={action.locked} onPress={() => decide(row, 'BLOCK')} /></> : !row.blockedByMe ? null : <AppButton label="Bỏ chặn" variant="secondary" disabled={action.locked} onPress={() => decide(row, 'UNBLOCK')} />}</View></View>)}
       </> : null}
-      {panel !== 'menu' && !action.locked ? <AppButton label="Quay lại kết nối" variant="ghost" onPress={() => setPanel('menu')} /> : null}
+      {panel !== 'menu' && panel !== 'group' && panel !== 'qr' && !action.locked ? <AppButton label="Quay lại kết nối" variant="ghost" onPress={() => setPanel('menu')} /> : null}
       <ActionNotice action={action} />
     </GymStarSheet> : null}
   </SafeAreaView>;
 }
 
 function SocialQr({ actor, live: parentLive, onPerson, disabled }: { actor: string; live: () => boolean; onPerson: (person: SocialPerson) => void; disabled: boolean }) {
-  const [raw, setRaw] = useState(''); const [person, setPerson] = useState<SocialPerson | null>(null); const [error, setError] = useState(''); const [camera, setCamera] = useState(false); const [permission, requestPermission] = useCameraPermissions(); const busy = useRef(false); const [resolving, setResolving] = useState(false);
+  const [person, setPerson] = useState<SocialPerson | null>(null);
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState<'camera' | 'mine'>('camera');
+  const [active, setActive] = useState(AppState.currentState !== 'background');
+  const [permission, requestPermission] = useCameraPermissions();
+  const busy = useRef(false);
+  const lastScan = useRef('');
+  const permissionRequested = useRef(false);
+  const [resolving, setResolving] = useState(false);
   const childLive = useDiaryScope('social-qr:' + actor);
   const live = useCallback(() => parentLive() && childLive(), [parentLive, childLive]);
   const binding = getAuthSessionBinding();
-  useEffect(() => { const listener = AppState.addEventListener('change', state => { if (state !== 'active') setCamera(false); }); return () => listener.remove(); }, []);
-  const qr = useQuery({ queryKey: ['social', actor, binding.authEpoch, binding.capabilityEpoch, 'my-qr'], queryFn: () => api.qr(live), gcTime: 0 });
-  useFocusEffect(useCallback(() => () => setCamera(false), []));
-  const resolve = async (value: string) => { if (busy.current || !live()) return; busy.current = true; setResolving(true); setError(''); setPerson(null); setCamera(false); try { const result = await api.resolve(value, live); if (live()) setPerson(result); } catch { if (live()) setError('Không đọc được mã kết bạn. Kiểm tra mã và thử lại.'); } finally { busy.current = false; if (live()) setResolving(false); } };
-  const startCamera = async () => { const allowed = permission?.granted || (await requestPermission()).granted; if (!live()) return; if (allowed) setCamera(true); else setError('Chưa có quyền camera. Bạn có thể chọn ảnh hoặc dán mã QR.'); };
-  const image = async () => { if (!live() || busy.current) return; const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] }); if (!live() || picked.canceled || !picked.assets[0]) return; try { const codes = await Camera.scanFromURLAsync(picked.assets[0].uri, ['qr']); if (!live()) return; const valid = codes.filter(code => /^gymstar:\/\/social\?v=1&code=[0-9a-f]{48}$/.test(code.data)); if (valid.length !== 1) { setError('Chọn ảnh có đúng một mã kết bạn GymStar.'); return; } await resolve(valid[0].data); } catch { if (live()) setError('Chưa đọc được QR trong ảnh. Hãy dán mã để thử lại.'); } };
-  return <><Text style={s.name}>Mã QR của tôi</Text>{qr.isPending ? <ActivityIndicator color={c.primary} /> : qr.isError ? <Retry label="Chưa tải được mã QR" onPress={() => void qr.refetch()} /> : qr.data ? <CoachingQrMatrixView qrUri={qr.data.qrUri} size={220} accessibilityLabel="Mã QR kết bạn GymStar" /> : null}
-    {qr.data ? <Text selectable style={s.qrText}>{qr.data.qrUri}</Text> : null}
-    {camera ? <CameraView style={{ width: '100%', height: 260 }} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={result => void resolve(result.data)} /> : null}
-    {Platform.OS !== 'web' ? <View style={s.inputRow}><AppButton label={camera ? 'Dừng camera' : 'Quét QR'} icon="qr" disabled={disabled || resolving} onPress={() => camera ? setCamera(false) : void startCamera()} /><AppButton label="Chọn ảnh QR" variant="secondary" disabled={disabled || resolving} onPress={() => void image()} /></View> : <Text style={s.preview}>Dán mã bên dưới, hoặc quét bằng Expo Go trên điện thoại.</Text>}
-    <TextInput accessibilityLabel="Nội dung mã QR kết bạn" value={raw} onChangeText={value => { setRaw(value); setPerson(null); }} editable={!disabled && !resolving} placeholder="Dán mã QR kết bạn" style={s.input} /><AppButton label="Xem người dùng" variant="secondary" loading={resolving} disabled={disabled || !raw.trim()} onPress={() => void resolve(raw.trim())} />
-    {person ? <View style={s.friendCard}><Text style={s.name}>{person.displayName}</Text><Text style={s.preview}>Kết bạn chỉ cho phép trò chuyện, không chia sẻ dữ liệu huấn luyện.</Text><AppButton label="Gửi lời mời kết bạn" disabled={disabled} onPress={() => onPerson(person)} /></View> : null}{error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+  useEffect(() => { const listener = AppState.addEventListener('change', state => setActive(state === 'active')); return () => listener.remove(); }, []);
+  useEffect(() => {
+    if (mode !== 'camera' || !active || !permission || permission.granted || !permission.canAskAgain || permissionRequested.current) return;
+    permissionRequested.current = true;
+    void requestPermission().catch(() => { if (live()) setError('Chưa mở được camera. Bạn có thể chọn ảnh QR.'); });
+  }, [mode, active, permission, requestPermission, live]);
+  const qr = useQuery({ queryKey: ['social', actor, binding.authEpoch, binding.capabilityEpoch, 'my-qr'], queryFn: () => api.qr(live), enabled: mode === 'mine', gcTime: 0 });
+  useFocusEffect(useCallback(() => () => setActive(false), []));
+  const resolve = async (value: string) => {
+    if (busy.current || disabled || !live()) return;
+    busy.current = true; setResolving(true); setError(''); setPerson(null);
+    try { const result = await api.resolve(value, live); if (live()) setPerson(result); }
+    catch { if (live()) setError('Không đọc được mã kết bạn. Kiểm tra mã và thử lại.'); }
+    finally { busy.current = false; if (live()) setResolving(false); }
+  };
+  const image = async () => {
+    if (!live() || busy.current || disabled) return;
+    setActive(false); setPerson(null); setError('');
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
+      if (!live() || picked.canceled || !picked.assets[0]) return;
+      const codes = await Camera.scanFromURLAsync(picked.assets[0].uri, ['qr']);
+      if (!live()) return;
+      const valid = codes.filter(code => /^gymstar:\/\/social\?v=1&code=[0-9a-f]{48}$/.test(code.data));
+      if (valid.length !== 1) { setError('Chọn ảnh có đúng một mã kết bạn GymStar.'); return; }
+      await resolve(valid[0].data);
+    } catch { if (live()) setError('Chưa đọc được QR trong ảnh. Hãy chọn ảnh khác hoặc quét bằng camera.'); }
+    finally { if (live()) setActive(true); }
+  };
+  return <>
+    {mode === 'camera' ? <View style={s.scanner}>
+      {active && permission?.granted && !person && !resolving ? <CameraView testID="social-qr-camera" style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={disabled ? undefined : result => { if (lastScan.current === result.data) return; lastScan.current = result.data; void resolve(result.data); }} /> : null}
+      {!permission ? <ActivityIndicator color={c.primary} /> : !permission.granted ? <Text style={s.preview}>Cho phép camera để quét QR. Nếu đã từ chối, hãy cấp quyền trong cài đặt hoặc chọn ảnh QR.</Text> : null}
+      {resolving ? <ActivityIndicator color={c.primary} /> : null}
+    </View> : <View style={s.myQr}>
+      <Text style={s.name}>Mã QR của tôi</Text>
+      {qr.isPending ? <ActivityIndicator color={c.primary} /> : qr.isError ? <Text accessibilityRole="alert" style={s.error}>Chưa tải được mã QR. Chạm QR của tôi để thử lại.</Text> : qr.data ? <CoachingQrMatrixView qrUri={qr.data.qrUri} size={220} accessibilityLabel="Mã QR kết bạn GymStar" /> : null}
+    </View>}
+    <View style={s.inputRow}><AppButton label="QR của tôi" icon="qr" variant="secondary" disabled={disabled || resolving} onPress={() => { setError(''); setPerson(null); if (mode === 'mine' && qr.isError) void qr.refetch(); else setMode(old => old === 'mine' ? 'camera' : 'mine'); }} /><AppButton label="Chọn ảnh QR" variant="secondary" disabled={disabled || resolving} onPress={() => void image()} /></View>
+    {person ? <View style={s.friendCard}><Text style={s.name}>{person.displayName}</Text><Text style={s.preview}>Kết bạn chỉ cho phép trò chuyện, không chia sẻ dữ liệu huấn luyện.</Text><AppButton label="Gửi lời mời kết bạn" disabled={disabled} onPress={() => onPerson(person)} /></View> : null}
+    {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
   </>;
 }
 
@@ -171,45 +215,75 @@ export function SocialConversationScreen({ id }: { id: string }) {
   return <SocialConversationSession key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}:${id}`} id={id} />;
 }
 function SocialConversationSession({ id }: { id: string }) {
-  const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient(); const scroll = useRef<React.ElementRef<typeof ScrollView>>(null);
-  useChatUpdates(actor, role); const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false); const [emoji, setEmoji] = useState(false);
+  const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient();
+  const online = useChatUpdates(actor, role) ?? []; const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false);
   const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
   const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: thread.isSuccess, gcTime: 0, refetchInterval: 15000 });
   const rows = [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse();
+  const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
+  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, markLoadingOlder } = useChatScroll(orderedIds);
   const target = {channel:'SOCIAL' as const,thread:id,live};
-  const refreshContent = useCallback(() => { void cache.invalidateQueries({queryKey:['social',actor]}); }, [cache,actor]);
+  const refreshContent = useCallback(() => {
+    void cache.invalidateQueries({queryKey:['social',actor]});
+    if (live()) scrollToBottom(true);
+  }, [cache, actor, live, scrollToBottom]);
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
   useEffect(() => { if (thread.isSuccess && !thread.isError && lastIncoming && live()) void api.markRead(id, live).catch(() => {}); }, [lastIncoming, id, live, thread.isSuccess, thread.isError]);
-  const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scroll.current?.scrollToEnd({ animated: true }); } }); };
+  const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
   return <SafeAreaView style={s.screen}><KeyboardAvoidingView style={s.threadScreen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
+    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} online={!thread.isError && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
     {thread.isPending ? <ActivityIndicator color={c.primary} /> : thread.isError ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
-    {!thread.isError ? <ScrollView ref={scroll} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
-      {messages.hasNextPage ? <AppButton label="Tải tin cũ" variant="ghost" loading={messages.isFetchingNextPage} onPress={() => void messages.fetchNextPage()} /> : null}
+    {!thread.isError ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
+      {messages.hasNextPage ? <AppButton label="Tải tin cũ" variant="ghost" loading={messages.isFetchingNextPage} onPress={() => { markLoadingOlder(); void messages.fetchNextPage(); }} /> : null}
       {messages.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
-      {rows.map(message => <View key={message.id} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}>{thread.data?.kind === 'GROUP' && message.senderId !== actor ? <Text style={s.sender}>{message.senderName}</Text> : null}{!message.contentKind ? <Text selectable style={[s.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text> : null}{message.contentKind ? <ChatContentCard target={target} id={message.id} kind={message.contentKind} revoked={message.revoked} mine={message.senderId===actor} senderName={message.senderName} onChange={refreshContent}/> : null}<Text style={[s.messageTime, message.senderId === actor && !message.contentKind && { color: '#FFFFFF' }]}>{formatInstantVietnam(message.sentAt) || '—'}{message.senderId === actor ? message.readCount ? ` · Đã đọc ${message.readCount}/${message.recipientCount}` : ' · Đã gửi' : ''}</Text></View>)}
+      {rows.map(message => <MessageBubble key={message.id} id={message.id} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
+        details={<Text style={[s.messageTime, message.senderId === actor && !message.contentKind && { color: '#FFFFFF' }]}>{formatInstantVietnam(message.sentAt) || '—'}{message.senderId === actor ? message.readCount ? ` · Đã đọc ${message.readCount}/${message.recipientCount}` : ' · Đã gửi' : ''}</Text>}>
+        {thread.data?.kind === 'GROUP' && message.senderId !== actor ? <Text style={s.sender}>{message.senderName}</Text> : null}
+        {!message.contentKind ? <Text selectable style={[s.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text> : null}
+        {message.contentKind ? <ChatContentCard target={target} id={message.id} kind={message.contentKind} revoked={message.revoked} mine={message.senderId===actor} senderName={message.senderName} onChange={refreshContent}/> : null}
+        {message.contentKind === 'PHOTO' && !message.revoked && message.body && message.body.trim() !== '' && message.body.trim() !== 'Ảnh' ? (
+          <View style={[s.captionBubble, message.senderId === actor ? s.mine : s.theirs]}>
+            <Text selectable style={[s.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text>
+          </View>
+        ) : null}
+      </MessageBubble>)}
       {!messages.isPending && !rows.length ? <Text style={s.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
-    </ScrollView> : <View style={s.grow} />}
+    </ScrollView>
+      {hasNewMessages ? (
+        <Pressable
+          testID="chat-scroll-to-bottom"
+          accessibilityRole="button"
+          accessibilityLabel="Cuộn xuống tin nhắn mới nhất"
+          onPress={() => scrollToBottom(true)}
+          style={s.scrollBottomBtn}
+        >
+          <AppIcon name="down" color="#FFFFFF" size={20} />
+        </Pressable>
+      ) : null}
+    </View> : <View style={s.grow} />}
     <ActionNotice action={action} />
     {thread.data?.sendAllowed && !thread.isError ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
+      onInsertEmoji={(value) => setText(old => old + value)}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
-        onEmoji={() => setEmoji(true)} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
+        onEmoji={() => undefined} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
       : thread.data ? <Text style={s.emptyText}>Hiện chưa thể gửi tin. Kiểm tra kết nối bạn bè.</Text> : null}
-    {emoji ? <GymStarSheet title="Biểu tượng cảm xúc" onClose={() => setEmoji(false)}><View style={s.emojiGrid}>{['😊','💪','👍','❤️','🔥','🎉','👏','✅','🙂','💜','🏋️','🥗'].map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={`Chèn ${value}`} disabled={action.locked} onPress={() => { setText(old => old + value); setEmoji(false); }} style={s.emojiCell}><Text style={s.emojiGlyph}>{value}</Text></Pressable>)}</View></GymStarSheet> : null}
     {info && thread.data && !thread.isError ? <ConversationDetails target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp'} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
   </KeyboardAvoidingView></SafeAreaView>;
 }
-function Avatar({ name, size = 46 }: { name: string; size?: number }) { return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2}]}><Text style={s.initials}>{name.trim().split(/\s+/).slice(-2).map(word => word[0] ?? '').join('').toUpperCase() || '?'}</Text></View>; }
+function Avatar({ name, size = 46, online = false }: { name: string; size?: number; online?: boolean }) { return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2}]}><Text style={[s.initials, size >= 64 && { fontSize: 24 }]}>{name.trim().split(/\s+/).slice(-2).map(word => word[0] ?? '').join('').toUpperCase() || '?'}</Text>{online ? <View testID="messenger-online" accessible accessibilityLabel="Đang hoạt động" style={[s.onlineDot, size >= 64 && s.onlineDotLarge]} /> : null}</View>; }
 function Retry({ label, onPress }: { label: string; onPress: () => void }) { return <View style={s.empty}><Text accessibilityRole="alert" style={s.error}>{label}</Text><AppButton label="Thử lại" variant="secondary" onPress={onPress} /></View>; }
 function ActionNotice({ action }: { action: ReturnType<typeof useFrozenAction> }) { return action.error ? <View style={s.notice}><Text accessibilityRole="alert" style={s.error}>{action.error}</Text>{action.uncertain ? <AppButton label="Thử lại thao tác đang chờ" disabled={action.busy} onPress={action.retry} /> : null}</View> : null; }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.canvas }, inbox: { alignSelf: 'center', width: '100%', maxWidth: 440, paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE, backgroundColor: c.canvas },
-  headActions: { flexDirection: 'row', alignItems: 'center' }, head: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 16 }, headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 }, title: { ...typography.h1, fontSize: 27, color: c.textPrimary }, icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, search: { ...typography.bodySmall, backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 16, minHeight: 46, color: c.textPrimary },
-  people: { paddingHorizontal: 20, paddingVertical: 12, gap: 14 }, person: { width: 64, alignItems: 'center', gap: 7 }, personName: { ...typography.caption, fontSize: 11, color: c.textPrimary }, list: { padding: 16, gap: 10 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }, inboxCard: { padding: 12, borderWidth: 1, borderColor: c.border, borderRadius: 18, backgroundColor: 'white' }, avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#E9DFF9', alignItems: 'center', justifyContent: 'center' }, initials: { ...typography.h3, fontSize: 17, color: c.primary }, name: { ...typography.label, color: c.textPrimary }, preview: { ...typography.bodySmall, fontSize: 12, lineHeight: 18, color: c.textSecondary, marginTop: 3 }, grow: { flex: 1, minWidth: 0 }, unread: { ...typography.caption, color: 'white', backgroundColor: c.primary, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 3 },
+  headActions: { flexDirection: 'row', alignItems: 'center' }, head: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 10 }, headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 }, title: { ...typography.h1, fontSize: 27, color: c.textPrimary }, icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, search: { ...typography.bodySmall, backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 16, minHeight: 46, color: c.textPrimary },
+  scanner: { width: '100%', height: 320, overflow: 'hidden', borderRadius: 18, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center', padding: 16 }, myQr: { alignItems: 'center', gap: 12, padding: 16 },
+  onlineDot: { position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: '#16A34A', borderWidth: 2, borderColor: 'white' },
+  onlineDotLarge: { width: 18, height: 18, borderRadius: 9, right: 2, bottom: 2, borderWidth: 2.5 },
+  people: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, gap: 14 }, person: { width: 78, alignItems: 'center', gap: 5 }, personName: { ...typography.caption, fontSize: 12, color: c.textPrimary, textAlign: 'center', width: '100%' }, list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, gap: 10 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }, inboxCard: { padding: 12, borderWidth: 1, borderColor: c.border, borderRadius: 18, backgroundColor: 'white' }, avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#E9DFF9', alignItems: 'center', justifyContent: 'center' }, initials: { ...typography.h3, fontSize: 17, color: c.primary }, name: { ...typography.label, color: c.textPrimary }, preview: { ...typography.bodySmall, fontSize: 12, lineHeight: 18, color: c.textSecondary, marginTop: 3 }, grow: { flex: 1, minWidth: 0 }, unread: { ...typography.caption, color: 'white', backgroundColor: c.primary, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 3 },
   empty: { padding: 18, alignItems: 'center', gap: 12 }, input: { ...typography.bodySmall, minHeight: 44, padding: 12, borderRadius: 11, backgroundColor: 'white', color: c.textPrimary, borderWidth: 1, borderColor: c.border }, inputRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, friendCard: { padding: 12, borderWidth: 1, borderColor: c.border, borderRadius: 14, gap: 8 }, error: { ...typography.bodySmall, color: c.dangerText }, notice: { padding: 12, gap: 8 }, qrText: { ...typography.caption, fontSize: 10, color: c.textSecondary, textAlign: 'center' },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, emojiCell: { width: '21%', minHeight: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.brandSoft, borderRadius: 12 }, emojiButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, emojiGlyph: { ...typography.body, fontSize: 25, color: '#9477B8' },
-  threadScreen: { backgroundColor: c.canvas, flex: 1, width: '100%', maxWidth: 440, alignSelf: 'center' }, threadHead: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'white', borderBottomWidth: 1, borderColor: c.border, paddingHorizontal: 6, gap: 5, minHeight: 68 }, threadName: { flex: 1, minWidth: 0, paddingVertical: 10 }, threadTitle: { ...typography.label, fontWeight: '700', color: c.textPrimary, fontSize: 16 }, threadSubtitle: { ...typography.bodySmall, color: c.textSecondary }, messages: { flexGrow: 1, padding: 16, gap: 10, paddingBottom: 20 }, bubble: { maxWidth: '85%', padding: 10, borderRadius: 19, gap: 5 }, mine: { alignSelf: 'flex-end', backgroundColor: c.primary }, theirs: { alignSelf: 'flex-start', backgroundColor: '#F4EFFC', borderWidth: 1, borderColor: '#E7DCF2' }, contentBubble: { backgroundColor: 'transparent', borderWidth: 0, padding: 0 }, messageBody: { ...typography.bodySmall, fontSize: 15, lineHeight: 21, color: c.textPrimary }, messageTime: { ...typography.caption, fontSize: 10, color: c.textSecondary }, sender: { ...typography.label, fontSize: 11, color: c.primary }, emptyText: { ...typography.bodySmall, padding: 16, color: c.textSecondary, textAlign: 'center' }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, padding: 8, borderTopWidth: 1, borderColor: c.border, backgroundColor: 'white' }, messageInput: { ...typography.bodySmall, flex: 1, minHeight: 44, maxHeight: 130, padding: 12, borderRadius: 24, borderWidth: 1, borderColor: '#E8DDF3', backgroundColor: '#F4EFFB', color: c.textPrimary }, send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
+  threadScreen: { backgroundColor: c.canvas, flex: 1, width: '100%', maxWidth: 440, alignSelf: 'center' }, threadHead: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'white', borderBottomWidth: 1, borderColor: c.border, paddingHorizontal: 6, gap: 5, minHeight: 68 }, threadName: { flex: 1, minWidth: 0, paddingVertical: 10 }, threadTitle: { ...typography.label, fontWeight: '700', color: c.textPrimary, fontSize: 16 }, threadSubtitle: { ...typography.bodySmall, color: c.textSecondary }, messagesWrap: { flex: 1, position: 'relative' }, messages: { flexGrow: 1, padding: 16, gap: 10, paddingBottom: 20 }, scrollBottomBtn: { position: 'absolute', right: 16, bottom: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }, bubble: { maxWidth: '85%', padding: 10, borderRadius: 19, gap: 5 }, mine: { alignSelf: 'flex-end', backgroundColor: c.primary }, theirs: { alignSelf: 'flex-start', backgroundColor: '#F4EFFC', borderWidth: 1, borderColor: '#E7DCF2' }, contentBubble: { backgroundColor: 'transparent', borderWidth: 0, padding: 0 }, captionBubble: { marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 }, messageBody: { ...typography.bodySmall, fontSize: 15, lineHeight: 21, color: c.textPrimary }, messageTime: { ...typography.caption, fontSize: 10, color: c.textSecondary }, sender: { ...typography.label, fontSize: 11, color: c.primary }, emptyText: { ...typography.bodySmall, padding: 16, color: c.textSecondary, textAlign: 'center' }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, padding: 8, borderTopWidth: 1, borderColor: c.border, backgroundColor: 'white' }, messageInput: { ...typography.bodySmall, flex: 1, minHeight: 44, maxHeight: 130, padding: 12, borderRadius: 24, borderWidth: 1, borderColor: '#E8DDF3', backgroundColor: '#F4EFFB', color: c.textPrimary }, send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
 });

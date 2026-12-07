@@ -11,7 +11,7 @@ public class SocialChatController {
  @PostMapping("/connections/{id}/decision") public Object decide(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@RequestBody SocialChatService.Decision body){return service.decide(actor(jwt),id,body);}
  @PostMapping("/qr") public Object qr(@AuthenticationPrincipal Jwt jwt){return service.qr(actor(jwt));}
  @PostMapping("/qr/resolve") public Object resolve(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Resolve body){return service.resolve(actor(jwt),body);}
- @GetMapping("/threads") public Object threads(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="0") int page){return service.threads(actor(jwt),page);}
+ @GetMapping("/threads") public Object threads(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="0") int page,@RequestParam(required=false) String cursor){return service.threads(actor(jwt),page,cursor);}
  @PostMapping("/threads/direct") public Object open(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Open body){return service.open(actor(jwt),body);}
  @PostMapping("/threads/group") public Object group(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Group body){return service.group(actor(jwt),body);}
  @GetMapping("/threads/{id}") public Object thread(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id){return service.thread(actor(jwt),id);}

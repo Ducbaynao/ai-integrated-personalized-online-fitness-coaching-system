@@ -2,6 +2,9 @@ import { pushApi, reminderApi } from '@/services/pushApi';
 import { request } from '@/services/apiClient';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
+
+jest.mock('expo', () => ({ isRunningInExpoGo: jest.fn(() => false) }));
 
 jest.mock('@/services/apiClient', () => ({ request: jest.fn() }));
 jest.mock('@/services/coachingApi', () => ({ createCommandKey: () => 'device-uuid' }));
@@ -16,6 +19,7 @@ jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn(), setItemAsync: j
 describe('B08 push opt-in API', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (isRunningInExpoGo as jest.Mock).mockReturnValue(false);
     (request as jest.Mock).mockResolvedValue({});
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: true });
     (Notifications.getExpoPushTokenAsync as jest.Mock).mockResolvedValue({ data: 'ExpoPushToken[token]' });
@@ -57,6 +61,20 @@ describe('B08 push opt-in API', () => {
     try {
       await expect(pushApi.set('CHAT', { enabled: true, timezone: 'Asia/Ho_Chi_Minh',
         quietHoursStart: null, quietHoursEnd: null })).rejects.toThrow('Expo Go');
+      expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+      expect(request).not.toHaveBeenCalled();
+      await pushApi.list();
+      expect(request).toHaveBeenCalledWith('/notifications/me/push/preferences');
+    } finally { config.appOwnership = 'standalone'; }
+  });
+  it('blocks native push in Expo Go even when legacy appOwnership is null', async () => {
+    const config = Constants as unknown as { appOwnership: string | null };
+    config.appOwnership = null;
+    (isRunningInExpoGo as jest.Mock).mockReturnValue(true);
+    try {
+      await expect(pushApi.set('CHAT', { enabled: true, timezone: 'Asia/Ho_Chi_Minh',
+        quietHoursStart: null, quietHoursEnd: null })).rejects.toThrow('Expo Go');
+      expect(Notifications.getPermissionsAsync).not.toHaveBeenCalled();
       expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
       expect(request).not.toHaveBeenCalled();
       await pushApi.list();

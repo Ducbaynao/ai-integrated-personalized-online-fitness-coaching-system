@@ -17,6 +17,7 @@ jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-file-system', () => ({ Paths: { cache: {} }, File: jest.fn().mockImplementation(() => ({ delete: mockDeletePicked })) }));
 jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 jest.mock('@/services/chatApi', () => ({ chatApi: {
+  openCurrent: jest.fn(),
   conversations: jest.fn(), conversation: jest.fn(), messages: jest.fn(), send: jest.fn(),
   sendLinked: jest.fn(), openLinked: jest.fn(),
   sendAttachment: jest.fn(), attachmentContent: jest.fn(),
@@ -88,9 +89,15 @@ describe('B08 chat screens', () => {
       deliveredAt: null, readAt: null }], page: 0, size: 30, hasMore: false });
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.accessibilityState.expanded).toBe(false);
+    renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.accessibilityState.expanded).toBe(true);
     expect(tree.root.findByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toBeTruthy();
     expect(chatApi.receipt).toHaveBeenCalledWith('message-1', 'DELIVERED', expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect((chatApi.receipt as jest.Mock).mock.calls.some(call => call[0] === 'message-1' && call[1] === 'READ')).toBe(false);
+    renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
   });
 
   it('shows an unavailable linked resource without a navigation action', async () => {
@@ -221,6 +228,14 @@ describe('B08 chat screens', () => {
     renderer.act(() => tree.unmount());
     finish({ canceled: false, assets: [{ uri: 'file:///private/cache/DocumentPicker/late.pdf', name: 'late.pdf', mimeType: 'application/pdf', size: 42 }] }); await settle();
     expect(chatApi.sendAttachment).not.toHaveBeenCalled(); expect(mockDeletePicked).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes camera, album and inline plus tray in a new coaching conversation', () => {
+    const tree = render(<ConversationScreen studentId="student-1" expectedCoachingPeriodId="period-A" />);
+    expect(tree.root.findByProps({ testID: 'chat-camera-button' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'chat-album-button' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'chat-plus-button' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Ghi tin nhắn âm thanh' })).toHaveLength(0);
   });
 
 });

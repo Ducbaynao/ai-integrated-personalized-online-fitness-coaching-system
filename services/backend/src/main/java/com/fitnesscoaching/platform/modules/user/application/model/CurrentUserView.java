@@ -21,8 +21,28 @@ public record CurrentUserView(
         List<String> roles,
         List<String> permissions,
         UserCapabilitiesView capabilities,
-        UserSettingsView settings
+        UserSettingsView settings,
+        UUID avatarMediaId
 ) {
+    public CurrentUserView(
+            UUID id,
+            String email,
+            String displayName,
+            AccountStatus status,
+            String preferredLocale,
+            String timezone,
+            Instant emailVerifiedAt,
+            Instant createdAt,
+            String phoneNumber,
+            List<String> roles,
+            List<String> permissions,
+            UserCapabilitiesView capabilities,
+            UserSettingsView settings
+    ) {
+        this(id, email, displayName, status, preferredLocale, timezone, emailVerifiedAt, createdAt,
+                phoneNumber, roles, permissions, capabilities, settings, null);
+    }
+
     public CurrentUserView {
         if (roles == null) {
             roles = Collections.emptyList();

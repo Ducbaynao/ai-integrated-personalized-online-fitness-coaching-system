@@ -12,11 +12,15 @@ import { measurementApi } from "@/services/measurementApi";
 import { createCommandKey } from "@/services/coachingApi";
 import type { Measurement } from "@/types/measurement";
 import { SnapshotSections } from "./ChatContentCard";
+import { TemplateSharePicker } from './TemplateSharePicker';
 
-export function ChatSharePicker({
+export function ChatSharePicker(props: React.ComponentProps<typeof MeasurementSharePicker>) {
+  return props.kind === 'PLAN' ? <TemplateSharePicker {...props} /> : <MeasurementSharePicker {...props} />;
+}
+
+function MeasurementSharePicker({
   target,
   recipient,
-  kind,
   timezone,
   done,
   onSending,
@@ -31,10 +35,7 @@ export function ChatSharePicker({
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: timezone }).format(
     new Date(),
   );
-  const [from, setFrom] = useState(today),
-    [until, setUntil] = useState(today),
-    [workouts, setWorkouts] = useState(false),
-    [meals, setMeals] = useState(false);
+  const [from, setFrom] = useState(today);
   const [rows, setRows] = useState<Measurement[]>([]),
     [selected, setSelected] = useState<string[]>([]),
     [next, setNext] = useState<number | null>(0);
@@ -88,10 +89,7 @@ export function ChatSharePicker({
     });
   const build = () =>
     perform(async () => {
-      const selection: Selection =
-        kind === "PLAN"
-          ? { kind, from, until, timezone, workouts, meals }
-          : { kind, timezone, measurements: selected };
+      const selection: Selection = { kind: 'METRICS', timezone, measurements: selected };
       const view = await contentApi.preview({ ...target, live }, selection);
       if (live()) setPreview({ view, selection, key: createCommandKey() });
     });
@@ -134,7 +132,7 @@ export function ChatSharePicker({
         <>
           <SnapshotSections snapshot={preview.view.snapshot} />
           <AppButton
-            label={uncertain ? "Thử gửi lại" : kind === "PLAN" ? "Gửi lịch" : "Xác nhận chia sẻ"}
+            label={uncertain ? "Thử gửi lại" : "Xác nhận chia sẻ"}
             disabled={busy}
             onPress={() => void confirm()}
           />
@@ -149,7 +147,7 @@ export function ChatSharePicker({
         </>
       ) : (
         <>
-          <Text>{kind === "PLAN" ? "Từ ngày" : "Ngày đo"} (YYYY-MM-DD)</Text>
+          <Text>Ngày đo (YYYY-MM-DD)</Text>
           <TextInput
             accessibilityLabel="Ngày bắt đầu hoặc ngày đo"
             value={from}
@@ -162,29 +160,7 @@ export function ChatSharePicker({
             }}
             style={{ padding: 10, borderWidth: 1 }}
           />
-          {kind === "PLAN" ? (
-            <>
-              <Text>Đến ngày · tối đa 7 ngày</Text>
-              <TextInput
-                accessibilityLabel="Đến ngày"
-                value={until}
-                editable={!busy}
-                onChangeText={setUntil}
-                style={{ padding: 10, borderWidth: 1 }}
-              />
-              <AppButton
-                label={(workouts ? "✓ " : "") + "Lịch tập"}
-                disabled={busy}
-                onPress={() => setWorkouts(!workouts)}
-              />
-              <AppButton
-                label={(meals ? "✓ " : "") + "Bữa ăn"}
-                disabled={busy}
-                onPress={() => setMeals(!meals)}
-              />
-            </>
-          ) : (
-            <>
+          <>
               {next !== null ? (
                 <AppButton
                   label={next ? "Tải thêm lần đo" : "Tải lần đo trong ngày"}
@@ -205,13 +181,12 @@ export function ChatSharePicker({
                   onPress={() => toggle(m.id)}
                 />
               ))}
-            </>
-          )}
+          </>
           <AppButton
             label="Xem trước"
             disabled={
               busy ||
-              (kind === "PLAN" ? !(workouts || meals) : !selected.length)
+              !selected.length
             }
             onPress={() => void build()}
           />

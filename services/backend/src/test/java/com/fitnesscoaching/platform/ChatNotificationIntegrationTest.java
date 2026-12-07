@@ -466,6 +466,46 @@ class ChatNotificationIntegrationTest {
                 Integer.class, student)).isZero();
     }
 
+    @Test void erasureBlocksSendersMediaReadWhilePendingAndPreservesOtherPartysAttachment() {
+        UUID student = student(), trainer = trainer();
+        activate(student, trainer);
+        byte[] studentPng = new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1};
+        byte[] trainerPng = new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 2};
+        when(storage.bucket()).thenReturn("private-chat-test");
+        ChatService.Message studentSent = chat.sendAttachment(student, student, "student-erase.png", "image/png",
+                studentPng, UUID.randomUUID());
+        ChatService.Message trainerKept = chat.sendAttachment(trainer, student, "trainer-keep.png", "image/png",
+                trainerPng, UUID.randomUUID());
+        String trainerObjectKey = jdbc.queryForObject("""
+                SELECT mf.object_key FROM fitness.media_files mf
+                JOIN fitness.message_attachments ma ON ma.media_id=mf.id WHERE ma.id=?
+                """, String.class, trainerKept.attachmentId());
+        when(storage.get(trainerObjectKey)).thenReturn(trainerPng);
+
+        byte[] secret = new byte[32];
+        new java.security.SecureRandom().nextBytes(secret);
+        String key = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+        var request = erasure.request(student, UUID.randomUUID(), key);
+
+        // Before worker runs (status = REQUESTED): sender attachment download is already blocked,
+        // while trainer's attachment remains intact and readable.
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.account_erasure_requests WHERE id=?",
+                String.class, request.id())).isEqualTo("REQUESTED");
+        assertThatThrownBy(() -> chat.download(trainer, studentSent.attachmentId()))
+                .isInstanceOf(ChatFailure.class).hasMessage("CHAT_ATTACHMENT_NOT_FOUND");
+        assertThatThrownBy(() -> chat.download(student, studentSent.attachmentId()))
+                .isInstanceOf(ChatFailure.class).hasMessage("CHAT_CONVERSATION_NOT_FOUND");
+        assertThat(chat.download(trainer, trainerKept.attachmentId()).bytes()).containsExactly(trainerPng);
+
+        assertThat(erasureWorker.processOne()).isTrue();
+        verify(storage, never()).deleteAndVerify("private-chat-test", trainerObjectKey);
+        assertThat(chat.download(trainer, trainerKept.attachmentId()).bytes()).containsExactly(trainerPng);
+        assertThat(jdbc.queryForObject("""
+                SELECT deleted_at FROM fitness.media_files mf
+                JOIN fitness.message_attachments ma ON ma.media_id=mf.id WHERE ma.id=?
+                """, java.sql.Timestamp.class, trainerKept.attachmentId())).isNull();
+    }
+
     @Test void legacyAttachmentWithoutVerifiedOwnerIsConcealedButNotPhysicallyDeleted() {
         UUID student = student(), trainer = trainer();
         activate(student, trainer);

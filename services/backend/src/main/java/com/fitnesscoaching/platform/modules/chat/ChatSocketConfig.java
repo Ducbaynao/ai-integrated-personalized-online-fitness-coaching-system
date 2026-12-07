@@ -44,11 +44,13 @@ public class ChatSocketConfig implements WebSocketConfigurer {
                     response.setStatusCode(HttpStatus.UNAUTHORIZED); return false;
                 }
                 try {
-                    UUID actor = UUID.fromString(decoder.decode(header.substring(7)).getSubject());
+                    var jwt = decoder.decode(header.substring(7));
+                    UUID actor = UUID.fromString(jwt.getSubject());
                     if (accounts.getAccountStatus(actor).orElse(null) != AccountStatus.ACTIVE) {
                         response.setStatusCode(HttpStatus.FORBIDDEN); return false;
                     }
                     attributes.put("actor", actor);
+                    if (jwt.getExpiresAt() != null) attributes.put("expiresAt", jwt.getExpiresAt());
                     return true;
                 } catch (RuntimeException invalid) {
                     response.setStatusCode(HttpStatus.UNAUTHORIZED); return false;

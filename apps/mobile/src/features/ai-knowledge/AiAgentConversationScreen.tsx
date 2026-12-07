@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -12,7 +12,9 @@ import {
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';
+import { useChatScroll } from '@/features/chat/useChatScroll';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
@@ -166,6 +168,9 @@ function AiAgentConversationInner({
     initialConversationId ?? null,
   );
   const [turns, setTurns] = useState<AiConversationTurn[]>([]);
+  const [turnsCursor, setTurnsCursor] = useState<string | null>(null);
+  const [hasMoreTurns, setHasMoreTurns] = useState(false);
+  const [loadingOlderTurns, setLoadingOlderTurns] = useState(false);
   const [input, setInput] = useState('');
   const [selectedImage, setSelectedImage] = useState<SelectedExerciseImage | null>(null);
   const [pickingImage, setPickingImage] = useState(false);
@@ -178,6 +183,9 @@ function AiAgentConversationInner({
   const [selectedConversationId, setSelectedConversationId] = useState(initialConversationId);
   const [showHistory, setShowHistory] = useState(false);
   const [conversations, setConversations] = useState<AiConversationSummary[]>([]);
+  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  const [hasMoreHistory, setHasMoreHistory] = useState(false);
+  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [listLoading, setListLoading] = useState(false);
   const [listFailed, setListFailed] = useState(false);
   const [listAttempt, setListAttempt] = useState(0);
@@ -190,23 +198,63 @@ function AiAgentConversationInner({
   } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const historyLoadAbortRef = useRef<AbortController | null>(null);
   const activeTurnRef = useRef<{ conversationId: string; turnId: string } | null>(null);
   const mountedRef = useRef(true);
+  const orderedTurnIds = useMemo(() => turns.map((turn) => turn.turnId), [turns]);
+  const {
+    scrollRef,
+    hasNewMessages,
+    onScroll,
+    onContentSizeChange,
+    scrollToBottom,
+    markLoadingOlder,
+  } = useChatScroll(orderedTurnIds);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort();
+      historyLoadAbortRef.current?.abort();
     };
   }, []);
+
+  const mergeTurnsChronological = (incoming: AiConversationTurn[], existing: AiConversationTurn[]) => {
+    const byId = new Map<string, AiConversationTurn>();
+    for (const item of existing) byId.set(item.turnId, item);
+    for (const item of incoming) byId.set(item.turnId, item);
+    return [...byId.values()].sort((a, b) => (a.turnIndex ?? 0) - (b.turnIndex ?? 0));
+  };
+
+  const mergeConversationsUnique = (existing: AiConversationSummary[], incoming: AiConversationSummary[]) => {
+    const byId = new Map<string, AiConversationSummary>();
+    for (const item of existing) byId.set(item.conversationId, item);
+    for (const item of incoming) byId.set(item.conversationId, item);
+    return [...byId.values()];
+  };
+
+  const filterScopedConversations = React.useCallback(
+    (items: AiConversationSummary[]) =>
+      items.filter((item) =>
+        effectiveActorRole === 'TRAINER'
+          ? item.actorRole === 'TRAINER' && item.subjectId === effectiveSubjectId
+          : item.actorRole === 'STUDENT' &&
+            (!item.subjectId || !currentUserId || item.subjectId === currentUserId),
+      ),
+    [effectiveActorRole, effectiveSubjectId, currentUserId],
+  );
 
   useEffect(() => {
     if (!selectedConversationId) return;
     const controller = new AbortController();
     void aiAgentApi.getConversation(selectedConversationId, controller.signal)
       .then((detail) => {
-        if (!controller.signal.aborted) setTurns(detail.turns);
+        if (!controller.signal.aborted) {
+          setTurns((prev) => mergeTurnsChronological(detail.turns, prev));
+          setTurnsCursor(detail.nextCursor ?? null);
+          setHasMoreTurns(Boolean(detail.hasMore));
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -223,29 +271,95 @@ function AiAgentConversationInner({
   useEffect(() => {
     if (!showHistory) return;
     const controller = new AbortController();
-    void aiAgentApi.listConversations(controller.signal)
-      .then((items) => {
+    const fetchPage = typeof aiAgentApi.listConversationsPage === 'function'
+      ? aiAgentApi.listConversationsPage({ signal: controller.signal })
+      : aiAgentApi.listConversations(controller.signal).then((items) => ({
+          items,
+          nextCursor: null,
+          hasMore: false,
+        }));
+    void fetchPage
+      .then((page) => {
         if (!controller.signal.aborted) {
-          setConversations(
-            items.filter((item) =>
-              effectiveActorRole === 'TRAINER'
-                ? item.actorRole === 'TRAINER' && item.subjectId === effectiveSubjectId
-                : item.actorRole === 'STUDENT' &&
-                  (!item.subjectId || !currentUserId || item.subjectId === currentUserId)
-            )
+          setConversations((prev) =>
+            mergeConversationsUnique(prev, filterScopedConversations(page.items)),
           );
+          setHistoryCursor(page.nextCursor ?? null);
+          setHasMoreHistory(Boolean(page.hasMore));
         }
       })
       .catch(() => { if (!controller.signal.aborted) setListFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setListLoading(false); });
     return () => controller.abort();
-  }, [showHistory, listAttempt, effectiveActorRole, effectiveSubjectId, currentUserId]);
+  }, [showHistory, listAttempt, filterScopedConversations]);
+
+  const loadOlderTurns = () => {
+    if (!selectedConversationId || !turnsCursor || loadingOlderTurns || !hasMoreTurns) return;
+    markLoadingOlder();
+    setLoadingOlderTurns(true);
+    historyLoadAbortRef.current?.abort();
+    const controller = new AbortController();
+    historyLoadAbortRef.current = controller;
+    void aiAgentApi.getConversation(selectedConversationId, {
+      cursor: turnsCursor,
+      signal: controller.signal,
+    })
+      .then((detail) => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setTurns((prev) => mergeTurnsChronological(detail.turns, prev));
+          setTurnsCursor(detail.nextCursor ?? null);
+          setHasMoreTurns(Boolean(detail.hasMore));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setError('Không thể tải thêm lượt cũ hơn. Vui lòng thử lại.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setLoadingOlderTurns(false);
+        }
+      });
+  };
+
+  const loadMoreConversations = () => {
+    if (!historyCursor || loadingMoreHistory || !hasMoreHistory) return;
+    setLoadingMoreHistory(true);
+    const controller = new AbortController();
+    historyLoadAbortRef.current?.abort();
+    historyLoadAbortRef.current = controller;
+    void aiAgentApi.listConversationsPage({ cursor: historyCursor, signal: controller.signal })
+      .then((page) => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setConversations((prev) =>
+            mergeConversationsUnique(prev, filterScopedConversations(page.items)),
+          );
+          setHistoryCursor(page.nextCursor ?? null);
+          setHasMoreHistory(Boolean(page.hasMore));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setListFailed(true);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setLoadingMoreHistory(false);
+        }
+      });
+  };
 
   const openConversation = (id?: string) => {
+    historyLoadAbortRef.current?.abort();
     setShowHistory(false);
     setSelectedConversationId(id);
     setConversationId(id ?? null);
     setTurns([]);
+    setTurnsCursor(null);
+    setHasMoreTurns(false);
+    setLoadingOlderTurns(false);
     setInput('');
     setSelectedImage(null);
     setUploadingImage(false);
@@ -377,9 +491,10 @@ function AiAgentConversationInner({
         ...(resolvedMediaId ? { mediaId: resolvedMediaId } : {}),
       });
       if (!mountedRef.current || controller.signal.aborted) return;
-      setTurns((prev) => [...prev.filter((item) => item.turnId !== turn.turnId), turn]);
+      setTurns((prev) => mergeTurnsChronological([turn], prev));
       setInput('');
       setSelectedImage(null);
+      scrollToBottom(true);
     } catch (err: unknown) {
       if (!mountedRef.current) return;
       if (
@@ -486,6 +601,8 @@ function AiAgentConversationInner({
               setListLoading(true);
               setListFailed(false);
               setConversations([]);
+              setHistoryCursor(null);
+              setHasMoreHistory(false);
               setShowHistory((value) => !value);
             }} style={styles.historyButton}>
             <Text style={[typography.caption, { color: theme.primary }]}>{showHistory ? 'Đóng lịch sử' : 'Lịch sử'}</Text>
@@ -497,7 +614,12 @@ function AiAgentConversationInner({
         </View>
       </View>
 
+      <View style={styles.messagesWrap}>
       <ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        onContentSizeChange={onContentSizeChange}
         style={styles.messages}
         contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}
       >
@@ -529,7 +651,33 @@ function AiAgentConversationInner({
                 <Text style={[typography.caption, { color: theme.textSecondary }]}>{new Date(item.updatedAt).toLocaleString('vi-VN')}</Text>
               </Pressable>
             ))}
+            {hasMoreHistory && (
+              <Pressable
+                testID="ai-history-load-more"
+                accessibilityRole="button"
+                disabled={loadingMoreHistory}
+                onPress={loadMoreConversations}
+                style={[styles.historyButton, { alignSelf: 'center' }]}
+              >
+                <Text style={[typography.caption, { color: theme.primary }]}>
+                  {loadingMoreHistory ? 'Đang tải thêm...' : 'Tải thêm hội thoại'}
+                </Text>
+              </Pressable>
+            )}
           </View>
+        )}
+        {hasMoreTurns && !loadingHistory && (
+          <Pressable
+            testID="ai-turns-load-older"
+            accessibilityRole="button"
+            disabled={loadingOlderTurns}
+            onPress={loadOlderTurns}
+            style={[styles.historyButton, { alignSelf: 'center' }]}
+          >
+            <Text style={[typography.caption, { color: theme.primary }]}>
+              {loadingOlderTurns ? 'Đang tải lượt cũ...' : 'Tải lượt cũ hơn'}
+            </Text>
+          </Pressable>
         )}
         {loadingHistory && <ActivityIndicator accessibilityLabel="Đang tải lịch sử hội thoại" color={theme.primary} />}
         {!loadingHistory && !historyFailed && turns.length === 0 && (
@@ -693,6 +841,18 @@ function AiAgentConversationInner({
           </View>
         )}
       </ScrollView>
+      {hasNewMessages && (
+        <Pressable
+          testID="ai-chat-scroll-to-bottom"
+          accessibilityRole="button"
+          accessibilityLabel="Cuộn xuống lượt mới nhất"
+          onPress={() => scrollToBottom(true)}
+          style={[styles.scrollBottomBtn, { backgroundColor: theme.primary }]}
+        >
+          <AppIcon name="down" color={theme.textOnPrimary} size={20} />
+        </Pressable>
+      )}
+      </View>
 
       {canAttachExerciseImage && selectedImage && (
         <View
@@ -802,7 +962,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  messagesWrap: { flex: 1, position: 'relative' },
   messages: { flex: 1 },
+  scrollBottomBtn: {
+    position: 'absolute',
+    right: 16,
+    bottom: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
   historyButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   historyItem: { minHeight: 44, padding: spacing.sm, borderWidth: 1, borderRadius: radius.md, gap: spacing.xs },
   userBubble: {

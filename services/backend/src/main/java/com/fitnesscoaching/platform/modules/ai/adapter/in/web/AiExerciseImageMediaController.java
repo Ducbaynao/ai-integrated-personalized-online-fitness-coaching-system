@@ -4,14 +4,19 @@ import com.fitnesscoaching.platform.common.exception.AiFeatureDisabledException;
 import com.fitnesscoaching.platform.common.exception.AiRunAccessDeniedException;
 import com.fitnesscoaching.platform.common.exception.AiRunValidationException;
 import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort;
+import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort.AuthorizedMediaBytes;
 import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort.UploadedExerciseImage;
+import com.fitnesscoaching.platform.modules.media.application.service.AiExerciseImageMediaService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -61,6 +66,29 @@ public class AiExerciseImageMediaController {
                 file.getOriginalFilename()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(uploaded);
+    }
+
+    @GetMapping("/exercise-images/{mediaId}/bytes")
+    public ResponseEntity<byte[]> downloadExerciseImageBytes(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID mediaId
+    ) {
+        UUID actorId = extractActorId(jwt);
+        ExerciseImageMediaPort mediaPort = mediaPortProvider.getIfAvailable();
+        if (mediaPort == null) {
+            throw new AiFeatureDisabledException("Exercise image media service is unavailable.");
+        }
+        AuthorizedMediaBytes loaded = mediaPort.loadCleanOwnedMediaBytes(
+                mediaId,
+                actorId,
+                ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE,
+                AiExerciseImageMediaService.MAX_FILE_SIZE
+        );
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(loaded.contentType()))
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(loaded.bytes());
     }
 
     private static UUID extractActorId(Jwt jwt) {

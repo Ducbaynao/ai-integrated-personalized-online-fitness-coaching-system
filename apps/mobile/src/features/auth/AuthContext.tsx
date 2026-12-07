@@ -17,7 +17,7 @@ import {
   RegistrationResponse,
   TokenPairResponse,
 } from '@/types/auth';
-import { ActiveCapability, resolveActiveCapability } from './routeGuard';
+import { ActiveCapability, resolveActiveCapability, resolveInitialCapability } from './routeGuard';
 
 export type AuthStatus =
   | 'INITIALIZING'
@@ -39,14 +39,6 @@ export interface AuthContextType {
   refreshUser: (preferredCapability?: ActiveCapability | null) => Promise<CurrentUserResponse>;
   setActiveCapability: (capability: ActiveCapability) => Promise<void>;
   retrySessionRestore: () => Promise<void>;
-}
-
-async function safeGetActiveCapability(): Promise<string | null> {
-  try {
-    return await capabilityStorage.getActiveCapability();
-  } catch {
-    return null;
-  }
 }
 
 async function safeSaveActiveCapability(
@@ -173,9 +165,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Capability persistence failure must never fail authentication or wipe valid tokens.
-    const persisted = await safeGetActiveCapability();
     if (!isCurrentRestore() || capabilityEpochRef.current !== startedCapabilityEpoch) return;
-    const resolved = resolveActiveCapability(currentUser, persisted);
+    const resolved = resolveInitialCapability(currentUser);
 
     if (
       currentUser.capabilities?.hasStudentProfile &&
@@ -219,14 +210,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new ApiError(401, 'Phiên đăng nhập đã thay đổi.');
     }
 
-    const persisted = await safeGetActiveCapability();
     if (
       sessionEpochRef.current !== startedSessionEpoch ||
       capabilityEpochRef.current !== startedCapabilityEpoch
     ) {
       throw new ApiError(401, 'Phiên đăng nhập hoặc vai trò đã thay đổi.');
     }
-    const resolved = resolveActiveCapability(tokenPair.user, persisted);
+    const resolved = resolveInitialCapability(tokenPair.user);
 
     if (
       tokenPair.user.capabilities?.hasStudentProfile &&
@@ -297,7 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(
-    async (preferredCapability?: ActiveCapability | null): Promise<CurrentUserResponse> => {
+    async (_preferredCapability?: ActiveCapability | null): Promise<CurrentUserResponse> => {
       const startedSessionEpoch = sessionEpochRef.current;
       const startedCapabilityEpoch = capabilityEpochRef.current;
       const startedUserId = userRef.current?.id ?? null;
@@ -315,14 +305,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new ApiError(401, 'Phiên đăng nhập hoặc vai trò đã thay đổi.');
       }
 
-      const targetCapability =
-        preferredCapability !== undefined
-          ? preferredCapability
-          : await safeGetActiveCapability();
-      if (isStaleRefresh()) {
-        throw new ApiError(401, 'Phiên đăng nhập hoặc vai trò đã thay đổi.');
-      }
-      const resolved = resolveActiveCapability(currentUser, targetCapability);
+      const resolved = resolveInitialCapability(currentUser);
 
       if (
         currentUser.capabilities?.hasStudentProfile &&
@@ -335,7 +318,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (startedUserId && startedUserId !== currentUser.id) {
+      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved) {
+        capabilityEpochRef.current += 1;
+        invalidateCapabilitySession?.();
         clearQueryCache();
       }
       userRef.current = currentUser;

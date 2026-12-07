@@ -19,8 +19,13 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -62,7 +67,11 @@ public class ChatService implements ChatOwnedExportQuery {
                           Long attachmentSize, String linkedResourceType, UUID linkedResourceId,
                           UUID linkedResourceParentId, boolean linkedResourceAvailable, String contentKind, boolean revoked) {}
     public record LinkedResource(String type, UUID resourceId, UUID parentId) {}
-    public record Page<T>(List<T> items, int page, int size, boolean hasMore) {}
+    public record Page<T>(List<T> items, int page, int size, boolean hasMore, String nextCursor) {
+        public Page(List<T> items, int page, int size, boolean hasMore) {
+            this(items, page, size, hasMore, null);
+        }
+    }
     public record Changed(UUID studentId, UUID trainerId, UUID periodId, UUID conversationId) {}
     private record Receipt(String hash, UUID messageId) {}
 
@@ -220,10 +229,16 @@ public class ChatService implements ChatOwnedExportQuery {
     }
 
     private Message visibleMessage(UUID actor, UUID student, UUID period, Message raw) {
+        return visibleMessage(actor, student, period, raw, null, null);
+    }
+
+    private Message visibleMessage(UUID actor, UUID student, UUID period, Message raw,
+                                   Conversation preloadedConversation, Boolean precomputedSendAllowed) {
         if (raw.linkedResourceType() == null) return raw;
-        Conversation conversation = conversationById(raw.conversationId());
+        Conversation conversation = preloadedConversation != null ? preloadedConversation : conversationById(raw.conversationId());
+        boolean sendAllowed = precomputedSendAllowed != null ? precomputedSendAllowed : withSendAllowed(actor, conversation).sendAllowed();
         boolean available = raw.linkedResourceId() != null && period.equals(conversation.coachingPeriodId())
-                && linkedAvailable(actor, student, conversation, raw);
+                && sendAllowed && linkedRecipientsCanRead(actor, student, conversation, raw);
         return new Message(raw.id(), raw.conversationId(), raw.senderId(), raw.body(), raw.status(), raw.sentAt(),
                 raw.deliveredAt(), raw.readAt(), raw.attachmentId(), raw.attachmentName(),
                 raw.attachmentContentType(), raw.attachmentSize(), raw.linkedResourceType(),
@@ -233,6 +248,10 @@ public class ChatService implements ChatOwnedExportQuery {
 
     private boolean linkedAvailable(UUID actor, UUID student, Conversation conversation, Message raw) {
         if (!withSendAllowed(actor, conversation).sendAllowed()) return false;
+        return linkedRecipientsCanRead(actor, student, conversation, raw);
+    }
+
+    private boolean linkedRecipientsCanRead(UUID actor, UUID student, Conversation conversation, Message raw) {
         UUID recipient = actor.equals(student) ? conversation.trainerId() : student;
         return canReadLinked(actor, student, conversation.coachingPeriodId(), raw.linkedResourceType(),
                     raw.linkedResourceId(), raw.linkedResourceParentId())
@@ -379,19 +398,38 @@ public class ChatService implements ChatOwnedExportQuery {
 
     @Transactional(readOnly = true)
     public Page<Conversation> conversations(UUID actor, int page, int size) {
+        return conversations(actor, page, size, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Conversation> conversations(UUID actor, int page, int size, String cursor) {
         validatePage(page, size);
+        TimestampUuidCursor parsedCursor = parseTimestampUuidCursor(cursor, null);
         requireAccount(actor);
-        List<Conversation> allowed = jdbc.query("""
-                SELECT id,coaching_period_id,student_id,trainer_id,created_at,updated_at
-                FROM fitness.conversations WHERE coaching_period_id IS NOT NULL
-                  AND (student_id=? OR trainer_id=?) ORDER BY updated_at DESC,id DESC
-                """, (rs, row) -> new Conversation(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
-                rs.getObject(3, UUID.class), rs.getObject(4, UUID.class),
-                rs.getTimestamp(5).toInstant(), rs.getTimestamp(6).toInstant(), false), actor, actor).stream()
-                .filter(row -> visible(actor, row)).toList();
-        int from = (int) Math.min((long) page * size, allowed.size());
-        int until = Math.min(from + size, allowed.size());
-        return new Page<>(allowed.subList(from, until).stream().map(row -> withSendAllowed(actor, row)).toList(), page, size, until < allowed.size());
+
+        boolean actorIsStudent = students.hasProfile(actor);
+        boolean actorIsTrainer = trainers.canCoach(actor);
+        if (!actorIsStudent && !actorIsTrainer) {
+            return new Page<>(List.of(), page, size, false, null);
+        }
+
+        List<UUID> trainerPeriods = actorIsTrainer
+                ? contexts.findCurrentHumanCoachPeriodIdsForTrainer(actor)
+                : List.of();
+        boolean includeTrainer = actorIsTrainer && !trainerPeriods.isEmpty();
+        if (!actorIsStudent && !includeTrainer) {
+            return new Page<>(List.of(), page, size, false, null);
+        }
+
+        List<Conversation> rawPage = queryVisibleConversationsPage(
+                actor, actorIsStudent, includeTrainer, trainerPeriods, parsedCursor, page, size + 1);
+        boolean more = rawPage.size() > size;
+        List<Conversation> pageRows = more ? rawPage.subList(0, size) : rawPage;
+        List<Conversation> enriched = enrichConversationsBatch(actor, pageRows);
+        String nextCursor = more && !enriched.isEmpty()
+                ? enriched.getLast().updatedAt() + "|" + enriched.getLast().id()
+                : null;
+        return new Page<>(enriched, page, size, more, nextCursor);
     }
 
     @Transactional(readOnly = true)
@@ -405,23 +443,44 @@ public class ChatService implements ChatOwnedExportQuery {
     // Linked message availability rechecks source authority under FOR SHARE.
     @Transactional
     public Page<Message> messages(UUID actor, UUID conversationId, int page, int size) {
+        return messages(actor, conversationId, page, size, null);
+    }
+
+    @Transactional
+    public Page<Message> messages(UUID actor, UUID conversationId, int page, int size, String cursor) {
         validatePage(page, size);
+        TimestampUuidCursor parsedCursor = parseTimestampUuidCursor(cursor, conversationId);
         Conversation conversation = detail(actor, conversationId);
-        List<Message> rows = jdbc.query("""
+
+        String baseSelect = """
                 SELECT m.id,m.conversation_id,m.sender_id,m.body,m.status::text,m.sent_at,
                        r.delivered_at,r.read_at,CASE WHEN mf.id IS NOT NULL THEN ma.id END,
                        mf.original_filename,mf.content_type,mf.size_bytes,
                        m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at
-                       FROM fitness.messages m
+                FROM fitness.messages m
                 LEFT JOIN fitness.message_read_receipts r ON r.message_id=m.id
                 LEFT JOIN fitness.message_attachments ma ON ma.message_id=m.id
                 LEFT JOIN fitness.media_files mf ON mf.id=ma.media_id AND mf.deleted_at IS NULL
-                WHERE m.conversation_id=? ORDER BY m.sent_at DESC,m.id DESC LIMIT ? OFFSET ?
-                """, (rs, row) -> mapMessage(rs), conversationId, size + 1, (long) page * size);
+                WHERE m.conversation_id=?
+                """;
+        List<Message> rows = parsedCursor != null
+                ? jdbc.query(baseSelect + " AND (m.sent_at,m.id)<(?,?) ORDER BY m.sent_at DESC,m.id DESC LIMIT ?",
+                        (rs, row) -> mapMessage(rs),
+                        conversationId, java.sql.Timestamp.from(parsedCursor.timestamp()), parsedCursor.id(), size + 1)
+                : jdbc.query(baseSelect + " ORDER BY m.sent_at DESC,m.id DESC LIMIT ? OFFSET ?",
+                        (rs, row) -> mapMessage(rs),
+                        conversationId, size + 1, (long) page * size);
+
         boolean more = rows.size() > size;
-        var visible = (more ? rows.subList(0, size) : rows).stream()
-                .map(row -> visibleMessage(actor, conversation.studentId(), conversation.coachingPeriodId(), row)).toList();
-        return new Page<>(visible, page, size, more);
+        List<Message> taken = more ? rows.subList(0, size) : rows;
+        var visible = taken.stream()
+                .map(row -> visibleMessage(actor, conversation.studentId(), conversation.coachingPeriodId(),
+                        row, conversation, conversation.sendAllowed()))
+                .toList();
+        String nextCursor = more && !visible.isEmpty()
+                ? conversationId + "|" + visible.getLast().sentAt() + "|" + visible.getLast().id()
+                : null;
+        return new Page<>(visible, page, size, more, nextCursor);
     }
 
     @Transactional
@@ -558,6 +617,152 @@ public class ChatService implements ChatOwnedExportQuery {
     private static void validatePage(int page, int size) {
         if (page < 0 || size < 1 || size > 50 || (long) page * size > Integer.MAX_VALUE)
             throw fail("VALIDATION_FAILED", 400);
+    }
+
+    private record TimestampUuidCursor(Instant timestamp, UUID id) {}
+
+    private static TimestampUuidCursor parseTimestampUuidCursor(String cursor, UUID expectedConversationId) {
+        if (cursor == null || cursor.isBlank()) {
+            return null;
+        }
+        String[] parts = cursor.split("\\|", -1);
+        try {
+            if (expectedConversationId == null) {
+                if (parts.length != 2) throw fail("VALIDATION_FAILED", 400);
+                return new TimestampUuidCursor(Instant.parse(parts[0]), UUID.fromString(parts[1]));
+            }
+            if (parts.length != 3 || !expectedConversationId.equals(UUID.fromString(parts[0]))) {
+                throw fail("VALIDATION_FAILED", 400);
+            }
+            return new TimestampUuidCursor(Instant.parse(parts[1]), UUID.fromString(parts[2]));
+        } catch (ChatFailure ex) {
+            throw ex;
+        } catch (RuntimeException ex) {
+            throw fail("VALIDATION_FAILED", 400);
+        }
+    }
+
+    private List<Conversation> queryVisibleConversationsPage(
+            UUID actor, boolean includeStudent, boolean includeTrainer, List<UUID> trainerPeriods,
+            TimestampUuidCursor cursor, int page, int fetchLimit
+    ) {
+        String cursorClause = cursor != null ? " AND (updated_at, id) < (?, ?)" : "";
+        String studentSql = """
+                SELECT id, coaching_period_id, student_id, trainer_id, created_at, updated_at
+                FROM fitness.conversations
+                WHERE coaching_period_id IS NOT NULL AND student_id = ?
+                """ + cursorClause;
+        String trainerSql = """
+                SELECT id, coaching_period_id, student_id, trainer_id, created_at, updated_at
+                FROM fitness.conversations
+                WHERE coaching_period_id = ANY(?) AND trainer_id = ?
+                """ + cursorClause;
+
+        List<Object> params = new ArrayList<>();
+        String sql;
+        if (includeStudent && includeTrainer) {
+            sql = "SELECT id, coaching_period_id, student_id, trainer_id, created_at, updated_at FROM (("
+                    + studentSql + " ORDER BY updated_at DESC, id DESC LIMIT ?"
+                    + ") UNION ALL ("
+                    + trainerSql + " ORDER BY updated_at DESC, id DESC LIMIT ?"
+                    + ")) combined ORDER BY updated_at DESC, id DESC LIMIT ?";
+            long branchLimit = cursor != null ? fetchLimit : (long) page * Math.max(1, fetchLimit - 1) + fetchLimit;
+            params.add(actor);
+            if (cursor != null) {
+                params.add(java.sql.Timestamp.from(cursor.timestamp()));
+                params.add(cursor.id());
+            }
+            params.add(branchLimit);
+            params.add(trainerPeriods.toArray(UUID[]::new));
+            params.add(actor);
+            if (cursor != null) {
+                params.add(java.sql.Timestamp.from(cursor.timestamp()));
+                params.add(cursor.id());
+            }
+            params.add(branchLimit);
+            if (cursor == null) {
+                sql += " OFFSET ?";
+                params.add(fetchLimit);
+                params.add((long) page * (fetchLimit - 1));
+            } else {
+                params.add(fetchLimit);
+            }
+        } else if (includeStudent) {
+            params.add(actor);
+            if (cursor != null) {
+                params.add(java.sql.Timestamp.from(cursor.timestamp()));
+                params.add(cursor.id());
+                sql = studentSql + " ORDER BY updated_at DESC, id DESC LIMIT ?";
+                params.add(fetchLimit);
+            } else {
+                sql = studentSql + " ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?";
+                params.add(fetchLimit);
+                params.add((long) page * (fetchLimit - 1));
+            }
+        } else {
+            params.add(trainerPeriods.toArray(UUID[]::new));
+            params.add(actor);
+            if (cursor != null) {
+                params.add(java.sql.Timestamp.from(cursor.timestamp()));
+                params.add(cursor.id());
+                sql = trainerSql + " ORDER BY updated_at DESC, id DESC LIMIT ?";
+                params.add(fetchLimit);
+            } else {
+                sql = trainerSql + " ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?";
+                params.add(fetchLimit);
+                params.add((long) page * (fetchLimit - 1));
+            }
+        }
+
+        return jdbc.query(sql, (rs, row) -> new Conversation(
+                rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                rs.getObject(3, UUID.class), rs.getObject(4, UUID.class),
+                rs.getTimestamp(5).toInstant(), rs.getTimestamp(6).toInstant(), false), params.toArray());
+    }
+
+    private List<Conversation> enrichConversationsBatch(UUID actor, List<Conversation> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> studentIds = new LinkedHashSet<>();
+        Set<UUID> trainerIds = new LinkedHashSet<>();
+        Set<UUID> userIds = new LinkedHashSet<>();
+        Set<UUID> peerIds = new LinkedHashSet<>();
+        for (Conversation row : rows) {
+            studentIds.add(row.studentId());
+            trainerIds.add(row.trainerId());
+            userIds.add(row.studentId());
+            userIds.add(row.trainerId());
+            peerIds.add(actor.equals(row.studentId()) ? row.trainerId() : row.studentId());
+        }
+
+        Map<UUID, CurrentCoachingContextQuery.CurrentCoachingContext> effectiveContexts =
+                contexts.findEffectiveContexts(studentIds);
+        Map<UUID, AccountStatus> accountStatuses = accounts.getAccountStatuses(userIds);
+        Map<UUID, SocialIdentityQuery.Person> peers = identities.persons(peerIds);
+        Set<UUID> studentsWithProfiles = students.usersWithProfiles(studentIds);
+        Map<UUID, Boolean> trainerEligibilities = trainers.canCoachAll(trainerIds);
+
+        List<Conversation> enriched = new ArrayList<>(rows.size());
+        for (Conversation row : rows) {
+            CurrentCoachingContextQuery.CurrentCoachingContext ctx = effectiveContexts.get(row.studentId());
+            boolean periodActive = ctx != null
+                    && ctx.mode() == CurrentCoachingContextQuery.Mode.HUMAN_COACH
+                    && row.coachingPeriodId().equals(ctx.periodId())
+                    && row.trainerId().equals(ctx.trainerId());
+            boolean allowed = periodActive
+                    && accountStatuses.get(row.studentId()) == AccountStatus.ACTIVE
+                    && accountStatuses.get(row.trainerId()) == AccountStatus.ACTIVE
+                    && studentsWithProfiles.contains(row.studentId())
+                    && Boolean.TRUE.equals(trainerEligibilities.get(row.trainerId()));
+            UUID peerId = actor.equals(row.studentId()) ? row.trainerId() : row.studentId();
+            SocialIdentityQuery.Person peer = peers.get(peerId);
+            String counterpartyName = peer != null ? peer.displayName() : "Người dùng";
+            enriched.add(new Conversation(
+                    row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
+                    row.createdAt(), row.updatedAt(), allowed, counterpartyName));
+        }
+        return List.copyOf(enriched);
     }
     private static ChatFailure fail(String code, int status) { return new ChatFailure(code, status); }
     private static String hash(String value) {

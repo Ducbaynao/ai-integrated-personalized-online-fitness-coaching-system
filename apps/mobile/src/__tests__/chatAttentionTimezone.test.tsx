@@ -139,6 +139,13 @@ function render(element: React.ReactElement) {
 async function settle() {
   await renderer.act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
 }
+function revealMessageTimes(tree: renderer.ReactTestRenderer) {
+  renderer.act(() => {
+    tree.root.findAll(node => typeof node.props.testID === 'string'
+      && node.props.testID.startsWith('message-bubble-')
+      && typeof node.props.onPress === 'function').forEach(node => node.props.onPress());
+  });
+}
 function unmountAll() {
   renderer.act(() => { trees.splice(0).forEach((tree) => tree.unmount()); });
   clients.splice(0).forEach((client) => client.clear());
@@ -174,6 +181,7 @@ async function renderInEveryZone(make: () => React.ReactElement): Promise<Record
     const tree = render(make());
     await settle();
     await settle(); // dependent queries (e.g. a linked resource, then its source) resolve one after another
+    revealMessageTimes(tree);
     expect(syntheticFaceOffenders(tree)).toEqual([]);
     out[zone] = visibleText(tree);
     unmountAll();
@@ -228,6 +236,7 @@ describe('Chat and notifications are independent of the device timezone', () => 
       for (const element of [<ChatInboxScreen key="i" />, <ConversationScreen key="c" conversationId="conversation-1" />, <NotificationsScreen key="n" />]) {
         const tree = render(element);
         await settle();
+        revealMessageTimes(tree);
         const text = visibleText(tree);
         expect(text).toContain(UNKNOWN);
         expect(text).not.toMatch(/Invalid Date|NaN/);
@@ -243,9 +252,10 @@ describe('Chat and notifications are independent of the device timezone', () => 
 
   async function openLinks(tree: renderer.ReactTestRenderer) {
     await settle();
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chia sẻ lịch hoặc chỉ số' }).props.onPress());
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Tệp PDF và tài nguyên huấn luyện' }).props.onPress());
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chia sẻ tài nguyên' }).props.onPress());
+    renderer.act(() => tree.root.findAll(node => node.props.accessibilityLabel === 'Đính kèm và chia sẻ'
+      && typeof node.props.onPress === 'function')[0].props.onPress());
+    renderer.act(() => tree.root.findAll(node => node.props.testID === 'plus-tile-resources'
+      && typeof node.props.onPress === 'function')[0].props.onPress());
     await settle();
   }
   const linkLabels = (tree: renderer.ReactTestRenderer) => tree.root

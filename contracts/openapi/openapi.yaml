@@ -79,6 +79,16 @@ tags:
     description: Scoped AI conversations, bounded tool execution and pending proposals with no autonomous domain application.
 
 paths:
+  /planner/templates:
+    $ref: './monthly-planner.yaml#/paths/templates'
+  /planner/templates/{id}:
+    $ref: './monthly-planner.yaml#/paths/template'
+  /planner/months/{month}:
+    $ref: './monthly-planner.yaml#/paths/month'
+  /planner/calendars:
+    $ref: './monthly-planner.yaml#/paths/calendars'
+  /planner/templates/{id}/apply:
+    $ref: './monthly-planner.yaml#/paths/apply'
   /social-chat/people:
     get:
       tags:
@@ -298,6 +308,11 @@ paths:
           minimum: 0
           maximum: 10000
           default: 0
+      - name: cursor
+        in: query
+        description: Optional keyset cursor (`updatedAt|threadId`) returned as nextCursor for loading older threads cleanly.
+        schema:
+          type: string
   /social-chat/threads/direct:
     post:
       tags:
@@ -474,6 +489,23 @@ paths:
         schema:
           type: string
           format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [commandKey, file]
+              properties:
+                commandKey:
+                  type: string
+                  format: uuid
+                file:
+                  type: string
+                  format: binary
+                caption:
+                  type: string
+                  maxLength: 4000
       responses:
         '201':
           description: Authorized result
@@ -495,28 +527,17 @@ paths:
           description: Content revoked
         '503':
           description: Temporary service or scanner failure
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-                commandKey:
-                  type: string
-                  format: uuid
-              required:
-              - file
-              - commandKey
   /chat-content/{channel}/{thread}/preview:
     post:
       tags:
       - Chat
       operationId: previewChatSnapshot
-      summary: Preview a selected subset of the sender’s own canonical plan (up to seven days) or measurements.
+      summary: Preview an owned 30-day library template, a legacy dated plan, or measurements.
+      description: >-
+        Current plan sharing uses templateId and templateVersion from the sender's planner library.
+        The backend reads the entire owned template and returns a version-3 immutable preview.
+        No date range, workout/meal subset, client-supplied template body, application to a calendar,
+        or recipient library access is involved. Legacy date-range selections remain supported for compatibility.
       security:
       - bearerAuth: []
       parameters:
@@ -1005,18 +1026,44 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/AIForbidden' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /ai/media/exercise-images/{mediaId}/bytes:
+    get:
+      tags: [AI Agent]
+      operationId: downloadAiExerciseImageBytes
+      summary: Download authenticated owner's clean exercise image bytes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Exercise image bytes
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /ai/conversations:
     get:
       tags: [AI Agent]
       operationId: listAiAgentConversations
       summary: List owned AI conversations still readable under current consent
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: cursor, in: query, schema: { type: string }, description: Optional keyset cursor (`updatedAt|conversationId`) from previous nextCursor. }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
       responses:
         '200':
-          description: Up to 50 currently readable conversation summaries
+          description: Cursor-paginated readable conversation summaries ordered by (updatedAt DESC, conversationId DESC)
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/AiAgentConversationSummary' } }
+              schema: { $ref: '#/components/schemas/AiAgentConversationPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/AIForbidden' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -1050,16 +1097,19 @@ paths:
     get:
       tags: [AI Agent]
       operationId: getAiAgentConversation
-      summary: Read conversation history after ownership and consent revalidation
+      summary: Read cursor-paginated conversation turns after ownership and consent revalidation
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: cursor, in: query, schema: { type: string }, description: Optional turn cursor (`conversationId|turnIndex`) from previous nextCursor to load older turns. }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
       responses:
         '200':
-          description: Conversation and ordered turns
+          description: Conversation metadata and ordered window of turns (newest window first, sorted ascending by turnIndex)
           content:
             application/json:
               schema:
                 type: object
-                required: [conversationId, actorRole, subjectId, title, status, turns]
+                required: [conversationId, actorRole, subjectId, title, status, turns, hasMore]
                 properties:
                   conversationId: { type: string, format: uuid }
                   actorRole: { type: string, enum: [STUDENT, TRAINER, ADMIN] }
@@ -1067,6 +1117,9 @@ paths:
                   title: { type: string }
                   status: { type: string, enum: [ACTIVE, ARCHIVED] }
                   turns: { type: array, items: { $ref: '#/components/schemas/AiAgentConversationTurn' } }
+                  nextCursor: { type: [string, 'null'] }
+                  hasMore: { type: boolean }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/AIForbidden' }
         '404': { description: Conversation not found }
@@ -1286,10 +1339,11 @@ paths:
       tags: [Chat]
       operationId: listChatConversations
       summary: List only conversations currently readable by the actor
-      description: Student retains their own old-period history; Trainer sees only the current effective period. No unauthorized count is returned.
+      description: Student retains their own old-period history; Trainer sees only the current effective period. No unauthorized count is returned. Supports keyset cursor (`updatedAt|conversationId`).
       parameters:
         - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string }, description: Optional keyset cursor (`updatedAt|conversationId`) from previous nextCursor. }
       responses:
         '200':
           description: Stable updatedAt DESC, conversationId DESC page
@@ -1311,11 +1365,12 @@ paths:
     get:
       tags: [Chat]
       operationId: listChatMessages
-      description: GET never marks messages READ. Reconnect always refetches this authoritative history.
+      description: GET never marks messages READ. Reconnect always refetches this authoritative history. Supports keyset cursor (`conversationId|sentAt|messageId`).
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
+        - { name: cursor, in: query, schema: { type: string }, description: Optional keyset cursor (`conversationId|sentAt|messageId`) from previous nextCursor. }
       responses:
         '200':
           description: Stable sentAt DESC, messageId DESC page
@@ -1440,7 +1495,7 @@ paths:
     get:
       tags: [Chat]
       operationId: connectChatUpdates
-      summary: Authenticated WebSocket upgrade for post-commit invalidation only
+      summary: Authenticated WebSocket upgrade for invalidation and ephemeral presence
       description: >-
         Native clients use the Bearer Authorization header. Browser clients offer fitness-chat.v1
         and auth.bearer.<access-token> in Sec-WebSocket-Protocol on this exact WebSocket upgrade only.
@@ -1449,8 +1504,18 @@ paths:
         Browser Origin must be in the configured CORS origin allowlist.
         Client sends SUBSCRIBE with conversationId
         or SUBSCRIBE_INBOX for authorized first-message/inbox invalidation;
-        server rechecks authority and sends only CHAT_UPDATED with conversationId after commit.
-        No message body or notification content is sent. On reconnect, fetch REST history.
+        server rechecks authority and sends CHAT_UPDATED with conversationId, SOCIAL_UPDATED,
+        or INBOX_UPDATED after commit. No message body or notification content is sent.
+        Foreground clients also send PRESENCE every 15 seconds; the response is
+        {type: PRESENCE, onlineUserIds: [UUID]}. The snapshot contains only currently accepted
+        friends and counterparties from the first 50 authorized, send-allowed coaching conversations.
+        Online requires an open socket, a heartbeat within 45 seconds, an unexpired access token,
+        and an ACTIVE account. Multiple devices keep a peer online while any fresh connection remains.
+        Presence is ephemeral and local to this backend process; it grants no chat or coaching authority.
+        Clients clear presence on background, disconnect, actor/session change, or 45 seconds without
+        a fresh snapshot. TOKEN_EXPIRED closes with code 1008 and that reason; clients refresh their
+        authorized REST reads and reconnect using the current access token. Other policy denials
+        clear the scoped cache without reconnecting. On reconnect, request a new presence snapshot.
       responses:
         '101': { description: WebSocket upgrade }
         '401': { $ref: '#/components/responses/Unauthenticated' }
@@ -3247,6 +3312,99 @@ paths:
         '503':
           description: Attachment storage unavailable before response commit. If failure occurs after streaming begins, the connection is aborted and the incomplete ZIP must be discarded.
 
+  /users/me/avatar:
+    get:
+      tags: [Current User]
+      operationId: getCurrentUserAvatar
+      summary: Download the authenticated User's private avatar image
+      responses:
+        '200':
+          description: Avatar binary image
+          headers:
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      tags: [Current User]
+      operationId: uploadCurrentUserAvatar
+      summary: Upload or replace the authenticated User's avatar image (JPG, PNG, WebP, max 2 MiB)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Uploaded avatar metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvatarUploadResponse'
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      tags: [Current User]
+      operationId: deleteCurrentUserAvatar
+      summary: Remove the authenticated User's avatar image
+      responses:
+        '204':
+          description: Avatar removed
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users/me/social-links:
+    get:
+      tags: [Current User]
+      operationId: getCurrentUserSocialLinks
+      summary: Get the authenticated User's own social contact links
+      responses:
+        '200':
+          description: Current social links projection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSocialLinksResponse'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Current User]
+      operationId: updateCurrentUserSocialLinks
+      summary: Replace the authenticated User's social contact links idempotently
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserSocialLinksRequest'
+      responses:
+        '200':
+          description: Updated social links
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSocialLinksResponse'
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /account-erasure-requests:
     post:
       tags: [Current User]
@@ -3562,6 +3720,19 @@ paths:
       tags: [Trainer Application]
       operationId: uploadTrainerVerificationDocument
       summary: Upload a verification document for trainer application
+      parameters:
+        - name: documentType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [VERIFICATION_DOCUMENT, ID_CARD_FRONT, ID_CARD_BACK, FACE_CAPTURE]
+        - name: collectionSessionId
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 64
       requestBody:
         required: true
         content:
@@ -3590,6 +3761,30 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '503':
           description: Service Unavailable - Storage or antivirus scanner is currently unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /trainer-applications/documents/{mediaId}/download:
+    get:
+      tags: [Trainer Application]
+      operationId: downloadOwnTrainerVerificationDocument
+      summary: Download own uploaded trainer verification document
+      parameters:
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Binary verification image/document
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AccountUnavailable' }
+        '404':
+          description: Document not found or not owned by user
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -7116,9 +7311,30 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MeasurementResponse' }
+    delete:
+      tags: [Measurements]
+      operationId: deleteMeasurement
+      summary: Void/reject a single active measurement preserving audit and history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Measurement rejected with audit trail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeasurementResponse' }
+        '403':
+          $ref: '#/components/responses/MeasurementForbidden'
+          description: Access denied
+        '404':
+          $ref: '#/components/responses/MeasurementNotFound'
+          description: Measurement not found
+        '409':
+          description: Measurement already deleted or superseded
         '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/MeasurementForbidden' }
-        '404': { $ref: '#/components/responses/MeasurementNotFound' }
 
   /measurements/{id}/correction:
     post:
@@ -8689,6 +8905,10 @@ components:
       - page
       - hasMore
       properties:
+        nextCursor:
+          type:
+          - string
+          - 'null'
         items:
           type: array
           items:
@@ -8795,7 +9015,11 @@ components:
           type: string
         version:
           type: integer
-          description: Version 2 adds structured plan days; historical version 1 retains display sections.
+          description: Version 3 adds an immutable 30-day library template. Version 2 has structured dated plan days; version 1 retains display sections.
+        template:
+          oneOf:
+          - $ref: './monthly-planner.yaml#/components/schemas/Template'
+          - type: 'null'
         days:
           type: array
           nullable: true
@@ -8837,7 +9061,19 @@ components:
       - sections
     ChatContentSelection:
       type: object
+      description: >-
+        For a complete 30-day library PLAN, supply templateId and templateVersion, omit from/until,
+        workouts/meals and measurements. The template must belong to the authenticated sender and
+        still match templateVersion during preview and send; changes return CHAT_SOURCE_CHANGED (409).
+        Other owners' template IDs return CHAT_SOURCE_UNAVAILABLE (404). Sent content stays frozen
+        after later source edits. Legacy date-range PLAN and selected METRICS remain compatible.
       properties:
+        templateId:
+          type: string
+          format: uuid
+        templateVersion:
+          type: integer
+          minimum: 1
         kind:
           type: string
           enum:
@@ -8998,6 +9234,14 @@ components:
       properties:
         left:
           type: boolean
+    AiAgentConversationPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor, hasMore]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AiAgentConversationSummary' } }
+        nextCursor: { type: [string, 'null'] }
+        hasMore: { type: boolean }
     AiAgentConversationSummary:
       type: object
       required: [conversationId, actorRole, subjectId, title, status, updatedAt]
@@ -9446,6 +9690,7 @@ components:
         page: { type: integer }
         size: { type: integer }
         hasMore: { type: boolean }
+        nextCursor: { type: [string, 'null'] }
     ChatMessagePage:
       type: object
       additionalProperties: false
@@ -9455,6 +9700,7 @@ components:
         page: { type: integer }
         size: { type: integer }
         hasMore: { type: boolean }
+        nextCursor: { type: [string, 'null'] }
     InAppNotification:
       type: object
       additionalProperties: false
@@ -12001,6 +12247,39 @@ components:
                   type: boolean
                   description: Derived from canonical coaching eligibility policy; requires active account, active TRAINER role, active profile, VERIFIED status, and ACTIVE activity status.
             settings: { $ref: '#/components/schemas/UserSettings' }
+            avatarMediaId: { type: [string, 'null'], format: uuid }
+
+    AvatarUploadResponse:
+      type: object
+      additionalProperties: false
+      required: [mediaId, contentType, sizeBytes, updatedAt]
+      properties:
+        mediaId: { type: string, format: uuid }
+        contentType: { type: string }
+        sizeBytes: { type: integer, format: int64, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+
+    UserSocialLinksResponse:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, format: int64, minimum: 0 }
+        zaloUrl: { type: [string, 'null'], maxLength: 512 }
+        facebookUrl: { type: [string, 'null'], maxLength: 512 }
+        instagramUrl: { type: [string, 'null'], maxLength: 512 }
+        updatedAt: { type: [string, 'null'], format: date-time }
+
+    UpdateUserSocialLinksRequest:
+      type: object
+      additionalProperties: false
+      required: [commandKey]
+      properties:
+        commandKey: { type: string, minLength: 1, maxLength: 120 }
+        expectedVersion: { type: [integer, 'null'], format: int64, minimum: 0 }
+        zaloUrl: { type: [string, 'null'], maxLength: 512 }
+        facebookUrl: { type: [string, 'null'], maxLength: 512 }
+        instagramUrl: { type: [string, 'null'], maxLength: 512 }
 
     AccountErasureRequest:
       type: object
@@ -12178,9 +12457,25 @@ components:
         documentMediaIds:
           type: array
           uniqueItems: true
-          description: Optional identifiers of media uploaded through an authorized media workflow.
+          maxItems: 5
+          description: Optional identifiers of media uploaded through /trainer-applications/documents (up to 5).
           items: { type: string, format: uuid }
         applicantNote: { type: [string, 'null'], maxLength: 2000 }
+        fullName: { type: [string, 'null'], maxLength: 80 }
+        dateOfBirth: { type: [string, 'null'], format: date }
+        gender: { $ref: '#/components/schemas/Gender' }
+        contactEmail: { type: [string, 'null'], format: email, maxLength: 160 }
+        contactPhone: { type: [string, 'null'], maxLength: 32 }
+        yearsExperience: { type: [number, 'null'], minimum: 0, maximum: 70 }
+        specialties: { type: [string, 'null'], maxLength: 300 }
+        bio: { type: [string, 'null'], maxLength: 2000 }
+        achievements: { type: [string, 'null'], maxLength: 2000 }
+        certificateTitle: { type: [string, 'null'], maxLength: 300 }
+        submissionKey: { type: [string, 'null'], maxLength: 64 }
+        idCardFrontMediaId: { type: [string, 'null'], format: uuid }
+        idCardBackMediaId: { type: [string, 'null'], format: uuid }
+        faceCaptureMediaId: { type: [string, 'null'], format: uuid }
+        collectionSessionId: { type: [string, 'null'], maxLength: 64 }
 
     TrainerApplicationResponse:
       type: object
@@ -12192,6 +12487,23 @@ components:
         submittedAt: { type: string, format: date-time }
         reviewedAt: { type: [string, 'null'], format: date-time }
         rejectionReason: { type: [string, 'null'] }
+        applicantNote: { type: [string, 'null'] }
+        fullName: { type: [string, 'null'] }
+        dateOfBirth: { type: [string, 'null'], format: date }
+        gender: { type: [string, 'null'] }
+        contactEmail: { type: [string, 'null'] }
+        contactPhone: { type: [string, 'null'] }
+        yearsExperience: { type: [number, 'null'] }
+        specialties: { type: [string, 'null'] }
+        bio: { type: [string, 'null'] }
+        achievements: { type: [string, 'null'] }
+        certificateTitle: { type: [string, 'null'] }
+        documentMediaIds:
+          type: array
+          items: { type: string, format: uuid }
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/TrainerDocumentUploadResponse' }
         updatedAt: { type: string, format: date-time }
 
     DecideTrainerApplicationRequest:
@@ -12240,12 +12552,25 @@ components:
         rejectionReason: { type: [string, 'null'] }
         reviewNotes: { type: [string, 'null'] }
         applicantNote: { type: [string, 'null'] }
+        fullName: { type: [string, 'null'] }
+        dateOfBirth: { type: [string, 'null'], format: date }
+        gender: { type: [string, 'null'] }
+        contactEmail: { type: [string, 'null'] }
+        contactPhone: { type: [string, 'null'] }
+        yearsExperience: { type: [number, 'null'] }
+        specialties: { type: [string, 'null'] }
+        bio: { type: [string, 'null'] }
+        achievements: { type: [string, 'null'] }
+        certificateTitle: { type: [string, 'null'] }
         certificateIds:
           type: array
           items: { type: string, format: uuid }
         documentMediaIds:
           type: array
           items: { type: string, format: uuid }
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/AdminTrainerDocumentResponse' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -12728,6 +13053,7 @@ components:
         contentType: { type: string }
         sizeBytes: { type: integer }
         scanStatus: { type: string }
+        documentType: { type: string }
         createdAt: { type: string, format: date-time }
 
     AdminTrainerDocumentResponse:
@@ -12739,6 +13065,7 @@ components:
         contentType: { type: string }
         sizeBytes: { type: integer }
         scanStatus: { type: string }
+        documentType: { type: string }
         downloadUrl: { type: string }
         createdAt: { type: string, format: date-time }
 

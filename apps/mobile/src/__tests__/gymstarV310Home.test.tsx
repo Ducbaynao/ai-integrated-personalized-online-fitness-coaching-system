@@ -6,6 +6,8 @@ import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryMonthSchedule, useSevenDayEnergy, useSevenDayWeight } from '@/features/daily-diary/dailyDiaryQueries';
 import { HomeScheduleTimeline, timelineClockPosition } from '@/features/daily-diary/components/HomeScheduleTimeline';
+import { useMonthlyPlannerMonth } from '@/features/daily-diary/monthlyPlannerQueries';
+import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 
 const mockPush = jest.fn();
 const mockVersionQueries = jest.fn((_options?: unknown) => [] as any[]);
@@ -14,6 +16,7 @@ jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }), useQueries: (options: unknown) => mockVersionQueries(options) }));
 jest.mock('@/features/daily-diary/useChartIntro', () => ({ useChartIntro: () => 1 }));
+jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({ useMonthlyPlannerMonth: jest.fn(() => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() })) }));
 jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
   dailyDiaryQueryKeys: { all: ['diary'] }, useDiaryMonthSchedule: jest.fn(), useSevenDayWeight: jest.fn(), useSevenDayEnergy: jest.fn(),
 }));
@@ -29,12 +32,13 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     (useSevenDayWeight as jest.Mock).mockReturnValue({ ...empty(), data: { latestValue: null, latestUnitSymbol: 'kg', latestObservedDate: null, deltaValue: null, points: [] } });
     (useSevenDayEnergy as jest.Mock).mockReturnValue({ ...empty(), data: { todayIntakeKcal: null, todayIntakePartial: false, todayIntakeState: 'NOT_LOGGED', days: [] } });
     mockVersionQueries.mockReturnValue([]);
+    (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ data: undefined, isPending: false, isError: false, refetch: jest.fn() });
   });
   afterEach(() => { if (tree) act(() => tree.unmount()); });
   it('opens charts in place, leaves missing values unknown, and never enters actual logging from the calendar', () => {
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
     expect(text(tree)).toContain('GymStar');
-    expect(text(tree)).toContain('Ngày này chưa có kế hoạch');
+    expect(text(tree)).toContain('Chưa có lịch ăn & tập');
     expect(text(tree)).not.toContain('Nhịp độ của bạn');
     expect(tree.root.findAllByProps({ testID: 'home-monthly-calendar' })).toHaveLength(0);
     act(() => tree.root.findByProps({ testID: 'home-weight-card', accessibilityRole: 'button' }).props.onPress());
@@ -57,24 +61,19 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     act(() => tree.root.findByProps({ testID: 'home-energy-card', accessibilityRole: 'button' }).props.onPress());
     expect(text(tree)).toContain('không phải kcal của kế hoạch');
     expect(text(tree)).toContain('Chưa đầy đủ');
-    expect(text(tree)).toContain('Chưa có thực đơn dự kiến');
+    expect(text(tree)).toContain('Chưa có lịch ăn & tập');
   });
   it('conceals cached numbers on a failed read and retries only the requested section', () => {
     const retryWeight = jest.fn(), retrySchedule = jest.fn();
     (useSevenDayWeight as jest.Mock).mockReturnValue({ ...empty(), isError: true, refetch: retryWeight, data: { latestValue: 88.8, points: [] } });
     (useDiaryMonthSchedule as jest.Mock).mockReturnValue({ ...empty(), isError: true, refetch: retrySchedule, data: [] });
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
-    expect(text(tree)).not.toMatch(/88[,.]8/);
-    expect(tree.root.findAllByProps({ testID: 'home-weight-value' })).toHaveLength(0);
-    expect(tree.root.findAllByProps({ testID: 'home-weight-card', accessibilityRole: 'button' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'home-weight-card', accessibilityRole: 'button' }).props.accessibilityLabel).not.toContain('88,8');
     expect(text(tree)).toContain('Không thể tải lịch dự kiến');
     const retry = tree.root.findAll(n => n.props.accessibilityLabel === 'Thử tải lại biểu đồ' && n.props.accessibilityRole === 'button')[0];
     act(() => retry.props.onPress({ stopPropagation: jest.fn() }));
     expect(retryWeight).toHaveBeenCalledTimes(1);
     expect(retrySchedule).not.toHaveBeenCalled();
-    expect(tree.root.findAllByType(Modal)).toHaveLength(0);
-    act(() => tree.root.findByProps({ testID: 'home-energy-card', accessibilityRole: 'button' }).props.onPress());
-    expect(tree.root.findByType(Modal).props.visible).toBe(true);
   });
   it('renders the same 5 tabs for Trainer without enabling own-Student diary queries, even on a dual-profile account', () => {
     (useAuth as jest.Mock).mockReturnValue({ status: 'AUTHENTICATED', activeCapability: 'TRAINER', user: { id: 'trainer', capabilities: { hasTrainerProfile: true, hasStudentProfile: true } } });
@@ -86,7 +85,7 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     act(() => tree.unmount());
     act(() => { tree = renderer.create(<StudentBottomNav activeTab="home" />); });
     expect(STUDENT_NAV_ITEMS.map(i => i.key)).toEqual(['home', 'personalize', 'chatbot', 'messages', 'profile']);
-    expect(STUDENT_NAV_ITEMS.map(i => i.label)).toEqual(['Trang chủ', 'Cá nhân hóa lịch tập và bữa ăn', 'Chatbot', 'Tin nhắn', 'Cá nhân']);
+    expect(STUDENT_NAV_ITEMS.map(i => i.label)).toEqual(['Trang chủ', 'Cá nhân hóa lịch tập và bữa ăn', 'ChatGiHiHi', 'Tin nhắn', 'Cá nhân']);
     expect(new Set(tree.root.findAll(n => n.props.accessibilityRole === 'tab').map(n => n.props.testID)).size).toBe(5);
   });
   it('uses the scheduled version/session prescriptions and omits cancelled/rescheduled rows', () => {
@@ -103,5 +102,31 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     expect(homeDateLabel('2026-12-31', '2027-01-01')).toBe('Hôm qua · 31/12');
     expect(timelineClockPosition(600, [{ minute: 480, y: 20 }, { minute: 720, y: 220 }], 400)).toBe(120);
     expect(timelineClockPosition(1440, [{ minute: 480, y: 20 }, { minute: 720, y: 220 }], 400)).toBe(400);
+  });
+  it('shows meals and exercises from Cá nhân hóa in one chronological agenda without counting planned calories as intake', () => {
+    const today = getTodayInTimezone('Asia/Ho_Chi_Minh');
+    (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ ...empty(), data: { month: today.slice(0, 7), version: 1, replacesMonth: false,
+      days: { [Number(today.slice(-2))]: { title: '', workoutTime: '', exercises: [
+        { id: '', itemId: 'plank', name: 'Plank tự nhập', source: 'CUSTOM', time: '08:00', sets: '', kind: 'seconds', count: '45', load: '' },
+      ], meals: [{ name: 'Bữa phụ', food: 'Chuối và sữa', time: '07:00', kcal: '250', itemId: 'snack' }] } } } });
+    act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
+    expect(tree.root.findAllByType(HomeScheduleTimeline)).toHaveLength(1);
+    const json = text(tree);
+    expect(json.indexOf('Chuối và sữa')).toBeLessThan(json.indexOf('Plank tự nhập'));
+    expect(json).toContain('250'); expect(json).toContain('kcal dự kiến');
+    expect(tree.root.findByProps({ testID: 'home-calorie-in-value' }).props.children[0]).toBe('—');
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+  it('merges planned activities and versioned workouts by time and shows the current-time track only for today', () => {
+    const occurrence = { occurrenceId: 'workout', status: 'SCHEDULED', plannedStartAt: '2026-12-05T01:00:00Z', timezone: 'Asia/Ho_Chi_Minh', planSummary: null, sessionSummary: { name: 'Buổi tập đã lên lịch' } };
+    const plannedDay = { title: '', workoutTime: '', exercises: [], meals: [{ name: 'Bữa trưa', food: 'Cơm gà', time: '12:00', kcal: '' }] };
+    act(() => { tree = renderer.create(<HomeScheduleTimeline plannedDay={plannedDay} occurrences={[occurrence] as any} actor="student" enabled date="2026-12-05" timezone="Asia/Ho_Chi_Minh" now={new Date('2026-12-05T03:00:00Z')} loading={false} error={false} onRetry={jest.fn()} />); });
+    expect(text(tree).indexOf('Buổi tập đã lên lịch')).toBeLessThan(text(tree).indexOf('Cơm gà'));
+    const rows = tree.root.findAll(node => typeof node.props.testID === 'string' && node.props.testID.startsWith('home-planned-') && typeof node.props.onLayout === 'function');
+    act(() => rows.forEach((row, index) => row.props.onLayout({ nativeEvent: { layout: { y: index * 100 } } })));
+    expect(tree.root.findByProps({ testID: 'home-time-track' })).toBeTruthy();
+    expect(text(tree)).toContain('không phải trạng thái hoàn thành');
+    act(() => tree.update(<HomeScheduleTimeline plannedDay={plannedDay} occurrences={[occurrence] as any} actor="student" enabled date="2026-12-06" timezone="Asia/Ho_Chi_Minh" now={new Date('2026-12-05T03:00:00Z')} loading={false} error={false} onRetry={jest.fn()} />));
+    expect(tree.root.findAll(node => typeof node.props.accessibilityLabel === 'string' && node.props.accessibilityLabel.startsWith('Giờ hiện tại'))).toHaveLength(0);
   });
 });

@@ -7,7 +7,6 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import type { NutritionDraftStore } from './components/DayNutritionLogger';
 import { useStudentTabShell } from './StudentTabShellContext';
 import { useAuth } from '@/features/auth/AuthContext';
-import { CapabilitySwitcher } from '@/components/CapabilitySwitcher';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import {
   STUDENT_BOTTOM_NAV_CLEARANCE,
@@ -57,10 +56,6 @@ export function LegacyDailyDiaryScreen() {
       });
     }
   }, [client, hasStudent, studentId]));
-  const isDualRole =
-    Boolean(user?.capabilities?.hasStudentProfile) &&
-    Boolean(user?.capabilities?.hasTrainerProfile);
-
   const diaryTimezone = resolveDiaryTimezone(user?.timezone);
   const todayKey = useMemo(() => getTodayInTimezone(diaryTimezone), [diaryTimezone]);
   const [initialYear, initialMonth] = useMemo(() => {
@@ -127,7 +122,6 @@ export function LegacyDailyDiaryScreen() {
         ]}
       >
         <View style={[styles.content, { maxWidth: layout.mobileContentMaxWidth }]}>
-          {isDualRole ? <CapabilitySwitcher /> : null}
 
           <View style={styles.header}>
             <View style={styles.headerText}>

@@ -14,8 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -35,6 +40,26 @@ public class UserRoleService implements UserRoleUseCase, UserRoleQuery, UserAcco
                 SELECT EXISTS(SELECT 1 FROM fitness.users u WHERE u.id=? AND u.status='ACTIVE'
                   AND NOT EXISTS(SELECT 1 FROM fitness.account_erasure_requests r WHERE r.user_id=u.id))
                 """, Boolean.class, userId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> activeUserIdsWithoutErasure(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Set.of();
+        }
+        UUID[] array = userIds.stream().filter(java.util.Objects::nonNull).distinct().toArray(UUID[]::new);
+        if (array.length == 0) {
+            return Set.of();
+        }
+        List<UUID> active = jdbcTemplate.query("""
+                SELECT u.id
+                FROM fitness.users u
+                WHERE u.id = ANY(?)
+                  AND u.status = 'ACTIVE'
+                  AND NOT EXISTS (SELECT 1 FROM fitness.account_erasure_requests r WHERE r.user_id = u.id)
+                """, (rs, rowNum) -> rs.getObject("id", UUID.class), (Object) array);
+        return new LinkedHashSet<>(active);
     }
 
     @Override
@@ -69,6 +94,31 @@ public class UserRoleService implements UserRoleUseCase, UserRoleQuery, UserAcco
         }
         String statusStr = results.get(0);
         return Optional.ofNullable(statusStr != null ? AccountStatus.valueOf(statusStr) : null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, AccountStatus> getAccountStatuses(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        UUID[] array = userIds.stream().filter(java.util.Objects::nonNull).distinct().toArray(UUID[]::new);
+        if (array.length == 0) {
+            return Map.of();
+        }
+        Map<UUID, AccountStatus> result = new LinkedHashMap<>();
+        jdbcTemplate.query(
+                "SELECT id, status FROM fitness.users WHERE id = ANY(?)",
+                rs -> {
+                    UUID id = rs.getObject("id", UUID.class);
+                    String s = rs.getString("status");
+                    if (s != null) {
+                        result.put(id, AccountStatus.valueOf(s));
+                    }
+                },
+                (Object) array
+        );
+        return result;
     }
 
     @Override
@@ -154,6 +204,27 @@ public class UserRoleService implements UserRoleUseCase, UserRoleQuery, UserAcco
         }
 
         return results.get(0) == null;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> usersWithActiveRole(Collection<UUID> userIds, String roleCode) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Set.of();
+        }
+        UUID[] array = userIds.stream().filter(java.util.Objects::nonNull).distinct().toArray(UUID[]::new);
+        if (array.length == 0) {
+            return Set.of();
+        }
+        List<UUID> matched = jdbcTemplate.query("""
+                SELECT DISTINCT ur.user_id
+                FROM fitness.user_roles ur
+                JOIN fitness.roles r ON r.id = ur.role_id
+                WHERE ur.user_id = ANY(?)
+                  AND r.code = ?
+                  AND ur.revoked_at IS NULL
+                """, (rs, rowNum) -> rs.getObject("user_id", UUID.class), array, roleCode);
+        return new LinkedHashSet<>(matched);
     }
 
     @Override

@@ -77,4 +77,14 @@ public class MeasurementController {
         MeasurementResponse response = measurementService.getMeasurementById(actorId, id);
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<MeasurementResponse> deleteMeasurement(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ) {
+        UUID actorId = UUID.fromString(jwt.getSubject());
+        MeasurementResponse response = measurementService.deleteMeasurement(actorId, id);
+        return ResponseEntity.ok(response);
+    }
 }

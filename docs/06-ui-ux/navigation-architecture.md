@@ -2,11 +2,17 @@
 
 > Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
-## GymStar 3.10 — checkpoint V310-01, 01/12/2026
+## Kho giáo án tháng — 04/12/2026
 
-Shell đã chốt, tiếp tục được reference hiện hành sử dụng, thay các bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend, không thêm hồ sơ Student cho Trainer. Trainer Home không mở dashboard riêng.
+Biểu tượng Kho giáo án ở header Cá nhân hóa điều hướng sang route stack `/(app)/planner-library` (hiển thị tiêu đề “Kho giáo án”, nút quay lại Cá nhân hóa và giữ nguyên danh sách mẫu riêng có nút Áp dụng). Chạm thanh mở lịch mẫu ngày 1–30 để sửa và lưu. Áp dụng thay lịch thiết kế ngày 1–30 của tháng hiện tại, giữ ngày 31 và các nhật ký đã ghi. Home đọc cùng lịch tháng. Các quy tắc mới thay trạng thái preview/disabled của kho trong checkpoint 3.10; xem [phạm vi, quyền và ranh giới lịch thực thi](../07-development/monthly-planner-library-20261204.md).
 
-Phụ thuộc API và giới hạn kiểm thử trong phần checkpoint01/12 sau đây được giữ theo mốc cũ, không là trạng thái runtime mới nhất.
+## Tự chọn giao diện khi đăng nhập — 04/12/2026
+
+Đăng nhập, khôi phục phiên và làm mới hồ sơ chọn giao diện từ capabilities do backend trả về: chỉ vào giao diện HLV khi có Trainer Profile và `canCoach=true` (Admin đã duyệt và còn đủ điều kiện hoạt động). Chưa đăng ký HLV, chưa nộp/chờ duyệt/bị từ chối hoặc bị đình chỉ dùng giao diện học viên nếu có Student Profile; thiếu Student Profile thì hoàn tất onboarding học viên, không tạo hồ sơ giả. Không dùng lựa chọn giao diện cũ trên máy. Chưa có hồ sơ tiếp tục chọn mục đích onboarding. Tab Home mở `TrainerHomeScreen` cho HLV đủ điều kiện và `StudentDailyDiaryHome` cho học viên, dùng chung shell năm tab. Không hiển thị nút đổi giao diện theo vai trò. Hồ sơ xác minh HLV vẫn mở được từ tài khoản học viên; làm mới hồ sơ sau Admin duyệt tự cập nhật giao diện. Backend tiếp tục kiểm quyền từng thao tác.
+
+## GymStar 3.10 — V310-01, 01/12/2026 (chưa QA duyệt)
+
+Mapping hiện hành của checkout này thay các danh sách bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend. Quy tắc tự chọn Home theo tư cách HLV ở trên thay cho việc dùng chung màn Home học viên.
 
 Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Các route ghi nhật ký/nutrition/workout giữ nguyên; `/diary` giữ màn ngày cũ, điểm vào UI còn chờ chủ dự án chốt. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
 

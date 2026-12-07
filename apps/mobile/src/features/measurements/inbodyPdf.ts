@@ -1,4 +1,4 @@
-import { PDFDocument, PDFFont, PDFPage, rgb } from 'pdf-lib';
+import { PDFDocument, PDFFont, PDFPage, rgb } from 'pdf-lib/cjs/index.js';
 import fontkit from '@pdf-lib/fontkit';
 import { inbodyFields } from './inbodySchema';
 import { SavedInbodyData } from './inbodySavedData';

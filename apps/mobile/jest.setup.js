@@ -50,9 +50,15 @@ jest.mock('react-native-gesture-handler', () => {
     const handlers = {};
     const chain = {
       runOnJS: () => chain,
-      enabled: () => chain,
+      enabled: (value) => { handlers.enabled = value; return chain; },
+      activateAfterLongPress: (ms) => { handlers.activateAfterLongPress = ms; return chain; },
+      maxPointers: (count) => { handlers.maxPointers = count; return chain; },
+      shouldCancelWhenOutside: (value) => { handlers.shouldCancelWhenOutside = value; return chain; },
       activeOffsetX: () => chain,
       failOffsetY: () => chain,
+      onBegin: (fn) => { handlers.onBegin = fn; return chain; },
+      onTouchesMove: (fn) => { handlers.onTouchesMove = fn; return chain; },
+      onTouchesCancelled: (fn) => { handlers.onTouchesCancelled = fn; return chain; },
       onStart: (fn) => { handlers.onStart = fn; return chain; },
       onUpdate: (fn) => { handlers.onUpdate = fn; return chain; },
       onEnd: (fn) => { handlers.onEnd = fn; return chain; },
@@ -66,5 +72,37 @@ jest.mock('react-native-gesture-handler', () => {
     GestureDetector: ({ gesture, children }) =>
       React.createElement(View, { testID: 'gesture-detector', __gesture: gesture }, children),
     Gesture: { Pan: makePan },
+  };
+});
+
+// Mock react-native-reanimated safely for Jest tests
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  return {
+    __esModule: true,
+    default: { View, Text },
+    View,
+    Text,
+    useSharedValue: (initial) => {
+      const ref = React.useRef(null);
+      if (!ref.current) {
+        const sv = {
+          value: initial,
+          set: (next) => {
+            sv.value = typeof next === 'function' ? next(sv.value) : next;
+          },
+          get: () => sv.value,
+        };
+        ref.current = sv;
+      }
+      return ref.current;
+    },
+    useAnimatedStyle: (updater) => updater(),
+    runOnJS: (fn) => fn,
+    Easing: { linear: (t) => t, out: (e) => e, cubic: (t) => t },
+    Keyframe: class Keyframe {
+      duration() { return this; }
+    },
   };
 });

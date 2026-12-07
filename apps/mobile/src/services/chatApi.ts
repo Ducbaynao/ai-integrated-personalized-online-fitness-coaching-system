@@ -1,6 +1,6 @@
 import { AuthSessionBinding, getAuthSessionBinding, downloadAuthenticated, request } from '@/services/apiClient';
 
-export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean };
+export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean; nextCursor?: string | null };
 export type ChatConversation = {
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
   createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyName?: string | null;
@@ -36,14 +36,16 @@ export const chatApi = {
   openCurrent(student: string, period: string, scope: ChatScope) {
     return request<ChatConversation>(`/chat/students/${encodeURIComponent(student)}/conversation?expectedCoachingPeriodId=${encodeURIComponent(period)}`, {method:'POST',...options(scope)});
   },
-  conversations(page = 0, scope?: ChatScope) {
-    return request<ChatPage<ChatConversation>>(`/chat/conversations?page=${page}&size=20`, options(scope));
+  conversations(page = 0, scope?: ChatScope, cursor?: string | null) {
+    const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+    return request<ChatPage<ChatConversation>>(`/chat/conversations?page=${page}&size=20${suffix}`, options(scope));
   },
   conversation(id: string) {
     return request<ChatConversation>(`/chat/conversations/${encodeURIComponent(id)}`);
   },
-  messages(id: string, page = 0) {
-    return request<ChatPage<ChatMessage>>(`/chat/conversations/${encodeURIComponent(id)}/messages?page=${page}&size=30`);
+  messages(id: string, page = 0, cursor?: string | null) {
+    const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+    return request<ChatPage<ChatMessage>>(`/chat/conversations/${encodeURIComponent(id)}/messages?page=${page}&size=30${suffix}`);
   },
   send(studentId: string, body: SendChatBody, scope?: ChatScope) {
     return request<ChatMessage>(`/chat/students/${encodeURIComponent(studentId)}/messages`, { method: 'POST', body, ...options(scope) });

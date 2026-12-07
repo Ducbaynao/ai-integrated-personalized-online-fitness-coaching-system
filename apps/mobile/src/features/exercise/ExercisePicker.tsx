@@ -15,6 +15,7 @@ export interface ExercisePickerProps {
   onConfirm: (exercise: ExerciseSummary) => void;
   onCancel: () => void;
   excludedExerciseIds?: readonly string[];
+  instantSelect?: boolean;
 }
 
 export function ExercisePicker({
@@ -23,6 +24,7 @@ export function ExercisePicker({
   onConfirm,
   onCancel,
   excludedExerciseIds = [],
+  instantSelect = false,
 }: ExercisePickerProps) {
   const isDark = useColorScheme() === 'dark';
   const colors = getSemanticColors(isDark);
@@ -30,7 +32,13 @@ export function ExercisePicker({
   const selectedIsExcluded = selectedExercise ? excludedIds.has(selectedExercise.id) : false;
 
   const selectExercise = (exercise: ExerciseSummary) => {
-    if (excludedIds.has(exercise.id) || exercise.id === selectedExercise?.id) return;
+    if (excludedIds.has(exercise.id)) return;
+    if (instantSelect) {
+      AccessibilityInfo.announceForAccessibility(`Đã chọn ${exercise.name}`);
+      onConfirm(exercise);
+      return;
+    }
+    if (exercise.id === selectedExercise?.id) return;
     onSelectionChange(exercise);
     AccessibilityInfo.announceForAccessibility(`Đã chọn ${exercise.name}`);
   };
@@ -78,11 +86,12 @@ export function ExercisePicker({
   return (
     <ExerciseCatalogContent
       title="Chọn bài tập"
-      subtitle="Tìm và chọn một bài tập để thêm vào kế hoạch."
-      backLabel="Hủy"
+      subtitle={instantSelect ? undefined : 'Tìm và chọn một bài tập để thêm vào kế hoạch.'}
+      backLabel={instantSelect ? 'Quay lại' : 'Hủy'}
+      headerMode={instantSelect ? 'compact-inline' : 'stacked'}
       onBack={onCancel}
       listExtraData={{ selectedExerciseId: selectedExercise?.id, excludedExerciseIds }}
-      bottomContent={renderActions}
+      bottomContent={instantSelect ? undefined : renderActions}
       renderExercise={(exercise, rowIsDark) => {
         const excluded = excludedIds.has(exercise.id);
         return (

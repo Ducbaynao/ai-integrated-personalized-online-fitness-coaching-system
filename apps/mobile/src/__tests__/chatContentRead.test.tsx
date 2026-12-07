@@ -44,3 +44,17 @@ it('an old failed save cannot overwrite a reopened viewer or keep the new viewer
  expect(JSON.stringify(tree.toJSON())).not.toContain('Chưa tải xuống được');
  expect(button('Tải ảnh').props.disabled).not.toBe(true);
 });
+
+it('keeps a sent library plan compact and opens its calendar only on tap',async()=>{
+ (contentApi.detail as jest.Mock).mockResolvedValue({kind:'PLAN',mime:null,sharedAt:d.sharedAt,durationMs:null,snapshot:{kind:'PLAN',timezone:'Asia/Ho_Chi_Minh',sections:[],version:3,template:{id:'library-template',name:'Giáo án 30 ngày',version:1,days:{}}}});
+ await act(async()=>{tree=renderer.create(<ChatContentCard target={target} id="plan-message" kind="PLAN" mine={false} onChange={jest.fn()}/>);});
+ expect(tree.root.findAllByProps({testID:'shared-template-calendar'})).toHaveLength(0);
+ await press('Xem lịch');
+ expect(tree.root.findAllByProps({testID:'shared-template-calendar'}).filter(node=>typeof node.type!=='function')).toHaveLength(1);
+ expect(JSON.stringify(tree.toJSON())).not.toContain('Kế hoạch · 30 ngày');
+ expect(JSON.stringify(tree.toJSON())).not.toContain('Chia sẻ lúc');
+ await press('Đóng Lịch được chia sẻ');
+ expect(tree.root.findAllByProps({testID:'shared-template-calendar'})).toHaveLength(0);
+ expect(button('Xem lịch')).toBeDefined();
+ expect(contentApi.bytes).not.toHaveBeenCalled();
+});

@@ -13,6 +13,8 @@ import org.springframework.web.socket.SubProtocolCapable;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -29,6 +31,7 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, UUID> subscriptions = new ConcurrentHashMap<>();
     private final Set<String> inboxSubscriptions = ConcurrentHashMap.newKeySet();
+    private final Map<String, Instant> heartbeats = new ConcurrentHashMap<>();
 
     public ChatUpdatesSocket(ChatService chat, InAppNotificationService notifications, ObjectMapper mapper, SocialChatService social) {
         this.chat = chat; this.notifications = notifications; this.mapper = mapper; this.social = social;
@@ -49,12 +52,54 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
     @Override public void afterConnectionEstablished(WebSocketSession session) { sessions.put(session.getId(), session); }
     @Override public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session.getId()); subscriptions.remove(session.getId()); inboxSubscriptions.remove(session.getId());
+        heartbeats.remove(session.getId());
+    }
+
+    Instant presenceNow() { return Instant.now(); }
+
+    /** Online means an authenticated foreground socket with a heartbeat in the last 45 seconds. */
+    private void presence(WebSocketSession viewer, UUID actor) throws IOException {
+        Instant now = presenceNow();
+        if (!social.active(actor) || expired(viewer, now)) throw new IllegalArgumentException();
+        heartbeats.put(viewer.getId(), now);
+        Set<UUID> allowed = new HashSet<>();
+        social.connections(actor).stream().filter(row -> "ACCEPTED".equals(row.status()))
+                .forEach(row -> allowed.add(row.person().id()));
+        // Active coaching conversations already enforce the participant and period authority.
+        for (var row : chat.conversations(actor, 0, 50).items()) {
+            if (row.sendAllowed()) allowed.add(actor.equals(row.studentId()) ? row.trainerId() : row.studentId());
+        }
+        Set<UUID> online = new HashSet<>();
+        for (var entry : sessions.entrySet()) {
+            Instant seen = heartbeats.get(entry.getKey());
+            var peer = entry.getValue();
+            UUID peerActor = (UUID) peer.getAttributes().get("actor");
+            if (seen != null && seen.isAfter(now.minusSeconds(45)) && peer.isOpen() && !expired(peer, now)
+                    && allowed.contains(peerActor) && social.active(peerActor)) online.add(peerActor);
+        }
+        synchronized (viewer) {
+            if (viewer.isOpen()) viewer.sendMessage(new TextMessage(mapper.writeValueAsString(
+                    Map.of("type", "PRESENCE", "onlineUserIds", online))));
+        }
+    }
+
+    private boolean expired(WebSocketSession session, Instant now) {
+        return session.getAttributes().get("expiresAt") instanceof Instant expiry && !expiry.isAfter(now);
     }
 
     @Override protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         UUID actor = (UUID) session.getAttributes().get("actor");
         try {
             var json = mapper.readTree(message.getPayload());
+            if ("PRESENCE".equals(json.path("type").asText())) {
+                if (expired(session, presenceNow()) && social.active(actor)) {
+                    heartbeats.remove(session.getId());
+                    session.close(new CloseStatus(1008, "TOKEN_EXPIRED"));
+                    return;
+                }
+                presence(session, actor);
+                return;
+            }
             if ("SUBSCRIBE_INBOX".equals(json.path("type").asText())) {
                 chat.conversations(actor, 0, 1);
                 inboxSubscriptions.add(session.getId());
@@ -67,6 +112,7 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
             subscriptions.put(session.getId(), conversation);
             session.sendMessage(new TextMessage("{\"type\":\"SUBSCRIBED\"}"));
         } catch (RuntimeException invalid) {
+            heartbeats.remove(session.getId());
             subscriptions.remove(session.getId());
             inboxSubscriptions.remove(session.getId());
             session.close(CloseStatus.POLICY_VIOLATION);

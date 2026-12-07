@@ -1,16 +1,20 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { Linking, Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import * as Picker from 'expo-image-picker';
 import { StudentPersonalScreen } from '@/features/student/StudentPersonalScreen';
 import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError, invalidateAuthSession, request } from '@/services/apiClient';
+import { userAvatarApi } from '@/services/userProfileMediaApi';
 const mockPush = jest.fn();
 const mockReact = React;
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useFocusEffect: jest.fn() }));
 jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQuery: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
-jest.mock('@/services/apiClient', () => ({ ...jest.requireActual('@/services/apiClient'), request: jest.fn() }));
+jest.mock('@/services/apiClient', () => ({ ...jest.requireActual('@/services/apiClient'), request: jest.fn(), downloadAuthenticated: jest.fn() }));
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 // Body mutation/scoping is covered separately in gymstarBodyScope and MetricRuler regressions.
 jest.mock('@/features/measurements/BodyMap', () => ({ BodyMap: () => null }));
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
@@ -99,5 +103,110 @@ describe('personal modal and retained hub', () => {
     act(() => { hubTree = renderer.create(<StudentProfileFooterHub />); });
     expect(hubTree.root.findByProps({ testID: 'logout-button' })).toBeTruthy();
     act(() => hubTree.unmount());
+  });
+
+  it('displays social links state, opens valid links, and saves edited social links via PUT /users/me/social-links', async () => {
+    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    (useQuery as jest.Mock).mockImplementation(({ queryKey }) => {
+      if (queryKey[0] === 'personal-profile') return { data: profile, refetch };
+      if (queryKey[0] === 'personal-social-links') {
+        return {
+          data: { version: 2, zaloUrl: 'https://zalo.me/0901234567', facebookUrl: null, instagramUrl: null, updatedAt: null },
+          refetch,
+        };
+      }
+      return { data: { title: 'Mục tiêu thật', status: 'PAUSED' }, refetch };
+    });
+
+    const root = mount();
+    const zaloBtn = root.findByProps({ testID: 'personal-social-zalo' });
+    const fbBtn = root.findByProps({ testID: 'personal-social-facebook' });
+    expect(zaloBtn.props.disabled).toBe(false);
+    expect(fbBtn.props.disabled).toBe(true);
+    await act(async () => { await zaloBtn.props.onPress(); });
+    expect(openSpy).toHaveBeenCalledWith('https://zalo.me/0901234567');
+    openSpy.mockRestore();
+
+    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    act(() => root.findByProps({ testID: 'personal-facebook' }).props.onChangeText('http://facebook.com/invalid'));
+    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
+    expect(root.findByProps({ testID: 'personal-save-error' }).props.children).toContain('Facebook');
+    expect(request).not.toHaveBeenCalled();
+
+    act(() => root.findByProps({ testID: 'personal-facebook' }).props.onChangeText('https://www.facebook.com/ngocanh'));
+    (request as jest.Mock).mockResolvedValueOnce({
+      version: 3,
+      zaloUrl: 'https://zalo.me/0901234567',
+      facebookUrl: 'https://www.facebook.com/ngocanh',
+      instagramUrl: null,
+      updatedAt: '2026-12-05T00:00:00Z',
+    });
+    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
+    expect(request).toHaveBeenCalledWith(
+      '/users/me/social-links',
+      expect.objectContaining({
+        method: 'PUT',
+        body: expect.objectContaining({
+          expectedVersion: 2,
+          zaloUrl: 'https://zalo.me/0901234567',
+          facebookUrl: 'https://www.facebook.com/ngocanh',
+          instagramUrl: null,
+        }),
+      }),
+    );
+  });
+
+  it('picks and uploads an avatar image when saving the profile editor', async () => {
+    const uploadSpy = jest.spyOn(userAvatarApi, 'uploadAvatar').mockResolvedValueOnce({
+      mediaId: 'media-1',
+      contentType: 'image/png',
+      sizeBytes: 1200,
+      updatedAt: '2026-12-05T00:00:00Z',
+    });
+    (Picker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///cache/avatar.png', fileName: 'avatar.png', mimeType: 'image/png', fileSize: 1200 }],
+    });
+
+    const root = mount();
+    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    await act(async () => { await root.findByProps({ testID: 'personal-avatar-pick' }).props.onPress(); });
+    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
+
+    expect(uploadSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ uri: 'file:///cache/avatar.png', mime: 'image/png', name: 'avatar.png' }),
+      expect.any(Function),
+    );
+    uploadSpy.mockRestore();
+  });
+
+  it('reflects real trainer application status on the coach card below BodyMap', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: {
+        id: 'student-a',
+        displayName: 'Ngọc Anh',
+        capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: false },
+      },
+      refreshUser,
+      logout,
+    });
+    (useQuery as jest.Mock).mockImplementation(({ queryKey }) => {
+      if (queryKey[0] === 'personal-profile') return { data: profile, refetch };
+      if (queryKey[0] === 'personal-trainer-profile') {
+        return { data: { verificationStatus: 'PENDING', activityStatus: 'ACTIVE' }, refetch };
+      }
+      return { data: { title: 'Mục tiêu thật', status: 'ACTIVE' }, refetch };
+    });
+    const root = mount();
+    const card = root.findByProps({ testID: 'personal-trainer-application' });
+    expect(card.props.accessibilityLabel).toContain('Đang chờ admin xét duyệt');
+    act(() => card.props.onPress());
+    expect(mockPush).toHaveBeenLastCalledWith('/coach-application');
+
+    const texts = root.findAllByType(Text).map(n => n.props.children);
+    expect(texts).not.toContain('HÀNH TRÌNH CỦA BẠN');
+    expect(texts).not.toContain('Học viên · Nhịp tập');
+    expect(texts).not.toContain('Thêm liên kết của bạn trong Chỉnh sửa');
+    expect(texts).toContain('Học viên');
   });
 });

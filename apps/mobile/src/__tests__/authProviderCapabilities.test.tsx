@@ -54,7 +54,8 @@ function TestConsumer() {
 describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
   const createMockUser = (
     hasStudentProfile: boolean,
-    hasTrainerProfile: boolean
+    hasTrainerProfile: boolean,
+    canCoach: boolean = hasTrainerProfile
   ): CurrentUserResponse => ({
     id: 'user-integration-1',
     email: 'integration@example.com',
@@ -73,7 +74,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     capabilities: {
       hasStudentProfile,
       hasTrainerProfile,
-      canCoach: false,
+      canCoach,
     },
     settings: {
       weekStartsOn: 1,
@@ -89,7 +90,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     await tokenStorage.saveTokens('valid-access-token', 'valid-refresh-token');
   });
 
-  it('1. Hydrates dual-role user with persisted STUDENT capability', async () => {
+  it('1. Hydrates dual-role user as TRAINER despite persisted STUDENT capability', async () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('STUDENT');
 
@@ -104,7 +105,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     const root = tree!.root;
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('AUTHENTICATED');
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
   });
 
   it('2. Hydrates dual-role user with persisted TRAINER capability', async () => {
@@ -125,7 +126,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
   });
 
-  it('3. Hydrates dual-role user with invalid persisted capability and falls back safely to STUDENT', async () => {
+  it('3. Hydrates dual-role user with invalid persisted capability and selects TRAINER from server profiles', async () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('UNKNOWN_VALUE');
 
@@ -140,14 +141,14 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     const root = tree!.root;
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('AUTHENTICATED');
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
-    // Storage is reconciled to STUDENT
+    // Storage is reconciled to TRAINER
     const persisted = await capabilityStorage.getActiveCapability();
-    expect(persisted).toBe('STUDENT');
+    expect(persisted).toBe('TRAINER');
   });
 
-  it('4. Cross-activation: Student-only -> creates Trainer -> refreshUser(TRAINER) activates and persists TRAINER', async () => {
+  it('4. Student becomes an approved Trainer: refresh selects and persists TRAINER', async () => {
     // Initial hydration: Student-only
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, false));
 
@@ -178,7 +179,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(persisted).toBe('TRAINER');
   });
 
-  it('5. Cross-activation: Trainer-only -> creates Student -> refreshUser(STUDENT) activates and persists STUDENT', async () => {
+  it('5. Trainer loses eligibility and gains a Student Profile: refresh selects STUDENT', async () => {
     // Initial hydration: Trainer-only
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(false, true));
 
@@ -195,7 +196,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
     // User creates Student Profile; subsequent getCurrentUser returns dual-role
-    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, false));
 
     // Call refreshUser('STUDENT')
     await renderer.act(async () => {
@@ -223,7 +224,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     });
 
     const root = tree!.root;
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
     // Switch to TRAINER
     await renderer.act(async () => {
@@ -270,8 +271,8 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     const root = tree!.root;
     // Status must still be AUTHENTICATED
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('AUTHENTICATED');
-    // Fallback capability resolves to STUDENT
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    // Initial capability resolves to TRAINER
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
     // Tokens must NOT be cleared because capability storage error is decoupled
     const tokens = await tokenStorage.getTokens();
@@ -321,7 +322,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     // User status and capability fallback correctly
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('AUTHENTICATED');
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
     // Tokens saved by login remain intact and untouched
     const tokens = await tokenStorage.getTokens();
@@ -381,7 +382,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     });
 
     const root = tree!.root;
-    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
     // Switch to TRAINER with save rejection
     jest
@@ -451,5 +452,26 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('UNAUTHENTICATED');
     expect(root.findByProps({ testID: 'session-notice' }).props.children).not.toBe('NONE');
     expect(await tokenStorage.getTokens()).toBeNull();
+  });
+
+  it('keeps an unapproved trainer in Student UI despite a saved Trainer choice, then updates after approval', async () => {
+    await capabilityStorage.saveActiveCapability('TRAINER');
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, false));
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => {
+      tree = renderer.create(<AuthProvider><TestConsumer /></AuthProvider>);
+    });
+    expect(tree.root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, true));
+    await renderer.act(async () => {
+      await tree.root.findByProps({ testID: 'refresh-as-student' }).props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, false));
+    await renderer.act(async () => {
+      await tree.root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    await renderer.act(async () => tree.unmount());
   });
 });

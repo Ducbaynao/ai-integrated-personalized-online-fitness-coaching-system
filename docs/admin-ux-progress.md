@@ -16,6 +16,10 @@ Xử lý tiếp trên PR #221 (`codex/gymstar-admin-followup-218-20261206`) sau 
   - *Gap giữ nguyên:* Các ca Browser cần `page.route` (response correction đến muộn, readback error sau commit, upload mất mạng trước/sau 204) vẫn `NOT RUN` trên Browser theo giới hạn công cụ, đã có HTTP/unit evidence trước đó.
   - *Evidence lưu tại:* `C:\VScode\CodePTIT\Đồ Án Tốt Nghiệp\qa-reports\20261206-admin218-followup-fix`.
 
+- **Merge `origin/main` (`6be872c2`) — 07/12/2026:**
+  - Hợp nhất `origin/main` vào `codex/gymstar-admin-followup-218-20261206` bằng merge có chọn lọc (không rebase/force-push), giữ nguyên `apps/mobile`, `services/ai-service`, F06/chatbot/image-viewer của `main` và toàn bộ sửa đổi PR #221. Giải quyết conflict duy nhất tại [component-specifications.md](06-ui-ux/component-specifications.md) bằng cách giữ cả phần integration `07/12/2026` và phần follow-up `06/12/2026`.
+  - Sau merge: Admin Web `38` suites / `242` tests PASS (`0` skip); `lint:admin`, `typecheck`, `build:admin`, OpenAPI/14 AI schemas/22 contract tests, `validate:ux-docs` (18 files) và `git diff --check` đều PASS; backend compile + `TrainerApplicationControllerUnitTest`/`TrainerApplicationServiceUnitTest` (`49` tests) PASS. Browser Chrome + Edge CDP trên Vite `http://127.0.0.1:5176` (với CDP fixture API do `18787`/Docker `55432`/`19000`/`19310` đang tắt sau restart máy) xác nhận `/exercises` `1440/390`, `/trainer-applications` `1440/390` (`fullName` + search + `overflow: 0`), `/users` `1024` (`overflow: 0`) và `/data-corrections/new` đều PASS. Các ca Browser fault injection (`page.route`) giữ `NOT RUN`.
+
 ## Follow-up issue218 và đối soát164 — 06/12/2026
 
 Đợt được owner giao riêng: OBS01–04, QA còn thiếu và audit F06; không mở rộng toàn bộ Admin/Mobile. Fetch main `62edfac881f902b1355a9d8b331458df64bd78b2`, worktree mới `C:\Users\ADMIN\.codex\worktrees\gymstar-admin-followup-218-20261206\gymstar`, branch `codex/gymstar-admin-followup-218-20261206`. Bảo toàn checkout217 và nguồn dirty83tracked+39untracked ở HEAD6a9e3618; manifest hash/status/index trước/sau trong evidence. Danh mục31route/lịch sử bên dưới giữ nguyên.

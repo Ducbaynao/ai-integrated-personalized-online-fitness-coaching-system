@@ -1,7 +1,6 @@
 package com.fitnesscoaching.platform.modules.trainer.application.port.out;
 
 import com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplication;
-
 import com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationStatus;
 
 import java.time.Instant;
@@ -14,6 +13,8 @@ public interface TrainerApplicationPort {
     boolean hasActiveApplication(UUID trainerId);
 
     Optional<TrainerApplication> findCurrentByTrainerId(UUID trainerId);
+
+    Optional<TrainerApplication> findByTrainerIdAndSubmissionKey(UUID trainerId, String submissionKey);
 
     TrainerApplication save(TrainerApplication application);
 
@@ -67,5 +68,45 @@ public interface TrainerApplicationPort {
 
     Optional<com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentContent> findDocumentContent(UUID applicationId, UUID mediaId);
 
+    Optional<com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentContent> findOwnDocumentContent(UUID ownerUserId, UUID mediaId);
+
+    List<OwnedVerificationMediaMetadata> findOwnedVerificationMediaMetadata(UUID ownerUserId, List<UUID> mediaIds);
+
+    default void saveIdentityUploadSession(
+            UUID mediaId,
+            UUID trainerId,
+            String documentType,
+            String collectionSessionId,
+            int imageWidth,
+            int imageHeight,
+            Instant createdAt
+    ) {}
+
+    default List<IdentityUploadSessionRecord> findIdentityUploadSessions(UUID trainerId, List<UUID> mediaIds) {
+        return List.of();
+    }
+
+    void saveIdentityVerificationDocuments(UUID applicationId, UUID idCardFrontMediaId, UUID idCardBackMediaId, UUID faceCaptureMediaId, Instant createdAt);
+
+    default boolean hasAnyTrainerMediaReference(UUID mediaId) {
+        return true;
+    }
+
     List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerCertificateInfo> findCertificatesByApplicationId(UUID applicationId);
+
+    record OwnedVerificationMediaMetadata(
+            UUID id,
+            String contentType,
+            String scanStatus,
+            String checksumSha256
+    ) {}
+
+    record IdentityUploadSessionRecord(
+            UUID mediaId,
+            UUID trainerId,
+            String documentType,
+            String collectionSessionId,
+            int imageWidth,
+            int imageHeight
+    ) {}
 }

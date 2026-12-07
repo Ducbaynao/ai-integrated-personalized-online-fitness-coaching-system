@@ -11,6 +11,12 @@ import com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQue
 import com.fitnesscoaching.platform.modules.user.application.port.out.CoachingAuthorityQuery;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -34,6 +40,31 @@ public class TrainerEligibilityService implements TrainerCoachingEligibilityQuer
     @Override
     public boolean canCoach(UUID userId) {
         return getCoachingEligibility(userId).eligible();
+    }
+
+    @Override
+    public Map<UUID, Boolean> canCoachAll(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        List<UUID> distinct = userIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (distinct.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, AccountStatus> statuses = userAccountStatusQuery.getAccountStatuses(distinct);
+        Set<UUID> trainerRoles = userRoleQuery.usersWithActiveRole(distinct, "TRAINER");
+        Map<UUID, TrainerProfile> profiles = trainerProfilePort.findByUserIds(distinct);
+
+        Map<UUID, Boolean> result = new LinkedHashMap<>();
+        for (UUID id : distinct) {
+            boolean eligible = CoachingEligibility.evaluate(
+                    statuses.get(id),
+                    trainerRoles.contains(id),
+                    profiles.get(id)
+            ).eligible();
+            result.put(id, eligible);
+        }
+        return result;
     }
 
     @Override

@@ -780,4 +780,203 @@ class TrainerApplicationIntegrationTest {
                 "SELECT count(*) FROM fitness.trainer_applications WHERE trainer_id = ?", Integer.class, trainerId);
         assertThat(appCount).isZero();
     }
+
+    @Test
+    @DisplayName("Structured coach application preserves immutable snapshot, enforces idempotency key, and rejects invalid experience/age")
+    void structuredSnapshot_immutability_idempotency_andValidation() throws Exception {
+        UUID trainerId = createActiveUser("structured-coach@example.com");
+        assignRole(trainerId, "STUDENT");
+        assignRole(trainerId, "TRAINER");
+        createTrainerProfile(trainerId, "trainer-structured", TrainerVerificationStatus.NOT_SUBMITTED);
+        jdbcTemplate.update(
+                "INSERT INTO fitness.student_profiles (user_id, date_of_birth, gender, created_at, updated_at) VALUES (?, '2000-05-10', 'FEMALE', now(), now())",
+                trainerId
+        );
+        UUID mediaId = UUID.randomUUID();
+        jdbcTemplate.update(
+                """
+                INSERT INTO fitness.media_files (
+                    id, owner_user_id, storage_provider, bucket_name, object_key,
+                    original_filename, content_type, size_bytes, checksum_sha256,
+                    media_purpose, visibility, scan_status, created_at
+                ) VALUES (?, ?, 'S3', 'verification-docs', 'k/cert.pdf', 'nasm-pt.pdf', 'application/pdf', 2048, 'abc', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now())
+                """,
+                mediaId, trainerId
+        );
+        UUID frontId = UUID.randomUUID();
+        UUID backId = UUID.randomUUID();
+        UUID faceId = UUID.randomUUID();
+        jdbcTemplate.update(
+                """
+                INSERT INTO fitness.media_files (
+                    id, owner_user_id, storage_provider, bucket_name, object_key,
+                    original_filename, content_type, size_bytes, checksum_sha256,
+                    media_purpose, visibility, scan_status, created_at
+                ) VALUES
+                    (?, ?, 'S3', 'verification-docs', 'k/front.jpg', 'front.jpg', 'image/jpeg', 2048, 'hash-front', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now()),
+                    (?, ?, 'S3', 'verification-docs', 'k/back.jpg', 'back.jpg', 'image/jpeg', 2048, 'hash-back', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now()),
+                    (?, ?, 'S3', 'verification-docs', 'k/face.jpg', 'face.jpg', 'image/jpeg', 2048, 'hash-face', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now())
+                """,
+                frontId, trainerId, backId, trainerId, faceId, trainerId
+        );
+
+        String token = generateToken(trainerId, "structured-coach@example.com", List.of("STUDENT", "TRAINER"));
+
+        // Invalid: duplicate media IDs for identity slots must be rejected
+        mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Nguyen Ngoc Anh",
+                                  "dateOfBirth": "2000-05-10",
+                                  "gender": "FEMALE",
+                                  "contactEmail": "ngocanh.pt@example.com",
+                                  "contactPhone": "0901234567",
+                                  "yearsExperience": 3.5,
+                                  "idCardFrontMediaId": "%s",
+                                  "idCardBackMediaId": "%s",
+                                  "faceCaptureMediaId": "%s"
+                                }
+                                """.formatted(frontId, frontId, faceId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field", is("faceCaptureMediaId")));
+
+        // Invalid: yearsExperience exceeds computed age (age ~ 26, exp 30)
+        mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Nguyen Ngoc Anh",
+                                  "dateOfBirth": "2000-05-10",
+                                  "gender": "FEMALE",
+                                  "contactEmail": "ngocanh.pt@example.com",
+                                  "contactPhone": "0901234567",
+                                  "yearsExperience": 30,
+                                  "submissionKey": "retry-key-1"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field", is("yearsExperience")));
+
+        // Valid structured submission with 3 distinct identity images
+        String validBody = """
+                {
+                  "fullName": "Nguyen Ngoc Anh",
+                  "dateOfBirth": "2000-05-10",
+                  "gender": "FEMALE",
+                  "contactEmail": "ngocanh.pt@example.com",
+                  "contactPhone": "+84 901 234 567",
+                  "yearsExperience": 3.5,
+                  "specialties": "Tang co, giam mo",
+                  "bio": "Co 3.5 nam huan luyen ca nhan",
+                  "achievements": "Top 5 PT 2025",
+                  "idCardFrontMediaId": "%s",
+                  "idCardBackMediaId": "%s",
+                  "faceCaptureMediaId": "%s",
+                  "submissionKey": "retry-key-2"
+                }
+                """.formatted(frontId, backId, faceId);
+
+        MvcResult firstSubmit = mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fullName", is("Nguyen Ngoc Anh")))
+                .andExpect(jsonPath("$.gender", is("FEMALE")))
+                .andExpect(jsonPath("$.contactEmail", is("ngocanh.pt@example.com")))
+                .andExpect(jsonPath("$.yearsExperience", is(3.5)))
+                .andExpect(jsonPath("$.documents", hasSize(3)))
+                .andReturn();
+
+        String createdId = objectMapper.readTree(firstSubmit.getResponse().getContentAsString()).get("id").asText();
+
+        // Idempotent retry with same submissionKey must return the same application instead of 409
+        mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id", is(createdId)));
+
+        // Mutate user & student_profiles afterwards -> submitted trainer application snapshot remains immutable
+        jdbcTemplate.update("UPDATE fitness.users SET display_name = 'Changed Name Later', updated_at = now() WHERE id = ?", trainerId);
+        jdbcTemplate.update("UPDATE fitness.student_profiles SET gender = 'MALE', date_of_birth = '1995-01-01', updated_at = now() WHERE user_id = ?", trainerId);
+
+        mockMvc.perform(get("/api/v1/trainer-applications/me/current")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName", is("Nguyen Ngoc Anh")))
+                .andExpect(jsonPath("$.gender", is("FEMALE")))
+                .andExpect(jsonPath("$.dateOfBirth", is("2000-05-10")))
+                .andExpect(jsonPath("$.documents", hasSize(3)));
+
+        // Cross-user access to private verification media must be rejected
+        UUID otherUserId = createActiveUser("intruder-doc@example.com");
+        assignRole(otherUserId, "TRAINER");
+        String intruderToken = generateToken(otherUserId, "intruder-doc@example.com", List.of("TRAINER"));
+        mockMvc.perform(get("/api/v1/trainer-applications/documents/" + frontId + "/download")
+                        .header("Authorization", "Bearer " + intruderToken))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Collection session binding: rejects submission mixing identity images from different sessions")
+    void identityCollectionSessionMismatch_rejected() throws Exception {
+        UUID trainerId = createActiveUser("session-bind@example.com");
+        assignRole(trainerId, "STUDENT");
+        assignRole(trainerId, "TRAINER");
+        createTrainerProfile(trainerId, "trainer-sess-bind", TrainerVerificationStatus.NOT_SUBMITTED);
+
+        UUID frontId = UUID.randomUUID();
+        UUID backId = UUID.randomUUID();
+        UUID faceId = UUID.randomUUID();
+        jdbcTemplate.update(
+                """
+                INSERT INTO fitness.media_files (
+                    id, owner_user_id, storage_provider, bucket_name, object_key,
+                    original_filename, content_type, size_bytes, checksum_sha256,
+                    media_purpose, visibility, scan_status, created_at
+                ) VALUES
+                    (?, ?, 'S3', 'verification-docs', 'k/s-front.jpg', 'front.jpg', 'image/jpeg', 2048, 'sh1', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now()),
+                    (?, ?, 'S3', 'verification-docs', 'k/s-back.jpg', 'back.jpg', 'image/jpeg', 2048, 'sh2', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now()),
+                    (?, ?, 'S3', 'verification-docs', 'k/s-face.jpg', 'face.jpg', 'image/jpeg', 2048, 'sh3', 'VERIFICATION_DOCUMENT', 'PRIVATE', 'CLEAN', now())
+                """,
+                frontId, trainerId, backId, trainerId, faceId, trainerId
+        );
+        jdbcTemplate.update(
+                """
+                INSERT INTO fitness.trainer_identity_upload_sessions (
+                    media_id, trainer_id, document_type, collection_session_id, image_width, image_height, created_at
+                ) VALUES
+                    (?, ?, 'ID_CARD_FRONT', 'sess-1', 640, 480, now()),
+                    (?, ?, 'ID_CARD_BACK', 'sess-1', 640, 480, now()),
+                    (?, ?, 'FACE_CAPTURE', 'sess-2', 640, 480, now())
+                """,
+                frontId, trainerId, backId, trainerId, faceId, trainerId
+        );
+
+        String token = generateToken(trainerId, "session-bind@example.com", List.of("STUDENT", "TRAINER"));
+        mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Nguyen Ngoc Anh",
+                                  "dateOfBirth": "2000-05-10",
+                                  "gender": "FEMALE",
+                                  "contactEmail": "ngocanh.pt@example.com",
+                                  "contactPhone": "0901234567",
+                                  "yearsExperience": 2.0,
+                                  "idCardFrontMediaId": "%s",
+                                  "idCardBackMediaId": "%s",
+                                  "faceCaptureMediaId": "%s",
+                                  "collectionSessionId": "sess-1"
+                                }
+                                """.formatted(frontId, backId, faceId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].code", is("INVALID_COLLECTION_SESSION")));
+    }
 }

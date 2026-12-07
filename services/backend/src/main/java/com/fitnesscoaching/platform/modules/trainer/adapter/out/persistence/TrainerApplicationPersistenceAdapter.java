@@ -2,6 +2,7 @@ package com.fitnesscoaching.platform.modules.trainer.adapter.out.persistence;
 
 import com.fitnesscoaching.platform.modules.trainer.application.port.out.TrainerApplicationPort;
 import com.fitnesscoaching.platform.modules.trainer.domain.TrainerApplication;
+import com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentInfo;
 import com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -9,8 +10,11 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -21,6 +25,14 @@ import java.util.UUID;
 
 @Component
 public class TrainerApplicationPersistenceAdapter implements TrainerApplicationPort {
+
+    private static final String BASE_COLUMNS = """
+            id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
+            rejection_reason, review_notes, applicant_note,
+            full_name, date_of_birth, gender, contact_email, contact_phone,
+            years_experience, specialties, bio, achievements, certificate_title,
+            submission_key, created_at, updated_at
+            """;
 
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
@@ -58,6 +70,19 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
         String reviewNotes = rs.getString("review_notes");
         String applicantNote = rs.getString("applicant_note");
 
+        String fullName = rs.getString("full_name");
+        Date dobSql = rs.getDate("date_of_birth");
+        LocalDate dateOfBirth = dobSql != null ? dobSql.toLocalDate() : null;
+        String gender = rs.getString("gender");
+        String contactEmail = rs.getString("contact_email");
+        String contactPhone = rs.getString("contact_phone");
+        BigDecimal yearsExperience = rs.getBigDecimal("years_experience");
+        String specialties = rs.getString("specialties");
+        String bio = rs.getString("bio");
+        String achievements = rs.getString("achievements");
+        String certificateTitle = rs.getString("certificate_title");
+        String submissionKey = rs.getString("submission_key");
+
         Timestamp createdTs = rs.getTimestamp("created_at");
         Instant createdAt = createdTs != null ? createdTs.toInstant() : null;
 
@@ -74,6 +99,18 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                 rejectionReason,
                 reviewNotes,
                 applicantNote,
+                fullName,
+                dateOfBirth,
+                gender,
+                contactEmail,
+                contactPhone,
+                yearsExperience,
+                specialties,
+                bio,
+                achievements,
+                certificateTitle,
+                submissionKey,
+                Collections.emptyList(),
                 Collections.emptyList(),
                 Collections.emptyList(),
                 createdAt,
@@ -98,9 +135,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
 
     @Override
     public Optional<TrainerApplication> findCurrentByTrainerId(UUID trainerId) {
-        String sql = """
-                SELECT id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                       rejection_reason, review_notes, applicant_note, created_at, updated_at
+        String sql = "SELECT " + BASE_COLUMNS + """
                 FROM fitness.trainer_applications
                 WHERE trainer_id = ?
                 ORDER BY CASE WHEN status = 'PENDING'::fitness.trainer_verification_state THEN 0 ELSE 1 END,
@@ -118,10 +153,25 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     }
 
     @Override
+    public Optional<TrainerApplication> findByTrainerIdAndSubmissionKey(UUID trainerId, String submissionKey) {
+        if (trainerId == null || submissionKey == null || submissionKey.isBlank()) {
+            return Optional.empty();
+        }
+        String sql = "SELECT " + BASE_COLUMNS + """
+                FROM fitness.trainer_applications
+                WHERE trainer_id = ? AND submission_key = ?
+                LIMIT 1
+                """;
+        List<TrainerApplication> list = jdbcTemplate.query(sql, applicationRowMapper, trainerId, submissionKey);
+        if (list.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(populateAttachments(list.get(0)));
+    }
+
+    @Override
     public Optional<TrainerApplication> findById(UUID id) {
-        String sql = """
-                SELECT id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                       rejection_reason, review_notes, applicant_note, created_at, updated_at
+        String sql = "SELECT " + BASE_COLUMNS + """
                 FROM fitness.trainer_applications
                 WHERE id = ?
                 """;
@@ -134,9 +184,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
 
     @Override
     public Optional<TrainerApplication> findByIdForUpdate(UUID id) {
-        String sql = """
-                SELECT id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                       rejection_reason, review_notes, applicant_note, created_at, updated_at
+        String sql = "SELECT " + BASE_COLUMNS + """
                 FROM fitness.trainer_applications
                 WHERE id = ?
                 FOR UPDATE
@@ -153,9 +201,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
         String sql;
         List<TrainerApplication> apps;
         if (status != null) {
-            sql = """
-                    SELECT id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                           rejection_reason, review_notes, applicant_note, created_at, updated_at
+            sql = "SELECT " + BASE_COLUMNS + """
                     FROM fitness.trainer_applications
                     WHERE status = ?::fitness.trainer_verification_state
                     ORDER BY submitted_at ASC, id ASC
@@ -163,9 +209,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                     """;
             apps = jdbcTemplate.query(sql, applicationRowMapper, status.name(), limit, offset);
         } else {
-            sql = """
-                    SELECT id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                           rejection_reason, review_notes, applicant_note, created_at, updated_at
+            sql = "SELECT " + BASE_COLUMNS + """
                     FROM fitness.trainer_applications
                     ORDER BY submitted_at ASC, id ASC
                     LIMIT ? OFFSET ?
@@ -290,10 +334,16 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
         String insertAppSql = """
                 INSERT INTO fitness.trainer_applications (
                     id, trainer_id, status, submitted_at, reviewed_at, reviewed_by,
-                    rejection_reason, review_notes, applicant_note, created_at, updated_at
+                    rejection_reason, review_notes, applicant_note,
+                    full_name, date_of_birth, gender, contact_email, contact_phone,
+                    years_experience, specialties, bio, achievements, certificate_title,
+                    submission_key, created_at, updated_at
                 ) VALUES (
                     ?, ?, ?::fitness.trainer_verification_state, ?, ?, ?,
-                    ?, ?, ?, ?, ?
+                    ?, ?, ?,
+                    ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?,
+                    ?, ?, ?
                 )
                 """;
 
@@ -308,6 +358,17 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                 application.rejectionReason(),
                 application.reviewNotes(),
                 application.applicantNote(),
+                application.fullName(),
+                application.dateOfBirth() != null ? Date.valueOf(application.dateOfBirth()) : null,
+                application.gender(),
+                application.contactEmail(),
+                application.contactPhone(),
+                application.yearsExperience(),
+                application.specialties(),
+                application.bio(),
+                application.achievements(),
+                application.certificateTitle(),
+                application.submissionKey(),
                 Timestamp.from(application.createdAt()),
                 Timestamp.from(application.updatedAt())
         );
@@ -354,7 +415,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                 Timestamp.from(application.createdAt())
         );
 
-        return application;
+        return populateAttachments(application);
     }
 
     private List<TrainerApplication> populateAttachmentsBatch(List<TrainerApplication> apps) {
@@ -379,17 +440,31 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
         });
 
         String docSql = """
-                SELECT trainer_application_id, media_id
-                FROM fitness.trainer_verification_documents
-                WHERE trainer_application_id IN (:applicationIds)
-                ORDER BY media_id
+                SELECT tvd.trainer_application_id, mf.id, mf.original_filename, mf.content_type,
+                       mf.size_bytes, mf.scan_status, tvd.document_type, mf.created_at
+                FROM fitness.trainer_verification_documents tvd
+                JOIN fitness.media_files mf ON mf.id = tvd.media_id
+                WHERE tvd.trainer_application_id IN (:applicationIds)
+                  AND mf.deleted_at IS NULL
+                ORDER BY mf.created_at ASC, mf.id ASC
                 """;
         MapSqlParameterSource docParams = new MapSqlParameterSource("applicationIds", applicationIds);
-        Map<UUID, List<UUID>> docsByAppId = new HashMap<>();
+        Map<UUID, List<UUID>> docIdsByAppId = new HashMap<>();
+        Map<UUID, List<TrainerVerificationDocumentInfo>> docInfoByAppId = new HashMap<>();
         namedParameterJdbcTemplate.query(docSql, docParams, rs -> {
             UUID appId = (UUID) rs.getObject("trainer_application_id");
-            UUID mediaId = (UUID) rs.getObject("media_id");
-            docsByAppId.computeIfAbsent(appId, k -> new ArrayList<>()).add(mediaId);
+            UUID mediaId = (UUID) rs.getObject("id");
+            docIdsByAppId.computeIfAbsent(appId, k -> new ArrayList<>()).add(mediaId);
+            docInfoByAppId.computeIfAbsent(appId, k -> new ArrayList<>())
+                    .add(new TrainerVerificationDocumentInfo(
+                            mediaId,
+                            rs.getString("original_filename"),
+                            rs.getString("content_type"),
+                            rs.getLong("size_bytes"),
+                            rs.getString("scan_status"),
+                            rs.getString("document_type"),
+                            rs.getTimestamp("created_at").toInstant()
+                    ));
         });
 
         return apps.stream()
@@ -403,8 +478,20 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                         app.rejectionReason(),
                         app.reviewNotes(),
                         app.applicantNote(),
+                        app.fullName(),
+                        app.dateOfBirth(),
+                        app.gender(),
+                        app.contactEmail(),
+                        app.contactPhone(),
+                        app.yearsExperience(),
+                        app.specialties(),
+                        app.bio(),
+                        app.achievements(),
+                        app.certificateTitle(),
+                        app.submissionKey(),
                         certsByAppId.getOrDefault(app.id(), List.of()),
-                        docsByAppId.getOrDefault(app.id(), List.of()),
+                        docIdsByAppId.getOrDefault(app.id(), List.of()),
+                        docInfoByAppId.getOrDefault(app.id(), List.of()),
                         app.createdAt(),
                         app.updatedAt()
                 ))
@@ -414,6 +501,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     private TrainerApplication populateAttachments(TrainerApplication app) {
         List<UUID> certIds = loadCertificateIds(app.id());
         List<UUID> mediaIds = loadDocumentMediaIds(app.id());
+        List<TrainerVerificationDocumentInfo> docs = findDocumentsByApplicationId(app.id());
         return new TrainerApplication(
                 app.id(),
                 app.trainerId(),
@@ -424,8 +512,20 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
                 app.rejectionReason(),
                 app.reviewNotes(),
                 app.applicantNote(),
+                app.fullName(),
+                app.dateOfBirth(),
+                app.gender(),
+                app.contactEmail(),
+                app.contactPhone(),
+                app.yearsExperience(),
+                app.specialties(),
+                app.bio(),
+                app.achievements(),
+                app.certificateTitle(),
+                app.submissionKey(),
                 certIds,
                 mediaIds,
+                docs,
                 app.createdAt(),
                 app.updatedAt()
         );
@@ -482,21 +582,22 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     }
 
     @Override
-    public List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentInfo> findDocumentsByApplicationId(UUID applicationId) {
+    public List<TrainerVerificationDocumentInfo> findDocumentsByApplicationId(UUID applicationId) {
         String sql = """
-                SELECT mf.id, mf.original_filename, mf.content_type, mf.size_bytes, mf.scan_status, mf.created_at
+                SELECT mf.id, mf.original_filename, mf.content_type, mf.size_bytes, mf.scan_status, tvd.document_type, mf.created_at
                 FROM fitness.trainer_verification_documents tvd
                 JOIN fitness.media_files mf ON mf.id = tvd.media_id
                 WHERE tvd.trainer_application_id = ?
                   AND mf.deleted_at IS NULL
                 ORDER BY mf.created_at ASC, mf.id ASC
                 """;
-        return jdbcTemplate.query(sql, (rs, rowNum) -> new com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentInfo(
+        return jdbcTemplate.query(sql, (rs, rowNum) -> new TrainerVerificationDocumentInfo(
                 (UUID) rs.getObject("id"),
                 rs.getString("original_filename"),
                 rs.getString("content_type"),
                 rs.getLong("size_bytes"),
                 rs.getString("scan_status"),
+                rs.getString("document_type"),
                 rs.getTimestamp("created_at").toInstant()
         ), applicationId);
     }
@@ -521,6 +622,147 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
         ), applicationId, mediaId);
 
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
+    }
+
+    @Override
+    public Optional<com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentContent> findOwnDocumentContent(UUID ownerUserId, UUID mediaId) {
+        String sql = """
+                SELECT mf.id, mf.original_filename, mf.content_type, mf.size_bytes, mf.scan_status
+                FROM fitness.media_files mf
+                WHERE mf.id = ?
+                  AND mf.owner_user_id = ?
+                  AND mf.media_purpose = 'VERIFICATION_DOCUMENT'
+                  AND mf.deleted_at IS NULL
+                """;
+        List<com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentContent> list = jdbcTemplate.query(sql, (rs, rowNum) -> new com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentContent(
+                (UUID) rs.getObject("id"),
+                rs.getString("original_filename"),
+                rs.getString("content_type"),
+                rs.getLong("size_bytes"),
+                rs.getString("scan_status"),
+                new byte[0]
+        ), mediaId, ownerUserId);
+
+        return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
+    }
+
+    @Override
+    public List<OwnedVerificationMediaMetadata> findOwnedVerificationMediaMetadata(UUID ownerUserId, List<UUID> mediaIds) {
+        if (mediaIds == null || mediaIds.isEmpty()) {
+            return List.of();
+        }
+        String sql = """
+                SELECT mf.id, mf.content_type, mf.scan_status, mf.checksum_sha256
+                FROM fitness.media_files mf
+                WHERE mf.id IN (:mediaIds)
+                  AND mf.owner_user_id = :ownerUserId
+                  AND mf.media_purpose = 'VERIFICATION_DOCUMENT'
+                  AND mf.deleted_at IS NULL
+                """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("mediaIds", mediaIds)
+                .addValue("ownerUserId", ownerUserId);
+        return namedParameterJdbcTemplate.query(sql, params, (rs, rowNum) -> new OwnedVerificationMediaMetadata(
+                (UUID) rs.getObject("id"),
+                rs.getString("content_type"),
+                rs.getString("scan_status"),
+                rs.getString("checksum_sha256")
+        ));
+    }
+
+    @Override
+    public void saveIdentityUploadSession(
+            UUID mediaId,
+            UUID trainerId,
+            String documentType,
+            String collectionSessionId,
+            int imageWidth,
+            int imageHeight,
+            Instant createdAt
+    ) {
+        String sql = """
+                INSERT INTO fitness.trainer_identity_upload_sessions (
+                    media_id, trainer_id, document_type, collection_session_id,
+                    image_width, image_height, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (media_id) DO UPDATE SET
+                    document_type = EXCLUDED.document_type,
+                    collection_session_id = EXCLUDED.collection_session_id,
+                    image_width = EXCLUDED.image_width,
+                    image_height = EXCLUDED.image_height
+                """;
+        jdbcTemplate.update(
+                sql,
+                mediaId,
+                trainerId,
+                documentType,
+                collectionSessionId,
+                imageWidth,
+                imageHeight,
+                Timestamp.from(createdAt)
+        );
+    }
+
+    @Override
+    public List<IdentityUploadSessionRecord> findIdentityUploadSessions(UUID trainerId, List<UUID> mediaIds) {
+        if (mediaIds == null || mediaIds.isEmpty()) {
+            return List.of();
+        }
+        String sql = """
+                SELECT media_id, trainer_id, document_type, collection_session_id, image_width, image_height
+                FROM fitness.trainer_identity_upload_sessions
+                WHERE trainer_id = :trainerId
+                  AND media_id IN (:mediaIds)
+                """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("trainerId", trainerId)
+                .addValue("mediaIds", mediaIds);
+        return namedParameterJdbcTemplate.query(sql, params, (rs, rowNum) -> new IdentityUploadSessionRecord(
+                (UUID) rs.getObject("media_id"),
+                (UUID) rs.getObject("trainer_id"),
+                rs.getString("document_type"),
+                rs.getString("collection_session_id"),
+                rs.getInt("image_width"),
+                rs.getInt("image_height")
+        ));
+    }
+
+    @Override
+    public void saveIdentityVerificationDocuments(UUID applicationId, UUID idCardFrontMediaId, UUID idCardBackMediaId, UUID faceCaptureMediaId, Instant createdAt) {
+        String sql = """
+                INSERT INTO fitness.trainer_verification_documents (
+                    id, trainer_application_id, media_id, document_type, created_at
+                ) VALUES (gen_random_uuid(), ?, ?, ?, ?)
+                ON CONFLICT (trainer_application_id, media_id) DO UPDATE SET document_type = EXCLUDED.document_type
+                """;
+        Timestamp ts = Timestamp.from(createdAt);
+        List<Object[]> batch = new ArrayList<>();
+        if (idCardFrontMediaId != null) {
+            batch.add(new Object[]{applicationId, idCardFrontMediaId, "ID_CARD_FRONT", ts});
+        }
+        if (idCardBackMediaId != null) {
+            batch.add(new Object[]{applicationId, idCardBackMediaId, "ID_CARD_BACK", ts});
+        }
+        if (faceCaptureMediaId != null) {
+            batch.add(new Object[]{applicationId, faceCaptureMediaId, "FACE_CAPTURE", ts});
+        }
+        if (!batch.isEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batch);
+        }
+    }
+
+    @Override
+    public boolean hasAnyTrainerMediaReference(UUID mediaId) {
+        if (mediaId == null) {
+            return false;
+        }
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM fitness.trainer_identity_upload_sessions WHERE media_id = ?
+                    UNION ALL SELECT 1 FROM fitness.trainer_verification_documents WHERE media_id = ?
+                    UNION ALL SELECT 1 FROM fitness.trainer_certificates WHERE document_media_id = ?
+                )
+                """, Boolean.class, mediaId, mediaId, mediaId));
     }
 
     @Override

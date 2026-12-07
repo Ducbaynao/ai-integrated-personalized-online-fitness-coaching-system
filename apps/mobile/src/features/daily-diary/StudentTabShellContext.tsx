@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import type { View } from 'react-native';
 
 export type StudentTabKey = 'home' | 'personalize' | 'chatbot' | 'messages' | 'profile';
 
@@ -46,6 +47,9 @@ export type StudentTabShellContextValue = {
   swipeLocked: boolean;
   acquireSwipeLock: (key: string) => void;
   releaseSwipeLock: (key: string) => void;
+  overlay?: React.ReactNode | null;
+  setOverlay?: (node: React.ReactNode | null) => void;
+  shellRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 const StudentTabShellContext = createContext<StudentTabShellContextValue | null>(null);
@@ -54,15 +58,18 @@ export function StudentTabShellProvider({
   activeTab,
   navigateToTab,
   externalLock = false,
+  shellRef,
   children,
 }: {
   activeTab: StudentTabKey;
   navigateToTab: (tab: StudentTabKey) => void;
   externalLock?: boolean;
+  shellRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
   children: React.ReactNode;
 }) {
   const locksRef = useRef<Set<string>>(new Set());
   const [lockCount, setLockCount] = useState(0);
+  const [overlay, setOverlay] = useState<React.ReactNode | null>(null);
 
   const acquireSwipeLock = useCallback((key: string) => {
     if (!locksRef.current.has(key)) {
@@ -85,8 +92,11 @@ export function StudentTabShellProvider({
       swipeLocked: externalLock || lockCount > 0,
       acquireSwipeLock,
       releaseSwipeLock,
+      overlay,
+      setOverlay,
+      shellRef,
     }),
-    [activeTab, navigateToTab, externalLock, lockCount, acquireSwipeLock, releaseSwipeLock]
+    [activeTab, navigateToTab, externalLock, lockCount, acquireSwipeLock, releaseSwipeLock, overlay, shellRef]
   );
 
   return <StudentTabShellContext.Provider value={value}>{children}</StudentTabShellContext.Provider>;

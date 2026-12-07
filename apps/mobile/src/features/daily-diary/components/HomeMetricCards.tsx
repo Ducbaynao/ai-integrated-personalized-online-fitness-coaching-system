@@ -5,6 +5,7 @@ import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { formatIsoDateShort, type WeightSevenDaySummary } from '../dailyDiaryCalendar';
 import type { SevenDayEnergySummary } from '../dailyDiaryQueries';
 import { useChartIntro } from '../useChartIntro';
+import { AppIcon } from '@/design-system/components/AppIcon';
 
 export type MetricQuery<T> = { data?: T; isPending: boolean; isError: boolean; refetch: () => unknown };
 export const metricNumber = (value: number, fraction = 0) => value.toLocaleString('vi-VN', { maximumFractionDigits: fraction, minimumFractionDigits: fraction });
@@ -55,20 +56,16 @@ export function HomeMetricCards({ weight, energy, onOpen, weightRef, energyRef }
   const kcal = energy.isError || energy.isPending ? null : energy.data?.todayIntakeKcal;
   const delta = weight.data?.deltaValue;
   return <View style={styles.row}>
-    <View style={[styles.card, styles.weight]}><MetricState query={weight}>
-    <Pressable ref={weightRef} testID="home-weight-card" accessibilityRole="button" accessibilityLabel={`Cân nặng ${value == null ? 'chưa có số đo' : metricNumber(value, 1) + ' kg'}. Mở biểu đồ cân nặng`} onPress={() => onOpen('weight')} style={{ flex: 1 }}>
-      <View style={styles.readout}><Text testID="home-weight-value" style={styles.value}>{value == null ? '—' : metricNumber(value * weightIntro, 1)}<Text style={styles.unit}> kg</Text></Text><Text accessibilityLabel={delta == null ? 'Chưa đủ điểm đo để xác định xu hướng' : delta === 0 ? 'Ổn định' : `${delta > 0 ? 'Tăng' : 'Giảm'} ${metricNumber(Math.abs(delta), 1)} kg`} style={styles.direction}>{delta == null ? '' : delta > 0 ? '↗' : delta < 0 ? '↘' : '→'}</Text></View>
+    <Pressable ref={weightRef} testID="home-weight-card" accessibilityRole="button" accessibilityLabel={`Cân nặng ${value == null ? 'chưa có số đo' : metricNumber(value, 1) + ' kg'}. Mở biểu đồ cân nặng`} onPress={() => onOpen('weight')} style={[styles.card, styles.weight]}>
+      <MetricState query={weight}><View style={styles.readout}><Text testID="home-weight-value" style={styles.value}>{value == null ? '—' : metricNumber(value * weightIntro, 1)}<Text style={styles.unit}> kg</Text></Text><Text accessibilityLabel={delta == null ? 'Chưa đủ điểm đo để xác định xu hướng' : delta === 0 ? 'Ổn định' : `${delta > 0 ? 'Tăng' : 'Giảm'} ${metricNumber(Math.abs(delta), 1)} kg`} style={styles.direction}>{delta == null ? '' : delta > 0 ? '↗' : delta < 0 ? '↘' : '→'}</Text></View>
         <MetricPlot values={weight.data?.points.map(p => p.value) ?? []} kind="weight" intro={weightIntro} />
-
+      </MetricState>
     </Pressable>
-    </MetricState></View>
-    <View style={[styles.card, styles.energy]}><MetricState query={energy}>
-    <Pressable ref={energyRef} testID="home-energy-card" accessibilityRole="button" accessibilityLabel={`Lượng ăn thực tế đã ghi ${kcal == null ? 'chưa xác định' : metricNumber(kcal) + (energy.data?.todayIntakePartial ? ' trở lên' : '') + ' kcal'}. Mở biểu đồ dinh dưỡng`} onPress={() => onOpen('energy')} style={{ flex: 1 }}>
-      <View style={styles.readout}><Text testID="home-calorie-in-value" style={styles.value}>{kcal == null ? '—' : metricNumber(kcal * energyIntro) + (energy.data?.todayIntakePartial ? '+' : '')}<Text style={styles.unit}> kcal</Text></Text></View>
+    <Pressable ref={energyRef} testID="home-energy-card" accessibilityRole="button" accessibilityLabel={`Lượng ăn thực tế đã ghi ${kcal == null ? 'chưa xác định' : metricNumber(kcal) + (energy.data?.todayIntakePartial ? ' trở lên' : '') + ' kcal'}. Mở biểu đồ dinh dưỡng`} onPress={() => onOpen('energy')} style={[styles.card, styles.energy]}>
+      <MetricState query={energy}><View style={styles.readout}><Text testID="home-calorie-in-value" style={styles.value}>{kcal == null ? '—' : metricNumber(kcal * energyIntro) + (energy.data?.todayIntakePartial ? '+' : '')}<Text style={styles.unit}> kcal</Text></Text><AppIcon name="nutrition" size={19} color={colors.dashboard.energyText} /></View>
         <MetricPlot values={energy.data?.days.map(p => p.intakeKcal) ?? []} kind="energy" intro={energyIntro} />
-
+      </MetricState>
     </Pressable>
-    </MetricState></View>
   </View>;
 }
 

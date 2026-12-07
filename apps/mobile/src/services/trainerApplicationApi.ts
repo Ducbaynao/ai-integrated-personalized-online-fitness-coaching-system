@@ -1,14 +1,18 @@
+import { Platform } from 'react-native';
 import * as apiClient from '@/services/apiClient';
 import { ApiError } from '@/types/auth';
 import {
   SubmitTrainerApplicationRequest,
   TrainerApplicationResponse,
   TrainerDocumentUploadResponse,
+  TrainerIdentityDocumentType,
 } from '@/types/trainer';
 
 export interface UploadDocumentOptions {
   sessionBinding?: apiClient.AuthSessionBinding;
   shouldContinue?: () => boolean;
+  documentType?: TrainerIdentityDocumentType;
+  collectionSessionId?: string;
 }
 
 export const trainerApplicationApi = {
@@ -75,7 +79,15 @@ export const trainerApplicationApi = {
     }
 
     assertSameSession();
-    return apiClient.request<TrainerDocumentUploadResponse>('/trainer-applications/documents', {
+    const params: string[] = [];
+    if (options.documentType) {
+      params.push(`documentType=${encodeURIComponent(options.documentType)}`);
+    }
+    if (options.collectionSessionId) {
+      params.push(`collectionSessionId=${encodeURIComponent(options.collectionSessionId)}`);
+    }
+    const querySuffix = params.length > 0 ? `?${params.join('&')}` : '';
+    return apiClient.request<TrainerDocumentUploadResponse>(`/trainer-applications/documents${querySuffix}`, {
       method: 'POST',
       requiresAuth: true,
       ...(initialBinding
@@ -99,5 +111,31 @@ export const trainerApplicationApi = {
       method: 'GET',
       requiresAuth: true,
     });
+  },
+
+  async loadOwnDocumentPreviewUri(
+    mediaId: string,
+    shouldContinue: () => boolean,
+    signal?: AbortSignal,
+  ): Promise<string | null> {
+    const bytes = await apiClient.downloadAuthenticated(
+      `/trainer-applications/documents/${encodeURIComponent(mediaId)}/download`,
+      false,
+      shouldContinue,
+      signal,
+    );
+    if (!shouldContinue()) return null;
+    if (Platform.OS === 'web' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      return URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer]));
+    }
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    if (typeof btoa === 'function') {
+      return `data:image/jpeg;base64,${btoa(binary)}`;
+    }
+    return null;
   },
 };

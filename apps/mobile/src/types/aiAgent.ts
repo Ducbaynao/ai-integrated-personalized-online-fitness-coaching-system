@@ -47,6 +47,12 @@ export interface AiConversationTurn {
   createdAt: string;
 }
 
+export interface AiConversationPage {
+  items: AiConversationSummary[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
 export interface AiConversationDetail {
   conversationId: string;
   actorRole: 'STUDENT' | 'TRAINER' | 'ADMIN';
@@ -54,4 +60,6 @@ export interface AiConversationDetail {
   title: string;
   status: 'ACTIVE' | 'ARCHIVED';
   turns: AiConversationTurn[];
+  nextCursor?: string | null;
+  hasMore?: boolean;
 }
