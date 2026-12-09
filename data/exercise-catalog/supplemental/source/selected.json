@@ -1,0 +1,84 @@
+[
+  {
+    "id": "treadmill-incline-walk",
+    "name": "Treadmill Incline Walk",
+    "aliases": [
+      "incline walking",
+      "treadmill walk",
+      "incline treadmill"
+    ],
+    "equipment": [
+      "cardio-machine"
+    ],
+    "equipmentLabel": "Treadmill",
+    "machineType": "treadmill",
+    "muscles": {
+      "primary": [
+        "glutes",
+        "calves"
+      ],
+      "secondary": [
+        "quads",
+        "hamstrings"
+      ]
+    },
+    "movementPattern": "cardio",
+    "category": "conditioning",
+    "unilateral": false,
+    "impact": "low",
+    "level": "beginner",
+    "suitableFor": [
+      "gym",
+      "machines"
+    ],
+    "isWarmUp": false,
+    "view": "side view",
+    "frames": [
+      "hold"
+    ],
+    "images": {
+      "hold": "images/treadmill-incline-walk/hold.webp"
+    },
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "id": "tricep-pushdowns",
+    "name": "Tricep Pushdown",
+    "aliases": [
+      "cable pushdown",
+      "rope pushdown"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "equipmentLabel": "Cable machine",
+    "muscles": {
+      "primary": [
+        "triceps"
+      ],
+      "secondary": []
+    },
+    "movementPattern": "push-h",
+    "category": "isolation",
+    "unilateral": false,
+    "impact": "none",
+    "level": "beginner",
+    "suitableFor": [
+      "gym",
+      "machines"
+    ],
+    "isWarmUp": false,
+    "view": "side view",
+    "frames": [
+      "start",
+      "end"
+    ],
+    "images": {
+      "start": "images/tricep-pushdowns/start.webp",
+      "end": "images/tricep-pushdowns/end.webp"
+    },
+    "width": 768,
+    "height": 1024
+  }
+]

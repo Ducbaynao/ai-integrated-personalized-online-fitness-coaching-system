@@ -86,3 +86,7 @@ This map groups the physical PostgreSQL schema by business boundary. It is a nav
 ### Private chat media and shared snapshots
 
 Chat owns `chat_message_contents` and `chat_content_audience`. A committed snapshot belongs to one message and contains only the selected projection of the sender's source. Revocation removes its payload and retains the message. Media reuse private `media_files` and `message_attachments`. A durable `chat_upload_cleanup` reservation covers the interval between object upload and message commit. The worker reconciles abandoned reservations. Account erasure conceals the payload and uses the existing chat binary erasure path.
+
+## Exercise catalog source receipts
+
+V84 `exercise_catalog_sources` is owned by Exercise/content, maps source keys to existing Exercise/Variation identities, and records version/fingerprint receipts for the explicit curated import. Media metadata remains in Media; binary objects stay in private object storage. No coaching authority is added.

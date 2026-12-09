@@ -1,0 +1,12 @@
+{
+  "sourceUrl": "https://fitness.raturi.in/_astro/cable-fly-bottom.DnC774y8_Z14kPDk.png",
+  "license": "CC-BY-4.0",
+  "credit": "Nitin Raturi (CC BY 4.0); GymStar AI-assisted mid-height adaptation",
+  "changes": "Adapted with built-in image_gen: moved pulley wheels/cable exit points to chest height, made both cable paths horizontal, removed annotations, retained an open standing fly with slightly bent elbows. Resized to fit 1024x1024; converted to JPEG quality 88.",
+  "sourceSha256": "7f5d73468402ac574d2afb6b90278dd5c33fec34d2abc0b74381e478015e0596",
+  "generatedPngSha256": "417d90ecbcfa829d53939ca02e780d410d10d75e73f3d965c3efddc655ff8793",
+  "finalJpegSha256": "7bc04ba570cd8067bd01599a421a6d09971a61ba51268b18de95fd32a41d05a5",
+  "tool": "built-in image_gen",
+  "date": "2026-12-09",
+  "prompt": "Adapt the licensed cable-fly illustration to a standing MID-HEIGHT HORIZONTAL CABLE CHEST FLY. Put both pulley wheels and cable exit points at shoulder/upper-chest height, not above the head. Tensioned cables run horizontally to the two handles. Show open arms at chest height, fixed soft elbow bend, split stance, neutral torso, complete body and both cable columns, light neutral background. Remove labels, angles, muscle overlays, text, logos and watermarks. General illustration, not medical/technique certification."
+}

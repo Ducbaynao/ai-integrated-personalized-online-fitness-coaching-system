@@ -61,3 +61,13 @@ Measured via `ChatAndAiHistoryOptimizationIntegrationTest` (`ANALYZE` before `EX
 ### Table-lock & production rollout note
 
 `V83` runs standard `CREATE INDEX IF NOT EXISTS` / `DROP INDEX IF EXISTS` inside Flyway's default transactional migration (PostgreSQL `SHARE` lock blocks concurrent writes during index build). On the local development database (`ai_conversations`: 0 rows, `ai_conversation_turns`: 0 rows, `conversations`: 3 rows, `messages`: 17 rows, `message_read_receipts`: 17 rows), index builds finish in milliseconds. For large high-traffic production tables, pre-create these `IF NOT EXISTS` indexes using `CREATE INDEX CONCURRENTLY` outside a transaction during a maintenance window before running Flyway `V83` (so `IF NOT EXISTS` becomes a metadata no-op), and drop the two superseded indexes cleanly afterward.
+
+## Curated exercise import receipts (V84)
+
+`exercise_catalog_sources` belongs to Exercise content. Stable source keys map
+one-to-one to Exercise/default Variation UUIDs and store applied dataset checksum,
+optimistic version and content fingerprint. A composite FK guarantees that the
+Variation belongs to its mapped Exercise. Referenced legacy exercises are never
+merged by name, deleted or remapped. The explicit importer preserves Admin
+changes/archive state and uploads through private storage plus the real scanner.
+See [curated catalog bootstrap](../data/exercise-catalog/tamadu/README.md).

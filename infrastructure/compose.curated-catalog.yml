@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: gymstar_curated
+      POSTGRES_USER: catalog_dev
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD:?Run Initialize-CuratedCatalogDev.ps1 first}
+    ports: ["127.0.0.1:15496:5432"]
+    volumes: ["catalog_pg:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog_dev -d gymstar_curated"]
+      interval: 5s
+      retries: 30
+  storage:
+    image: rustfs/rustfs:latest
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: catalog_dev
+      RUSTFS_SECRET_KEY: ${CATALOG_S3_SECRET:?Run Initialize-CuratedCatalogDev.ps1 first}
+    ports: ["127.0.0.1:19000:9000"]
+    volumes: ["catalog_s3:/data"]
+  scanner:
+    image: clamav/clamav:1.4.6
+    ports: ["127.0.0.1:13320:3310"]
+    volumes: ["catalog_clam:/var/lib/clamav"]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:11025:1025", "127.0.0.1:18025:8025"]
+volumes:
+  catalog_pg:
+  catalog_s3:
+  catalog_clam:

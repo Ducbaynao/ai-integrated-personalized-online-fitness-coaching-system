@@ -1,0 +1,26 @@
+{
+  "source": "https://tamadu.app/en/exercises/",
+  "labels": {
+    "2": "Shoulder (Deltoid)",
+    "4": "Chest (Pectoralis major)",
+    "1": "Biceps (Biceps brachii)",
+    "101": "Forearm (Brachioradialis)",
+    "6": "Abs (Rectus abdominis)",
+    "14": "Side abs (Obliques)",
+    "3": "Front serratus (Serratus anterior)",
+    "10": "Quadriceps (Quadriceps femoris)",
+    "105": "Adductors (inner thigh)",
+    "102": "Shin (Tibialis)",
+    "7": "Calf (Gastrocnemius)",
+    "9": "Trapezius (Trapezius)",
+    "103": "Rear shoulder (Posterior deltoid)",
+    "5": "Triceps (Triceps brachii)",
+    "12": "Lats (Latissimus dorsi)",
+    "104": "Lower back (Erector spinae)",
+    "8": "Glutes (Gluteus maximus)",
+    "106": "Side glutes (Gluteus medius)",
+    "11": "Hamstrings (Biceps femoris)",
+    "15": "Soleus (calf)",
+    "13": "Upper-arm flexor (Brachialis)"
+  }
+}

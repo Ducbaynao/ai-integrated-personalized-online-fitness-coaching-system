@@ -1,0 +1,819 @@
+{
+  "73": {
+    "kurz": "The barbell bench press is the classic compound exercise for the chest. It works the pecs and also strengthens the front delts and triceps – one of the best exercises for upper-body pressing strength.",
+    "start": "Lie flat on the bench with your eyes under the bar. Feet planted firmly, a slight natural arch in your lower back, shoulder blades squeezed together and pulled down. Grip the bar slightly wider than shoulder-width.",
+    "ablauf": [
+      "Lift the bar off the rack and balance it over your chest.",
+      "Lower it under control to mid-chest, elbows at about 45–75° to your body.",
+      "Let the bar briefly touch your chest (without bouncing).",
+      "Press up powerfully until your arms are almost straight."
+    ],
+    "atmung": "Inhale as you lower the bar, exhale as you press up.",
+    "fehler": [
+      "Elbows flared wide (90°) → keep your elbows at about 45–75° to protect your shoulders.",
+      "Using your lower back to drive the weight (big arch, glutes off the bench) → keep your glutes on the bench with a natural arch.",
+      "Only half the range of motion → lower under control to your chest and extend fully again (without locking out your elbows)."
+    ],
+    "tipps": [
+      "Always use a spotter or safety bars for heavy sets.",
+      "Keep your shoulder blades squeezed together for the whole set – this stabilizes and protects your shoulders.",
+      "A narrow grip shifts more work to the triceps, a wide grip more to the chest.",
+      "For extra stimulus, pause the bar on your chest for 1–2 seconds without releasing tension."
+    ]
+  },
+  "75": {
+    "kurz": "The dumbbell bench press trains your chest through a greater range of motion than the barbell and works each side separately – this evens out strength imbalances and challenges the stabilizing muscles more.",
+    "start": "Lie flat on the bench with a dumbbell in each hand at chest level, palms facing forward. Feet planted firmly, shoulder blades pulled together.",
+    "ablauf": [
+      "Press the dumbbells up over your chest until your arms are almost straight.",
+      "Lower them under control until they are roughly at chest level and you feel a stretch.",
+      "Press powerfully back up out of the stretch.",
+      "Don't clank the dumbbells together at the top."
+    ],
+    "atmung": "Breathe in as you lower, breathe out as you press up.",
+    "fehler": [
+      "Elbows flared wide (90°) → keep your elbows at about 45–75°, which is easier on your shoulders.",
+      "Bouncing the weight off your lower back (big arch with your butt lifting) → glutes on the bench, natural arch in your back.",
+      "Only half the range of motion → lower under control to chest level and extend fully again (without locking out your elbows hard)."
+    ],
+    "tipps": [
+      "The greater range of motion makes the exercise effective but harder to control – start a little lighter.",
+      "To get in and out, rest the dumbbells on your thighs and swing them up with you.",
+      "To take leg drive out of the lift, rest your bent legs on the bench or hold them in the air – the pressing movement stays the same."
+    ]
+  },
+  "538": {
+    "kurz": "The barbell incline bench press specifically targets the upper chest. The inclined bench shifts the load upward and also works the front delts and triceps.",
+    "start": "Lie on an incline bench set to about 30–45°, eyes under the bar. Feet planted, shoulder blades squeezed together, grip slightly wider than shoulder-width.",
+    "ablauf": [
+      "Unrack the bar and stabilize it over your upper chest.",
+      "Lower it under control to your upper chest / collarbone area.",
+      "Press up powerfully until your arms are almost straight."
+    ],
+    "atmung": "Inhale as you lower the bar, exhale as you press up.",
+    "fehler": [
+      "Bench too steep (over 45°) → then it becomes a shoulder press; 30–45° keeps the focus on the upper chest.",
+      "Elbows flared wide (90°) → keep your elbows at about 45–75° to protect your shoulders.",
+      "Using your lower back to drive the weight (big arch, glutes off the bench) → keep your glutes on the bench with a natural arch.",
+      "Only half the range of motion → lower under control to your chest and extend fully again (without locking out your elbows)."
+    ],
+    "tipps": [
+      "Flatter angle = more chest, steeper = more shoulders.",
+      "Use a little less weight than on the flat bench press."
+    ]
+  },
+  "537": {
+    "kurz": "The dumbbell incline bench press emphasizes your upper chest and allows a greater range of motion than the barbell. Each side works independently, evening out strength imbalances.",
+    "start": "Lie on a bench set to ~30–45°, a dumbbell in each hand at upper-chest level, shoulder blades together, feet planted.",
+    "ablauf": [
+      "Press the dumbbells up over your upper chest until your arms are almost straight.",
+      "Lower under control until you feel a stretch in your upper chest.",
+      "Press back up out of the stretch without clanking the dumbbells together at the top."
+    ],
+    "atmung": "Breathe in as you lower, breathe out as you press up.",
+    "fehler": [
+      "Bench too steep → the focus shifts to your shoulders; choose 30–45°.",
+      "Elbows flared wide (90°) → keep your elbows at about 45–75°, which is easier on your shoulders.",
+      "Bouncing the weight off your lower back (big arch with your butt lifting) → glutes on the bench, natural arch in your back.",
+      "Only half the range of motion → lower under control to chest level and extend fully again (without locking out your elbows hard)."
+    ],
+    "tipps": [
+      "Greater range of motion than the barbell – but harder to balance.",
+      "One of the most effective exercises for the upper chest."
+    ]
+  },
+  "129": {
+    "kurz": "The machine chest press is the guided basic version of the bench press. It works the chest, front delts and triceps and, thanks to the stable guidance, is especially suitable for beginners.",
+    "start": "Sit upright or slightly reclined in the machine (or lie on the bench), handles at mid-chest height, shoulder blades squeezed together.",
+    "ablauf": [
+      "Press the handles forward/up under control until your arms are almost straight.",
+      "Slowly bring them back until you feel a slight stretch in your chest.",
+      "Press out again without momentum."
+    ],
+    "atmung": "Exhale as you press, inhale as you return.",
+    "fehler": [
+      "Elbows flared wide (90°) → keep your elbows at about 45–75° to protect your shoulders.",
+      "Using your lower back to drive the weight (big arch, glutes off the seat) → keep your glutes on the seat with a natural arch.",
+      "Only half the range of motion → bring the handles back to chest level under control and extend fully again (without locking out your elbows)."
+    ],
+    "tipps": [
+      "Set the seat height so the handles are at mid-chest height.",
+      "A good choice for beginners or for heavy sets without a spotter.",
+      "Whether the machine uses lever arms or a cable doesn't change the movement."
+    ]
+  },
+  "135": {
+    "kurz": "The machine fly (pec deck) isolates the pecs in a guided arc – ideal for bringing the chest together in a targeted, safe way.",
+    "start": "Sit in the machine with your back against the pad, upper arms at shoulder height against the pads/handles, elbows slightly bent, shoulder blades squeezed together.",
+    "ablauf": [
+      "Bring your arms together in front of your chest until the pads/handles almost touch.",
+      "Briefly squeeze your chest in the middle.",
+      "Open again under control until you feel a stretch in your chest."
+    ],
+    "atmung": "Exhale as you bring your arms together, inhale as you open.",
+    "fehler": [
+      "Opening too far with shoulder pain → only open to a comfortable stretch.",
+      "Slamming together with momentum → bring your arms together slowly and under control.",
+      "Shrugging your shoulders → keep your shoulder blades down and together."
+    ],
+    "tipps": [
+      "Set the seat height so your arms move at shoulder height.",
+      "A good isolation finisher for the chest."
+    ]
+  },
+  "355": {
+    "kurz": "Lat pulldown: on the lat pulldown machine, pull the bar from overhead down to your upper chest – the guided, easy-to-adjust alternative to pull-ups for your lats.",
+    "start": "Sit at the machine with your thighs secured under the pads, grip the bar overhand slightly wider than shoulder-width, arms straight overhead, torso upright to slightly leaning back.",
+    "ablauf": [
+      "First pull your shoulder blades down, then pull the bar to your upper chest (elbows down and back).",
+      "At the bottom, squeeze your shoulder blades together and tighten your back.",
+      "Return under control until your arms are almost fully extended."
+    ],
+    "atmung": "Breathe out as you pull, breathe in as you return.",
+    "fehler": [
+      "Pulling the bar behind your neck → pull to your upper chest (in front of you), which is kinder to your shoulders.",
+      "Leaning far back and yanking with momentum → keep your torso fairly upright and pull under control.",
+      "Pulling the bar with your arms only → first draw your shoulder blades down and back, then pull from your back.",
+      "Not extending fully → almost straighten your arms at the top for the full range of motion."
+    ],
+    "tipps": [
+      "Easy to adjust – ideal for building back strength for pull-ups.",
+      "Pull to your chest, not behind your neck.",
+      "A slight lean back is part of the technique – it lets the bar travel cleanly to your upper chest and works your lats through the full range."
+    ]
+  },
+  "1117": {
+    "kurz": "Row, seated, on the cable (seated cable row): on the low cable, you pull the handle to your belly while seated. One of the best exercises for a thick back, with constant tension.",
+    "start": "Sit at the seated cable row with your feet on the footrests, knees slightly bent, grab the handle (e.g. a straight bar), arms straight, upper body upright.",
+    "ablauf": [
+      "Pull the handle to your belly, elbows back, upper body staying upright.",
+      "Squeeze your shoulder blades together and tense your back.",
+      "Return under control until your arms are almost straight (a slight forward stretch is fine)."
+    ],
+    "atmung": "Exhale as you pull, inhale as you return.",
+    "fehler": [
+      "Swinging your upper body far forward and back → stay upright and pull with your back.",
+      "Rounded back → chest up, back straight.",
+      "Pulling with your arms only → squeeze your shoulder blades together."
+    ],
+    "tipps": [
+      "The close V-grip has its own exercise.",
+      "Consciously squeeze your shoulder blades together at the end point.",
+      "Back straight, movement from the back rather than the arms."
+    ]
+  },
+  "310": {
+    "kurz": "Chest-supported row (incline dumbbell row): row with your chest supported on an incline bench – the support eliminates any momentum and cleanly isolates your back.",
+    "start": "Lie chest-down on an incline bench set to ~30–45° (stomach down), dumbbells hanging with straight arms.",
+    "ablauf": [
+      "Pull the dumbbells to your torso, elbows moving back.",
+      "Squeeze your shoulder blades together at the top.",
+      "Lower under control."
+    ],
+    "atmung": "Exhale as you pull, inhale as you lower.",
+    "fehler": [
+      "Pushing yourself up off the bench → keep your chest on the pad.",
+      "Pulling with your arms only → pull with your back, shoulder blades together.",
+      "Using momentum → pull under control."
+    ],
+    "tipps": [
+      "The chest support makes the exercise very clean.",
+      "Consciously squeeze your shoulder blades together at the end point.",
+      "Back straight, movement from the back rather than the arms.",
+      "Also known as the “Helms row” or “incline bench row” – what matters is your chest on the bench, which rules out any momentum."
+    ]
+  },
+  "81": {
+    "kurz": "Row, one-arm (one-arm dumbbell row): a dumbbell row that works each side individually, allows a large range of motion and targets the lats.",
+    "start": "Hinged forward at the hips (back straight, optionally one hand/knee supported on a bench), the dumbbell hanging with your arm straight.",
+    "ablauf": [
+      "Pull the dumbbell to your lower ribs/hip, elbow close to your body and moving back.",
+      "Squeeze your shoulder blades together at the top.",
+      "Lower under control."
+    ],
+    "atmung": "Exhale as you pull, inhale as you lower.",
+    "fehler": [
+      "Rounded back when bent over → keep your back straight and hinge from the hips (chest up).",
+      "Jerking the weight up with momentum or by standing up → keep your torso stable and pull the weight under control.",
+      "Pulling with your arm only → draw your shoulder blade back first, then pull with your back."
+    ],
+    "tipps": [
+      "Large range of motion with dumbbells.",
+      "Train both sides equally.",
+      "Consciously squeeze your shoulder blades together at the top.",
+      "Back straight, movement from the back rather than the arms.",
+      "With a heavy weight and a bit of body English from the torso, it becomes the Kroc row."
+    ]
+  },
+  "83": {
+    "kurz": "The bent-over row, overhand grip, is the classic compound exercise for a thick, strong back. It trains the lats, upper back (traps, rhomboids) and biceps.",
+    "start": "Stand upright holding the barbell shoulder-width with an overhand grip. Hinge forward at the hips (back straight, upper body between about 45° and horizontal), the bar hanging in front of your shins with straight arms.",
+    "ablauf": [
+      "Pull the bar to your lower ribs/belly, driving your elbows back.",
+      "At the top, squeeze your shoulder blades together and tense your back.",
+      "Lower under control until your arms are almost fully straight."
+    ],
+    "atmung": "Exhale as you pull, inhale as you lower.",
+    "fehler": [
+      "Rounded back when bending forward → keep your back straight and hinge at the hips (chest up).",
+      "Yanking the weight up with momentum or by straightening up → keep your upper body stable and pull the weight with control.",
+      "Pulling with your arms only → first draw your shoulder blades together, then pull with your back."
+    ],
+    "tipps": [
+      "An underhand grip emphasizes the lower lats and biceps, an overhand grip the upper back.",
+      "Consciously squeeze your shoulder blades together at the end point.",
+      "Back straight, movement from the back rather than the arms."
+    ]
+  },
+  "184": {
+    "kurz": "The deadlift is one of the best full-body compound exercises. It trains the entire posterior chain – hamstrings, glutes and lower back – plus the back, traps and grip. Technique clearly comes before weight.",
+    "start": "Stand hip-width apart close to the barbell (bar over mid-foot). Hinge at the hips and grip the bar about shoulder-width, shins close to the bar. Back straight, chest up, shoulders slightly in front of the bar.",
+    "ablauf": [
+      "Push the floor away and bring the bar up close to your body, raising your hips and shoulders at the same time.",
+      "At the top, extend your hips fully and squeeze your glutes (don’t overextend or lean back).",
+      "Lower the bar under control close to your body (hips back first, then knees)."
+    ],
+    "atmung": "Take a deep breath before lifting and brace your core hard (intra-abdominal pressure); exhale at the top.",
+    "fehler": [
+      "Rounded back → keep your back straight (neutral) throughout the movement – this is the most important safety point.",
+      "Hips shoot up first (the back takes over) → raise hips and shoulders together and keep the bar close to your body.",
+      "The bar drifts forward away from your body → guide the bar close along your shins and thighs."
+    ],
+    "tipps": [
+      "Technique has absolute priority – better lighter and clean.",
+      "A braced core (intra-abdominal pressure) protects your lower back; use a belt for heavy sets."
+    ]
+  },
+  "222": {
+    "kurz": "Face pull: pull the rope of a high cable toward your face, elbows going high and wide. One of the best exercises for your rear delts, upper back and external rotators – important for healthy shoulders and an upright posture.",
+    "start": "Stand facing a cable set high (about head height) with a rope, grab the rope with both hands overhand (thumbs pointing toward you), arms straight, lean back slightly for counter-tension.",
+    "ablauf": [
+      "Pull the rope toward your face and pull the ends apart, elbows going high and wide.",
+      "At the end point (hands beside your ears), squeeze your shoulder blades together and tighten your rear delts.",
+      "Return forward under control."
+    ],
+    "atmung": "Breathe out as you pull, breathe in as you return.",
+    "fehler": [
+      "Elbows drop (it turns into a row) → consciously keep your elbows high at shoulder height.",
+      "Too heavy, head pushes forward → go lighter, keep head and torso stable.",
+      "Shrugging your shoulders → keep your shoulder blades down and together."
+    ],
+    "tipps": [
+      "Ideal as prehab against shoulder problems and for good posture – feel free to include it regularly.",
+      "Light to moderate weight, high reps."
+    ]
+  },
+  "567": {
+    "kurz": "The dumbbell shoulder press trains the shoulders with a larger range of motion than the barbell; each side works independently, evening out strength differences.",
+    "start": "Sit or stand upright with a dumbbell in each hand at shoulder height, palms facing forward, elbows under your hands, core braced.",
+    "ablauf": [
+      "Press both dumbbells up until your arms are almost straight (dumbbells slightly toward each other at the top).",
+      "Lower under control to shoulder height.",
+      "Press back up from the bottom position."
+    ],
+    "atmung": "Exhale as you press up, inhale as you lower.",
+    "fehler": [
+      "Clanking the dumbbells together at the top → bring them close without touching.",
+      "Strong lower-back arch while pressing → brace your abs and glutes, ribs down.",
+      "Elbows too far behind your body → keep them under or slightly in front of your wrists so the force goes straight up.",
+      "Only half the range of motion → press from shoulder height until your arms are almost straight."
+    ],
+    "tipps": [
+      "Seated with a backrest for more stability, standing for more core work.",
+      "Choose a slightly lighter weight than for the barbell press."
+    ]
+  },
+  "543": {
+    "kurz": "Machine shoulder press: a guided overhead press for the front/side delts and triceps. The fixed path allows safe, focused training, even for heavy sets.",
+    "start": "Sit in the machine with your back against the pad, handles at shoulder height, elbows under your hands.",
+    "ablauf": [
+      "Press the handles up until your arms are almost straight.",
+      "Bring them back under control to shoulder height.",
+      "Press again without momentum."
+    ],
+    "atmung": "Exhale as you press up, inhale as you lower.",
+    "fehler": [
+      "Big arch in your lower back as you press → tighten abs and glutes, don't flare your ribs.",
+      "Elbows too far behind your body → keep them under or slightly in front of your wrists so the force goes straight up.",
+      "Only half the range of motion → press from shoulder height until your arms are almost straight."
+    ],
+    "tipps": [
+      "Set the seat height so the handles start at shoulder height.",
+      "A good choice for beginners and for heavy sets without having to balance the weight."
+    ]
+  },
+  "348": {
+    "kurz": "The dumbbell lateral raise isolates your side delts (middle deltoid) – the key exercise for broader, rounder shoulders.",
+    "start": "Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other, elbows very slightly bent and locked in that angle for the whole set.",
+    "ablauf": [
+      "Raise your arms out to the sides until they are roughly parallel to the floor (shoulder height).",
+      "Pause briefly at the top – elbows and wrists level, backs of your hands facing up.",
+      "Lower back to your sides under control, without letting them drop."
+    ],
+    "atmung": "Breathe out as you raise, breathe in as you lower.",
+    "fehler": [
+      "Wrists higher than elbows (pouring) → lead slightly with your elbows, think of your little finger as minimally higher.",
+      "Too much swing from hips and torso → lift the weight with your shoulders, don't swing it up; go lighter instead.",
+      "Raising above shoulder height → only to about parallel, otherwise your traps take over.",
+      "Shrugging your shoulders to your ears → keep your shoulders down and only raise your arms."
+    ],
+    "tipps": [
+      "Lighter weight with clean technique beats swinging a heavy weight.",
+      "Leaning forward very slightly hits the side delts a little better.",
+      "Sometimes also called a shoulder raise – it means the same lifting of the arms to the side, not the shrug.",
+      "Works just as well seated on a bench – that takes the momentum out."
+    ]
+  },
+  "1882": {
+    "kurz": "Lateral raise, one-arm (cable): the cable keeps the side delt under tension throughout – unlike dumbbells, even at the lowest point.",
+    "start": "Stand side-on to a cable set low, grab the handle in front of your body with the hand farther from the machine and stabilize yourself on the machine with the other hand. Elbow slightly bent.",
+    "ablauf": [
+      "Raise your arm out to the side against the pull to about shoulder height.",
+      "Hold briefly at the top.",
+      "Lower under control against the pull. Switch sides."
+    ],
+    "atmung": "Exhale as you raise, inhale as you lower.",
+    "fehler": [
+      "Leaning toward the cable and swinging → stand stable and upright.",
+      "Too much momentum from hips and torso → lift the weight with your shoulders, don’t swing it up; go lighter instead.",
+      "Raising beyond shoulder height → only go to about horizontal, otherwise your traps take over.",
+      "Shrugging your shoulders toward your ears → keep your shoulders down and only raise your arm."
+    ],
+    "tipps": [
+      "Constant cable tension – great for an intense burn in the side delts.",
+      "One side at a time to address imbalances."
+    ]
+  },
+  "487": {
+    "kurz": "Reverse fly, bent-over (rear delt raises): isolates the rear delts with a bent-over lateral raise – important for healthy, balanced shoulders.",
+    "start": "Hinge forward at the hips, back straight, dumbbells hanging below your chest, palms facing each other, elbows slightly bent.",
+    "ablauf": [
+      "Raise your arms out to the sides to about horizontal.",
+      "Hold briefly at the top.",
+      "Lower under control."
+    ],
+    "atmung": "Exhale as you raise, inhale as you lower.",
+    "fehler": [
+      "Rounded back → keep it straight, hinge at the hips.",
+      "Momentum from the torso / yanking → guide the weight with your rear delts; better go lighter.",
+      "Shrugging your shoulders toward your ears → keep your shoulder blades together and down.",
+      "Locking your elbows and working from the biceps → elbows slightly bent, lead from the shoulder."
+    ],
+    "tipps": [
+      "A good counterbalance to lots of chest and shoulder pressing.",
+      "Light weight, high reps.",
+      "Also works seated on the edge of a bench, leaning far forward."
+    ]
+  },
+  "92": {
+    "kurz": "Dumbbell curls work the biceps with free hand rotation – each arm works independently and can fully supinate (palm turned up), which contracts the biceps maximally.",
+    "start": "Stand or sit tall with a dumbbell in each hand, arms straight at your sides, palms facing forward (or toward your body at the start), elbows at your sides.",
+    "ablauf": [
+      "Curl the dumbbells up while turning your palms up (supinating).",
+      "Briefly squeeze your biceps at the top.",
+      "Lower under control to almost full extension."
+    ],
+    "atmung": "Exhale as you curl up, inhale as you lower.",
+    "fehler": [
+      "Elbows drifting forward and swinging → pin your elbows to your sides; only your forearms move.",
+      "Momentum from torso and hips → keep your upper body still and lift the weight cleanly with your biceps (go lighter instead).",
+      "Not fully extending at the bottom → almost straighten your arms at the bottom for the full range of motion."
+    ],
+    "tipps": [
+      "Both arms at once or alternating.",
+      "Full supination at the top contracts the biceps especially hard.",
+      "Alternating or both arms at once – both are the same exercise."
+    ]
+  },
+  "91": {
+    "kurz": "Barbell curls are the classic foundational biceps exercise. The barbell lets you move the most weight, which builds your biceps (and the brachialis underneath) powerfully.",
+    "start": "Stand tall, feet hip-width, holding the barbell shoulder-width with an underhand grip (palms forward), arms straight, elbows at your sides, core tight.",
+    "ablauf": [
+      "Curl the bar up toward your chest by bending your elbows, keeping your upper arms still at your sides.",
+      "Squeeze your biceps briefly at the top.",
+      "Lower under control until your arms are almost fully straight."
+    ],
+    "atmung": "Breathe out as you curl up, breathe in as you lower.",
+    "fehler": [
+      "Elbows drift forward and swing → keep your elbows fixed at your sides; only your forearms move.",
+      "Swinging from torso and hips → keep your upper body still and lift the weight cleanly with your biceps (go lighter instead).",
+      "Not straightening fully at the bottom → almost straighten your arms at the bottom for the full range of motion."
+    ],
+    "tipps": [
+      "A slightly wider or narrower grip shifts the emphasis a little between the inner and outer biceps heads.",
+      "Don't lean back – if you start compensating, go lighter."
+    ]
+  },
+  "272": {
+    "kurz": "An isolation exercise for the elbow flexors — the neutral (“hammer”) grip emphasizes the brachialis and forearms more than the classic curl.",
+    "start": "Stand tall with a dumbbell in each hand. Let your arms hang loosely at your sides, palms facing your body (neutral grip). Elbows close to your torso, shoulders down, core tight.",
+    "ablauf": [
+      "Curl the dumbbells up toward your shoulders without rotating your grip — thumbs stay on top.",
+      "Pause briefly at the top and consciously squeeze your arm flexors.",
+      "Lower the dumbbells slowly and under control back to the starting position."
+    ],
+    "atmung": "Exhale as you lift, inhale as you lower.",
+    "fehler": [
+      "Momentum from your back or hips → stay upright and move only your forearms.",
+      "Elbows drift forward → keep your upper arms still at your sides.",
+      "Lowering too fast → make the lowering phase deliberately slow."
+    ],
+    "tipps": [
+      "Can be done with both arms at once or alternating.",
+      "Don't let the dumbbells swing — keep the tension throughout.",
+      "Alternating or both arms at once – both are the same exercise."
+    ]
+  },
+  "208": {
+    "kurz": "Dumbbell preacher curl: a preacher curl on the preacher bench with dumbbells – each side works individually, and resting your upper arms on the pad rules out momentum and isolates the biceps.",
+    "start": "Sit at the preacher bench with your upper arms on the angled pad, a dumbbell in each hand (or one) in an underhand grip, arms almost straight.",
+    "ablauf": [
+      "Curl the dumbbell up, upper arms stay on the pad.",
+      "Squeeze your biceps at the top.",
+      "Lower under control without jerking your elbow into hyperextension."
+    ],
+    "atmung": "Exhale as you curl up, inhale as you lower.",
+    "fehler": [
+      "Jerking into full extension → stay controlled in the stretch.",
+      "Elbows lifting off the pad → keep your upper arms firmly on the pad; only your forearms move.",
+      "Momentum from torso and hips → keep your upper body still and lift the weight cleanly with your biceps (go lighter instead).",
+      "Not fully extending at the bottom → almost straighten your arms at the bottom for the full range of motion."
+    ],
+    "tipps": [
+      "One side at a time helps with strength imbalances.",
+      "Moderate weight."
+    ]
+  },
+  "805": {
+    "kurz": "Triceps pushdown on the cable: on a high cable, push the weight down by extending your arms. The constant cable tension makes it one of the best isolated triceps exercises, especially for the lateral head.",
+    "start": "Stand facing a high cable, grab the rope, elbows tucked in at your sides and bent, core tight, slight forward lean.",
+    "ablauf": [
+      "Push the weight down by straightening your elbows until your arms are fully extended.",
+      "Squeeze your triceps briefly at the bottom.",
+      "Return upward under control without your elbows drifting away from your body."
+    ],
+    "atmung": "Breathe out as you push down, breathe in as you return.",
+    "fehler": [
+      "Elbows leave your sides and drift forward → keep your elbows pinned to your sides; only your forearms move.",
+      "Pushing or swinging with your upper body → keep your torso still and move the weight with your triceps.",
+      "Not extending fully → straighten your arms completely at the bottom and squeeze your triceps."
+    ],
+    "tipps": [
+      "Elbows pinned to your sides – that's the key.",
+      "Rope, straight bar or angled bar each give a slightly different stimulus."
+    ]
+  },
+  "1185": {
+    "kurz": "Cable triceps pushdown with a bar: an isolated triceps exercise at a high cable with constant tension – elbows fixed, push the weight down.",
+    "start": "Stand in front of a high cable, grab the bar, elbows tucked against your body and bent, leaning slightly forward.",
+    "ablauf": [
+      "Push the weight down until your arms are fully extended.",
+      "Squeeze your triceps at the bottom.",
+      "Return under control."
+    ],
+    "atmung": "Exhale as you push down, inhale as you return.",
+    "fehler": [
+      "Elbows come away from your body and drift forward → keep your elbows pinned to your sides; only your forearms move.",
+      "Pushing/swinging with your upper body → keep your trunk still and move the weight with your triceps.",
+      "Not extending fully → straighten your arms completely at the bottom and squeeze your triceps."
+    ],
+    "tipps": [
+      "Keep your elbows pinned to your body.",
+      "Your choice of grip varies the stimulus."
+    ]
+  },
+  "1336": {
+    "kurz": "Overhead triceps extension (dumbbell): lower a dumbbell behind your head with both hands and extend it. The overhead position stretches the long head of the triceps.",
+    "start": "Stand or sit tall holding one dumbbell with both hands (gripping the top plate) overhead with straight arms, elbows narrow, core tight.",
+    "ablauf": [
+      "Lower the dumbbell behind your head by bending your elbows, upper arms still.",
+      "Lower until you feel a stretch.",
+      "Straighten your arms again and squeeze your triceps."
+    ],
+    "atmung": "Inhale as you lower, exhale as you extend.",
+    "fehler": [
+      "Arching your lower back → tighten your abs.",
+      "Elbows flaring out → keep them narrow and parallel, which protects them and targets the triceps.",
+      "Upper arms swinging → keep your upper arms still and only move your forearms.",
+      "Not fully extending → straighten your arms completely at the top (without hyperextending your elbows)."
+    ],
+    "tipps": [
+      "Emphasizes the long head of the triceps.",
+      "Can be done one-handed to even out side-to-side differences."
+    ]
+  },
+  "615": {
+    "kurz": "The barbell squat is the king of leg exercises. It mainly works the front of the thighs (quads) and the glutes and challenges your whole core – one of the best exercises there is.",
+    "start": "Rest the barbell on your upper back (neck/shoulder area), stand tall, feet about shoulder-width, toes turned slightly out, core tight, chest up.",
+    "ablauf": [
+      "Push your hips back and bend your knees until your thighs are at least parallel (as far as your mobility allows).",
+      "Keep your back straight and your knees tracking over your toes.",
+      "Drive up powerfully through your whole foot until you are standing tall again."
+    ],
+    "atmung": "Take a deep breath and brace your core (intra-abdominal pressure) before descending, exhale at the top.",
+    "fehler": [
+      "Knees caving in → actively push your knees out over your toes.",
+      "Heels lifting / torso tipping far forward → keep your weight on your whole foot, chest up, back straight.",
+      "Rounded back at the bottom → only go as deep as you can keep your back straight and heels down."
+    ],
+    "tipps": [
+      "Technique and depth before weight – clean and controlled is better.",
+      "A tight core protects your back; use the rack safety bars on heavy sets.",
+      "Squatting deep (hips below knees) works the glutes and hamstrings much harder but requires mobility – only go as deep as your back stays straight."
+    ]
+  },
+  "371": {
+    "kurz": "Leg press: on the machine, you push a footplate away with your legs. Safely trains the quads and glutes with heavy weight without loading the spine.",
+    "start": "Sit in the leg press with your back and glutes against the pad, feet about shoulder-width on the footplate, knees bent.",
+    "ablauf": [
+      "Release the safety and push the footplate away until your legs are almost straight (don't lock your knees).",
+      "Let it come back under control until your knees are bent about 90° (lower back stays on the pad).",
+      "Push away again."
+    ],
+    "atmung": "Exhale as you push, inhale as you return.",
+    "fehler": [
+      "Locking your knees → keep them slightly bent at the top (protects the joints).",
+      "Coming back so far your glutes lift off the pad → only go as deep as your lower back stays on the pad.",
+      "Knees cave in → keep them in line with your toes."
+    ],
+    "tipps": [
+      "Safe heavy leg training without loading the spine.",
+      "Feet higher = more glutes/hamstrings, lower = more quads."
+    ]
+  },
+  "507": {
+    "kurz": "Romanian deadlift (RDL): with your legs almost straight, push your hips back and lower the weight along your body. Specifically stretches and strengthens the hamstrings and glutes.",
+    "start": "Stand tall holding the barbell in an overhand grip in front of your thighs, legs almost straight (knees just soft), back straight, chest up.",
+    "ablauf": [
+      "Push your hips back and tilt your torso forward, lowering the bar close along your legs until you feel a stretch in your hamstrings.",
+      "Keep your back straight the whole time.",
+      "Drive your hips forward again with your glutes and hamstrings and stand up."
+    ],
+    "atmung": "Inhale as you lower, exhale as you stand up.",
+    "fehler": [
+      "Bar drifting forward away from your body → keep it close along your legs.",
+      "Rounded back → keep your back straight throughout (the movement comes from the hips, not the back).",
+      "Bending the knees (turns into a squat) → keep your legs almost straight and push your hips back.",
+      "Lowering further than your back stays straight → only go as low as your hamstring mobility allows."
+    ],
+    "tipps": [
+      "The key is pushing your hips back (hip hinge), not bending your knees.",
+      "Only go as low as your back stays straight."
+    ]
+  },
+  "366": {
+    "kurz": "Leg curl, seated: a hamstring curl on the seated machine that hits the hamstrings especially well in a slightly stretched position (hips flexed).",
+    "start": "Sit in the seated machine, back against the pad, lower legs on the pad, a pad resting on your thighs, knees aligned with the pivot point.",
+    "ablauf": [
+      "Curl your lower legs down and back against the pad (heels toward your glutes/the seat) as far as possible.",
+      "Squeeze your hamstrings at the end point.",
+      "Return under control."
+    ],
+    "atmung": "Breathe out as you curl, breathe in as you return.",
+    "fehler": [
+      "Using momentum → slowly and with control.",
+      "Letting it snap back → brake the return too.",
+      "Only half the range → curl fully."
+    ],
+    "tipps": [
+      "Hits the hamstrings well in the stretched position.",
+      "Work under control."
+    ]
+  },
+  "294": {
+    "kurz": "The hip thrust is the most effective exercise for the glutes. With your upper back on a bench, you drive your hips up against a weight (barbell). Targets the glutes directly with plenty of resistance.",
+    "start": "Lean your upper back/shoulder blades against a bench with the (padded) barbell over your hips, feet planted shoulder-width apart (shins vertical at the top), chin slightly tucked.",
+    "ablauf": [
+      "Drive through your heels and push your hips up until shoulders, hips and knees form a line.",
+      "At the top, squeeze your glutes as hard as you can (shins vertical, ribs down).",
+      "Lower back down under control."
+    ],
+    "atmung": "Exhale as you drive up, inhale as you lower.",
+    "fehler": [
+      "Overarching your lower back at the top → extend by squeezing your glutes, keep ribs and pelvis neutral.",
+      "Overextending from the lower back instead of driving with the glutes → at the top, extend your hips through glute tension, don’t push into an arch.",
+      "Not fully extending your hips → at the top, shoulders, hips and knees form a line.",
+      "Using momentum → lift and lower slowly and with control."
+    ],
+    "tipps": [
+      "The best targeted glute exercise – feel free to add weight progressively.",
+      "Tucking your chin slightly keeps your core stable.",
+      "Done on the floor instead of a bench, it becomes the glute bridge – easier to learn, but with a smaller range of motion."
+    ]
+  },
+  "203": {
+    "kurz": "Goblet squat: a squat with a dumbbell or kettlebell held in front of your chest. The ideal beginner squat – the weight in front helps you stay upright and clean.",
+    "start": "Hold a dumbbell or kettlebell vertically in front of your chest with both hands (like a goblet), stand upright, feet about shoulder-width apart, toes turned slightly out.",
+    "ablauf": [
+      "Push your hips back and bend your knees while staying upright, until your elbows touch the inside of your knees (as far as your mobility allows).",
+      "Back straight, knees in line with your toes.",
+      "Push back up powerfully."
+    ],
+    "atmung": "Inhale before you lower, exhale at the top.",
+    "fehler": [
+      "Knees cave inward → actively push your knees out in line with your toes.",
+      "Heels lift / upper body tips far forward → keep your weight on your whole foot, chest up, back straight.",
+      "Rounded back at the bottom → only go as deep as you can keep your back straight and heels down."
+    ],
+    "tipps": [
+      "The ideal exercise for learning clean squat technique.",
+      "The weight in front keeps your upper body upright."
+    ]
+  },
+  "257": {
+    "kurz": "Front squat: the barbell rests on the front of your shoulders, which keeps your torso more upright and puts extra emphasis on the front of your thighs (quads).",
+    "start": "Rest the barbell on the front of your shoulders/upper chest (elbows high and forward, bar on the front delts), stand tall, feet shoulder-width.",
+    "ablauf": [
+      "Squat down with an upright torso (elbows stay high) until your thighs are at least parallel.",
+      "Keep your torso as upright as possible and your back straight.",
+      "Drive up powerfully."
+    ],
+    "atmung": "Inhale and brace your core before descending, exhale at the top.",
+    "fehler": [
+      "Elbows dropping → keep your elbows high, otherwise the bar rolls forward.",
+      "Knees caving in → actively push your knees out over your toes.",
+      "Heels lifting / torso tipping far forward → keep your weight on your whole foot, chest up, back straight.",
+      "Rounded back at the bottom → only go as deep as you can keep your back straight and heels down."
+    ],
+    "tipps": [
+      "Emphasizes the quads and an upright torso.",
+      "Requires good wrist and shoulder mobility for the rack position."
+    ]
+  },
+  "206": {
+    "kurz": "Walking lunge (dumbbell lunges walking): lunges where you walk forward (every step is a lunge). Works the quads and glutes dynamically and trains coordination.",
+    "start": "Stand tall with a dumbbell in each hand, feet hip-width, enough space in front of you, core tight.",
+    "ablauf": [
+      "Step forward into a lunge and lower until your back knee almost touches the floor.",
+      "Stand up through your front leg and immediately take the next step forward with your back leg.",
+      "Keep walking forward, alternating legs, torso upright."
+    ],
+    "atmung": "Inhale as you lower, exhale as you come up.",
+    "fehler": [
+      "Losing your balance → go step by step under control, with a short pause between steps if needed.",
+      "Front knee shooting far past your toes / caving in → keep the knee over your foot and in line with your toes.",
+      "Torso tipping forward → stay upright, core tight.",
+      "Step too short → step out far enough that your front shin is roughly vertical."
+    ],
+    "tipps": [
+      "Dynamic and demanding on coordination.",
+      "Both sides are automatically trained equally."
+    ]
+  },
+  "1620": {
+    "kurz": "Calf raise, seated, using a dumbbell as resistance – the equipment-free version for the soleus. The bent knee puts the deeper calf muscle front and center.",
+    "start": "Sit upright on a chair or bench with the balls of your feet on a small elevation (plate or edge), heels free. Stand a dumbbell on end on your lower thigh close to the knee and secure it with your hand.",
+    "ablauf": [
+      "Lower your heels until your calves are stretched.",
+      "Push up through the balls of your feet and fully contract your calves.",
+      "Hold briefly at the top.",
+      "Lower back into the stretch under control."
+    ],
+    "atmung": "Exhale as you push up, inhale as you lower.",
+    "fehler": [
+      "Dumbbell slips / sits too far forward → place it on the thigh bone close to the knee and hold it in place.",
+      "Only half the range of motion → stretch fully and extend fully.",
+      "Momentum → slow, clean reps."
+    ],
+    "tipps": [
+      "You can do both legs at once or alternate sides.",
+      "A towel under the dumbbell prevents pressure points on your thigh."
+    ]
+  },
+  "1551": {
+    "kurz": "The classic push-up is the fundamental bodyweight exercise for chest, front delts and triceps – doable anywhere and endlessly scalable.",
+    "start": "In a plank on your hands, hands slightly wider than shoulder-width under your shoulders, body in a straight line from head to heels, abs and glutes tight.",
+    "ablauf": [
+      "Lower your body under control until your chest is just above the floor.",
+      "Push up powerfully until your arms are almost straight.",
+      "Hold the straight body line throughout the set."
+    ],
+    "atmung": "Breathe in as you lower, breathe out as you push up.",
+    "fehler": [
+      "Hips sag or butt sticks up → body in one line from head to heels (brace abs and glutes).",
+      "Only lowering halfway → go down to just above the floor (upper arms at least parallel).",
+      "Elbows flared wide (90°) → keep them at about 45° to your body, which is easier on your shoulders."
+    ],
+    "tipps": [
+      "Too hard? Do it on your knees or with your hands elevated. Too easy? Elevate your feet or add weight.",
+      "Hand position changes the focus (wide = chest, narrow = triceps).",
+      "A weight plate or vest on your back makes it harder without changing the exercise."
+    ]
+  },
+  "475": {
+    "kurz": "The overhand-grip pull-up is the king of exercises for a wide back. It mainly trains the lats, plus the biceps and upper back – using your own body weight.",
+    "start": "Grip the pull-up bar a little wider than shoulder-width with an overhand grip (backs of the hands facing you), hang freely with arms straight and shoulders slightly engaged (don’t sag all the way).",
+    "ablauf": [
+      "First draw your shoulder blades down, then pull yourself up until your chin is over the bar.",
+      "Briefly squeeze your back at the top.",
+      "Lower under control to almost full extension."
+    ],
+    "atmung": "Exhale as you pull up, inhale as you lower.",
+    "fehler": [
+      "Yanking up with momentum or kipping → pull with your back as controlled as possible (no flailing legs).",
+      "Not extending fully → at the bottom, nearly straighten your arms (active hang); at the top, chin over the bar.",
+      "Shrugged shoulders → draw your shoulders down at the start (engage your shoulder blades)."
+    ],
+    "tipps": [
+      "Too hard? Use a band or the assisted machine, or emphasize the lowering phase. Too easy? Add weight with a belt.",
+      "A wide grip emphasizes the upper lats, a narrower grip the lower lats.",
+      "The wide grip is the standard version; with a narrower or neutral grip the load shifts toward the biceps and elbow flexors."
+    ]
+  },
+  "167": {
+    "kurz": "Crunches are the basic exercise for the rectus abdominis. You only curl your upper body up partway – this isolates the abs without heavily involving the hip flexors.",
+    "start": "Lie on your back, knees bent, feet flat on the floor. Hands lightly on your head or crossed over your chest, lower back stays on the floor.",
+    "ablauf": [
+      "Curl your upper body up partway by contracting your abs (shoulder blades lift slightly).",
+      "Squeeze your abs hard briefly at the top.",
+      "Lower back down under control without fully resting your head (keep the tension)."
+    ],
+    "atmung": "Exhale as you curl up, inhale as you lower.",
+    "fehler": [
+      "Pulling on your neck/head → rest your hands lightly on your head, don’t yank your head forward (don’t press your chin to your chest).",
+      "Jerking up with momentum → roll up slowly and under control from your abs.",
+      "Cheating with your lower back → drive the movement from your abs, not your hip flexors."
+    ],
+    "tipps": [
+      "Don’t sit all the way up – the short curl is enough and protects your lower back.",
+      "For more challenge, move more slowly and pause at the top."
+    ]
+  },
+  "458": {
+    "kurz": "The plank (forearm plank) is the most important isometric core exercise. Your whole body is held in a straight line – this strengthens the deep abs and core muscles and stabilizes the spine.",
+    "start": "Get into a forearm plank: forearms on the floor (elbows under your shoulders), legs straight, only forearms and toes touching the floor. Body in a straight line from head to heels.",
+    "ablauf": [
+      "Tighten your abs and glutes and stabilize your shoulders over your elbows.",
+      "Hold your body steady in a straight line without sagging.",
+      "Hold for the set time, then lower yourself down under control."
+    ],
+    "atmung": "Keep breathing calmly and evenly while you hold.",
+    "fehler": [
+      "Hips sag (arched back) → tighten abs and glutes, tuck your pelvis slightly.",
+      "Butt sticks up → bring your body into a straight line from head to heels.",
+      "Holding your breath and straining → keep breathing calmly and evenly."
+    ],
+    "tipps": [
+      "Better shorter and clean than long with sagging hips.",
+      "Too hard? Do it on your knees. Too easy? Lift one leg or one arm."
+    ]
+  },
+  "1104": {
+    "kurz": "Walking: brisk walking as gentle endurance training. Easy on the joints, possible anywhere and good for your cardiovascular system, fat metabolism and everyday activity.",
+    "start": "Comfortable shoes, upright posture, shoulders relaxed, arms swinging naturally.",
+    "ablauf": [
+      "Walk at a brisk, steady pace (faster than strolling), rolling your foot from heel to toe.",
+      "Stay upright and let your arms swing loosely.",
+      "Walk the planned time/distance at an even pace."
+    ],
+    "atmung": "Calm and steady; slightly noticeable, but you can still talk easily.",
+    "fehler": [
+      "Strolling too slowly → walk briskly to create a training effect.",
+      "Hunched, slumped posture → stay upright.",
+      "Only rarely and briefly → walk regularly and for a decent duration to see an effect."
+    ],
+    "tipps": [
+      "Easy on the joints and suitable for every fitness level.",
+      "Walking uphill or at a brisk pace makes it more challenging."
+    ]
+  },
+  "1574": {
+    "kurz": "Swimming: a full-body endurance workout in the water that works almost every muscle while buoyancy keeps stress on your joints to a minimum. Ideal for cardiovascular fitness and a gentle full-body workout.",
+    "start": "In the water, with goggles if needed, using a stroke you've mastered (e.g. front crawl or breaststroke), lying long and relaxed in the water.",
+    "ablauf": [
+      "Swim with an even, technically clean stroke (glide long, don't rush).",
+      "Control the intensity with your pace and the rest between lengths.",
+      "Swim the planned distance/duration at an even pace."
+    ],
+    "atmung": "Breathe in rhythm with your stroke (breathe out into the water, breathe in to the side or as you surface).",
+    "fehler": [
+      "Swimming rushed and tense → glide long and relaxed, clean technique before speed.",
+      "Holding your breath → breathe out steadily into the water.",
+      "Head too high (legs sink) → keep your head and neck in line with your body."
+    ],
+    "tipps": [
+      "Joint-friendly full-body endurance training.",
+      "Technique pays off – consider taking a few lessons."
+    ]
+  },
+  "1689": {
+    "kurz": "Fly, chest height (cable): with cables set at about chest height, bring your arms together horizontally to target the middle chest.",
+    "start": "Stand between two cables set at shoulder height, one handle in each hand, one foot forward, elbows slightly bent, core stable.",
+    "ablauf": [
+      "Bring your arms together horizontally in front of your chest.",
+      "Squeeze your chest in the middle.",
+      "Open under control until you feel a stretch."
+    ],
+    "atmung": "Breathe out as you bring your arms together, breathe in as you open.",
+    "fehler": [
+      "Bending and straightening your arms a lot → keep your elbows at a fixed, slight bend, otherwise it becomes a press.",
+      "Going too deep into the stretch with shoulder pain → only open as far as your shoulders are comfortably mobile.",
+      "Swinging your body → move slowly and with control along the arc."
+    ],
+    "tipps": [
+      "Shoulder-height cables = middle chest.",
+      "Keep your elbow angle constant.",
+      "Whether you stand or sit on a bench between the cables doesn't change the arm movement."
+    ]
+  }
+}

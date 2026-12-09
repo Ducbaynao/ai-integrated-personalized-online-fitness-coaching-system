@@ -1,0 +1,2082 @@
+{
+  "exercises": [
+    {
+      "id": 73,
+      "n": {
+        "de": "Bankdrücken",
+        "en": "Bench press",
+        "it": "Panca piana",
+        "fr": "Développé couché",
+        "es": "Press de banca",
+        "pl": "Wyciskanie leżąc",
+        "pt": "Supino",
+        "nl": "Bankdrukken",
+        "da": "Bænkpres",
+        "sv": "Bänkpress",
+        "fi": "Penkkipunnerrus",
+        "cs": "Tlak vleže",
+        "sk": "Tlak v ľahu",
+        "sl": "Potisk s prsi",
+        "hr": "Potisak s prsa",
+        "ro": "Împins la piept",
+        "bg": "Изтласкване от лег",
+        "el": "Πιέσεις πάγκου",
+        "hu": "Fekvenyomás",
+        "et": "Lamades surumine",
+        "lt": "Spaudimas gulint",
+        "lv": "Spiešana guļus",
+        "ga": "Bench press",
+        "mt": "Bench press"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5
+      ],
+      "eq": [
+        "Langhantel",
+        "Bank"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 75,
+      "n": {
+        "de": "Bankdrücken",
+        "en": "Bench press",
+        "fr": "Développé couché",
+        "it": "Panca piana",
+        "es": "Press de banca",
+        "pt": "Supino",
+        "nl": "Bankdrukken",
+        "da": "Bænkpres",
+        "sv": "Bänkpress",
+        "fi": "Penkkipunnerrus",
+        "pl": "Wyciskanie leżąc",
+        "cs": "Tlak vleže",
+        "sk": "Tlak v ľahu",
+        "sl": "Potisk s prsi",
+        "hr": "Potisak s prsa",
+        "ro": "Împins la piept",
+        "bg": "Изтласкване от лег",
+        "el": "Πιέσεις πάγκου",
+        "hu": "Fekvenyomás",
+        "et": "Lamades surumine",
+        "lt": "Spaudimas gulint",
+        "lv": "Spiešana guļus",
+        "ga": "Bench press",
+        "mt": "Bench press"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5
+      ],
+      "eq": [
+        "Bank",
+        "Kurzhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 538,
+      "n": {
+        "it": "Distensioni inclinate",
+        "en": "Incline bench press",
+        "es": "Press de banca inclinado",
+        "de": "Schrägbankdrücken",
+        "fr": "Développé incliné",
+        "pt": "Supino inclinado",
+        "nl": "Schuin bankdrukken",
+        "da": "Skråbænkspres",
+        "sv": "Lutande bänkpress",
+        "fi": "Vinopunnerrus",
+        "pl": "Wyciskanie na skosie dodatnim",
+        "cs": "Šikmý tlak vleže",
+        "sk": "Šikmý tlak v ľahu",
+        "sl": "Poševni potisk s prsi",
+        "hr": "Kosi potisak s prsa",
+        "ro": "Împins înclinat",
+        "bg": "Изтласкване от наклонен лег",
+        "el": "Πιέσεις σε κεκλιμένο",
+        "hu": "Ferde fekvenyomás",
+        "et": "Kaldpingil surumine",
+        "lt": "Įstrižas spaudimas gulint",
+        "lv": "Spiešana guļus slīpumā",
+        "ga": "Bench press claonta",
+        "mt": "Incline bench press"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5
+      ],
+      "eq": [
+        "Langhantel",
+        "Schrägbank"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 537,
+      "n": {
+        "fr": "Développé incliné",
+        "en": "Incline bench press",
+        "it": "Distensioni inclinate",
+        "es": "Press de banca inclinado",
+        "de": "Schrägbankdrücken",
+        "pt": "Supino inclinado",
+        "nl": "Schuin bankdrukken",
+        "da": "Skråbænkspres",
+        "sv": "Lutande bänkpress",
+        "fi": "Vinopunnerrus",
+        "pl": "Wyciskanie na skosie dodatnim",
+        "cs": "Šikmý tlak vleže",
+        "sk": "Šikmý tlak v ľahu",
+        "sl": "Poševni potisk s prsi",
+        "hr": "Kosi potisak s prsa",
+        "ro": "Împins înclinat",
+        "bg": "Изтласкване от наклонен лег",
+        "el": "Πιέσεις σε κεκλιμένο",
+        "hu": "Ferde fekvenyomás",
+        "et": "Kaldpingil surumine",
+        "lt": "Įstrižas spaudimas gulint",
+        "lv": "Spiešana guļus slīpumā",
+        "ga": "Bench press claonta",
+        "mt": "Incline bench press"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5
+      ],
+      "eq": [
+        "Kurzhantel",
+        "Schrägbank"
+      ],
+      "type": "kraft",
+      "al": [
+        "Upper chest variation",
+        "Oberbrust-Variante",
+        "Variante de pecho superior",
+        "Variante haut des pectoraux",
+        "Variante petto alto",
+        "Variante para peito superior",
+        "Variant voor de bovenborst",
+        "Øvre bryst-variant",
+        "Övre bröst-variant",
+        "Ylärintavariaatio",
+        "Wariant na górną klatkę",
+        "Varianta na horní hrudník",
+        "Variant na horný hrudník",
+        "Različica za zgornje prsi",
+        "Varijanta za gornja prsa",
+        "Variantă pentru pieptul superior",
+        "Вариант за горна гръд",
+        "Παραλλαγή άνω στήθους",
+        "Felső mell variáció",
+        "Ülemise rinna variant",
+        "Viršutinės krūtinės variantas",
+        "Krūšu augšdaļas variants",
+        "Leagan cliabhraigh uachtair",
+        "Varjant tas-sider ta' fuq"
+      ]
+    },
+    {
+      "id": 129,
+      "n": {
+        "de": "Brustdrücken",
+        "en": "Chest press",
+        "fr": "Développé pectoraux",
+        "es": "Press de pecho",
+        "it": "Chest press",
+        "pt": "Press de peito",
+        "nl": "Chest press",
+        "da": "Brystpres",
+        "sv": "Bröstpress",
+        "fi": "Rintapunnerrus",
+        "pl": "Wyciskanie na klatkę",
+        "cs": "Tlak na hrudník",
+        "sk": "Tlak na hrudník",
+        "sl": "Potisk za prsi",
+        "hr": "Potisak za prsa",
+        "ro": "Împins pentru piept",
+        "bg": "Преса за гърди",
+        "el": "Πιέσεις στήθους",
+        "hu": "Mellnyomás",
+        "et": "Rinnasurumine",
+        "lt": "Krūtinės spaudimas",
+        "lv": "Krūšu spiešana",
+        "ga": "Brú cliabhraigh",
+        "mt": "Chest press"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5
+      ],
+      "eq": [
+        "Maschine"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 135,
+      "n": {
+        "es": "Aperturas",
+        "de": "Fly",
+        "en": "Fly",
+        "fr": "Écarté",
+        "it": "Croci",
+        "pt": "Aberturas",
+        "nl": "Fly",
+        "da": "Flyes",
+        "sv": "Flyes",
+        "fi": "Rintavipunosto",
+        "pl": "Rozpiętki",
+        "cs": "Rozpažování",
+        "sk": "Rozpažovanie",
+        "sl": "Razpiranje",
+        "hr": "Razvlačenje",
+        "ro": "Fluturări",
+        "bg": "Разтваряне",
+        "el": "Ανοίγματα",
+        "hu": "Tárogatás",
+        "et": "Laiutamine",
+        "lt": "Rankų suvedimas",
+        "lv": "Roku savilkšana",
+        "ga": "Fly",
+        "mt": "Fly"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2
+      ],
+      "eq": [
+        "Maschine"
+      ],
+      "type": "kraft",
+      "al": [
+        "Fly, eng",
+        "Fly, close grip",
+        "Écarté, prise serrée",
+        "Aperturas, agarre cerrado",
+        "Croci, presa stretta",
+        "Aberturas, braços próximos",
+        "Fly, smal",
+        "Flyes, smal",
+        "Rintavipunosto, kapea",
+        "Rozpiętki, wąsko",
+        "Rozpažování, úzce",
+        "Rozpažovanie, úzko",
+        "Razpiranje, ozko",
+        "Razvlačenje, usko",
+        "Fluturări, îngust",
+        "Разтваряне, тясно",
+        "Ανοίγματα, κλειστά",
+        "Tárogatás, szűk",
+        "Laiutamine, kitsas",
+        "Rankų suvedimas, siaurai",
+        "Roku savilkšana, šauri",
+        "Fly, cúng",
+        "Fly, dejjaq"
+      ]
+    },
+    {
+      "id": 355,
+      "n": {
+        "es": "Jalón al pecho",
+        "en": "Lat pulldown",
+        "it": "Lat pulldown",
+        "de": "Latzug",
+        "pt": "Puxada",
+        "fr": "Tirage vertical",
+        "nl": "Lat pulldown",
+        "da": "Lat pulldown",
+        "sv": "Latsdrag",
+        "fi": "Ylätaljaveto",
+        "pl": "Ściąganie do klatki",
+        "cs": "Stahování k hrudníku",
+        "sk": "Sťahovanie k hrudníku",
+        "sl": "Lat poteg",
+        "hr": "Lat povlačenje",
+        "ro": "Lat pulldown",
+        "bg": "Лат издърпване",
+        "el": "Κατακόρυφη έλξη",
+        "hu": "Lehúzás",
+        "et": "Ülatõmme",
+        "lt": "Trauka prie krūtinės",
+        "lv": "Augšējā bloka vilkšana",
+        "ga": "Tarraingt anuas",
+        "mt": "Lat pulldown"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        1,
+        13,
+        9
+      ],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 1117,
+      "n": {
+        "it": "Rematore, seduto",
+        "es": "Remo, sentado",
+        "fr": "Rowing, assis",
+        "en": "Row, seated",
+        "de": "Rudern, sitzend",
+        "pt": "Remada, sentado",
+        "nl": "Row, zittend",
+        "da": "Roning, siddende",
+        "sv": "Rodd, sittande",
+        "fi": "Soutu, istuen",
+        "pl": "Wiosłowanie, siedząc",
+        "cs": "Přítah, vsedě",
+        "sk": "Príťah, v sede",
+        "sl": "Veslanje, sede",
+        "hr": "Veslanje, sjedeći",
+        "ro": "Ramat, șezând",
+        "bg": "Гребане, от седеж",
+        "el": "Κωπηλατική, καθιστά",
+        "hu": "Evezés, ülve",
+        "et": "Sõudmine, istudes",
+        "lt": "Irklavimas, sėdint",
+        "lv": "Vilkšana, sēdus",
+        "ga": "Rámhaíocht, i do shuí",
+        "mt": "Row, bilqiegħda"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        9,
+        103,
+        1
+      ],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 310,
+      "n": {
+        "en": "Chest-supported row",
+        "es": "Remo con apoyo de pecho",
+        "fr": "Rowing buste en appui",
+        "de": "Rudern mit Brustauflage",
+        "it": "Rematore con appoggio del petto",
+        "pt": "Remada com peito apoiado",
+        "nl": "Row met borststeun",
+        "da": "Roning med bryststøtte",
+        "sv": "Rodd med bröststöd",
+        "fi": "Soutu rintatuella",
+        "pl": "Wiosłowanie z podparciem klatki",
+        "cs": "Přítah s oporou hrudníku",
+        "sk": "Príťah s oporou hrudníka",
+        "sl": "Veslanje z oporo za prsi",
+        "hr": "Veslanje s osloncem na prsima",
+        "ro": "Ramat cu sprijin pe piept",
+        "bg": "Гребане с опора на гърдите",
+        "el": "Κωπηλατική με στήριξη στήθους",
+        "hu": "Evezés mellkastámasszal",
+        "et": "Sõudmine rinnatoega",
+        "lt": "Irklavimas su krūtinės atrama",
+        "lv": "Vilkšana ar krūšu atbalstu",
+        "ga": "Rámhaíocht le taca cliabhraigh",
+        "mt": "Row bis-sider imserraħ"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        9,
+        103,
+        1
+      ],
+      "eq": [
+        "Kurzhantel",
+        "Schrägbank"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 81,
+      "n": {
+        "en": "Row, one-arm",
+        "es": "Remo, a un brazo",
+        "fr": "Rowing, à un bras",
+        "de": "Rudern, einarmig",
+        "it": "Rematore, a un braccio",
+        "pt": "Remada, um braço",
+        "nl": "Row, eenarmig",
+        "da": "Roning, etarmet",
+        "sv": "Rodd, enarms",
+        "fi": "Soutu, yhdellä kädellä",
+        "pl": "Wiosłowanie, jednorącz",
+        "cs": "Přítah, jednoruč",
+        "sk": "Príťah, jednoručne",
+        "sl": "Veslanje, z eno roko",
+        "hr": "Veslanje, jednoručno",
+        "ro": "Ramat, cu un braț",
+        "bg": "Гребане, с една ръка",
+        "el": "Κωπηλατική, με ένα χέρι",
+        "hu": "Evezés, egykezes",
+        "et": "Sõudmine, ühe käega",
+        "lt": "Irklavimas, viena ranka",
+        "lv": "Vilkšana, ar vienu roku",
+        "ga": "Rámhaíocht, lámh amháin",
+        "mt": "Row, b'id waħda"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        9,
+        103,
+        1
+      ],
+      "eq": [
+        "Bank",
+        "Kurzhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 83,
+      "n": {
+        "en": "Bent-over row, overhand grip",
+        "pt": "Remada curvada, pega pronada",
+        "it": "Rematore a busto flesso, presa prona",
+        "es": "Remo inclinado, agarre prono",
+        "fr": "Rowing penché, prise pronation",
+        "de": "Vorgebeugtes Rudern, Obergriff",
+        "nl": "Voorovergebogen row, bovenhandse greep",
+        "da": "Foroverbøjet roning, overhåndsgreb",
+        "sv": "Framåtböjd rodd, överhandsgrepp",
+        "fi": "Kulmasoutu, myötäote",
+        "pl": "Wiosłowanie w opadzie, nachwyt",
+        "cs": "Přítah v předklonu, nadhmat",
+        "sk": "Príťah v predklone, nadhmat",
+        "sl": "Veslanje v predklonu, nadprijem",
+        "hr": "Veslanje u pretklonu, nathvat",
+        "ro": "Ramat aplecat, priză pronată",
+        "bg": "Гребане в наклон, прав хват",
+        "el": "Σκυφτή κωπηλατική, πρηνής λαβή",
+        "hu": "Döntött törzsű evezés, felső fogás",
+        "et": "Ettekallutatud sõudmine, ülahaare",
+        "lt": "Irklavimas pasilenkus, viršutinis suėmimas",
+        "lv": "Vilkšana noliecoties, virstvēriens",
+        "ga": "Rámhaíocht chromtha, greim uachtair",
+        "mt": "Bent-over row, qabda minn fuq"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        9,
+        103,
+        1
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 184,
+      "n": {
+        "en": "Deadlift",
+        "de": "Kreuzheben",
+        "pt": "Peso morto",
+        "es": "Peso muerto",
+        "fr": "Soulevé de terre",
+        "it": "Stacco",
+        "nl": "Deadlift",
+        "da": "Dødløft",
+        "sv": "Marklyft",
+        "fi": "Maastaveto",
+        "pl": "Martwy ciąg",
+        "cs": "Mrtvý tah",
+        "sk": "Mŕtvy ťah",
+        "sl": "Mrtvi dvig",
+        "hr": "Mrtvo dizanje",
+        "ro": "Îndreptări",
+        "bg": "Мъртва тяга",
+        "el": "Άρσεις θανάτου",
+        "hu": "Felhúzás",
+        "et": "Jõutõmme",
+        "lt": "Mirties trauka",
+        "lv": "Vilkme",
+        "ga": "Deadlift",
+        "mt": "Deadlift"
+      },
+      "m": [
+        11,
+        8
+      ],
+      "m2": [
+        104,
+        9,
+        12
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 222,
+      "n": {
+        "de": "Face Pull",
+        "en": "Face pull",
+        "es": "Face pull",
+        "fr": "Face pull",
+        "it": "Face pull",
+        "pt": "Face pull",
+        "nl": "Face pull",
+        "da": "Face pull",
+        "sv": "Face pull",
+        "fi": "Face pull",
+        "pl": "Face pull",
+        "cs": "Face pull",
+        "sk": "Face pull",
+        "sl": "Face pull",
+        "hr": "Face pull",
+        "ro": "Face pull",
+        "bg": "Фейс пул",
+        "el": "Face pull",
+        "hu": "Face pull",
+        "et": "Face pull",
+        "lt": "Face pull",
+        "lv": "Face pull",
+        "ga": "Face pull",
+        "mt": "Face pull"
+      },
+      "m": [
+        103
+      ],
+      "m2": [
+        9
+      ],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 567,
+      "n": {
+        "fr": "Développé épaules",
+        "es": "Press de hombros",
+        "de": "Schulterdrücken",
+        "en": "Shoulder press",
+        "it": "Shoulder press",
+        "pt": "Press de ombros",
+        "nl": "Shoulder press",
+        "da": "Skulderpres",
+        "sv": "Axelpress",
+        "fi": "Pystypunnerrus",
+        "pl": "Wyciskanie nad głowę",
+        "cs": "Tlak nad hlavu",
+        "sk": "Tlak nad hlavu",
+        "sl": "Ramenski potisk",
+        "hr": "Potisak za ramena",
+        "ro": "Împins pentru umeri",
+        "bg": "Раменна преса",
+        "el": "Πιέσεις ώμων",
+        "hu": "Vállból nyomás",
+        "et": "Õlasurumine",
+        "lt": "Pečių spaudimas",
+        "lv": "Plecu spiešana",
+        "ga": "Brú gualainne",
+        "mt": "Shoulder press"
+      },
+      "m": [
+        2
+      ],
+      "m2": [
+        5
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Shoulder press, seated",
+        "Schulterdrücken, sitzend",
+        "Press de hombros, sentado",
+        "Développé épaules, assis",
+        "Shoulder press, seduto",
+        "Press de ombros, sentado",
+        "Shoulder press, zittend",
+        "Skulderpres, siddende",
+        "Axelpress, sittande",
+        "Pystypunnerrus, istuen",
+        "Wyciskanie nad głowę, siedząc",
+        "Tlak nad hlavu, vsedě",
+        "Tlak nad hlavu, v sede",
+        "Ramenski potisk, sede",
+        "Potisak za ramena, sjedeći",
+        "Împins pentru umeri, șezând",
+        "Раменна преса, от седеж",
+        "Πιέσεις ώμων, καθιστά",
+        "Vállból nyomás, ülve",
+        "Õlasurumine, istudes",
+        "Pečių spaudimas, sėdint",
+        "Plecu spiešana, sēdus",
+        "Brú gualainne, i do shuí",
+        "Shoulder press, bilqiegħda",
+        "Développé épaules, incliné",
+        "Shoulder press, incline",
+        "Press de hombros, inclinado",
+        "Schulterdrücken, Schrägbank",
+        "Shoulder press, inclinato",
+        "Press de ombros, inclinado",
+        "Shoulder press, schuin",
+        "Skulderpres, skrå",
+        "Axelpress, lutande",
+        "Pystypunnerrus, vino",
+        "Wyciskanie nad głowę, skos",
+        "Tlak nad hlavu, šikmo",
+        "Ramenski potisk, poševno",
+        "Potisak za ramena, koso",
+        "Împins pentru umeri, înclinat",
+        "Раменна преса, с наклон",
+        "Πιέσεις ώμων, σε κεκλιμένο",
+        "Vállból nyomás, ferde padon",
+        "Õlasurumine, kaldpingil",
+        "Pečių spaudimas, įstrižai",
+        "Plecu spiešana, slīpumā",
+        "Brú gualainne, claonta",
+        "Shoulder press, inklinat"
+      ]
+    },
+    {
+      "id": 543,
+      "n": {
+        "es": "Press de hombros",
+        "de": "Schulterdrücken",
+        "en": "Shoulder press",
+        "fr": "Développé épaules",
+        "it": "Shoulder press",
+        "pt": "Press de ombros",
+        "nl": "Shoulder press",
+        "da": "Skulderpres",
+        "sv": "Axelpress",
+        "fi": "Pystypunnerrus",
+        "pl": "Wyciskanie nad głowę",
+        "cs": "Tlak nad hlavu",
+        "sk": "Tlak nad hlavu",
+        "sl": "Ramenski potisk",
+        "hr": "Potisak za ramena",
+        "ro": "Împins pentru umeri",
+        "bg": "Раменна преса",
+        "el": "Πιέσεις ώμων",
+        "hu": "Vállból nyomás",
+        "et": "Õlasurumine",
+        "lt": "Pečių spaudimas",
+        "lv": "Plecu spiešana",
+        "ga": "Brú gualainne",
+        "mt": "Shoulder press"
+      },
+      "m": [
+        2
+      ],
+      "m2": [
+        5
+      ],
+      "eq": [
+        "Maschine"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 348,
+      "n": {
+        "it": "Alzate laterali",
+        "es": "Elevación lateral",
+        "en": "Lateral raise",
+        "de": "Seitheben",
+        "fr": "Élévation latérale",
+        "pt": "Elevação lateral",
+        "nl": "Lateral raise",
+        "da": "Sideløft",
+        "sv": "Sidolyft",
+        "fi": "Vipunosto sivuille",
+        "pl": "Wznosy bokiem",
+        "cs": "Upažování",
+        "sk": "Upažovanie",
+        "sl": "Odročenje",
+        "hr": "Odručenje",
+        "ro": "Ridicări laterale",
+        "bg": "Странично повдигане",
+        "el": "Πλάγιες ανυψώσεις",
+        "hu": "Oldalemelés",
+        "et": "Külgtõste",
+        "lt": "Rankų kėlimas į šonus",
+        "lv": "Roku pacelšana sānis",
+        "ga": "Ardú taobh",
+        "mt": "Lateral raise"
+      },
+      "m": [
+        2
+      ],
+      "m2": [],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Lateral raise, seated",
+        "Seitheben, sitzend",
+        "Elevación lateral, sentado",
+        "Élévation latérale, assis",
+        "Alzate laterali, seduto",
+        "Elevação lateral, sentado",
+        "Lateral raise, zittend",
+        "Sideløft, siddende",
+        "Sidolyft, sittande",
+        "Vipunosto sivuille, istuen",
+        "Wznosy bokiem, siedząc",
+        "Upažování, vsedě",
+        "Upažovanie, v sede",
+        "Odročenje, sede",
+        "Odručenje, sjedeći",
+        "Ridicări laterale, șezând",
+        "Странично повдигане, от седеж",
+        "Πλάγιες ανυψώσεις, καθιστά",
+        "Oldalemelés, ülve",
+        "Külgtõste, istudes",
+        "Rankų kėlimas į šonus, sėdint",
+        "Roku pacelšana sānis, sēdus",
+        "Ardú taobh, i do shuí",
+        "Lateral raise, bilqiegħda"
+      ]
+    },
+    {
+      "id": 1882,
+      "n": {
+        "es": "Elevación lateral, a un brazo",
+        "en": "Lateral raise, one-arm",
+        "de": "Seitheben, einarmig",
+        "fr": "Élévation latérale, à un bras",
+        "it": "Alzate laterali, a un braccio",
+        "pt": "Elevação lateral, um braço",
+        "nl": "Lateral raise, eenarmig",
+        "da": "Sideløft, etarmet",
+        "sv": "Sidolyft, enarms",
+        "fi": "Vipunosto sivuille, yhdellä kädellä",
+        "pl": "Wznosy bokiem, jednorącz",
+        "cs": "Upažování, jednoruč",
+        "sk": "Upažovanie, jednoručne",
+        "sl": "Odročenje, z eno roko",
+        "hr": "Odručenje, jednoručno",
+        "ro": "Ridicări laterale, cu un braț",
+        "bg": "Странично повдигане, с една ръка",
+        "el": "Πλάγιες ανυψώσεις, με ένα χέρι",
+        "hu": "Oldalemelés, egykezes",
+        "et": "Külgtõste, ühe käega",
+        "lt": "Rankų kėlimas į šonus, viena ranka",
+        "lv": "Roku pacelšana sānis, ar vienu roku",
+        "ga": "Ardú taobh, lámh amháin",
+        "mt": "Lateral raise, b'id waħda"
+      },
+      "m": [
+        2
+      ],
+      "m2": [
+        9
+      ],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 487,
+      "n": {
+        "es": "Aperturas inversas, inclinadas",
+        "en": "Reverse fly, bent-over",
+        "de": "Reverse Fly, vorgebeugt",
+        "fr": "Écarté inversé, penché",
+        "it": "Croci inverse, a busto flesso",
+        "pt": "Aberturas invertidas, curvado",
+        "nl": "Reverse fly, voorovergebogen",
+        "da": "Reverse flyes, foroverbøjet",
+        "sv": "Omvända flyes, framåtböjd",
+        "fi": "Käänteinen vipunosto, etukumarassa",
+        "pl": "Odwrotne rozpiętki, w opadzie",
+        "cs": "Zpětné rozpažování, v předklonu",
+        "sk": "Spätné rozpažovanie, v predklone",
+        "sl": "Obrnjeno razpiranje, v predklonu",
+        "hr": "Obrnuto razvlačenje, u pretklonu",
+        "ro": "Fluturări inverse, aplecat",
+        "bg": "Обратно разтваряне, в наклон",
+        "el": "Ανάποδα ανοίγματα, σκυφτά",
+        "hu": "Fordított tárogatás, döntött törzzsel",
+        "et": "Tagurpidi laiutamine, ettekallutatud",
+        "lt": "Rankų skėtimas, pasilenkus",
+        "lv": "Apgrieztā roku savilkšana, noliecoties",
+        "ga": "Reverse fly, cromtha",
+        "mt": "Reverse fly, mgħawweġ 'il quddiem"
+      },
+      "m": [
+        103
+      ],
+      "m2": [
+        9,
+        2
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Seated rear delt raise",
+        "Sitzendes Heben der hinteren Schulter",
+        "Elevación de deltoides posterior sentado",
+        "Élévation du deltoïde postérieur assis",
+        "Alzate per deltoide posteriore seduto",
+        "Elevação do deltoide posterior sentado",
+        "Zittende rear delt raise",
+        "Siddende løft for bagerste skulder",
+        "Sittande lyft för bakre axel",
+        "Takaolkapään nosto istuen",
+        "Unoszenie tylnego aktonu barku siedząc",
+        "Zvedání zadních delt vsedě",
+        "Zdvíhanie zadných delt v sede",
+        "Sedeči dvig za zadnje rame",
+        "Sjedeće podizanje za stražnje rame",
+        "Ridicări șezând pentru deltoidul posterior",
+        "Повдигане за задно рамо от седеж",
+        "Καθιστές ανυψώσεις οπίσθιου ώμου",
+        "Ülő hátsóváll-emelés",
+        "Õla tagaosa tõste istudes",
+        "Užpakalinės deltos kėlimas sėdint",
+        "Plecu aizmugures pacelšana sēdus",
+        "Ardú gualainne cúil i do shuí",
+        "Rear delt raise bilqiegħda",
+        "Lateral raise, bent-over",
+        "Elevación lateral, inclinado",
+        "Seitheben, vorgebeugt",
+        "Élévation latérale, penché",
+        "Alzate laterali, a busto flesso",
+        "Elevação lateral, curvado",
+        "Lateral raise, voorovergebogen",
+        "Sideløft, foroverbøjet",
+        "Sidolyft, framåtböjd",
+        "Vipunosto sivuille, etukumarassa",
+        "Wznosy bokiem, w opadzie",
+        "Upažování, v předklonu",
+        "Upažovanie, v predklone",
+        "Odročenje, v predklonu",
+        "Odručenje, u pretklonu",
+        "Ridicări laterale, aplecat",
+        "Странично повдигане, в наклон",
+        "Πλάγιες ανυψώσεις, σκυφτά",
+        "Oldalemelés, döntött törzzsel",
+        "Külgtõste, ettekallutatud",
+        "Rankų kėlimas į šonus, pasilenkus",
+        "Roku pacelšana sānis, noliecoties",
+        "Ardú taobh, cromtha",
+        "Lateral raise, mgħawweġ 'il quddiem"
+      ]
+    },
+    {
+      "id": 92,
+      "n": {
+        "en": "Biceps curl",
+        "de": "Bizeps-Curl",
+        "fr": "Curl biceps",
+        "es": "Curl de bíceps",
+        "it": "Curl bicipiti",
+        "pt": "Curl de bíceps",
+        "nl": "Biceps curl",
+        "da": "Bicepscurl",
+        "sv": "Bicepscurl",
+        "fi": "Hauiskääntö",
+        "pl": "Uginanie ramion",
+        "cs": "Bicepsový zdvih",
+        "sk": "Bicepsový zdvih",
+        "sl": "Upogib za biceps",
+        "hr": "Pregib za biceps",
+        "ro": "Flexii pentru biceps",
+        "bg": "Сгъване за бицепс",
+        "el": "Κάμψεις δικεφάλων",
+        "hu": "Bicepszhajlítás",
+        "et": "Biitsepsi kõverdus",
+        "lt": "Bicepsų lenkimas",
+        "lv": "Bicepsa saliekšana",
+        "ga": "Curl bicep",
+        "mt": "Bicep curl"
+      },
+      "m": [
+        1
+      ],
+      "m2": [
+        13
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Alternating biceps curl",
+        "Alternierender Bizeps-Curl",
+        "Curl bicipiti alternato",
+        "Curl biceps alterné",
+        "Curl de bíceps alterno",
+        "Curl de bíceps alternado",
+        "Afwisselende biceps curl",
+        "Skiftevis bicepscurl",
+        "Växelvis bicepscurl",
+        "Vuorotteleva hauiskääntö",
+        "Naprzemienne uginanie ramion",
+        "Střídavý bicepsový zdvih",
+        "Striedavý bicepsový zdvih",
+        "Izmenični upogib za biceps",
+        "Naizmjenični pregib za biceps",
+        "Flexii alternative pentru biceps",
+        "Редуващо сгъване за бицепс",
+        "Εναλλασσόμενες κάμψεις δικεφάλων",
+        "Váltott bicepszhajlítás",
+        "Vahelduv biitsepsi kõverdus",
+        "Pakaitinis bicepsų lenkimas",
+        "Pamīšus bicepsa saliekšana",
+        "Curl bicep malartach",
+        "Bicep curl alternat",
+        "Curl de bíceps, sentado",
+        "Curl biceps, assis",
+        "Biceps curl, seated",
+        "Bizeps-Curl, sitzend",
+        "Curl bicipiti, seduto",
+        "Biceps curl, zittend",
+        "Bicepscurl, siddende",
+        "Bicepscurl, sittande",
+        "Hauiskääntö, istuen",
+        "Uginanie ramion, siedząc",
+        "Bicepsový zdvih, vsedě",
+        "Bicepsový zdvih, v sede",
+        "Upogib za biceps, sede",
+        "Pregib za biceps, sjedeći",
+        "Flexii pentru biceps, șezând",
+        "Сгъване за бицепс, от седеж",
+        "Κάμψεις δικεφάλων, καθιστά",
+        "Bicepszhajlítás, ülve",
+        "Biitsepsi kõverdus, istudes",
+        "Bicepsų lenkimas, sėdint",
+        "Bicepsa saliekšana, sēdus",
+        "Curl bicep, i do shuí",
+        "Bicep curl, bilqiegħda"
+      ]
+    },
+    {
+      "id": 91,
+      "n": {
+        "en": "Biceps curl",
+        "de": "Bizeps-Curl",
+        "fr": "Curl biceps",
+        "es": "Curl de bíceps",
+        "it": "Curl bicipiti",
+        "pt": "Curl de bíceps",
+        "nl": "Biceps curl",
+        "da": "Bicepscurl",
+        "sv": "Bicepscurl",
+        "fi": "Hauiskääntö",
+        "pl": "Uginanie ramion",
+        "cs": "Bicepsový zdvih",
+        "sk": "Bicepsový zdvih",
+        "sl": "Upogib za biceps",
+        "hr": "Pregib za biceps",
+        "ro": "Flexii pentru biceps",
+        "bg": "Сгъване за бицепс",
+        "el": "Κάμψεις δικεφάλων",
+        "hu": "Bicepszhajlítás",
+        "et": "Biitsepsi kõverdus",
+        "lt": "Bicepsų lenkimas",
+        "lv": "Bicepsa saliekšana",
+        "ga": "Curl bicep",
+        "mt": "Bicep curl"
+      },
+      "m": [
+        1
+      ],
+      "m2": [
+        13
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 272,
+      "n": {
+        "pt": "Curl martelo",
+        "es": "Curl martillo",
+        "fr": "Curl marteau",
+        "en": "Hammer curl",
+        "de": "Hammer-Curl",
+        "it": "Hammer curl",
+        "nl": "Hammer curl",
+        "da": "Hammercurl",
+        "sv": "Hammarcurl",
+        "fi": "Vasarakääntö",
+        "pl": "Uginanie młotkowe",
+        "cs": "Kladivový zdvih",
+        "sk": "Kladivový zdvih",
+        "sl": "Kladivni upogib",
+        "hr": "Čekić pregib",
+        "ro": "Flexii ciocan",
+        "bg": "Сгъване чук",
+        "el": "Κάμψεις σφυριά",
+        "hu": "Kalapácshajlítás",
+        "et": "Vasarakõverdus",
+        "lt": "Plaktuko lenkimas",
+        "lv": "Āmura saliekšana",
+        "ga": "Curl casúir",
+        "mt": "Hammer curl"
+      },
+      "m": [
+        13,
+        101
+      ],
+      "m2": [
+        1
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "diff": 1,
+      "al": [
+        "Hammer curl, alternating",
+        "Curl martillo, alterno",
+        "Curl marteau, alterné",
+        "Hammer-Curl, abwechselnd",
+        "Hammer curl, alternato",
+        "Curl martelo, alternado",
+        "Hammer curl, afwisselend",
+        "Hammercurl, skiftevis",
+        "Hammarcurl, växelvis",
+        "Vasarakääntö, vuorotellen",
+        "Uginanie młotkowe, naprzemiennie",
+        "Kladivový zdvih, střídavě",
+        "Kladivový zdvih, striedavo",
+        "Kladivni upogib, izmenično",
+        "Čekić pregib, naizmjenično",
+        "Flexii ciocan, alternativ",
+        "Сгъване чук, редуващо",
+        "Κάμψεις σφυριά, εναλλάξ",
+        "Kalapácshajlítás, váltott",
+        "Vasarakõverdus, vaheldumisi",
+        "Plaktuko lenkimas, pakaitomis",
+        "Āmura saliekšana, pamīšus",
+        "Curl casúir, malartach",
+        "Hammer curl, alternat"
+      ]
+    },
+    {
+      "id": 208,
+      "n": {
+        "es": "Curl predicador",
+        "en": "Preacher curl",
+        "de": "Scott-Curl",
+        "fr": "Curl pupitre",
+        "it": "Curl Scott",
+        "pt": "Curl Scott",
+        "nl": "Preacher curl",
+        "da": "Preacher curl",
+        "sv": "Scottcurl",
+        "fi": "Scott-kääntö",
+        "pl": "Uginanie na modlitewniku",
+        "cs": "Scottův zdvih",
+        "sk": "Scottov zdvih",
+        "sl": "Scott upogib",
+        "hr": "Scott pregib",
+        "ro": "Flexii Scott",
+        "bg": "Скот сгъване",
+        "el": "Κάμψεις Scott",
+        "hu": "Scott-hajlítás",
+        "et": "Scotti kõverdus",
+        "lt": "Scott lenkimas",
+        "lv": "Skota saliekšana",
+        "ga": "Preacher curl",
+        "mt": "Preacher curl"
+      },
+      "m": [
+        1
+      ],
+      "m2": [
+        13
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Curl pupitre, à un bras",
+        "Curl predicador, a un brazo",
+        "Scott-Curl, einarmig",
+        "Preacher curl, one-arm",
+        "Curl Scott, a un braccio",
+        "Curl Scott, um braço",
+        "Preacher curl, eenarmig",
+        "Preacher curl, etarmet",
+        "Scottcurl, enarms",
+        "Scott-kääntö, yhdellä kädellä",
+        "Uginanie na modlitewniku, jednorącz",
+        "Scottův zdvih, jednoruč",
+        "Scottov zdvih, jednoručne",
+        "Scott upogib, z eno roko",
+        "Scott pregib, jednoručno",
+        "Flexii Scott, cu un braț",
+        "Скот сгъване, с една ръка",
+        "Κάμψεις Scott, με ένα χέρι",
+        "Scott-hajlítás, egykezes",
+        "Scotti kõverdus, ühe käega",
+        "Scott lenkimas, viena ranka",
+        "Skota saliekšana, ar vienu roku",
+        "Preacher curl, lámh amháin",
+        "Preacher curl, b'id waħda",
+        "Curl pupitre, à un bras en rotation interne",
+        "Curl predicador, a un brazo en rotación interna",
+        "Preacher curl, one-arm internally rotated",
+        "Scott-Curl, einarmig innenrotiert",
+        "Curl Scott, a un braccio in rotazione interna",
+        "Curl Scott, um braço em rotação interna",
+        "Preacher curl, eenarmig endogeroteerd",
+        "Preacher curl, etarmet indadroteret",
+        "Scottcurl, enarms inåtroterad",
+        "Scott-kääntö, yhdellä kädellä sisäkierrossa",
+        "Uginanie na modlitewniku, jednorącz z rotacją wewnętrzną",
+        "Scottův zdvih, jednoruč ve vnitřní rotaci",
+        "Scottov zdvih, jednoručne vo vnútornej rotácii",
+        "Scott upogib, z eno roko notranje rotirano",
+        "Scott pregib, jednoručno s unutarnjom rotacijom",
+        "Flexii Scott, cu un braț în rotație internă",
+        "Скот сгъване, с една ръка с вътрешна ротация",
+        "Κάμψεις Scott, με ένα χέρι με εσωτερική στροφή",
+        "Scott-hajlítás, egykezes befelé forgatva",
+        "Scotti kõverdus, ühe käega sisserotatsioonis",
+        "Scott lenkimas, viena ranka pasukus į vidų",
+        "Skota saliekšana, ar vienu roku iekšējā rotācijā",
+        "Preacher curl, lámh amháin rothlaithe isteach",
+        "Preacher curl, b'id waħda rotata 'l ġewwa",
+        "Curl pupitre, à un bras en rotation externe",
+        "Curl predicador, a un brazo en rotación externa",
+        "Preacher curl, one-arm externally rotated",
+        "Scott-Curl, einarmig außenrotiert",
+        "Curl Scott, a un braccio in rotazione esterna",
+        "Curl Scott, um braço em rotação externa",
+        "Preacher curl, eenarmig exogeroteerd",
+        "Preacher curl, etarmet udadroteret",
+        "Scottcurl, enarms utåtroterad",
+        "Scott-kääntö, yhdellä kädellä ulkokierrossa",
+        "Uginanie na modlitewniku, jednorącz z rotacją zewnętrzną",
+        "Scottův zdvih, jednoruč v zevní rotaci",
+        "Scottov zdvih, jednoručne vo vonkajšej rotácii",
+        "Scott upogib, z eno roko zunanje rotirano",
+        "Scott pregib, jednoručno s vanjskom rotacijom",
+        "Flexii Scott, cu un braț în rotație externă",
+        "Скот сгъване, с една ръка с външна ротация",
+        "Κάμψεις Scott, με ένα χέρι με εξωτερική στροφή",
+        "Scott-hajlítás, egykezes kifelé forgatva",
+        "Scotti kõverdus, ühe käega välisrotatsioonis",
+        "Scott lenkimas, viena ranka pasukus į išorę",
+        "Skota saliekšana, ar vienu roku ārējā rotācijā",
+        "Preacher curl, lámh amháin rothlaithe amach",
+        "Preacher curl, b'id waħda rotata 'l barra"
+      ]
+    },
+    {
+      "id": 805,
+      "n": {
+        "es": "Pushdown de tríceps, cuerda",
+        "fr": "Pushdown triceps, corde",
+        "it": "Pushdown tricipiti, corda",
+        "en": "Triceps pushdown, rope",
+        "de": "Trizepsdrücken, Seil",
+        "pt": "Pushdown de tríceps, corda",
+        "nl": "Triceps pushdown, touw",
+        "da": "Triceps pushdown, reb",
+        "sv": "Triceps pushdown, rep",
+        "fi": "Ojentajapushdown, köysi",
+        "pl": "Prostowanie przedramion w dół, lina",
+        "cs": "Tricepsové stahování, lano",
+        "sk": "Tricepsové sťahovanie, lano",
+        "sl": "Potisk za triceps, vrv",
+        "hr": "Potisak za triceps, uže",
+        "ro": "Împingeri pentru triceps, frânghie",
+        "bg": "Трицепсово избутване, въже",
+        "el": "Πιέσεις τρικεφάλων, σχοινί",
+        "hu": "Tricepsz letolás, kötél",
+        "et": "Triitsepsi allasurumine, köis",
+        "lt": "Tricepsų spaudimas žemyn, virvė",
+        "lv": "Tricepsa spiešana lejup, virve",
+        "ga": "Brú anuas trícheips, rópa",
+        "mt": "Triceps pushdown, ħabel"
+      },
+      "m": [
+        5
+      ],
+      "m2": [],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 1185,
+      "n": {
+        "es": "Pushdown de tríceps, barra",
+        "en": "Triceps pushdown, bar",
+        "de": "Trizepsdrücken, Stange",
+        "fr": "Pushdown triceps, barre",
+        "it": "Pushdown tricipiti, barra",
+        "pt": "Pushdown de tríceps, barra",
+        "nl": "Triceps pushdown, stang",
+        "da": "Triceps pushdown, bar",
+        "sv": "Triceps pushdown, stång",
+        "fi": "Ojentajapushdown, suora kahva",
+        "pl": "Prostowanie przedramion w dół, drążek",
+        "cs": "Tricepsové stahování, tyč",
+        "sk": "Tricepsové sťahovanie, tyč",
+        "sl": "Potisk za triceps, ravni ročaj",
+        "hr": "Potisak za triceps, ravna ručka",
+        "ro": "Împingeri pentru triceps, mâner drept",
+        "bg": "Трицепсово избутване, права ръкохватка",
+        "el": "Πιέσεις τρικεφάλων, ίσια λαβή",
+        "hu": "Tricepsz letolás, egyenes fogantyú",
+        "et": "Triitsepsi allasurumine, sirge käepide",
+        "lt": "Tricepsų spaudimas žemyn, tiesi rankena",
+        "lv": "Tricepsa spiešana lejup, rokturis",
+        "ga": "Brú anuas trícheips, slat",
+        "mt": "Triceps pushdown, virga"
+      },
+      "m": [
+        5
+      ],
+      "m2": [],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft",
+      "al": [
+        "Pushdown triceps, avec balancement",
+        "Triceps pushdown, rocking",
+        "Trizepsdrücken, wippend",
+        "Pushdown de tríceps, con balanceo",
+        "Pushdown tricipiti, con oscillazione",
+        "Pushdown de tríceps, com balanço",
+        "Triceps pushdown, verend",
+        "Triceps pushdown, vippende",
+        "Triceps pushdown, gungande",
+        "Ojentajapushdown, joustaen",
+        "Prostowanie przedramion w dół, sprężynując",
+        "Tricepsové stahování, s pérováním",
+        "Tricepsové sťahovanie, s pérovaním",
+        "Potisk za triceps, z zibanjem",
+        "Potisak za triceps, s njihanjem",
+        "Împingeri pentru triceps, cu balans",
+        "Трицепсово избутване, с люлеене",
+        "Πιέσεις τρικεφάλων, με αναπηδήσεις",
+        "Tricepsz letolás, rugózva",
+        "Triitsepsi allasurumine, vetrudes",
+        "Tricepsų spaudimas žemyn, spyruokliuojant",
+        "Tricepsa spiešana lejup, atsperīgi",
+        "Brú anuas trícheips, preabach",
+        "Triceps pushdown, b'rimbalz"
+      ]
+    },
+    {
+      "id": 1336,
+      "n": {
+        "fr": "Extension triceps au-dessus de la tête",
+        "es": "Extensión de tríceps sobre la cabeza",
+        "en": "Overhead triceps extension",
+        "de": "Trizepsstrecken über Kopf",
+        "it": "Estensioni tricipiti sopra la testa",
+        "pt": "Extensão de tríceps acima da cabeça",
+        "nl": "Overhead triceps extension",
+        "da": "Triceps extension over hovedet",
+        "sv": "Tricepsextension över huvudet",
+        "fi": "Ojentajaojennus pään yli",
+        "pl": "Prostowanie przedramion nad głową",
+        "cs": "Tricepsové extenze nad hlavou",
+        "sk": "Tricepsové extenzie nad hlavou",
+        "sl": "Iztegovanje za triceps nad glavo",
+        "hr": "Ekstenzija za triceps iznad glave",
+        "ro": "Extensii pentru triceps deasupra capului",
+        "bg": "Трицепсово разгъване над глава",
+        "el": "Εκτάσεις τρικεφάλων πάνω από το κεφάλι",
+        "hu": "Tricepsz-feszítés fej fölött",
+        "et": "Triitsepsi sirutus üle pea",
+        "lt": "Tricepsų tiesimas virš galvos",
+        "lv": "Tricepsa iztaisnošana virs galvas",
+        "ga": "Díriú trícheips os cionn an chinn",
+        "mt": "Overhead triceps extension"
+      },
+      "m": [
+        5
+      ],
+      "m2": [],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft",
+      "al": [
+        "Extension triceps au-dessus de la tête, assis",
+        "Estensioni tricipiti sopra la testa, seduto",
+        "Extensión de tríceps sobre la cabeza, sentado",
+        "Overhead triceps extension, seated",
+        "Trizepsstrecken über Kopf, sitzend",
+        "Extensão de tríceps acima da cabeça, sentado",
+        "Overhead triceps extension, zittend",
+        "Triceps extension over hovedet, siddende",
+        "Tricepsextension över huvudet, sittande",
+        "Ojentajaojennus pään yli, istuen",
+        "Prostowanie przedramion nad głową, siedząc",
+        "Tricepsové extenze nad hlavou, vsedě",
+        "Tricepsové extenzie nad hlavou, v sede",
+        "Iztegovanje za triceps nad glavo, sede",
+        "Ekstenzija za triceps iznad glave, sjedeći",
+        "Extensii pentru triceps deasupra capului, șezând",
+        "Трицепсово разгъване над глава, от седеж",
+        "Εκτάσεις τρικεφάλων πάνω από το κεφάλι, καθιστά",
+        "Tricepsz-feszítés fej fölött, ülve",
+        "Triitsepsi sirutus üle pea, istudes",
+        "Tricepsų tiesimas virš galvos, sėdint",
+        "Tricepsa iztaisnošana virs galvas, sēdus",
+        "Díriú trícheips os cionn an chinn, i do shuí",
+        "Overhead triceps extension, bilqiegħda",
+        "Triceps extension",
+        "Extension triceps",
+        "Extensión de tríceps",
+        "Trizepsstrecken",
+        "Estensioni tricipiti",
+        "Extensão de tríceps",
+        "Tricepsextension",
+        "Ojentajaojennus",
+        "Prostowanie przedramion",
+        "Tricepsové extenze",
+        "Tricepsové extenzie",
+        "Iztegovanje za triceps",
+        "Ekstenzija za triceps",
+        "Extensii pentru triceps",
+        "Трицепсово разгъване",
+        "Εκτάσεις τρικεφάλων",
+        "Tricepsz-feszítés",
+        "Triitsepsi sirutus",
+        "Tricepsų tiesimas",
+        "Tricepsa iztaisnošana",
+        "Díriú trícheips"
+      ]
+    },
+    {
+      "id": 615,
+      "n": {
+        "fr": "Squat",
+        "pt": "Agachamento",
+        "cs": "Dřep",
+        "nl": "Squat",
+        "de": "Kniebeuge",
+        "pl": "Przysiad",
+        "es": "Sentadilla",
+        "it": "Squat",
+        "en": "Squat",
+        "hr": "Čučanj",
+        "el": "Καθίσματα",
+        "da": "Squat",
+        "sv": "Knäböj",
+        "fi": "Kyykky",
+        "sk": "Drep",
+        "sl": "Počep",
+        "ro": "Genuflexiuni",
+        "bg": "Клек",
+        "hu": "Guggolás",
+        "et": "Kükk",
+        "lt": "Pritūpimai",
+        "lv": "Pietupiens",
+        "ga": "Scuat",
+        "mt": "Squat"
+      },
+      "m": [
+        10,
+        8
+      ],
+      "m2": [
+        11,
+        104,
+        6
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 371,
+      "n": {
+        "de": "Beinpresse",
+        "en": "Leg press",
+        "es": "Prensa de piernas",
+        "fr": "Presse à cuisses",
+        "it": "Leg press",
+        "pt": "Leg press",
+        "nl": "Leg press",
+        "da": "Benpres",
+        "sv": "Benpress",
+        "fi": "Jalkaprässi",
+        "pl": "Wypychanie nóg",
+        "cs": "Legpress",
+        "sk": "Legpress",
+        "sl": "Potisk z nogami",
+        "hr": "Nožni potisak",
+        "ro": "Presă pentru picioare",
+        "bg": "Лег преса",
+        "el": "Πρέσα ποδιών",
+        "hu": "Lábtolás",
+        "et": "Jalapress",
+        "lt": "Kojų spaudimas",
+        "lv": "Kāju spiešana",
+        "ga": "Brú cos",
+        "mt": "Leg press"
+      },
+      "m": [
+        10,
+        8
+      ],
+      "m2": [
+        11
+      ],
+      "eq": [
+        "Maschine"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 507,
+      "n": {
+        "es": "Peso muerto rumano",
+        "en": "Romanian deadlift",
+        "cs": "Rumunský mrtvý tah",
+        "de": "Rumänisches Kreuzheben",
+        "fr": "Soulevé de terre roumain",
+        "it": "Stacco rumeno",
+        "pt": "Peso morto romeno",
+        "nl": "Roemeense deadlift",
+        "da": "Rumænsk dødløft",
+        "sv": "Rumänsk marklyft",
+        "fi": "Romanialainen maastaveto",
+        "pl": "Rumuński martwy ciąg",
+        "sk": "Rumunský mŕtvy ťah",
+        "sl": "Romunski mrtvi dvig",
+        "hr": "Rumunjsko mrtvo dizanje",
+        "ro": "Îndreptări românești",
+        "bg": "Румънска мъртва тяга",
+        "el": "Ρουμανικές άρσεις θανάτου",
+        "hu": "Román felhúzás",
+        "et": "Rumeenia jõutõmme",
+        "lt": "Rumuniška mirties trauka",
+        "lv": "Rumāņu vilkme",
+        "ga": "Deadlift Rómánach",
+        "mt": "Romanian deadlift"
+      },
+      "m": [
+        11,
+        8
+      ],
+      "m2": [
+        104
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 366,
+      "n": {
+        "es": "Curl femoral, sentado",
+        "en": "Leg curl, seated",
+        "de": "Beinbeugen, sitzend",
+        "fr": "Leg curl, assis",
+        "it": "Leg curl, seduto",
+        "pt": "Curl femoral, sentado",
+        "nl": "Leg curl, zittend",
+        "da": "Leg curl, siddende",
+        "sv": "Lårcurl, sittande",
+        "fi": "Reiden koukistus, istuen",
+        "pl": "Uginanie nóg, siedząc",
+        "cs": "Zakopávání, vsedě",
+        "sk": "Zakopávanie, v sede",
+        "sl": "Upogibanje nog, sede",
+        "hr": "Pregib nogu, sjedeći",
+        "ro": "Flexii pentru picioare, șezând",
+        "bg": "Бедрено сгъване, от седеж",
+        "el": "Κάμψεις ποδιών, καθιστά",
+        "hu": "Lábhajlítás, ülve",
+        "et": "Jalakõverdus, istudes",
+        "lt": "Kojų lenkimas, sėdint",
+        "lv": "Kāju saliekšana, sēdus",
+        "ga": "Lúbadh cos, i do shuí",
+        "mt": "Leg curl, bilqiegħda"
+      },
+      "m": [
+        11
+      ],
+      "m2": [],
+      "eq": [
+        "Maschine"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 294,
+      "n": {
+        "de": "Hip Thrust",
+        "en": "Hip thrust",
+        "fr": "Hip thrust",
+        "es": "Hip thrust",
+        "it": "Hip thrust",
+        "pt": "Hip thrust",
+        "nl": "Hip thrust",
+        "da": "Hip thrust",
+        "sv": "Hip thrust",
+        "fi": "Hip thrust",
+        "pl": "Hip thrust",
+        "cs": "Hip thrust",
+        "sk": "Hip thrust",
+        "sl": "Hip thrust",
+        "hr": "Hip thrust",
+        "ro": "Hip thrust",
+        "bg": "Хип тръст",
+        "el": "Hip thrust",
+        "hu": "Hip thrust",
+        "et": "Puusatõuge",
+        "lt": "Klubų stūmimas",
+        "lv": "Hip thrust",
+        "ga": "Hip thrust",
+        "mt": "Hip thrust"
+      },
+      "m": [
+        8
+      ],
+      "m2": [
+        11,
+        10
+      ],
+      "eq": [
+        "Langhantel",
+        "Bank"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 203,
+      "n": {
+        "en": "Goblet squat",
+        "de": "Goblet Squat",
+        "es": "Sentadilla goblet",
+        "fr": "Goblet squat",
+        "it": "Goblet squat",
+        "pt": "Goblet squat",
+        "nl": "Goblet squat",
+        "da": "Goblet squat",
+        "sv": "Goblet squat",
+        "fi": "Goblet-kyykky",
+        "pl": "Przysiad goblet",
+        "cs": "Goblet dřep",
+        "sk": "Goblet drep",
+        "sl": "Goblet počep",
+        "hr": "Goblet čučanj",
+        "ro": "Goblet squat",
+        "bg": "Гоблет клек",
+        "el": "Goblet squat",
+        "hu": "Goblet squat",
+        "et": "Goblet squat",
+        "lt": "Goblet squat",
+        "lv": "Goblet pietupiens",
+        "ga": "Goblet squat",
+        "mt": "Goblet squat"
+      },
+      "m": [
+        10,
+        8
+      ],
+      "m2": [
+        11
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 257,
+      "n": {
+        "de": "Frontkniebeuge",
+        "en": "Front squat",
+        "es": "Sentadilla frontal",
+        "fr": "Squat avant",
+        "it": "Front squat",
+        "pt": "Agachamento frontal",
+        "nl": "Front squat",
+        "da": "Front squat",
+        "sv": "Frontböj",
+        "fi": "Etukyykky",
+        "pl": "Przysiad przedni",
+        "cs": "Přední dřep",
+        "sk": "Predný drep",
+        "sl": "Sprednji počep",
+        "hr": "Prednji čučanj",
+        "ro": "Genuflexiuni frontale",
+        "bg": "Преден клек",
+        "el": "Εμπρόσθια καθίσματα",
+        "hu": "Front guggolás",
+        "et": "Eeskükk",
+        "lt": "Priekiniai pritūpimai",
+        "lv": "Priekšējais pietupiens",
+        "ga": "Scuat tosaigh",
+        "mt": "Front squat"
+      },
+      "m": [
+        10,
+        8
+      ],
+      "m2": [
+        6,
+        104
+      ],
+      "eq": [
+        "Langhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 206,
+      "n": {
+        "de": "Ausfallschritt, gehend",
+        "en": "Lunge, walking",
+        "fr": "Fente, marchée",
+        "es": "Zancada, caminando",
+        "it": "Affondo, in camminata",
+        "pt": "Afundo, a caminhar",
+        "nl": "Lunge, lopend",
+        "da": "Udfald, gående",
+        "sv": "Utfall, gående",
+        "fi": "Askelkyykky, kävellen",
+        "pl": "Wykrok, w marszu",
+        "cs": "Výpad, v chůzi",
+        "sk": "Výpad, v chôdzi",
+        "sl": "Izpadni korak, v hoji",
+        "hr": "Iskorak, u hodu",
+        "ro": "Fandări, din mers",
+        "bg": "Напади, в движение",
+        "el": "Προβολές, με βάδισμα",
+        "hu": "Kitörés, sétálva",
+        "et": "Väljaaste, kõndides",
+        "lt": "Įtūpstai, einant",
+        "lv": "Izklupiens, ejot",
+        "ga": "Rúscadh, ag siúl",
+        "mt": "Lunge, miexi"
+      },
+      "m": [
+        10,
+        8
+      ],
+      "m2": [
+        11
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 1620,
+      "n": {
+        "es": "Elevación de talones, sentado",
+        "en": "Calf raise, seated",
+        "de": "Wadenheben, sitzend",
+        "fr": "Extension des mollets, assis",
+        "it": "Calf raise, seduto",
+        "pt": "Elevação de gémeos, sentado",
+        "nl": "Calf raise, zittend",
+        "da": "Tåhævning, siddende",
+        "sv": "Tåhävning, sittande",
+        "fi": "Pohjenousu, istuen",
+        "pl": "Wspięcia na palce, siedząc",
+        "cs": "Výpony, vsedě",
+        "sk": "Výpony, v sede",
+        "sl": "Dvig na prste, sede",
+        "hr": "Podizanje na prste, sjedeći",
+        "ro": "Ridicări pe vârfuri, șezând",
+        "bg": "Повдигане на пръсти, от седеж",
+        "el": "Ανυψώσεις γαμπών, καθιστά",
+        "hu": "Vádliemelés, ülve",
+        "et": "Sääretõsted, istudes",
+        "lt": "Pakilimai ant pirštų, sėdint",
+        "lv": "Pacelšanās uz pirkstgaliem, sēdus",
+        "ga": "Ardú lao, i do shuí",
+        "mt": "Calf raise, bilqiegħda"
+      },
+      "m": [
+        15
+      ],
+      "m2": [
+        7
+      ],
+      "eq": [
+        "Kurzhantel"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 1551,
+      "n": {
+        "de": "Liegestütz",
+        "fr": "Pompes",
+        "en": "Push-up",
+        "es": "Flexión",
+        "it": "Piegamenti",
+        "pt": "Flexão",
+        "nl": "Push-up",
+        "da": "Armbøjning",
+        "sv": "Armhävning",
+        "fi": "Punnerrus",
+        "pl": "Pompka",
+        "cs": "Klik",
+        "sk": "Klik",
+        "sl": "Sklec",
+        "hr": "Sklek",
+        "ro": "Flotări",
+        "bg": "Лицеви опори",
+        "el": "Κάμψεις",
+        "hu": "Fekvőtámasz",
+        "et": "Kätekõverdus",
+        "lt": "Atsispaudimai",
+        "lv": "Atspiešanās",
+        "ga": "Brú suas",
+        "mt": "Push-up"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2,
+        5,
+        6
+      ],
+      "eq": [
+        "Körpergewicht"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 475,
+      "n": {
+        "es": "Dominada",
+        "pt": "Elevação",
+        "de": "Klimmzug",
+        "nl": "Pull-up",
+        "it": "Trazione",
+        "en": "Pull-up",
+        "cs": "Shyb",
+        "fr": "Traction",
+        "el": "Έλξεις",
+        "da": "Pull-up",
+        "sv": "Pull-up",
+        "fi": "Leuanveto",
+        "pl": "Podciąganie",
+        "sk": "Zhyb",
+        "sl": "Zgib",
+        "hr": "Zgib",
+        "ro": "Tracțiuni",
+        "bg": "Набирания",
+        "hu": "Húzódzkodás",
+        "et": "Lõuatõmme",
+        "lt": "Prisitraukimai",
+        "lv": "Pievilkšanās",
+        "ga": "Tarraingt suas",
+        "mt": "Pull-up"
+      },
+      "m": [
+        12
+      ],
+      "m2": [
+        1,
+        13,
+        9
+      ],
+      "eq": [
+        "Klimmzugstange"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 167,
+      "n": {
+        "pt": "Crunches",
+        "es": "Crunch",
+        "fr": "Crunch",
+        "it": "Crunch",
+        "nl": "Crunches",
+        "de": "Crunches",
+        "en": "Crunch",
+        "hr": "Trbušnjaci",
+        "cs": "Zkracovačky",
+        "el": "Κοιλιακοί",
+        "da": "Crunches",
+        "sv": "Crunches",
+        "fi": "Vatsarutistus",
+        "pl": "Spięcia brzucha",
+        "sk": "Skracovačky",
+        "sl": "Trebušnjaki",
+        "ro": "Abdomene",
+        "bg": "Коремни преси",
+        "hu": "Hasprés",
+        "et": "Kõhukrõnks",
+        "lt": "Riestai",
+        "lv": "Vēdera presītes",
+        "ga": "Crunches",
+        "mt": "Crunches"
+      },
+      "m": [
+        6
+      ],
+      "m2": [
+        14
+      ],
+      "eq": [
+        "Körpergewicht",
+        "Gymnastikmatte"
+      ],
+      "type": "kraft"
+    },
+    {
+      "id": 458,
+      "n": {
+        "hr": "Plank",
+        "nl": "Plank",
+        "es": "Plancha",
+        "fr": "Gainage",
+        "it": "Plank",
+        "de": "Plank",
+        "en": "Plank",
+        "pt": "Prancha",
+        "cs": "Plank",
+        "el": "Σανίδα",
+        "da": "Planke",
+        "sv": "Planka",
+        "fi": "Lankku",
+        "pl": "Plank",
+        "sk": "Plank",
+        "sl": "Deska",
+        "ro": "Plank",
+        "bg": "Планк",
+        "hu": "Plank",
+        "et": "Plank",
+        "lt": "Lenta",
+        "lv": "Planka",
+        "ga": "Plank",
+        "mt": "Plank"
+      },
+      "m": [
+        6
+      ],
+      "m2": [
+        14,
+        2
+      ],
+      "eq": [
+        "Körpergewicht"
+      ],
+      "type": "halten"
+    },
+    {
+      "id": 1104,
+      "n": {
+        "en": "Walking",
+        "de": "Gehen",
+        "es": "Caminar",
+        "fr": "Marche",
+        "it": "Camminata",
+        "pt": "Caminhada",
+        "nl": "Wandelen",
+        "da": "Gang",
+        "sv": "Gång",
+        "fi": "Kävely",
+        "pl": "Chodzenie",
+        "cs": "Chůze",
+        "sk": "Chôdza",
+        "sl": "Hoja",
+        "hr": "Hodanje",
+        "ro": "Mers",
+        "bg": "Ходене",
+        "el": "Περπάτημα",
+        "hu": "Gyaloglás",
+        "et": "Kõndimine",
+        "lt": "Ėjimas",
+        "lv": "Iešana",
+        "ga": "Siúl",
+        "mt": "Mixi"
+      },
+      "m": [],
+      "m2": [],
+      "eq": [
+        "Körpergewicht"
+      ],
+      "type": "ausdauer",
+      "met": 3.5,
+      "tempo": "minkm"
+    },
+    {
+      "id": 1574,
+      "n": {
+        "en": "Swimming",
+        "de": "Schwimmen",
+        "es": "Natación",
+        "fr": "Natation",
+        "it": "Nuoto",
+        "pt": "Natação",
+        "nl": "Zwemmen",
+        "da": "Svømning",
+        "sv": "Simning",
+        "fi": "Uinti",
+        "pl": "Pływanie",
+        "cs": "Plavání",
+        "sk": "Plávanie",
+        "sl": "Plavanje",
+        "hr": "Plivanje",
+        "ro": "Înot",
+        "bg": "Плуване",
+        "el": "Κολύμπι",
+        "hu": "Úszás",
+        "et": "Ujumine",
+        "lt": "Plaukimas",
+        "lv": "Peldēšana",
+        "ga": "Snámh",
+        "mt": "Għawm"
+      },
+      "m": [],
+      "m2": [],
+      "eq": [
+        "Körpergewicht"
+      ],
+      "type": "ausdauer",
+      "met": 6,
+      "tempo": "min100",
+      "al": [
+        "Cool-down swim",
+        "Cool-Down-Schwimmen",
+        "Natación de vuelta a la calma",
+        "Natation de récupération",
+        "Nuoto defaticante",
+        "Natação de retorno à calma",
+        "Cooling-down zwemmen",
+        "Nedkølingssvømning",
+        "Nedvarvningssimning",
+        "Loppuverryttelyuinti",
+        "Pływanie na schłodzenie",
+        "Zklidňující plavání",
+        "Upokojujúce plávanie",
+        "Plavanje za ohlajanje",
+        "Plivanje za hlađenje",
+        "Înot de revenire",
+        "Плуване за разпускане",
+        "Κολύμπι αποθεραπείας",
+        "Levezető úszás",
+        "Lõdvestav ujumine",
+        "Atsipalaidavimo plaukimas",
+        "Atsildīšanās peldēšana",
+        "Snámh fuaraithe",
+        "Għawm ta' cool-down",
+        "Easy continuous swim, freestyle",
+        "Lockeres Dauerschwimmen, Kraul",
+        "Natación continua suave, crol",
+        "Nage continue facile, crawl",
+        "Nuoto continuo leggero, stile libero",
+        "Natação contínua leve, crawl",
+        "Rustig duurzwemmen, borstcrawl",
+        "Rolig distancesvømning, crawl",
+        "Lugn distanssimning, crawl",
+        "Kevyt kestouinti, vapaauinti",
+        "Spokojne pływanie ciągłe, kraul",
+        "Volné vytrvalostní plavání, kraul",
+        "Voľné vytrvalostné plávanie, kraul",
+        "Lahkotno vzdržljivostno plavanje, kravl",
+        "Lagano kontinuirano plivanje, kraul",
+        "Înot ușor de durată, craul",
+        "Леко продължително плуване, кроул",
+        "Χαλαρό συνεχές κολύμπι, ελεύθερο",
+        "Laza tartós úszás, gyors",
+        "Kerge kestvusujumine, vabaujumine",
+        "Lengvas ištvermės plaukimas, laisvuoju stiliumi",
+        "Viegla ilgstoša peldēšana, brīvais stils",
+        "Snámh éadrom leanúnach, snámh tosaigh",
+        "Għawm ħafif kontinwu, crawl"
+      ]
+    },
+    {
+      "id": 1689,
+      "n": {
+        "es": "Aperturas, a la altura del pecho",
+        "en": "Fly, chest height",
+        "de": "Fly, auf Brusthöhe",
+        "fr": "Écarté, à hauteur de poitrine",
+        "it": "Croci, all'altezza del petto",
+        "pt": "Aberturas, à altura do peito",
+        "nl": "Fly, op borsthoogte",
+        "da": "Flyes, i brysthøjde",
+        "sv": "Flyes, i brösthöjd",
+        "fi": "Rintavipunosto, rinnan korkeudella",
+        "pl": "Rozpiętki, na wysokości klatki",
+        "cs": "Rozpažování, ve výšce hrudníku",
+        "sk": "Rozpažovanie, vo výške hrudníka",
+        "sl": "Razpiranje, v višini prsi",
+        "hr": "Razvlačenje, u visini prsa",
+        "ro": "Fluturări, la nivelul pieptului",
+        "bg": "Разтваряне, на височина на гърдите",
+        "el": "Ανοίγματα, στο ύψος του στήθους",
+        "hu": "Tárogatás, mellmagasságban",
+        "et": "Laiutamine, rinna kõrgusel",
+        "lt": "Rankų suvedimas, krūtinės aukštyje",
+        "lv": "Roku savilkšana, krūšu augstumā",
+        "ga": "Fly, ag airde an chliabhraigh",
+        "mt": "Fly, fl-għoli tas-sider"
+      },
+      "m": [
+        4
+      ],
+      "m2": [
+        2
+      ],
+      "eq": [
+        "Kabelzug"
+      ],
+      "type": "kraft"
+    }
+  ],
+  "dup": {}
+}

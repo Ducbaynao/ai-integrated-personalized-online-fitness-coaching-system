@@ -2832,6 +2832,66 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
 
+  /exercises/{exerciseId}/thumbnail:
+    get:
+      tags: [Exercise Catalog]
+      operationId: getExerciseThumbnail
+      summary: Read the first clean image of an active exercise
+      description: Authenticated Student/Trainer binary proxy. Requires an active exercise/variation and associated CLEAN, non-deleted EXERCISE_DEMO image in the configured private bucket. Returns private no-store content, never an object-store URL.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: PNG/JPEG image bytes, Cache-Control private no-store
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Student or Trainer role required
+        '404':
+          description: Image not available in this active exercise
+
+  /exercises/{exerciseId}/media/{mediaId}/content:
+    get:
+      tags: [Exercise Catalog]
+      operationId: getExerciseImageContent
+      summary: Read an ordered exercise image
+      description: Same authority, lifecycle, scan and bucket restrictions as the thumbnail. An unrelated private media ID is concealed as 404. Does not require Admin routes or public storage policies.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: PNG/JPEG image bytes, Cache-Control private no-store
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Student or Trainer role required
+        '404':
+          description: Image not associated with this active exercise
+
   /exercises/{exerciseId}:
     get:
       tags: [Exercise Catalog]

@@ -1,0 +1,2672 @@
+[
+  {
+    "key": "tamadu:73",
+    "source": "tamadu",
+    "sourceId": 73,
+    "name": "Bench press",
+    "equipment": [
+      "Barbell",
+      "Bench"
+    ],
+    "group": "chest",
+    "description": "The barbell bench press is the classic compound exercise for the chest. It works the pecs and also strengthens the front delts and triceps – one of the best exercises for upper-body pressing strength.",
+    "instructions": "Lie flat on the bench with your eyes under the bar. Feet planted firmly, a slight natural arch in your lower back, shoulder blades squeezed together and pulled down. Grip the bar slightly wider than shoulder-width.\nLift the bar off the rack and balance it over your chest.\nLower it under control to mid-chest, elbows at about 45–75° to your body.\nLet the bar briefly touch your chest (without bouncing).\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/73-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/73/73_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "45fb1ac791ebdbf092a8d3b67a0585cfe5064445b17a0ea4b5c6f2d2197afe25",
+        "sourceSha256": "fd7c50400657f9f83808c86449b57638e363f02069b45ca7ec813c7f82e040d7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 62810
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/73-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/73/73_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "bc76c26f8bf9cd43d88e2e27c4a267dc440d49d12b9b3a5b3013ed8c0eb21a45",
+        "sourceSha256": "ef993442727c621d31addbb905ac7edfb8bdca4391cf176ea01a28012f627c97",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 54509
+      }
+    ],
+    "exerciseId": "8029414b-fca4-3fac-a5b7-00b5a32048fb",
+    "variationId": "67fad58b-8d08-3efd-ae99-3cf419451577",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Bench press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:75",
+    "source": "tamadu",
+    "sourceId": 75,
+    "name": "Bench press",
+    "equipment": [
+      "Bench",
+      "Dumbbell"
+    ],
+    "group": "chest",
+    "description": "The dumbbell bench press trains your chest through a greater range of motion than the barbell and works each side separately – this evens out strength imbalances and challenges the stabilizing muscles more.",
+    "instructions": "Lie flat on the bench with a dumbbell in each hand at chest level, palms facing forward. Feet planted firmly, shoulder blades pulled together.\nPress the dumbbells up over your chest until your arms are almost straight.\nLower them under control until they are roughly at chest level and you feel a stretch.\nPress powerfully back up out of the stretch.\nDon't clank the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/75-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/75/75_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "7fc112ae4a6d1751e4a14b261aa83769617b0643130cb44fcb1d55f71dd1c11a",
+        "sourceSha256": "9e663c8188e8c5c736d4cef308c667128b2ef6dd7e76c51ee2098d9f9d098690",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 50987
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/75-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/75/75_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "49c47af3197e4c9fc152eb7390f8133bf1a7a48e93c01dd9c4b8b96170c3a4bc",
+        "sourceSha256": "615663a373a770cf43f1876b05b0ae5867bf11e792dbbb2985f354dbbd0a41a9",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 56680
+      }
+    ],
+    "exerciseId": "f16b123d-af50-3e74-ac16-62cb8f909f5d",
+    "variationId": "5642ce6f-b12b-3191-932c-432b531fe386",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Bench press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:538",
+    "source": "tamadu",
+    "sourceId": 538,
+    "name": "Incline bench press",
+    "equipment": [
+      "Barbell",
+      "Incline bench"
+    ],
+    "group": "chest",
+    "description": "The barbell incline bench press specifically targets the upper chest. The inclined bench shifts the load upward and also works the front delts and triceps.",
+    "instructions": "Lie on an incline bench set to about 30–45°, eyes under the bar. Feet planted, shoulder blades squeezed together, grip slightly wider than shoulder-width.\nUnrack the bar and stabilize it over your upper chest.\nLower it under control to your upper chest / collarbone area.\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/538-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/538/538_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ca1bec60da704041ae5168e721c14dfa4f021e8c59161ba2f035fd6aef66bd08",
+        "sourceSha256": "0636a70317b2802661698d7c22508911a550e57db2d50fcaa38cb7726143ace9",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 59464
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/538-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/538/538_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c48e6a5c61c5705d3a4bea7dd60ad3f4d1e485a6d3a2bb811f8ae9c1c3e1cf64",
+        "sourceSha256": "7ae2a4aead25f357d2484016e6eaae0aa410c534363e8683e953e5bcb80d9a41",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 68737
+      }
+    ],
+    "exerciseId": "1aa3cc02-c4b9-3fc5-87fa-9c40be12f536",
+    "variationId": "9de25ab1-17ac-39f9-ac9e-fb75a23c47ed",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Incline bench press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:537",
+    "source": "tamadu",
+    "sourceId": 537,
+    "name": "Incline bench press",
+    "equipment": [
+      "Dumbbell",
+      "Incline bench"
+    ],
+    "group": "chest",
+    "description": "The dumbbell incline bench press emphasizes your upper chest and allows a greater range of motion than the barbell. Each side works independently, evening out strength imbalances.",
+    "instructions": "Lie on a bench set to ~30–45°, a dumbbell in each hand at upper-chest level, shoulder blades together, feet planted.\nPress the dumbbells up over your upper chest until your arms are almost straight.\nLower under control until you feel a stretch in your upper chest.\nPress back up out of the stretch without clanking the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/537-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/537/537_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "49b31faa514ea0dba04dd368fbc359197941bc87288c6b9610c72eaed65d40f7",
+        "sourceSha256": "89c09345cfb4097d9c6f0782c3e7fee694fa8174fcac9fbac4f4fb5697161eef",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 70545
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/537-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/537/537_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "4275e4b8bb4a2facbddfc2dedf56ba8e631355cc468bd3e72ea0cd95b2cb1ab8",
+        "sourceSha256": "7951cf66fded455ea095f7ffa6e8a677c4d862a2ea90034ce84279f35a04ac1c",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 76224
+      }
+    ],
+    "exerciseId": "5ad943ce-f60f-348e-b839-6a3c0a14e5fd",
+    "variationId": "91b525b2-8bd8-3c11-ade0-5277a84ae757",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Incline bench press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:129",
+    "source": "tamadu",
+    "sourceId": 129,
+    "name": "Chest press",
+    "equipment": [
+      "Machine"
+    ],
+    "group": "chest",
+    "description": "The machine chest press is the guided basic version of the bench press. It works the chest, front delts and triceps and, thanks to the stable guidance, is especially suitable for beginners.",
+    "instructions": "Sit upright or slightly reclined in the machine (or lie on the bench), handles at mid-chest height, shoulder blades squeezed together.\nPress the handles forward/up under control until your arms are almost straight.\nSlowly bring them back until you feel a slight stretch in your chest.\nPress out again without momentum.\nExhale as you press, inhale as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/129-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/129/129_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ae9399db51c2b9b5bf1ff12bd509418dfd49a8a39742bab3c7da07ef4a53faf2",
+        "sourceSha256": "5b6d53525a83cdca8fa7b01de80f6397b6e6d5867ed0f78b75d6397a7e870f09",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 78622
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/129-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/129/129_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "3f4a0d4079d5bc3e9f894d6259de256fb96e0571c1f4c162dd39e4b3b0a90b34",
+        "sourceSha256": "a345acd4e7c2c4507305526b4a4a140e2146a49c88f2ffd9d37887a27d1686a5",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 85484
+      }
+    ],
+    "exerciseId": "88951d21-add0-30e3-a635-c79094284e93",
+    "variationId": "9eab2d07-0651-3aca-becb-1fcd63e4d6b3",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Chest press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:135",
+    "source": "tamadu",
+    "sourceId": 135,
+    "name": "Fly",
+    "equipment": [
+      "Machine"
+    ],
+    "group": "chest",
+    "description": "The machine fly (pec deck) isolates the pecs in a guided arc – ideal for bringing the chest together in a targeted, safe way.",
+    "instructions": "Sit in the machine with your back against the pad, upper arms at shoulder height against the pads/handles, elbows slightly bent, shoulder blades squeezed together.\nBring your arms together in front of your chest until the pads/handles almost touch.\nBriefly squeeze your chest in the middle.\nOpen again under control until you feel a stretch in your chest.\nExhale as you bring your arms together, inhale as you open.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/135-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/135/135_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "9797076c82c48182f8b5f82f0f06542ac48312e3d7b3fd85484e8aa6ae14e108",
+        "sourceSha256": "5dd05f360dad654dd3ed805b33acbde29556ad061b920f9f8eea36f9113a6258",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 69743
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/135-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/135/135_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c3010d63edf217e292210997e0962b6ce6a27c62f118c3e6e78aae4e5f54b823",
+        "sourceSha256": "76b563ce9e0e635260f553956fabca8d10865b402ee5d7ff2fc74c75468e53b2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 62533
+      }
+    ],
+    "exerciseId": "a9f0c02e-6c1a-37d0-832e-1a1493c54e05",
+    "variationId": "8e0332b9-c0a8-3d07-8d23-d5087740d0e1",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "originalName": "Fly",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:355",
+    "source": "tamadu",
+    "sourceId": 355,
+    "name": "Lat pulldown",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "back",
+    "description": "Lat pulldown: on the lat pulldown machine, pull the bar from overhead down to your upper chest – the guided, easy-to-adjust alternative to pull-ups for your lats.",
+    "instructions": "Sit at the machine with your thighs secured under the pads, grip the bar overhand slightly wider than shoulder-width, arms straight overhead, torso upright to slightly leaning back.\nFirst pull your shoulder blades down, then pull the bar to your upper chest (elbows down and back).\nAt the bottom, squeeze your shoulder blades together and tighten your back.\nReturn under control until your arms are almost fully extended.\nBreathe out as you pull, breathe in as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/355-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/355/355_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "5210393e1745ba534a1ef93020b276f8ebe7b465b99971e179b42b39900c4355",
+        "sourceSha256": "09adee51fbe6a098a2dfe36f932538af9bc5a2648bd7a0aaa32882fdc68eda10",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 41707
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/355-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/355/355_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ab34dfbcf70702653b3da5ba76100d1f2b0ce16f3d75072259476dee0d562c31",
+        "sourceSha256": "25b987585524b00556c407de9a2853dd0d6e098cf2047d26b2810cd638e977d7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 43247
+      }
+    ],
+    "exerciseId": "6839d0be-fff3-3f4b-8b51-9b443b316173",
+    "variationId": "c23d55b7-9371-3381-bb30-ee12798aab6f",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      },
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      },
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      }
+    ],
+    "originalName": "Lat pulldown",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1117",
+    "source": "tamadu",
+    "sourceId": 1117,
+    "name": "Row, seated",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "back",
+    "description": "Row, seated, on the cable (seated cable row): on the low cable, you pull the handle to your belly while seated. One of the best exercises for a thick back, with constant tension.",
+    "instructions": "Sit at the seated cable row with your feet on the footrests, knees slightly bent, grab the handle (e.g. a straight bar), arms straight, upper body upright.\nPull the handle to your belly, elbows back, upper body staying upright.\nSqueeze your shoulder blades together and tense your back.\nReturn under control until your arms are almost straight (a slight forward stretch is fine).\nExhale as you pull, inhale as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/1117-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1117/1117_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b61c432d0e1f5110d9826203f1c8fff20b3171559e3e220c665139f049b4c930",
+        "sourceSha256": "fe45f7409f4c82a27e4fcdf02faabf6ac78a677d0de8e4341d8d0fc2afff3c6a",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 58905
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/1117-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1117/1117_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c71c0aaaceb3d0c934f9886cfa569921bdae89a8091d30a8777211c43d7b0edc",
+        "sourceSha256": "e193f6d0572884e8e4a94e0e773f4458b6aae6297c305830253563ae2c00bf96",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 54642
+      }
+    ],
+    "exerciseId": "317998b4-a656-3061-b363-ea06937e7ffa",
+    "variationId": "8866169c-7d2e-3ef8-a917-49de7319370d",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      },
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "originalName": "Row, seated",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:310",
+    "source": "tamadu",
+    "sourceId": 310,
+    "name": "Chest-supported row",
+    "equipment": [
+      "Dumbbell",
+      "Incline bench"
+    ],
+    "group": "back",
+    "description": "Chest-supported row (incline dumbbell row): row with your chest supported on an incline bench – the support eliminates any momentum and cleanly isolates your back.",
+    "instructions": "Lie chest-down on an incline bench set to ~30–45° (stomach down), dumbbells hanging with straight arms.\nPull the dumbbells to your torso, elbows moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/310-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/310/310_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "e768f12d223377804fca182ca99de48e0177d8bd81b5d9e48d967a949ce56f58",
+        "sourceSha256": "80553915c1f118f9f85e3c4493b22afc7600ab462adb5d3713949f07e8899d7a",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 67406
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/310-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/310/310_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "d2f80805deaa350c18dbbc4a466cf852c5c8e32123e777a054d4e78747408a3d",
+        "sourceSha256": "2a89880e22ce4c16844b9974210e163f50b8e84f1c0faefd5e4fcc6d62f8259f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 64572
+      }
+    ],
+    "exerciseId": "1cbbee54-c34b-3547-b814-43694f465ca5",
+    "variationId": "bd20bc35-e07c-3e21-a11a-0f559dfa99bc",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      },
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "originalName": "Chest-supported row",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:81",
+    "source": "tamadu",
+    "sourceId": 81,
+    "name": "Row, one-arm",
+    "equipment": [
+      "Bench",
+      "Dumbbell"
+    ],
+    "group": "back",
+    "description": "Row, one-arm (one-arm dumbbell row): a dumbbell row that works each side individually, allows a large range of motion and targets the lats.",
+    "instructions": "Hinged forward at the hips (back straight, optionally one hand/knee supported on a bench), the dumbbell hanging with your arm straight.\nPull the dumbbell to your lower ribs/hip, elbow close to your body and moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/81-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/81/81_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "f805b13a57472284669fbca4a94f00edddc4fc5d22cb020eaf025f3011a0bcb9",
+        "sourceSha256": "c401760c1dd9fe9afb72b0b500e3255cb7167e9d5318f7dbb79269caf5bbf0f5",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 69965
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/81-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/81/81_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "8a0ccadad8481df271c143af97f687345f339a9ba2527f5a43a0228a992cf486",
+        "sourceSha256": "763ba182700e49a40568d5c55991c2c61ed2ea72fa672fc3a92bd261437dc391",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 68141
+      }
+    ],
+    "exerciseId": "e068cb9d-a4cf-3601-958a-d15febee6229",
+    "variationId": "662733dc-931d-3d76-a8a0-ab8102d4d272",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      },
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "originalName": "Row, one-arm",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:83",
+    "source": "tamadu",
+    "sourceId": 83,
+    "name": "Bent-over row, overhand grip",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "back",
+    "description": "The bent-over row, overhand grip, is the classic compound exercise for a thick, strong back. It trains the lats, upper back (traps, rhomboids) and biceps.",
+    "instructions": "Stand upright holding the barbell shoulder-width with an overhand grip. Hinge forward at the hips (back straight, upper body between about 45° and horizontal), the bar hanging in front of your shins with straight arms.\nPull the bar to your lower ribs/belly, driving your elbows back.\nAt the top, squeeze your shoulder blades together and tense your back.\nLower under control until your arms are almost fully straight.\nExhale as you pull, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/83-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/83/83_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "1db81feefdbb030bc86667b75eb2244f72b438fcd4c7a8e12e91ca0502f696cb",
+        "sourceSha256": "7d9d60ac1b31ad3628f0a1fb5a9540f6d71850d4375312f85000f0f57c4698fe",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49964
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/83-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/83/83_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b4b524ad02751ebeb6aeef6f94fa95233dab3e70f54b46c5dad0896f00dec53c",
+        "sourceSha256": "eb4b9c2e7a3833028051e4e8d1bdd0afe6c574bbf42c64b4d28d39615c1c2d5b",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 50500
+      }
+    ],
+    "exerciseId": "8ec86367-8942-355b-a396-4afbc4129db9",
+    "variationId": "bc502964-0e3c-3cd8-b521-096041ff36cc",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      },
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "originalName": "Bent-over row, overhand grip",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:184",
+    "source": "tamadu",
+    "sourceId": 184,
+    "name": "Deadlift",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "back",
+    "description": "The deadlift is one of the best full-body compound exercises. It trains the entire posterior chain – hamstrings, glutes and lower back – plus the back, traps and grip. Technique clearly comes before weight.",
+    "instructions": "Stand hip-width apart close to the barbell (bar over mid-foot). Hinge at the hips and grip the bar about shoulder-width, shins close to the bar. Back straight, chest up, shoulders slightly in front of the bar.\nPush the floor away and bring the bar up close to your body, raising your hips and shoulders at the same time.\nAt the top, extend your hips fully and squeeze your glutes (don’t overextend or lean back).\nLower the bar under control close to your body (hips back first, then knees).\nTake a deep breath before lifting and brace your core hard (intra-abdominal pressure); exhale at the top.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/184-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/184/184_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "73000d872218b855ab8e6ff3a6e45e0e52cb72988a91b599797898907cec8a87",
+        "sourceSha256": "48ae71cfad15b7ae461bea34326c7535e56d7921969dba32330e043f9f0da5e6",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 37503
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/184-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/184/184_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "0e08725683360e4df58002c5c688a38be740c2a105e184356dae092b4e4b6087",
+        "sourceSha256": "b3c553a25bacb05ebbc55ba9502b6f7a5272039b8d20e18712b043533e33dd6a",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 35776
+      }
+    ],
+    "exerciseId": "abde8342-af6f-392c-81bf-b9ca72f02625",
+    "variationId": "3833b03c-0e19-3ca6-8b4e-c59a8b3edf42",
+    "primaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 104,
+        "name": "Lower back (Erector spinae)"
+      },
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "originalName": "Deadlift",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:222",
+    "source": "tamadu",
+    "sourceId": 222,
+    "name": "Face pull",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "back",
+    "description": "Face pull: pull the rope of a high cable toward your face, elbows going high and wide. One of the best exercises for your rear delts, upper back and external rotators – important for healthy shoulders and an upright posture.",
+    "instructions": "Stand facing a cable set high (about head height) with a rope, grab the rope with both hands overhand (thumbs pointing toward you), arms straight, lean back slightly for counter-tension.\nPull the rope toward your face and pull the ends apart, elbows going high and wide.\nAt the end point (hands beside your ears), squeeze your shoulder blades together and tighten your rear delts.\nReturn forward under control.\nBreathe out as you pull, breathe in as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/222-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/222/222_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "6b9c9b7a847010452a93cc93a35db1decddd290505e23a847d95601de4905fec",
+        "sourceSha256": "93778ad2a0f4c3abf820880e7be5990b331e30758e29fe07b74c9165902a66e0",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 39583
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/222-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/222/222_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "77e524ec9b79bead1b7e0207922c711f8cb36ada3b6ac19e498ebb150eb3c946",
+        "sourceSha256": "521fa94132c655086b0ec361ac79ff6f40b5af10bf1dca4bf0d11946f79e6206",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 39398
+      }
+    ],
+    "exerciseId": "80cb1a48-dcd8-3c6a-9257-557ab46aac68",
+    "variationId": "19596e14-594a-3bec-98e3-cea999d96ddb",
+    "primaryMuscles": [
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      }
+    ],
+    "originalName": "Face pull",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:567",
+    "source": "tamadu",
+    "sourceId": 567,
+    "name": "Shoulder press",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "shoulders",
+    "description": "The dumbbell shoulder press trains the shoulders with a larger range of motion than the barbell; each side works independently, evening out strength differences.",
+    "instructions": "Sit or stand upright with a dumbbell in each hand at shoulder height, palms facing forward, elbows under your hands, core braced.\nPress both dumbbells up until your arms are almost straight (dumbbells slightly toward each other at the top).\nLower under control to shoulder height.\nPress back up from the bottom position.\nExhale as you press up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/567-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/567/567_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ecc8c8d364d59b459bf6f460c55986d078c6035bced9aa547abe40d2f75b3d6e",
+        "sourceSha256": "a5b810d5846afa3ec31b839bb22632ec926b880e467b1dbef96b9cdae1f77727",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 45697
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/567-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/567/567_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "610bed9d22ecf27cd9e373415d2f817a3620525132d3730bf897ebe89cec2852",
+        "sourceSha256": "5ade600d86b086a83426a5f34b00407caa8d40e81ce82166c3ddd21f0595e330",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 46461
+      }
+    ],
+    "exerciseId": "9bbd826d-af51-3a40-b0e5-f77a149a4564",
+    "variationId": "8b6c7f2e-0bd1-340e-98f6-91b6cd88d5d4",
+    "primaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Shoulder press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:543",
+    "source": "tamadu",
+    "sourceId": 543,
+    "name": "Shoulder press",
+    "equipment": [
+      "Machine"
+    ],
+    "group": "shoulders",
+    "description": "Machine shoulder press: a guided overhead press for the front/side delts and triceps. The fixed path allows safe, focused training, even for heavy sets.",
+    "instructions": "Sit in the machine with your back against the pad, handles at shoulder height, elbows under your hands.\nPress the handles up until your arms are almost straight.\nBring them back under control to shoulder height.\nPress again without momentum.\nExhale as you press up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/543-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/543/543_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "8e1486dcccaf38efcbb5f7abc2fe348cca84be7f952e05c3c3a54880d9f70b12",
+        "sourceSha256": "6fead585a6a6a0746a0d6546dcb65a8468e97366356fda5b5395fb09c7195f65",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 57069
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/543-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/543/543_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b205a80b7681f2398c3ed9c725bc59737cd0b656f7bd2524f073c57823768308",
+        "sourceSha256": "4d3725959e60fb5b3bb92923b16d0461392d1aa61cbf55c244d3920f95669d1f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 59876
+      }
+    ],
+    "exerciseId": "a61d01b7-5d8e-3f0f-bea9-83c38cdd2b8d",
+    "variationId": "93a41b4f-96c5-334e-bde2-d43040d3c4be",
+    "primaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "originalName": "Shoulder press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:348",
+    "source": "tamadu",
+    "sourceId": 348,
+    "name": "Lateral raise",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "shoulders",
+    "description": "The dumbbell lateral raise isolates your side delts (middle deltoid) – the key exercise for broader, rounder shoulders.",
+    "instructions": "Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other, elbows very slightly bent and locked in that angle for the whole set.\nRaise your arms out to the sides until they are roughly parallel to the floor (shoulder height).\nPause briefly at the top – elbows and wrists level, backs of your hands facing up.\nLower back to your sides under control, without letting them drop.\nBreathe out as you raise, breathe in as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/348-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/348/348_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "25a2194037623b9be0f304a86747d7276acec59b60fe6e2175d2303acbda79bc",
+        "sourceSha256": "c330e127fc5ee60aca358f208f81c712ebb56bb8ac44dad035e7295e393b1634",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 45147
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/348-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/348/348_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "3d0ce156f26057c0d8f27730bf87b9cb32bf270e0ad6383949628a2db45f5b3e",
+        "sourceSha256": "bada24446bcdf2208da19c91050974df3c5203ea810f5f5a979ddb1642accf16",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 44992
+      }
+    ],
+    "exerciseId": "cc81eed4-d2cf-3e38-a6fd-07b441b9ee89",
+    "variationId": "7a240b8c-4d3b-3d54-bcc3-349612d4a926",
+    "primaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Lateral raise",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1882",
+    "source": "tamadu",
+    "sourceId": 1882,
+    "name": "Lateral raise, one-arm",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "shoulders",
+    "description": "Lateral raise, one-arm (cable): the cable keeps the side delt under tension throughout – unlike dumbbells, even at the lowest point.",
+    "instructions": "Stand side-on to a cable set low, grab the handle in front of your body with the hand farther from the machine and stabilize yourself on the machine with the other hand. Elbow slightly bent.\nRaise your arm out to the side against the pull to about shoulder height.\nHold briefly at the top.\nLower under control against the pull. Switch sides.\nExhale as you raise, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/1882-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1882/1882_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c71076bc475ca994327db74e804e4a9e01d25e8e47c13b228d77ba5c32924a39",
+        "sourceSha256": "cf79c88802a323f99d5cdbacd7b9fcbc8d26da5ea24d5f25b40cc32f1835993e",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49622
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/1882-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1882/1882_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "4f29449e584ea2f04cf8b7445532b2184591234276830ca9f68951fea9fc88eb",
+        "sourceSha256": "569e2f95505ec5ddaf7f5a9aa3b442569149b797b59ab3c5ba1607de1ec447f9",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 52337
+      }
+    ],
+    "exerciseId": "e081b3a5-eef1-3117-97d6-1fc875939d35",
+    "variationId": "f2a60358-c951-3fbf-a7a0-fac131067105",
+    "primaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      }
+    ],
+    "originalName": "Lateral raise, one-arm",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:487",
+    "source": "tamadu",
+    "sourceId": 487,
+    "name": "Reverse fly, bent-over",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "shoulders",
+    "description": "Reverse fly, bent-over (rear delt raises): isolates the rear delts with a bent-over lateral raise – important for healthy, balanced shoulders.",
+    "instructions": "Hinge forward at the hips, back straight, dumbbells hanging below your chest, palms facing each other, elbows slightly bent.\nRaise your arms out to the sides to about horizontal.\nHold briefly at the top.\nLower under control.\nExhale as you raise, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/487-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/487/487_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "78ffe19326d308f65e69ffd3fd0d12a3bb968511e8a42ad6ac0b4d0dcd2d7d3c",
+        "sourceSha256": "cbe68c49134731bc2e85d24964dfb81da26240c0597ffc9f6af55917a887ca3f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 47287
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/487-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/487/487_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "cf32529182ff341cd7c8a630f836fb5a7d2b6dfb789bc58f541df89648b23846",
+        "sourceSha256": "ba6298eb1a27d8ef0df80daabf02bbda70281161ec2d834efdaa92f367ac4280",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49090
+      }
+    ],
+    "exerciseId": "d3e7d91c-d83c-31cf-962f-a036f10c280c",
+    "variationId": "0b257735-96ed-35a2-a58d-595c4b350489",
+    "primaryMuscles": [
+      {
+        "sourceId": 103,
+        "name": "Rear shoulder (Posterior deltoid)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      },
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "originalName": "Reverse fly, bent-over",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:92",
+    "source": "tamadu",
+    "sourceId": 92,
+    "name": "Biceps curl",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "arms",
+    "description": "Dumbbell curls work the biceps with free hand rotation – each arm works independently and can fully supinate (palm turned up), which contracts the biceps maximally.",
+    "instructions": "Stand or sit tall with a dumbbell in each hand, arms straight at your sides, palms facing forward (or toward your body at the start), elbows at your sides.\nCurl the dumbbells up while turning your palms up (supinating).\nBriefly squeeze your biceps at the top.\nLower under control to almost full extension.\nExhale as you curl up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/92-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/92/92_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "98794d9f03f2a319327ea519759b92491b455247302d35c1aa04bbb028a5dd15",
+        "sourceSha256": "b0dfdf6537c47aee4cff4e4b776813d2f1ee1985aa231b9ba9535566ce1323d7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 46930
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/92-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/92/92_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b28a4bd1bc6a04af68075bd816b339e2482ef065ae3c599a72e89a36e0caf3ac",
+        "sourceSha256": "a843fdc160f10c5f2344ce0965d8377ccee46daca58b390970fce48a2770a99a",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 44734
+      }
+    ],
+    "exerciseId": "493fea10-6c2c-3176-8698-63bdae28a459",
+    "variationId": "89532caa-9117-381d-8344-cef9ae46748c",
+    "primaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      }
+    ],
+    "originalName": "Biceps curl",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:91",
+    "source": "tamadu",
+    "sourceId": 91,
+    "name": "Biceps curl",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "arms",
+    "description": "Barbell curls are the classic foundational biceps exercise. The barbell lets you move the most weight, which builds your biceps (and the brachialis underneath) powerfully.",
+    "instructions": "Stand tall, feet hip-width, holding the barbell shoulder-width with an underhand grip (palms forward), arms straight, elbows at your sides, core tight.\nCurl the bar up toward your chest by bending your elbows, keeping your upper arms still at your sides.\nSqueeze your biceps briefly at the top.\nLower under control until your arms are almost fully straight.\nBreathe out as you curl up, breathe in as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/91-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/91/91_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "d1cf81d6b26813902b9ad2a0abf852aa7c857bc6fd48cf51b3fb8991678a7710",
+        "sourceSha256": "4f3dc62c71c90592a4bc134891d19e542d64d0c1685135b4cf64f6d147825570",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 43368
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/91-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/91/91_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "77279973c3ae2205f9891b02c6ee4bbdd582a1fa7d891358ac7de3f4ec7e545a",
+        "sourceSha256": "e1bd4bb1d7e555fdd7448a1b5060ee0b41bee4b4c627cee6b32584bcb0d3280b",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 41252
+      }
+    ],
+    "exerciseId": "fded9c33-7f8c-36af-9c65-7fa09aaccbaf",
+    "variationId": "ed8f1f90-3e73-35c8-a71e-ca362cf8834e",
+    "primaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      }
+    ],
+    "originalName": "Biceps curl",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:272",
+    "source": "tamadu",
+    "sourceId": 272,
+    "name": "Hammer curl",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "arms",
+    "description": "An isolation exercise for the elbow flexors — the neutral (“hammer”) grip emphasizes the brachialis and forearms more than the classic curl.",
+    "instructions": "Stand tall with a dumbbell in each hand. Let your arms hang loosely at your sides, palms facing your body (neutral grip). Elbows close to your torso, shoulders down, core tight.\nCurl the dumbbells up toward your shoulders without rotating your grip — thumbs stay on top.\nPause briefly at the top and consciously squeeze your arm flexors.\nLower the dumbbells slowly and under control back to the starting position.\nExhale as you lift, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/272-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/272/272_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c9e739b89c7d4643e69cebe1fc8082056afa5aaa805dd8eb2b341b3cc7f42265",
+        "sourceSha256": "6b1058743e9391d33b79f2dfba3fa270079137873b8415b509433eeb9a635a26",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49783
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/272-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/272/272_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b3d72f0cb6c2b24de6ed5f9cbc79bf30a590f7c8bb8c15cbd034bb332b517cbe",
+        "sourceSha256": "410ece43cd631d0cea280b0e72a1123540b5a6f2f90305601d799e254ffb0216",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49280
+      }
+    ],
+    "exerciseId": "1481dd64-3de8-3922-bd0b-866086cdd285",
+    "variationId": "da5ade9c-f747-3e3c-975f-03171f881b33",
+    "primaryMuscles": [
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      },
+      {
+        "sourceId": 101,
+        "name": "Forearm (Brachioradialis)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "originalName": "Hammer curl",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:208",
+    "source": "tamadu",
+    "sourceId": 208,
+    "name": "Preacher curl",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "arms",
+    "description": "Dumbbell preacher curl: a preacher curl on the preacher bench with dumbbells – each side works individually, and resting your upper arms on the pad rules out momentum and isolates the biceps.",
+    "instructions": "Sit at the preacher bench with your upper arms on the angled pad, a dumbbell in each hand (or one) in an underhand grip, arms almost straight.\nCurl the dumbbell up, upper arms stay on the pad.\nSqueeze your biceps at the top.\nLower under control without jerking your elbow into hyperextension.\nExhale as you curl up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/208-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/208/208_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "e5bb8db472691d08c043d9ada5dc0d52691b00ba7ffa3e0e22003fed06cc4815",
+        "sourceSha256": "23120b4eadb8c3c2e9206df1bac6f93936d482a010a2abb6e8c29453a39e944b",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 75385
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/208-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/208/208_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "f46f2c3cb4d118ce2510ace98373b87c4f1c57a18af29480643c69b634166e6a",
+        "sourceSha256": "768369a0aa4e2e94b9bb34490d2c84e5bfa4376125feb2b81c0eaf9ef4e753cc",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 75921
+      }
+    ],
+    "exerciseId": "0758b316-92a9-3c2d-9058-08defbc30eb8",
+    "variationId": "543dbfa6-4675-3535-a048-914f478fefd5",
+    "primaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      }
+    ],
+    "originalName": "Preacher curl",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:805",
+    "source": "tamadu",
+    "sourceId": 805,
+    "name": "Triceps pushdown, rope",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "arms",
+    "description": "Triceps pushdown on the cable: on a high cable, push the weight down by extending your arms. The constant cable tension makes it one of the best isolated triceps exercises, especially for the lateral head.",
+    "instructions": "Stand facing a high cable, grab the rope, elbows tucked in at your sides and bent, core tight, slight forward lean.\nPush the weight down by straightening your elbows until your arms are fully extended.\nSqueeze your triceps briefly at the bottom.\nReturn upward under control without your elbows drifting away from your body.\nBreathe out as you push down, breathe in as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/805-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/805/805_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "2556be686709d715a3e2bf0272eadddaca17f558e51b62e375f31cd728c23256",
+        "sourceSha256": "85d7e67b1c2e5e3623b64e8672e21ae983a0ba50d63cf748710bdc3b9a944ec0",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 38587
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/805-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/805/805_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "5613ac643524986423a0a64b5726a50cec38699226d8942f2fc11999e0a1911e",
+        "sourceSha256": "55dc5636f89def961fb4bea9e9ab08cb04660cdc4cc7e82348c1cd8a3d84dca7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 40058
+      }
+    ],
+    "exerciseId": "10d2b182-90cb-3780-a64f-801fdfab6909",
+    "variationId": "159b8b44-f686-301f-bddd-db2041272366",
+    "primaryMuscles": [
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Triceps pushdown, rope",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1185",
+    "source": "tamadu",
+    "sourceId": 1185,
+    "name": "Triceps pushdown, bar",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "arms",
+    "description": "Cable triceps pushdown with a bar: an isolated triceps exercise at a high cable with constant tension – elbows fixed, push the weight down.",
+    "instructions": "Stand in front of a high cable, grab the bar, elbows tucked against your body and bent, leaning slightly forward.\nPush the weight down until your arms are fully extended.\nSqueeze your triceps at the bottom.\nReturn under control.\nExhale as you push down, inhale as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "../supplemental/images/tricep-pushdowns-start.jpg",
+        "source": "open-exercise-illustrations",
+        "url": "https://raw.githubusercontent.com/MarvinNazari/exercise-images/2786aefa4b36a08faeca8114e0d1eb0af3ef6732/images/tricep-pushdowns/start.webp",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Open Exercise Illustrations / MarvinNazari; upstream hitmanrepo",
+        "changes": "Resized to fit 1024x1024 without cropping; converted to JPEG quality 88.",
+        "sha256": "152cf8c19ff766ccda5753d454f312b7cd668ab71944f63b9e71933e257d8019",
+        "sourceSha256": "ad8b7d4aa3f04d9d1a074304e5ca3d933fc300b598b86d355155e40acbc26d46",
+        "width": 768,
+        "height": 1024,
+        "bytes": 51617
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "../supplemental/images/tricep-pushdowns-end.jpg",
+        "source": "open-exercise-illustrations",
+        "url": "https://raw.githubusercontent.com/MarvinNazari/exercise-images/2786aefa4b36a08faeca8114e0d1eb0af3ef6732/images/tricep-pushdowns/end.webp",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Open Exercise Illustrations / MarvinNazari; upstream hitmanrepo",
+        "changes": "Resized to fit 1024x1024 without cropping; converted to JPEG quality 88.",
+        "sha256": "77e6a63889281135a2035874656b339c954cccd8cea5172c172f74a51738143d",
+        "sourceSha256": "6b571cab1b6cf15c407e6c6092b091abc13c441301524936e8fc122a773acf6d",
+        "width": 768,
+        "height": 1024,
+        "bytes": 50031
+      }
+    ],
+    "exerciseId": "13398fae-ad63-3277-b6bb-9e854ac258d5",
+    "variationId": "5e4c0704-0280-3d1a-955c-94a8cef3a0bc",
+    "primaryMuscles": [
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Triceps pushdown, bar",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1336",
+    "source": "tamadu",
+    "sourceId": 1336,
+    "name": "Overhead triceps extension",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "arms",
+    "description": "Overhead triceps extension (dumbbell): lower a dumbbell behind your head with both hands and extend it. The overhead position stretches the long head of the triceps.",
+    "instructions": "Stand or sit tall holding one dumbbell with both hands (gripping the top plate) overhead with straight arms, elbows narrow, core tight.\nLower the dumbbell behind your head by bending your elbows, upper arms still.\nLower until you feel a stretch.\nStraighten your arms again and squeeze your triceps.\nInhale as you lower, exhale as you extend.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/1336-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1336/1336_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "12d15fbe3ba81adc5fc6a3456fdb69642c671b03e6f9deda5dc69887c89990f6",
+        "sourceSha256": "9d7586efaa756ed93b106d21f9a126b535e3bf05b198288955f8e1d66b55aa15",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 32253
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/1336-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1336/1336_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b51a070c4735d493232462e99cabda1789a0837418c02106254469fbbbf075fd",
+        "sourceSha256": "645163cae4bf708bcce57683ed7fe6bba71460488bfaa0913bcbd176612014b3",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 32556
+      }
+    ],
+    "exerciseId": "7ca787ea-a29c-34ef-823c-8dc9dee8038a",
+    "variationId": "8c14086a-f408-334c-9f37-c28e67167abf",
+    "primaryMuscles": [
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Overhead triceps extension",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:615",
+    "source": "tamadu",
+    "sourceId": 615,
+    "name": "Squat",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "legs",
+    "description": "The barbell squat is the king of leg exercises. It mainly works the front of the thighs (quads) and the glutes and challenges your whole core – one of the best exercises there is.",
+    "instructions": "Rest the barbell on your upper back (neck/shoulder area), stand tall, feet about shoulder-width, toes turned slightly out, core tight, chest up.\nPush your hips back and bend your knees until your thighs are at least parallel (as far as your mobility allows).\nKeep your back straight and your knees tracking over your toes.\nDrive up powerfully through your whole foot until you are standing tall again.\nTake a deep breath and brace your core (intra-abdominal pressure) before descending, exhale at the top.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/615-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/615/615_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "2b26e99f389d4877b03317c7f31cf23e279db90269a8de6a5ba27d39d6f598b6",
+        "sourceSha256": "4bb284da1cc51bf11ce3bf99b177d1cdf33132e8fe64271fae68cf3739821e8a",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 46231
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/615-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/615/615_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "e797ee5998bd18aae1fcacd185cd8fbccc4e4c47a3783615bcefcec384f3cc44",
+        "sourceSha256": "2d16158775934fe14098aec0cba9e32e7fc1b57a308651fddfbabfa0c39c4a48",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 47783
+      }
+    ],
+    "exerciseId": "3f674b32-369a-3cb6-b3a1-44637ca3cc46",
+    "variationId": "55e44c58-5799-310b-ad7c-0048659a2c50",
+    "primaryMuscles": [
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      },
+      {
+        "sourceId": 104,
+        "name": "Lower back (Erector spinae)"
+      },
+      {
+        "sourceId": 6,
+        "name": "Abs (Rectus abdominis)"
+      }
+    ],
+    "originalName": "Squat",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:371",
+    "source": "tamadu",
+    "sourceId": 371,
+    "name": "Leg press",
+    "equipment": [
+      "Machine"
+    ],
+    "group": "legs",
+    "description": "Leg press: on the machine, you push a footplate away with your legs. Safely trains the quads and glutes with heavy weight without loading the spine.",
+    "instructions": "Sit in the leg press with your back and glutes against the pad, feet about shoulder-width on the footplate, knees bent.\nRelease the safety and push the footplate away until your legs are almost straight (don't lock your knees).\nLet it come back under control until your knees are bent about 90° (lower back stays on the pad).\nPush away again.\nExhale as you push, inhale as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/371-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/371/371_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "56c8f46c40eab7a10e4cadf0c3732c8f7a32df56cb1e83b55f51ead42fa13966",
+        "sourceSha256": "98262b28ed8ba91d020e911e1d0274232f69918d6c0b721464aa07e5009a7566",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 79011
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/371-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/371/371_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "a315a34a1b0108f4d74454aec0ff9618bba17582ea5fd8cb0d68530a6d487b17",
+        "sourceSha256": "53dc734b744075a0e3fe7340509a9a800f289b4194ccd67720e00dcd970891b9",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 85741
+      }
+    ],
+    "exerciseId": "1b1a50e6-dc40-3d5b-a230-b34f9185adb1",
+    "variationId": "10bab2b3-9deb-3908-a279-5c7e0ddc854b",
+    "primaryMuscles": [
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      }
+    ],
+    "originalName": "Leg press",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:507",
+    "source": "tamadu",
+    "sourceId": 507,
+    "name": "Romanian deadlift",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "legs",
+    "description": "Romanian deadlift (RDL): with your legs almost straight, push your hips back and lower the weight along your body. Specifically stretches and strengthens the hamstrings and glutes.",
+    "instructions": "Stand tall holding the barbell in an overhand grip in front of your thighs, legs almost straight (knees just soft), back straight, chest up.\nPush your hips back and tilt your torso forward, lowering the bar close along your legs until you feel a stretch in your hamstrings.\nKeep your back straight the whole time.\nDrive your hips forward again with your glutes and hamstrings and stand up.\nInhale as you lower, exhale as you stand up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/507-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/507/507_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "6bb5ee4e0956cba55514b371b146d61f420fb75b409a372ef8a0bf3c4e92e2f5",
+        "sourceSha256": "2c31388ae38c6f9331dfd134ab81441a5c6a16da4788b874e4132428d621cab8",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 37570
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/507-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/507/507_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "18d9537a8881e2880ff4cae098fce127ea8896c2375d6ae4ce5d9aca49629fd9",
+        "sourceSha256": "e5bb68a98a261c140557f8f0ae28f4f656e2761006c80fbbff92f0f881e97856",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 39459
+      }
+    ],
+    "exerciseId": "b46fd0f8-c930-308c-97ad-c6150e0e764e",
+    "variationId": "4c587b26-2dc5-3ef5-9ce7-79358b508bd6",
+    "primaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 104,
+        "name": "Lower back (Erector spinae)"
+      }
+    ],
+    "originalName": "Romanian deadlift",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:366",
+    "source": "tamadu",
+    "sourceId": 366,
+    "name": "Leg curl, seated",
+    "equipment": [
+      "Machine"
+    ],
+    "group": "legs",
+    "description": "Leg curl, seated: a hamstring curl on the seated machine that hits the hamstrings especially well in a slightly stretched position (hips flexed).",
+    "instructions": "Sit in the seated machine, back against the pad, lower legs on the pad, a pad resting on your thighs, knees aligned with the pivot point.\nCurl your lower legs down and back against the pad (heels toward your glutes/the seat) as far as possible.\nSqueeze your hamstrings at the end point.\nReturn under control.\nBreathe out as you curl, breathe in as you return.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/366-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/366/366_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "166316192a7260f362e21c964a1c76bf0204c03cb80052565eb36545de8806b4",
+        "sourceSha256": "8104046263e317dca848b64f4390d3773b263ecdfc42bc96c2dabfd47c3d685e",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 61076
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/366-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/366/366_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ac1e496fbef1f91f7831287b3f181e35644b3f30ed724ab67a04114407e81465",
+        "sourceSha256": "bb74f2c7bb2129647fb941ff21e8a9aa46ff11bdd4f6e8ca3db71fa8d90b30a7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 61873
+      }
+    ],
+    "exerciseId": "366c48f2-5651-398d-9397-dfe0b0c5ca10",
+    "variationId": "c008a406-d093-33c1-bbae-456cb8426091",
+    "primaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Leg curl, seated",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:294",
+    "source": "tamadu",
+    "sourceId": 294,
+    "name": "Hip thrust",
+    "equipment": [
+      "Barbell",
+      "Bench"
+    ],
+    "group": "legs",
+    "description": "The hip thrust is the most effective exercise for the glutes. With your upper back on a bench, you drive your hips up against a weight (barbell). Targets the glutes directly with plenty of resistance.",
+    "instructions": "Lean your upper back/shoulder blades against a bench with the (padded) barbell over your hips, feet planted shoulder-width apart (shins vertical at the top), chin slightly tucked.\nDrive through your heels and push your hips up until shoulders, hips and knees form a line.\nAt the top, squeeze your glutes as hard as you can (shins vertical, ribs down).\nLower back down under control.\nExhale as you drive up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/294-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/294/294_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "c0ef2dabab0201f3d7f7b33dc6867012ff12ac5b3146ff3e2d0fc5e1fb19ff6e",
+        "sourceSha256": "694120a1856439c7d78d1d43c5436869042a4e26ca0eb5d5f1eded4721dedd8d",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 45588
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/294-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/294/294_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "614004942fdb267145763586c96234e4a46ee461fddbdc90facc41e14f161bf4",
+        "sourceSha256": "b3b89500210f21fa8ddc30791e68fc525ebcf3cb4bec23295ab24b429096ab3f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 46873
+      }
+    ],
+    "exerciseId": "6978fb94-c1d0-3d7b-bf78-328a538216dd",
+    "variationId": "2924d426-27ab-3e53-bee0-ba489990b97b",
+    "primaryMuscles": [
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      },
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      }
+    ],
+    "originalName": "Hip thrust",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:203",
+    "source": "tamadu",
+    "sourceId": 203,
+    "name": "Goblet squat",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "legs",
+    "description": "Goblet squat: a squat with a dumbbell or kettlebell held in front of your chest. The ideal beginner squat – the weight in front helps you stay upright and clean.",
+    "instructions": "Hold a dumbbell or kettlebell vertically in front of your chest with both hands (like a goblet), stand upright, feet about shoulder-width apart, toes turned slightly out.\nPush your hips back and bend your knees while staying upright, until your elbows touch the inside of your knees (as far as your mobility allows).\nBack straight, knees in line with your toes.\nPush back up powerfully.\nInhale before you lower, exhale at the top.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/203-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/203/203_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "059b5d73aca0390a89711f45829f7a3df4dc2257776276d9b43f523795c0bea1",
+        "sourceSha256": "7e187a237c869b3c98d849f380b25ec39eaeae97ef27af54cfb512c3458a0c85",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 50236
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/203-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/203/203_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "301976807bdb78f21a44e09f5abc614e8372ae86d904bbfbc5170e157149cfdd",
+        "sourceSha256": "740d32a9f441848f34764c29ef32eb09a462d10e27bf02ba7903f99604c138ed",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49907
+      }
+    ],
+    "exerciseId": "d298f4f8-9f0b-3a6f-ae3d-3ff63d51cbea",
+    "variationId": "6e30a102-946f-3b72-b1a0-713657905e13",
+    "primaryMuscles": [
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      }
+    ],
+    "originalName": "Goblet squat",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:257",
+    "source": "tamadu",
+    "sourceId": 257,
+    "name": "Front squat",
+    "equipment": [
+      "Barbell"
+    ],
+    "group": "legs",
+    "description": "Front squat: the barbell rests on the front of your shoulders, which keeps your torso more upright and puts extra emphasis on the front of your thighs (quads).",
+    "instructions": "Rest the barbell on the front of your shoulders/upper chest (elbows high and forward, bar on the front delts), stand tall, feet shoulder-width.\nSquat down with an upright torso (elbows stay high) until your thighs are at least parallel.\nKeep your torso as upright as possible and your back straight.\nDrive up powerfully.\nInhale and brace your core before descending, exhale at the top.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/257-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/257/257_front_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "ed041f531418dd42c6254022b6694b943009494691f5b0ba40ce798fef9c1320",
+        "sourceSha256": "24c4696b967cbc70b407662475414da88ab7383166871467f0d9fa81f24b4f67",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 62847
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/257-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/257/257_front_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "9d32f0b128ddd6d163c44d514d2316c537663b1172e2a8d3bd6617265a8e0d02",
+        "sourceSha256": "0f56f5574cdc102b8fe9589608c7a216603a752a80be00f960a72477e77bccb7",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 63833
+      }
+    ],
+    "exerciseId": "56a8c686-41da-36de-af55-abae15fc8bd3",
+    "variationId": "4ed06a55-2178-3384-8a92-2562b43b59f5",
+    "primaryMuscles": [
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 6,
+        "name": "Abs (Rectus abdominis)"
+      },
+      {
+        "sourceId": 104,
+        "name": "Lower back (Erector spinae)"
+      }
+    ],
+    "originalName": "Front squat",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:206",
+    "source": "tamadu",
+    "sourceId": 206,
+    "name": "Lunge, walking",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "legs",
+    "description": "Walking lunge (dumbbell lunges walking): lunges where you walk forward (every step is a lunge). Works the quads and glutes dynamically and trains coordination.",
+    "instructions": "Stand tall with a dumbbell in each hand, feet hip-width, enough space in front of you, core tight.\nStep forward into a lunge and lower until your back knee almost touches the floor.\nStand up through your front leg and immediately take the next step forward with your back leg.\nKeep walking forward, alternating legs, torso upright.\nInhale as you lower, exhale as you come up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/206-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/206/206_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "6198a068829df34315f8c7dd7b85dbe73ae6a9484d988f2f9ba4aa6a27f60613",
+        "sourceSha256": "d871f7cc70e13be2dda98b9b1862802c7de39b418de369e70254381c41a5357d",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 33601
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/206-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/206/206_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "34e2dd396864fc16f4522dac76f5c10019baad2ab8aa69a89df7eaec5cc9dddc",
+        "sourceSha256": "7789598e482983efcfd050270823f96cb92d7c2f13f7fa21c310f05c2c7115ee",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 44330
+      }
+    ],
+    "exerciseId": "f867b68a-9b96-34a3-bcf5-b6c3d218f281",
+    "variationId": "55e942a2-0c27-39c2-ae82-1a849d9ec073",
+    "primaryMuscles": [
+      {
+        "sourceId": 10,
+        "name": "Quadriceps (Quadriceps femoris)"
+      },
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 11,
+        "name": "Hamstrings (Biceps femoris)"
+      }
+    ],
+    "originalName": "Lunge, walking",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1620",
+    "source": "tamadu",
+    "sourceId": 1620,
+    "name": "Calf raise, seated",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "group": "legs",
+    "description": "Calf raise, seated, using a dumbbell as resistance – the equipment-free version for the soleus. The bent knee puts the deeper calf muscle front and center.",
+    "instructions": "Sit upright on a chair or bench with the balls of your feet on a small elevation (plate or edge), heels free. Stand a dumbbell on end on your lower thigh close to the knee and secure it with your hand.\nLower your heels until your calves are stretched.\nPush up through the balls of your feet and fully contract your calves.\nHold briefly at the top.\nLower back into the stretch under control.\nExhale as you push up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/1620-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1620/1620_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "20d9ab7e192802cc2405d699dfff751b8607186fb1d03d24b0cf3ea68c9d8825",
+        "sourceSha256": "c808614056518a0c264fef5bfc272af5cb4a6a8afb6519631b6fef56c2027beb",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 51732
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/1620-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1620/1620_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "097394462216def3a096907f8f33374b6bbb8e6704bb267ecd01e18cca8eab07",
+        "sourceSha256": "ad7fcf2a27bf2967c68eda7cfa020def24aad6f093d9e2cb740c2f721803f8fd",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 52478
+      }
+    ],
+    "exerciseId": "c7c8dd55-0281-30ad-9ef3-3b342d0aa278",
+    "variationId": "465ad700-4f8c-3a1d-a795-748644d4c97d",
+    "primaryMuscles": [
+      {
+        "sourceId": 15,
+        "name": "Soleus (calf)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 7,
+        "name": "Calf (Gastrocnemius)"
+      }
+    ],
+    "originalName": "Calf raise, seated",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1551",
+    "source": "tamadu",
+    "sourceId": 1551,
+    "name": "Push-up",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "The classic push-up is the fundamental bodyweight exercise for chest, front delts and triceps – doable anywhere and endlessly scalable.",
+    "instructions": "In a plank on your hands, hands slightly wider than shoulder-width under your shoulders, body in a straight line from head to heels, abs and glutes tight.\nLower your body under control until your chest is just above the floor.\nPush up powerfully until your arms are almost straight.\nHold the straight body line throughout the set.\nBreathe in as you lower, breathe out as you push up.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/1551-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1551/1551_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "710a5069f23a71b82e1ac09b17f077770920d584901b73d59cf2474230aff2a5",
+        "sourceSha256": "41754c73c10573255904e9234d728abebb97e36b643c9a165544ebcc2fc13a8f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 36501
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/1551-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1551/1551_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "96c0e735d2b87221952055b7976eb0a043a93b8fdb894fb625f7ee1f39c48121",
+        "sourceSha256": "745c5663ce84bdb6529775badc19a7fe213353802d8e77092c278d4f4dd48b6c",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 34846
+      }
+    ],
+    "exerciseId": "0c744004-4d68-3d52-bf7f-9d8adaf48e94",
+    "variationId": "6aeb89eb-d0de-3606-aaf0-a41612c15dec",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      },
+      {
+        "sourceId": 5,
+        "name": "Triceps (Triceps brachii)"
+      },
+      {
+        "sourceId": 6,
+        "name": "Abs (Rectus abdominis)"
+      }
+    ],
+    "originalName": "Push-up",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:475",
+    "source": "tamadu",
+    "sourceId": 475,
+    "name": "Pull-up",
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "The overhand-grip pull-up is the king of exercises for a wide back. It mainly trains the lats, plus the biceps and upper back – using your own body weight.",
+    "instructions": "Grip the pull-up bar a little wider than shoulder-width with an overhand grip (backs of the hands facing you), hang freely with arms straight and shoulders slightly engaged (don’t sag all the way).\nFirst draw your shoulder blades down, then pull yourself up until your chin is over the bar.\nBriefly squeeze your back at the top.\nLower under control to almost full extension.\nExhale as you pull up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/475-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/475/475_back_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "dba39c633b6d1adeeb50d3cd9b202b60274c9f34475198b77ca37ef28529fddd",
+        "sourceSha256": "29fbae5cefdb6e8ae70e8a21ca1bdb3c5e90e26b0464dcb1baec4f281da4314f",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 47325
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/475-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/475/475_back_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "11a93167168d5b741a6a8c125352bb33e754a08a56de3b638f10762ac73e9781",
+        "sourceSha256": "3eacec53c44dca3e5ae52a658c91c4e08864a33951af254bf1e7e008416a142b",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 49109
+      }
+    ],
+    "exerciseId": "7a3e1ce9-c06b-30b3-921c-20b89e5c84a2",
+    "variationId": "1d3b503c-d952-315f-8246-5df10e80055c",
+    "primaryMuscles": [
+      {
+        "sourceId": 12,
+        "name": "Lats (Latissimus dorsi)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 1,
+        "name": "Biceps (Biceps brachii)"
+      },
+      {
+        "sourceId": 13,
+        "name": "Upper-arm flexor (Brachialis)"
+      },
+      {
+        "sourceId": 9,
+        "name": "Trapezius (Trapezius)"
+      }
+    ],
+    "originalName": "Pull-up",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:167",
+    "source": "tamadu",
+    "sourceId": 167,
+    "name": "Crunch",
+    "equipment": [
+      "Bodyweight",
+      "Mat"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "Crunches are the basic exercise for the rectus abdominis. You only curl your upper body up partway – this isolates the abs without heavily involving the hip flexors.",
+    "instructions": "Lie on your back, knees bent, feet flat on the floor. Hands lightly on your head or crossed over your chest, lower back stays on the floor.\nCurl your upper body up partway by contracting your abs (shoulder blades lift slightly).\nSqueeze your abs hard briefly at the top.\nLower back down under control without fully resting your head (keep the tension).\nExhale as you curl up, inhale as you lower.",
+    "images": [
+      {
+        "order": 0,
+        "role": "start",
+        "path": "images/167-start.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/167/167_side_start.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "b4afa55f9251299e2bd0785f1aed6b1580b563db788fc8300f98cf43a8ef2ba0",
+        "sourceSha256": "4d06d6328324427886e6e9b2f37f00ce07015690a3569f347a151feee34d1809",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 41894
+      },
+      {
+        "order": 1,
+        "role": "end",
+        "path": "images/167-end.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/167/167_side_end.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "0ebc6a38bcd3ef652e03c3ae05bf26b22e65c552e18a840573ca5089633c05a6",
+        "sourceSha256": "a3f730464a52005894e09794fcb9ffc6882b516dd3329295df4892cd5163edbe",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 53380
+      }
+    ],
+    "exerciseId": "3e90d243-312d-352f-ac8a-504c66e38d85",
+    "variationId": "65d4a26a-d1c0-30ab-9410-469f5573d1b8",
+    "primaryMuscles": [
+      {
+        "sourceId": 6,
+        "name": "Abs (Rectus abdominis)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 14,
+        "name": "Side abs (Obliques)"
+      }
+    ],
+    "originalName": "Crunch",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:458",
+    "source": "tamadu",
+    "sourceId": 458,
+    "name": "Plank",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "The plank (forearm plank) is the most important isometric core exercise. Your whole body is held in a straight line – this strengthens the deep abs and core muscles and stabilizes the spine.",
+    "instructions": "Get into a forearm plank: forearms on the floor (elbows under your shoulders), legs straight, only forearms and toes touching the floor. Body in a straight line from head to heels.\nTighten your abs and glutes and stabilize your shoulders over your elbows.\nHold your body steady in a straight line without sagging.\nHold for the set time, then lower yourself down under control.\nKeep breathing calmly and evenly while you hold.",
+    "images": [
+      {
+        "order": 0,
+        "role": "single",
+        "path": "images/458-single.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/458/458_single.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "8b2c4730cc820b88d3611372fecde4fa5a923453f93c2a4b7d68de703213973d",
+        "sourceSha256": "e2c7ff8fb2d0dbd6e52a999a3e65343ee811a3303abb7db6bcc66e78f1d07fda",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 34961
+      }
+    ],
+    "exerciseId": "3150be91-3d22-3aad-9115-341ab6eed28c",
+    "variationId": "6c6da1a2-b82b-3496-ab32-6d1a617b079b",
+    "primaryMuscles": [
+      {
+        "sourceId": 6,
+        "name": "Abs (Rectus abdominis)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 14,
+        "name": "Side abs (Obliques)"
+      },
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "originalName": "Plank",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1104",
+    "source": "tamadu",
+    "sourceId": 1104,
+    "name": "Walking",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "Walking: brisk walking as gentle endurance training. Easy on the joints, possible anywhere and good for your cardiovascular system, fat metabolism and everyday activity.",
+    "instructions": "Comfortable shoes, upright posture, shoulders relaxed, arms swinging naturally.\nWalk at a brisk, steady pace (faster than strolling), rolling your foot from heel to toe.\nStay upright and let your arms swing loosely.\nWalk the planned time/distance at an even pace.\nCalm and steady; slightly noticeable, but you can still talk easily.",
+    "images": [
+      {
+        "order": 0,
+        "role": "single",
+        "path": "images/1104-single.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1104/1104_single.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "3518c3e1b4e1eedb500e083ba132e36ba942d683f83e114798479d03eb7c95ca",
+        "sourceSha256": "6e1e4683c1b0dbdcb92dadfdb5a744b469819f042a78c6f41648cbb0402d2266",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 33591
+      }
+    ],
+    "exerciseId": "44aa2d93-ec3b-3131-88af-3783e8462a73",
+    "variationId": "d1af34a8-4e3d-3fe3-a47f-39cd0b3403d6",
+    "primaryMuscles": [],
+    "secondaryMuscles": [],
+    "originalName": "Walking",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1574",
+    "source": "tamadu",
+    "sourceId": 1574,
+    "name": "Swimming",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "Swimming: a full-body endurance workout in the water that works almost every muscle while buoyancy keeps stress on your joints to a minimum. Ideal for cardiovascular fitness and a gentle full-body workout.",
+    "instructions": "In the water, with goggles if needed, using a stroke you've mastered (e.g. front crawl or breaststroke), lying long and relaxed in the water.\nSwim with an even, technically clean stroke (glide long, don't rush).\nControl the intensity with your pace and the rest between lengths.\nSwim the planned distance/duration at an even pace.\nBreathe in rhythm with your stroke (breathe out into the water, breathe in to the side or as you surface).",
+    "images": [
+      {
+        "order": 0,
+        "role": "single",
+        "path": "images/1574-single.jpg",
+        "source": "tamadu",
+        "url": "https://tamadu.app/exercise/1574/1574_single.webp",
+        "license": "CC-BY-SA-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tamadu; based on wger.de",
+        "changes": "Decoded WebP; resized to fit 1024x1024 without cropping; composited transparency on white; converted to JPEG quality 88.",
+        "sha256": "635413e4beb3f46303fc557995e57fd8fcedc4eb69e6baf7f773db8414ffbc1e",
+        "sourceSha256": "83a8d741ccd8c4587061a9164b0c0fcabc08194311c3957cb8dc541d5c944c66",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 40284
+      }
+    ],
+    "exerciseId": "445a00cc-1638-3c80-ba2f-a1ac16acb622",
+    "variationId": "029b388f-798c-3c21-abac-fdc2d10a4b54",
+    "primaryMuscles": [],
+    "secondaryMuscles": [],
+    "originalName": "Swimming",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "tamadu:1689",
+    "source": "tamadu",
+    "sourceId": 1689,
+    "name": "Fly, chest height",
+    "equipment": [
+      "Cable"
+    ],
+    "group": "chest",
+    "description": "Fly, chest height (cable): with cables set at about chest height, bring your arms together horizontally to target the middle chest.",
+    "instructions": "Stand between two cables set at shoulder height, one handle in each hand, one foot forward, elbows slightly bent, core stable.\nBring your arms together horizontally in front of your chest.\nSqueeze your chest in the middle.\nOpen under control until you feel a stretch.\nBreathe out as you bring your arms together, breathe in as you open.",
+    "images": [
+      {
+        "order": 0,
+        "role": "single",
+        "path": "../supplemental/images/raturi-cable-fly-mid-height-v1.jpg",
+        "source": "raturi",
+        "url": "https://fitness.raturi.in/_astro/cable-fly-bottom.DnC774y8_Z14kPDk.png",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Nitin Raturi (CC BY 4.0); GymStar AI-assisted mid-height adaptation",
+        "changes": "Adapted with built-in image_gen: moved pulley wheels/cable exit points to chest height, made both cable paths horizontal, removed annotations, retained an open standing fly with slightly bent elbows. Resized to fit 1024x1024; converted to JPEG quality 88.",
+        "sha256": "7bc04ba570cd8067bd01599a421a6d09971a61ba51268b18de95fd32a41d05a5",
+        "sourceSha256": "7f5d73468402ac574d2afb6b90278dd5c33fec34d2abc0b74381e478015e0596",
+        "width": 1024,
+        "height": 576,
+        "bytes": 53618,
+        "derivativeSourceSha256": "417d90ecbcfa829d53939ca02e780d410d10d75e73f3d965c3efddc655ff8793"
+      }
+    ],
+    "exerciseId": "a519fffe-418b-3d2c-bb6d-9b8fd87b32b2",
+    "variationId": "63d2a6d5-5932-3b3c-8c6b-ae05985a5d73",
+    "primaryMuscles": [
+      {
+        "sourceId": 4,
+        "name": "Chest (Pectoralis major)"
+      }
+    ],
+    "secondaryMuscles": [
+      {
+        "sourceId": 2,
+        "name": "Shoulder (Deltoid)"
+      }
+    ],
+    "originalName": "Fly, chest height",
+    "descriptionOrigin": "tamadu:desc/en.json",
+    "instructionsOrigin": "tamadu:desc/en.json"
+  },
+  {
+    "key": "gymstar:incline-treadmill-walking",
+    "source": "open-exercise-illustrations",
+    "sourceId": "treadmill-incline-walk",
+    "name": "Incline treadmill walking",
+    "equipment": [
+      "Treadmill"
+    ],
+    "group": "bodyweight_cardio",
+    "description": "Walking on a treadmill with the front of the deck raised.",
+    "instructions": "",
+    "images": [
+      {
+        "order": 0,
+        "role": "single",
+        "path": "../supplemental/images/treadmill-incline-walk-hold.jpg",
+        "source": "open-exercise-illustrations",
+        "url": "https://raw.githubusercontent.com/MarvinNazari/exercise-images/2786aefa4b36a08faeca8114e0d1eb0af3ef6732/images/treadmill-incline-walk/hold.webp",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Open Exercise Illustrations / MarvinNazari; upstream hitmanrepo",
+        "changes": "Resized to fit 1024x1024 without cropping; converted to JPEG quality 88.",
+        "sha256": "6242a70955c394114215899e52e6529a95cffe2291b43f2c7e1f5cda7b08cd3e",
+        "sourceSha256": "09f0462edfb23e6f102290614a1f23ef8c3df2a1d2173cb498134f5a48ecef7b",
+        "width": 1024,
+        "height": 683,
+        "bytes": 46372
+      }
+    ],
+    "exerciseId": "36e929da-b023-30c1-ab7c-99d20cd2631d",
+    "variationId": "b064592a-2541-3e52-9727-fc8359adde26",
+    "primaryMuscles": [
+      {
+        "sourceId": 8,
+        "name": "Glutes (Gluteus maximus)"
+      },
+      {
+        "sourceId": 7,
+        "name": "Calf (Gastrocnemius)"
+      }
+    ],
+    "secondaryMuscles": [],
+    "originalName": "Treadmill Incline Walk",
+    "descriptionOrigin": "gymstar-editorial",
+    "instructionsOrigin": null,
+    "displayNameOrigin": "owner-selected English label"
+  }
+]

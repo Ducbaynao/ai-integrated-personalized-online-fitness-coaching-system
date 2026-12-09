@@ -38,6 +38,7 @@ const FILTER_LABELS: Record<ArrayFilterKey, string> = {
 };
 
 function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilterKey, code: string) {
+  if (key === 'tagCodes' && code === 'GYMSTAR_CURATED_42') return 'Bộ chọn lọc GymStar';
   if (key === 'difficulties') {
     return EXERCISE_DIFFICULTY_LABELS[code as keyof typeof EXERCISE_DIFFICULTY_LABELS] ?? code;
   }
@@ -52,7 +53,7 @@ function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilt
 }
 
 function hasFilters(filters: ExerciseCatalogFilters): boolean {
-  return Object.values(filters).some((values) => Array.isArray(values) && values.length > 0);
+  return Object.entries(filters).some(([key, values]) => Array.isArray(values) && values.some(value => key !== 'tagCodes' || value !== 'GYMSTAR_CURATED_42'));
 }
 
 function CatalogSkeleton({ colors }: { colors: ReturnType<typeof getSemanticColors> }) {
@@ -104,7 +105,7 @@ export function ExerciseCatalogContent({
   const isDark = useColorScheme() === 'dark';
   const colors = getSemanticColors(isDark);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const [filters, setFilters] = useState<ExerciseCatalogFilters>({ tagCodes: ['GYMSTAR_CURATED_42'] });
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const debouncedSearch = useDebouncedValue(search, 350);
   const queryFilters = useMemo(

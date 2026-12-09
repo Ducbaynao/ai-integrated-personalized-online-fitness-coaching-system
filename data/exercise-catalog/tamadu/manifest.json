@@ -1,0 +1,25 @@
+{
+  "version": "2026-12-09.1",
+  "collection": "GYMSTAR_CURATED_42",
+  "targetCount": 42,
+  "sourceSnapshots": {
+    "catalog": {
+      "url": "https://tamadu.app/exercises.json",
+      "sha256": "ac5daf8bc2014e1d4c0041fc9f19d281f1c0ff4794cb1f042da4241e29d0d607"
+    },
+    "instructions": {
+      "url": "https://tamadu.app/desc/en.json",
+      "sha256": "2badb8672a2c4e28b8e28094191312b3b83adcbfb77daef1c7111f00629dc726"
+    },
+    "images": {
+      "url": "https://tamadu.app/ex_images.json",
+      "sha256": "def8e5faabb60f7353698dc730a87109e900b78854842c9db5d161adb43c8a99"
+    }
+  },
+  "sourceSnapshotPolicy": "Only the selected 41 Tamadu records are retained. Full source hashes identify the research inputs.",
+  "imageCount": 79,
+  "totalImageBytes": 4119030,
+  "missing": [],
+  "exercisesSha256": "23177b8080f55d796e002d3f6689cbff28427093015ad6154847a94e2227656d",
+  "supplementalCommit": "2786aefa4b36a08faeca8114e0d1eb0af3ef6732"
+}

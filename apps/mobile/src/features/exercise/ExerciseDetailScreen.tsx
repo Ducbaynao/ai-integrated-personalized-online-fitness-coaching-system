@@ -1,4 +1,5 @@
 import React from 'react';
+import { ExerciseGallery } from './components/ExerciseGallery';
 import {
   ActivityIndicator,
   Pressable,
@@ -296,25 +297,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </View>
         </View>
 
-        <View
-          testID="exercise-detail-media"
-          accessible
-          accessibilityLabel={
-            detail.mediaAvailable
-              ? 'Bài tập có nội dung hướng dẫn nhưng chưa hỗ trợ phát media'
-              : 'Bài tập chưa có nội dung hướng dẫn'
-          }
-          style={[styles.media, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-          <Text style={[styles.mediaGlyph, { color: colors.textSecondary }]}>▶</Text>
-          <Text style={[styles.mediaTitle, { color: colors.textPrimary }]}>
-            {detail.mediaAvailable ? 'Có nội dung hướng dẫn' : 'Chưa có nội dung hướng dẫn'}
-          </Text>
-          {detail.mediaAvailable && (
-            <Text style={[styles.mediaBody, { color: colors.textSecondary }]}>
-              Trình phát media chưa khả dụng trong phiên bản này.
-            </Text>
-          )}
-        </View>
+        <ExerciseGallery key={detail.id} detail={detail} />
 
         {detail.description && (
           <Section title="Mô tả" colors={colors} testID="exercise-detail-description">

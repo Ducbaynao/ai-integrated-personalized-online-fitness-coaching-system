@@ -93,3 +93,7 @@ Indexes follow measured queries. Likely candidates include:
 - Attention Signals by assignee, status, priority, and detected time.
 
 Chat messages may carry an immutable plan or measurement snapshot, a photo, or a voice recording. Each has a frozen recipient set plus a current conversation access check. Binary objects remain private in object storage. PostgreSQL stores attachment references, validated duration and the selected snapshot. The sender can revoke a snapshot while the conversation retains its tombstone.
+
+## Curated Exercise source mapping
+
+An Exercise may have one external curated source key in `exercise_catalog_sources` (V84). It identifies its default Variation and the last applied dataset/version/fingerprint; it does not replace legacy Exercise UUIDs or historical plan/log references.
