@@ -111,7 +111,7 @@ public class NutritionTargetDayService {
                 });
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<FrozenCorrection> correctionHistory(UUID actor, UUID student, LocalDate day) {
         if (actor.equals(student)) commands.requireStudent(actor);
         else if (!coaching.evaluateCurrent(new AuthorityRequest(actor, student,

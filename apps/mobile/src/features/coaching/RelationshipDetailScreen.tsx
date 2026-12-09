@@ -142,6 +142,9 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ?
       <NavigationAction testID="open-student-nutrition-strategy-button" title="Mục tiêu dinh dưỡng học viên" accessibilityLabel="Mục tiêu dinh dưỡng học viên" icon="nutrition"
         onPress={() => router.push(`/coaching/${relationship.id}/nutrition-strategy` as never)} /> : null}
+    {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ?
+      <NavigationAction testID="open-student-workout-history" title="Lịch sử tập của học viên" accessibilityLabel="Lịch sử tập của học viên" icon="workout"
+        onPress={() => router.push(`/coaching/${relationship.id}/workout-history` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? <NavigationAction testID="open-program-button" title="Mở chương trình tập luyện" accessibilityLabel="Mở chương trình tập luyện" icon="workout" onPress={() => router.push(`/coaching/${relationship.id}/program` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? <NavigationAction testID="open-recurring-proposals" title="Đề xuất lịch tập lặp" accessibilityLabel="Đề xuất lịch tập lặp" icon="calendar" onPress={() => router.push(`/coaching/${relationship.id}/planned-workout-series` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE'

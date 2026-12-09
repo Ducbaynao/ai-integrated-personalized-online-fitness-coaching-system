@@ -40,6 +40,9 @@ public class WorkoutExecutionQueryService implements WorkoutExecutionQueryUseCas
     }
 
     @Override
+    // Authority checks acquire row locks held through projection. PostgreSQL rejects
+    // FOR SHARE in a read-only transaction; keep this consumer boundary writable.
+    @Transactional
     public Detail detail(UUID actorId, UUID executionId) {
         if (actorId == null || executionId == null) throw invalid();
         ExecutionRecord execution = store.findDetail(executionId).orElseThrow(WorkoutExecutionQueryService::concealed);
@@ -48,6 +51,7 @@ public class WorkoutExecutionQueryService implements WorkoutExecutionQueryUseCas
     }
 
     @Override
+    @Transactional
     public Page history(UUID actorId, UUID studentId, int page, int size) {
         if (actorId == null || studentId == null || page < 0 || size < 1 || size > 100) throw invalid();
         var window = access.historyWindow(actorId, studentId);
