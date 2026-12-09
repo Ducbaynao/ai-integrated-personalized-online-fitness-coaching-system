@@ -58,7 +58,7 @@ UI coverage, not a copied SuperFit frame or new coaching authority.
 ## Source and unit checks
 
 Local PASS: Python validator/unit checks (3); Java committed-dataset decoder
-check (1); 101 focused Mobile tests across 11 suites; Mobile typecheck; focused
+check (1); 102 focused Mobile tests across 12 suites; Mobile typecheck; focused
 lint; OpenAPI/AI contracts and UX documentation validation; backend packaging;
 diff whitespace check. Repeated runs are not added to these unique counts.
 Source checks do not establish Browser or native acceptance.
@@ -74,8 +74,11 @@ the same real DB/transaction boundary. The supplied demo request's old 500 is
 not described as a new live-runtime 200 without an actual live request.
 
 Local CLI dry-run PASS on an isolated restored demo clone: all 42 entries report
-`WOULD_CREATE`; zero source receipts, no catalog/media writes. The clone retains
-40 legacy exercises, 19 existing media files, 13 completed workouts and 156 sets.
+`WOULD_CREATE`; zero source receipts, no catalog/media writes. After freeing host
+memory, the real ClamAV scanner returned PONG and the documented one-shot apply
+completed with 42 CREATED; rerun returned 42 UNCHANGED and verified stored bytes.
+The clone retains all 40 legacy exercises, 19 existing media files, 13 completed
+workouts and 156 sets, alongside the new 42-entry/79-image collection.
 
 Full real S3/ClamAV integration is isolated in the dedicated CI job
 `Curated catalog storage & authority` so its scanner signature load does not
@@ -84,8 +87,8 @@ interrupted upload/retry, rerun counts, source update, Admin override/archive,
 legacy identity, content authorization and private-media isolation. The normal
 backend job excludes this one test because the dedicated job executes it; it is
 not replaced by a mock scanner. Inspect that job at the final PR HEAD for PASS
-or failure. Local scanner startup exhausted available host memory and exited
-255; that local run is failed environment startup, not a storage PASS.
+or failure. An earlier local scanner startup exhausted host memory (exit 255);
+the subsequent successful local CLI apply/rerun used the real recovered scanner.
 
 ## Demo preservation
 
@@ -93,7 +96,7 @@ A new full backup of `report_demo_20261209_171244` was restored into isolated
 `report_demo_catalog_clone_20261209` in the new Compose project's PostgreSQL.
 36 account/aggregate table snapshots (1,543 rows) matched 36/36 after restore.
 Both original and clone still matched all 36 snapshots after the clone's V84
-migration and dry-run. Backup SHA-256:
+migration, dry-run, apply and rerun. Backup SHA-256:
 `bdc07aad1616329d1a3a90995a24a74660eff2d892fd69f7259ff50c511123fa`.
 No demo seeder, reset, checksum repair or original-DB migration/import was run.
 The three synthetic Minh accounts and their month fixture were retained.
@@ -124,10 +127,12 @@ Grounded findings fixed before PR: consumer read-only/row-lock conflicts;
 additional missing source asset 1185; incorrect high-pulley setup for 1689 (replaced by a licensed, disclosed mid-height adaptation); transparent images composited on black
 during initial conversion; missing authenticated customer media path; stable
 mapping/parent constraint and Admin fingerprint preservation; late-image/session
-cleanup; and old Trainer data concealment on failed refresh. No known reviewed
+cleanup; one active binary frame while the gallery modal is open, explicit
+two-times enlargement with horizontal/vertical pan; and old Trainer data
+concealment on failed refresh. No known reviewed
 source defect is intentionally hidden behind a PASS from another test layer.
 
-Remaining acceptance work: inspect final-HEAD CI storage results, then run
+Remaining acceptance work: inspect final-HEAD CI results, then run
 Browser/native where permitted. Do not mark the full 42-exercise runtime goal
 accepted solely because all 42 asset records validate offline.
 

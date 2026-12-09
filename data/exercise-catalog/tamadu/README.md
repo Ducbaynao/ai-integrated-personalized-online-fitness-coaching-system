@@ -159,7 +159,7 @@ python -m unittest discover -s tools -p test_exercise_catalog.py
 .\services\backend\mvnw.cmd -f services/backend/pom.xml '-Dtest=CuratedCatalogDatasetTest,CuratedCatalogIntegrationTest,WorkoutHistoryAuthorityIntegrationTest,CoachingSharingIntegrationTest' test
 npm --prefix apps/mobile run typecheck
 npm --prefix apps/mobile run lint
-npm --prefix apps/mobile test -- --runInBand --testPathPatterns='Exercise|exerciseImages|trainerWorkoutHistory'
+npm --prefix apps/mobile test -- --runInBand --testPathPatterns='Exercise|exerciseImages|exerciseGallery|trainerWorkoutHistory'
 npm run validate:contracts
 npm run validate:ux-docs
 ```

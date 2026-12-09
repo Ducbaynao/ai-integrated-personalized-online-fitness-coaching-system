@@ -5,8 +5,8 @@ import { downloadAuthenticated, getAuthSessionBinding } from '@/services/apiClie
 import { createLocalAvatarUri, releaseAvatarUri } from '@/services/userProfileMediaApi';
 
 /** Authenticated binary reads reuse the existing Web blob / Expo cache adapter. */
-export function ExerciseImage({ exerciseId, mediaId, large = false, label }: {
-  exerciseId: string; mediaId?: string; large?: boolean; label: string;
+export function ExerciseImage({ exerciseId, mediaId, large = false, label, frameWidth, frameHeight }: {
+  exerciseId: string; mediaId?: string; large?: boolean; label: string; frameWidth?: number; frameHeight?: number;
 }) {
   const [state, setState] = useState<{ path: string; attempt?: number; uri?: string; failed?: boolean }>({ path: '' });
   const [retry, setRetry] = useState(0);
@@ -32,7 +32,8 @@ export function ExerciseImage({ exerciseId, mediaId, large = false, label }: {
     return () => { clear(); listener.remove(); };
   }, [path, mediaId, exerciseId, retry]));
   const shown = state.path === path && state.attempt === retry ? state : { path };
-  return <View style={[styles.frame, large ? styles.large : styles.thumbnail]}>
+  return <View style={[styles.frame, large ? styles.large : styles.thumbnail,
+    frameWidth != null ? { width: frameWidth } : null, frameHeight != null ? { height: frameHeight } : null]}>
     {shown.uri ? <Image source={{ uri: shown.uri }} resizeMode="contain" accessibilityLabel={label}
       style={styles.image} onError={() => { releaseAvatarUri(shown.uri); setState({ path, attempt: retry, failed: true }); }} />
       : shown.failed ? <Pressable accessibilityRole="button" accessibilityLabel={`Thử tải lại ảnh ${label}`}
