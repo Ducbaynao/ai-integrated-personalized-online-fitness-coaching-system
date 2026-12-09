@@ -125,3 +125,7 @@ V310-02..06 đang triển khai trong các draft PR focused: `/personalize` thêm
 | AD-15 | `/configuration`: governed F01 configuration separated from AI Run explorer |
 
 Source inventory and retained/deferred decisions: [Admin inventory](admin/admin-inventory-20261203.md). Source existence is separate from runtime/browser acceptance.
+
+### Curated catalog and Trainer workout history — 2026-12-09
+
+Exercise browse/picker/detail reuse their existing routes with authenticated thumbnails, ordered image gallery and a light full-image modal. TR-03 adds `/(app)/coaching/[relationshipId]/workout-history` for read-only scoped history/detail, entered from relationship detail. Loading/empty/error/retry and session/focus cleanup remain explicit. This is supplementary GymStar design; source tests do not establish Browser/native acceptance.

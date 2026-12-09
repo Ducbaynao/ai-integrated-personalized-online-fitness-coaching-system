@@ -37,6 +37,8 @@ def image_frames(mapping: dict) -> list[tuple[str, str]]:
 
 
 def validate(directory: Path = DATASET) -> dict:
+    if not __debug__:
+        raise RuntimeError("Catalog validation requires Python assertions enabled; do not use -O/PYTHONOPTIMIZE")
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     raw = (directory / "exercises.json").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == manifest["exercisesSha256"], "Dataset hash mismatch"

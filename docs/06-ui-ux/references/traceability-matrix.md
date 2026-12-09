@@ -83,3 +83,7 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | AI metadata privacy | AD-07/08 / F10 P2-M6, T19/T20 | Model/prompt refs; provider and validator free text excluded; no live Apply |
 
 See [source inventory](../admin/admin-inventory-20261203.md) for source/API/policy mappings; runtime and Browser statuses live in the task handoff evidence.
+
+### Curated exercise media and scoped workout history — 2026-12-09
+
+Exercise Library browse/picker/detail now consume authenticated clean catalog images through Student/Trainer media routes. The initial GymStar collection tag is removable to retain access to legacy/custom active content. TR-03 scoped workout history has a relationship-detail entry and uncached authorization-aware reads/detail. These image/full-view and history states extend the canonical prototype; Browser CSS360/390/430 and real Expo Go evidence must be recorded separately. See `data/exercise-catalog/tamadu/README.md` and the implementation report; no source check implies visual/native PASS.

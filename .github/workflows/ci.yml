@@ -58,8 +58,31 @@ jobs:
       - name: Make Maven wrapper executable
         run: chmod +x ./mvnw
         working-directory: services/backend
-      - run: ./mvnw -B test
+      - run: ./mvnw -B '-Dtest=!CuratedCatalogIntegrationTest' test
         working-directory: services/backend
+
+  curated-catalog:
+    name: Curated catalog storage & authority
+    runs-on: ubuntu-latest
+    env:
+      MAVEN_OPTS: -Xmx512m -XX:+UseSerialGC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: chmod +x ./mvnw
+        working-directory: services/backend
+      - name: Real PostgreSQL, private S3 and ClamAV bootstrap/retry/authority regression
+        run: ./mvnw -B '-Dtest=CuratedCatalogDatasetTest,CuratedCatalogIntegrationTest,WorkoutHistoryAuthorityIntegrationTest' '-DargLine=-Xmx768m -XX:+UseSerialGC' test
+        working-directory: services/backend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curated-catalog-integration-reports
+          path: services/backend/target/surefire-reports
 
   ai-service:
     name: AI Service
@@ -88,6 +111,12 @@ jobs:
           node-version: 22.13.1
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install 'Pillow>=10,<13'
+      - run: python tools/exercise_catalog.py validate
+      - run: python -m unittest discover -s tools -p test_exercise_catalog.py
       - run: npm run validate:contracts
       - run: npm run test:contracts
       - run: npm run validate:ux-docs

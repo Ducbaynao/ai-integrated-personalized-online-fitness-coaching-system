@@ -175,3 +175,7 @@ Trong `/(app)/ai-knowledge/conversation`, nút **Lịch sử** tải danh sách 
 `/coach-application` (Student) opens the complete application design draft, then explicitly links to the existing Trainer onboarding/verification flow; full unsupported fields do not enter that flow silently. `/inbody` (Student) opens the92field form/PDF; `/measurements` keeps server history/corrections. Both new routes key surfaces by actor/auth/capability epochs and return via Stack Back. Planner accepts a relationship selection from coaching chat only after finding the exact authorized relationship in the current actor's API list. These additions do not change coaching authority or make draft storage persistent.
 
 Draft-only detail follow-up: `/inbody` and `/coach-application` intercept route removal while edited via Expo58 `usePreventRemove`; keep typing cancels the blocked action and discard replays it once. Clean cold-link Back falls back to `/profile`. Session invalidation is not trapped by a stale draft confirmation. No new data write occurs when discarding.
+
+### Scoped Trainer execution history
+
+Relationship detail → `/(app)/coaching/[relationshipId]/workout-history`. The current Trainer/relationship is re-read before history; `WORKOUT_HISTORY` and its temporal window are enforced by the existing executions API. Details are read-only in the same surface. No Student mutation/editor route is reused for a Trainer.

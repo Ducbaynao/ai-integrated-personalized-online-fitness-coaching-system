@@ -11,3 +11,7 @@ data/knowledge/derivatives/** -text
 data/knowledge/*.json text eol=lf
 data/knowledge/*.md text eol=lf
 data/knowledge/review-records/** text eol=lf
+
+# Curated catalog checksums must survive Windows/Linux clone line-ending settings.
+data/exercise-catalog/**/*.json text eol=lf
+data/exercise-catalog/**/*.jpg -text
