@@ -86,7 +86,7 @@ Optional Admin, a third configured shell:
 
 ```powershell
 $env:VITE_API_BASE_URL = 'http://127.0.0.1:18090/api/v1'
-npm run dev:admin -- --host 127.0.0.1 --port 15183
+npm run dev --workspace=@fitness-coaching/admin-web -- --host 127.0.0.1 --port 15183
 ```
 
 For a phone on the same LAN, use the laptop's actual reachable IPv4 address:
