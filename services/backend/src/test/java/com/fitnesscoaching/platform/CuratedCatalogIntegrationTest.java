@@ -91,6 +91,27 @@ class CuratedCatalogIntegrationTest {
         assertThat(count("media_files")).isEqualTo(79);
         assertThat(jdbc.queryForObject("SELECT exercise_id FROM fitness.exercise_variations WHERE id=?",UUID.class,legacyVariation)).isEqualTo(legacy);
 
+        UUID student=UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.users(id,email,password_hash,display_name,status) VALUES (?,?,'test','Fixture Student','ACTIVE')",student,student+"@example.com");
+        var actor=jwt().jwt(j->j.subject(student.toString())).authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+        mvc.perform(get("/api/v1/exercises").param("tagCodes","GYMSTAR_CURATED_42").param("size","100").with(actor))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(42))
+            .andExpect(jsonPath("$.items.length()").value(42))
+            .andExpect(jsonPath("$.items[*].mediaAvailable").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(true))));
+        for(var entry:dataset.entries()) {
+            mvc.perform(get("/api/v1/exercises/{id}/thumbnail",entry.exerciseId()).with(actor))
+                .andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"));
+            mvc.perform(get("/api/v1/exercises/{id}",entry.exerciseId()).with(actor))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mediaAvailable").value(true))
+                .andExpect(jsonPath("$.variations[0].media.length()").value(entry.assets().size()));
+        }
+        UUID coach=UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.users(id,email,password_hash,display_name,status) VALUES (?,?,'test','Fixture Coach','ACTIVE')",coach,coach+"@example.com");
+        jdbc.update("INSERT INTO fitness.trainer_profiles(user_id,verification_status,is_active) VALUES (?,'VERIFIED',true)",coach);
+        mvc.perform(get("/api/v1/exercises/{id}/thumbnail",dataset.entries().getFirst().exerciseId())
+            .with(jwt().jwt(j->j.subject(coach.toString())).authorities(new SimpleGrantedAuthority("ROLE_TRAINER"))))
+            .andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"));
+
         var first=dataset.entries().getFirst();var second=dataset.entries().get(1);var third=dataset.entries().get(2);
         jdbc.update("UPDATE fitness.exercises SET name='Admin custom title',version=version+1 WHERE id=?",first.exerciseId());
         jdbc.update("UPDATE fitness.exercises SET admin_status='ARCHIVED',version=version+1 WHERE id=?",second.exerciseId());
@@ -105,9 +126,6 @@ class CuratedCatalogIntegrationTest {
         assertThat(importer.run(new CuratedCatalogDataset("test-update",List.of(updated)),false).getFirst().outcome()).isEqualTo("UPDATED");
         assertThat(count("media_files")).isEqualTo(79);assertThat(count("exercise_media")).isEqualTo(79);
 
-        UUID student=UUID.randomUUID();
-        jdbc.update("INSERT INTO fitness.users(id,email,password_hash,display_name,status) VALUES (?,?,'test','Fixture Student','ACTIVE')",student,student+"@example.com");
-        var actor=jwt().jwt(j->j.subject(student.toString())).authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
         UUID mediaId=jdbc.queryForObject("SELECT media_id FROM fitness.exercise_media WHERE exercise_variation_id=? ORDER BY sort_order LIMIT 1",UUID.class,first.variationId());
         mvc.perform(get("/api/v1/exercises/{id}/thumbnail",first.exerciseId()).with(actor)).andExpect(status().isOk()).andExpect(header().string("Cache-Control","private, no-store")).andExpect(content().contentType("image/jpeg"));
         mvc.perform(get("/api/v1/exercises/{id}/media/{media}/content",first.exerciseId(),mediaId).with(actor)).andExpect(status().isOk());

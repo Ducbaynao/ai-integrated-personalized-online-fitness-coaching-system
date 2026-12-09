@@ -72,6 +72,7 @@ In a separate repository-root shell:
 
 ```powershell
 $env:EXPO_PUBLIC_API_BASE_URL = 'http://127.0.0.1:18090/api/v1'
+$env:EXPO_PUBLIC_WEB_API_BASE_URL = $env:EXPO_PUBLIC_API_BASE_URL
 $env:NODE_OPTIONS = '--max-old-space-size=768'
 npm --prefix apps/mobile run web -- --port 18091 --max-workers 1
 ```
@@ -93,8 +94,19 @@ For a phone on the same LAN, use the laptop's actual reachable IPv4 address:
 ```powershell
 Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' }
 $env:EXPO_PUBLIC_API_BASE_URL = 'http://<LAPTOP_LAN_IPV4>:18090/api/v1'
+$env:EXPO_PUBLIC_WEB_API_BASE_URL = $env:EXPO_PUBLIC_API_BASE_URL
 npm --prefix apps/mobile run start -- --lan --port 18091 --max-workers 1
 ```
+
+If opening Mobile Web from another LAN device as well, append that exact Web
+origin in the backend shell before starting/restarting the backend:
+
+```powershell
+$env:APP_CORS_ALLOWED_ORIGINS += ',http://<LAPTOP_LAN_IPV4>:18091'
+```
+
+The Web-specific API variable above deliberately matches the API variable so an
+older shell/mobile `.env` Web override cannot silently target a different backend.
 
 The backend initializer binds `0.0.0.0`. Allow the intended LAN ports in the host
 firewall using the operator's normal settings. Do not use phone localhost for the
