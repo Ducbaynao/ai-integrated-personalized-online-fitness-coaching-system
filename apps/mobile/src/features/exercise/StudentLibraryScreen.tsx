@@ -1,5 +1,5 @@
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -13,6 +13,7 @@ import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContex
 import { useExerciseCatalog, useExerciseFilterMetadata } from './exerciseQueries';
 import { getExerciseCatalogErrorCopy, isExerciseAccessError } from './exerciseMessages';
 import { ExerciseFilterModal } from './components/ExerciseFilterModal';
+import { ExerciseImage } from './components/ExerciseImage';
 
 /** Browse presentation only: the workout picker retains its existing catalog content. */
 export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { contentBottomInset?: number; onBack?: () => void }) {
@@ -20,7 +21,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const tabShell = useStudentTabShell();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const [filters, setFilters] = useState<ExerciseCatalogFilters>({ tagCodes: ['GYMSTAR_CURATED_42'] });
   const [filterOpen, setFilterOpen] = useState(false);
   useEffect(() => {
     if (!tabShell) return;
@@ -54,13 +55,14 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
       </View>
       <Pressable testID="library-submit" accessibilityRole="button" accessibilityLabel="Tìm kiếm" onPress={() => setQuery(input.trim())} style={styles.searchButton}><AppIcon name="search" color={colors.neutral[0]} /></Pressable>
     </View>
+    {filters.tagCodes?.includes('GYMSTAR_CURATED_42') ? <Pressable testID="library-curated-filter" accessibilityRole="button" accessibilityLabel="Bỏ bộ chọn lọc GymStar" onPress={() => setFilters(previous => ({ ...previous, tagCodes: previous.tagCodes?.filter(code => code !== 'GYMSTAR_CURATED_42') }))} style={[styles.chip, styles.collectionChip]}><Text style={styles.chipText}>Bộ chọn lọc GymStar ×</Text></Pressable> : null}
     <View style={styles.filterHeading}><Text style={styles.sectionTitle}>Bộ phận cơ thể</Text>{action('Bộ lọc khác', () => setFilterOpen(true))}</View>
-    <View style={styles.chips}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
       {[{ code: '', name: 'Tất cả' }, ...(metadata.data?.muscleGroups ?? [])].map(group => {
         const active = group.code ? selected.includes(group.code) : selected.length === 0;
         return <Pressable key={group.code} testID={'library-muscle-' + group.code} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setFilters(previous => ({ ...previous, muscleGroupCodes: group.code ? [group.code] : [] }))} style={[styles.chip, active && styles.activeChip]}><Text style={[styles.chipText, active && styles.activeText]}>{group.name}</Text></Pressable>;
       })}
-    </View>
+    </ScrollView>
     {metadata.isPending ? <Text style={styles.muted}>Đang tải nhóm cơ…</Text> : null}
     {metadata.isError ? action('Không tải được nhóm cơ. Thử lại', () => { void metadata.refetch(); }) : null}
     <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `Đã tải ${items.length} / ${total} bài tập`}</Text>
@@ -69,9 +71,9 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   return <SafeAreaView edges={['top']} style={styles.root}>
     <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
-      renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
-        <View testID={'library-media-' + item.id} style={styles.media} accessibilityLabel="Ảnh bài tập chưa khả dụng"><AppIcon name="exercise" color={colors.brand[300]} size={40} /><Text style={styles.mediaText}>Ảnh chưa khả dụng</Text></View>
-        <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
+      renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={`${item.name}. Thiết bị: ${item.equipment.map(equipment => equipment.name).join(', ') || 'không yêu cầu'}.`} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
+        <View testID={'library-media-' + item.id} style={styles.media} accessibilityLabel={item.mediaAvailable ? undefined : 'Ảnh bài tập chưa khả dụng'}>{item.mediaAvailable ? <ExerciseImage exerciseId={item.id} label={item.name} frameWidth="100%" frameHeight={130} /> : <><AppIcon name="exercise" color={colors.brand[300]} size={40} /><Text style={styles.mediaText}>Ảnh chưa khả dụng</Text></>}</View>
+        <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.equipment.map(equipment => equipment.name).join(' · ') || 'Không yêu cầu thiết bị'}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
       </Pressable>}
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
       onEndReachedThreshold={0.4} onEndReached={() => { if (!blocked && catalog.hasNextPage && !catalog.isFetching && !catalog.isFetchNextPageError) void catalog.fetchNextPage(); }}
@@ -89,7 +91,7 @@ const styles = StyleSheet.create({
   input: { ...typography.body, flex: 1, minWidth: 0, height: 50, paddingLeft: 14, color: palette.textPrimary }, clear: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   searchButton: { width: 50, height: 50, backgroundColor: palette.primary, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   filterHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, sectionTitle: { ...typography.label, color: palette.textPrimary },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, justifyContent: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }, activeChip: { backgroundColor: palette.primary, borderColor: palette.primary }, chipText: { ...typography.bodySmall, color: palette.textPrimary }, activeText: { color: palette.textOnPrimary },
+  chips: { flexDirection: 'row', gap: 8 }, collectionChip: { alignSelf: 'flex-start', backgroundColor: palette.brandSoft }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, justifyContent: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }, activeChip: { backgroundColor: palette.primary, borderColor: palette.primary }, chipText: { ...typography.bodySmall, color: palette.textPrimary }, activeText: { color: palette.textOnPrimary },
   gridRow: { gap: 13, marginBottom: 13 }, tile: { flex: 1, maxWidth: '50%', borderRadius: 16, overflow: 'hidden', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
   media: { height: 130, backgroundColor: palette.brandSoft, alignItems: 'center', justifyContent: 'center', gap: 8 }, mediaText: { ...typography.caption, color: palette.textSecondary }, tileCopy: { padding: 12, gap: 5 }, tileName: { ...typography.label, color: palette.textPrimary },
   retry: { minHeight: 44, justifyContent: 'center' }, link: { ...typography.bodySmall, color: palette.primary }, error: { ...typography.bodySmall, color: palette.dangerText }, empty: { ...typography.body, paddingVertical: 30, color: palette.textSecondary },

@@ -4,11 +4,13 @@ import { FlatList, Text } from 'react-native';
 import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
 import { useExerciseCatalog, useExerciseFilterMetadata } from '@/features/exercise/exerciseQueries';
 import { ExerciseCatalogItem } from '@/types/exercise';
+import { ExerciseImage } from '@/features/exercise/components/ExerciseImage';
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/features/exercise/exerciseQueries', () => ({ useExerciseCatalog: jest.fn(), useExerciseFilterMetadata: jest.fn() }));
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
-const item = { id: 'uuid-server', name: 'Đẩy ngực', primaryMuscles: [], mediaAvailable: false } as unknown as ExerciseCatalogItem;
+jest.mock('@/features/exercise/components/ExerciseImage', () => ({ ExerciseImage: () => null }));
+const item = { id: 'uuid-server', name: 'Đẩy ngực', primaryMuscles: [], equipment: [], mediaAvailable: false } as unknown as ExerciseCatalogItem;
 const fetchNextPage = jest.fn();
 let tree: renderer.ReactTestRenderer;
 const mount = () => { renderer.act(() => { tree = renderer.create(<StudentLibraryScreen />); }); return tree.root; };
@@ -24,10 +26,25 @@ describe('Student Library browse presentation', () => {
     renderer.act(() => root.findByProps({ testID: 'library-muscle-CHEST' }).props.onPress());
     renderer.act(() => root.findByProps({ testID: 'library-search' }).props.onChangeText('day nguc'));
     renderer.act(() => jest.advanceTimersByTime(350));
-    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: 'day nguc', muscleGroupCodes: ['CHEST'] });
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: 'day nguc', muscleGroupCodes: ['CHEST'], tagCodes: ['GYMSTAR_CURATED_42'] });
     renderer.act(() => root.findByProps({ testID: 'library-clear' }).props.onPress());
     renderer.act(() => jest.advanceTimersByTime(350));
-    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: undefined, muscleGroupCodes: ['CHEST'] });
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: undefined, muscleGroupCodes: ['CHEST'], tagCodes: ['GYMSTAR_CURATED_42'] });
+  });
+  it('defaults the Student route to the curated collection and lets the user expose legacy records', () => {
+    const root = mount();
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: undefined, tagCodes: ['GYMSTAR_CURATED_42'] });
+    renderer.act(() => root.findByProps({ testID: 'library-curated-filter' }).props.onPress());
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith({ query: undefined, tagCodes: [] });
+    expect(root.findAllByProps({ testID: 'library-curated-filter' })).toHaveLength(0);
+  });
+  it('uses the authenticated image component and exposes equipment for a Student library tile', () => {
+    (useExerciseCatalog as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ ...item, name: 'Bench press', mediaAvailable: true, equipment: [{ code: 'CURATED_DUMBBELL', name: 'Dumbbell' }] }], totalItems: 42 }] } });
+    const root = mount();
+    expect(root.findByType(ExerciseImage).props.exerciseId).toBe('uuid-server');
+    expect(root.findByProps({ testID: 'library-item-uuid-server' }).props.accessibilityLabel).toContain('Dumbbell');
+    expect(root.findAllByType(Text).some(node => node.props.children === 'Dumbbell')).toBe(true);
+    expect(root.findAllByType(Text).some(node => node.props.children === 'Ảnh chưa khả dụng')).toBe(false);
   });
   it('renders all server identities, reports loaded versus total and keeps missing media', () => {
     const root = mount();

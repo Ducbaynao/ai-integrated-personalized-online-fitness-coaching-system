@@ -73,9 +73,22 @@ In a separate repository-root shell:
 ```powershell
 $env:EXPO_PUBLIC_API_BASE_URL = 'http://127.0.0.1:18090/api/v1'
 $env:EXPO_PUBLIC_WEB_API_BASE_URL = $env:EXPO_PUBLIC_API_BASE_URL
-$env:NODE_OPTIONS = '--max-old-space-size=768'
+$env:NODE_OPTIONS = '--max-old-space-size=2048'
 npm --prefix apps/mobile run web -- --port 18091 --max-workers 1
 ```
+
+If Windows reports `EMFILE` while Metro handles file changes/HMR, use its
+non-watching CI mode for the QA session, keeping the same app, API and port:
+
+```powershell
+$env:CI = '1'
+npm --prefix apps/mobile run web -- --port 18091 --max-workers 1
+```
+
+This disables Metro's automatic watch/reload. Restart Metro after source edits
+and reload the Browser page; remove `CI` from the shell environment to resume
+normal development watch mode. It does not change application authorization,
+media scanning or data access. A successful startup still needs Browser QA.
 
 Web: http://localhost:18091; API: http://127.0.0.1:18090/api/v1.
 Use ordinary registration/verification/onboarding for a new local Student;

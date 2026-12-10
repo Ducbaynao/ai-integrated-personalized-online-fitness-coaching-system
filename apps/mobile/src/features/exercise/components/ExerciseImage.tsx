@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { downloadAuthenticated, getAuthSessionBinding } from '@/services/apiClient';
 import { createLocalAvatarUri, releaseAvatarUri } from '@/services/userProfileMediaApi';
 
 /** Authenticated binary reads reuse the existing Web blob / Expo cache adapter. */
 export function ExerciseImage({ exerciseId, mediaId, large = false, label, frameWidth, frameHeight }: {
-  exerciseId: string; mediaId?: string; large?: boolean; label: string; frameWidth?: number; frameHeight?: number;
+  exerciseId: string; mediaId?: string; large?: boolean; label: string; frameWidth?: DimensionValue; frameHeight?: DimensionValue;
 }) {
   const [state, setState] = useState<{ path: string; attempt?: number; uri?: string; failed?: boolean }>({ path: '' });
   const [retry, setRetry] = useState(0);

@@ -141,3 +141,33 @@ and compare equipment, open each ordered frame/full image, select an exercise
 into an isolated fixture schedule and save/reopen; open an old schedule; then
 open the Coach relationship's workout history and detail. Revoke WORKOUT_HISTORY
 in a disposable fixture, refresh/refocus, and confirm old rows/detail disappear.
+
+## Browser follow-up — 2026-12-10
+
+The new backend was started successfully after the owner's renewed startup
+instruction. Its readiness endpoint returns 200 on port 18090 against the
+isolated restored demo clone. The original demo database remains separate.
+
+Browser Use reached the new Web on port 18091 with a real 360 × 800 viewport.
+Student login, profile and the December planner rendered through the UI. The
+initial Student library showed 82 records with placeholder images and no
+equipment: its separate `StudentLibraryScreen` branch had missed the curated
+collection/authenticated-thumbnail integration. This was a real Browser finding,
+not a storage permission failure. The branch now reuses `ExerciseImage`, defaults
+to the removable curated tag, shows equipment and scrolls the muscle chips
+horizontally so the expanded metadata does not bury the exercise cards.
+
+Metro first failed with V8 heap exhaustion at the documented 768 MiB cap. At
+2048 MiB it served the initial UI, then exited with EMFILE while handling an HMR
+file change; opening exercise detail consequently failed to fetch its lazy
+bundle. The Windows QA instructions now include Metro's non-watching CI mode.
+The installed Expo CLI's `isWatchEnabled()` explicitly returns false for CI.
+This keeps application/scanner/authorization behavior and requires restarting
+Metro after source edits. Its runtime recovery is still pending verification.
+
+The Student-library correction passes 117 focused tests in 14 suites, typecheck
+and focused lint. The observed pre-fix library had DOM clientWidth/scrollWidth
+360/360. That measurement does not establish visual acceptance of the corrected
+library. Corrected images, gallery, save/reopen, coach history and CSS390/430
+remain pending the next Browser run; native remains NOT RUN. Screenshots and
+chronological detail are in the private `browser-acceptance-20261210.json` evidence.
