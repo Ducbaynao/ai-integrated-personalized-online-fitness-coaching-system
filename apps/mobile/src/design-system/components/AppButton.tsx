@@ -6,6 +6,7 @@ import { radius } from '../tokens/radius';
 import { spacing, layout, iconSize } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 import { AppIcon, AppIconName } from './AppIcon';
+import { useWorkspacePresentation } from '../WorkspacePresentation';
 
 type AppButtonProps = {
   label: string;
@@ -29,6 +30,7 @@ export function AppButton({ label, onPress, variant = 'primary', disabled = fals
   const isDark = darkOverride ?? systemDark;
   const theme = getSemanticColors(isDark);
   const [focused, setFocused] = useState(false);
+  const workspace = useWorkspacePresentation();
   const unavailable = disabled || loading;
   const destructive = variant === 'danger' || tone === 'danger';
   const dangerForeground = isDark ? theme.dangerText : theme.dangerPressed;
@@ -44,12 +46,14 @@ export function AppButton({ label, onPress, variant = 'primary', disabled = fals
       onPress={() => { if (!unavailable) return onPress(); }} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       style={({ pressed }) => [styles.button, {
         minHeight: size === 'large' ? layout.largeButtonHeight : layout.buttonHeight,
+        borderWidth: workspace ? 1 : 2,
+        borderRadius: workspace ? radius.lg : radius.md,
         backgroundColor: disabled ? theme.surfaceSubtle
           : destructive && filled ? theme.dangerPressed
           : variant === 'primary' ? (pressed ? theme.primaryPressed : theme.primary)
           : pressed ? theme.surfaceSubtle : variant === 'secondary' ? theme.surface : 'transparent',
-        borderColor: focused ? theme.textPrimary : disabled ? theme.border
-          : variant === 'secondary' ? (destructive ? dangerForeground : theme.borderStrong) : 'transparent',
+        borderColor: focused ? workspace ? theme.primary : theme.textPrimary : disabled ? theme.border
+          : variant === 'secondary' ? (destructive ? dangerForeground : workspace ? theme.border : theme.borderStrong) : 'transparent',
         opacity: pressed && variant === 'danger' ? 0.85 : 1,
       }, style]}>
       {loading ? <ActivityIndicator color={foreground} /> : icon ? <AppIcon name={icon} color={foreground} size={iconSize.small} /> : null}

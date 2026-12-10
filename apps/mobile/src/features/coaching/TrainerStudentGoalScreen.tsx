@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -124,7 +125,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
 
   if (relationshipQuery.isPending || (isLoading && !goal && !error)) {
     return (
-      <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
         <View style={styles.centerContainer} testID="trainer-goal-loading">
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
@@ -136,7 +137,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
   }
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView
         testID="trainer-student-goal-screen"
         style={styles.screen}
@@ -150,7 +151,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
             accessibilityLabel="Quay lại chi tiết quan hệ"
             onPress={() => screenBack(router, '/messages')}
             style={[styles.backButton, { borderColor: theme.border }]}>
-            <Text style={[styles.backButtonText, { color: theme.textPrimary }]}>← Quay lại</Text>
+            <AppIcon name="back" size={20} color={theme.primary} />
           </Pressable>
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>Mục tiêu thể chất</Text>
         </View>

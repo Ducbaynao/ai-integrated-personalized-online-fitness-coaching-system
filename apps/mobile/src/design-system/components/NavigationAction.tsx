@@ -6,23 +6,25 @@ import { radius } from '../tokens/radius';
 import { layout, spacing, iconSize } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 import { AppIcon, AppIconName } from './AppIcon';
+import { useWorkspacePresentation } from '../WorkspacePresentation';
 
-export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, tile = false, isDark }: {
-  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; tile?: boolean; isDark?: boolean;
+export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, tile = false, isDark, leading }: {
+  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; tile?: boolean; isDark?: boolean; leading?: React.ReactNode;
 }) {
   const systemDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark ?? systemDark);
   const [focused, setFocused] = useState(false);
+  const workspace = useWorkspacePresentation();
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => onPress()}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      style={({ pressed }) => [styles.action, tile && styles.tile, {
+      style={({ pressed }) => [styles.action, tile && styles.tile, workspace && styles.workspaceAction, {
         backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
         borderColor: focused ? theme.primary : theme.border,
       }]}>
-      <View style={[styles.icon, { backgroundColor: theme.brandSoft }]}>
-        <AppIcon name={icon} color={colors.brand[700]} />
-      </View>
+      {leading ?? <View style={[styles.icon, workspace && styles.workspaceIcon, { backgroundColor: theme.brandSoft }]}>
+        <AppIcon name={icon} color={colors.brand[700]} size={workspace ? iconSize.small : iconSize.medium} />
+      </View>}
       <View style={styles.copy}>
         <Text style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
         {description ? <Text style={[styles.description, { color: theme.textPrimary }]}>{description}</Text> : null}
@@ -42,4 +44,6 @@ const styles = StyleSheet.create({
   copy: { maxWidth: '100%', flexShrink: 1, flexGrow: 1, minWidth: 0, gap: spacing.xs },
   title: { ...typography.label },
   description: typography.bodySmall,
+  workspaceAction: { minHeight: layout.buttonHeight, borderRadius: radius.lg },
+  workspaceIcon: { width: 32, height: 32, borderRadius: radius.full },
 });

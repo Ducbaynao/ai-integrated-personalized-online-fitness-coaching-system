@@ -659,7 +659,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+    <SafeAreaView edges={tabShell?.hostedInTabs ? ['top', 'bottom'] : ['bottom']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.container, { backgroundColor: themeColors.canvas }]}>
@@ -726,7 +726,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
         <View style={styles.header}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>{tabShell?.hostedInTabs ? 'Cá nhân' : 'Hồ sơ huấn luyện viên'}</Text>
           <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
-            Thông tin chuyên môn và điều kiện được huấn luyện
+            Hồ sơ chuyên môn
           </Text>
         </View>
 
@@ -735,7 +735,6 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
           <Text style={[typography.h2, { color: themeColors.textPrimary, textAlign: 'center' }]}>{user?.displayName || 'Chưa cập nhật tên'}</Text>
           <Text style={[typography.label, { color: themeColors.primary }]}>{canCoach ? 'Huấn luyện viên đủ điều kiện' : 'Hồ sơ huấn luyện viên'}</Text>
           <Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>{profile?.yearsExperience == null ? 'Chưa có kinh nghiệm PT' : `${profile.yearsExperience} năm kinh nghiệm PT`}</Text>
-          <Text style={[typography.caption, { color: themeColors.textSecondary }]}>Ảnh đại diện và liên kết social chưa được hỗ trợ.</Text>
         </View>
 
 

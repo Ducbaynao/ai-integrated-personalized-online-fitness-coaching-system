@@ -1,5 +1,9 @@
 # Navigation Architecture
 
+## Coach navigation — owner10/12/2026
+
+All `coaching/**` stack routes and related Trainer profile/tool/plan routes have a persistent icon Back/Home header. Back uses the existing stack or a known parent route for direct links; Home dismisses to the shared main tabs. The header remains available during loading, permission denial and errors, and uses ordinary router actions so draft-discard guards still apply. Main tabs and chat keep their existing shells. See [route audit and verification](../07-development/gymstar-coach-navigation-refresh-20261210.md).
+
 > Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
 ## Kho giáo án tháng — 04/12/2026

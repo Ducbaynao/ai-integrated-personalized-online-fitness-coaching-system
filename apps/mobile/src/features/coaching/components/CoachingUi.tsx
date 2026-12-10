@@ -1,4 +1,7 @@
 import React from 'react';
+import { AppButton } from '@/design-system/components/AppButton';
+import { AppCard } from '@/design-system/components/AppCard';
+import { useWorkspacePresentation } from '@/design-system/WorkspacePresentation';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -8,6 +11,9 @@ import { typography } from '@/design-system/tokens/typography';
 
 export function CoachingButton({ label, onPress, disabled = false, busy = false, danger = false, secondary = false, testID }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; danger?: boolean; secondary?: boolean; testID?: string }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const workspace = useWorkspacePresentation();
+  if (workspace) return <AppButton label={label} onPress={onPress} testID={testID} disabled={disabled} loading={busy}
+    variant={secondary ? 'secondary' : danger ? 'danger' : 'primary'} tone={danger ? 'danger' : 'brand'} />;
   const backgroundColor = secondary ? 'transparent' : danger ? theme.dangerText : theme.primary;
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label}
     accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={() => { if (!disabled && !busy) onPress(); }}
@@ -18,6 +24,8 @@ export function CoachingButton({ label, onPress, disabled = false, busy = false,
 
 export function CoachingState({ title, message, onRetry, busy = false, testID }: { title: string; message: string; onRetry?: () => void; busy?: boolean; testID?: string }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const workspace = useWorkspacePresentation();
+  if (workspace) return <AppCard testID={testID} title={title} message={message} state={busy ? 'loading' : onRetry ? 'error' : 'info'} onRetry={onRetry} />;
   return <View testID={testID} accessibilityRole={busy ? 'progressbar' : onRetry ? 'alert' : 'text'} style={[styles.state, { backgroundColor: theme.surface, borderColor: theme.border }]}>
     {busy ? <ActivityIndicator color={theme.primary} /> : null}
     <Text style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
@@ -28,6 +36,8 @@ export function CoachingState({ title, message, onRetry, busy = false, testID }:
 
 export function CoachingCard({ children, testID }: { children: React.ReactNode; testID?: string }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const workspace = useWorkspacePresentation();
+  if (workspace) return <AppCard testID={testID}>{children}</AppCard>;
   return <View testID={testID} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>{children}</View>;
 }
 

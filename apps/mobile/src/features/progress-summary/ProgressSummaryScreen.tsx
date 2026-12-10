@@ -463,7 +463,7 @@ export function ProgressSummaryScreen({
   const isStale = result?.isStale === true || result?.needsRefresh === true;
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={activeCapability === 'TRAINER' ? ['bottom'] : ['top']} style={[styles.container, { backgroundColor: theme.canvas }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardContainer}>

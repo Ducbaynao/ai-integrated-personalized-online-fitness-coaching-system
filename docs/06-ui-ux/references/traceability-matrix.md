@@ -1,5 +1,7 @@
 # UX Requirement Traceability Matrix
 
+Coach follow-up10/12/2026: TR-01/02/03 and existing coach domain routes gain persistent Back/Home navigation, a compact relationship workspace, scoped clean light components and readable workout history. Actual Home/Personal/Messages were inspected as the current visual reference. [Route inventory, scope and separate source/Browser/native evidence](../../07-development/gymstar-coach-navigation-refresh-20261210.md); a source check alone does not certify all coach screens visually.
+
 > Nguồn visual hiện hành: [GymStar canonical](gymstar-prototype-reference.md), cập nhật03/12/2026. Các hàng B/Wave/V310 bên dưới là trace theo checkpoint/source được nêu; “no social backend”, “combined unsupported” hoặc NOT RUN không được áp cho mọi checkout hiện tại. Đọc yêu cầu, implementation và verification thành ba cột riêng; không nâng trạng thái nhờ prose.
 
 | Nghiệp vụ | Bề mặt UI bắt buộc | Actor | Tài liệu chi tiết |

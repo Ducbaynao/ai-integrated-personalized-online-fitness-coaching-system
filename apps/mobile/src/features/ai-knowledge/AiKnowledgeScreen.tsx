@@ -385,7 +385,7 @@ export function AiKnowledgeScreen({
     contextMode === 'PERSONAL' ? PERSONAL_EXAMPLE_QUESTIONS : GENERAL_EXAMPLE_QUESTIONS;
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={activeCapability === 'TRAINER' ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <KeyboardAvoidingView
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

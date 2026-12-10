@@ -86,14 +86,14 @@ describe('TrainerProfileScreen Component', () => {
     });
   });
 
-  it('places Back in the safe area with a Profile fallback during edit', async () => {
+  it('keeps Back available during edit while the stack owns the top inset', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
     (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValueOnce(null);
     let tree!: renderer.ReactTestRenderer;
     await renderer.act(async () => { tree = renderer.create(<TrainerProfileScreen />); });
     const root = tree.root;
     const safeArea = root.findByType(SafeAreaView);
-    expect(safeArea.props.edges).toEqual(['top', 'bottom']);
+    expect(safeArea.props.edges).toEqual(['bottom']);
     const overview = safeArea.findByProps({ testID: 'trainer-profile-back-button' });
     expect(overview.props.accessibilityRole).toBe('button');
     expect(StyleSheet.flatten(overview.props.style).minHeight).toBe(layout.minimumTouchTarget);

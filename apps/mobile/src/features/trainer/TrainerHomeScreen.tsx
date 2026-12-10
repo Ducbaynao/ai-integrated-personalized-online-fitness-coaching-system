@@ -2,14 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/features/auth/AuthContext';
+import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
+import { CoachIdentity, coachPresentation } from '@/features/coaching/components/CoachPresentation';
+import { CoachIconButton } from '@/features/coaching/components/CoachRouteHeader';
+import { MessengerBackground } from '@/features/chat/MessengerUi';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
@@ -17,16 +19,13 @@ import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
 import { trainerProfileApi } from '@/services/trainerProfileApi';
 import { queryClient } from '@/services/queryClient';
 import { TrainerProfileResponse } from '@/types/trainer';
-import { colors, getSemanticColors } from '@/design-system/tokens/colors';
-import { layout, spacing } from '@/design-system/tokens/spacing';
-import { radius } from '@/design-system/tokens/radius';
-import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { colors } from '@/design-system/tokens/colors';
+import { spacing } from '@/design-system/tokens/spacing';
+import { typography } from '@/design-system/tokens/typography';
 
 export function TrainerHomeScreen() {
   const router = useRouter();
   const { user, logout, refreshUser } = useAuth();
-  const isDark = useColorScheme() === 'dark';
-  const themeColors = getSemanticColors(isDark);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [trainerProfileState, setTrainerProfileState] = useState<{
     actorKey: string;
@@ -169,70 +168,33 @@ export function TrainerHomeScreen() {
           ? 'Xem chi tiết hồ sơ xác minh'
           : 'Nộp hồ sơ xác minh';
 
-  return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
-      <ScrollView testID="trainer-home-screen" contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />} style={styles.container}>
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <View style={[styles.roleTag, { backgroundColor: themeColors.brandSoft }]}>
-              <Text style={[styles.roleTagText, { color: colors.brand[700] }]}>KHÔNG GIAN HUẤN LUYỆN VIÊN</Text>
-            </View>
-            <Text accessibilityRole="header" style={[styles.title, { color: themeColors.textPrimary }]}>Chào {user?.displayName || user?.email}</Text>
-            <Text style={[styles.subtitle, { color: themeColors.textPrimary }]}>Quản lý hồ sơ nghề nghiệp, nộp hồ sơ xác minh và trạng thái quyền huấn luyện của bạn.</Text>
-          </View>
-
-          <AppCard testID="trainer-authority-banner" accessibilityRole="alert" title={authorityTitle} icon="shield" message={authorityDescription}>
-            {verificationCtaLabel ? <AppButton testID="trainer-submit-verification-cta" label={verificationCtaLabel}
-              accessibilityLabel={verificationCtaLabel} icon="shield" onPress={() => router.push('/(app)/trainer-profile')} /> : null}
-            <AppButton testID="trainer-refresh-status-button" label="Làm mới trạng thái" icon="refresh" variant="secondary"
-              accessibilityLabel="Làm mới trạng thái xác minh" disabled={isRefreshing} loading={isRefreshing} onPress={handleRefresh} />
-          </AppCard>
-
-          <AppCard title="Quan hệ huấn luyện" icon="coaching" message="Xử lý lời mời, yêu cầu và quản lý học viên theo trạng thái từ hệ thống.">
-            <AppButton testID="trainer-view-coaching-button" label="Mở quan hệ huấn luyện" icon="arrow"
-              accessibilityLabel="Quản lý quan hệ huấn luyện" variant={canCoach ? 'primary' : 'secondary'}
-              onPress={() => router.push('/coaching' as any)} />
-          </AppCard>
-
-          <View style={styles.section}>
-            <Text accessibilityRole="header" aria-level={2} style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Công cụ huấn luyện</Text>
-            <NavigationAction testID="trainer-view-exercise-library-button" title="Thư viện bài tập" icon="exercise"
-              description="Tra cứu danh mục bài tập theo nhóm cơ, thiết bị và độ khó."
-              accessibilityLabel="Mở thư viện bài tập" onPress={() => router.push('/exercises' as any)} />
-            <NavigationAction testID="trainer-view-ai-knowledge-button" title="Kiến thức thể hình (AI)" icon="knowledge"
-              description="Tra cứu nguyên tắc tập luyện, phục hồi và kỹ thuật từ kho tri thức đã kiểm định."
-              accessibilityLabel="Tra cứu kiến thức thể hình AI" onPress={() => router.push('/ai-knowledge' as any)} />
-          </View>
-
-          <AppCard title="Hồ sơ nghề nghiệp & xác minh" icon="profile"
-            message="Nộp hồ sơ xác minh cho Admin, quản lý định danh công khai (public slug), giới thiệu, kinh nghiệm và bật/tắt nhận học viên.">
-            <AppButton testID="trainer-view-profile-button" label="Xem và chỉnh sửa hồ sơ" icon="edit" variant="secondary"
-              accessibilityLabel="Xem hoặc chỉnh sửa hồ sơ huấn luyện viên" onPress={() => router.push('/(app)/trainer-profile')} />
-          </AppCard>
-
-          {canCrossActivateStudent && <AppCard testID="trainer-cross-activate-card" title="Bạn cũng muốn tự tập luyện?" icon="goal"
-            message="Kích hoạt Hồ sơ học viên trên cùng tài khoản để theo dõi tập luyện và mục tiêu cá nhân.">
-            <AppButton testID="trainer-cross-activate-student-button" label="Kích hoạt hồ sơ học viên" icon="plus" variant="secondary"
-              accessibilityLabel="Kích hoạt hồ sơ học viên" onPress={() => router.push('/(onboarding)/student')} />
-          </AppCard>}
-          <AppButton testID="trainer-logout-button" label="Đăng xuất" accessibilityLabel="Đăng xuất" icon="logout" variant="danger"
-            disabled={isLoggingOut} loading={isLoggingOut} onPress={handleLogout} />
+  return <SafeAreaView edges={['top']} style={coachPresentation.screen}>
+    <MessengerBackground />
+    <ScrollView testID="trainer-home-screen" contentContainerStyle={[coachPresentation.content, { paddingTop: spacing.xl, paddingBottom: spacing.xxl + STUDENT_BOTTOM_NAV_CLEARANCE }]}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}>
+      <Text accessibilityRole="header" style={[typography.h2, { color: colors.neutral[0] }]}>GymStar</Text>
+      <CoachIdentity name={user?.displayName || user?.email || 'Huấn luyện viên'} status="Huấn luyện viên" coach />
+      <AppCard testID="trainer-authority-banner" accessibilityRole="alert">
+        <View style={coachPresentation.sectionHead}>
+          <Text style={[coachPresentation.sectionTitle, { flex: 1 }]}>{authorityTitle}</Text>
+          <CoachIconButton testID="trainer-refresh-status-button" label="Làm mới trạng thái xác minh" icon="refresh"
+            disabled={isRefreshing} busy={isRefreshing} onPress={handleRefresh} />
         </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+        {!canCoach || trainerProfile?.acceptingStudents === false ? <Text style={coachPresentation.caption}>{authorityDescription}</Text> : null}
+        {verificationCtaLabel ? <AppButton testID="trainer-submit-verification-cta" label={verificationCtaLabel}
+          accessibilityLabel={verificationCtaLabel} icon="shield" onPress={() => router.push('/(app)/trainer-profile')} /> : null}
+      </AppCard>
+      <View style={coachPresentation.grid}>
+        <NavigationAction tile testID="trainer-view-coaching-button" title="Học viên" icon="coaching" accessibilityLabel="Quản lý quan hệ huấn luyện" onPress={() => router.push('/coaching' as never)} />
+        <NavigationAction tile title="Lịch hẹn" icon="calendar" accessibilityLabel="Lịch hẹn huấn luyện" onPress={() => router.push('/appointments' as never)} />
+        <NavigationAction tile testID="trainer-view-exercise-library-button" title="Bài tập" icon="exercise" accessibilityLabel="Mở thư viện bài tập" onPress={() => router.push('/exercises' as never)} />
+        <NavigationAction tile testID="trainer-view-ai-knowledge-button" title="Kiến thức · AI" icon="knowledge" accessibilityLabel="Tra cứu kiến thức thể hình AI" onPress={() => router.push('/ai-knowledge' as never)} />
+      </View>
+      <NavigationAction testID="trainer-view-profile-button" title="Hồ sơ & xác minh" icon="profile" accessibilityLabel="Xem hoặc chỉnh sửa hồ sơ huấn luyện viên" onPress={() => router.push('/(app)/trainer-profile')} />
+      {canCrossActivateStudent ? <AppCard testID="trainer-cross-activate-card" title="Tự tập luyện" icon="goal">
+        <AppButton testID="trainer-cross-activate-student-button" label="Thêm hồ sơ học viên" icon="plus" variant="ghost" accessibilityLabel="Kích hoạt hồ sơ học viên" onPress={() => router.push('/(onboarding)/student')} />
+      </AppCard> : null}
+      <AppButton testID="trainer-logout-button" label="Đăng xuất" accessibilityLabel="Đăng xuất" icon="logout" variant="ghost" disabled={isLoggingOut} loading={isLoggingOut} onPress={handleLogout} />
+    </ScrollView>
+  </SafeAreaView>;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  scrollContent: { padding: layout.mobileScreenPadding, paddingBottom: spacing.xxl, alignItems: 'center' },
-  content: { width: '100%', maxWidth: layout.mobileContentMaxWidth, gap: layout.sectionGap },
-  header: { gap: spacing.sm },
-  roleTag: { alignSelf: 'flex-start', borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  roleTagText: { ...typography.caption, fontFamily: fontFamily.bold, fontWeight: '700' },
-  title: typography.h1,
-  subtitle: typography.bodySmall,
-  sectionTitle: typography.h3,
-  section: { gap: spacing.md },
-});

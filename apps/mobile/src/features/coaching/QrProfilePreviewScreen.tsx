@@ -154,7 +154,7 @@ export function QrProfilePreviewScreen() {
   const effectiveDirection = committedRel?.direction ?? query.data?.relationshipState.direction ?? null;
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="qr-profile-preview-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
         <View>
           <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>Hồ sơ từ mã QR</Text>

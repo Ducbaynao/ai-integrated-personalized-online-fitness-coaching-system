@@ -1,7 +1,9 @@
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
+import { NavigationAction } from '@/design-system/components/NavigationAction';
+import { coachPresentation } from '@/features/coaching/components/CoachPresentation';
 import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -51,18 +53,20 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
   if (sharingQuery.isError) return <CoachingState title="Chưa thể kiểm tra quyền" message={workoutPlanErrorMessage(sharingQuery.error)} onRetry={() => sharingQuery.refetch()} />;
   if (!['ACTIVE', 'PAUSED'].includes(relationship.status)) return <CoachingState title="Quan hệ không còn hiện tại" message="Dữ liệu kế hoạch đã được xóa khỏi bộ nhớ đệm của Huấn luyện viên." />;
 
-  return <ScrollView testID="trainer-program-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chương trình của {relationship.counterparty.displayName}</Text>
+  return <ScrollView testID="trainer-program-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={coachPresentation.content}>
+    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{relationship.counterparty.displayName}</Text>
     <CoachingCard testID="program-authority-card">
-      <Text style={[styles.h2, { color: theme.textPrimary }]}>Quyền chương trình</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch hiện tại: {canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Không được chia sẻ'}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch sử kế hoạch: {canViewHistory ? 'Được xem' : 'Không được chia sẻ'}</Text>
+      <Text style={[styles.h2, { color: theme.textPrimary }]}>Quyền của bạn</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch · {canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Không được chia sẻ'}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch sử · {canViewHistory ? 'Được xem' : 'Không được chia sẻ'}</Text>
       {relationship.status === 'PAUSED' ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Quan hệ đang tạm dừng. Hệ thống sẽ xác minh lại quyền hiện tại trước mọi thao tác.</Text> : null}
     </CoachingCard>
     {!canView ? <CoachingState testID="program-denied" title="Chưa có quyền xem kế hoạch" message="Học viên cần cấp ít nhất quyền Xem cho Kế hoạch tập luyện." /> : null}
-    {canView && relationshipCurrent ? <CoachingButton testID="open-trainer-schedule-proposals" label="Đề xuất lịch tập" secondary onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} /> : null}
-    {canView && relationshipCurrent ? <CoachingButton testID="open-trainer-workout-schedule" label="Lịch tập đã xác nhận" secondary onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
-    {canView && relationshipCurrent ? <CoachingButton testID="open-trainer-change-proposals" label="Đề xuất đổi hoặc hủy lịch" secondary onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} /> : null}
+    {canView && relationshipCurrent ? <View style={coachPresentation.grid}>
+      <NavigationAction tile testID="open-trainer-schedule-proposals" title="Đề xuất lịch" icon="calendarAdd" accessibilityLabel="Đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} />
+      <NavigationAction tile testID="open-trainer-workout-schedule" title="Lịch đã xác nhận" icon="calendar" accessibilityLabel="Lịch tập đã xác nhận" onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} />
+      <NavigationAction tile testID="open-trainer-change-proposals" title="Đổi lịch" icon="history" accessibilityLabel="Đề xuất đổi hoặc hủy lịch" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} />
+    </View> : null}
     {relationship.status === 'PAUSED' ? <CoachingState testID="program-paused" title="Quan hệ đang tạm dừng" message="Quyền hiện tại không có hiệu lực khi quan hệ tạm dừng. Kế hoạch không được tải trước." /> : null}
     {canView && relationshipCurrent && plansQuery.isPending ? <CoachingState busy title="Đang tải kế hoạch" message="Vui lòng chờ trong giây lát." /> : null}
     {canView && relationshipCurrent && plansQuery.isError ? <CoachingState testID="program-error" title="Không thể tải kế hoạch" message={workoutPlanErrorMessage(plansQuery.error)} onRetry={() => plansQuery.refetch()} /> : null}

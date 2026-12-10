@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React from 'react';
 import { ExerciseGallery } from './components/ExerciseGallery';
 import {
@@ -65,7 +66,7 @@ function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => v
         accessibilityHint="Trở về màn hình trước"
         onPress={onBack}
         style={styles.backButton}>
-        <Text style={[styles.backText, { color: colors.primary }]}>‹ Quay lại</Text>
+        <AppIcon name="back" size={20} color={colors.primary} />
       </Pressable>
       <Text accessibilityRole="header" style={[styles.screenTitle, { color: colors.textPrimary }]}>
         Chi tiết bài tập

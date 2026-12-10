@@ -57,10 +57,20 @@ describe('coaching screens', () => {
   });
   afterEach(() => { queryClients.splice(0).forEach((client) => client.clear()); });
 
+  it('keeps secondary connection details accessible without crowding the overview', () => {
+    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false });
+    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    expect(tree.root.findAll(node => node.children.includes('Người gửi: '))).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Thông tin kết nối' }).props.onPress());
+    expect(tree.root.findAll(node => node.children.includes('Người gửi: ')).length).toBeGreaterThan(0);
+    expect(coachingApi.relationshipAction).not.toHaveBeenCalled();
+    renderer.act(() => tree.unmount());
+  });
+
   it('renders loading, empty, and retryable relationship states with accessible roles', () => {
     (useRelationships as jest.Mock).mockReturnValue({ data: undefined, isPending: true, isError: false, isRefetching: false, refetch: jest.fn() });
     let tree = renderWithQueryClient(<CoachingHubScreen />);
-    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['top']);
+    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['bottom']);
     expect(tree.root.findByProps({ accessibilityRole: 'progressbar' })).toBeTruthy();
     renderer.act(() => tree.unmount());
 
@@ -177,7 +187,7 @@ describe('coaching screens', () => {
       isPending: false, isError: false, refetch: jest.fn(),
     });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['top']);
+    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['bottom']);
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Kết thúc huấn luyện' }).props.onPress());
     let confirm = tree.root.findByProps({ testID: 'confirm-lifecycle-action' }).findByProps({ accessibilityRole: 'button' });
     expect(confirm.props.accessibilityState.disabled).toBe(true);
@@ -200,6 +210,7 @@ describe('coaching screens', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'ENDED' }, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', relationshipId: relationship.id, fromStatus: 'ACTIVE', toStatus: 'ENDED', changedBy: 'student-1', reason: 'Hoàn tất chương trình', changedAt: '2026-10-06T03:00:00Z' }] }] }, isPending: false, isError: false, hasNextPage: false, refetch: jest.fn() });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Lịch sử kết nối' }).props.onPress());
     const history = tree.root.findByProps({ testID: 'relationship-history' });
     expect(history.findAll((node) => node.children.includes('Đã kết thúc'))).not.toHaveLength(0);
     expect(history.findAll((node) => node.children.includes('Lý do: ') || node.children.includes('Hoàn tất chương trình'))).not.toHaveLength(0);
@@ -243,7 +254,11 @@ describe('coaching screens', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', fromStatus: 'PENDING', toStatus: 'ACTIVE', changedBy: 'student-1', reason: null, changedAt: TIME_BOUNDARY }] }] }, isPending: false, isError: false });
     (useSharingSummary as jest.Mock).mockReturnValue({ data: { items: [{ dataScope: 'FITNESS_GOAL', state: 'EXPIRED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'p-1', version: 1, historyFrom: TIME_BOUNDARY, historyUntil: '2026-11-26T16:59:00Z', validUntil: TIME_BOUNDARY }] }, isPending: false, isError: false });
-    await expectTimeDisplay(() => renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />), [VIETNAM_MOMENT]);
+    await expectTimeDisplay(() => {
+      const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+      renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Lịch sử kết nối' }).props.onPress());
+      return tree;
+    }, [VIETNAM_MOMENT]);
     await expectTimeDisplay(() => renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />), [`Phạm vi lịch sử: ${VIETNAM_MOMENT} – 23:59 26 thg 11, 2026`, `Có hiệu lực đến ${VIETNAM_MOMENT}`]);
     expect(coachingApi.setSharing).not.toHaveBeenCalled();
   });
@@ -336,6 +351,7 @@ describe('coaching screens', () => {
       'open-student-nutrition-button': '/coaching/relationship-1/nutrition',
       'open-student-goal-button': '/coaching/relationship-1/goal',
       'open-student-nutrition-strategy-button': '/coaching/relationship-1/nutrition-strategy',
+      'open-student-workout-history': '/coaching/relationship-1/workout-history',
       'open-program-button': '/coaching/relationship-1/program',
       'open-recurring-proposals': '/coaching/relationship-1/planned-workout-series',
       'open-trainer-attention-button': '/coaching/relationship-1/attention',
@@ -343,17 +359,20 @@ describe('coaching screens', () => {
       'open-student-progress-summary-button': '/coaching/relationship-1/progress-summary',
       'open-student-ai-knowledge-button': '/coaching/relationship-1/ai-knowledge',
     };
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Mục tiêu & công cụ' }).props.onPress());
     Object.entries(destinations).forEach(([testID, destination]) => {
       const action = tree.root.findAllByType(NavigationAction).find(node => node.props.testID === testID)!;
       renderer.act(() => action.findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 1 } }));
       expect(mockPush).toHaveBeenLastCalledWith(destination);
     });
-    expect(mockPush).toHaveBeenCalledTimes(12);
+    expect(mockPush).toHaveBeenCalledTimes(13);
     renderer.act(() => tree.unmount());
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'PAUSED' }, currentPeriod: null, resume: null }, isPending: false, isError: false });
     const pausedTree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    renderer.act(() => pausedTree.root.findByProps({ accessibilityLabel: 'Mục tiêu & công cụ' }).props.onPress());
     const visibleEntries = pausedTree.root.findAllByType(NavigationAction).map(node => node.props.testID);
-    expect(visibleEntries).toEqual(['open-sharing-button', 'open-student-nutrition-button']);
+    expect(visibleEntries).toEqual(expect.arrayContaining(['open-sharing-button', 'open-student-nutrition-button']));
+    expect(visibleEntries).toHaveLength(2);
     renderer.act(() => pausedTree.unmount());
   });
 

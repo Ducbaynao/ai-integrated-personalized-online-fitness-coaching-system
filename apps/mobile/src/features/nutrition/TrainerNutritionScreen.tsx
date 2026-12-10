@@ -141,7 +141,7 @@ export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
       {query.data.items.map((item) => <AppCard key={item.id}><Text style={[styles.h2, { color: theme.textPrimary }]}>{item.name}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{item.kind === 'DESCRIPTION_ONLY' ? 'Chưa định lượng' : `${item.servings ?? '?'} ${item.servingLabel ?? 'khẩu phần'}`}</Text>
       </AppCard>)}
-      {query.data.items.length === 0 ? <AppCard state="empty" title="Chưa có món" message="Không suy intake bằng 0 từ ngày chưa ghi." /> : null}
+      {query.data.items.length === 0 ? <AppCard state="empty" title="Chưa có món" message="Ngày này chưa có món được ghi lại." /> : null}
     </> : null}
   </ScrollView>;
 }

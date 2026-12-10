@@ -7,6 +7,9 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
 import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
 import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
+import { CoachRouteHeader, coachRouteNavigation } from '@/features/coaching/components/CoachRouteHeader';
+import { colors } from '@/design-system/tokens/colors';
+import { WorkspacePresentationProvider } from '@/design-system/WorkspacePresentation';
 
 export default function AppLayout() {
   const { status, user, isLoading, activeCapability } = useAuth();
@@ -39,9 +42,12 @@ export default function AppLayout() {
   return (
     <ChatbotSessionProvider key={sessionKey}>
     <PlannerSessionProvider key={sessionKey}>
+    <WorkspacePresentationProvider value={activeCapability === 'TRAINER' || pathname.startsWith('/coaching')}>
     <Stack
-      screenOptions={{
-        headerShown: false,
+      screenOptions={({ route }) => {
+        const navigation = coachRouteNavigation(route.name, route.params, activeCapability === 'TRAINER');
+        return { headerShown: Boolean(navigation), contentStyle: { backgroundColor: colors.neutral[50] },
+          ...(navigation ? { header: () => <CoachRouteHeader {...navigation} /> } : {}) };
       }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="planner-library" />
@@ -58,6 +64,7 @@ export default function AppLayout() {
       <Stack.Screen name="coaching/qr-profile" />
       <Stack.Screen name="coaching/[relationshipId]/index" />
       <Stack.Screen name="coaching/[relationshipId]/sharing" />
+      <Stack.Screen name="coaching/[relationshipId]/workout-history" />
       <Stack.Screen name="workout-plans/index" />
       <Stack.Screen name="workout-plans/new" />
       <Stack.Screen name="workout-plans/[planId]/index" />
@@ -115,6 +122,6 @@ export default function AppLayout() {
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
-    </Stack></PlannerSessionProvider></ChatbotSessionProvider>
+    </Stack></WorkspacePresentationProvider></PlannerSessionProvider></ChatbotSessionProvider>
   );
 }

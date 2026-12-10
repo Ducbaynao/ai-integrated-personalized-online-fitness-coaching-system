@@ -214,7 +214,7 @@ export function MyCoachingQrScreen() {
   const activeRotateFeedback = rotateFeedback?.contextKey === contextKey ? rotateFeedback.message : null;
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="my-coaching-qr-screen" style={styles.screen} contentContainerStyle={styles.content}>
         <AppButton label="Quay lại" variant="ghost" icon="back" onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); }} />
         <View>

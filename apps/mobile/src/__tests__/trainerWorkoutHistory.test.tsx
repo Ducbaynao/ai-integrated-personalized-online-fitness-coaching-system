@@ -23,3 +23,23 @@ it('rechecks relationship and history and conceals old data when refresh loses a
   expect(tree.root.findAllByType(Text).some(node => node.props.children === 'Đã hoàn thành')).toBe(false);
   renderer.act(() => tree.unmount());
 });
+
+it('shows a timed set and conceals the selected detail immediately when access is lost', async () => {
+  (request as jest.Mock).mockReset();
+  (request as jest.Mock).mockResolvedValueOnce(relation).mockResolvedValueOnce(history);
+  let tree!: renderer.ReactTestRenderer;
+  await renderer.act(async () => { tree = renderer.create(<TrainerWorkoutHistoryScreen relationshipId="relation" />); });
+  const detail = { execution: { ...history.items[0], overallRpe: null }, exercises: [{
+    exerciseExecutionId: 'exercise', actualVariationPresentation: { exerciseName: 'Plank' },
+    sets: [{ clientSetId: 'set', setNumber: 1, completionStatus: 'COMPLETED', durationSeconds: 30, repetitions: null, loadValue: null, distanceValue: null, rpe: null }],
+  }] };
+  (request as jest.Mock).mockResolvedValueOnce(relation).mockResolvedValueOnce(history).mockResolvedValueOnce(detail);
+  await renderer.act(async () => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết buổi tập' }).props.onPress());
+  expect((request as jest.Mock).mock.calls[4][0]).toBe('/workout-executions/execution');
+  expect(tree.root.findAllByType(Text).some(node => node.props.children === '30 giây')).toBe(true);
+  (request as jest.Mock).mockRejectedValueOnce(new Error('revoked'));
+  await renderer.act(async () => tree.root.findByProps({ label: 'Cập nhật lịch sử' }).props.onPress());
+  expect(tree.root.findAllByType(Text).some(node => node.props.children === '30 giây')).toBe(false);
+  expect(tree.root.findAllByProps({ testID: 'trainer-workout-detail' })).toHaveLength(0);
+  renderer.act(() => tree.unmount());
+});

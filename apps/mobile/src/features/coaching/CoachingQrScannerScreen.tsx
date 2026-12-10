@@ -274,7 +274,7 @@ export function CoachingQrScannerScreen({ embedded = false, extraContent }: { em
     } else if (router.canGoBack?.()) router.back();
     else router.replace('/coaching' as never);
   };
-  return <SafeAreaView edges={['top']} style={localStyles.root}>
+  return <SafeAreaView edges={['bottom']} style={localStyles.root}>
     <ScrollView testID="coaching-qr-scanner-screen" contentContainerStyle={[localStyles.content, { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE + 24 }]}>
       <View style={localStyles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color={palette.textPrimary} /></Pressable>
