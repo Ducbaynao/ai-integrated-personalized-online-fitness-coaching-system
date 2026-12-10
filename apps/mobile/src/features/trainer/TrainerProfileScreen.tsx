@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { AppButton } from '@/design-system/components/AppButton';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
@@ -53,6 +54,7 @@ export function TrainerProfileScreen(props: { isTabActive?: boolean } = {}) {
 }
 function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }) {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const tabShell = useStudentTabShell();
   const [inputFocused, setInputFocused] = useState(false);
   const { user, activeCapability, refreshUser } = useAuth();
@@ -659,7 +661,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
   }
 
   return (
-    <SafeAreaView edges={tabShell?.hostedInTabs ? ['top', 'bottom'] : ['bottom']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top', 'bottom']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.container, { backgroundColor: themeColors.canvas }]}>
@@ -670,7 +672,7 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
         keyboardShouldPersistTaps="handled">
         {/* Navigation Bar */}
         <View style={[styles.navBar, tabShell?.hostedInTabs && { justifyContent: 'flex-end' }]}>
-          {!tabShell?.hostedInTabs ? <Pressable
+          {!tabShell?.hostedInTabs && !hasWorkspaceHeader ? <Pressable
             testID="trainer-profile-back-button"
             accessibilityRole="button"
             accessibilityLabel="Quay lại"

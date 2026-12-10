@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
@@ -65,6 +66,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
   const ready = Boolean(actor) && (!relationshipId || (trainerAuthorized && Boolean(studentId)));
   const cache = useQueryClient();
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [summary, setSummary] = useState('');
   const [evidenceText, setEvidenceText] = useState('');
@@ -151,13 +153,13 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
   const canView = activeCapability === (trainer ? 'TRAINER' : 'STUDENT') && ready && !concealed;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  return <SafeAreaView edges={activeCapability === 'TRAINER' ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+  return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
     <ScrollView testID="attention-review-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="attention" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Đánh giá và tín hiệu</Text></View>
-      <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => {
+      {!hasWorkspaceHeader ? <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => {
         if (router.canGoBack()) router.back();
         else router.replace(relationshipId ? `/coaching/${relationshipId}` as never : '/coaching' as never);
-      }} />
+      }} /> : null}
       {relationshipId && (relation.isPending || (!relation.isFetchedAfterMount && relation.isFetching))
         ? <AppCard state="loading" title="Đang kiểm tra quyền" message="Vui lòng chờ." /> : null}
       {!canView && (!relationshipId || !relation.isFetching)

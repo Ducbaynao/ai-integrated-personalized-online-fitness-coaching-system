@@ -6,6 +6,7 @@ import { StudentTabShellProvider, useStudentTabShell } from '@/features/daily-di
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TrainerProfileScreen } from '@/features/trainer/TrainerProfileScreen';
 import { layout } from '@/design-system/tokens/spacing';
+import { WorkspaceNavigationProvider } from '@/design-system/WorkspacePresentation';
 import { trainerProfileApi } from '@/services/trainerProfileApi';
 import { TrainerProfileResponse } from '@/types/trainer';
 import { ApiError } from '@/types/auth';
@@ -86,14 +87,25 @@ describe('TrainerProfileScreen Component', () => {
     });
   });
 
-  it('keeps Back available during edit while the stack owns the top inset', async () => {
+  it('uses the navigator Back and top inset without duplicating the page Back', async () => {
+    (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
+    (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValueOnce(null);
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<WorkspaceNavigationProvider value><TrainerProfileScreen /></WorkspaceNavigationProvider>); });
+    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['bottom']);
+    expect(tree.root.findAllByProps({ testID: 'trainer-profile-back-button' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'trainer-profile-edit-button' })).toBeTruthy();
+    renderer.act(() => tree.unmount());
+  });
+
+  it('keeps standalone Back in the safe area with a Profile fallback during edit', async () => {
     (trainerProfileApi.getMyTrainerProfile as jest.Mock).mockResolvedValueOnce(mockProfile);
     (trainerApplicationApi.getCurrentApplication as jest.Mock).mockResolvedValueOnce(null);
     let tree!: renderer.ReactTestRenderer;
     await renderer.act(async () => { tree = renderer.create(<TrainerProfileScreen />); });
     const root = tree.root;
     const safeArea = root.findByType(SafeAreaView);
-    expect(safeArea.props.edges).toEqual(['bottom']);
+    expect(safeArea.props.edges).toEqual(['top', 'bottom']);
     const overview = safeArea.findByProps({ testID: 'trainer-profile-back-button' });
     expect(overview.props.accessibilityRole).toBe('button');
     expect(StyleSheet.flatten(overview.props.style).minHeight).toBe(layout.minimumTouchTarget);

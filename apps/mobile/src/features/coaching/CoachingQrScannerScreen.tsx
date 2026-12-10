@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,6 +40,7 @@ function parseErrorMessage(reason: 'EMPTY' | 'INVALID_URI' | 'UNSUPPORTED_VERSIO
 
 export function CoachingQrScannerScreen({ embedded = false, extraContent }: { embedded?: boolean; extraContent?: React.ReactNode } = {}) {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const params = useLocalSearchParams<{ targetRole?: string; c?: string; v?: string }>();
   const { activeCapability, user } = useAuth();
   const [permission, requestPermission] = useCameraPermissions();
@@ -274,15 +276,15 @@ export function CoachingQrScannerScreen({ embedded = false, extraContent }: { em
     } else if (router.canGoBack?.()) router.back();
     else router.replace('/coaching' as never);
   };
-  return <SafeAreaView edges={['bottom']} style={localStyles.root}>
+  return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={localStyles.root}>
     <ScrollView testID="coaching-qr-scanner-screen" contentContainerStyle={[localStyles.content, { paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE + 24 }]}>
       <View style={localStyles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color={palette.textPrimary} /></Pressable>
+        {!hasWorkspaceHeader || embedded ? <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={goBack} style={localStyles.icon}><AppIcon name="back" color={palette.textPrimary} /></Pressable> : null}
         <Text accessibilityRole="header" style={localStyles.title}>Quét mã QR</Text>
         <Pressable testID="scanner-flash" accessibilityRole="button" accessibilityLabel={Platform.OS === 'web' ? 'Đèn flash chưa hỗ trợ trên web' : torch ? 'Tắt đèn flash' : 'Bật đèn flash'} accessibilityState={{ disabled: !hardwareControls, selected: torch }} disabled={!hardwareControls} onPress={() => setTorch(value => !value)} style={[localStyles.icon, !hardwareControls && { opacity: 0.4 }]}><AppIcon name="flash" color={torch ? palette.warningText : palette.textPrimary} /></Pressable>
       </View>
-      <Text style={localStyles.intro}>{targetRole === 'TRAINER' ? 'Quét mã QR của huấn luyện viên để xem hồ sơ và gửi lời mời huấn luyện.' : 'Quét mã QR của học viên để xem hồ sơ và gửi lời mời huấn luyện.'}</Text>
-      <View style={localStyles.brand}><Text style={localStyles.brandName}>NHỊP TẬP</Text><Text style={localStyles.brandRole}>{targetRole === 'TRAINER' ? 'KẾT NỐI HUẤN LUYỆN VIÊN' : 'KẾT NỐI HỌC VIÊN'}</Text></View>
+      <Text style={localStyles.intro}>Quét mã để xem hồ sơ và gửi lời mời.</Text>
+      <View style={localStyles.brand}><Text style={localStyles.brandName}>GymStar</Text><Text style={localStyles.brandRole}>{targetRole === 'TRAINER' ? 'Kết nối HLV' : 'Kết nối học viên'}</Text></View>
       {dualRole && !paramTarget ? <View testID="scanner-target-role-switcher" style={{ gap: 8 }}><AppButton isDark={false} testID="scanner-target-trainer" label="Tìm huấn luyện viên" variant={targetRole === 'TRAINER' ? 'primary' : 'secondary'} onPress={() => setTargetRole('TRAINER')} /><AppButton isDark={false} testID="scanner-target-student" label="Tìm học viên" variant={targetRole === 'STUDENT' ? 'primary' : 'secondary'} onPress={() => setTargetRole('STUDENT')} /></View> : null}
       {dualRole && !paramTarget && deepLinkParsed?.ok && !targetRoleOverride ? <View testID="deep-link-dual-role-prompt"><Text style={localStyles.note}>Chọn tư cách để mở liên kết QR. Tư cách được máy chủ kiểm tra lại.</Text><AppButton isDark={false} testID="deep-link-cancel-button" label="Hủy" variant="secondary" onPress={handleCancelDeepLink} /></View> : null}
       <View testID="camera-preview-card" style={[localStyles.cameraBox, liveCameraOn ? localStyles.cameraBoxLive : localStyles.cameraBoxIdle]}>

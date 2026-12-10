@@ -7,9 +7,9 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
 import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
 import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
-import { CoachRouteHeader, coachRouteNavigation } from '@/features/coaching/components/CoachRouteHeader';
+import { CoachRouteHeader, coachPathHasHeader, coachRouteNavigation } from '@/features/coaching/components/CoachRouteHeader';
 import { colors } from '@/design-system/tokens/colors';
-import { WorkspacePresentationProvider } from '@/design-system/WorkspacePresentation';
+import { WorkspaceNavigationProvider, WorkspacePresentationProvider } from '@/design-system/WorkspacePresentation';
 
 export default function AppLayout() {
   const { status, user, isLoading, activeCapability } = useAuth();
@@ -43,6 +43,7 @@ export default function AppLayout() {
     <ChatbotSessionProvider key={sessionKey}>
     <PlannerSessionProvider key={sessionKey}>
     <WorkspacePresentationProvider value={activeCapability === 'TRAINER' || pathname.startsWith('/coaching')}>
+    <WorkspaceNavigationProvider value={coachPathHasHeader(pathname, activeCapability === 'TRAINER')}>
     <Stack
       screenOptions={({ route }) => {
         const navigation = coachRouteNavigation(route.name, route.params, activeCapability === 'TRAINER');
@@ -122,6 +123,6 @@ export default function AppLayout() {
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
-    </Stack></WorkspacePresentationProvider></PlannerSessionProvider></ChatbotSessionProvider>
+    </Stack></WorkspaceNavigationProvider></WorkspacePresentationProvider></PlannerSessionProvider></ChatbotSessionProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -107,13 +108,14 @@ function PermissionRow({ item, relationshipId, editable }: { item: PermissionSum
 
 export function SharingPermissionsScreen({ relationshipId }: { relationshipId: string }) {
   const { user, activeCapability } = useAuth();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const relationshipQuery = useRelationshipDetail(relationshipId);
   const query = useSharingSummary(relationshipId);
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  if (query.isPending || relationshipQuery.isPending) return <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quyền chia sẻ" message="Hệ thống đang lấy trạng thái hiện tại." /></View></SafeAreaView>;
-  if (query.isError || relationshipQuery.isError || !relationshipQuery.data?.relationship) return <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="sharing-error" title="Không thể xem quyền chia sẻ" message={coachingErrorMessage(query.error ?? relationshipQuery.error)} onRetry={() => { query.refetch(); relationshipQuery.refetch(); }} /></View></SafeAreaView>;
+  if (query.isPending || relationshipQuery.isPending) return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quyền chia sẻ" message="Hệ thống đang lấy trạng thái hiện tại." /></View></SafeAreaView>;
+  if (query.isError || relationshipQuery.isError || !relationshipQuery.data?.relationship) return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="sharing-error" title="Không thể xem quyền chia sẻ" message={coachingErrorMessage(query.error ?? relationshipQuery.error)} onRetry={() => { query.refetch(); relationshipQuery.refetch(); }} /></View></SafeAreaView>;
   const editable = activeCapability === 'STUDENT' && Boolean(user) && canEditSharing(relationshipQuery.data.relationship, user!.id);
-  return <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="sharing-permissions-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
+  return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="sharing-permissions-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>Chia sẻ dữ liệu</Text>
     <AppCard title={relationshipQuery.data.relationship.counterparty.displayName} icon="profile">
     <Text style={[styles.label, { color: theme.textPrimary }]}>Quan hệ: {coachingStatusLabels[query.data.relationshipStatus]}</Text>

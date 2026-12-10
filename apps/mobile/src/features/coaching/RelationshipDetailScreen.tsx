@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
@@ -54,6 +55,7 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
   const historyQuery = useRelationshipHistory(relationshipId);
   const queryClient = useQueryClient();
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [reason, setReason] = useState('');
@@ -99,15 +101,15 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
   });
   const openAction = (action: PendingAction) => { if (!live() || submitting.current) return; frozen.current = null; setHasFrozen(false); commandKey.current = createCommandKey(); setPendingAction(action); };
   const closeAction = () => { if (!mutation.isPending) { setPendingAction(null); setReason(''); commandKey.current = null; frozen.current = null; setHasFrozen(false); } };
-  if (query.isPending) return <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /></View></SafeAreaView>;
-  if (query.isError || !relationship) return <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="relationship-detail-error" title="Không thể mở quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /></View></SafeAreaView>;
+  if (query.isPending) return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /></View></SafeAreaView>;
+  if (query.isError || !relationship) return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="relationship-detail-error" title="Không thể mở quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /></View></SafeAreaView>;
   const requiresReason = pendingAction?.kind === 'relationship' && pendingAction.action === 'end';
   const submitDisabled = mutation.isPending || (requiresReason && !reason.trim());
   const history = historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const ownsTrainerRelation = activeCapability === 'TRAINER' && relationship.trainerId === user?.id;
   const activeTrainer = ownsTrainerRelation && relationship.status === 'ACTIVE';
   const canDiscuss = query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE';
-  return <SafeAreaView edges={['bottom']} style={coachPresentation.screen}><ScrollView testID="relationship-detail-screen" style={styles.screen} contentContainerStyle={coachPresentation.content}>
+  return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={coachPresentation.screen}><ScrollView testID="relationship-detail-screen" style={styles.screen} contentContainerStyle={coachPresentation.content}>
     <CoachIdentity name={relationship.counterparty.displayName} status={coachingStatusLabels[relationship.status]}
       coach={activeCapability === 'STUDENT'} caption={query.data?.currentPeriod ? query.data.currentPeriod.mode === 'HUMAN_COACH' ? 'Có huấn luyện viên' : 'Tự tập' : 'Không có kỳ huấn luyện hiệu lực'} />
     {query.data?.resume?.status === 'PENDING' ? <AppCard testID="pending-resume-card" title="Chờ xác nhận tiếp tục" icon="pause"><Text style={coachPresentation.caption}>{query.data.resume.requestedBy === user?.id ? 'Bạn đã gửi yêu cầu.' : 'Đối phương đang chờ quyết định của bạn.'}</Text></AppCard> : null}

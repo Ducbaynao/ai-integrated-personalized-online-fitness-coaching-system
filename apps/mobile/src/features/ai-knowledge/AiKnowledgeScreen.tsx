@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -72,6 +73,7 @@ export function AiKnowledgeScreen({
   onBack,
 }: AiKnowledgeScreenProps = {}) {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const { user, activeCapability } = useAuth();
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
@@ -385,7 +387,7 @@ export function AiKnowledgeScreen({
     contextMode === 'PERSONAL' ? PERSONAL_EXAMPLE_QUESTIONS : GENERAL_EXAMPLE_QUESTIONS;
 
   return (
-    <SafeAreaView edges={activeCapability === 'TRAINER' ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <KeyboardAvoidingView
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -395,14 +397,14 @@ export function AiKnowledgeScreen({
           keyboardShouldPersistTaps="handled">
           {/* Header */}
           <View style={styles.header}>
-            <Pressable
+            {!hasWorkspaceHeader ? <Pressable
               testID="ai-knowledge-back-button"
               accessibilityRole="button"
               accessibilityLabel="Quay lại"
               onPress={handleBack}
               style={[styles.backButton, { borderColor: theme.border }]}>
               <Text style={[styles.backButtonText, { color: theme.primary }]}>← Quay lại</Text>
-            </Pressable>
+            </Pressable> : null}
             <Text style={[styles.title, { color: theme.textPrimary }]}>
               Trợ lý Kiến thức Thể hình (AI)
             </Text>

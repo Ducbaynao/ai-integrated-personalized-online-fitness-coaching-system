@@ -56,6 +56,11 @@ export function coachRouteNavigation(name: string, params: RouteParams, trainer:
   return { title: trainerSections[section], fallback: name.endsWith('/index') || !name.includes('/') ? '/(app)/(tabs)' : `/${section}` };
 }
 
+export function coachPathHasHeader(pathname: string, trainer: boolean) {
+  const name = pathname.replace(/^\//, '');
+  return Boolean(coachRouteNavigation(name === 'coaching' ? 'coaching/index' : name, undefined, trainer));
+}
+
 export function CoachIconButton({ label, icon, onPress, testID, disabled = false, busy = false }: {
   label: string; icon: AppIconName; onPress: () => void; testID?: string; disabled?: boolean; busy?: boolean;
 }) {

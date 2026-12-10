@@ -70,7 +70,7 @@ describe('coaching screens', () => {
   it('renders loading, empty, and retryable relationship states with accessible roles', () => {
     (useRelationships as jest.Mock).mockReturnValue({ data: undefined, isPending: true, isError: false, isRefetching: false, refetch: jest.fn() });
     let tree = renderWithQueryClient(<CoachingHubScreen />);
-    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['bottom']);
+    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['top']);
     expect(tree.root.findByProps({ accessibilityRole: 'progressbar' })).toBeTruthy();
     renderer.act(() => tree.unmount());
 
@@ -187,7 +187,7 @@ describe('coaching screens', () => {
       isPending: false, isError: false, refetch: jest.fn(),
     });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['bottom']);
+    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['top']);
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Kết thúc huấn luyện' }).props.onPress());
     let confirm = tree.root.findByProps({ testID: 'confirm-lifecycle-action' }).findByProps({ accessibilityRole: 'button' });
     expect(confirm.props.accessibilityState.disabled).toBe(true);

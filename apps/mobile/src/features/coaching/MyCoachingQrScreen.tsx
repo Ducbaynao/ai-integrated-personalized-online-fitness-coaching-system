@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useRouter } from 'expo-router';
@@ -32,6 +33,7 @@ interface RotateIntent {
 
 export function MyCoachingQrScreen() {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const { user, activeCapability } = useAuth();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const queryClient = useQueryClient();
@@ -214,9 +216,9 @@ export function MyCoachingQrScreen() {
   const activeRotateFeedback = rotateFeedback?.contextKey === contextKey ? rotateFeedback.message : null;
 
   return (
-    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="my-coaching-qr-screen" style={styles.screen} contentContainerStyle={styles.content}>
-        <AppButton label="Quay lại" variant="ghost" icon="back" onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); }} />
+        {!hasWorkspaceHeader ? <AppButton label="Quay lại" variant="ghost" icon="back" onPress={() => { if (router.canGoBack?.()) router.back(); else router.replace('/coaching' as never); }} /> : null}
         <View>
           <Text style={[styles.title, { color: theme.textPrimary }]}>Mã QR của tôi</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>

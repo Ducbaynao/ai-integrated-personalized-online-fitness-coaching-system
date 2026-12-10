@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import React, { useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import { MessengerAvatar, inboxUi } from '@/features/chat/MessengerUi';
 
 export function CoachingHubScreen() {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const { activeCapability, user } = useAuth();
   const query = useRelationships();
   const [search, setSearch] = useState('');
@@ -24,7 +26,7 @@ export function CoachingHubScreen() {
 
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[đĐ]/g, 'd').toLocaleLowerCase('vi').trim();
   const matching = relationships.filter(item => normalize(item.counterparty.displayName).includes(normalize(search)));
-  return <SafeAreaView edges={['bottom']} style={coachPresentation.screen}><ScrollView testID="coaching-hub-screen" style={styles.screen}
+  return <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={coachPresentation.screen}><ScrollView testID="coaching-hub-screen" style={styles.screen}
     contentContainerStyle={coachPresentation.content} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); }} />}>
     <View style={coachPresentation.sectionHead}>
       <Text accessibilityRole="header" aria-level={1} style={[coachPresentation.title, { flex: 1 }]}>{activeCapability === 'TRAINER' ? 'Học viên' : 'Huấn luyện viên'}</Text>

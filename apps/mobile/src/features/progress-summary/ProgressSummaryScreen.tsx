@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -54,6 +55,7 @@ export function ProgressSummaryScreen({
   onBack,
 }: ProgressSummaryScreenProps) {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const { user, activeCapability } = useAuth();
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
@@ -463,24 +465,24 @@ export function ProgressSummaryScreen({
   const isStale = result?.isStale === true || result?.needsRefresh === true;
 
   return (
-    <SafeAreaView edges={activeCapability === 'TRAINER' ? ['bottom'] : ['top']} style={[styles.container, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.container, { backgroundColor: theme.canvas }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardContainer}>
         {/* Navigation Header */}
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable
+          {!hasWorkspaceHeader ? <Pressable
             testID="progress-summary-back-button"
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
             onPress={handleBack}
             style={styles.backButton}>
             <Text style={[styles.backButtonText, { color: theme.primary }]}>← Quay lại</Text>
-          </Pressable>
+          </Pressable> : null}
           <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
             {isTrainer ? 'Tiến độ học viên (AI)' : 'Tóm tắt tiến độ (AI)'}
           </Text>
-          <View style={styles.headerSpacer} />
+          {!hasWorkspaceHeader ? <View style={styles.headerSpacer} /> : null}
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent}>

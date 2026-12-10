@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { screenBack } from '@/features/shared/screenBack';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getAuthSessionBinding } from '@/services/apiClient';
@@ -30,6 +31,7 @@ function getInitials(name: string): string {
 
 export function QrProfilePreviewScreen() {
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
   const params = useLocalSearchParams<{ publicCode?: string; targetRole?: string; payloadVersion?: string }>();
   const { user, activeCapability } = useAuth();
   const theme = getSemanticColors(useColorScheme() === 'dark');
@@ -154,7 +156,7 @@ export function QrProfilePreviewScreen() {
   const effectiveDirection = committedRel?.direction ?? query.data?.relationshipState.direction ?? null;
 
   return (
-    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView testID="qr-profile-preview-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
         <View>
           <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>Hồ sơ từ mã QR</Text>

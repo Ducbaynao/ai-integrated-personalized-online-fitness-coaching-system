@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from '@/design-system/WorkspacePresentation';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
@@ -30,6 +31,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
   const router = useRouter();
+  const hasWorkspaceHeader = useWorkspaceNavigation();
 
   const relationshipQuery = useRelationshipDetail(relationshipId);
   const relationship = relationshipQuery.data?.relationship ?? null;
@@ -125,7 +127,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
 
   if (relationshipQuery.isPending || (isLoading && !goal && !error)) {
     return (
-      <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+      <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
         <View style={styles.centerContainer} testID="trainer-goal-loading">
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
@@ -137,7 +139,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
+    <SafeAreaView edges={hasWorkspaceHeader ? ['bottom'] : ['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
       <ScrollView
         testID="trainer-student-goal-screen"
         style={styles.screen}
@@ -145,14 +147,14 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}>
         {/* Header */}
         <View style={styles.headerRow}>
-          <Pressable
+          {!hasWorkspaceHeader ? <Pressable
             testID="back-to-relationship-button"
             accessibilityRole="button"
             accessibilityLabel="Quay lại chi tiết quan hệ"
-            onPress={() => screenBack(router, '/messages')}
+            onPress={() => screenBack(router, `/coaching/${relationshipId}` as never)}
             style={[styles.backButton, { borderColor: theme.border }]}>
             <AppIcon name="back" size={20} color={theme.primary} />
-          </Pressable>
+          </Pressable> : null}
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>Mục tiêu thể chất</Text>
         </View>
 

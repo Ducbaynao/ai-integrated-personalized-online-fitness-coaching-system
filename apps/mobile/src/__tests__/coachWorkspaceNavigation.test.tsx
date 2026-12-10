@@ -2,12 +2,22 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CoachRouteHeader, coachRouteNavigation } from '@/features/coaching/components/CoachRouteHeader';
+import { CoachRouteHeader, coachPathHasHeader, coachRouteNavigation } from '@/features/coaching/components/CoachRouteHeader';
 
 const mockRouter = { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
 beforeEach(() => jest.clearAllMocks());
+
+it('keeps shared tab and Student screens responsible for their own header and insets', () => {
+  expect(coachPathHasHeader('/coaching', false)).toBe(true);
+  expect(coachPathHasHeader('/coaching/relation/goal', true)).toBe(true);
+  expect(coachPathHasHeader('/trainer-profile', true)).toBe(true);
+  expect(coachPathHasHeader('/trainer-profile', false)).toBe(false);
+  expect(coachPathHasHeader('/profile', true)).toBe(false);
+  expect(coachPathHasHeader('/messages', true)).toBe(false);
+  expect(coachPathHasHeader('/', true)).toBe(false);
+});
 
 it('provides real parent destinations for every registered coach workspace route', () => {
   const names: string[] = [];
