@@ -163,7 +163,11 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
     enabled: !!conversationId && detailReadable && chatReadIsUsable(messages), hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
     isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
-    fetchOlder: () => messages.fetchNextPage({ cancelRefetch: false }),
+    fetchOlder: async () => {
+      const count = messages.data?.pages.length ?? 0;
+      const result = await messages.fetchNextPage({ cancelRefetch: false });
+      return result.isFetchNextPageError || (result.data?.pages.length ?? 0) > count;
+    },
   });
   const messagesReadable = chatReadIsUsable(messages);
   const targetStudent = conversationId ? detail.data?.studentId : studentId;

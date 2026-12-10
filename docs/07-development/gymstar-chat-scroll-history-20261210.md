@@ -12,6 +12,10 @@ coach modal), plus social direct/group conversations. No backend/domain or DB ch
 - A synchronous lock and attempted cursor prevent duplicate calls from consecutive
   events. Background refetch is not cancelled; upward intent waits for it to finish.
   Exhausted, failed or unauthorized reads do not loop. Retry is explicit after failure.
+  Incoming-message invalidation can silently cancel an older-page fetch; a successful
+  query result without page advancement requeues that read after refetch. A real
+  error never becomes an automatic retry loop. This race has a real QueryClient
+  regression (RED before the follow-up fix, then PASS), retaining draft and share sheet.
 - Loader/retry occupies the same44px top slot in every state. Transient cached-read
   errors use that slot too, rather than inserting a large card above the reader.
 - Native ScrollView uses maintainVisibleContentPosition (skipping the fixed header)
@@ -34,7 +38,7 @@ A new regression first failed: upward scrolling made zero history requests. Hook
 tests cover fetch/deduplication, cursor retry/exhaustion, refetch queuing, old/new
 rows together, unchanged IDs, bottom behavior and unmount during measurement.
 Coaching integration covers both presentations and draft retention. Existing
-sheet/retry/permission and social/AI consumer regressions are included. Final focused suite: **180 tests /23 suites PASS**; TypeScript, focused ESLint
+sheet/retry/permission and social/AI consumer regressions are included. Final focused suite: **182 tests /23 suites PASS**; TypeScript, focused ESLint
 and UX documentation validation (18 required files) PASS. CI is tracked for the
 new commit separately; no older-head CI result substitutes for it.
 

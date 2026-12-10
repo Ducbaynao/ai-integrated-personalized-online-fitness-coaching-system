@@ -10,6 +10,7 @@ type Node = Pick<React.ComponentRef<typeof View>, 'measureInWindow'> & {
 type Rect = { y: number; height: number };
 export type ChatPagination = {
   enabled: boolean; hasMore: boolean; isFetching: boolean; isError: boolean;
+  /** false: silent cancellation/refetch completed without adding the requested page. */
   pageKey: string; fetchOlder: () => Promise<unknown>;
 };
 function measure(node: Node | null | undefined): Promise<Rect | null> {
@@ -33,6 +34,7 @@ function measure(node: Node | null | undefined): Promise<Rect | null> {
 export function useChatScroll(orderedMessageIds: readonly string[], pagination?: ChatPagination) {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [hasNewMessages, setHasNewMessages] = useState(false);
+  const [resumeAttempt, setResumeAttempt] = useState(0);
   const atBottom = useRef(true), initialized = useRef(false), alive = useRef(true);
   const knownIds = useRef(new Set<string>()), latestId = useRef<string | null>(null);
   const scrollY = useRef(0), contentHeight = useRef(0);
@@ -85,14 +87,19 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
         && row.rect.y < viewport.y + viewport.height).sort((a, b) => a.rect!.y - b.rect!.y)[0];
       if (first?.rect) anchor.current = { id: first.id, y: first.rect.y };
     }
+    let resume = false;
     try {
       const now = current.current.pagination;
-      if (now?.isFetching) { attemptedPage.current = null; queuedAtTop.current = true; return; }
-      if (alive.current && now?.enabled && now.pageKey === options.pageKey) await options.fetchOlder();
+      if (now?.isFetching) { attemptedPage.current = null; queuedAtTop.current = true; resume = true; return; }
+      if (alive.current && now?.enabled && now.pageKey === options.pageKey) {
+        const advanced = await options.fetchOlder();
+        if (advanced === false) { attemptedPage.current = null; queuedAtTop.current = true; resume = true; }
+      }
     } catch {
       // Query state owns the small retry affordance; never retry a failed cursor in a loop.
     } finally {
       fetchingOlder.current = false;
+      if (resume && alive.current) setResumeAttempt(value => value + 1);
     }
   }, []);
   const retryOlder = useCallback(() => { void loadOlder(true); }, [loadOlder]);
@@ -103,7 +110,7 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
   }, []);
   useEffect(() => {
     if (!pagination?.isFetching && queuedAtTop.current) void loadOlder();
-  }, [pagination?.isFetching, enabled, loadOlder]);
+  }, [pagination?.isFetching, enabled, loadOlder, resumeAttempt]);
 
   const scrollToBottom = useCallback((animated = true) => {
     anchor.current = null; restoring.current++;

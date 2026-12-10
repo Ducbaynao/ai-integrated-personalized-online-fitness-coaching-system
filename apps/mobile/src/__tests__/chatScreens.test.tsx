@@ -281,4 +281,25 @@ describe('B08 chat screens', () => {
 
   });
 
+  it.each([false,true])('resumes an older-page read cancelled by incoming-message invalidation without losing draft or sheet (refetch failure=%s)',async failRefresh=>{
+    let oldReply!: (value:any)=>void; let olderRequests=0, latestReads=0;
+    const currentMessage={id:'current',senderId:'student-1',body:'Đang đọc',status:'SENT',sentAt:'2026-12-10T06:00:00Z'};
+    (chatApi.messages as jest.Mock).mockImplementation((_id,page)=>page===0?failRefresh&&++latestReads===2?Promise.reject(new ApiError(503,'refetch unavailable')):Promise.resolve({items:[currentMessage],page:0,size:30,hasMore:true,nextCursor:'older'}):++olderRequests===1?new Promise(resolve=>{oldReply=resolve;}):Promise.resolve({items:[],page:1,size:30,hasMore:false}));
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);await settle();
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Giữ draft khi tin mới đến'));
+    renderer.act(()=>tree.root.findByProps({testID:'chat-plus-button'}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({testID:'plus-tile-plan'}).props.onPress());
+    const scroll=tree.root.findByProps({testID:'chat-conversation'});
+    const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+    renderer.act(()=>{scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));});await settle();
+    expect(olderRequests).toBe(1);
+    try {
+      await renderer.act(async()=>{await clients.at(-1)!.invalidateQueries({queryKey:['chat','student-1','STUDENT','messages','conversation-1']});});
+      await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,40));});
+      expect(olderRequests).toBe(2);
+      expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ draft khi tin mới đến');
+      expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+    } finally {oldReply({items:[],page:1,size:30,hasMore:false});await settle();}
+  });
+
 });

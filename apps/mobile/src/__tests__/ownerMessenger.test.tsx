@@ -11,7 +11,7 @@ const mockFriends=[{id:'ab',person:{id:'b',displayName:'Friend B'},status:'ACCEP
 let mockOnline: string[] = [];
 let mockRows: object[] = [];
 let mockHasOlder = false;
-const mockFetchOlder = jest.fn(async()=>{});
+const mockFetchOlder = jest.fn(async()=>({isError:false,data:{pages:[{items:[]},{items:[]}],pageParams:[null,'older']}}));
 let mockPermission = { granted: true, canAskAgain: true };
 const mockRequestPermission = jest.fn(async () => ({ granted: false }));
 const mockCameraView = (props: object) => <View {...props} />;
