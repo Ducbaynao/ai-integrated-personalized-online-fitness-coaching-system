@@ -239,8 +239,10 @@ describe('B08 chat screens', () => {
   });
 
   it('keeps the share sheet and draft through successful refetch and a transient background failure, then conceals on revoked access', async () => {
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:[{id:'selected',senderId:'student-1',body:'Tin chọn',status:'SENT',sentAt:'2026-12-10T08:52:00Z'}],page:0,size:30,hasMore:false});
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
+    renderer.act(() => tree.root.findByProps({testID:'message-bubble-selected'}).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bản nháp đang giữ'));
     renderer.act(() => tree.root.findByProps({ testID: 'chat-plus-button' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'plus-tile-plan' }).props.onPress());
@@ -250,6 +252,7 @@ describe('B08 chat screens', () => {
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT'] }); });
     await settle();
     expect(sheetOpen()).toBe(true);
+    expect(tree.root.findByProps({testID:'message-time-selected'}).props.children).toBe('15:52');
     (chatApi.conversation as jest.Mock).mockRejectedValueOnce(new ApiError(503, 'temporary outage'));
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
     await settle();

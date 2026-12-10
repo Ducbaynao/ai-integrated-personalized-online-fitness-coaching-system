@@ -1,3 +1,4 @@
+import { MessageSelectionContext } from './MessageBubble';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -14,6 +15,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 
 export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurationMs }: { target: Target; id: string; mine?: boolean; draftUri?: string; draftDurationMs?: number }) {
   const { channel, thread, live } = target;
+  const selected = React.useContext(MessageSelectionContext);
   const [state, setState] = useState(initial), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const player = useRef<VoicePlayback | null>(null), resource = useRef(''), request = useRef<AbortController | null>(null);
   const generation = useRef(0), active = useRef(false), pending = useRef(false), unclaim = useRef<(() => void) | null>(null);
@@ -64,7 +66,7 @@ export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurat
   };
   const ink = mine ? colors.neutral[0] : colors.brand[700];
   return <Pressable accessibilityRole="button" accessibilityLabel={error ? 'Thử phát lại bản ghi' : state.playing ? 'Tạm dừng bản ghi' : draftUri ? 'Nghe bản nháp' : 'Phát tin nhắn thoại'}
-    accessibilityState={{ busy: loading }} onPress={() => void toggle()} style={[s.pill, mine && s.mine]}>
+    accessibilityState={{ busy: loading }} onPress={() => void toggle()} style={[s.pill, mine && s.mine, selected && { backgroundColor: mine ? colors.brand[700] : colors.brand[100] }]}>
     {loading ? <ActivityIndicator color={ink} /> : <AppIcon name={state.playing ? 'pause' : 'play'} color={ink} size={22} />}
     <View style={s.content}>
       <Text style={[s.time, { color: ink }]}>{draftUri ? 'Bản nháp · ' : ''}{clock(state.position)} / {state.duration || draftDurationMs ? clock(state.duration || (draftDurationMs || 0) / 1000) : '—:—'}</Text>

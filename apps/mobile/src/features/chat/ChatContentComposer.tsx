@@ -1,3 +1,4 @@
+import { emitChatDiagnostic, useChatDiagnosticTrace } from './chatDiagnostics';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
@@ -83,6 +84,7 @@ export function ChatContentComposer({
   const [drafts, setDrafts] = useState<MediaDraft[]>([]);
   const [uncertain, setUncertain] = useState(false);
 
+  useChatDiagnosticTrace('COMPOSER', {});
   const owned = useRef<MediaDraft[]>([]);
   const lock = useRef(false);
   const generation = useRef(0);
@@ -93,6 +95,7 @@ export function ChatContentComposer({
   };
 
   const clear = useCallback(() => {
+    emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
     generation.current++;
     stopPlayback();
     owned.current.forEach((d) => d.cleanup?.());
@@ -110,11 +113,13 @@ export function ChatContentComposer({
 
   useFocusEffect(
     useCallback(() => {
+      emitChatDiagnostic('FOCUS_START', {}, 'COMPOSER');
       const sub = AppState.addEventListener("change", (state) => {
         if (state === "background") stopPlayback();
       });
       return () => {
         sub.remove();
+        emitChatDiagnostic('FOCUS_CLEANUP', {}, 'COMPOSER');
         clear();
       };
     }, [clear]),

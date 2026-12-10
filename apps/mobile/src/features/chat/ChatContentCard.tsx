@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { MessageDetailsContext } from './MessageBubble';
+import { MessageSelectionContext } from './MessageBubble';
 import {
   ActivityIndicator,
   Dimensions,
@@ -58,7 +58,7 @@ function ContentCard({
   initialOpen?: boolean;
 }) {
   const { channel, thread, live } = target;
-  const revealMessageDetails = React.useContext(MessageDetailsContext);
+  const selected = React.useContext(MessageSelectionContext);
   const [open, setOpen] = useState(!!initialOpen),
     [removed, setRemoved] = useState(false),
     [error, setError] = useState(""),
@@ -203,7 +203,7 @@ function ContentCard({
         : kind === "PLAN"
           ? "Lịch được chia sẻ"
           : "Chỉ số được chia sẻ";
-  const openContent = () => { revealMessageDetails?.(); setOpen(true); };
+  const openContent = () => setOpen(true);
   const time =
     detail && Number.isFinite(Date.parse(detail.sharedAt))
       ? new Date(detail.sharedAt)
@@ -215,7 +215,7 @@ function ContentCard({
           accessibilityRole="button"
           accessibilityLabel="Mở ảnh đã nhận"
           onPress={openContent}
-          style={s.thumbnail}
+          style={[s.thumbnail, selected && { backgroundColor: colors.brand[100] }]}
         >
           {uri ? (
             <Image
@@ -242,7 +242,7 @@ function ContentCard({
           accessibilityRole="button"
           accessibilityLabel={kind === "PLAN" ? "Xem lịch" : "Xem chỉ số"}
           onPress={openContent}
-          style={s.card}
+          style={[s.card, selected && { backgroundColor: colors.brand[100] }]}
         >
           <Text style={s.title}>{kind === "PLAN" ? detail?.snapshot?.template?.name ?? title : title}</Text>
           {detail?.snapshot && kind === "PLAN" && !detail.snapshot.template ? (

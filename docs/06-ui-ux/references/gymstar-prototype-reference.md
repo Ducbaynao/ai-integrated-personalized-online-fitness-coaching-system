@@ -97,3 +97,18 @@ Implementation và test source không phải Browser/native acceptance. Native v
 Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
 Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
 Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.
+
+
+### Điều chỉnh giờ tin nhắn của owner — 10/12/2026
+
+Bỏ chữ/control “Ngày giờ” lặp dưới từng tin. Chạm tin gửi/nhận để bật/tắt HH:mm
+ở giữa vùng hội thoại ngay trên tin, mở khoảng trống nhẹ và giữ nền bubble đậm
+hơn bằng token GymStar. Giữ trạng thái qua refetch; chuyển động ngắn, tôn trọng
+reduced motion, không tự cuộn để tạo hiệu ứng. Media/voice/tài nguyên có vùng xem
+giờ riêng với nhãn accessibility/bàn phím, không button lồng button hoặc vừa mở
+nội dung vừa bật giờ. Mốc ngày cố định khi đổi ngày theo timezone app; mốc HH:mm
+trước nhóm cách >=2 giờ trong cùng ngày là lựa chọn triển khai ban đầu. Không
+lặp sát mốc giống nhau, tính lại ranh giới khi tải trang cũ, không suy ra receipt.
+Ảnh Messenger chỉ tham khảo tương tác, không thay màu/font/header GymStar.
+Xem [điều tra và giới hạn nghiệm thu](../../07-development/gymstar-chat-time-lifecycle-20261210.md);
+source/unit không chứng minh Browser/native PASS hay đóng finding reload.

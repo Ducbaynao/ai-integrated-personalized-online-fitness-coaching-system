@@ -24,7 +24,7 @@ import { chatApi } from '@/services/chatApi';
 import { coachingApi, createCommandKey } from '@/services/coachingApi';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { CoachingQrMatrixView } from '@/features/coaching/components/CoachingQrMatrixView';
-import { formatInstantVietnam } from '@/localization/instantDisplay';
+import { useChatDiagnosticTrace } from './chatDiagnostics';
 import { queryReadScope } from '@/features/shared/queryReadScope';
 import { participantSearch } from './chatParticipants';
 import { ChatContentCard } from './ChatContentCard';
@@ -220,12 +220,12 @@ function SocialConversationSession({ id }: { id: string }) {
   const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient();
   const online = useChatUpdates(actor, role) ?? []; const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false);
   const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
-  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: thread.isSuccess, gcTime: 0, refetchInterval: 15000 });
+  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
   const threadReadable = chatReadIsUsable(thread);
   const messagesReadable = chatReadIsUsable(messages);
   const rows = useMemo(() => messagesReadable ? [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse() : [], [messages.data, messagesReadable]);
   const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
-  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
+  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
     enabled: threadReadable && messagesReadable, hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
     isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
     fetchOlder: async () => {
@@ -234,6 +234,7 @@ function SocialConversationSession({ id }: { id: string }) {
       return result.isFetchNextPageError || (result.data?.pages.length ?? 0) > count;
     },
   });
+  useChatDiagnosticTrace('SOCIAL', { rows: rows.length, pages: messages.data?.pages.length, fetching: thread.isFetching || messages.isFetching, pending: thread.isPending || messages.isPending, error: thread.isError || messages.isError, readable: threadReadable && messagesReadable });
   const target = {channel:'SOCIAL' as const,thread:id,live};
   const refreshContent = useCallback(() => {
     void cache.invalidateQueries({queryKey:['social',actor]});
@@ -245,7 +246,7 @@ function SocialConversationSession({ id }: { id: string }) {
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
   return <SafeAreaView style={s.screen}><KeyboardAvoidingView style={s.threadScreen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} online={threadReadable && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
+    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={!threadReadable ? '?' : thread.data?.title || '?'} size={38} online={threadReadable && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{!threadReadable ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{!threadReadable ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
     {thread.isPending ? <ActivityIndicator color={c.primary} /> : thread.isError && !threadReadable ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
     {threadReadable ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} style={historyScrollStyle} maintainVisibleContentPosition={maintainVisibleContentPosition} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || thread.isError && threadReadable || messages.isError && messagesReadable}
@@ -253,8 +254,8 @@ function SocialConversationSession({ id }: { id: string }) {
         retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
         retry={messages.isFetchNextPageError ? retryOlder : () => { void thread.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={thread.isFetching || messages.isFetching} />
       {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
-      {rows.map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
-        details={<Text style={[s.messageTime, message.senderId === actor && !message.contentKind && { color: '#FFFFFF' }]}>{formatInstantVietnam(message.sentAt) || '—'}{message.senderId === actor ? message.readCount ? ` · Đã đọc ${message.readCount}/${message.recipientCount}` : ' · Đã gửi' : ''}</Text>}>
+      {rows.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={rows[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
+        details={message.senderId === actor ? <Text style={s.messageTime}>{message.readCount ? `Đã đọc ${message.readCount}/${message.recipientCount}` : 'Đã gửi'}</Text> : null}>
         {thread.data?.kind === 'GROUP' && message.senderId !== actor ? <Text style={s.sender}>{message.senderName}</Text> : null}
         {!message.contentKind ? <Text selectable style={[s.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text> : null}
         {message.contentKind ? <ChatContentCard target={target} id={message.id} kind={message.contentKind} revoked={message.revoked} mine={message.senderId===actor} senderName={message.senderName} onChange={refreshContent}/> : null}

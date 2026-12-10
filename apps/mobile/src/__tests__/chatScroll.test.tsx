@@ -239,3 +239,40 @@ it('uses synchronous Web rectangles and disables browser anchoring to avoid doub
  fireScroll(420,1700);await act(async()=>{await Promise.resolve();});
  expect(fetchOlder).toHaveBeenCalledTimes(1);
 });
+
+it('does not follow content growth from a timestamp toggle or unchanged refetch layout', () => {
+  renderIds(['m1','m2']);
+  act(() => latestHook.onContentSizeChange(360,1000));
+  scrollToEndMock.mockClear();
+  act(() => latestHook.onContentSizeChange(360,1000));
+  expect(scrollToEndMock).not.toHaveBeenCalled();
+  act(() => latestHook.inspectMessage('m2'));
+  act(() => latestHook.onContentSizeChange(360,1024));
+  renderIds(['m1','m2','m3']);
+  expect(scrollToEndMock).not.toHaveBeenCalled();
+  expect(latestHook.hasNewMessages).toBe(true);
+});
+
+it('rebases a retained Web anchor on the inspected row while an older page and incoming row arrive', async () => {
+  let resolve!: () => void;
+  pagination={enabled:true,hasMore:true,isFetching:false,isError:false,pageKey:'cursor',fetchOlder:jest.fn(()=>new Promise<void>(done=>{resolve=done;}))};
+  renderIds(['m1','m2']);
+  let offset=120, top1=200, top2=280;
+  const rect = (top:number)=>({top:top-offset,width:390,height:60});
+  latestHook.registerMessage('m1',{measureInWindow:jest.fn(),getBoundingClientRect:()=>rect(top1)});
+  latestHook.registerMessage('m2',{measureInWindow:jest.fn(),getBoundingClientRect:()=>rect(top2)});
+  scrollToMock.mockImplementation(({y})=>{offset=y;});
+  fireScroll(500,1400);fireScroll(120,1400);
+  await act(async()=>{await Promise.resolve();});
+  scrollToMock.mockClear();scrollToEndMock.mockClear();
+  act(()=>latestHook.inspectMessage('m2'));
+  act(()=>latestHook.onContentSizeChange(390,1424));
+  await act(async()=>{await Promise.resolve();});
+  expect(scrollToMock).not.toHaveBeenCalled();
+  top1+=300;top2+=300;
+  await act(async()=>renderIds(['older','m1','m2','incoming']));
+  expect(scrollToMock).toHaveBeenLastCalledWith({y:420,animated:false});
+  expect(top2-offset).toBe(160);
+  expect(scrollToEndMock).not.toHaveBeenCalled();
+  await act(async()=>{resolve();});
+});

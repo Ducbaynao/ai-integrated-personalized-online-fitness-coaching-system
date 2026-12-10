@@ -1,3 +1,4 @@
+import { emitChatDiagnostic } from './chatDiagnostics';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView, type View, type ViewStyle } from 'react-native';
 
@@ -68,6 +69,7 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     const y = Math.max(0, scrollY.current + delta);
     scrollY.current = y;
     programmaticY.current = y;
+    emitChatDiagnostic('SCROLL_ANCHOR', { scrollY: y });
     scrollRef.current?.scrollTo({ y, animated: false });
   }, []);
 
@@ -112,11 +114,27 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     if (!pagination?.isFetching && queuedAtTop.current) void loadOlder();
   }, [pagination?.isFetching, enabled, loadOlder, resumeAttempt]);
 
+  const inspectMessage = useCallback((id: string) => {
+    // Keep a pending prepend anchored, but rebase an old history anchor onto the
+    // tapped whole-width row. Its top does not move when its inner clock opens.
+    const node = nodes.current.get(id);
+    if (Platform.OS === 'web' && anchor.current && node?.getBoundingClientRect) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        anchor.current = { id, y: rect.top };
+        restoring.current++;
+      }
+    }
+    legacyAnchor.current = null;
+    atBottom.current = false;
+  }, []);
+
   const scrollToBottom = useCallback((animated = true) => {
     anchor.current = null; restoring.current++;
     legacyAnchor.current = null;
     atBottom.current = true;
     setHasNewMessages(false);
+    emitChatDiagnostic('SCROLL_REQUEST', { scrollY: scrollY.current });
     scrollRef.current?.scrollToEnd({ animated });
   }, []);
 
@@ -148,7 +166,10 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     const changed = contentHeight.current !== height;
     contentHeight.current = height;
     if (anchor.current) { if (changed) void restoreAnchor(); return; }
-    if (atBottom.current && !fetchingOlder.current) scrollRef.current?.scrollToEnd({ animated: false });
+    if (changed && atBottom.current && !fetchingOlder.current) {
+      emitChatDiagnostic('SCROLL_END', { scrollY: scrollY.current });
+      scrollRef.current?.scrollToEnd({ animated: false });
+    }
   }, [restoreAnchor]);
 
   useLayoutEffect(() => {
@@ -165,6 +186,7 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
       latestId.current = orderedMessageIds.at(-1) ?? null;
       atBottom.current = true;
       setHasNewMessages(false);
+      emitChatDiagnostic('SCROLL_INITIAL', { scrollY: scrollY.current });
       scrollRef.current?.scrollToEnd({ animated: false });
       return;
     }
@@ -178,11 +200,14 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     });
     latestId.current = orderedMessageIds.at(-1) ?? latestId.current;
     if (!appended) return;
-    if (atBottom.current && !fetchingOlder.current && !anchor.current) scrollRef.current?.scrollToEnd({ animated: true });
+    if (atBottom.current && !fetchingOlder.current && !anchor.current) {
+      emitChatDiagnostic('SCROLL_INCOMING', { scrollY: scrollY.current });
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }
     else setHasNewMessages(true);
   }, [orderedMessageIds]);
 
-  return { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, markLoadingOlder,
+  return { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
     historyScrollStyle: Platform.OS === 'web' ? manualAnchorStyle : undefined,
     maintainVisibleContentPosition: Platform.OS === 'web' ? undefined : { minIndexForVisible: 1 },
   };

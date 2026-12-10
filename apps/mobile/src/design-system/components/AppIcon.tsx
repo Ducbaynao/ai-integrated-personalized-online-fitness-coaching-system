@@ -5,6 +5,7 @@ import { iconSize } from '../tokens/spacing';
 import { colors } from '../tokens/colors';
 
 const symbols = {
+  clock: { ios: 'clock', android: 'schedule', web: 'schedule' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
   compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },
   phone: { ios: 'phone', android: 'call', web: 'call' },

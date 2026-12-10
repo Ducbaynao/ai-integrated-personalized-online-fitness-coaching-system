@@ -39,6 +39,7 @@ import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { typography } from '@/design-system/tokens/typography';
 import { formatInstantDateVietnam, formatInstantVietnam } from '@/localization/instantDisplay';
+import { useChatDiagnosticTrace } from './chatDiagnostics';
 import { MessageBubble } from './MessageBubble';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 
@@ -159,8 +160,9 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     const flat = messages.data?.pages.flatMap(page => page.items) ?? [];
     return [...new Map(flat.map(item => [item.id, item])).values()];
   }, [messages.data]);
-  const orderedIds = useMemo(() => [...visibleMessages].reverse().map(message => message.id), [visibleMessages]);
-  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
+  const chronologicalMessages = useMemo(() => [...visibleMessages].reverse(), [visibleMessages]);
+  const orderedIds = useMemo(() => chronologicalMessages.map(message => message.id), [chronologicalMessages]);
+  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
     enabled: !!conversationId && detailReadable && chatReadIsUsable(messages), hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
     isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
     fetchOlder: async () => {
@@ -170,6 +172,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     },
   });
   const messagesReadable = chatReadIsUsable(messages);
+  useChatDiagnosticTrace('COACHING', { rows: visibleMessages.length, pages: messages.data?.pages.length, fetching: detail.isFetching || messages.isFetching, pending: detail.isPending || messages.isPending, error: detail.isError || messages.isError, readable: detailReadable && messagesReadable });
   const targetStudent = conversationId ? detail.data?.studentId : studentId;
   const relations = useChatRelationships(actor, role);
   const peer = detail.data && detailReadable ? conversationRelationship(detail.data, relations.isError ? [] : relations.data ?? [], actor, role) : !conversationId && !relations.isError ? relations.data?.find(row => row.studentId === studentId && row.status === 'ACTIVE' && (role !== 'TRAINER' || row.trainerId === actor)) : undefined;
@@ -390,8 +393,8 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       {detail.isPending && conversationId || messages.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
       {detail.isError && !detailReadable || messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <CoachingState title="Không thể tải hội thoại" message={errorText(detail.error ?? messages.error)} onRetry={() => { void detail.refetch(); void messages.refetch(); }} /> : null}
       {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
-      {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: message.contentKind === 'PLAN' ? 0 : 12, borderRadius: 16, backgroundColor: message.contentKind ? 'transparent' : message.senderId === actor ? theme.primary : theme.brandSoft }} details={<>
-        <Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: message.senderId === actor && !message.contentKind ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+      {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: message.contentKind === 'PLAN' ? 0 : 12, borderRadius: 16, backgroundColor: message.contentKind ? 'transparent' : message.senderId === actor ? theme.primary : theme.brandSoft }} details={<>
+        <Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: theme.textSecondary }}>{messageStatus[message.status]}</Text>
         {message.senderId !== actor && !message.readAt ? <AppButton isDark={false} label="Đánh dấu đã đọc" variant="secondary" onPress={() => { if (isLive()) receipt.mutate({ id: message.id, kind: 'READ', scope }); }} /> : null}
       </>}>
         {!message.contentKind ? <Text style={{ ...typography.bodySmall, color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body || (message.attachmentId ? 'Tệp đính kèm · mở trong lịch sử' : 'Tài nguyên được chia sẻ · mở trong lịch sử')}</Text> : null}
@@ -429,8 +432,8 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <CoachingState title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
     {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     {conversationId && detail.data && !detail.data.sendAllowed ? <CoachingState title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[messenger.bubble, message.senderId === actor && messenger.mine, message.contentKind && messenger.contentBubble]} details={<>
-      <Text style={[styles.label, { ...typography.caption, color: message.senderId === actor && !message.contentKind ? theme.textOnPrimary : theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
+    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[messenger.bubble, message.senderId === actor && messenger.mine, message.contentKind && messenger.contentBubble]} details={<>
+      <Text style={[styles.label, { ...typography.caption, color: theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
       {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
     </>}>
       {!message.contentKind ? <Text style={[styles.body, { color: message.senderId === actor ? theme.textOnPrimary : theme.textPrimary }]}>{message.body}</Text> : null}

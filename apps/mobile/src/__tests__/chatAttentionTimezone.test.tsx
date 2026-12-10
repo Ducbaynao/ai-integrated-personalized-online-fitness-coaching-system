@@ -141,9 +141,12 @@ async function settle() {
 }
 function revealMessageTimes(tree: renderer.ReactTestRenderer) {
   renderer.act(() => {
+    const toggled = new Set<string>();
     tree.root.findAll(node => typeof node.props.testID === 'string'
       && node.props.testID.startsWith('message-bubble-')
-      && typeof node.props.onPress === 'function').forEach(node => node.props.onPress());
+      && typeof node.props.onPress === 'function').forEach(node => {
+        if (!toggled.has(node.props.testID)) { toggled.add(node.props.testID); node.props.onPress(); }
+      });
   });
 }
 function unmountAll() {

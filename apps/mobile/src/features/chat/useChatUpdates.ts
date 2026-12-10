@@ -1,3 +1,4 @@
+import { emitChatDiagnostic } from './chatDiagnostics';
 import { AppState, Platform } from 'react-native';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useEffect, useState } from 'react';
@@ -43,6 +44,7 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
       const currentLive = () => live() && socket === current;
       socket.onopen = () => {
         if (!currentLive()) return;
+        emitChatDiagnostic('SOCKET_OPEN');
         socket?.send(JSON.stringify(conversationId
           ? { type: 'SUBSCRIBE', conversationId } : { type: 'SUBSCRIBE_INBOX' }));
         void cache.invalidateQueries({ queryKey: ['chat', actor, role] });
@@ -65,6 +67,7 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
         } catch { /* An invalid hint cannot become authoritative data. */ }
       };
       socket.onclose = event => {
+        emitChatDiagnostic('SOCKET_CLOSE', { closeCode: event.code });
         if (socket !== current) return;
         socket = null;
         clearPresence();
