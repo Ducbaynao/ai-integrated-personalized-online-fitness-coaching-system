@@ -1,3 +1,4 @@
+import { OlderMessagesStatus } from './OlderMessagesStatus';
 import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
@@ -159,7 +160,11 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     return [...new Map(flat.map(item => [item.id, item])).values()];
   }, [messages.data]);
   const orderedIds = useMemo(() => [...visibleMessages].reverse().map(message => message.id), [visibleMessages]);
-  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, markLoadingOlder } = useChatScroll(orderedIds);
+  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
+    enabled: !!conversationId && detailReadable && chatReadIsUsable(messages), hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
+    isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
+    fetchOlder: () => messages.fetchNextPage({ cancelRefetch: false }),
+  });
   const messagesReadable = chatReadIsUsable(messages);
   const targetStudent = conversationId ? detail.data?.studentId : studentId;
   const relations = useChatRelationships(actor, role);
@@ -373,11 +378,15 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   if (coachName) return <View style={{ flex: 1, minHeight: 0, backgroundColor: theme.canvas }}>
     <AppButton label="Chi tiết cuộc trò chuyện" icon="info" variant="ghost" disabled={!conversationId || detail.isError} onPress={() => setInfo(true)} />{info && conversationId && detail.data && detailReadable ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}
     <View style={messenger.messagesWrap}>
-    <ScrollView ref={scrollRef} testID="coach-chat-messages" onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} style={historyScrollStyle} maintainVisibleContentPosition={maintainVisibleContentPosition} testID="coach-chat-messages" onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}
+        errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
+        retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
+        retry={messages.isFetchNextPageError ? retryOlder : () => { void detail.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={detail.isFetching || messages.isFetching} />
       {detail.isPending && conversationId || messages.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
-      {detail.isError || messages.isError ? <CoachingState title="Không thể tải hội thoại" message={errorText(detail.error ?? messages.error)} onRetry={() => { void detail.refetch(); void messages.refetch(); }} /> : null}
+      {detail.isError && !detailReadable || messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <CoachingState title="Không thể tải hội thoại" message={errorText(detail.error ?? messages.error)} onRetry={() => { void detail.refetch(); void messages.refetch(); }} /> : null}
       {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
-      {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: message.contentKind === 'PLAN' ? 0 : 12, borderRadius: 16, backgroundColor: message.contentKind ? 'transparent' : message.senderId === actor ? theme.primary : theme.brandSoft }} details={<>
+      {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={{ alignSelf: message.senderId === actor ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: message.contentKind === 'PLAN' ? 0 : 12, borderRadius: 16, backgroundColor: message.contentKind ? 'transparent' : message.senderId === actor ? theme.primary : theme.brandSoft }} details={<>
         <Text style={{ ...typography.caption, fontSize: 11, marginTop: 6, color: message.senderId === actor && !message.contentKind ? '#FFFFFF' : '#746B80' }}>{formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
         {message.senderId !== actor && !message.readAt ? <AppButton isDark={false} label="Đánh dấu đã đọc" variant="secondary" onPress={() => { if (isLive()) receipt.mutate({ id: message.id, kind: 'READ', scope }); }} /> : null}
       </>}>
@@ -385,7 +394,6 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
         {card(message)}
         {photoCaption(message)}
       </MessageBubble>)}
-      {messages.hasNextPage ? <AppButton isDark={false} label="Tải tin cũ" variant="secondary" onPress={() => { markLoadingOlder(); void messages.fetchNextPage(); }} /> : null}
       {send.isError ? <Text accessibilityRole="alert" style={{ color: '#A72742' }}>{errorText(send.error)}</Text> : null}
       {detail.data && !detail.data.sendAllowed ? <Text>Hội thoại chỉ đọc. Lịch sử vẫn được giữ.</Text> : null}
     </ScrollView>
@@ -406,14 +414,18 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     <View style={messenger.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)} style={messenger.icon}><AppIcon name="back" color={theme.primary} /></Pressable><View style={messenger.peer}><View style={[messenger.avatar, { width: 38, height: 38 }]}><Text style={messenger.initials}>{participantInitials(peer?.counterparty.displayName ?? detail.data?.counterpartyName ?? '')}</Text></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={messenger.threadName}>{peer?.counterparty.displayName || detail.data?.counterpartyName || 'Hội thoại'}</Text><Text style={messenger.meta}>Huấn luyện{detail.data && !detail.data.sendAllowed ? ' · Chỉ đọc' : ''}</Text></View></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" disabled={!conversationId || detail.isError} onPress={() => setInfo(true)} style={messenger.icon}><AppIcon name="info" color={theme.primary} /></Pressable></View>
     {role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never)} /> : null}
     <View style={messenger.messagesWrap}>
-    <ScrollView ref={scrollRef} testID="chat-conversation" onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={{ flex: 1 }} contentContainerStyle={messenger.messageContent} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} maintainVisibleContentPosition={maintainVisibleContentPosition} testID="chat-conversation" onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={messenger.messageContent} keyboardShouldPersistTaps="handled">
+      <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}
+        errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
+        retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
+        retry={messages.isFetchNextPageError ? retryOlder : () => { void detail.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={detail.isFetching || messages.isFetching} />
     {detail.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
-    {detail.isError ? <CoachingState title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
+    {detail.isError && !detailReadable ? <CoachingState title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
     {messages.isPending && conversationId ? <CoachingState busy title="Đang tải tin nhắn" message="Vui lòng chờ." /> : null}
-    {messages.isError ? <CoachingState title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
+    {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <CoachingState title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
     {!conversationId ? <Text style={messenger.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     {conversationId && detail.data && !detail.data.sendAllowed ? <CoachingState title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[messenger.bubble, message.senderId === actor && messenger.mine, message.contentKind && messenger.contentBubble]} details={<>
+    {!concealed && detailReadable && messagesReadable && [...visibleMessages].reverse().map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[messenger.bubble, message.senderId === actor && messenger.mine, message.contentKind && messenger.contentBubble]} details={<>
       <Text style={[styles.label, { ...typography.caption, color: message.senderId === actor && !message.contentKind ? theme.textOnPrimary : theme.textSecondary }]}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {formatInstantVietnam(message.sentAt) ?? UNKNOWN_TIME_LABEL} · {messageStatus[message.status]}</Text>
       {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
     </>}>
@@ -428,7 +440,6 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
           onPress={() => router.push(`/chat/linked/${message.id}` as never)} />
         : <Text style={[styles.body, { color: theme.textSecondary }]}>Tài nguyên không còn khả dụng.</Text> : null}
     </MessageBubble>)}
-    {messages.hasNextPage && messagesReadable ? <CoachingButton label="Tải tin cũ" secondary onPress={() => { markLoadingOlder(); messages.fetchNextPage(); }} /> : null}
     {send.isError ? <CoachingState title="Chưa gửi được" message={errorText(send.error)} /> : null}
     {attachmentError ? <CoachingState title="Tệp đính kèm" message={attachmentError} /> : null}
     {sendFile.isError ? <CoachingState title="Chưa gửi được tệp" message={errorText(sendFile.error)} /> : null}

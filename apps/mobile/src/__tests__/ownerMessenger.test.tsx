@@ -1,16 +1,17 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MessengerScreen, SocialConversationScreen } from '@/features/chat/MessengerScreen';
 import { socialChatApi } from '@/services/socialChatApi';
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { View } from 'react-native';
 const mockPush=jest.fn(); const mockReplace=jest.fn();
 const mockCache={ invalidateQueries:jest.fn(async()=>{}), removeQueries:jest.fn() };
 const mockFriends=[{id:'ab',person:{id:'b',displayName:'Friend B'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1},{id:'ac',person:{id:'c',displayName:'Friend C'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1}];
 let mockOnline: string[] = [];
 let mockRows: object[] = [];
+let mockHasOlder = false;
+const mockFetchOlder = jest.fn(async()=>{});
 let mockPermission = { granted: true, canAskAgain: true };
 const mockRequestPermission = jest.fn(async () => ({ granted: false }));
 const mockCameraView = (props: object) => <View {...props} />;
@@ -23,11 +24,11 @@ jest.mock('expo-image-picker',()=>({launchImageLibraryAsync:jest.fn()}));
 jest.mock('@tanstack/react-query',()=>({
  useQueryClient:()=>mockCache,
  useQuery:({queryKey}:{queryKey:string[]})=>queryKey.at(-1)==='connections'?{data:mockFriends}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
- useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:[{items:queryKey[0]==='social'?mockRows:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
+ useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pageParams:[null],pages:[{items:queryKey[0]==='social'?mockRows:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:mockHasOlder,isFetching:false,isFetchingNextPage:false,isFetchNextPageError:false,fetchNextPage:mockFetchOlder,refetch:jest.fn()})
 }));
 jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),resolve:jest.fn(),request:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
 let tree:renderer.ReactTestRenderer;
-beforeEach(()=>{jest.clearAllMocks();mockRows=[];mockOnline=[];mockPermission={granted:true,canAskAgain:true};mockThread={data:{id:'thread',title:'Friend B',kind:'DIRECT',members:[],sendAllowed:true},isSuccess:true,isError:false,isPending:false,refetch:jest.fn()};});
+beforeEach(()=>{jest.clearAllMocks();mockRows=[];mockHasOlder=false;mockOnline=[];mockPermission={granted:true,canAskAgain:true};mockThread={data:{id:'thread',title:'Friend B',kind:'DIRECT',members:[],sendAllowed:true},isSuccess:true,isError:false,isPending:false,refetch:jest.fn()};});
 afterEach(()=>renderer.act(()=>tree?.unmount()));
 it('keeps the horizontal avatar strip alongside unmessaged friend cards',()=>{
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
@@ -150,4 +151,18 @@ it('empty composer can send a real like with one durable text command',async()=>
  (socialChatApi.send as jest.Mock).mockResolvedValue({id:'like'});renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
  await renderer.act(async()=>tree.root.findByProps({accessibilityLabel:'Gửi lượt thích',accessibilityRole:'button'}).props.onPress());
  expect(socialChatApi.send).toHaveBeenCalledWith('thread',expect.objectContaining({body:'👍',commandKey:expect.any(String)}),expect.any(Function));
+});
+
+it.each(['DIRECT','GROUP'])('automatically pages older %s conversation messages without a load button',async kind=>{
+ mockHasOlder=true;
+ mockThread.data={id:'thread',title:'Bạn tập',kind,members:[],sendAllowed:true};
+ mockRows=[{id:'visible',senderId:'a',body:'Tin đang đọc',sentAt:'2026-12-10T06:00:00Z'}];
+ renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
+ expect(tree.root.findAllByProps({label:'Tải tin cũ'})).toHaveLength(0);
+ const scroll=tree.root.find(n=>typeof n.props.onScroll==='function'&&n.props.scrollEventThrottle===16);
+ const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+ renderer.act(()=>{scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));scroll.props.onScroll(event(80));});
+ await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,300));});
+ expect(mockFetchOlder).toHaveBeenCalledTimes(1);
+ expect(mockFetchOlder).toHaveBeenCalledWith({cancelRefetch:false});
 });

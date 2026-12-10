@@ -1,3 +1,4 @@
+import { OlderMessagesStatus } from './OlderMessagesStatus';
 import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
@@ -224,7 +225,11 @@ function SocialConversationSession({ id }: { id: string }) {
   const messagesReadable = chatReadIsUsable(messages);
   const rows = useMemo(() => messagesReadable ? [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse() : [], [messages.data, messagesReadable]);
   const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
-  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, markLoadingOlder } = useChatScroll(orderedIds);
+  const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
+    enabled: threadReadable && messagesReadable, hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
+    isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
+    fetchOlder: () => messages.fetchNextPage({ cancelRefetch: false }),
+  });
   const target = {channel:'SOCIAL' as const,thread:id,live};
   const refreshContent = useCallback(() => {
     void cache.invalidateQueries({queryKey:['social',actor]});
@@ -237,11 +242,14 @@ function SocialConversationSession({ id }: { id: string }) {
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
   return <SafeAreaView style={s.screen}><KeyboardAvoidingView style={s.threadScreen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} online={threadReadable && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
-    {thread.isPending ? <ActivityIndicator color={c.primary} /> : thread.isError ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
-    {threadReadable ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
-      {messages.hasNextPage ? <AppButton label="Tải tin cũ" variant="ghost" loading={messages.isFetchingNextPage} onPress={() => { markLoadingOlder(); void messages.fetchNextPage(); }} /> : null}
-      {messages.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
-      {rows.map(message => <MessageBubble key={message.id} id={message.id} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
+    {thread.isPending ? <ActivityIndicator color={c.primary} /> : thread.isError && !threadReadable ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
+    {threadReadable ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} style={historyScrollStyle} maintainVisibleContentPosition={maintainVisibleContentPosition} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
+      <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || thread.isError && threadReadable || messages.isError && messagesReadable}
+        errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
+        retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
+        retry={messages.isFetchNextPageError ? retryOlder : () => { void thread.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={thread.isFetching || messages.isFetching} />
+      {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
+      {rows.map(message => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
         details={<Text style={[s.messageTime, message.senderId === actor && !message.contentKind && { color: '#FFFFFF' }]}>{formatInstantVietnam(message.sentAt) || '—'}{message.senderId === actor ? message.readCount ? ` · Đã đọc ${message.readCount}/${message.recipientCount}` : ' · Đã gửi' : ''}</Text>}>
         {thread.data?.kind === 'GROUP' && message.senderId !== actor ? <Text style={s.sender}>{message.senderName}</Text> : null}
         {!message.contentKind ? <Text selectable style={[s.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text> : null}

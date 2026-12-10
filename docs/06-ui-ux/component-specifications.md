@@ -1,5 +1,14 @@
 # Component Specifications
 
+## Hội thoại: lịch sử khi cuộn lên — owner10/12/2026
+
+Chat HLV (màn riêng/modal), chat cá nhân/nhóm tự tải trang cũ khi cuộn gần đầu;
+bỏ nút “Tải tin cũ”. Loading/retry nhỏ dùng một vị trí có chiều cao cố định ở đầu
+danh sách. Chống request trùng theo cursor, đợi background refetch hoàn tất, retry
+tường minh khi lỗi và dừng khi hết trang/mất quyền. Giữ đúng tin đang đọc khi chèn
+tin cũ, kể cả khi có tin mới đến đồng thời; không kéo xuống cuối hoặc reset
+draft/focus/sheet. Xem [triển khai và giới hạn nghiệm thu](../07-development/gymstar-chat-scroll-history-20261210.md).
+
 ## Coach workspace refresh — owner10/12/2026
 
 Coach stack routes use a shared 44px icon Back/Home header with a safe parent fallback for direct links, including loading/error/denied states. Home uses the normal router dispatch and retains existing draft-discard guards. The active coach workspace opts into compact AppCard/AppButton/NavigationAction variants; Student Home, Personal and Messages retain their own presentation. The relationship overview uses a profile-style identity card, concise primary tiles and disclosures for connection metadata/history. Do not collapse critical permission, source, uncertainty or confirmation explanations merely to reduce copy. See [scope, route audit and separate verification layers](../07-development/gymstar-coach-navigation-refresh-20261210.md).
