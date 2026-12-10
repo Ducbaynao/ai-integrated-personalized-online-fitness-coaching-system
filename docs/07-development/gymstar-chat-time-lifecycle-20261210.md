@@ -86,6 +86,11 @@ The first new time-interaction regression also failed against the old visible
 updates, highlight/centering, reduced motion/140ms option, exact2h, midnight,
 timezone/invalid instants, identical stamps, pagination seams, non-nested actions,
 concurrent prepend/incoming/inspection, draft/sheet, transient errors and denial.
+Final accessibility review preserves the plain message's text as its accessible
+name rather than overriding it with a generic time-action label. Toggle help is
+an accessibility hint; the separate media clock retains its explicit label/state.
+After this adjustment, the five affected suites pass57 tests and focused lint
+passes with zero warnings. These counts are not added to the196-test run.
 
 HTTP readiness rechecked: API18090 /actuator/health200; Metro18091 /status returns
 packager-status:running; current Wi-Fi192.168.1.6. Listening PIDs3560 (API) and

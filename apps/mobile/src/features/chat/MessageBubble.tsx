@@ -59,7 +59,10 @@ export function MessageBubble({ id, style, children, details, messageRef, intera
     <MessageSelectionContext.Provider value={expanded}>
       <View style={[s.line, { justifyContent: mine ? 'flex-end' : 'flex-start' }]}>
         {interactive && mine ? timeAction : null}
-        {interactive ? <View style={surface}>{children}</View> : <Pressable {...action} style={surface}>{children}</Pressable>}
+        {interactive ? <View style={surface}>{children}</View> : <Pressable {...action}
+          accessibilityLabel={undefined}
+          accessibilityHint="Bật hoặc tắt giờ gửi của tin nhắn"
+          style={surface}>{children}</Pressable>}
         {interactive && !mine ? timeAction : null}
       </View>
       {expanded ? <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 4 }}>{details}</View> : null}
