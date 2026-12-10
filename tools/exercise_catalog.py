@@ -50,6 +50,9 @@ def validate(directory: Path = DATASET) -> dict:
     paths, hashes, identities = set(), set(), set()
     count = total = 0
     for entry in entries:
+        assert entry['contentLocale'] == 'vi-VN' and entry['translationOrigin']
+        assert entry['sourceContent']['description'] and entry['description']
+        assert bool(entry['instructions']) == bool(entry['sourceContent']['instructions'])
         assert entry["equipment"] and isinstance(entry["primaryMuscles"], list) and entry["images"]
         assert entry["exerciseId"] not in identities
         identities.add(entry["exerciseId"])
@@ -78,6 +81,11 @@ def validate(directory: Path = DATASET) -> dict:
     assert count == manifest["imageCount"] and total == manifest["totalImageBytes"]
     assert next(x for x in entries if x["sourceId"] == 1620)["equipment"] == ["Dumbbell"]
     assert (directory / "ATTRIBUTION.md").is_file() and (directory / "LICENSE.md").is_file()
+    localized = json.loads((ROOT / 'apps/mobile/src/features/exercise/exerciseVietnamese.json').read_text(encoding='utf-8'))
+    for entry in entries:
+        translated = localized['curated-' + entry['key'].replace(':', '-')]
+        assert translated['source'] == entry['sourceContent']
+        assert translated['vi'] == {key: entry[key] for key in ('description', 'instructions')}
     return {"entries": len(entries), "images": count, "imageBytes": total, "version": manifest["version"], "validation": "PASS"}
 
 

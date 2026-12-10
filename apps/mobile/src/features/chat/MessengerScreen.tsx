@@ -1,3 +1,4 @@
+import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
 import { useChatScroll } from './useChatScroll';
@@ -219,7 +220,9 @@ function SocialConversationSession({ id }: { id: string }) {
   const online = useChatUpdates(actor, role) ?? []; const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false);
   const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
   const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: thread.isSuccess, gcTime: 0, refetchInterval: 15000 });
-  const rows = [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse();
+  const threadReadable = chatReadIsUsable(thread);
+  const messagesReadable = chatReadIsUsable(messages);
+  const rows = useMemo(() => messagesReadable ? [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse() : [], [messages.data, messagesReadable]);
   const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
   const { scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, markLoadingOlder } = useChatScroll(orderedIds);
   const target = {channel:'SOCIAL' as const,thread:id,live};
@@ -228,14 +231,14 @@ function SocialConversationSession({ id }: { id: string }) {
     if (live()) scrollToBottom(true);
   }, [cache, actor, live, scrollToBottom]);
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
-  useEffect(() => { if (thread.isSuccess && !thread.isError && lastIncoming && live()) void api.markRead(id, live).catch(() => {}); }, [lastIncoming, id, live, thread.isSuccess, thread.isError]);
+  useEffect(() => { if (thread.isSuccess && threadReadable && lastIncoming && live()) void api.markRead(id, live).catch(() => {}); }, [lastIncoming, id, live, thread.isSuccess, threadReadable]);
   const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
   return <SafeAreaView style={s.screen}><KeyboardAvoidingView style={s.threadScreen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} online={!thread.isError && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
+    <View style={s.threadHead}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={s.icon} onPress={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}><AppIcon name="back" color={c.primary} /></Pressable><Avatar name={thread.isError ? '?' : thread.data?.title || '?'} size={38} online={threadReadable && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))} /><View style={s.threadName}><Text numberOfLines={1} style={s.threadTitle}>{thread.isError ? 'Trò chuyện' : thread.data?.title || 'Trò chuyện'}</Text><Text style={s.threadSubtitle}>{thread.isError ? '' : thread.data?.kind === 'GROUP' ? `${thread.data.members.length} thành viên` : thread.data ? thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp' : ''}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={s.icon} disabled={!thread.data || thread.isError} onPress={() => setInfo(true)}><AppIcon name="info" color={c.primary} /></Pressable></View>
     {thread.isPending ? <ActivityIndicator color={c.primary} /> : thread.isError ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
-    {!thread.isError ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
+    {threadReadable ? <View style={s.messagesWrap}><ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={s.messages} keyboardShouldPersistTaps="handled">
       {messages.hasNextPage ? <AppButton label="Tải tin cũ" variant="ghost" loading={messages.isFetchingNextPage} onPress={() => { markLoadingOlder(); void messages.fetchNextPage(); }} /> : null}
       {messages.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
       {rows.map(message => <MessageBubble key={message.id} id={message.id} interactive={Boolean(message.contentKind)} style={[s.bubble, message.senderId === actor ? s.mine : s.theirs, message.contentKind && s.contentBubble]}
@@ -264,12 +267,12 @@ function SocialConversationSession({ id }: { id: string }) {
       ) : null}
     </View> : <View style={s.grow} />}
     <ActionNotice action={action} />
-    {thread.data?.sendAllowed && !thread.isError ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
+    {thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
       onInsertEmoji={(value) => setText(old => old + value)}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
         onEmoji={() => undefined} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
       : thread.data ? <Text style={s.emptyText}>Hiện chưa thể gửi tin. Kiểm tra kết nối bạn bè.</Text> : null}
-    {info && thread.data && !thread.isError ? <ConversationDetails target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp'} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
+    {info && thread.data && threadReadable ? <ConversationDetails target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp'} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
   </KeyboardAvoidingView></SafeAreaView>;
 }
 function Avatar({ name, size = 46, online = false }: { name: string; size?: number; online?: boolean }) { return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2}]}><Text style={[s.initials, size >= 64 && { fontSize: 24 }]}>{name.trim().split(/\s+/).slice(-2).map(word => word[0] ?? '').join('').toUpperCase() || '?'}</Text>{online ? <View testID="messenger-online" accessible accessibilityLabel="Đang hoạt động" style={[s.onlineDot, size >= 64 && s.onlineDotLarge]} /> : null}</View>; }

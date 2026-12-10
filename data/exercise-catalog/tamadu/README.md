@@ -6,6 +6,15 @@ JPEG images total **4,119,030 bytes (3.93 MiB)**: 75 Tamadu adaptations and 4
 separately licensed supplemental files. No network download is needed to import.
 Original source data/AI illustrations are not professional technique certification.
 
+The `2026-12-10.vi.1` revision translates descriptions and available instructions
+into Vietnamese; English official names and equipment identities remain stable.
+Each entry retains its exact previous prose in `sourceContent` and its translation
+origin. Source snapshots remain unchanged. Mobile uses an exact-source fallback
+for existing imports, plus Vietnamese display labels, without replacing Admin edits.
+The explicit bootstrap updates only receipt-owned, unmodified records; rerun and
+Admin-override safeguards remain in force. UI attribution is available through the
+exercise header information action rather than repeated below the gallery.
+
 `manifest.json` pins version, whole research-source hashes, selected dataset hash
 and totals. `exercises.json` records stable source keys, deterministic Exercise
 and default Variation UUIDs, original names, equipment, browsing group, source

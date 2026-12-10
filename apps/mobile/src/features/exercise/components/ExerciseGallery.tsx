@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExerciseDetail } from '@/types/exercise';
 import { ExerciseImage } from './ExerciseImage';
@@ -25,16 +25,9 @@ export function ExerciseGallery({ detail }: { detail: ExerciseDetail }) {
     <Pressable accessibilityRole="button" accessibilityLabel="Ảnh tiếp theo" disabled={index >= images.length - 1}
       onPress={() => setIndex(value => Math.min(images.length - 1, value + 1))} style={styles.button}><Text style={styles.link}>Tiếp ›</Text></Pressable>
   </View>;
-  const supplemental = ['curated-tamadu-1689', 'curated-tamadu-1185', 'curated-gymstar-incline-treadmill-walking'].includes(detail.code);
   return <View testID="exercise-detail-media" style={styles.gallery}>
     <Pressable accessibilityRole="button" accessibilityLabel="Xem ảnh lớn" onPress={() => { setZoomed(false); setExpanded(true); }}>{!expanded && frame()}</Pressable>
     {controls}
-    <Text style={styles.credit}>{supplemental
-      ? detail.code === 'curated-tamadu-1689' ? 'Dữ liệu: Tamadu/wger · CC BY-SA 4.0. Ảnh: chỉnh vị trí pulley bằng AI từ Nitin Raturi · CC BY 4.0; đã đổi kích thước/định dạng.' : 'Ảnh: Open Exercise Illustrations · CC0. Ảnh AI minh họa. Đã đổi kích thước/định dạng.'
-      : detail.code.startsWith('curated-') ? 'Dữ liệu/ảnh: Tamadu, dựa trên wger · CC BY-SA 4.0. Đã chọn lọc, đổi kích thước/định dạng.' : 'Ảnh hướng dẫn từ thư viện bài tập.'}</Text>
-    {detail.code.startsWith('curated-') && <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(
-      supplemental ? detail.code === 'curated-tamadu-1689' ? 'https://fitness.raturi.in/exercises/cable-fly/' : 'https://github.com/MarvinNazari/exercise-images' : 'https://tamadu.app/en/use-the-exercise-data/')} style={styles.button}>
-      <Text style={styles.link}>Nguồn ảnh và giấy phép</Text></Pressable>}
     <Modal visible={expanded} onRequestClose={() => setExpanded(false)} animationType="slide">
       <SafeAreaView style={styles.modal}>
         <Pressable accessibilityRole="button" accessibilityLabel="Đóng ảnh lớn" onPress={() => setExpanded(false)} style={styles.button}><Text style={styles.link}>Đóng</Text></Pressable>
@@ -55,5 +48,4 @@ const styles = StyleSheet.create({
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center' },
   link: { color: '#7055DB', fontSize: 14 }, title: { color: '#25223A', fontSize: 18, fontWeight: '700' },
-  credit: { color: '#777488', fontSize: 12, paddingHorizontal: 8 },
 });

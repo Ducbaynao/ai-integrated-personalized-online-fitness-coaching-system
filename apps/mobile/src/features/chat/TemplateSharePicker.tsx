@@ -53,7 +53,7 @@ export function TemplateSharePicker({ target, recipient, timezone, done, onSendi
       if (live()) done();
     } catch (e) {
       if (live()) {
-        const definitive = e instanceof ApiError && e.status >= 400 && e.status < 500;
+        const definitive = e instanceof ApiError && e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status);
         setUncertain(!definitive);
         if (e instanceof ApiError && [404, 409].includes(e.status)) {
           setPreview(null); void query.refetch();

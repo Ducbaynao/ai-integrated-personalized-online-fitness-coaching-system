@@ -45,3 +45,33 @@ it('renders a saved template snapshot without reading the owner library',()=>{
  expect(tree.root.findAllByProps({testID:'shared-template-day-30'}).length).toBeGreaterThan(0);
  expect(monthlyPlannerApi.templates).not.toHaveBeenCalled();
 });
+
+it('returns to the library repeatedly without closing the share flow or losing the recipient', async () => {
+ await mount();
+ for (let i = 0; i < 4; i++) {
+  await press(template.name);
+  await press('Chọn giáo án khác');
+  expect(tree.root.findAllByProps({label:template.name}).length).toBeGreaterThan(0);
+  expect(done).not.toHaveBeenCalled();
+ }
+ await press(template.name); await press('Gửi lịch'); expect(done).toHaveBeenCalledTimes(1);
+});
+it.each([false, true])('preserves list/preview through 60 seconds of background refresh (preview=%s)', async preview => {
+ await mount(); if (preview) await press(template.name);
+ jest.useFakeTimers();
+ try {
+  const timer = setInterval(() => { void cache.invalidateQueries({queryKey:['chat-share-templates']}); }, 15000);
+  for (let i=0;i<4;i++) await act(async()=>{await jest.advanceTimersByTimeAsync(15000);});
+  clearInterval(timer);
+  expect(tree.root.findAllByProps({label:preview?'Gửi lịch':template.name}).length).toBeGreaterThan(0);
+  expect(done).not.toHaveBeenCalled();
+ } finally { jest.useRealTimers(); }
+});
+
+it.each([0, 408, 429, 503])('keeps the frozen payload and command when a send outcome is uncertain (%i)', async status => {
+ await mount(); await press(template.name);
+ (contentApi.share as jest.Mock).mockRejectedValueOnce(new ApiError(status,'temporary'));
+ await press('Gửi lịch'); const first=(contentApi.share as jest.Mock).mock.calls[0];
+ expect(tree.root.findAllByProps({label:'Chọn giáo án khác'})).toHaveLength(0);
+ await press('Thử gửi lại'); expect((contentApi.share as jest.Mock).mock.calls[1].slice(1)).toEqual(first.slice(1));
+});

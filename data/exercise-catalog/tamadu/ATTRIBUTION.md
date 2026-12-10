@@ -1,5 +1,11 @@
 # Exercise data and images
 
+Revision 2026-12-10: GymStar editorial Vietnamese translations of descriptions and
+available instructions, distributed under the same CC BY-SA 4.0 terms as their
+Tamadu/wger source. Exact prior text is retained as `sourceContent` in exercises.json;
+selected upstream snapshots remain unchanged. English official names are retained.
+No new technique instructions were added where the source had none.
+
 Exercise data: [Tamadu](https://tamadu.app/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), based on [wger.de](https://wger.de/) (CC BY-SA 4.0).
 
 Terms checked at https://tamadu.app/en/use-the-exercise-data/ on 2026-12-09.

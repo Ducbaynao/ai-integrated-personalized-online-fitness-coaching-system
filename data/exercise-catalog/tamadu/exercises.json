@@ -9,8 +9,8 @@
       "Bench"
     ],
     "group": "chest",
-    "description": "The barbell bench press is the classic compound exercise for the chest. It works the pecs and also strengthens the front delts and triceps – one of the best exercises for upper-body pressing strength.",
-    "instructions": "Lie flat on the bench with your eyes under the bar. Feet planted firmly, a slight natural arch in your lower back, shoulder blades squeezed together and pulled down. Grip the bar slightly wider than shoulder-width.\nLift the bar off the rack and balance it over your chest.\nLower it under control to mid-chest, elbows at about 45–75° to your body.\nLet the bar briefly touch your chest (without bouncing).\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up.",
+    "description": "Đẩy ngực với tạ đòn là bài tập đa khớp cho cơ ngực, đồng thời huy động vai trước và cơ tam đầu, giúp phát triển sức mạnh đẩy của thân trên.",
+    "instructions": "Nằm ngửa trên ghế, mắt ở dưới thanh đòn. Đặt chắc hai bàn chân, giữ độ cong tự nhiên nhẹ ở thắt lưng, thu hai bả vai về sau và xuống dưới. Nắm đòn rộng hơn vai một chút.\nNhấc đòn khỏi giá và giữ ổn định phía trên ngực.\nHạ đòn có kiểm soát xuống giữa ngực, khuỷu tay tạo góc khoảng 45–75° với thân người.\nĐể đòn chạm nhẹ ngực, không nảy đòn.\nĐẩy đòn lên đến khi tay gần duỗi thẳng.\nHít vào khi hạ đòn, thở ra khi đẩy lên.",
     "images": [
       {
         "order": 0,
@@ -65,7 +65,13 @@
     ],
     "originalName": "Bench press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The barbell bench press is the classic compound exercise for the chest. It works the pecs and also strengthens the front delts and triceps – one of the best exercises for upper-body pressing strength.",
+      "instructions": "Lie flat on the bench with your eyes under the bar. Feet planted firmly, a slight natural arch in your lower back, shoulder blades squeezed together and pulled down. Grip the bar slightly wider than shoulder-width.\nLift the bar off the rack and balance it over your chest.\nLower it under control to mid-chest, elbows at about 45–75° to your body.\nLet the bar briefly touch your chest (without bouncing).\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:75",
@@ -77,8 +83,8 @@
       "Dumbbell"
     ],
     "group": "chest",
-    "description": "The dumbbell bench press trains your chest through a greater range of motion than the barbell and works each side separately – this evens out strength imbalances and challenges the stabilizing muscles more.",
-    "instructions": "Lie flat on the bench with a dumbbell in each hand at chest level, palms facing forward. Feet planted firmly, shoulder blades pulled together.\nPress the dumbbells up over your chest until your arms are almost straight.\nLower them under control until they are roughly at chest level and you feel a stretch.\nPress powerfully back up out of the stretch.\nDon't clank the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up.",
+    "description": "Đẩy ngực với tạ đơn cho phép biên độ chuyển động lớn hơn tạ đòn. Hai bên vận động độc lập, giúp cân bằng sức mạnh và huy động nhiều hơn các cơ giữ ổn định.",
+    "instructions": "Nằm ngửa trên ghế, mỗi tay giữ một tạ đơn ngang ngực, lòng bàn tay hướng về phía chân. Đặt chắc hai bàn chân và thu hai bả vai.\nĐẩy tạ lên phía trên ngực đến khi tay gần duỗi thẳng.\nHạ tạ có kiểm soát về ngang ngực, đến khi cảm thấy cơ ngực được kéo giãn.\nĐẩy tạ trở lên từ vị trí này.\nKhông để hai quả tạ va vào nhau ở trên cùng.\nHít vào khi hạ tạ, thở ra khi đẩy lên.",
     "images": [
       {
         "order": 0,
@@ -133,7 +139,13 @@
     ],
     "originalName": "Bench press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The dumbbell bench press trains your chest through a greater range of motion than the barbell and works each side separately – this evens out strength imbalances and challenges the stabilizing muscles more.",
+      "instructions": "Lie flat on the bench with a dumbbell in each hand at chest level, palms facing forward. Feet planted firmly, shoulder blades pulled together.\nPress the dumbbells up over your chest until your arms are almost straight.\nLower them under control until they are roughly at chest level and you feel a stretch.\nPress powerfully back up out of the stretch.\nDon't clank the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:538",
@@ -145,8 +157,8 @@
       "Incline bench"
     ],
     "group": "chest",
-    "description": "The barbell incline bench press specifically targets the upper chest. The inclined bench shifts the load upward and also works the front delts and triceps.",
-    "instructions": "Lie on an incline bench set to about 30–45°, eyes under the bar. Feet planted, shoulder blades squeezed together, grip slightly wider than shoulder-width.\nUnrack the bar and stabilize it over your upper chest.\nLower it under control to your upper chest / collarbone area.\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up.",
+    "description": "Đẩy ngực trên ghế dốc với tạ đòn tập trung vào phần ngực trên, đồng thời huy động vai trước và cơ tam đầu.",
+    "instructions": "Chỉnh ghế dốc khoảng 30–45°, nằm sao cho mắt ở dưới đòn. Đặt chắc hai bàn chân, thu hai bả vai, nắm đòn rộng hơn vai một chút.\nNhấc đòn khỏi giá và giữ ổn định phía trên ngực trên.\nHạ đòn có kiểm soát về vùng ngực trên, gần xương đòn.\nĐẩy đòn lên đến khi tay gần duỗi thẳng.\nHít vào khi hạ đòn, thở ra khi đẩy lên.",
     "images": [
       {
         "order": 0,
@@ -201,7 +213,13 @@
     ],
     "originalName": "Incline bench press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The barbell incline bench press specifically targets the upper chest. The inclined bench shifts the load upward and also works the front delts and triceps.",
+      "instructions": "Lie on an incline bench set to about 30–45°, eyes under the bar. Feet planted, shoulder blades squeezed together, grip slightly wider than shoulder-width.\nUnrack the bar and stabilize it over your upper chest.\nLower it under control to your upper chest / collarbone area.\nPress up powerfully until your arms are almost straight.\nInhale as you lower the bar, exhale as you press up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:537",
@@ -213,8 +231,8 @@
       "Incline bench"
     ],
     "group": "chest",
-    "description": "The dumbbell incline bench press emphasizes your upper chest and allows a greater range of motion than the barbell. Each side works independently, evening out strength imbalances.",
-    "instructions": "Lie on a bench set to ~30–45°, a dumbbell in each hand at upper-chest level, shoulder blades together, feet planted.\nPress the dumbbells up over your upper chest until your arms are almost straight.\nLower under control until you feel a stretch in your upper chest.\nPress back up out of the stretch without clanking the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up.",
+    "description": "Đẩy tạ đơn trên ghế dốc tập trung vào ngực trên và cho biên độ chuyển động lớn hơn tạ đòn. Hai bên làm việc độc lập, giúp cân bằng sức mạnh.",
+    "instructions": "Nằm trên ghế dốc khoảng 30–45°, mỗi tay giữ một tạ đơn ngang ngực trên. Thu hai bả vai và đặt chắc hai bàn chân.\nĐẩy tạ lên phía trên ngực trên đến khi tay gần duỗi thẳng.\nHạ tạ có kiểm soát đến khi cảm thấy ngực trên được kéo giãn.\nĐẩy tạ trở lên, không để hai quả tạ va vào nhau.\nHít vào khi hạ tạ, thở ra khi đẩy lên.",
     "images": [
       {
         "order": 0,
@@ -269,7 +287,13 @@
     ],
     "originalName": "Incline bench press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The dumbbell incline bench press emphasizes your upper chest and allows a greater range of motion than the barbell. Each side works independently, evening out strength imbalances.",
+      "instructions": "Lie on a bench set to ~30–45°, a dumbbell in each hand at upper-chest level, shoulder blades together, feet planted.\nPress the dumbbells up over your upper chest until your arms are almost straight.\nLower under control until you feel a stretch in your upper chest.\nPress back up out of the stretch without clanking the dumbbells together at the top.\nBreathe in as you lower, breathe out as you press up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:129",
@@ -280,8 +304,8 @@
       "Machine"
     ],
     "group": "chest",
-    "description": "The machine chest press is the guided basic version of the bench press. It works the chest, front delts and triceps and, thanks to the stable guidance, is especially suitable for beginners.",
-    "instructions": "Sit upright or slightly reclined in the machine (or lie on the bench), handles at mid-chest height, shoulder blades squeezed together.\nPress the handles forward/up under control until your arms are almost straight.\nSlowly bring them back until you feel a slight stretch in your chest.\nPress out again without momentum.\nExhale as you press, inhale as you return.",
+    "description": "Đẩy ngực trên máy sử dụng quỹ đạo dẫn hướng để tập cơ ngực, vai trước và cơ tam đầu. Quỹ đạo ổn định giúp người mới dễ làm quen với động tác.",
+    "instructions": "Ngồi thẳng hoặc hơi ngả theo thiết kế máy, hoặc nằm trên ghế của máy. Đặt tay cầm ngang giữa ngực và thu hai bả vai.\nĐẩy tay cầm ra trước hoặc lên trên theo quỹ đạo máy đến khi tay gần duỗi thẳng.\nĐưa tay cầm trở về chậm, đến khi cảm thấy ngực được kéo giãn nhẹ.\nTiếp tục đẩy, không lấy đà.\nThở ra khi đẩy, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -336,7 +360,13 @@
     ],
     "originalName": "Chest press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The machine chest press is the guided basic version of the bench press. It works the chest, front delts and triceps and, thanks to the stable guidance, is especially suitable for beginners.",
+      "instructions": "Sit upright or slightly reclined in the machine (or lie on the bench), handles at mid-chest height, shoulder blades squeezed together.\nPress the handles forward/up under control until your arms are almost straight.\nSlowly bring them back until you feel a slight stretch in your chest.\nPress out again without momentum.\nExhale as you press, inhale as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:135",
@@ -347,8 +377,8 @@
       "Machine"
     ],
     "group": "chest",
-    "description": "The machine fly (pec deck) isolates the pecs in a guided arc – ideal for bringing the chest together in a targeted, safe way.",
-    "instructions": "Sit in the machine with your back against the pad, upper arms at shoulder height against the pads/handles, elbows slightly bent, shoulder blades squeezed together.\nBring your arms together in front of your chest until the pads/handles almost touch.\nBriefly squeeze your chest in the middle.\nOpen again under control until you feel a stretch in your chest.\nExhale as you bring your arms together, inhale as you open.",
+    "description": "Ép ngực trên máy tập trung vào cơ ngực theo một cung chuyển động có dẫn hướng.",
+    "instructions": "Ngồi tựa lưng vào đệm, đặt cánh tay trên ngang vai vào đệm hoặc tay cầm. Hơi gập khuỷu tay và thu hai bả vai.\nKhép hai tay về trước ngực đến khi đệm hoặc tay cầm gần chạm nhau.\nSiết cơ ngực ngắn ở giữa.\nMở tay có kiểm soát đến khi cảm thấy cơ ngực được kéo giãn.\nThở ra khi khép tay, hít vào khi mở tay.",
     "images": [
       {
         "order": 0,
@@ -399,7 +429,13 @@
     ],
     "originalName": "Fly",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The machine fly (pec deck) isolates the pecs in a guided arc – ideal for bringing the chest together in a targeted, safe way.",
+      "instructions": "Sit in the machine with your back against the pad, upper arms at shoulder height against the pads/handles, elbows slightly bent, shoulder blades squeezed together.\nBring your arms together in front of your chest until the pads/handles almost touch.\nBriefly squeeze your chest in the middle.\nOpen again under control until you feel a stretch in your chest.\nExhale as you bring your arms together, inhale as you open."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:355",
@@ -410,8 +446,8 @@
       "Cable"
     ],
     "group": "back",
-    "description": "Lat pulldown: on the lat pulldown machine, pull the bar from overhead down to your upper chest – the guided, easy-to-adjust alternative to pull-ups for your lats.",
-    "instructions": "Sit at the machine with your thighs secured under the pads, grip the bar overhand slightly wider than shoulder-width, arms straight overhead, torso upright to slightly leaning back.\nFirst pull your shoulder blades down, then pull the bar to your upper chest (elbows down and back).\nAt the bottom, squeeze your shoulder blades together and tighten your back.\nReturn under control until your arms are almost fully extended.\nBreathe out as you pull, breathe in as you return.",
+    "description": "Kéo xô trên máy là động tác kéo thanh từ trên đầu xuống ngực trên. Đây là lựa chọn thay cho kéo xà, dễ điều chỉnh mức kháng lực để tập cơ xô.",
+    "instructions": "Ngồi vào máy, cố định đùi dưới đệm. Nắm thanh bằng tay sấp, rộng hơn vai một chút; duỗi tay trên đầu, giữ thân thẳng hoặc hơi ngả sau.\nHạ bả vai trước, sau đó kéo thanh về ngực trên, đưa khuỷu tay xuống và ra sau.\nỞ cuối động tác, thu hai bả vai và siết cơ lưng.\nĐưa thanh trở lên có kiểm soát đến khi tay gần duỗi hết.\nThở ra khi kéo xuống, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -470,7 +506,13 @@
     ],
     "originalName": "Lat pulldown",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Lat pulldown: on the lat pulldown machine, pull the bar from overhead down to your upper chest – the guided, easy-to-adjust alternative to pull-ups for your lats.",
+      "instructions": "Sit at the machine with your thighs secured under the pads, grip the bar overhand slightly wider than shoulder-width, arms straight overhead, torso upright to slightly leaning back.\nFirst pull your shoulder blades down, then pull the bar to your upper chest (elbows down and back).\nAt the bottom, squeeze your shoulder blades together and tighten your back.\nReturn under control until your arms are almost fully extended.\nBreathe out as you pull, breathe in as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1117",
@@ -481,8 +523,8 @@
       "Cable"
     ],
     "group": "back",
-    "description": "Row, seated, on the cable (seated cable row): on the low cable, you pull the handle to your belly while seated. One of the best exercises for a thick back, with constant tension.",
-    "instructions": "Sit at the seated cable row with your feet on the footrests, knees slightly bent, grab the handle (e.g. a straight bar), arms straight, upper body upright.\nPull the handle to your belly, elbows back, upper body staying upright.\nSqueeze your shoulder blades together and tense your back.\nReturn under control until your arms are almost straight (a slight forward stretch is fine).\nExhale as you pull, inhale as you return.",
+    "description": "Ngồi kéo cáp thấp đưa tay cầm về bụng trong khi thân người giữ thẳng. Dây cáp duy trì lực kéo liên tục để tập cơ lưng.",
+    "instructions": "Ngồi trước cáp thấp, đặt chân lên bệ, hơi gập gối. Nắm tay cầm, chẳng hạn thanh thẳng, duỗi tay và giữ thân trên thẳng.\nKéo tay cầm về bụng, đưa khuỷu tay ra sau và giữ thân trên thẳng.\nThu hai bả vai, siết cơ lưng.\nDuỗi tay trở lại có kiểm soát; có thể vươn nhẹ về trước để kéo giãn.\nThở ra khi kéo, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -541,7 +583,13 @@
     ],
     "originalName": "Row, seated",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Row, seated, on the cable (seated cable row): on the low cable, you pull the handle to your belly while seated. One of the best exercises for a thick back, with constant tension.",
+      "instructions": "Sit at the seated cable row with your feet on the footrests, knees slightly bent, grab the handle (e.g. a straight bar), arms straight, upper body upright.\nPull the handle to your belly, elbows back, upper body staying upright.\nSqueeze your shoulder blades together and tense your back.\nReturn under control until your arms are almost straight (a slight forward stretch is fine).\nExhale as you pull, inhale as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:310",
@@ -553,8 +601,8 @@
       "Incline bench"
     ],
     "group": "back",
-    "description": "Chest-supported row (incline dumbbell row): row with your chest supported on an incline bench – the support eliminates any momentum and cleanly isolates your back.",
-    "instructions": "Lie chest-down on an incline bench set to ~30–45° (stomach down), dumbbells hanging with straight arms.\nPull the dumbbells to your torso, elbows moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower.",
+    "description": "Kéo tạ đơn với ngực tựa ghế dốc giúp hạn chế lấy đà và tập trung vào cơ lưng.",
+    "instructions": "Nằm sấp, tựa ngực lên ghế dốc khoảng 30–45°. Hai tay duỗi xuống, mỗi tay giữ một tạ đơn.\nKéo tạ về hai bên thân, đưa khuỷu tay ra sau.\nThu hai bả vai ở trên cùng.\nHạ tạ có kiểm soát.\nThở ra khi kéo, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -613,7 +661,13 @@
     ],
     "originalName": "Chest-supported row",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Chest-supported row (incline dumbbell row): row with your chest supported on an incline bench – the support eliminates any momentum and cleanly isolates your back.",
+      "instructions": "Lie chest-down on an incline bench set to ~30–45° (stomach down), dumbbells hanging with straight arms.\nPull the dumbbells to your torso, elbows moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:81",
@@ -625,8 +679,8 @@
       "Dumbbell"
     ],
     "group": "back",
-    "description": "Row, one-arm (one-arm dumbbell row): a dumbbell row that works each side individually, allows a large range of motion and targets the lats.",
-    "instructions": "Hinged forward at the hips (back straight, optionally one hand/knee supported on a bench), the dumbbell hanging with your arm straight.\nPull the dumbbell to your lower ribs/hip, elbow close to your body and moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower.",
+    "description": "Kéo tạ đơn một tay tập riêng từng bên, cho biên độ vận động lớn và tập trung vào cơ xô.",
+    "instructions": "Gập người từ hông, giữ lưng thẳng. Có thể chống một tay và một gối lên ghế. Tay còn lại cầm tạ, duỗi xuống.\nKéo tạ về vùng sườn dưới hoặc hông, giữ khuỷu tay sát thân và đưa ra sau.\nThu bả vai ở trên cùng.\nHạ tạ có kiểm soát.\nThở ra khi kéo, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -685,7 +739,13 @@
     ],
     "originalName": "Row, one-arm",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Row, one-arm (one-arm dumbbell row): a dumbbell row that works each side individually, allows a large range of motion and targets the lats.",
+      "instructions": "Hinged forward at the hips (back straight, optionally one hand/knee supported on a bench), the dumbbell hanging with your arm straight.\nPull the dumbbell to your lower ribs/hip, elbow close to your body and moving back.\nSqueeze your shoulder blades together at the top.\nLower under control.\nExhale as you pull, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:83",
@@ -696,8 +756,8 @@
       "Barbell"
     ],
     "group": "back",
-    "description": "The bent-over row, overhand grip, is the classic compound exercise for a thick, strong back. It trains the lats, upper back (traps, rhomboids) and biceps.",
-    "instructions": "Stand upright holding the barbell shoulder-width with an overhand grip. Hinge forward at the hips (back straight, upper body between about 45° and horizontal), the bar hanging in front of your shins with straight arms.\nPull the bar to your lower ribs/belly, driving your elbows back.\nAt the top, squeeze your shoulder blades together and tense your back.\nLower under control until your arms are almost fully straight.\nExhale as you pull, inhale as you lower.",
+    "description": "Kéo tạ đòn tay sấp khi gập người là bài tập đa khớp cho cơ xô, lưng trên gồm cơ thang và cơ trám, cùng cơ nhị đầu.",
+    "instructions": "Đứng thẳng, nắm đòn bằng tay sấp rộng bằng vai. Gập người từ hông, giữ lưng thẳng; thân trên nghiêng từ khoảng 45° đến gần song song sàn. Duỗi tay để đòn ở trước cẳng chân.\nKéo đòn về sườn dưới hoặc bụng, đưa khuỷu tay ra sau.\nỞ trên cùng, thu hai bả vai và siết cơ lưng.\nHạ đòn có kiểm soát đến khi tay gần duỗi hết.\nThở ra khi kéo, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -756,7 +816,13 @@
     ],
     "originalName": "Bent-over row, overhand grip",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The bent-over row, overhand grip, is the classic compound exercise for a thick, strong back. It trains the lats, upper back (traps, rhomboids) and biceps.",
+      "instructions": "Stand upright holding the barbell shoulder-width with an overhand grip. Hinge forward at the hips (back straight, upper body between about 45° and horizontal), the bar hanging in front of your shins with straight arms.\nPull the bar to your lower ribs/belly, driving your elbows back.\nAt the top, squeeze your shoulder blades together and tense your back.\nLower under control until your arms are almost fully straight.\nExhale as you pull, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:184",
@@ -767,8 +833,8 @@
       "Barbell"
     ],
     "group": "back",
-    "description": "The deadlift is one of the best full-body compound exercises. It trains the entire posterior chain – hamstrings, glutes and lower back – plus the back, traps and grip. Technique clearly comes before weight.",
-    "instructions": "Stand hip-width apart close to the barbell (bar over mid-foot). Hinge at the hips and grip the bar about shoulder-width, shins close to the bar. Back straight, chest up, shoulders slightly in front of the bar.\nPush the floor away and bring the bar up close to your body, raising your hips and shoulders at the same time.\nAt the top, extend your hips fully and squeeze your glutes (don’t overextend or lean back).\nLower the bar under control close to your body (hips back first, then knees).\nTake a deep breath before lifting and brace your core hard (intra-abdominal pressure); exhale at the top.",
+    "description": "Deadlift là bài tập đa khớp toàn thân, huy động chuỗi cơ phía sau gồm đùi sau, mông và lưng dưới, cùng cơ lưng, cơ thang và lực nắm. Ưu tiên kỹ thuật trước mức tạ.",
+    "instructions": "Đứng hai chân rộng bằng hông, sát đòn, để đòn phía trên giữa bàn chân. Gập hông, nắm đòn rộng khoảng bằng vai, cẳng chân gần đòn. Giữ lưng thẳng, nâng ngực, vai hơi ở trước đòn.\nĐạp chân xuống sàn và nâng đòn sát thân; nâng hông và vai cùng lúc.\nỞ trên cùng, duỗi hông và siết mông, không ưỡn quá mức hoặc ngả ra sau.\nHạ đòn sát thân có kiểm soát: đẩy hông ra sau trước, sau đó gập gối.\nHít sâu và siết chắc vùng bụng trước khi nâng; thở ra ở trên cùng.",
     "images": [
       {
         "order": 0,
@@ -831,7 +897,13 @@
     ],
     "originalName": "Deadlift",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The deadlift is one of the best full-body compound exercises. It trains the entire posterior chain – hamstrings, glutes and lower back – plus the back, traps and grip. Technique clearly comes before weight.",
+      "instructions": "Stand hip-width apart close to the barbell (bar over mid-foot). Hinge at the hips and grip the bar about shoulder-width, shins close to the bar. Back straight, chest up, shoulders slightly in front of the bar.\nPush the floor away and bring the bar up close to your body, raising your hips and shoulders at the same time.\nAt the top, extend your hips fully and squeeze your glutes (don’t overextend or lean back).\nLower the bar under control close to your body (hips back first, then knees).\nTake a deep breath before lifting and brace your core hard (intra-abdominal pressure); exhale at the top."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:222",
@@ -842,8 +914,8 @@
       "Cable"
     ],
     "group": "back",
-    "description": "Face pull: pull the rope of a high cable toward your face, elbows going high and wide. One of the best exercises for your rear delts, upper back and external rotators – important for healthy shoulders and an upright posture.",
-    "instructions": "Stand facing a cable set high (about head height) with a rope, grab the rope with both hands overhand (thumbs pointing toward you), arms straight, lean back slightly for counter-tension.\nPull the rope toward your face and pull the ends apart, elbows going high and wide.\nAt the end point (hands beside your ears), squeeze your shoulder blades together and tighten your rear delts.\nReturn forward under control.\nBreathe out as you pull, breathe in as you return.",
+    "description": "Kéo cáp về mặt với dây thừng, đưa khuỷu tay lên cao và sang hai bên, huy động vai sau, lưng trên và nhóm cơ xoay ngoài vai.",
+    "instructions": "Đứng đối diện cáp đặt cao khoảng ngang đầu. Nắm hai đầu dây bằng tay sấp, ngón cái hướng về mình; duỗi tay và hơi ngả sau để cân bằng lực kéo.\nKéo dây về mặt và tách hai đầu dây, đưa khuỷu tay lên cao và sang hai bên.\nKhi hai tay ở cạnh tai, thu hai bả vai và siết vai sau.\nDuỗi tay về trước có kiểm soát.\nThở ra khi kéo, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -894,7 +966,13 @@
     ],
     "originalName": "Face pull",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Face pull: pull the rope of a high cable toward your face, elbows going high and wide. One of the best exercises for your rear delts, upper back and external rotators – important for healthy shoulders and an upright posture.",
+      "instructions": "Stand facing a cable set high (about head height) with a rope, grab the rope with both hands overhand (thumbs pointing toward you), arms straight, lean back slightly for counter-tension.\nPull the rope toward your face and pull the ends apart, elbows going high and wide.\nAt the end point (hands beside your ears), squeeze your shoulder blades together and tighten your rear delts.\nReturn forward under control.\nBreathe out as you pull, breathe in as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:567",
@@ -905,8 +983,8 @@
       "Dumbbell"
     ],
     "group": "shoulders",
-    "description": "The dumbbell shoulder press trains the shoulders with a larger range of motion than the barbell; each side works independently, evening out strength differences.",
-    "instructions": "Sit or stand upright with a dumbbell in each hand at shoulder height, palms facing forward, elbows under your hands, core braced.\nPress both dumbbells up until your arms are almost straight (dumbbells slightly toward each other at the top).\nLower under control to shoulder height.\nPress back up from the bottom position.\nExhale as you press up, inhale as you lower.",
+    "description": "Đẩy vai với tạ đơn cho biên độ chuyển động lớn hơn tạ đòn. Hai bên làm việc độc lập, giúp cân bằng sức mạnh.",
+    "instructions": "Ngồi hoặc đứng thẳng, mỗi tay giữ tạ ngang vai, lòng bàn tay hướng ra trước, khuỷu tay ở dưới bàn tay. Siết vùng bụng.\nĐẩy hai tạ lên đến khi tay gần duỗi thẳng; hai tạ hơi hướng vào nhau ở trên cùng.\nHạ tạ có kiểm soát về ngang vai.\nTiếp tục đẩy lên từ vị trí dưới.\nThở ra khi đẩy, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -957,7 +1035,13 @@
     ],
     "originalName": "Shoulder press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The dumbbell shoulder press trains the shoulders with a larger range of motion than the barbell; each side works independently, evening out strength differences.",
+      "instructions": "Sit or stand upright with a dumbbell in each hand at shoulder height, palms facing forward, elbows under your hands, core braced.\nPress both dumbbells up until your arms are almost straight (dumbbells slightly toward each other at the top).\nLower under control to shoulder height.\nPress back up from the bottom position.\nExhale as you press up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:543",
@@ -968,8 +1052,8 @@
       "Machine"
     ],
     "group": "shoulders",
-    "description": "Machine shoulder press: a guided overhead press for the front/side delts and triceps. The fixed path allows safe, focused training, even for heavy sets.",
-    "instructions": "Sit in the machine with your back against the pad, handles at shoulder height, elbows under your hands.\nPress the handles up until your arms are almost straight.\nBring them back under control to shoulder height.\nPress again without momentum.\nExhale as you press up, inhale as you lower.",
+    "description": "Đẩy vai trên máy là động tác đẩy qua đầu theo quỹ đạo dẫn hướng, huy động vai trước, vai giữa và cơ tam đầu.",
+    "instructions": "Ngồi tựa lưng vào đệm, đặt tay cầm ngang vai, khuỷu tay ở dưới bàn tay.\nĐẩy tay cầm lên đến khi tay gần duỗi thẳng.\nHạ tay cầm có kiểm soát về ngang vai.\nTiếp tục đẩy, không lấy đà.\nThở ra khi đẩy lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1020,7 +1104,13 @@
     ],
     "originalName": "Shoulder press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Machine shoulder press: a guided overhead press for the front/side delts and triceps. The fixed path allows safe, focused training, even for heavy sets.",
+      "instructions": "Sit in the machine with your back against the pad, handles at shoulder height, elbows under your hands.\nPress the handles up until your arms are almost straight.\nBring them back under control to shoulder height.\nPress again without momentum.\nExhale as you press up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:348",
@@ -1031,8 +1121,8 @@
       "Dumbbell"
     ],
     "group": "shoulders",
-    "description": "The dumbbell lateral raise isolates your side delts (middle deltoid) – the key exercise for broader, rounder shoulders.",
-    "instructions": "Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other, elbows very slightly bent and locked in that angle for the whole set.\nRaise your arms out to the sides until they are roughly parallel to the floor (shoulder height).\nPause briefly at the top – elbows and wrists level, backs of your hands facing up.\nLower back to your sides under control, without letting them drop.\nBreathe out as you raise, breathe in as you lower.",
+    "description": "Nâng tạ đơn sang hai bên tập trung vào bó giữa cơ vai, giúp phát triển bề ngang của vai.",
+    "instructions": "Đứng thẳng, hai chân rộng bằng hông, cầm tạ ở hai bên thân, lòng bàn tay hướng vào nhau. Hơi gập khuỷu tay và giữ nguyên góc này suốt hiệp.\nNâng hai tay sang hai bên đến khoảng ngang vai, gần song song sàn.\nDừng ngắn ở trên cùng, khuỷu tay và cổ tay ngang nhau, mu bàn tay hướng lên.\nHạ tạ về hai bên có kiểm soát, không thả rơi.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1078,7 +1168,13 @@
     "secondaryMuscles": [],
     "originalName": "Lateral raise",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The dumbbell lateral raise isolates your side delts (middle deltoid) – the key exercise for broader, rounder shoulders.",
+      "instructions": "Stand tall, feet hip-width, a dumbbell in each hand at your sides, palms facing each other, elbows very slightly bent and locked in that angle for the whole set.\nRaise your arms out to the sides until they are roughly parallel to the floor (shoulder height).\nPause briefly at the top – elbows and wrists level, backs of your hands facing up.\nLower back to your sides under control, without letting them drop.\nBreathe out as you raise, breathe in as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1882",
@@ -1089,8 +1185,8 @@
       "Cable"
     ],
     "group": "shoulders",
-    "description": "Lateral raise, one-arm (cable): the cable keeps the side delt under tension throughout – unlike dumbbells, even at the lowest point.",
-    "instructions": "Stand side-on to a cable set low, grab the handle in front of your body with the hand farther from the machine and stabilize yourself on the machine with the other hand. Elbow slightly bent.\nRaise your arm out to the side against the pull to about shoulder height.\nHold briefly at the top.\nLower under control against the pull. Switch sides.\nExhale as you raise, inhale as you lower.",
+    "description": "Nâng tay một bên với cáp duy trì lực kéo lên vai giữa suốt động tác, kể cả ở vị trí thấp nhất.",
+    "instructions": "Đứng nghiêng cạnh cáp đặt thấp. Dùng tay xa máy nắm tay cầm ở trước thân; tay còn lại bám máy để giữ ổn định. Hơi gập khuỷu tay.\nNâng tay sang bên chống lại lực kéo đến khoảng ngang vai.\nGiữ ngắn ở trên cùng.\nHạ tay có kiểm soát theo lực kéo, rồi đổi bên.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1141,7 +1237,13 @@
     ],
     "originalName": "Lateral raise, one-arm",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Lateral raise, one-arm (cable): the cable keeps the side delt under tension throughout – unlike dumbbells, even at the lowest point.",
+      "instructions": "Stand side-on to a cable set low, grab the handle in front of your body with the hand farther from the machine and stabilize yourself on the machine with the other hand. Elbow slightly bent.\nRaise your arm out to the side against the pull to about shoulder height.\nHold briefly at the top.\nLower under control against the pull. Switch sides.\nExhale as you raise, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:487",
@@ -1152,8 +1254,8 @@
       "Dumbbell"
     ],
     "group": "shoulders",
-    "description": "Reverse fly, bent-over (rear delt raises): isolates the rear delts with a bent-over lateral raise – important for healthy, balanced shoulders.",
-    "instructions": "Hinge forward at the hips, back straight, dumbbells hanging below your chest, palms facing each other, elbows slightly bent.\nRaise your arms out to the sides to about horizontal.\nHold briefly at the top.\nLower under control.\nExhale as you raise, inhale as you lower.",
+    "description": "Dang tạ khi gập người tập trung vào vai sau, hỗ trợ phát triển cân đối các phần cơ vai.",
+    "instructions": "Gập người từ hông, giữ lưng thẳng. Cầm tạ dưới ngực, lòng bàn tay hướng vào nhau, hơi gập khuỷu tay.\nDang hai tay sang bên đến gần song song sàn.\nGiữ ngắn ở trên cùng.\nHạ tạ có kiểm soát.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1208,7 +1310,13 @@
     ],
     "originalName": "Reverse fly, bent-over",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Reverse fly, bent-over (rear delt raises): isolates the rear delts with a bent-over lateral raise – important for healthy, balanced shoulders.",
+      "instructions": "Hinge forward at the hips, back straight, dumbbells hanging below your chest, palms facing each other, elbows slightly bent.\nRaise your arms out to the sides to about horizontal.\nHold briefly at the top.\nLower under control.\nExhale as you raise, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:92",
@@ -1219,8 +1327,8 @@
       "Dumbbell"
     ],
     "group": "arms",
-    "description": "Dumbbell curls work the biceps with free hand rotation – each arm works independently and can fully supinate (palm turned up), which contracts the biceps maximally.",
-    "instructions": "Stand or sit tall with a dumbbell in each hand, arms straight at your sides, palms facing forward (or toward your body at the start), elbows at your sides.\nCurl the dumbbells up while turning your palms up (supinating).\nBriefly squeeze your biceps at the top.\nLower under control to almost full extension.\nExhale as you curl up, inhale as you lower.",
+    "description": "Cuốn tay với tạ đơn tập cơ nhị đầu và cho phép xoay cẳng tay tự do. Mỗi bên làm việc độc lập, có thể xoay lòng bàn tay lên trong lúc cuốn.",
+    "instructions": "Đứng hoặc ngồi thẳng, mỗi tay cầm một tạ đơn ở hai bên thân, tay duỗi. Lòng bàn tay hướng ra trước hoặc hướng vào thân ở vị trí đầu; khuỷu tay sát thân.\nGập khuỷu tay nâng tạ, đồng thời xoay lòng bàn tay lên.\nSiết cơ nhị đầu ngắn ở trên cùng.\nHạ tạ có kiểm soát đến khi tay gần duỗi hết.\nThở ra khi cuốn lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1271,7 +1379,13 @@
     ],
     "originalName": "Biceps curl",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Dumbbell curls work the biceps with free hand rotation – each arm works independently and can fully supinate (palm turned up), which contracts the biceps maximally.",
+      "instructions": "Stand or sit tall with a dumbbell in each hand, arms straight at your sides, palms facing forward (or toward your body at the start), elbows at your sides.\nCurl the dumbbells up while turning your palms up (supinating).\nBriefly squeeze your biceps at the top.\nLower under control to almost full extension.\nExhale as you curl up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:91",
@@ -1282,8 +1396,8 @@
       "Barbell"
     ],
     "group": "arms",
-    "description": "Barbell curls are the classic foundational biceps exercise. The barbell lets you move the most weight, which builds your biceps (and the brachialis underneath) powerfully.",
-    "instructions": "Stand tall, feet hip-width, holding the barbell shoulder-width with an underhand grip (palms forward), arms straight, elbows at your sides, core tight.\nCurl the bar up toward your chest by bending your elbows, keeping your upper arms still at your sides.\nSqueeze your biceps briefly at the top.\nLower under control until your arms are almost fully straight.\nBreathe out as you curl up, breathe in as you lower.",
+    "description": "Cuốn tay với tạ đòn là bài tập cơ bản cho cơ nhị đầu và cơ cánh tay nằm bên dưới, cho phép dùng mức tạ lớn hơn so với cuốn tạ đơn.",
+    "instructions": "Đứng thẳng, hai chân rộng bằng hông, nắm đòn bằng tay ngửa rộng bằng vai. Duỗi tay, giữ khuỷu tay sát thân và siết vùng bụng.\nGập khuỷu tay đưa đòn về phía ngực, giữ cánh tay trên cố định sát thân.\nSiết cơ nhị đầu ngắn ở trên cùng.\nHạ đòn có kiểm soát đến khi tay gần duỗi hết.\nThở ra khi cuốn lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1334,7 +1448,13 @@
     ],
     "originalName": "Biceps curl",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Barbell curls are the classic foundational biceps exercise. The barbell lets you move the most weight, which builds your biceps (and the brachialis underneath) powerfully.",
+      "instructions": "Stand tall, feet hip-width, holding the barbell shoulder-width with an underhand grip (palms forward), arms straight, elbows at your sides, core tight.\nCurl the bar up toward your chest by bending your elbows, keeping your upper arms still at your sides.\nSqueeze your biceps briefly at the top.\nLower under control until your arms are almost fully straight.\nBreathe out as you curl up, breathe in as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:272",
@@ -1345,8 +1465,8 @@
       "Dumbbell"
     ],
     "group": "arms",
-    "description": "An isolation exercise for the elbow flexors — the neutral (“hammer”) grip emphasizes the brachialis and forearms more than the classic curl.",
-    "instructions": "Stand tall with a dumbbell in each hand. Let your arms hang loosely at your sides, palms facing your body (neutral grip). Elbows close to your torso, shoulders down, core tight.\nCurl the dumbbells up toward your shoulders without rotating your grip — thumbs stay on top.\nPause briefly at the top and consciously squeeze your arm flexors.\nLower the dumbbells slowly and under control back to the starting position.\nExhale as you lift, inhale as you lower.",
+    "description": "Cuốn tạ kiểu búa tập nhóm cơ gập khuỷu. Cách nắm trung tính nhấn mạnh cơ cánh tay và cẳng tay hơn kiểu cuốn thông thường.",
+    "instructions": "Đứng thẳng, mỗi tay cầm một tạ đơn thả dọc thân, lòng bàn tay hướng vào người. Giữ khuỷu tay sát thân, hạ vai và siết vùng bụng.\nCuốn tạ về phía vai, không xoay cổ tay; ngón cái luôn ở phía trên.\nDừng ngắn ở trên cùng và siết nhóm cơ gập tay.\nHạ tạ chậm, có kiểm soát về vị trí đầu.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1401,7 +1521,13 @@
     ],
     "originalName": "Hammer curl",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "An isolation exercise for the elbow flexors — the neutral (“hammer”) grip emphasizes the brachialis and forearms more than the classic curl.",
+      "instructions": "Stand tall with a dumbbell in each hand. Let your arms hang loosely at your sides, palms facing your body (neutral grip). Elbows close to your torso, shoulders down, core tight.\nCurl the dumbbells up toward your shoulders without rotating your grip — thumbs stay on top.\nPause briefly at the top and consciously squeeze your arm flexors.\nLower the dumbbells slowly and under control back to the starting position.\nExhale as you lift, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:208",
@@ -1412,8 +1538,8 @@
       "Dumbbell"
     ],
     "group": "arms",
-    "description": "Dumbbell preacher curl: a preacher curl on the preacher bench with dumbbells – each side works individually, and resting your upper arms on the pad rules out momentum and isolates the biceps.",
-    "instructions": "Sit at the preacher bench with your upper arms on the angled pad, a dumbbell in each hand (or one) in an underhand grip, arms almost straight.\nCurl the dumbbell up, upper arms stay on the pad.\nSqueeze your biceps at the top.\nLower under control without jerking your elbow into hyperextension.\nExhale as you curl up, inhale as you lower.",
+    "description": "Cuốn tạ đơn trên ghế dốc đỡ tay tập riêng từng bên. Cánh tay trên tựa đệm giúp hạn chế lấy đà và tập trung vào cơ nhị đầu.",
+    "instructions": "Ngồi vào ghế đỡ tay, đặt cánh tay trên lên đệm nghiêng. Cầm một hoặc hai tạ đơn bằng tay ngửa, tay gần duỗi thẳng.\nCuốn tạ lên, giữ cánh tay trên tựa đệm.\nSiết cơ nhị đầu ở trên cùng.\nHạ tạ có kiểm soát, không giật hoặc duỗi khuỷu quá mức.\nThở ra khi cuốn lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1464,7 +1590,13 @@
     ],
     "originalName": "Preacher curl",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Dumbbell preacher curl: a preacher curl on the preacher bench with dumbbells – each side works individually, and resting your upper arms on the pad rules out momentum and isolates the biceps.",
+      "instructions": "Sit at the preacher bench with your upper arms on the angled pad, a dumbbell in each hand (or one) in an underhand grip, arms almost straight.\nCurl the dumbbell up, upper arms stay on the pad.\nSqueeze your biceps at the top.\nLower under control without jerking your elbow into hyperextension.\nExhale as you curl up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:805",
@@ -1475,8 +1607,8 @@
       "Cable"
     ],
     "group": "arms",
-    "description": "Triceps pushdown on the cable: on a high cable, push the weight down by extending your arms. The constant cable tension makes it one of the best isolated triceps exercises, especially for the lateral head.",
-    "instructions": "Stand facing a high cable, grab the rope, elbows tucked in at your sides and bent, core tight, slight forward lean.\nPush the weight down by straightening your elbows until your arms are fully extended.\nSqueeze your triceps briefly at the bottom.\nReturn upward under control without your elbows drifting away from your body.\nBreathe out as you push down, breathe in as you return.",
+    "description": "Duỗi tay sau với dây thừng ở cáp cao tập trung vào cơ tam đầu, đặc biệt là đầu ngoài. Lực kéo của cáp được duy trì trong suốt động tác.",
+    "instructions": "Đứng đối diện cáp cao, nắm dây thừng. Gập khuỷu và giữ sát hai bên thân, siết vùng bụng, hơi nghiêng người về trước.\nDuỗi khuỷu tay, đẩy dây xuống đến khi tay duỗi hết.\nSiết cơ tam đầu ngắn ở dưới cùng.\nĐưa dây lên có kiểm soát, không để khuỷu tay rời thân.\nThở ra khi đẩy xuống, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -1522,7 +1654,13 @@
     "secondaryMuscles": [],
     "originalName": "Triceps pushdown, rope",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Triceps pushdown on the cable: on a high cable, push the weight down by extending your arms. The constant cable tension makes it one of the best isolated triceps exercises, especially for the lateral head.",
+      "instructions": "Stand facing a high cable, grab the rope, elbows tucked in at your sides and bent, core tight, slight forward lean.\nPush the weight down by straightening your elbows until your arms are fully extended.\nSqueeze your triceps briefly at the bottom.\nReturn upward under control without your elbows drifting away from your body.\nBreathe out as you push down, breathe in as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1185",
@@ -1533,8 +1671,8 @@
       "Cable"
     ],
     "group": "arms",
-    "description": "Cable triceps pushdown with a bar: an isolated triceps exercise at a high cable with constant tension – elbows fixed, push the weight down.",
-    "instructions": "Stand in front of a high cable, grab the bar, elbows tucked against your body and bent, leaning slightly forward.\nPush the weight down until your arms are fully extended.\nSqueeze your triceps at the bottom.\nReturn under control.\nExhale as you push down, inhale as you return.",
+    "description": "Duỗi tay sau với thanh ở cáp cao tập trung vào cơ tam đầu. Giữ khuỷu tay cố định khi đẩy thanh xuống, với lực kéo liên tục từ cáp.",
+    "instructions": "Đứng trước cáp cao, nắm thanh, gập khuỷu và giữ sát thân, hơi nghiêng người về trước.\nĐẩy thanh xuống đến khi tay duỗi hết.\nSiết cơ tam đầu ở dưới cùng.\nĐưa thanh trở lên có kiểm soát.\nThở ra khi đẩy xuống, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -1580,7 +1718,13 @@
     "secondaryMuscles": [],
     "originalName": "Triceps pushdown, bar",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Cable triceps pushdown with a bar: an isolated triceps exercise at a high cable with constant tension – elbows fixed, push the weight down.",
+      "instructions": "Stand in front of a high cable, grab the bar, elbows tucked against your body and bent, leaning slightly forward.\nPush the weight down until your arms are fully extended.\nSqueeze your triceps at the bottom.\nReturn under control.\nExhale as you push down, inhale as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1336",
@@ -1591,8 +1735,8 @@
       "Dumbbell"
     ],
     "group": "arms",
-    "description": "Overhead triceps extension (dumbbell): lower a dumbbell behind your head with both hands and extend it. The overhead position stretches the long head of the triceps.",
-    "instructions": "Stand or sit tall holding one dumbbell with both hands (gripping the top plate) overhead with straight arms, elbows narrow, core tight.\nLower the dumbbell behind your head by bending your elbows, upper arms still.\nLower until you feel a stretch.\nStraighten your arms again and squeeze your triceps.\nInhale as you lower, exhale as you extend.",
+    "description": "Duỗi tay sau qua đầu với tạ đơn đưa tạ ra sau đầu bằng hai tay rồi duỗi lên. Vị trí tay qua đầu kéo giãn đầu dài của cơ tam đầu.",
+    "instructions": "Đứng hoặc ngồi thẳng, hai tay đỡ đầu trên của một quả tạ đơn và giữ qua đầu, tay duỗi, khuỷu tay khép, vùng bụng siết chắc.\nGập khuỷu tay để hạ tạ ra sau đầu, giữ cánh tay trên cố định.\nHạ đến khi cảm thấy cơ được kéo giãn.\nDuỗi tay lên và siết cơ tam đầu.\nHít vào khi hạ, thở ra khi duỗi lên.",
     "images": [
       {
         "order": 0,
@@ -1638,7 +1782,13 @@
     "secondaryMuscles": [],
     "originalName": "Overhead triceps extension",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Overhead triceps extension (dumbbell): lower a dumbbell behind your head with both hands and extend it. The overhead position stretches the long head of the triceps.",
+      "instructions": "Stand or sit tall holding one dumbbell with both hands (gripping the top plate) overhead with straight arms, elbows narrow, core tight.\nLower the dumbbell behind your head by bending your elbows, upper arms still.\nLower until you feel a stretch.\nStraighten your arms again and squeeze your triceps.\nInhale as you lower, exhale as you extend."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:615",
@@ -1649,8 +1799,8 @@
       "Barbell"
     ],
     "group": "legs",
-    "description": "The barbell squat is the king of leg exercises. It mainly works the front of the thighs (quads) and the glutes and challenges your whole core – one of the best exercises there is.",
-    "instructions": "Rest the barbell on your upper back (neck/shoulder area), stand tall, feet about shoulder-width, toes turned slightly out, core tight, chest up.\nPush your hips back and bend your knees until your thighs are at least parallel (as far as your mobility allows).\nKeep your back straight and your knees tracking over your toes.\nDrive up powerfully through your whole foot until you are standing tall again.\nTake a deep breath and brace your core (intra-abdominal pressure) before descending, exhale at the top.",
+    "description": "Squat với tạ đòn tập chủ yếu vào đùi trước và mông, đồng thời huy động các cơ giữ ổn định thân người.",
+    "instructions": "Đặt đòn lên lưng trên, vùng vai gáy. Đứng thẳng, hai chân rộng khoảng bằng vai, mũi chân hơi mở ra ngoài, siết vùng bụng và nâng ngực.\nĐẩy hông ra sau và gập gối, hạ đến khi đùi ít nhất gần song song sàn trong phạm vi vận động cho phép.\nGiữ lưng thẳng và để gối di chuyển cùng hướng mũi chân.\nĐạp đều cả bàn chân để đứng lên.\nHít sâu, siết chắc vùng bụng trước khi hạ; thở ra ở trên cùng.",
     "images": [
       {
         "order": 0,
@@ -1713,7 +1863,13 @@
     ],
     "originalName": "Squat",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The barbell squat is the king of leg exercises. It mainly works the front of the thighs (quads) and the glutes and challenges your whole core – one of the best exercises there is.",
+      "instructions": "Rest the barbell on your upper back (neck/shoulder area), stand tall, feet about shoulder-width, toes turned slightly out, core tight, chest up.\nPush your hips back and bend your knees until your thighs are at least parallel (as far as your mobility allows).\nKeep your back straight and your knees tracking over your toes.\nDrive up powerfully through your whole foot until you are standing tall again.\nTake a deep breath and brace your core (intra-abdominal pressure) before descending, exhale at the top."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:371",
@@ -1724,8 +1880,8 @@
       "Machine"
     ],
     "group": "legs",
-    "description": "Leg press: on the machine, you push a footplate away with your legs. Safely trains the quads and glutes with heavy weight without loading the spine.",
-    "instructions": "Sit in the leg press with your back and glutes against the pad, feet about shoulder-width on the footplate, knees bent.\nRelease the safety and push the footplate away until your legs are almost straight (don't lock your knees).\nLet it come back under control until your knees are bent about 90° (lower back stays on the pad).\nPush away again.\nExhale as you push, inhale as you return.",
+    "description": "Đạp chân trên máy huy động đùi trước và mông bằng cách đẩy bàn đạp ra xa. Lưng được tựa vào đệm của máy.",
+    "instructions": "Ngồi vào máy, giữ lưng và mông áp đệm. Đặt hai chân rộng khoảng bằng vai trên bàn đạp, gối gập.\nMở chốt an toàn và đẩy bàn đạp ra đến khi chân gần duỗi thẳng, không khóa gối.\nĐưa bàn đạp về có kiểm soát đến khi gối gập khoảng 90°, giữ lưng dưới áp đệm.\nTiếp tục đẩy ra.\nThở ra khi đẩy, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -1780,7 +1936,13 @@
     ],
     "originalName": "Leg press",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Leg press: on the machine, you push a footplate away with your legs. Safely trains the quads and glutes with heavy weight without loading the spine.",
+      "instructions": "Sit in the leg press with your back and glutes against the pad, feet about shoulder-width on the footplate, knees bent.\nRelease the safety and push the footplate away until your legs are almost straight (don't lock your knees).\nLet it come back under control until your knees are bent about 90° (lower back stays on the pad).\nPush away again.\nExhale as you push, inhale as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:507",
@@ -1791,8 +1953,8 @@
       "Barbell"
     ],
     "group": "legs",
-    "description": "Romanian deadlift (RDL): with your legs almost straight, push your hips back and lower the weight along your body. Specifically stretches and strengthens the hamstrings and glutes.",
-    "instructions": "Stand tall holding the barbell in an overhand grip in front of your thighs, legs almost straight (knees just soft), back straight, chest up.\nPush your hips back and tilt your torso forward, lowering the bar close along your legs until you feel a stretch in your hamstrings.\nKeep your back straight the whole time.\nDrive your hips forward again with your glutes and hamstrings and stand up.\nInhale as you lower, exhale as you stand up.",
+    "description": "Romanian deadlift hạ tạ sát chân bằng cách đẩy hông ra sau, trong khi gối chỉ hơi gập. Động tác tập trung vào kéo giãn và tăng sức mạnh đùi sau, mông.",
+    "instructions": "Đứng thẳng, nắm đòn bằng tay sấp ở trước đùi. Chân gần thẳng, gối thả mềm, giữ lưng thẳng và nâng ngực.\nĐẩy hông ra sau, nghiêng thân về trước và hạ đòn sát chân đến khi cảm thấy đùi sau được kéo giãn.\nGiữ lưng thẳng suốt động tác.\nDùng mông và đùi sau đưa hông về trước để đứng lên.\nHít vào khi hạ, thở ra khi đứng lên.",
     "images": [
       {
         "order": 0,
@@ -1847,7 +2009,13 @@
     ],
     "originalName": "Romanian deadlift",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Romanian deadlift (RDL): with your legs almost straight, push your hips back and lower the weight along your body. Specifically stretches and strengthens the hamstrings and glutes.",
+      "instructions": "Stand tall holding the barbell in an overhand grip in front of your thighs, legs almost straight (knees just soft), back straight, chest up.\nPush your hips back and tilt your torso forward, lowering the bar close along your legs until you feel a stretch in your hamstrings.\nKeep your back straight the whole time.\nDrive your hips forward again with your glutes and hamstrings and stand up.\nInhale as you lower, exhale as you stand up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:366",
@@ -1858,8 +2026,8 @@
       "Machine"
     ],
     "group": "legs",
-    "description": "Leg curl, seated: a hamstring curl on the seated machine that hits the hamstrings especially well in a slightly stretched position (hips flexed).",
-    "instructions": "Sit in the seated machine, back against the pad, lower legs on the pad, a pad resting on your thighs, knees aligned with the pivot point.\nCurl your lower legs down and back against the pad (heels toward your glutes/the seat) as far as possible.\nSqueeze your hamstrings at the end point.\nReturn under control.\nBreathe out as you curl, breathe in as you return.",
+    "description": "Gập chân trên máy ngồi tập cơ đùi sau khi hông gập, đưa cơ vào vị trí hơi kéo giãn.",
+    "instructions": "Ngồi tựa lưng vào đệm, đặt cẳng chân lên đệm chân và cố định đệm trên đùi. Căn đầu gối ngang trục xoay của máy.\nGập cẳng chân xuống và về sau, đưa gót về phía mông hoặc ghế trong biên độ có thể.\nSiết cơ đùi sau ở cuối động tác.\nĐưa chân trở lại có kiểm soát.\nThở ra khi gập, hít vào khi trở về.",
     "images": [
       {
         "order": 0,
@@ -1905,7 +2073,13 @@
     "secondaryMuscles": [],
     "originalName": "Leg curl, seated",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Leg curl, seated: a hamstring curl on the seated machine that hits the hamstrings especially well in a slightly stretched position (hips flexed).",
+      "instructions": "Sit in the seated machine, back against the pad, lower legs on the pad, a pad resting on your thighs, knees aligned with the pivot point.\nCurl your lower legs down and back against the pad (heels toward your glutes/the seat) as far as possible.\nSqueeze your hamstrings at the end point.\nReturn under control.\nBreathe out as you curl, breathe in as you return."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:294",
@@ -1917,8 +2091,8 @@
       "Bench"
     ],
     "group": "legs",
-    "description": "The hip thrust is the most effective exercise for the glutes. With your upper back on a bench, you drive your hips up against a weight (barbell). Targets the glutes directly with plenty of resistance.",
-    "instructions": "Lean your upper back/shoulder blades against a bench with the (padded) barbell over your hips, feet planted shoulder-width apart (shins vertical at the top), chin slightly tucked.\nDrive through your heels and push your hips up until shoulders, hips and knees form a line.\nAt the top, squeeze your glutes as hard as you can (shins vertical, ribs down).\nLower back down under control.\nExhale as you drive up, inhale as you lower.",
+    "description": "Nâng hông với tạ đòn tập trung vào cơ mông. Lưng trên tựa ghế, hông đẩy lên chống lại sức nặng của đòn.",
+    "instructions": "Tựa lưng trên và bả vai vào ghế, đặt đòn có đệm lót lên hông. Hai chân rộng bằng vai, cẳng chân thẳng đứng ở trên cùng, cằm hơi thu.\nẤn gót chân xuống và đẩy hông lên đến khi vai, hông và gối tạo thành một đường thẳng.\nSiết mông ở trên cùng, giữ cẳng chân thẳng đứng và không ưỡn lồng ngực.\nHạ hông có kiểm soát.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -1973,7 +2147,13 @@
     ],
     "originalName": "Hip thrust",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The hip thrust is the most effective exercise for the glutes. With your upper back on a bench, you drive your hips up against a weight (barbell). Targets the glutes directly with plenty of resistance.",
+      "instructions": "Lean your upper back/shoulder blades against a bench with the (padded) barbell over your hips, feet planted shoulder-width apart (shins vertical at the top), chin slightly tucked.\nDrive through your heels and push your hips up until shoulders, hips and knees form a line.\nAt the top, squeeze your glutes as hard as you can (shins vertical, ribs down).\nLower back down under control.\nExhale as you drive up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:203",
@@ -1984,8 +2164,8 @@
       "Dumbbell"
     ],
     "group": "legs",
-    "description": "Goblet squat: a squat with a dumbbell or kettlebell held in front of your chest. The ideal beginner squat – the weight in front helps you stay upright and clean.",
-    "instructions": "Hold a dumbbell or kettlebell vertically in front of your chest with both hands (like a goblet), stand upright, feet about shoulder-width apart, toes turned slightly out.\nPush your hips back and bend your knees while staying upright, until your elbows touch the inside of your knees (as far as your mobility allows).\nBack straight, knees in line with your toes.\nPush back up powerfully.\nInhale before you lower, exhale at the top.",
+    "description": "Goblet squat giữ một tạ đơn hoặc tạ ấm trước ngực. Vị trí tạ ở phía trước giúp giữ thân thẳng hơn khi tập squat.",
+    "instructions": "Hai tay giữ tạ đơn hoặc tạ ấm dựng trước ngực. Đứng thẳng, hai chân rộng khoảng bằng vai, mũi chân hơi mở ra ngoài.\nĐẩy hông ra sau và gập gối, giữ thân thẳng. Hạ đến khi khuỷu tay chạm phía trong gối trong phạm vi vận động cho phép.\nGiữ lưng thẳng, gối cùng hướng mũi chân.\nĐạp chân để đứng lên.\nHít vào trước khi hạ, thở ra ở trên cùng.",
     "images": [
       {
         "order": 0,
@@ -2040,7 +2220,13 @@
     ],
     "originalName": "Goblet squat",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Goblet squat: a squat with a dumbbell or kettlebell held in front of your chest. The ideal beginner squat – the weight in front helps you stay upright and clean.",
+      "instructions": "Hold a dumbbell or kettlebell vertically in front of your chest with both hands (like a goblet), stand upright, feet about shoulder-width apart, toes turned slightly out.\nPush your hips back and bend your knees while staying upright, until your elbows touch the inside of your knees (as far as your mobility allows).\nBack straight, knees in line with your toes.\nPush back up powerfully.\nInhale before you lower, exhale at the top."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:257",
@@ -2051,8 +2237,8 @@
       "Barbell"
     ],
     "group": "legs",
-    "description": "Front squat: the barbell rests on the front of your shoulders, which keeps your torso more upright and puts extra emphasis on the front of your thighs (quads).",
-    "instructions": "Rest the barbell on the front of your shoulders/upper chest (elbows high and forward, bar on the front delts), stand tall, feet shoulder-width.\nSquat down with an upright torso (elbows stay high) until your thighs are at least parallel.\nKeep your torso as upright as possible and your back straight.\nDrive up powerfully.\nInhale and brace your core before descending, exhale at the top.",
+    "description": "Front squat đặt đòn ở phía trước vai, giúp giữ thân trên thẳng hơn và tăng mức huy động cơ đùi trước.",
+    "instructions": "Đặt đòn lên vai trước, sát ngực trên; khuỷu tay nâng cao và hướng ra trước. Đứng thẳng, hai chân rộng bằng vai.\nHạ squat với thân thẳng, luôn giữ khuỷu tay cao, đến khi đùi ít nhất gần song song sàn.\nGiữ thân trên thẳng nhất có thể và lưng thẳng.\nĐạp chân để đứng lên.\nHít vào và siết vùng bụng trước khi hạ, thở ra ở trên cùng.",
     "images": [
       {
         "order": 0,
@@ -2111,7 +2297,13 @@
     ],
     "originalName": "Front squat",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Front squat: the barbell rests on the front of your shoulders, which keeps your torso more upright and puts extra emphasis on the front of your thighs (quads).",
+      "instructions": "Rest the barbell on the front of your shoulders/upper chest (elbows high and forward, bar on the front delts), stand tall, feet shoulder-width.\nSquat down with an upright torso (elbows stay high) until your thighs are at least parallel.\nKeep your torso as upright as possible and your back straight.\nDrive up powerfully.\nInhale and brace your core before descending, exhale at the top."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:206",
@@ -2122,8 +2314,8 @@
       "Dumbbell"
     ],
     "group": "legs",
-    "description": "Walking lunge (dumbbell lunges walking): lunges where you walk forward (every step is a lunge). Works the quads and glutes dynamically and trains coordination.",
-    "instructions": "Stand tall with a dumbbell in each hand, feet hip-width, enough space in front of you, core tight.\nStep forward into a lunge and lower until your back knee almost touches the floor.\nStand up through your front leg and immediately take the next step forward with your back leg.\nKeep walking forward, alternating legs, torso upright.\nInhale as you lower, exhale as you come up.",
+    "description": "Chùng chân bước tới với tạ đơn thực hiện luân phiên mỗi bước một lần chùng chân, huy động đùi trước, mông và khả năng phối hợp.",
+    "instructions": "Đứng thẳng, mỗi tay cầm tạ đơn, hai chân rộng bằng hông. Chừa đủ khoảng trống phía trước và siết vùng bụng.\nBước một chân tới, hạ người đến khi gối sau gần chạm sàn.\nDùng chân trước đẩy người đứng lên, rồi đưa chân sau bước tiếp về trước.\nTiếp tục luân phiên hai chân, giữ thân thẳng.\nHít vào khi hạ, thở ra khi đứng lên.",
     "images": [
       {
         "order": 0,
@@ -2178,7 +2370,13 @@
     ],
     "originalName": "Lunge, walking",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Walking lunge (dumbbell lunges walking): lunges where you walk forward (every step is a lunge). Works the quads and glutes dynamically and trains coordination.",
+      "instructions": "Stand tall with a dumbbell in each hand, feet hip-width, enough space in front of you, core tight.\nStep forward into a lunge and lower until your back knee almost touches the floor.\nStand up through your front leg and immediately take the next step forward with your back leg.\nKeep walking forward, alternating legs, torso upright.\nInhale as you lower, exhale as you come up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1620",
@@ -2189,8 +2387,8 @@
       "Dumbbell"
     ],
     "group": "legs",
-    "description": "Calf raise, seated, using a dumbbell as resistance – the equipment-free version for the soleus. The bent knee puts the deeper calf muscle front and center.",
-    "instructions": "Sit upright on a chair or bench with the balls of your feet on a small elevation (plate or edge), heels free. Stand a dumbbell on end on your lower thigh close to the knee and secure it with your hand.\nLower your heels until your calves are stretched.\nPush up through the balls of your feet and fully contract your calves.\nHold briefly at the top.\nLower back into the stretch under control.\nExhale as you push up, inhale as you lower.",
+    "description": "Nhón gót khi ngồi với tạ đơn dùng tư thế gối gập để tập trung vào cơ dép, lớp cơ nằm sâu ở bắp chân.",
+    "instructions": "Ngồi thẳng trên ghế, đặt phần trước bàn chân lên một bệ thấp như bánh tạ hoặc mép bậc, để gót tự do. Đặt tạ đơn dựng trên phần đùi gần gối và giữ chắc bằng tay.\nHạ gót xuống để kéo giãn bắp chân.\nẤn phần trước bàn chân xuống để nâng gót, siết cơ bắp chân.\nGiữ ngắn ở trên cùng.\nHạ gót có kiểm soát về vị trí kéo giãn.\nThở ra khi nâng, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -2241,7 +2439,13 @@
     ],
     "originalName": "Calf raise, seated",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Calf raise, seated, using a dumbbell as resistance – the equipment-free version for the soleus. The bent knee puts the deeper calf muscle front and center.",
+      "instructions": "Sit upright on a chair or bench with the balls of your feet on a small elevation (plate or edge), heels free. Stand a dumbbell on end on your lower thigh close to the knee and secure it with your hand.\nLower your heels until your calves are stretched.\nPush up through the balls of your feet and fully contract your calves.\nHold briefly at the top.\nLower back into the stretch under control.\nExhale as you push up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1551",
@@ -2252,8 +2456,8 @@
       "Bodyweight"
     ],
     "group": "bodyweight_cardio",
-    "description": "The classic push-up is the fundamental bodyweight exercise for chest, front delts and triceps – doable anywhere and endlessly scalable.",
-    "instructions": "In a plank on your hands, hands slightly wider than shoulder-width under your shoulders, body in a straight line from head to heels, abs and glutes tight.\nLower your body under control until your chest is just above the floor.\nPush up powerfully until your arms are almost straight.\nHold the straight body line throughout the set.\nBreathe in as you lower, breathe out as you push up.",
+    "description": "Chống đẩy là bài tập với trọng lượng cơ thể cho ngực, vai trước và cơ tam đầu; có thể điều chỉnh độ khó theo khả năng.",
+    "instructions": "Vào tư thế chống tay, đặt hai tay dưới vai và rộng hơn vai một chút. Giữ thân thành đường thẳng từ đầu đến gót, siết bụng và mông.\nHạ người có kiểm soát đến khi ngực gần sàn.\nĐẩy người lên đến khi tay gần duỗi thẳng.\nGiữ thân thẳng trong suốt hiệp.\nHít vào khi hạ, thở ra khi đẩy lên.",
     "images": [
       {
         "order": 0,
@@ -2312,7 +2516,13 @@
     ],
     "originalName": "Push-up",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The classic push-up is the fundamental bodyweight exercise for chest, front delts and triceps – doable anywhere and endlessly scalable.",
+      "instructions": "In a plank on your hands, hands slightly wider than shoulder-width under your shoulders, body in a straight line from head to heels, abs and glutes tight.\nLower your body under control until your chest is just above the floor.\nPush up powerfully until your arms are almost straight.\nHold the straight body line throughout the set.\nBreathe in as you lower, breathe out as you push up."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:475",
@@ -2323,8 +2533,8 @@
       "Pull-up bar"
     ],
     "group": "bodyweight_cardio",
-    "description": "The overhand-grip pull-up is the king of exercises for a wide back. It mainly trains the lats, plus the biceps and upper back – using your own body weight.",
-    "instructions": "Grip the pull-up bar a little wider than shoulder-width with an overhand grip (backs of the hands facing you), hang freely with arms straight and shoulders slightly engaged (don’t sag all the way).\nFirst draw your shoulder blades down, then pull yourself up until your chin is over the bar.\nBriefly squeeze your back at the top.\nLower under control to almost full extension.\nExhale as you pull up, inhale as you lower.",
+    "description": "Kéo xà tay sấp sử dụng trọng lượng cơ thể, tập chủ yếu vào cơ xô, cùng cơ nhị đầu và lưng trên.",
+    "instructions": "Nắm xà bằng tay sấp, rộng hơn vai một chút, mu bàn tay hướng về mình. Treo người với tay duỗi và vai vẫn chủ động giữ nhẹ, không thả lỏng hoàn toàn.\nHạ bả vai trước, rồi kéo người lên đến khi cằm vượt xà.\nSiết cơ lưng ngắn ở trên cùng.\nHạ người có kiểm soát đến khi tay gần duỗi hết.\nThở ra khi kéo lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -2383,7 +2593,13 @@
     ],
     "originalName": "Pull-up",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The overhand-grip pull-up is the king of exercises for a wide back. It mainly trains the lats, plus the biceps and upper back – using your own body weight.",
+      "instructions": "Grip the pull-up bar a little wider than shoulder-width with an overhand grip (backs of the hands facing you), hang freely with arms straight and shoulders slightly engaged (don’t sag all the way).\nFirst draw your shoulder blades down, then pull yourself up until your chin is over the bar.\nBriefly squeeze your back at the top.\nLower under control to almost full extension.\nExhale as you pull up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:167",
@@ -2395,8 +2611,8 @@
       "Mat"
     ],
     "group": "bodyweight_cardio",
-    "description": "Crunches are the basic exercise for the rectus abdominis. You only curl your upper body up partway – this isolates the abs without heavily involving the hip flexors.",
-    "instructions": "Lie on your back, knees bent, feet flat on the floor. Hands lightly on your head or crossed over your chest, lower back stays on the floor.\nCurl your upper body up partway by contracting your abs (shoulder blades lift slightly).\nSqueeze your abs hard briefly at the top.\nLower back down under control without fully resting your head (keep the tension).\nExhale as you curl up, inhale as you lower.",
+    "description": "Gập bụng nâng phần thân trên một đoạn ngắn, tập trung vào cơ bụng thẳng và hạn chế huy động cơ gập hông.",
+    "instructions": "Nằm ngửa, gập gối, đặt bàn chân trên sàn. Đặt nhẹ tay lên đầu hoặc khoanh trước ngực, giữ lưng dưới áp sàn.\nSiết bụng để cuộn thân trên lên một đoạn ngắn, nâng nhẹ bả vai khỏi sàn.\nSiết bụng ngắn ở trên cùng.\nHạ người có kiểm soát, không đặt hẳn đầu xuống để duy trì lực căng.\nThở ra khi gập lên, hít vào khi hạ.",
     "images": [
       {
         "order": 0,
@@ -2447,7 +2663,13 @@
     ],
     "originalName": "Crunch",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Crunches are the basic exercise for the rectus abdominis. You only curl your upper body up partway – this isolates the abs without heavily involving the hip flexors.",
+      "instructions": "Lie on your back, knees bent, feet flat on the floor. Hands lightly on your head or crossed over your chest, lower back stays on the floor.\nCurl your upper body up partway by contracting your abs (shoulder blades lift slightly).\nSqueeze your abs hard briefly at the top.\nLower back down under control without fully resting your head (keep the tension).\nExhale as you curl up, inhale as you lower."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:458",
@@ -2458,8 +2680,8 @@
       "Bodyweight"
     ],
     "group": "bodyweight_cardio",
-    "description": "The plank (forearm plank) is the most important isometric core exercise. Your whole body is held in a straight line – this strengthens the deep abs and core muscles and stabilizes the spine.",
-    "instructions": "Get into a forearm plank: forearms on the floor (elbows under your shoulders), legs straight, only forearms and toes touching the floor. Body in a straight line from head to heels.\nTighten your abs and glutes and stabilize your shoulders over your elbows.\nHold your body steady in a straight line without sagging.\nHold for the set time, then lower yourself down under control.\nKeep breathing calmly and evenly while you hold.",
+    "description": "Plank trên cẳng tay giữ toàn thân theo một đường thẳng, tập sức bền tĩnh cho cơ bụng sâu và nhóm cơ giữ ổn định thân người.",
+    "instructions": "Chống cẳng tay xuống sàn, khuỷu tay dưới vai, duỗi chân. Chỉ cẳng tay và mũi chân chạm sàn, thân thẳng từ đầu đến gót.\nSiết bụng và mông, giữ vai ổn định phía trên khuỷu tay.\nGiữ thân thành đường thẳng, không võng xuống.\nGiữ đủ thời gian được chỉ định, sau đó hạ người có kiểm soát.\nThở đều, nhẹ nhàng trong lúc giữ.",
     "images": [
       {
         "order": 0,
@@ -2498,7 +2720,13 @@
     ],
     "originalName": "Plank",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "The plank (forearm plank) is the most important isometric core exercise. Your whole body is held in a straight line – this strengthens the deep abs and core muscles and stabilizes the spine.",
+      "instructions": "Get into a forearm plank: forearms on the floor (elbows under your shoulders), legs straight, only forearms and toes touching the floor. Body in a straight line from head to heels.\nTighten your abs and glutes and stabilize your shoulders over your elbows.\nHold your body steady in a straight line without sagging.\nHold for the set time, then lower yourself down under control.\nKeep breathing calmly and evenly while you hold."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1104",
@@ -2509,8 +2737,8 @@
       "Bodyweight"
     ],
     "group": "bodyweight_cardio",
-    "description": "Walking: brisk walking as gentle endurance training. Easy on the joints, possible anywhere and good for your cardiovascular system, fat metabolism and everyday activity.",
-    "instructions": "Comfortable shoes, upright posture, shoulders relaxed, arms swinging naturally.\nWalk at a brisk, steady pace (faster than strolling), rolling your foot from heel to toe.\nStay upright and let your arms swing loosely.\nWalk the planned time/distance at an even pace.\nCalm and steady; slightly noticeable, but you can still talk easily.",
+    "description": "Đi bộ nhanh là hình thức tập sức bền nhẹ, góp phần rèn tim mạch và tăng vận động hằng ngày.",
+    "instructions": "Mang giày phù hợp, đứng thẳng, thả lỏng vai và để tay đánh tự nhiên.\nĐi với nhịp nhanh, đều hơn đi dạo; chuyển điểm tì từ gót đến mũi chân.\nGiữ thân thẳng, đánh tay thả lỏng.\nDuy trì nhịp đều trong thời gian hoặc quãng đường đã định.\nGiữ mức gắng sức vừa cảm nhận được nhưng vẫn trò chuyện dễ dàng.",
     "images": [
       {
         "order": 0,
@@ -2535,7 +2763,13 @@
     "secondaryMuscles": [],
     "originalName": "Walking",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Walking: brisk walking as gentle endurance training. Easy on the joints, possible anywhere and good for your cardiovascular system, fat metabolism and everyday activity.",
+      "instructions": "Comfortable shoes, upright posture, shoulders relaxed, arms swinging naturally.\nWalk at a brisk, steady pace (faster than strolling), rolling your foot from heel to toe.\nStay upright and let your arms swing loosely.\nWalk the planned time/distance at an even pace.\nCalm and steady; slightly noticeable, but you can still talk easily."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1574",
@@ -2546,8 +2780,8 @@
       "Bodyweight"
     ],
     "group": "bodyweight_cardio",
-    "description": "Swimming: a full-body endurance workout in the water that works almost every muscle while buoyancy keeps stress on your joints to a minimum. Ideal for cardiovascular fitness and a gentle full-body workout.",
-    "instructions": "In the water, with goggles if needed, using a stroke you've mastered (e.g. front crawl or breaststroke), lying long and relaxed in the water.\nSwim with an even, technically clean stroke (glide long, don't rush).\nControl the intensity with your pace and the rest between lengths.\nSwim the planned distance/duration at an even pace.\nBreathe in rhythm with your stroke (breathe out into the water, breathe in to the side or as you surface).",
+    "description": "Bơi là bài tập sức bền toàn thân dưới nước, huy động nhiều nhóm cơ trong khi lực nổi giúp giảm tải lên khớp.",
+    "instructions": "Chọn kiểu bơi bạn đã thành thạo, chẳng hạn bơi sải hoặc bơi ếch, dùng kính bơi nếu cần. Giữ thân dài và thả lỏng trong nước.\nBơi đều với kỹ thuật rõ ràng, kéo dài pha lướt, không vội.\nĐiều chỉnh cường độ bằng tốc độ và khoảng nghỉ giữa các lượt bơi.\nBơi quãng đường hoặc thời gian đã định với nhịp đều.\nPhối hợp nhịp thở với động tác: thở ra trong nước, hít vào khi nghiêng đầu hoặc ngoi lên.",
     "images": [
       {
         "order": 0,
@@ -2572,7 +2806,13 @@
     "secondaryMuscles": [],
     "originalName": "Swimming",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Swimming: a full-body endurance workout in the water that works almost every muscle while buoyancy keeps stress on your joints to a minimum. Ideal for cardiovascular fitness and a gentle full-body workout.",
+      "instructions": "In the water, with goggles if needed, using a stroke you've mastered (e.g. front crawl or breaststroke), lying long and relaxed in the water.\nSwim with an even, technically clean stroke (glide long, don't rush).\nControl the intensity with your pace and the rest between lengths.\nSwim the planned distance/duration at an even pace.\nBreathe in rhythm with your stroke (breathe out into the water, breathe in to the side or as you surface)."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "tamadu:1689",
@@ -2583,8 +2823,8 @@
       "Cable"
     ],
     "group": "chest",
-    "description": "Fly, chest height (cable): with cables set at about chest height, bring your arms together horizontally to target the middle chest.",
-    "instructions": "Stand between two cables set at shoulder height, one handle in each hand, one foot forward, elbows slightly bent, core stable.\nBring your arms together horizontally in front of your chest.\nSqueeze your chest in the middle.\nOpen under control until you feel a stretch.\nBreathe out as you bring your arms together, breathe in as you open.",
+    "description": "Ép ngực với cáp ngang ngực đưa hai tay khép lại theo phương ngang, tập trung vào phần giữa cơ ngực.",
+    "instructions": "Đứng giữa hai cáp đặt ngang vai, mỗi tay nắm một tay cầm, một chân bước trước. Hơi gập khuỷu tay và giữ thân ổn định.\nKhép hai tay theo phương ngang về trước ngực.\nSiết cơ ngực ở giữa.\nMở tay có kiểm soát đến khi cảm thấy cơ được kéo giãn.\nThở ra khi khép tay, hít vào khi mở.",
     "images": [
       {
         "order": 0,
@@ -2620,7 +2860,13 @@
     ],
     "originalName": "Fly, chest height",
     "descriptionOrigin": "tamadu:desc/en.json",
-    "instructionsOrigin": "tamadu:desc/en.json"
+    "instructionsOrigin": "tamadu:desc/en.json",
+    "sourceContent": {
+      "description": "Fly, chest height (cable): with cables set at about chest height, bring your arms together horizontally to target the middle chest.",
+      "instructions": "Stand between two cables set at shoulder height, one handle in each hand, one foot forward, elbows slightly bent, core stable.\nBring your arms together horizontally in front of your chest.\nSqueeze your chest in the middle.\nOpen under control until you feel a stretch.\nBreathe out as you bring your arms together, breathe in as you open."
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   },
   {
     "key": "gymstar:incline-treadmill-walking",
@@ -2631,7 +2877,7 @@
       "Treadmill"
     ],
     "group": "bodyweight_cardio",
-    "description": "Walking on a treadmill with the front of the deck raised.",
+    "description": "Đi bộ trên máy với phần đầu băng chạy được nâng lên để tạo độ dốc.",
     "instructions": "",
     "images": [
       {
@@ -2667,6 +2913,12 @@
     "originalName": "Treadmill Incline Walk",
     "descriptionOrigin": "gymstar-editorial",
     "instructionsOrigin": null,
-    "displayNameOrigin": "owner-selected English label"
+    "displayNameOrigin": "owner-selected English label",
+    "sourceContent": {
+      "description": "Walking on a treadmill with the front of the deck raised.",
+      "instructions": ""
+    },
+    "contentLocale": "vi-VN",
+    "translationOrigin": "GymStar editorial translation of retained sourceContent; 2026-12-10"
   }
 ]

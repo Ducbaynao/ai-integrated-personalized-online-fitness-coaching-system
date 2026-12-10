@@ -1,3 +1,5 @@
+import { exerciseDetailVietnamese } from './exerciseLocalization';
+import { ExerciseSourceInfo } from './components/ExerciseSourceInfo';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React from 'react';
 import { ExerciseGallery } from './components/ExerciseGallery';
@@ -56,9 +58,10 @@ function uniqueEquipment(detail: ExerciseDetail): ExerciseEquipment[] {
   return [...result.values()];
 }
 
-function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => void }) {
+function DetailHeader({ colors, onBack, sourceCode }: { colors: ThemeColors; onBack: () => void; sourceCode?: string }) {
   return (
     <View style={styles.header}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Pressable
         testID="exercise-detail-back"
         accessibilityRole="button"
@@ -68,6 +71,8 @@ function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => v
         style={styles.backButton}>
         <AppIcon name="back" size={20} color={colors.primary} />
       </Pressable>
+      {sourceCode && <ExerciseSourceInfo code={sourceCode} />}
+      </View>
       <Text accessibilityRole="header" style={[styles.screenTitle, { color: colors.textPrimary }]}>
         Chi tiết bài tập
       </Text>
@@ -152,7 +157,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   const colors = getSemanticColors(libraryPresentation ? false : dark);
   const validExerciseId = normalizeExerciseId(exerciseId);
   const detailQuery = useExerciseDetail(validExerciseId);
-  const detail = detailQuery.data;
+  const detail = detailQuery.data ? exerciseDetailVietnamese(detailQuery.data) : undefined;
   const refetch = detailQuery.refetch;
   const detailErrorCopy = detailQuery.isError
     ? getExerciseDetailErrorCopy(detailQuery.error)
@@ -174,7 +179,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
 
   const shell = (content: React.ReactNode) => (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.canvas }]}>
-      <DetailHeader colors={colors} onBack={handleBack} />
+      <DetailHeader colors={colors} onBack={handleBack} sourceCode={detail?.code} />
       {content}
     </SafeAreaView>
   );
@@ -234,7 +239,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
 
   return (
     <SafeAreaView edges={contentBottomInset > 0 ? ['top'] : undefined} style={[styles.container, { backgroundColor: colors.canvas }]}>
-      <DetailHeader colors={colors} onBack={handleBack} />
+      <DetailHeader colors={colors} onBack={handleBack} sourceCode={detail?.code} />
       <ScrollView
         testID="exercise-detail-scroll"
         contentContainerStyle={[

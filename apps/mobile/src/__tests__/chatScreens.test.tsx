@@ -238,4 +238,27 @@ describe('B08 chat screens', () => {
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Ghi tin nhắn âm thanh' })).toHaveLength(0);
   });
 
+  it('keeps the share sheet and draft through successful refetch and a transient background failure, then conceals on revoked access', async () => {
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bản nháp đang giữ'));
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-plus-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'plus-tile-plan' }).props.onPress());
+    const sheetOpen = () => tree.root.findAllByProps({ title: 'Chia sẻ lịch' }).length > 0;
+    expect(sheetOpen()).toBe(true);
+    const client = clients.at(-1)!;
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    (chatApi.conversation as jest.Mock).mockRejectedValueOnce(new ApiError(503, 'temporary outage'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    expect(tree.root.findByProps({ testID: 'chat-draft' }).props.value).toBe('Bản nháp đang giữ');
+    (chatApi.conversation as jest.Mock).mockRejectedValue(new ApiError(403, 'revoked'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(false);
+  });
+
 });
