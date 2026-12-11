@@ -1,5 +1,9 @@
 # Component Specifications
 
+## Chat main — owner12/12/2026
+
+`ConversationUi` dùng chung header, avatar/coachRing và style của SOCIAL cho coaching standalone/new/modal. `MessageBubble` có row rộng toàn vùng hội thoại cho separator/HH:mm; text là action, nội dung có tương tác là group trung tính chứa các action độc lập. Không button lồng button, không control giờ lặp; media giữ long-press/custom accessibility action và bàn phím để kiểm giờ. Khoảng mở24px/140ms hoặc tĩnh khi reduced motion; màu theo token GymStar. `OlderMessagesStatus` giữ slot44px để tải/lỗi không đẩy vị trí đọc. `SharedTemplateCalendar` dùng30 ngày tương đối cho legacy, `DatedRangeCalendar` cho ISO range kết thúc loại trừ; cùng summary chỉ đọc từ snapshot, không tự áp lịch. Xem [yêu cầu hiện hành](references/gymstar-prototype-reference.md) và [evidence](../07-development/gymstar-main-chat-qa-20261212.md); implementation không thay nghiệm thu Browser/native.
+
 > Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
 ## Admin GymStar — UX đợt 1 (04/12/2026)

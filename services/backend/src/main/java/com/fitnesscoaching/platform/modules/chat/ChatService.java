@@ -56,9 +56,9 @@ public class ChatService implements ChatOwnedExportQuery {
     }
 
     public record Conversation(UUID id, UUID coachingPeriodId, UUID studentId, UUID trainerId,
-                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName) {
+                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName, boolean counterpartyCanCoach) {
         Conversation(UUID id, UUID period, UUID student, UUID trainer, Instant created, Instant updated, boolean allowed) {
-            this(id, period, student, trainer, created, updated, allowed, null);
+            this(id, period, student, trainer, created, updated, allowed, null, false);
         }
     }
     public record Message(UUID id, UUID conversationId, UUID senderId, String body, String status,
@@ -536,8 +536,9 @@ public class ChatService implements ChatOwnedExportQuery {
                 && accounts.getAccountStatus(row.studentId()).orElse(null) == AccountStatus.ACTIVE
                 && accounts.getAccountStatus(row.trainerId()).orElse(null) == AccountStatus.ACTIVE
                 && students.hasProfile(row.studentId()) && trainers.canCoach(row.trainerId());
+        var peer = identities.person(actor.equals(row.studentId()) ? row.trainerId() : row.studentId());
         return new Conversation(row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                row.createdAt(), row.updatedAt(), allowed, identities.person(actor.equals(row.studentId()) ? row.trainerId() : row.studentId()).displayName());
+                row.createdAt(), row.updatedAt(), allowed, peer.displayName(), peer.canCoach());
     }
 
     private void requireParticipant(UUID actor, UUID student, UUID trainer) {
@@ -760,7 +761,7 @@ public class ChatService implements ChatOwnedExportQuery {
             String counterpartyName = peer != null ? peer.displayName() : "Người dùng";
             enriched.add(new Conversation(
                     row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                    row.createdAt(), row.updatedAt(), allowed, counterpartyName));
+                    row.createdAt(), row.updatedAt(), allowed, counterpartyName, peer != null && peer.canCoach()));
         }
         return List.copyOf(enriched);
     }

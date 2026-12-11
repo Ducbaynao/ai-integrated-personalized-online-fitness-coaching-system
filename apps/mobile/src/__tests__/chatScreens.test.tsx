@@ -237,5 +237,71 @@ describe('B08 chat screens', () => {
     expect(tree.root.findByProps({ testID: 'chat-plus-button' })).toBeTruthy();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Ghi tin nhắn âm thanh' })).toHaveLength(0);
   });
+  it('keeps the share sheet and draft through successful refetch and a transient background failure, then conceals on revoked access', async () => {
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:[{id:'selected',senderId:'student-1',body:'Tin chọn',status:'SENT',sentAt:'2026-12-10T08:52:00Z'}],page:0,size:30,hasMore:false});
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({testID:'message-bubble-selected'}).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bản nháp đang giữ'));
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-plus-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'plus-tile-plan' }).props.onPress());
+    const sheetOpen = () => tree.root.findAllByProps({ title: 'Chia sẻ lịch' }).length > 0;
+    expect(sheetOpen()).toBe(true);
+    const client = clients.at(-1)!;
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    expect(tree.root.findByProps({testID:'message-time-selected'}).props.children).toBe('15:52');
+    (chatApi.conversation as jest.Mock).mockRejectedValueOnce(new ApiError(503, 'temporary outage'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    expect(tree.root.findAllByProps({title:'Không thể mở hội thoại'})).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).toContain('Chưa cập nhật được hội thoại');
+    expect(tree.root.findByProps({ testID: 'chat-draft' }).props.value).toBe('Bản nháp đang giữ');
+    (chatApi.conversation as jest.Mock).mockRejectedValue(new ApiError(403, 'revoked'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it.each([undefined, 'HLV Demo'])('loads older coaching history from scroll without a load button (coach=%s)', async coachName => {
+    (chatApi.messages as jest.Mock).mockImplementation((_id, page) => Promise.resolve({items:page===0?[{id:'visible-message',senderId:'student-1',body:'Tin đang đọc',status:'SENT',sentAt:'2026-12-10T06:00:00Z'}]:[],page,size:30,hasMore:page===0,nextCursor:page===0?'older':null}));
+    const tree=render(<ConversationScreen conversationId="conversation-1" coachName={coachName} />);
+    await settle();
+    expect(tree.root.findAllByProps({label:'Tải tin cũ'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'chat-older-status'}).length).toBeGreaterThan(0);
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Giữ bản nháp'));
+    const scroll=tree.root.findByProps({testID:coachName?'coach-chat-messages':'chat-conversation'});
+    expect(tree.root.findAllByProps({testID:'message-bubble-visible-message'}).length).toBeGreaterThan(0);
+    const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+    renderer.act(()=>{scroll.props.onScrollBeginDrag();scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));scroll.props.onScroll(event(80));});
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,300));});
+    expect((chatApi.messages as jest.Mock).mock.calls.filter(call=>call[1]===1)).toHaveLength(1);
+    expect((chatApi.messages as jest.Mock).mock.calls.find(call=>call[1]===1)?.[2]).toBe('older');
+    expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ bản nháp');
+
+  });
+
+  it.each([false,true])('resumes an older-page read cancelled by incoming-message invalidation without losing draft or sheet (refetch failure=%s)',async failRefresh=>{
+    let oldReply!: (value:any)=>void; let olderRequests=0, latestReads=0;
+    const currentMessage={id:'current',senderId:'student-1',body:'Đang đọc',status:'SENT',sentAt:'2026-12-10T06:00:00Z'};
+    (chatApi.messages as jest.Mock).mockImplementation((_id,page)=>page===0?failRefresh&&++latestReads===2?Promise.reject(new ApiError(503,'refetch unavailable')):Promise.resolve({items:[currentMessage],page:0,size:30,hasMore:true,nextCursor:'older'}):++olderRequests===1?new Promise(resolve=>{oldReply=resolve;}):Promise.resolve({items:[],page:1,size:30,hasMore:false}));
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);await settle();
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Giữ draft khi tin mới đến'));
+    renderer.act(()=>tree.root.findByProps({testID:'chat-plus-button'}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({testID:'plus-tile-plan'}).props.onPress());
+    const scroll=tree.root.findByProps({testID:'chat-conversation'});
+    const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+    renderer.act(()=>{scroll.props.onScrollBeginDrag();scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));});await settle();
+    expect(olderRequests).toBe(1);
+    try {
+      await renderer.act(async()=>{await clients.at(-1)!.invalidateQueries({queryKey:['chat','student-1','STUDENT','messages','conversation-1']});});
+      await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,40));});
+      expect(olderRequests).toBe(2);
+      expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ draft khi tin mới đến');
+      expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+    } finally {oldReply({items:[],page:1,size:30,hasMore:false});await settle();}
+  });
 
 });

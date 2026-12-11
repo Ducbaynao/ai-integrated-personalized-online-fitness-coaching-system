@@ -45,7 +45,11 @@ function dateLabel(date: string) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : date;
 }
 export function snapshotSummary(snapshot: Snapshot) {
-  if (snapshot.template) return `${snapshot.template.name} · 30 ngày`;
+  if (snapshot.template) {
+    const t = snapshot.template;
+    return t.templateKind === 'DATED_RANGE' && t.startDate && t.endExclusive
+      ? `${t.name} · ${dateLabel(t.startDate)} – trước ${dateLabel(t.endExclusive)}` : `${t.name} · 30 ngày`;
+  }
   const days = snapshotDays(snapshot);
   if (!days.length) return "";
   const items = days.flatMap((d) => d.items);

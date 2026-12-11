@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 /** Minimal identity projection for social discovery; no profile/health/email disclosure. */
 public interface SocialIdentityQuery {
- record Person(UUID id,String displayName) {}
+ record Person(UUID id,String displayName,boolean canCoach) { public Person(UUID id,String displayName){this(id,displayName,false);} }
  List<Person> search(String query);
  Person person(UUID id);
  default Map<UUID, Person> persons(Collection<UUID> ids) {

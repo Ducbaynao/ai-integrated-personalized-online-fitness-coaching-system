@@ -532,7 +532,7 @@ paths:
       tags:
       - Chat
       operationId: previewChatSnapshot
-      summary: Preview an owned 30-day library template, a legacy dated plan, or measurements.
+      summary: Preview an owned legacy or dated-range library template, a calendar interval, or measurements.
       description: >-
         Current plan sharing uses templateId and templateVersion from the sender's planner library.
         The backend reads the entire owned template and returns a version-3 immutable preview.
@@ -8803,12 +8803,14 @@ components:
       required:
       - id
       - displayName
+      - canCoach
       properties:
         id:
           type: string
           format: uuid
         displayName:
           type: string
+        canCoach: { type: boolean, description: Current backend eligibility only; grants no coaching authority. }
     SocialConnection:
       type: object
       additionalProperties: false
@@ -9575,6 +9577,8 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         sendAllowed: { type: boolean, description: Backend-derived snapshot; false for historical or no-longer-sendable periods. Command rechecks authority. }
+        counterpartyName: { type: [string, 'null'] }
+        counterpartyCanCoach: { type: boolean, description: Current backend eligibility of the counterparty, independent of channel and send permission. }
     ChatMessage:
       type: object
       additionalProperties: false
@@ -11830,6 +11834,7 @@ components:
       properties:
         userId: { type: string, format: uuid }
         displayName: { type: string }
+        canCoach: { type: boolean, description: Backend eligibility only; no relationship or data authority. }
     TrainerDirectoryItem:
       type: object
       additionalProperties: false

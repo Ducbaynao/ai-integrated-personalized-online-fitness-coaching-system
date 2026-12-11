@@ -3,7 +3,7 @@ import { AuthSessionBinding, getAuthSessionBinding, downloadAuthenticated, reque
 export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean; nextCursor?: string | null };
 export type ChatConversation = {
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
-  createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyName?: string | null;
+  createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyCanCoach?: boolean; counterpartyName?: string | null;
 };
 export type ChatMessage = {
   id: string; conversationId: string; senderId: string; body: string;
