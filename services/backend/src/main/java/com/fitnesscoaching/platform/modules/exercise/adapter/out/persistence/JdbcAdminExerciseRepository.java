@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.exercise.adapter.out.persistence;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.modules.exercise.application.model.AdminExerciseFormMetadata;
 import com.fitnesscoaching.platform.modules.exercise.application.model.AdminExercisePage;
 import com.fitnesscoaching.platform.modules.exercise.application.model.CanonicalReplacementExercise;
@@ -189,6 +190,7 @@ public class JdbcAdminExerciseRepository implements AdminExerciseRepository {
 
     @Override
     public Optional<AdminExercise> findByIdForUpdate(UUID exerciseId) {
+        SubjectSourceLock.lockCatalogExerciseExclusive(jdbcTemplate, exerciseId);
         return findExercise(exerciseId, true);
     }
 

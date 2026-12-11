@@ -9,6 +9,6 @@ import org.springframework.transaction.annotation.*;
  @Override @Transactional(propagation=Propagation.MANDATORY)
  public void minimizeReports(UUID owner) {
   db.update("DELETE FROM fitness.inbody_report_commands WHERE owner_id=?",owner);
-  db.update("UPDATE fitness.inbody_reports SET fields='{}'::jsonb,history='[]'::jsonb WHERE owner_id=?",owner);
+  db.update("UPDATE fitness.inbody_reports SET fields='{}'::jsonb,history='[]'::jsonb,provenance_json=NULL WHERE owner_id=?",owner);
  }
 }

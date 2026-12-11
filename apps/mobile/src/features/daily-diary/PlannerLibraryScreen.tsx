@@ -19,8 +19,8 @@ export function PlannerLibraryScreen() {
   const session = usePlannerSession();
 
   const controller = usePlannerLibrary({
-    onApplied: (month) => {
-      session?.applyCompleted(month);
+    onApplied: (month, affectedMonths) => {
+      session?.applyCompleted(month, affectedMonths);
       screenBack(router, PERSONALIZE_ROUTE);
     },
   });

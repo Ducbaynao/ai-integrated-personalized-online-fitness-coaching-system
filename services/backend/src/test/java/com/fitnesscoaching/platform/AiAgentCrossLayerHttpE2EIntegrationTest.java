@@ -102,6 +102,8 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
         pb.environment().put("AGENT_HTTP_E2E", "true");
         pb.environment().put("INTERNAL_SERVICE_KEY", INTERNAL_KEY);
         pb.environment().put("BACKEND_BASE_URL", "http://127.0.0.1:" + localPort);
+        pb.environment().put("NO_PROXY", "127.0.0.1,localhost");
+        pb.environment().put("no_proxy", "127.0.0.1,localhost");
         pb.environment().put("OPENAI_API_KEY", "offline-test-key");
         pb.environment().put("RAG_RERANK_API_KEY", "offline-test-key");
         pb.environment().put("E2E_MODEL_URL", "http://127.0.0.1:" + fastApiPort + "/test/model");

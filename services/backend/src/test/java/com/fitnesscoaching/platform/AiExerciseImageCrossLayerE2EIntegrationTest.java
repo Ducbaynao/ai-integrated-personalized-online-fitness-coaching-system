@@ -125,6 +125,7 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
         registry.add("ai.service.base-url", () -> "http://127.0.0.1:" + fastApiPort);
         registry.add("ai.service.internal-service-key", () -> INTERNAL_KEY);
         registry.add("ai.exercise-image.enabled", () -> "true");
+        registry.add("ai.workflow.recognition-cache-enabled", () -> "false");
     }
 
     @TestConfiguration

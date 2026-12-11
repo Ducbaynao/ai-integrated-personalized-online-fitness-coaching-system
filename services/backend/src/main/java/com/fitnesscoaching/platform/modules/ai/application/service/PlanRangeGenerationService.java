@@ -1,0 +1,762 @@
+package com.fitnesscoaching.platform.modules.ai.application.service;
+
+import com.fitnesscoaching.platform.modules.ai.adapter.out.client.AiServiceProperties;
+import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRouterModels.ResolutionMethod;
+import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRouterModels.WorkflowOperationBudget;
+import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRouterModels.WorkflowRoute;
+import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRouterModels.WorkflowStepMetric;
+import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRouterModels.WorkflowStepType;
+import com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.PlanRangeValidationReport;
+import com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus;
+import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.EquipmentStatus;
+import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ReadinessStatus;
+import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.WorkflowRangeContextEnvelope;
+import com.fitnesscoaching.platform.modules.exercise.application.model.ExerciseCatalogPage;
+import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogQuery;
+import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogUseCase;
+import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseCatalogDetail;
+import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseCatalogItem;
+import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseEquipment;
+import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseMuscle;
+import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseVariation;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * WF-21 Range-based workout plan generator orchestration:
+ * - Bounded candidate projection (server-assigned candidateKeys, never leaking internal UUIDs to LLM)
+ * - FastAPI call outside DB transactions
+ * - Minimum WF-21 validation before allowing draft persistence as DRAFT_READY
+ */
+@Service
+public class PlanRangeGenerationService {
+
+    private static final int MAX_SEARCH_ITEMS = 15;
+    private static final int MAX_DETAIL_ITEMS = 10;
+    private static final int MAX_CANDIDATE_VARIATIONS = 25;
+    private static final int DEFAULT_MAX_COMPLETION_TOKENS = 2500;
+    private static final int MIN_VIABLE_COMPLETION_TOKENS = 200;
+    private static final Set<String> FORBIDDEN_OUTPUT_KEYS = Set.of(
+            "accepted", "accept", "authority", "role", "actorId", "studentId", "trainerId", "decision"
+    );
+
+    private final ObjectProvider<ExerciseCatalogUseCase> exerciseCatalogProvider;
+    private final PlanRangeDomainValidator domainValidator;
+    private final RestClient restClient;
+    private final AiServiceProperties aiProperties;
+    private final boolean planRangeGenerateEnabled;
+    private final int configuredMaxCompletionTokens;
+
+    public PlanRangeGenerationService(
+            ObjectProvider<ExerciseCatalogUseCase> exerciseCatalogProvider,
+            AiServiceProperties aiProperties,
+            boolean planRangeGenerateEnabled
+    ) {
+        this(exerciseCatalogProvider, null, aiProperties, planRangeGenerateEnabled, DEFAULT_MAX_COMPLETION_TOKENS);
+    }
+
+    public PlanRangeGenerationService(
+            ObjectProvider<ExerciseCatalogUseCase> exerciseCatalogProvider,
+            AiServiceProperties aiProperties,
+            boolean planRangeGenerateEnabled,
+            int configuredMaxCompletionTokens
+    ) {
+        this(exerciseCatalogProvider, null, aiProperties, planRangeGenerateEnabled, configuredMaxCompletionTokens);
+    }
+
+    @Autowired
+    public PlanRangeGenerationService(
+            ObjectProvider<ExerciseCatalogUseCase> exerciseCatalogProvider,
+            PlanRangeDomainValidator domainValidator,
+            AiServiceProperties aiProperties,
+            @Value("${ai.workflow.plan-range-generate-enabled:false}") boolean planRangeGenerateEnabled,
+            @Value("${ai.workflow.plan-range-max-completion-tokens:2500}") int configuredMaxCompletionTokens
+    ) {
+        this.exerciseCatalogProvider = exerciseCatalogProvider;
+        this.domainValidator = domainValidator != null
+                ? domainValidator
+                : new PlanRangeDomainValidator(exerciseCatalogProvider, Clock.systemUTC());
+        this.aiProperties = aiProperties;
+        this.planRangeGenerateEnabled = planRangeGenerateEnabled;
+        this.configuredMaxCompletionTokens = Math.max(0, configuredMaxCompletionTokens);
+
+        SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
+        rf.setConnectTimeout(Math.max(1000, aiProperties.connectTimeoutMs()));
+        rf.setReadTimeout(Math.max(1000, aiProperties.readTimeoutMs()));
+        this.restClient = RestClient.builder()
+                .baseUrl(aiProperties.baseUrl() != null ? aiProperties.baseUrl() : "http://localhost:8000")
+                .requestFactory(rf)
+                .build();
+    }
+
+    public boolean isEnabled() {
+        return planRangeGenerateEnabled;
+    }
+
+    public record ImageExerciseConstraintInput(
+            String displayName,
+            String source, // CATALOG | CUSTOM
+            UUID catalogExerciseId,
+            UUID catalogVariationId,
+            boolean required,
+            String confirmationState,
+            LocalDate targetDate,
+            LocalDate targetRangeStart,
+            LocalDate targetRangeEndExclusive,
+            List<String> equipment,
+            String difficulty
+    ) {
+        public ImageExerciseConstraintInput(
+                String displayName,
+                String source,
+                UUID catalogExerciseId,
+                UUID catalogVariationId,
+                boolean required
+        ) {
+            this(displayName, source, catalogExerciseId, catalogVariationId, required,
+                    null, null, null, null, List.of(), null);
+        }
+    }
+
+    public record CandidateTarget(
+            String candidateKey,
+            UUID catalogExerciseId,
+            UUID catalogVariationId,
+            String exerciseName,
+            String variationName
+    ) {}
+
+    public record GenerationOutcome(
+            String status, // GENERATED | FEATURE_DISABLED | NEEDS_INPUT | INSUFFICIENT_DATA | BUDGET_EXCEEDED | VALIDATION_FAILED | VALIDATION_ERROR | PROVIDER_ERROR
+            String reasonCode,
+            String message,
+            String providerSource,
+            String model,
+            String promptVersion,
+            Map<String, Object> daysByIsoDate,
+            String summary,
+            List<String> reasoning,
+            List<String> usedData,
+            List<String> missingData,
+            List<String> assumptions,
+            List<String> limitations,
+            int modelCalls,
+            int providerAttempts,
+            int retryCount,
+            Integer inputTokens,
+            Integer outputTokens,
+            Integer totalTokens,
+            boolean tokensComplete,
+            PlanRangeValidationReport validationReport
+    ) {
+        public static GenerationOutcome nonGenerated(String status, String reasonCode, String message) {
+            return new GenerationOutcome(
+                    status, reasonCode, message, null, null, null,
+                    Map.of(), null, List.of(), List.of(), List.of(), List.of(), List.of(),
+                    0, 0, 0, null, null, null, true, null
+            );
+        }
+    }
+
+    public GenerationOutcome generateAndValidate(
+            WorkflowRangeContextEnvelope envelope,
+            List<ImageExerciseConstraintInput> imageConstraints,
+            WorkflowOperationBudget budget
+    ) {
+        long t0 = System.nanoTime();
+        if (!planRangeGenerateEnabled) {
+            return GenerationOutcome.nonGenerated("FEATURE_DISABLED", "WF_FEATURE_DISABLED",
+                    "Tính năng sinh giáo án theo khoảng ngày hiện đang tắt.");
+        }
+        if (envelope == null || envelope.readiness() != ReadinessStatus.READY
+                || envelope.requestedPeriod() == null
+                || envelope.requestedPeriod().startDate() == null
+                || envelope.requestedPeriod().endExclusive() == null) {
+            return GenerationOutcome.nonGenerated("NEEDS_INPUT", "WF_CONTEXT_NEEDS_INPUT",
+                    "Ngữ cảnh chưa sẵn sàng để sinh giáo án.");
+        }
+        if (budget != null && !budget.hasBudgetForModelCall(false)) {
+            return GenerationOutcome.nonGenerated("BUDGET_EXCEEDED", "WF_BUDGET_EXCEEDED",
+                    "Đã hết ngân sách hoặc thời gian xử lý cho thao tác sinh giáo án.");
+        }
+
+        // Output completion token budget (per-attempt/operation output cap; not input+output because no local tokenizer).
+        // If prior steps in the same operation recorded known outputTokens, subtract them; if prior usage is unknown,
+        // keep configuredMaxCompletionTokens as per-attempt cap without claiming cumulative completeness.
+        int effectiveCompletionTokenBudget = configuredMaxCompletionTokens;
+        if (budget != null && budget.outputTokens() != null) {
+            effectiveCompletionTokenBudget = Math.max(0, configuredMaxCompletionTokens - budget.outputTokens());
+        }
+        if (effectiveCompletionTokenBudget < MIN_VIABLE_COMPLETION_TOKENS) {
+            return GenerationOutcome.nonGenerated("BUDGET_EXCEEDED", "WF_INSUFFICIENT_TOKEN_BUDGET",
+                    "Ngân sách output token không đủ để sinh giáo án hợp lệ.");
+        }
+
+        // 1. Bounded candidate projection
+        List<Map<String, Object>> candidatePayload = new ArrayList<>();
+        Map<String, CandidateTarget> candidateMap = new LinkedHashMap<>();
+        List<Map<String, Object>> imageConstraintPayload = new ArrayList<>();
+        Set<String> confirmedCustomNames = new LinkedHashSet<>();
+
+        projectCandidates(envelope, imageConstraints != null ? imageConstraints : List.of(),
+                candidatePayload, candidateMap, imageConstraintPayload, confirmedCustomNames);
+
+        if (candidatePayload.isEmpty() && confirmedCustomNames.isEmpty()) {
+            return GenerationOutcome.nonGenerated("INSUFFICIENT_DATA", "NO_SUITABLE_EXERCISE_CANDIDATES",
+                    "Không tìm thấy bài tập phù hợp với thiết bị và ràng buộc hiện tại.");
+        }
+
+        // 2. Build sanitized request for FastAPI
+        var period = envelope.requestedPeriod();
+        Map<String, Object> reqBody = new LinkedHashMap<>();
+        reqBody.put("requestedPeriod", Map.of(
+                "startDate", period.startDate().toString(),
+                "endExclusive", period.endExclusive().toString(),
+                "inclusiveEndDate", period.inclusiveEndDate().toString(),
+                "totalDays", period.totalDays()
+        ));
+        reqBody.put("modelContext", envelope.toModelContext());
+        reqBody.put("candidates", candidatePayload);
+        reqBody.put("imageConstraints", imageConstraintPayload);
+        reqBody.put("budget", Map.of(
+                "maxModelCalls", budget != null ? Math.min(1, budget.remainingModelCalls()) : 1,
+                "maxCompletionTokensBudget", effectiveCompletionTokenBudget,
+                "remainingRetries", budget != null ? budget.remainingRetries() : 1,
+                "remainingDeadlineMs", budget != null ? Math.min(120_000L, budget.remainingDeadlineMs()) : 25_000L
+        ));
+
+        // 3. Call FastAPI generator
+        Map<?, ?> rawResp;
+        try {
+            rawResp = restClient.post()
+                    .uri("/internal/v1/workflows/plan-range/generate")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("X-Internal-Service-Key", aiProperties.internalServiceKey() != null ? aiProperties.internalServiceKey() : "")
+                    .body(reqBody)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (Exception ex) {
+            if (budget != null) {
+                budget.recordModelUsage(1, 0, 0, 0, 1, 0, null, null, null);
+                budget.addStep(new WorkflowStepMetric(
+                        budget.steps().size() + 1, WorkflowStepType.LLM_GENERATOR, WorkflowRoute.PLAN_RANGE_CREATE,
+                        ResolutionMethod.CODE, 1, 0, 0, 0, 1, 0, null, null, null,
+                        elapsedMs(t0), null, "FAILED", "WF_PROVIDER_ERROR"
+                ));
+            }
+            return GenerationOutcome.nonGenerated("PROVIDER_ERROR", "WF_PROVIDER_ERROR",
+                    "Không thể kết nối bộ sinh giáo án: " + ex.getMessage());
+        }
+
+        if (rawResp == null) {
+            return GenerationOutcome.nonGenerated("PROVIDER_ERROR", "WF_PROVIDER_EMPTY_RESPONSE",
+                    "Bộ sinh giáo án trả về dữ liệu rỗng.");
+        }
+
+        String respStatus = str(rawResp.get("status"));
+        String providerSource = str(rawResp.get("providerSource"));
+        String model = str(rawResp.get("model"));
+        String promptVersion = str(rawResp.get("promptVersion"));
+
+        int modelCalls = 0;
+        int attempts = 0;
+        int retries = 0;
+        Integer inTok = null;
+        Integer outTok = null;
+        Integer totTok = null;
+        boolean tokensComplete = true;
+        if (rawResp.get("usage") instanceof Map<?, ?> u) {
+            modelCalls = toInt(u.get("modelCalls"), 0);
+            attempts = toInt(u.get("providerAttempts"), 0);
+            retries = toInt(u.get("retryCount"), 0);
+            inTok = toNullableInt(u.get("inputTokens"));
+            outTok = toNullableInt(u.get("outputTokens"));
+            totTok = toNullableInt(u.get("totalTokens"));
+            tokensComplete = Boolean.TRUE.equals(u.get("tokensComplete"));
+        }
+        if (budget != null) {
+            budget.recordModelUsage(modelCalls, 0, 0, 0, attempts, retries, inTok, outTok, totTok);
+            budget.addStep(new WorkflowStepMetric(
+                    budget.steps().size() + 1, WorkflowStepType.LLM_GENERATOR, WorkflowRoute.PLAN_RANGE_CREATE,
+                    ResolutionMethod.CODE, modelCalls, 0, 0, 0, attempts, retries,
+                    inTok, outTok, totTok, elapsedMs(t0), null,
+                    "GENERATED".equals(respStatus) ? "SUCCEEDED" : "FAILED",
+                    str(rawResp.get("errorCode"))
+            ));
+        }
+
+        if ("INSUFFICIENT_DATA".equals(respStatus)) {
+            return GenerationOutcome.nonGenerated("INSUFFICIENT_DATA", "WF_CONTEXT_NEEDS_INPUT",
+                    str(rawResp.get("summary")));
+        }
+        if (!"GENERATED".equals(respStatus)) {
+            String errCode = str(rawResp.get("errorCode"));
+            return new GenerationOutcome(
+                    "PROVIDER_ERROR",
+                    errCode != null ? errCode : "WF_PROVIDER_ERROR",
+                    str(rawResp.get("errorMessage")) != null ? str(rawResp.get("errorMessage")) : "Generator error",
+                    providerSource, model, promptVersion,
+                    Map.of(), null, List.of(), List.of(), List.of(), List.of(), List.of(),
+                    modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete, null
+            );
+        }
+
+        // 4. Minimum WF-21 validation & materialization (CATALOG candidateKey -> UUIDs, CUSTOM -> confirmed only)
+        return validateAndMaterializePlan(
+                envelope,
+                imageConstraints != null ? imageConstraints : List.of(),
+                candidateMap,
+                confirmedCustomNames,
+                rawResp,
+                providerSource,
+                model,
+                promptVersion,
+                modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete
+        );
+    }
+
+    private void projectCandidates(
+            WorkflowRangeContextEnvelope envelope,
+            List<ImageExerciseConstraintInput> imageConstraints,
+            List<Map<String, Object>> candidatePayload,
+            Map<String, CandidateTarget> candidateMap,
+            List<Map<String, Object>> imageConstraintPayload,
+            Set<String> confirmedCustomNames
+    ) {
+        ExerciseCatalogUseCase catalog = exerciseCatalogProvider != null
+                ? exerciseCatalogProvider.getIfAvailable()
+                : null;
+        int idx = 1;
+        Set<UUID> seenVariationIds = new LinkedHashSet<>();
+
+        // Image constraints first
+        for (ImageExerciseConstraintInput ic : imageConstraints) {
+            if (ic == null || ic.displayName() == null || ic.displayName().isBlank()) {
+                continue;
+            }
+            if ("CUSTOM".equalsIgnoreCase(ic.source())) {
+                confirmedCustomNames.add(ic.displayName().trim());
+                imageConstraintPayload.add(Map.of(
+                        "displayName", ic.displayName().trim(),
+                        "source", "CUSTOM",
+                        "required", ic.required()
+                ));
+            } else if ("CATALOG".equalsIgnoreCase(ic.source()) && ic.catalogExerciseId() != null && catalog != null) {
+                try {
+                    ExerciseCatalogDetail detail = catalog.getDetail(ic.catalogExerciseId());
+                    ExerciseVariation picked = pickVariation(detail, ic.catalogVariationId());
+                    if (picked != null && seenVariationIds.add(picked.id())) {
+                        String key = "cand-" + (idx++);
+                        addCandidate(key, detail, picked, candidatePayload, candidateMap);
+                        imageConstraintPayload.add(Map.of(
+                                "displayName", detail.name(),
+                                "source", "CATALOG",
+                                "candidateKey", key,
+                                "required", ic.required()
+                        ));
+                    }
+                } catch (Exception ignored) {
+                    // Missing or inaccessible catalog ID is not fabricated
+                }
+            }
+        }
+
+        if (catalog == null) {
+            return;
+        }
+        List<String> equipmentFilter = null;
+        if (envelope.preferences() != null) {
+            if (envelope.preferences().equipmentStatus() == EquipmentStatus.BODYWEIGHT_ONLY) {
+                equipmentFilter = List.of("BODYWEIGHT");
+            } else if (envelope.preferences().equipmentStatus() == EquipmentStatus.EXPLICIT
+                    && !envelope.preferences().equipment().isEmpty()) {
+                List<String> eq = new ArrayList<>(envelope.preferences().equipment());
+                if (Boolean.TRUE.equals(envelope.preferences().allowBodyweight()) && !eq.contains("BODYWEIGHT")) {
+                    eq.add("BODYWEIGHT");
+                }
+                equipmentFilter = List.copyOf(eq);
+            }
+        }
+
+        ExerciseCatalogPage page = catalog.search(new ExerciseCatalogQuery(
+                null, null, null, equipmentFilter, null, null, null, 0, MAX_SEARCH_ITEMS));
+        int detailsLoaded = 0;
+        for (ExerciseCatalogItem item : page.items()) {
+            if (detailsLoaded >= MAX_DETAIL_ITEMS || candidatePayload.size() >= MAX_CANDIDATE_VARIATIONS) {
+                break;
+            }
+            detailsLoaded++;
+            try {
+                ExerciseCatalogDetail detail = catalog.getDetail(item.id());
+                for (ExerciseVariation v : detail.variations()) {
+                    if (candidatePayload.size() >= MAX_CANDIDATE_VARIATIONS) {
+                        break;
+                    }
+                    if (compatibleCandidate(envelope, detail, v) && seenVariationIds.add(v.id())) {
+                        String key = "cand-" + (idx++);
+                        addCandidate(key, detail, v, candidatePayload, candidateMap);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Skip unreadable catalog item
+            }
+        }
+    }
+
+    private static ExerciseVariation pickVariation(ExerciseCatalogDetail detail, UUID preferredVariationId) {
+        if (detail.variations().isEmpty()) {
+            return null;
+        }
+        if (preferredVariationId != null) {
+            for (ExerciseVariation v : detail.variations()) {
+                if (preferredVariationId.equals(v.id())) {
+                    return v;
+                }
+            }
+        }
+        return detail.variations().stream()
+                .filter(ExerciseVariation::defaultVariation)
+                .findFirst()
+                .orElse(detail.variations().getFirst());
+    }
+
+    /** Catalog search matches an exercise if ANY variation matches ANY equipment.
+     * The generator needs each chosen variation to satisfy ALL its requirements. */
+    private static boolean compatibleCandidate(WorkflowRangeContextEnvelope envelope, ExerciseCatalogDetail detail, ExerciseVariation variation) {
+        var prefs = envelope.preferences();
+        if (prefs == null) return false;
+        Set<String> available = new LinkedHashSet<>();
+        prefs.equipment().forEach(e -> available.add(e.trim().toUpperCase(Locale.ROOT)));
+        if (Boolean.TRUE.equals(prefs.bodyweightOnly()) || Boolean.TRUE.equals(prefs.allowBodyweight())
+                || prefs.equipmentStatus() == EquipmentStatus.BODYWEIGHT_ONLY) available.add("BODYWEIGHT");
+        List<String> alternatives = new ArrayList<>();
+        boolean required = false;
+        for (ExerciseEquipment eq : variation.equipment()) {
+            String requirement = eq.requirement() == null ? "REQUIRED" : eq.requirement().trim().toUpperCase(Locale.ROOT);
+            String code = eq.code().trim().toUpperCase(Locale.ROOT);
+            if ("REQUIRED".equals(requirement)) {
+                required = true;
+                if (!available.contains(code)) return false;
+            } else if ("ALTERNATIVE".equals(requirement)) alternatives.add(code);
+        }
+        if (!alternatives.isEmpty() && alternatives.stream().noneMatch(available::contains)) return false;
+        if (!required && alternatives.isEmpty() && !available.contains("BODYWEIGHT")) return false;
+        String difficulty = variation.difficulty() != null ? variation.difficulty() : detail.difficulty();
+        if ("BEGINNER".equalsIgnoreCase(prefs.trainingExperienceLevel()) && difficulty != null
+                && !"BEGINNER".equalsIgnoreCase(difficulty)) return false;
+        return !"INTERMEDIATE".equalsIgnoreCase(prefs.trainingExperienceLevel()) || !"ADVANCED".equalsIgnoreCase(difficulty);
+    }
+
+    private static void addCandidate(
+            String key,
+            ExerciseCatalogDetail detail,
+            ExerciseVariation v,
+            List<Map<String, Object>> candidatePayload,
+            Map<String, CandidateTarget> candidateMap
+    ) {
+        Map<String, Object> c = new LinkedHashMap<>();
+        c.put("candidateKey", key);
+        c.put("exerciseName", detail.name());
+        c.put("variationName", v.name());
+        c.put("difficulty", v.difficulty() != null ? v.difficulty() : detail.difficulty());
+        c.put("requiredEquipment", v.equipment().stream()
+                .filter(eq -> eq.requirement() == null || "REQUIRED".equalsIgnoreCase(eq.requirement()))
+                .map(ExerciseEquipment::code).toList());
+        c.put("muscleGroups", v.muscles().stream().map(ExerciseMuscle::code).toList());
+        c.put("movementPattern", detail.movementPattern());
+        candidatePayload.add(c);
+        candidateMap.put(key, new CandidateTarget(key, detail.id(), v.id(), detail.name(), v.name()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private GenerationOutcome validateAndMaterializePlan(
+            WorkflowRangeContextEnvelope envelope,
+            List<ImageExerciseConstraintInput> imageConstraints,
+            Map<String, CandidateTarget> candidateMap,
+            Set<String> confirmedCustomNames,
+            Map<?, ?> rawResp,
+            String providerSource,
+            String model,
+            String promptVersion,
+            int modelCalls, int attempts, int retries,
+            Integer inTok, Integer outTok, Integer totTok, boolean tokensComplete
+    ) {
+        if (containsForbiddenKeys(rawResp)) {
+            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    "Generated output contains forbidden authority/decision keys.");
+        }
+
+        Object rawDaysObj = rawResp.get("days");
+        if (!(rawDaysObj instanceof List<?> rawDays) || rawDays.isEmpty()) {
+            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    "Generated output must contain non-empty days list.");
+        }
+
+        LocalDate start = envelope.requestedPeriod().startDate();
+        LocalDate endExcl = envelope.requestedPeriod().endExclusive();
+        Set<LocalDate> expectedDates = new LinkedHashSet<>();
+        for (LocalDate d = start; d.isBefore(endExcl); d = d.plusDays(1)) {
+            expectedDates.add(d);
+        }
+        if (rawDays.size() != expectedDates.size()) {
+            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    "Generated days count (" + rawDays.size() + ") does not match requested range (" + expectedDates.size() + ").");
+        }
+
+        Map<String, Object> materializedDays = new LinkedHashMap<>();
+        Set<String> usedCandidateKeys = new LinkedHashSet<>();
+        Set<String> usedCustomNamesLower = new LinkedHashSet<>();
+
+        for (Object dayObj : rawDays) {
+            if (!(dayObj instanceof Map<?, ?> dayMap)) {
+                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        "Each day entry must be an object.");
+            }
+            String dateStr = str(dayMap.get("date"));
+            LocalDate parsedDate;
+            try {
+                parsedDate = dateStr != null ? LocalDate.parse(dateStr) : null;
+            } catch (Exception ex) {
+                parsedDate = null;
+            }
+            if (parsedDate == null || !expectedDates.contains(parsedDate) || materializedDays.containsKey(dateStr)) {
+                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        "Invalid, duplicate, or out-of-range day date: " + dateStr);
+            }
+
+            boolean isRestDay = Boolean.TRUE.equals(dayMap.get("isRestDay"));
+            List<?> rawExercises = dayMap.get("exercises") instanceof List<?> list ? list : List.of();
+            if (isRestDay && !rawExercises.isEmpty()) {
+                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        "Rest day must not contain exercises: " + dateStr);
+            }
+            if (!isRestDay && rawExercises.isEmpty()) {
+                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        "Workout day must contain at least one exercise: " + dateStr);
+            }
+
+            List<Map<String, Object>> matExercises = new ArrayList<>();
+            for (Object exObj : rawExercises) {
+                if (!(exObj instanceof Map<?, ?> exMap)) {
+                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                            "Exercise entry must be an object.");
+                }
+                int sets = toInt(exMap.get("sets"), -1);
+                int count = toInt(exMap.get("count"), -1);
+                int rest = toInt(exMap.get("restSeconds"), 60);
+                String kind = str(exMap.get("kind")) != null ? str(exMap.get("kind")) : "REPS";
+                if (sets < 1 || sets > 20 || count < 1 || count > 3600 || rest < 0 || rest > 600
+                        || (!"REPS".equals(kind) && !"DURATION".equals(kind))) {
+                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                            "Invalid exercise sets/count/rest parameters on " + dateStr);
+                }
+
+                String candKey = str(exMap.get("candidateKey"));
+                String customName = str(exMap.get("customDisplayName"));
+                Map<String, Object> matEx = new LinkedHashMap<>();
+                if (candKey != null && !candKey.isBlank()) {
+                    CandidateTarget target = candidateMap.get(candKey);
+                    if (target == null) {
+                        return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                                "Unknown candidateKey returned by generator: " + candKey);
+                    }
+                    usedCandidateKeys.add(candKey);
+                    matEx.put("source", "CATALOG");
+                    matEx.put("catalogExerciseId", target.catalogExerciseId().toString());
+                    matEx.put("catalogVariationId", target.catalogVariationId().toString());
+                    matEx.put("displayName", target.exerciseName());
+                    matEx.put("variationName", target.variationName());
+                } else if (customName != null && !customName.isBlank()) {
+                    boolean confirmed = confirmedCustomNames.stream()
+                            .anyMatch(c -> c.equalsIgnoreCase(customName.trim()));
+                    if (!confirmed) {
+                        return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                                "Unconfirmed CUSTOM exercise returned by generator: " + customName);
+                    }
+                    usedCustomNamesLower.add(customName.trim().toLowerCase(Locale.ROOT));
+                    matEx.put("source", "CUSTOM");
+                    matEx.put("catalogExerciseId", null);
+                    matEx.put("catalogVariationId", null);
+                    matEx.put("displayName", customName.trim());
+                } else {
+                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                            "Exercise must reference a valid candidateKey or confirmed CUSTOM name.");
+                }
+                int seq = toInt(exMap.get("sequenceNumber"), matExercises.size() + 1);
+                matEx.put("itemId", str(exMap.get("itemId")) != null ? str(exMap.get("itemId")) : ("wf21-" + dateStr + "-" + seq));
+                matEx.put("sequenceNumber", seq);
+                matEx.put("sets", sets);
+                matEx.put("kind", kind);
+                matEx.put("count", count);
+                matEx.put("restSeconds", rest);
+                String exTime = str(exMap.get("time"));
+                if (exTime != null && exTime.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) {
+                    matEx.put("time", exTime);
+                }
+                if (str(exMap.get("load")) != null) {
+                    matEx.put("load", str(exMap.get("load")));
+                }
+                if (str(exMap.get("notes")) != null) {
+                    matEx.put("notes", str(exMap.get("notes")));
+                }
+                matExercises.add(matEx);
+            }
+
+            Map<String, Object> matDay = new LinkedHashMap<>();
+            matDay.put("date", dateStr);
+            matDay.put("isRestDay", isRestDay);
+            if (str(dayMap.get("focus")) != null) {
+                matDay.put("focus", str(dayMap.get("focus")));
+            }
+            if (dayMap.get("estimatedDurationMinutes") instanceof Number n) {
+                matDay.put("estimatedDurationMinutes", n.intValue());
+            }
+            if (str(dayMap.get("notes")) != null) {
+                matDay.put("notes", str(dayMap.get("notes")));
+            }
+            matDay.put("exercises", matExercises);
+            materializedDays.put(dateStr, matDay);
+        }
+
+        List<String> limitations = toStringList(rawResp.get("limitations"));
+        List<String> missingData = toStringList(rawResp.get("missingData"));
+        List<String> assumptions = toStringList(rawResp.get("assumptions"));
+        String summary = str(rawResp.get("summary"));
+
+        Map<String, Object> draftMetadata = new LinkedHashMap<>();
+        draftMetadata.put("summary", summary != null ? summary : "");
+        draftMetadata.put("limitations", limitations);
+        draftMetadata.put("assumptions", assumptions);
+
+        PlanRangeValidationReport validationReport = domainValidator.validate(
+                envelope,
+                Map.copyOf(materializedDays),
+                imageConstraints != null ? imageConstraints : List.of(),
+                draftMetadata,
+                null
+        );
+
+        if (validationReport.status() == ValidationOutcomeStatus.ERROR) {
+            String errReason = validationReport.findings().stream()
+                    .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.ERROR)
+                    .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::reasonCode)
+                    .findFirst().orElse("WF22_VALIDATION_ERROR");
+            String errMsg = validationReport.findings().stream()
+                    .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.ERROR)
+                    .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::message)
+                    .findFirst().orElse("Lỗi kiểm chứng giáo án.");
+            return new GenerationOutcome(
+                    "VALIDATION_ERROR",
+                    errReason,
+                    errMsg,
+                    providerSource, model, promptVersion,
+                    Map.of(), summary, toStringList(rawResp.get("reasoning")),
+                    toStringList(rawResp.get("usedData")), missingData, assumptions, limitations,
+                    modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete, validationReport
+            );
+        }
+        if (validationReport.status() == ValidationOutcomeStatus.BLOCKED) {
+            String blockReason = validationReport.findings().stream()
+                    .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.BLOCKING)
+                    .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::reasonCode)
+                    .findFirst().orElse("WF22_VALIDATION_BLOCKED");
+            String blockMsg = validationReport.findings().stream()
+                    .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.BLOCKING)
+                    .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::message)
+                    .findFirst().orElse("Giáo án vi phạm quy tắc domain.");
+            return new GenerationOutcome(
+                    "VALIDATION_FAILED",
+                    blockReason,
+                    blockMsg,
+                    providerSource, model, promptVersion,
+                    Map.of(), summary, toStringList(rawResp.get("reasoning")),
+                    toStringList(rawResp.get("usedData")), missingData, assumptions, limitations,
+                    modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete, validationReport
+            );
+        }
+
+        return new GenerationOutcome(
+                "GENERATED",
+                validationReport.status() == ValidationOutcomeStatus.PASSED ? "NONE" : "WF22_NEEDS_INPUT",
+                summary,
+                providerSource,
+                model,
+                promptVersion,
+                Map.copyOf(materializedDays),
+                summary,
+                toStringList(rawResp.get("reasoning")),
+                toStringList(rawResp.get("usedData")),
+                missingData,
+                assumptions,
+                limitations,
+                modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete,
+                validationReport
+        );
+    }
+
+    private static boolean containsForbiddenKeys(Object node) {
+        if (node instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> e : map.entrySet()) {
+                String k = e.getKey() != null ? String.valueOf(e.getKey()) : "";
+                if (FORBIDDEN_OUTPUT_KEYS.contains(k)) {
+                    return true;
+                }
+                if (containsForbiddenKeys(e.getValue())) {
+                    return true;
+                }
+            }
+        } else if (node instanceof List<?> list) {
+            for (Object item : list) {
+                if (containsForbiddenKeys(item)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String str(Object raw) {
+        return raw instanceof String s && !s.isBlank() ? s.trim() : null;
+    }
+
+    private static int toInt(Object raw, int fallback) {
+        return raw instanceof Number n ? n.intValue() : fallback;
+    }
+
+    private static Integer toNullableInt(Object raw) {
+        return raw instanceof Number n ? n.intValue() : null;
+    }
+
+    private static List<String> toStringList(Object raw) {
+        if (!(raw instanceof List<?> list)) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (Object o : list) {
+            if (o != null && !String.valueOf(o).isBlank()) {
+                out.add(String.valueOf(o).trim());
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static long elapsedMs(long startNanos) {
+        return Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
+    }
+}

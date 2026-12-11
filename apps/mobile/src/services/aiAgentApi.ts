@@ -6,7 +6,15 @@ import {
   AiConversationPage,
   AiConversationSummary,
   AiConversationTurn,
+  ClarifyWorkflowDraftRequest,
+  MealPlanReferenceDetail,
+  MealPlanReferenceSummary,
+  PatchWorkflowDraftRequest,
   UploadedAiExerciseImage,
+  WorkflowCapabilitiesView,
+  WorkflowCommandResponse,
+  WorkflowDecisionRequest,
+  WorkflowDraftView,
 } from '@/types/aiAgent';
 
 export interface AiAgentRequestScope extends AuthSessionBinding {
@@ -55,6 +63,63 @@ export function detectAllowedImageMagicMime(bytes: Uint8Array): 'image/jpeg' | '
     return 'image/png';
   }
   return null;
+}
+
+async function buildImageUploadFormData(
+  params: { fileUri: string; fileName: string; mimeType: 'image/jpeg' | 'image/png' },
+  signal?: AbortSignal,
+): Promise<FormData> {
+  const formData = new FormData();
+
+  if (Platform.OS !== 'web' && !/^(blob:|data:|https?:)/i.test(params.fileUri)) {
+    const localFile = new File(params.fileUri);
+    if (!localFile.exists || localFile.size <= 0) {
+      throw new Error('Ảnh đã chọn không có dữ liệu hợp lệ.');
+    }
+    if (localFile.size > AI_EXERCISE_IMAGE_MAX_BYTES) {
+      throw new Error('Ảnh vượt quá giới hạn 10 MB.');
+    }
+    let headerBytes: Uint8Array;
+    if (typeof localFile.open === 'function') {
+      const handle = localFile.open(FileMode.ReadOnly);
+      try {
+        headerBytes = await handle.readBytes(8);
+      } finally {
+        handle.close();
+      }
+    } else {
+      headerBytes = (await localFile.bytes()).subarray(0, 8);
+    }
+    const detectedMime = detectAllowedImageMagicMime(headerBytes);
+    if (!detectedMime || detectedMime !== params.mimeType) {
+      throw new Error('Định dạng thực tế của tệp không phải ảnh JPEG hoặc PNG hợp lệ.');
+    }
+    formData.append('file', localFile, params.fileName);
+  } else {
+    const localResponse = await fetch(params.fileUri, { signal });
+    if (!localResponse.ok) {
+      throw new Error('Không thể đọc ảnh đã chọn. Vui lòng chọn lại ảnh.');
+    }
+    const localBlob = await localResponse.blob();
+    if (localBlob.size <= 0) {
+      throw new Error('Ảnh đã chọn không có dữ liệu hợp lệ.');
+    }
+    if (localBlob.size > AI_EXERCISE_IMAGE_MAX_BYTES) {
+      throw new Error('Ảnh vượt quá giới hạn 10 MB.');
+    }
+    if (typeof localBlob.slice === 'function') {
+      const headerSlice = localBlob.slice(0, 8);
+      if (typeof headerSlice.arrayBuffer === 'function') {
+        const headerBytes = new Uint8Array(await headerSlice.arrayBuffer());
+        const detectedMime = detectAllowedImageMagicMime(headerBytes);
+        if (!detectedMime || detectedMime !== params.mimeType) {
+          throw new Error('Định dạng thực tế của tệp không phải ảnh JPEG hoặc PNG hợp lệ.');
+        }
+      }
+    }
+    formData.append('file', localBlob.slice(0, localBlob.size, params.mimeType), params.fileName);
+  }
+  return formData;
 }
 
 export const aiAgentApi = {
@@ -142,58 +207,26 @@ export const aiAgentApi = {
     signal?: AbortSignal,
     options?: AiAgentCallOptions,
   ): Promise<UploadedAiExerciseImage> {
-    const formData = new FormData();
-
-    if (Platform.OS !== 'web' && !/^(blob:|data:|https?:)/i.test(params.fileUri)) {
-      const localFile = new File(params.fileUri);
-      if (!localFile.exists || localFile.size <= 0) {
-        throw new Error('Ảnh đã chọn không có dữ liệu hợp lệ.');
-      }
-      if (localFile.size > AI_EXERCISE_IMAGE_MAX_BYTES) {
-        throw new Error('Ảnh vượt quá giới hạn 10 MB.');
-      }
-      let headerBytes: Uint8Array;
-      if (typeof localFile.open === 'function') {
-        const handle = localFile.open(FileMode.ReadOnly);
-        try {
-          headerBytes = await handle.readBytes(8);
-        } finally {
-          handle.close();
-        }
-      } else {
-        headerBytes = (await localFile.bytes()).subarray(0, 8);
-      }
-      const detectedMime = detectAllowedImageMagicMime(headerBytes);
-      if (!detectedMime || detectedMime !== params.mimeType) {
-        throw new Error('Định dạng thực tế của tệp không phải ảnh JPEG hoặc PNG hợp lệ.');
-      }
-      formData.append('file', localFile, params.fileName);
-    } else {
-      const localResponse = await fetch(params.fileUri, { signal });
-      if (!localResponse.ok) {
-        throw new Error('Không thể đọc ảnh đã chọn. Vui lòng chọn lại ảnh.');
-      }
-      const localBlob = await localResponse.blob();
-      if (localBlob.size <= 0) {
-        throw new Error('Ảnh đã chọn không có dữ liệu hợp lệ.');
-      }
-      if (localBlob.size > AI_EXERCISE_IMAGE_MAX_BYTES) {
-        throw new Error('Ảnh vượt quá giới hạn 10 MB.');
-      }
-      if (typeof localBlob.slice === 'function') {
-        const headerSlice = localBlob.slice(0, 8);
-        if (typeof headerSlice.arrayBuffer === 'function') {
-          const headerBytes = new Uint8Array(await headerSlice.arrayBuffer());
-          const detectedMime = detectAllowedImageMagicMime(headerBytes);
-          if (!detectedMime || detectedMime !== params.mimeType) {
-            throw new Error('Định dạng thực tế của tệp không phải ảnh JPEG hoặc PNG hợp lệ.');
-          }
-        }
-      }
-      formData.append('file', localBlob.slice(0, localBlob.size, params.mimeType), params.fileName);
-    }
-
+    const formData = await buildImageUploadFormData(params, signal);
     return request<UploadedAiExerciseImage>('/ai/media/exercise-images', {
+      method: 'POST',
+      requiresAuth: true,
+      body: formData,
+      ...buildScopeOptions({
+        signal,
+        scope: options?.scope,
+        retryOn401: options?.retryOn401,
+      }),
+    });
+  },
+
+  async uploadInbodyImage(
+    params: { fileUri: string; fileName: string; mimeType: 'image/jpeg' | 'image/png' },
+    signal?: AbortSignal,
+    options?: AiAgentCallOptions,
+  ): Promise<UploadedAiExerciseImage> {
+    const formData = await buildImageUploadFormData(params, signal);
+    return request<UploadedAiExerciseImage>('/ai/media/inbody-images', {
       method: 'POST',
       requiresAuth: true,
       body: formData,
@@ -212,6 +245,19 @@ export const aiAgentApi = {
   ): Promise<Uint8Array> {
     return downloadAuthenticated(
       `/ai/media/exercise-images/${encodeURIComponent(mediaId)}/bytes`,
+      false,
+      live,
+      signal,
+    );
+  },
+
+  downloadInbodyImageBytes(
+    mediaId: string,
+    live: () => boolean = () => true,
+    signal?: AbortSignal,
+  ): Promise<Uint8Array> {
+    return downloadAuthenticated(
+      `/ai/media/inbody-images/${encodeURIComponent(mediaId)}/bytes`,
       false,
       live,
       signal,
@@ -251,5 +297,88 @@ export const aiAgentApi = {
       `/ai/conversations/${conversationId}/turns/${turnId}/cancel`,
       { method: 'POST', ...buildScopeOptions(options) },
     );
+  },
+
+  getWorkflowCapabilities(options?: AiAgentCallOptions): Promise<WorkflowCapabilitiesView> {
+    return request<WorkflowCapabilitiesView>('/ai/workflows/capabilities', {
+      method: 'GET',
+      ...buildScopeOptions(options),
+    });
+  },
+
+  getWorkflowDraft(
+    draftId: string,
+    options?: AiAgentCallOptions & { revision?: number },
+  ): Promise<WorkflowDraftView> {
+    const suffix = typeof options?.revision === 'number' ? `?revision=${options.revision}` : '';
+    return request<WorkflowDraftView>(`/ai/workflows/drafts/${draftId}${suffix}`, {
+      method: 'GET',
+      ...buildScopeOptions(options),
+    });
+  },
+
+  listConversationWorkflowDrafts(
+    conversationId: string,
+    options?: AiAgentCallOptions,
+  ): Promise<WorkflowDraftView[]> {
+    return request<WorkflowDraftView[]>(`/ai/workflows/conversations/${conversationId}/drafts`, {
+      method: 'GET',
+      ...buildScopeOptions(options),
+    });
+  },
+
+  patchWorkflowDraft(
+    draftId: string,
+    body: PatchWorkflowDraftRequest,
+    options?: AiAgentCallOptions,
+  ): Promise<WorkflowCommandResponse> {
+    return request<WorkflowCommandResponse>(`/ai/workflows/drafts/${draftId}`, {
+      method: 'PATCH',
+      body,
+      ...buildScopeOptions(options),
+    });
+  },
+
+  clarifyWorkflowDraft(
+    draftId: string,
+    body: ClarifyWorkflowDraftRequest,
+    options?: AiAgentCallOptions,
+  ): Promise<WorkflowCommandResponse> {
+    return request<WorkflowCommandResponse>(`/ai/workflows/drafts/${draftId}/clarify`, {
+      method: 'POST',
+      body,
+      ...buildScopeOptions(options),
+    });
+  },
+
+  decideWorkflowDraft(
+    draftId: string,
+    body: WorkflowDecisionRequest,
+    options?: AiAgentCallOptions,
+  ): Promise<WorkflowCommandResponse> {
+    return request<WorkflowCommandResponse>(`/ai/workflows/drafts/${draftId}/decision`, {
+      method: 'POST',
+      body,
+      ...buildScopeOptions(options),
+    });
+  },
+
+  listNutritionMealPlanReferences(
+    options?: AiAgentCallOptions,
+  ): Promise<MealPlanReferenceSummary[]> {
+    return request<MealPlanReferenceSummary[]>('/nutrition/meal-plans', {
+      method: 'GET',
+      ...buildScopeOptions(options),
+    });
+  },
+
+  getNutritionMealPlanReference(
+    planId: string,
+    options?: AiAgentCallOptions,
+  ): Promise<MealPlanReferenceDetail> {
+    return request<MealPlanReferenceDetail>(`/nutrition/meal-plans/${planId}`, {
+      method: 'GET',
+      ...buildScopeOptions(options),
+    });
   },
 };

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "inbody_extract_v1",
+  "validFullExtraction": {
+    "status": "SUCCEEDED",
+    "measuredAtRaw": "2026-12-06 09:15",
+    "fields": {
+      "measuredAt": { "rawText": "2026-12-06 09:15", "rawUnit": "", "origin": "EXTRACTED" },
+      "device": { "rawText": "InBody 270", "rawUnit": "", "origin": "EXTRACTED" },
+      "weightKg": { "rawText": "72,4", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "heightCm": { "rawText": "175", "rawUnit": "cm", "origin": "EXTRACTED" },
+      "skeletalMuscleKg": { "rawText": "33,1", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "proteinKg": { "rawText": "11500", "rawUnit": "g", "origin": "EXTRACTED" },
+      "totalBodyWaterL": { "rawText": "42500", "rawUnit": "mL", "origin": "EXTRACTED" },
+      "bodyFatPercent": { "rawText": "0", "rawUnit": "%", "origin": "EXTRACTED" },
+      "weightControlKg": { "rawText": "-2,5", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "bmiState": { "rawText": "Bình thường", "rawUnit": "", "origin": "EXTRACTED" },
+      "ref_weightKg_low": { "rawText": "60.5", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "ref_weightKg_high": { "rawText": "74.0", "rawUnit": "kg", "origin": "EXTRACTED" }
+    },
+    "history": [
+      { "at": "2026-11-01T08:30", "weightKg": "73,2", "smmKg": "32,8", "pbf": "18,2" },
+      { "at": "2026-12-06T09:15", "weightKg": "72.4", "smmKg": "33.1", "pbf": "16.8" }
+    ],
+    "unreadableFields": ["visceralFatLevel"],
+    "warnings": [
+      { "code": "UNREADABLE_FIELD", "fieldKey": "visceralFatLevel", "message": "Vùng mỡ nội tạng bị lóa, để trống để người dùng kiểm tra." }
+    ]
+  },
+  "expectedCanonicalFull": {
+    "measuredAt": "2026-12-06T09:15",
+    "device": "InBody 270",
+    "weightKg": "72.4",
+    "heightCm": "175",
+    "skeletalMuscleKg": "33.1",
+    "proteinKg": "11.5",
+    "totalBodyWaterL": "42.5",
+    "bodyFatPercent": "0",
+    "weightControlKg": "-2.5",
+    "bmiState": "normal",
+    "ref_weightKg_low": "60.5",
+    "ref_weightKg_high": "74"
+  },
+  "partialMissingYearAndAmbiguousUnits": {
+    "status": "PARTIAL",
+    "measuredAtRaw": "06/12 09:15",
+    "fields": {
+      "measuredAt": { "rawText": "06/12 09:15", "rawUnit": "", "origin": "EXTRACTED" },
+      "bodyFatPercent": { "rawText": "16.8", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "skeletalMuscleKg": { "rawText": "-5", "rawUnit": "kg", "origin": "EXTRACTED" },
+      "pbfState": { "rawText": "Rất cao", "rawUnit": "", "origin": "EXTRACTED" }
+    },
+    "history": [],
+    "unreadableFields": ["measuredAt", "bodyFatPercent", "skeletalMuscleKg", "pbfState"],
+    "warnings": []
+  },
+  "notInbodyReport": {
+    "status": "NOT_INBODY_REPORT",
+    "measuredAtRaw": null,
+    "fields": {},
+    "history": [],
+    "unreadableFields": [],
+    "warnings": [
+      { "code": "NOT_INBODY_SHEET", "fieldKey": null, "message": "Ảnh không phải phiếu đo thành phần cơ thể InBody." }
+    ]
+  }
+}

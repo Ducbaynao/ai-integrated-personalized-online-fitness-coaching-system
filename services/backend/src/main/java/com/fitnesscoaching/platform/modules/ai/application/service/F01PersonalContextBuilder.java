@@ -13,6 +13,8 @@ import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
 import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
 import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
 import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
+import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery;
+import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery.InbodyContextSnapshot;
 import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
 import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PlanDetail;
@@ -23,6 +25,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +48,8 @@ public class F01PersonalContextBuilder {
     private final ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
     private final ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
     private final ObjectProvider<UserRoleQuery> userRoleQueryProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<InbodyReportContextQuery> inbodyReportContextQueryProvider;
 
     public F01PersonalContextBuilder(
             CurrentCoachingContextQuery coachingContextQuery,
@@ -193,6 +199,41 @@ public class F01PersonalContextBuilder {
                 null,
                 activePlanName
         );
+    }
+
+    /**
+     * WF-19 read-only caller for confirmed InBody report context (ready for WF-20 Context Builder).
+     * Enforces role/coaching authority and delegates DataScope.BODY_METRICS checks to InbodyReportContextQuery.
+     */
+    public Optional<InbodyContextSnapshot> readInbodyContext(
+            UUID actorId,
+            String actorRole,
+            UUID requestedStudentId,
+            ZoneId timezone,
+            Instant asOf
+    ) {
+        UUID effectiveStudentId;
+        if ("STUDENT".equalsIgnoreCase(actorRole)) {
+            if (requestedStudentId != null && !requestedStudentId.equals(actorId)) {
+                throw new AiRunAccessDeniedException("Student is not authorized to query another student's InBody context");
+            }
+            effectiveStudentId = actorId;
+        } else if ("TRAINER".equalsIgnoreCase(actorRole)) {
+            if (requestedStudentId == null) {
+                throw new AiRunValidationException("studentId is required for Trainer InBody context query");
+            }
+            effectiveStudentId = requestedStudentId;
+            validateTrainerAuthority(actorId, effectiveStudentId);
+        } else {
+            throw new AiRunAccessDeniedException("Role " + actorRole + " is not authorized for InBody context query");
+        }
+        InbodyReportContextQuery query = inbodyReportContextQueryProvider != null
+                ? inbodyReportContextQueryProvider.getIfAvailable()
+                : null;
+        if (query == null) {
+            return Optional.empty();
+        }
+        return Optional.of(query.queryLatestMeasuredContext(actorId, effectiveStudentId, timezone, asOf));
     }
 
     public void validateTrainerAuthority(UUID trainerId, UUID studentId) {

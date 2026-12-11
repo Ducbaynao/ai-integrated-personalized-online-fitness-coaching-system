@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.goal.adapter.out.persistence;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.common.exception.GoalLifecycleConflictException;
 import com.fitnesscoaching.platform.common.exception.GoalTransitionConflictException;
 import com.fitnesscoaching.platform.common.exception.GoalVersionConflictException;
@@ -245,6 +246,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
             List<GoalTarget> targets,
             boolean activateImmediately
     ) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, goal.studentId());
         UUID goalId = goal.id() != null ? goal.id() : UUID.randomUUID();
         UUID versionId = version.id() != null ? version.id() : UUID.randomUUID();
 
@@ -399,6 +401,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
     @Override
     @Transactional
     public FitnessGoal activateGoal(UUID goalId, UUID studentId, String reason) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, studentId);
         String activateGoalSql = """
                 UPDATE fitness.fitness_goals
                 SET status = 'ACTIVE'::fitness.lifecycle_status,
@@ -897,6 +900,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
     @Override
     @Transactional
     public FitnessGoalVersion createNewGoalVersion(UUID goalId, UUID studentId, FitnessGoalVersion newVersion, UUID currentVersionId) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, studentId);
         // 1. CAS close current version (effective_until = now())
         String closeVersionSql = """
                 UPDATE fitness.fitness_goal_versions
@@ -1067,6 +1071,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
             List<GoalObjective> objectives,
             List<GoalTarget> targets
     ) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, studentId);
         // 1. CAS update previous goal from ACTIVE to REPLACED
         String replacePreviousSql = """
                 UPDATE fitness.fitness_goals
@@ -1265,6 +1270,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
     @Override
     @Transactional
     public FitnessGoal pauseGoal(UUID goalId, UUID studentId, String reason, Instant pausedAt) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, studentId);
         String pauseGoalSql = """
                 UPDATE fitness.fitness_goals
                 SET status = 'PAUSED'::fitness.lifecycle_status,
@@ -1310,6 +1316,7 @@ public class FitnessGoalPersistenceAdapter implements FitnessGoalPersistencePort
     @Override
     @Transactional
     public FitnessGoal resumeGoal(UUID goalId, UUID studentId, String reason, Instant resumedAt) {
+        SubjectSourceLock.lockStudentSources(jdbcTemplate, studentId);
         String resumeGoalSql = """
                 UPDATE fitness.fitness_goals
                 SET status = 'ACTIVE'::fitness.lifecycle_status,

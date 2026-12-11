@@ -1,0 +1,21 @@
+{
+  "status": "PROPOSED",
+  "provider": "OPENAI",
+  "model": "gpt-4o-mini-2024-07-18",
+  "days": 3,
+  "items": 25,
+  "allCustom": true,
+  "usage": {
+    "modelCalls": 1,
+    "providerAttempts": 1,
+    "retryCount": 0,
+    "inputTokens": 770,
+    "outputTokens": 1383,
+    "totalTokens": 2153,
+    "tokensComplete": true
+  },
+  "errorCode": null,
+  "errorMessage": null,
+  "syntheticContext": true,
+  "domainWrites": false
+}

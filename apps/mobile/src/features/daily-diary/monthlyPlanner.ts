@@ -1,6 +1,13 @@
-import type { PlannerDays, PlannerMonth, PlannerTemplate } from '@/services/monthlyPlannerApi';
+import type { ActivePlannerSelection, PlannerDays, PlannerMonth, PlannerTemplate } from '@/services/monthlyPlannerApi';
 import type { CalendarDayBucket } from './dailyDiaryCalendar';
 import { emptyPlannerDay, normalizeTemplateDay, type PlannerDayDraft, validatePlannerDay, validateTemplateDayDetails } from './plannerDraft';
+import {
+  daysInMonth,
+  enumerateIsoRange,
+  formatDisplayDateVi,
+  groupIsoDatesByMonth,
+  inclusiveEndFromExclusive,
+} from '../chatbot/planRangeDateUtils';
 
 export function hasPlannerContent(day: PlannerDayDraft): boolean {
   return Boolean(day.title.trim() || day.workoutTime || day.exercises.length || day.meals.some(meal => meal.food.trim() || meal.time || meal.kcal));
@@ -14,12 +21,18 @@ function canonicalDaySignature(day?: PlannerDayDraft): string {
       return {
         id: source === 'CATALOG' ? (ex.id ?? '').trim() : '',
         source,
+        catalogVariationId: source === 'CATALOG' ? (ex.catalogVariationId ?? null) : null,
+        variantLabel: ex.variantLabel ?? null,
         name: (ex.name ?? '').trim(),
         time: (ex.time ?? '').trim(),
         sets: (ex.sets ?? '').trim(),
         kind: ex.kind === 'seconds' ? 'seconds' : 'reps',
         count: (ex.count ?? '').trim(),
         load: (ex.load ?? '').trim(),
+        loadUnit: ex.loadUnit ?? null,
+        loadGuidance: ex.loadGuidance ?? null,
+        restSeconds: ex.restSeconds ?? null,
+        notes: ex.notes ?? null,
       };
     })
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
@@ -40,6 +53,160 @@ function canonicalDaySignature(day?: PlannerDayDraft): string {
     exercises,
     meals,
   });
+}
+
+export type TemplateSelectionMatch = {
+  isSelected: boolean;
+  inSync: boolean;
+  statusNote: string | null;
+};
+
+export function resolveTemplateSelectionState(
+  template: PlannerTemplate,
+  activeSelection?: ActivePlannerSelection | null,
+): TemplateSelectionMatch {
+  if (!activeSelection || !activeSelection.active || activeSelection.templateId !== template.id) {
+    return { isSelected: false, inSync: false, statusNote: null };
+  }
+  const templateDrifted =
+    activeSelection.templateModifiedAfterApply ||
+    (activeSelection.currentTemplateVersion !== null && activeSelection.currentTemplateVersion !== activeSelection.templateVersion) ||
+    template.version !== activeSelection.templateVersion;
+  const calendarDrifted = activeSelection.calendarModifiedAfterApply;
+  const inSync = !templateDrifted && !calendarDrifted && activeSelection.syncStatus === 'IN_SYNC';
+
+  if (templateDrifted && calendarDrifted) {
+    return {
+      isSelected: true,
+      inSync: false,
+      statusNote: `Đang sử dụng bản v${activeSelection.templateVersion}; kho đã cập nhật v${activeSelection.currentTemplateVersion ?? template.version} và lịch đã chỉnh sửa thủ công.`,
+    };
+  }
+  if (templateDrifted) {
+    return {
+      isSelected: true,
+      inSync: false,
+      statusNote: `Đang sử dụng bản v${activeSelection.templateVersion}; kho đã có bản v${activeSelection.currentTemplateVersion ?? template.version} chưa áp dụng lên lịch.`,
+    };
+  }
+  if (calendarDrifted) {
+    return {
+      isSelected: true,
+      inSync: false,
+      statusNote: `Đang sử dụng bản v${activeSelection.templateVersion}; lịch trong phạm vi đã được chỉnh sửa thủ công.`,
+    };
+  }
+  if (!inSync) {
+    return {
+      isSelected: true,
+      inSync: false,
+      statusNote: `Đang sử dụng bản v${activeSelection.templateVersion}; lịch hiện tại chưa đồng bộ hoàn toàn.`,
+    };
+  }
+  return { isSelected: true, inSync: true, statusNote: null };
+}
+
+export type DatedApplyScopePreview = {
+  canApply: boolean;
+  hasPastDays: boolean;
+  isExpired: boolean;
+  scopeMode: 'FULL_RANGE' | 'FROM_TODAY';
+  effectiveStartDate: string | null;
+  endExclusive: string | null;
+  inclusiveEndDate: string | null;
+  effectiveDaysCount: number;
+  preservedPastStartDate: string | null;
+  preservedPastEndDate: string | null;
+  affectedMonths: string[];
+  blockedReason: string | null;
+};
+
+export function resolveDatedApplyScopePreview(
+  template: PlannerTemplate,
+  currentMonth: string,
+  todayIso: string,
+): DatedApplyScopePreview {
+  if (template.templateKind !== 'DATED_RANGE' || !template.startDate || !template.endExclusive) {
+    return {
+      canApply: true,
+      hasPastDays: false,
+      isExpired: false,
+      scopeMode: 'FULL_RANGE',
+      effectiveStartDate: null,
+      endExclusive: null,
+      inclusiveEndDate: null,
+      effectiveDaysCount: 0,
+      preservedPastStartDate: null,
+      preservedPastEndDate: null,
+      affectedMonths: [currentMonth],
+      blockedReason: null,
+    };
+  }
+  const { startDate, endExclusive } = template;
+  if (endExclusive <= todayIso) {
+    return {
+      canApply: false,
+      hasPastDays: true,
+      isExpired: true,
+      scopeMode: 'FROM_TODAY',
+      effectiveStartDate: null,
+      endExclusive,
+      inclusiveEndDate: inclusiveEndFromExclusive(endExclusive),
+      effectiveDaysCount: 0,
+      preservedPastStartDate: startDate,
+      preservedPastEndDate: inclusiveEndFromExclusive(endExclusive),
+      affectedMonths: [],
+      blockedReason: `Giáo án này đã kết thúc trước hôm nay (${formatDisplayDateVi(todayIso)}).`,
+    };
+  }
+  const hasPastDays = startDate < todayIso;
+  const effectiveStartDate = hasPastDays ? todayIso : startDate;
+  const dates = enumerateIsoRange(effectiveStartDate, endExclusive);
+  const groups = groupIsoDatesByMonth(dates);
+  return {
+    canApply: dates.length > 0,
+    hasPastDays,
+    isExpired: false,
+    scopeMode: hasPastDays ? 'FROM_TODAY' : 'FULL_RANGE',
+    effectiveStartDate,
+    endExclusive,
+    inclusiveEndDate: inclusiveEndFromExclusive(endExclusive),
+    effectiveDaysCount: dates.length,
+    preservedPastStartDate: hasPastDays ? startDate : null,
+    preservedPastEndDate: hasPastDays ? inclusiveEndFromExclusive(todayIso) : null,
+    affectedMonths: groups.map(group => group.month),
+    blockedReason: dates.length > 0 ? null : `Giáo án không còn ngày hợp lệ từ hôm nay (${formatDisplayDateVi(todayIso)}) trở đi.`,
+  };
+}
+
+export function affectedMonthsForTemplate(template: PlannerTemplate, currentMonth: string, todayIso?: string): string[] {
+  if (template.templateKind === 'DATED_RANGE' && template.startDate && template.endExclusive) {
+    if (todayIso) {
+      return resolveDatedApplyScopePreview(template, currentMonth, todayIso).affectedMonths;
+    }
+    const groups = groupIsoDatesByMonth(enumerateIsoRange(template.startDate, template.endExclusive));
+    return groups.map(group => group.month);
+  }
+  return [currentMonth];
+}
+
+export function formatTemplateApplyScope(template: PlannerTemplate, currentMonth: string, todayIso?: string): string {
+  if (template.templateKind === 'DATED_RANGE' && template.startDate && template.endExclusive) {
+    const preview = todayIso ? resolveDatedApplyScopePreview(template, currentMonth, todayIso) : null;
+    const effectiveStart = preview?.effectiveStartDate ?? template.startDate;
+    const dates = enumerateIsoRange(effectiveStart, template.endExclusive);
+    const inclusiveEnd = inclusiveEndFromExclusive(template.endExclusive) ?? template.endExclusive;
+    const tzPart = template.timezone ? ` · ${template.timezone}` : '';
+    return `Từ ${formatDisplayDateVi(effectiveStart)} đến ${formatDisplayDateVi(inclusiveEnd)} (${dates.length} ngày${tzPart})`;
+  }
+  const match = /^(\d{4})-(\d{2})$/.exec(currentMonth);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const maxDay = Math.min(30, daysInMonth(year, month));
+    return `Ngày 1–${maxDay} của tháng ${String(month).padStart(2, '0')}/${year} (giữ nguyên ngày 31 nếu có)`;
+  }
+  return `Tháng ${currentMonth}`;
 }
 
 export function isTemplateAppliedToCurrentMonth(
@@ -75,11 +242,17 @@ export function plannerDaysError(days: PlannerDays): string | null {
   }
   return null;
 }
+function formatPlannerErrorKey(key: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (m) return `Ngày ${m[3]}/${m[2]}/${m[1]}`;
+  return `Ngày ${Number(key.slice(-2)) || key}`;
+}
+
 export function plannerTemplateDaysError(days: PlannerDays): string | null {
   for (const [date, day] of Object.entries(days)) {
     if (!hasPlannerContent(day)) continue;
     const message = validateTemplateDayDetails(normalizeTemplateDay(day)).firstMessage;
-    if (message) return `Ngày ${Number(date.slice(-2)) || date}: ${message}`;
+    if (message) return `${formatPlannerErrorKey(date)}: ${message}`;
   }
   return null;
 }

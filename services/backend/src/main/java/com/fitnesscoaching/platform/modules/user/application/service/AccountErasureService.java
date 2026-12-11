@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.user.application.service;
 
+import com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkflowErasure;
 import com.fitnesscoaching.platform.modules.auth.application.port.in.AccountErasureSessionCutoff;
 import com.fitnesscoaching.platform.modules.auth.application.port.in.AccountErasureCredentialMinimizer;
 import com.fitnesscoaching.platform.modules.audit.AuditAccountErasure;
@@ -11,6 +12,8 @@ import com.fitnesscoaching.platform.modules.progress.ProgressAccountErasure;
 import com.fitnesscoaching.platform.modules.student.StudentProfileAccountErasure;
 import com.fitnesscoaching.platform.modules.user.application.port.out.TrainerProfileAccountErasure;
 import com.fitnesscoaching.platform.modules.workout.WorkoutAccountErasure;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -43,8 +46,10 @@ public class AccountErasureService {
     private final StudentProfileAccountErasure studentProfile;
     private final TrainerProfileAccountErasure trainerProfile;
     private final InbodyReportErasure inbodyReports;
+    private final ObjectProvider<AiWorkflowErasure> aiWorkflowErasureProvider;
     private final boolean requestEnabled;
 
+    @Autowired
     public AccountErasureService(JdbcTemplate jdbc, PlatformTransactionManager manager,
                                  AccountErasureSessionCutoff sessions,
                                  AccountNotificationErasure notifications, ChatAccountErasure chat,
@@ -53,6 +58,7 @@ public class AccountErasureService {
                                  AccountErasureCredentialMinimizer credentials,
                                  StudentProfileAccountErasure studentProfile,
                                  TrainerProfileAccountErasure trainerProfile, InbodyReportErasure inbodyReports,
+                                 ObjectProvider<AiWorkflowErasure> aiWorkflowErasureProvider,
                                  @Value("${account.erasure.request-enabled:false}") boolean requestEnabled) {
         this.jdbc = jdbc;
         this.transactions = new TransactionTemplate(manager);
@@ -67,7 +73,21 @@ public class AccountErasureService {
         this.studentProfile = studentProfile;
         this.trainerProfile = trainerProfile;
         this.inbodyReports = inbodyReports;
+        this.aiWorkflowErasureProvider = aiWorkflowErasureProvider;
         this.requestEnabled = requestEnabled;
+    }
+
+    public AccountErasureService(JdbcTemplate jdbc, PlatformTransactionManager manager,
+                                 AccountErasureSessionCutoff sessions,
+                                 AccountNotificationErasure notifications, ChatAccountErasure chat,
+                                 AuditAccountErasure audit, WorkoutAccountErasure workouts,
+                                 NutritionAccountErasure nutrition, ProgressAccountErasure progress,
+                                 AccountErasureCredentialMinimizer credentials,
+                                 StudentProfileAccountErasure studentProfile,
+                                 TrainerProfileAccountErasure trainerProfile, InbodyReportErasure inbodyReports,
+                                 boolean requestEnabled) {
+        this(jdbc, manager, sessions, notifications, chat, audit, workouts, nutrition, progress,
+                credentials, studentProfile, trainerProfile, inbodyReports, null, requestEnabled);
     }
 
     public record State(UUID id, String status, Instant requestedAt, Instant targetAt,
@@ -158,6 +178,10 @@ public class AccountErasureService {
             }
             chat.redactSentMessages(userId);
             inbodyReports.minimizeReports(userId);
+            AiWorkflowErasure aiWorkflow = aiWorkflowErasureProvider != null ? aiWorkflowErasureProvider.getIfAvailable() : null;
+            if (aiWorkflow != null) {
+                aiWorkflow.minimizeWorkflowData(userId, id);
+            }
             notifications.minimizeAfterCleanup(userId, id);
             audit.redactForAccount(userId, id);
             // The request lease and hold are fenced above; all owner ports run in

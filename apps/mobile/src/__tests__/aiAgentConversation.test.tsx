@@ -990,4 +990,449 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       await act(async () => tree?.unmount());
     }
   });
+
+  it('shows non-safety message for WF_FEATURE_DISABLED and renders inline chat clarification & accept in AiAgentConversationScreen', async () => {
+    const apiAny = aiAgentApi as unknown as Record<string, jest.Mock>;
+    apiAny.getWorkflowCapabilities = jest.fn().mockResolvedValue({
+      datedPlannerEnabled: true,
+      planDayPatchSaveEnabled: true,
+      planRangeCreateEnabled: false,
+      inbodyExtractEnabled: true,
+      inbodyConfirmSaveEnabled: true,
+      datedPlannerApplyEnabled: false,
+      datedPlannerMaxDays: 90,
+    });
+    apiAny.getWorkflowDraft = jest.fn().mockResolvedValue({
+      draftId: 'draft-conv-1',
+      workflowType: 'PLAN_DAY_PATCH',
+      conversationId: 'conv-1',
+      actorId: 'user-1',
+      actorRole: 'STUDENT',
+      subjectId: 'user-1',
+      coachingPeriodId: null,
+      coachingMode: 'SELF_DIRECTED',
+      revision: 1,
+      latestRevision: 1,
+      status: 'NEEDS_INPUT',
+      timeContext: {
+        serverNow: '2026-12-09T10:00:00Z',
+        timezone: 'Asia/Ho_Chi_Minh',
+        localToday: '2026-12-09',
+        weekStartsOn: 'MONDAY',
+        frozenAt: '2026-12-09T10:00:00Z',
+      },
+      resolvedPeriod: {
+        status: 'RESOLVED',
+        startDate: '2026-12-10',
+        endExclusive: '2026-12-11',
+        inclusiveEndDate: '2026-12-10',
+        totalDays: 1,
+        rawExpression: 'ngày mai',
+        resolutionRule: 'RELATIVE_TOMORROW',
+        clarificationReason: null,
+        clarificationOptions: [],
+      },
+      sourceVersions: {},
+      payload: { targetDate: '2026-12-10' },
+      explanation: 'Bạn muốn lên đề xuất cho bài nào?',
+      missingData: ['exerciseMatch'],
+      clarification: {
+        clarificationType: 'SELECT_EXERCISE_MATCH',
+        question: 'Bạn muốn lên đề xuất cho bài nào?',
+        options: [
+          { optionId: 'rec:1', source: 'RECOGNIZED', displayName: 'Lat pulldown' },
+          { optionId: 'rec:2', source: 'RECOGNIZED', displayName: 'Seated row' },
+        ],
+      },
+      warnings: [],
+      references: {},
+      sourceTurnId: 't-clarify',
+      sourceAiRunId: 'r-clarify',
+      expiresAt: null,
+      createdAt: '2026-12-09T10:00:00Z',
+      updatedAt: '2026-12-09T10:00:00Z',
+    });
+
+    (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-1',
+      title: 'Kịch bản A/C',
+      status: 'ACTIVE',
+      turns: [
+        {
+          turnId: 't-disabled',
+          turnIndex: 1,
+          aiRunId: 'r-disabled',
+          userMessage: 'Tạo giáo án nhiều ngày',
+          assistantMessage: 'Tính năng tạo giáo án nhiều ngày hiện đang tắt.',
+          clarificationQuestion: null,
+          resultType: 'BLOCKED',
+          reasonCode: 'WF_FEATURE_DISABLED',
+          citations: [],
+          proposalDraft: null,
+          status: 'SUCCEEDED',
+          createdAt: '2026-12-09T10:00:00Z',
+        },
+        {
+          turnId: 't-clarify',
+          turnIndex: 2,
+          aiRunId: 'r-clarify',
+          userMessage: 'Thêm bài này vào ngày mai',
+          assistantMessage: null,
+          clarificationQuestion: 'Bạn muốn lên đề xuất cho bài nào?',
+          resultType: 'CLARIFICATION_REQUIRED',
+          reasonCode: 'WF_AMBIGUOUS_EXERCISE_REFERENCE',
+          citations: [],
+          proposalDraft: null,
+          status: 'SUCCEEDED',
+          createdAt: '2026-12-09T10:01:00Z',
+          workflowDraftSummary: {
+            draftId: 'draft-conv-1',
+            draftType: 'PLAN_DAY_PATCH',
+            revision: 1,
+            status: 'NEEDS_INPUT',
+          },
+        },
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    try {
+      await act(async () => {
+        tree = renderer.create(<AiAgentConversationScreen initialConversationId="conv-1" />);
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const allTexts = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
+      expect(allTexts).toContain('Tính năng tạo giáo án nhiều ngày hiện đang tắt.');
+      expect(allTexts).not.toContain('chính sách an toàn');
+      expect(allTexts).toContain('Lat pulldown');
+      expect(allTexts).toContain('Seated row');
+      expect(allTexts).not.toContain('NEEDS_INPUT');
+    } finally {
+      delete apiAny.getWorkflowCapabilities;
+      delete apiAny.getWorkflowDraft;
+      await act(async () => tree?.unmount());
+    }
+  });
+
+  it('renders compact proposal cards for PLAN_DAY_PATCH and PLAN_RANGE_CREATE in AiAgentConversationScreen and opens modal cleanly without revoke or auto-Apply', async () => {
+    const apiAny = aiAgentApi as unknown as Record<string, jest.Mock>;
+    apiAny.getWorkflowCapabilities = jest.fn().mockResolvedValue({
+      datedPlannerEnabled: true,
+      planDayPatchSaveEnabled: true,
+      planRangeCreateEnabled: true,
+      planRangeSaveEnabled: true,
+      inbodyExtractEnabled: true,
+      inbodyConfirmSaveEnabled: true,
+      datedPlannerApplyEnabled: false,
+      datedPlannerMaxDays: 90,
+    });
+    const dayPatchDraft = {
+      draftId: 'draft-day-2',
+      workflowType: 'PLAN_DAY_PATCH',
+      conversationId: 'conv-compact',
+      actorId: 'user-1',
+      actorRole: 'STUDENT',
+      subjectId: 'user-1',
+      coachingPeriodId: null,
+      coachingMode: 'SELF_DIRECTED',
+      revision: 1,
+      latestRevision: 1,
+      status: 'DRAFT_READY',
+      timeContext: {
+        serverNow: '2026-12-09T10:00:00Z',
+        timezone: 'Asia/Ho_Chi_Minh',
+        localToday: '2026-12-09',
+        weekStartsOn: 'MONDAY',
+        frozenAt: '2026-12-09T10:00:00Z',
+      },
+      resolvedPeriod: {
+        status: 'RESOLVED',
+        startDate: '2026-12-10',
+        endExclusive: '2026-12-11',
+        inclusiveEndDate: '2026-12-10',
+        totalDays: 1,
+        rawExpression: 'ngày mai',
+        resolutionRule: 'RELATIVE_TOMORROW',
+        clarificationReason: null,
+        clarificationOptions: [],
+      },
+      sourceVersions: { sourceKind: 'NEW_TEMPLATE' },
+      payload: {
+        targetDate: '2026-12-10',
+        addedItemId: 'item-lat-1',
+        noOp: false,
+        resolvedExerciseRef: {
+          source: 'CUSTOM',
+          catalogExerciseId: null,
+          catalogVariationId: null,
+          displayName: 'Lat pulldown',
+          variantLabel: null,
+          matchMethod: 'UNMATCHED',
+          confirmationState: 'PENDING_CUSTOM_CONFIRMATION',
+          sourceMediaId: null,
+          recognitionTurnId: null,
+          recognitionId: null,
+        },
+        days: {
+          '2026-12-10': {
+            title: '',
+            workoutTime: '18:00',
+            exercises: [
+              {
+                id: '',
+                name: 'Lat pulldown',
+                sets: '4',
+                kind: 'reps',
+                count: '10',
+                load: '',
+                loadGuidance: 'RIR 2–3',
+                restSeconds: 90,
+                time: '18:00',
+                source: 'CUSTOM',
+                itemId: 'item-lat-1',
+              },
+            ],
+            meals: [],
+          },
+        },
+      },
+      explanation: null,
+      missingData: [],
+      clarification: null,
+      warnings: [],
+      references: {},
+      sourceTurnId: 't-day',
+      sourceAiRunId: 'r-day',
+      expiresAt: null,
+      createdAt: '2026-12-09T10:00:00Z',
+      updatedAt: '2026-12-09T10:00:00Z',
+    };
+    const rangeDraft = {
+      draftId: 'draft-range-2',
+      workflowType: 'PLAN_RANGE_CREATE',
+      conversationId: 'conv-compact',
+      actorId: 'user-1',
+      actorRole: 'STUDENT',
+      subjectId: 'user-1',
+      coachingPeriodId: null,
+      coachingMode: 'SELF_DIRECTED',
+      revision: 2,
+      latestRevision: 2,
+      status: 'DRAFT_READY',
+      timeContext: dayPatchDraft.timeContext,
+      resolvedPeriod: {
+        status: 'RESOLVED',
+        startDate: '2026-12-10',
+        endExclusive: '2026-12-17',
+        inclusiveEndDate: '2026-12-16',
+        totalDays: 7,
+        rawExpression: '7 ngày từ ngày mai',
+        resolutionRule: 'EXPLICIT_RANGE',
+        clarificationReason: null,
+        clarificationOptions: [],
+      },
+      sourceVersions: { goalVersion: 1 },
+      payload: {
+        suggestedName: 'Lịch tập 7 ngày (10/12–16/12)',
+        validationStatus: 'PASSED',
+        wf22ValidationPending: false,
+        days: {
+          '2026-12-10': {
+            date: '2026-12-10',
+            isRestDay: false,
+            estimatedDurationMinutes: 45,
+            exercises: [
+              {
+                itemId: 'r1',
+                source: 'CATALOG',
+                displayName: 'Goblet Squat',
+                sets: 3,
+                kind: 'REPS',
+                count: 10,
+                restSeconds: 90,
+                time: '07:00',
+              },
+            ],
+          },
+          '2026-12-12': {
+            date: '2026-12-12',
+            isRestDay: true,
+            exercises: [],
+          },
+        },
+      },
+      explanation: null,
+      missingData: [],
+      clarification: null,
+      warnings: [],
+      references: {},
+      sourceTurnId: 't-range',
+      sourceAiRunId: 'r-range',
+      expiresAt: null,
+      createdAt: '2026-12-09T10:01:00Z',
+      updatedAt: '2026-12-09T10:01:00Z',
+    };
+    const savedRangeDraft = {
+      ...rangeDraft,
+      revision: 3,
+      latestRevision: 3,
+      status: 'SAVED_TO_LIBRARY',
+      operationType: 'ACCEPT',
+      operationStatus: 'COMPLETED',
+      domainResult: {
+        templateId: 'tpl-range-2',
+        templateName: 'Lịch tập 7 ngày (10/12–16/12)',
+        templateKind: 'DATED_RANGE',
+      },
+    };
+    let rangeSaved = false;
+    apiAny.getWorkflowDraft = jest.fn(async (id: string) => {
+      if (id === 'draft-day-2') return dayPatchDraft;
+      return rangeSaved ? savedRangeDraft : rangeDraft;
+    });
+    apiAny.decideWorkflowDraft = jest.fn(async () => {
+      rangeSaved = true;
+      return savedRangeDraft;
+    });
+
+    (aiAgentApi.getConversation as jest.Mock).mockResolvedValue({
+      conversationId: 'conv-compact',
+      title: 'Kế hoạch',
+      status: 'ACTIVE',
+      turns: [
+        {
+          turnId: 't-day',
+          turnIndex: 1,
+          aiRunId: 'r-day',
+          userMessage: 'Thêm bài này ngày mai',
+          assistantMessage: 'Đã dựng đề xuất cho ngày mai.',
+          clarificationQuestion: null,
+          resultType: 'PROPOSAL',
+          reasonCode: null,
+          citations: [],
+          proposalDraft: null,
+          status: 'SUCCEEDED',
+          createdAt: '2026-12-09T10:00:00Z',
+          workflowDraftSummary: {
+            draftId: 'draft-day-2',
+            draftType: 'PLAN_DAY_PATCH',
+            revision: 1,
+            status: 'DRAFT_READY',
+          },
+        },
+        {
+          turnId: 't-range',
+          turnIndex: 2,
+          aiRunId: 'r-range',
+          userMessage: 'Lập giáo án 7 ngày từ ngày mai',
+          assistantMessage: 'Đã tạo giáo án 7 ngày.',
+          clarificationQuestion: null,
+          resultType: 'PROPOSAL',
+          reasonCode: null,
+          citations: [],
+          proposalDraft: null,
+          status: 'SUCCEEDED',
+          createdAt: '2026-12-09T10:01:00Z',
+          workflowDraftSummary: {
+            draftId: 'draft-range-2',
+            draftType: 'PLAN_RANGE_CREATE',
+            revision: 2,
+            status: 'DRAFT_READY',
+          },
+        },
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    try {
+      await act(async () => {
+        tree = renderer.create(<AiAgentConversationScreen initialConversationId="conv-compact" />);
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-day-2' })).toBeTruthy();
+      expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-range-2' })).toBeTruthy();
+      const chatText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
+      expect(chatText).toContain('Bổ sung Lat pulldown (10/12/2026)');
+      expect(chatText).toContain('Giáo án 10/12/2026 (7 ngày)');
+      expect(chatText).toContain('10/12/2026 – 16/12/2026 · 7 ngày');
+      expect(chatText).toContain('Xem chi tiết');
+      expect(chatText).toContain('Lưu giáo án');
+      expect(chatText).not.toContain('Mở trong kho giáo án');
+      expect(chatText).not.toContain('Nghỉ 90 giây');
+      expect(chatText).not.toContain('Thu hồi chia sẻ');
+      expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
+
+      // Open PLAN_DAY_PATCH minimal popup -> calendar + day detail, no save/reject/edit/open-library -> close preserves draft without save
+      await act(async () => {
+        tree.root.findByProps({ testID: 'open-workflow-draft-draft-day-2' }).props.onPress();
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      const dayModalText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
+      expect(dayModalText).toContain('Lịch giáo án');
+      expect(dayModalText).toContain('Ngày 10/12/2026');
+      expect(dayModalText).toContain('Lat pulldown · Bài ngoài thư viện · 18:00');
+      expect(dayModalText).toContain('Nghỉ 90 giây');
+      expect(dayModalText).not.toContain('Bản nháp xem trước');
+      expect(dayModalText).not.toContain('Chức năng áp dụng lên lịch chưa khả dụng');
+      expect(tree.root.findAllByProps({ testID: 'wf-accept-btn' })).toHaveLength(0);
+
+      await act(async () => {
+        tree.root.findByProps({ testID: 'wf-close-preview' }).props.onPress();
+      });
+      expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
+      expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-day-2' })).toBeTruthy();
+
+      // Open PLAN_RANGE_CREATE minimal popup -> inspect calendar -> close cleanly without saving
+      await act(async () => {
+        tree.root.findByProps({ testID: 'open-workflow-draft-draft-range-2' }).props.onPress();
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(tree.root.findByProps({ testID: 'wf-dated-calendar' })).toBeTruthy();
+      await act(async () => {
+        tree.root.findByProps({ testID: 'wf-close-preview' }).props.onPress();
+      });
+      expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
+
+      // Save PLAN_RANGE_CREATE directly from chat card ("Lưu giáo án") -> transitions button to disabled "Đã lưu"
+      await act(async () => {
+        tree.root.findByProps({ testID: 'inline-save-draft-draft-range-2' }).props.onPress();
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(apiAny.decideWorkflowDraft).toHaveBeenCalledTimes(1);
+      expect(tree.root.findByProps({ testID: 'inline-workflow-saved-draft-range-2' })).toBeTruthy();
+      const postSaveText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
+      expect(postSaveText).toContain('Đã lưu');
+      expect(postSaveText).not.toContain('Mở trong kho giáo án');
+      expect(postSaveText).not.toContain('Thu hồi chia sẻ');
+      expect(tree.root.findByProps({ testID: 'inline-save-draft-draft-range-2' }).props.disabled).toBe(true);
+    } finally {
+      delete apiAny.getWorkflowCapabilities;
+      delete apiAny.getWorkflowDraft;
+      delete apiAny.decideWorkflowDraft;
+      await act(async () => tree?.unmount());
+    }
+  });
 });

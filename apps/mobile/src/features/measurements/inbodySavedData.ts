@@ -1,11 +1,36 @@
 import { Measurement } from '@/types/measurement';
 import { validMetricValue } from './bodyMetricData';
-import { inbodyFields } from './inbodySchema';
+import { inbodyFields, type InbodyField } from './inbodySchema';
+import type { SavedInbodyReport } from '@/services/inbodyReportApi';
 
 export type SavedInbodyData = { name: string; values: Record<string, number | string | null>; sources: { label: string; measuredAt: string; method: string }[] };
+// The report API includes these two header fields in addition to the form schema.
+const reportFields: InbodyField[] = [...inbodyFields,
+  { key: 'weightKg', group: 'meta', label: 'Cân nặng', type: 'number', unit: 'kg', positive: true },
+  { key: 'heightCm', group: 'meta', label: 'Chiều cao', type: 'number', unit: 'cm', positive: true },
+];
 /** Explicit identities only. MASS, fat-free mass and SMM are never aliases. */
-export function savedInbodyData(name: string, rows: Record<string, Measurement | undefined>): SavedInbodyData {
-  const values: Record<string, number | string | null> = Object.fromEntries(inbodyFields.map(field => [field.key, null]));
+export function savedInbodyData(name: string, rows: Record<string, Measurement | undefined>, report?: SavedInbodyReport | null): SavedInbodyData {
+  const values: Record<string, number | string | null> = Object.fromEntries(reportFields.map(field => [field.key, null]));
+  // A confirmed report is one complete snapshot. Do not fill its missing fields
+  // from measurements taken at unrelated times or from an unaccepted AI draft.
+  if (report?.id && report.version > 0) {
+    const sources: SavedInbodyData['sources'] = [];
+    for (const field of reportFields) {
+      const raw = report.fields[field.key]?.trim();
+      if (!raw) continue;
+      if (field.type === 'number') {
+        const numeric = Number(raw.replace(',', '.'));
+        if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(raw) || !Number.isFinite(numeric) ||
+          (field.positive && numeric <= 0) || validateInbodyDraft({ [field.key]: raw })) continue;
+        values[field.key] = numeric;
+      } else {
+        values[field.key] = raw;
+      }
+      sources.push({ label: field.label, measuredAt: report.fields.measuredAt || '', method: 'Phiếu InBody đã xác nhận' });
+    }
+    return { name, values, sources };
+  }
   const mapping = [
     ['weightKg', 'WEIGHT', 'KG', 'Cân nặng'], ['heightCm', 'HEIGHT', 'CM', 'Chiều cao'],
     ['bodyFatPercent', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'Tỷ lệ mỡ'], ['bmi', 'BMI', 'SCORE', 'BMI đã lưu'],

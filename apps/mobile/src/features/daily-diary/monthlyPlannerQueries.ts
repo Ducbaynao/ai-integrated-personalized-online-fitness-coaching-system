@@ -9,3 +9,11 @@ export function useMonthlyPlannerMonth(actor: string, month: string, enabled: bo
     queryFn: () => monthlyPlannerApi.month(month, binding), enabled: Boolean(actor) && enabled, gcTime: 0,
   });
 }
+
+export function useActivePlannerSelection(actor: string, enabled: boolean) {
+  const binding = getAuthSessionBinding();
+  return useQuery({
+    queryKey: ['monthly-planner-active-selection', actor, binding.authEpoch, binding.capabilityEpoch],
+    queryFn: () => monthlyPlannerApi.activeSelection(binding), enabled: Boolean(actor) && enabled, gcTime: 0,
+  });
+}

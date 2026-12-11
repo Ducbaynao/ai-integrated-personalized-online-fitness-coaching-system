@@ -98,6 +98,32 @@ public class MeasurementProgressService implements MeasurementProgressQuery {
             ZoneId timezone,
             Instant asOf
     ) {
+        return executeQuery(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    public MeasurementProgressSnapshot queryInTransaction(
+            UUID actorId,
+            UUID studentId,
+            Set<String> metricCodes,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf
+    ) {
+        return executeQuery(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf);
+    }
+
+    private MeasurementProgressSnapshot executeQuery(
+            UUID actorId,
+            UUID studentId,
+            Set<String> metricCodes,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf
+    ) {
         if (actorId == null || studentId == null || fromDate == null || toDate == null
                 || timezone == null || asOf == null || fromDate.isAfter(toDate)) {
             throw new MeasurementFailure(MeasurementError.VALIDATION_FAILED,

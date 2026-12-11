@@ -4,6 +4,12 @@
 
 ## Agent upgrade planning
 
+- [Đặc tả mở rộng agent theo workflow](agent-workflow-extension-spec.md): ảnh bài tập → đề xuất lưu kho, nhập InBody có xác nhận, giáo án theo khoảng ngày và dinh dưỡng; yêu cầu mở rộng ngày 07/12/2026, chưa triển khai.
+- [Hợp đồng kỹ thuật (WF-02)](agent-workflow-extension-contracts.md): schemas, API, state machine, ownership và persistence đề xuất (review kỹ thuật `DONE`, chờ phê duyệt chủ dự án).
+- [Thiết kế kho giáo án & Apply (WF-03)](agent-workflow-extension-planner-design.md): mô hình `DATED_RANGE`, tương thích mẫu 30 ngày và mapping Apply (review kỹ thuật `DONE`, chờ phê duyệt chủ dự án).
+- [Gói quyết định & Scope bản đầu (WF-04)](../07-development/agent-workflow-extension-decisions.md): bảng quyết định `WF-O01`–`WF-O06b`, giới hạn, lát cắt Đợt 1 và readiness (`IN_REVIEW`).
+- [Roadmap](../07-development/agent-workflow-extension-roadmap.md) · [Inventory (WF-01)](../07-development/agent-workflow-extension-inventory.md) · [Tiến độ và nhật ký](../07-development/agent-workflow-extension-progress.md) · [Checklist nghiệm thu](../07-development/agent-workflow-extension-acceptance.md) của phần mở rộng workflow. Theo dõi riêng với nâng cấp retrieval/agent cũ bên dưới.
+
 - [Nhận diện bài tập từ ảnh — IMAGE-001 roadmap và protocol](exercise-image-recognition-roadmap.md): tích hợp classifier ảnh và benchmark A/B/C với LLM nhận ảnh; phạm vi giai đoạn đầu thu hẹp còn pilot 3 bài (`plank`, `push-up`, `squat`), chưa nghiệm thu hoặc phê duyệt release.
 - [Taxonomy pilot 3 bài (`IMAGE-001-3class-pilot-v1`)](exercise-image-label-taxonomy-3class-pilot.md): định nghĩa `plank`, `push-up`, `squat`, trạng thái `SUPPORTED` / `OUT_OF_SCOPE` / `ASK`, đối chiếu contract hiện hành và các ranh giới chờ 2 chuyên gia xác nhận.
 - [Tiến độ và số liệu IMAGE-001](../07-development/exercise-image-recognition-progress.md): backlog, evidence, metric và các gate còn mở.

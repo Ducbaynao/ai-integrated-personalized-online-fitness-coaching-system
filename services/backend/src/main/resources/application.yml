@@ -66,6 +66,17 @@ ai:
     proposals-enabled: ${AI_AGENT_PROPOSALS_ENABLED:false}
   exercise-image:
     enabled: ${AI_EXERCISE_IMAGE_ENABLED:false}
+  workflow:
+    dated-planner-enabled: ${AI_WORKFLOW_DATED_PLANNER_ENABLED:false}
+    dated-planner-apply-enabled: ${AI_WORKFLOW_DATED_PLANNER_APPLY_ENABLED:false}
+    dated-planner-max-days: ${AI_WORKFLOW_DATED_PLANNER_MAX_DAYS:90}
+    plan-range-generate-enabled: ${AI_WORKFLOW_PLAN_RANGE_GENERATE_ENABLED:false}
+    plan-range-max-completion-tokens: ${AI_WORKFLOW_PLAN_RANGE_MAX_COMPLETION_TOKENS:2500}
+    inbody-extract-enabled: ${AI_WORKFLOW_INBODY_EXTRACT_ENABLED:false}
+    inbody-confirm-enabled: ${AI_WORKFLOW_INBODY_CONFIRM_ENABLED:false}
+    nutrition-meal-plan-enabled: ${AI_WORKFLOW_NUTRITION_MEAL_PLAN_ENABLED:false}
+    nutrition-meal-plan-save-enabled: ${AI_WORKFLOW_NUTRITION_MEAL_PLAN_SAVE_ENABLED:false}
+    nutrition-meal-plan-max-completion-tokens: ${AI_WORKFLOW_NUTRITION_MEAL_PLAN_MAX_COMPLETION_TOKENS:2500}
   retrieval:
     hybrid-enabled: ${AI_RETRIEVAL_HYBRID_ENABLED:false}
   knowledge:

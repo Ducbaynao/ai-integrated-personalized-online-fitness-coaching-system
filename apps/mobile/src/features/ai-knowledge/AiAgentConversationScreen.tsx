@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
+import { imageAttachmentPurpose, type AiImagePurpose } from '@/features/chatbot/imageAttachmentPurpose';
 import {
   ActivityIndicator,
   Image,
@@ -27,7 +28,11 @@ import {
 } from '@/services/aiAgentApi';
 import { ApiError } from '@/services/apiClient';
 import { countCodePoints, F01_QUESTION_MIN_LENGTH, F01_QUESTION_MAX_LENGTH } from '@/services/aiKnowledgeApi';
-import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
+import { AiConversationSummary, AiConversationTurn, WorkflowCapabilitiesView, WorkflowDraftView, WorkflowType } from '@/types/aiAgent';
+import { InbodyDraftReviewSheet } from '@/features/chatbot/InbodyDraftReviewSheet';
+import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
+import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
+import { turnPresentation } from '@/features/chatbot/chatbotPresentation';
 
 export interface AiAgentConversationScreenProps {
   initialConversationId?: string;
@@ -74,6 +79,7 @@ interface SelectedExerciseImage {
   mimeType: 'image/jpeg' | 'image/png';
   fileSize?: number;
   uploadedMediaId?: string;
+  uploadedPurpose?: AiImagePurpose;
 }
 
 function validatePickedExerciseImage(
@@ -188,6 +194,66 @@ function AiAgentConversationInner({
   const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [listLoading, setListLoading] = useState(false);
   const [listFailed, setListFailed] = useState(false);
+  const [previewDraft, setPreviewDraft] = useState<{ draftId: string; draftType?: WorkflowType } | null>(null);
+  const [workflowCapabilities, setWorkflowCapabilities] = useState<WorkflowCapabilitiesView | null>(null);
+  const [draftsById, setDraftsById] = useState<Record<string, WorkflowDraftView>>({});
+  const [settledDraftIds, setSettledDraftIds] = useState<Record<string, boolean>>({});
+  const fetchedDraftKeysRef = useRef<Set<string>>(new Set());
+  const inputRef = useRef<ComponentRef<typeof TextInput> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const historyLoadAbortRef = useRef<AbortController | null>(null);
+  const activeTurnRef = useRef<{ conversationId: string; turnId: string } | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    if (typeof aiAgentApi.getWorkflowCapabilities !== 'function') return;
+    let active = true;
+    void aiAgentApi
+      .getWorkflowCapabilities()
+      .then((caps) => {
+        if (active && mountedRef.current) setWorkflowCapabilities(caps);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [currentUserId]);
+
+  useEffect(() => {
+    if (typeof aiAgentApi.getWorkflowDraft !== 'function') return;
+    const toFetch: string[] = [];
+    for (const turn of turns) {
+      const summary = turn.workflowDraftSummary;
+      if (!summary) continue;
+      const existing = draftsById[summary.draftId];
+      const stale = !existing || existing.revision !== summary.revision || existing.status !== summary.status;
+      const fetchKey = `${summary.draftId}:${summary.revision}:${summary.status}`;
+      if (stale && !fetchedDraftKeysRef.current.has(fetchKey)) {
+        fetchedDraftKeysRef.current.add(fetchKey);
+        toFetch.push(summary.draftId);
+      }
+    }
+    if (toFetch.length === 0) return;
+    let active = true;
+    for (const id of toFetch) {
+      void aiAgentApi
+        .getWorkflowDraft(id)
+        .then((view) => {
+          if (active && mountedRef.current) {
+            setDraftsById((prev) => ({ ...prev, [id]: view }));
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (active && mountedRef.current) {
+            setSettledDraftIds((prev) => ({ ...prev, [id]: true }));
+          }
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [turns, draftsById]);
   const [listAttempt, setListAttempt] = useState(0);
   const [failedRetry, setFailedRetry] = useState<{
     message: string;
@@ -197,10 +263,6 @@ function AiAgentConversationInner({
     recoveryConversationId?: string;
   } | null>(null);
 
-  const abortRef = useRef<AbortController | null>(null);
-  const historyLoadAbortRef = useRef<AbortController | null>(null);
-  const activeTurnRef = useRef<{ conversationId: string; turnId: string } | null>(null);
-  const mountedRef = useRef(true);
   const orderedTurnIds = useMemo(() => turns.map((turn) => turn.turnId), [turns]);
   const {
     scrollRef,
@@ -437,6 +499,7 @@ function AiAgentConversationInner({
     abortRef.current = controller;
 
     let resolvedMediaId = existingMediaId;
+    const purpose = imageAttachmentPurpose(trimmed);
     let activeConvId = conversationId;
 
     try {
@@ -445,12 +508,16 @@ function AiAgentConversationInner({
           setError('Chỉ tài khoản học viên tự hỏi đáp mới có thể đính kèm ảnh bài tập.');
           return;
         }
-        if (selectedImage.uploadedMediaId) {
+        if (purpose === 'INBODY' && !workflowCapabilities?.inbodyExtractEnabled) {
+          setError('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
+          return;
+        }
+        if (selectedImage.uploadedMediaId && (selectedImage.uploadedPurpose ?? 'EXERCISE') === purpose) {
           resolvedMediaId = selectedImage.uploadedMediaId;
         } else {
           setUploadingImage(true);
           try {
-            const uploaded = await aiAgentApi.uploadExerciseImage(
+            const uploaded = await (purpose === 'INBODY' ? aiAgentApi.uploadInbodyImage : aiAgentApi.uploadExerciseImage)(
               {
                 fileUri: selectedImage.uri,
                 fileName: selectedImage.fileName,
@@ -462,7 +529,7 @@ function AiAgentConversationInner({
             resolvedMediaId = uploaded.mediaId;
             setSelectedImage((prev) =>
               prev && prev.uri === selectedImage.uri
-                ? { ...prev, uploadedMediaId: uploaded.mediaId }
+                ? { ...prev, uploadedMediaId: uploaded.mediaId, uploadedPurpose: purpose }
                 : prev,
             );
           } finally {
@@ -694,7 +761,9 @@ function AiAgentConversationInner({
                   testID={`turn-attached-media-${turn.turnId}`}
                   style={[typography.caption, { color: theme.textOnPrimary, marginBottom: 4 }]}
                 >
-                  Đã đính kèm ảnh bài tập
+                  {turn.workflowDraftSummary?.draftType === 'INBODY_EXTRACT'
+                    ? 'Đã đính kèm ảnh phiếu InBody'
+                    : 'Đã đính kèm ảnh bài tập'}
                 </Text>
               )}
               <Text style={[typography.body, { color: theme.textOnPrimary }]}>{turn.userMessage}</Text>
@@ -706,32 +775,45 @@ function AiAgentConversationInner({
                 { backgroundColor: theme.surface, borderColor: theme.border },
               ]}
             >
-              {turn.resultType === 'CLARIFICATION_REQUIRED' && turn.clarificationQuestion ? (
-                <Text style={[typography.body, { color: theme.textPrimary }]}>
-                  {turn.clarificationQuestion}
-                </Text>
-              ) : turn.resultType === 'BLOCKED' ? (
-                <Text style={[typography.body, { color: theme.dangerText }]}>
-                  Yêu cầu bị từ chối theo chính sách an toàn ({turn.reasonCode ?? 'BLOCKED'}).
-                </Text>
-              ) : turn.resultType === 'INSUFFICIENT_DATA' ? (
-                <Text
-                  style={[
-                    typography.body,
-                    { color: turn.status === 'FAILED' ? theme.dangerText : theme.textSecondary },
-                  ]}
-                >
-                  {turn.reasonCode === 'TIMEOUT'
-                    ? (turn.attachedMediaId && turn.assistantMessage) || 'Hết thời gian xử lý yêu cầu. Vui lòng thử lại sau.'
-                    : turn.status === 'FAILED' || turn.reasonCode === 'PROVIDER_ERROR'
-                      ? (turn.attachedMediaId && turn.assistantMessage) || 'Hệ thống phân tích đang quá tải hoặc gặp gián đoạn kỹ thuật. Vui lòng thử lại sau.'
-                      : 'Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.'}
-                </Text>
-              ) : (
-                <Text style={[typography.body, { color: theme.textPrimary }]}>
-                  {turn.assistantMessage ?? ''}
-                </Text>
-              )}
+              {(() => {
+                const presentation = turnPresentation(turn, turn.workflowDraftSummary
+                  ? draftsById[turn.workflowDraftSummary.draftId] : null);
+                if (turn.resultType === 'CLARIFICATION_REQUIRED' && turn.clarificationQuestion) {
+                  return (
+                    <Text style={[typography.body, { color: theme.textPrimary }]}>
+                      {turn.clarificationQuestion}
+                    </Text>
+                  );
+                }
+                if (turn.resultType === 'BLOCKED') {
+                  return (
+                    <Text style={[typography.body, { color: theme.dangerText }]}>
+                      {presentation.body}
+                    </Text>
+                  );
+                }
+                if (turn.resultType === 'INSUFFICIENT_DATA') {
+                  return (
+                    <Text
+                      style={[
+                        typography.body,
+                        { color: turn.status === 'FAILED' ? theme.dangerText : theme.textSecondary },
+                      ]}
+                    >
+                      {turn.reasonCode === 'TIMEOUT'
+                        ? (turn.attachedMediaId && turn.assistantMessage) || 'Hết thời gian xử lý yêu cầu. Vui lòng thử lại sau.'
+                        : turn.status === 'FAILED' || turn.reasonCode === 'PROVIDER_ERROR'
+                          ? (turn.attachedMediaId && turn.assistantMessage) || 'Hệ thống phân tích đang quá tải hoặc gặp gián đoạn kỹ thuật. Vui lòng thử lại sau.'
+                          : presentation.body}
+                    </Text>
+                  );
+                }
+                return (
+                  <Text style={[typography.body, { color: theme.textPrimary }]}>
+                    {turn.assistantMessage ?? ''}
+                  </Text>
+                );
+              })()}
 
               {turn.attachedMediaId && turn.resultType === 'INFORMATION' && (
                 <View
@@ -778,6 +860,43 @@ function AiAgentConversationInner({
                     Xem bản nháp đề xuất ({turn.proposalDraft.status})
                   </Text>
                 </Pressable>
+              )}
+
+              {turn.workflowDraftSummary && (
+                <InlineWorkflowCard
+                  draft={draftsById[turn.workflowDraftSummary.draftId] ?? null}
+                  summary={turn.workflowDraftSummary}
+                  capabilities={workflowCapabilities}
+                  loadingDraft={
+                    typeof aiAgentApi.getWorkflowDraft === 'function' &&
+                    !draftsById[turn.workflowDraftSummary.draftId] &&
+                    !settledDraftIds[turn.workflowDraftSummary.draftId]
+                  }
+                  onDraftUpdated={(updated) => {
+                    setDraftsById((prev) => ({ ...prev, [updated.draftId]: updated }));
+                    setTurns((prev) =>
+                      prev.map((t) =>
+                        t.workflowDraftSummary?.draftId === updated.draftId
+                          ? {
+                              ...t,
+                              workflowDraftSummary: {
+                                draftId: updated.draftId,
+                                draftType: updated.workflowType,
+                                revision: updated.revision,
+                                status: updated.status,
+                              },
+                            }
+                          : t,
+                      ),
+                    );
+                  }}
+                  onOpenDetails={(draftId, draftType) =>
+                    setPreviewDraft({ draftId, draftType })
+                  }
+                  onRequestComposerFocus={() => {
+                    inputRef.current?.focus?.();
+                  }}
+                />
               )}
             </View>
           </View>
@@ -925,6 +1044,7 @@ function AiAgentConversationInner({
           </Pressable>
         )}
         <TextInput
+          ref={inputRef}
           value={input}
           onChangeText={setInput}
           placeholder="Nhập câu hỏi..."
@@ -945,6 +1065,53 @@ function AiAgentConversationInner({
           <Text style={[typography.caption, { color: theme.textOnPrimary }]}>Gửi</Text>
         </Pressable>
       </View>
+      <WorkflowDraftPreviewSheet
+        visible={Boolean(previewDraft && previewDraft.draftType !== 'INBODY_EXTRACT')}
+        draftId={previewDraft && previewDraft.draftType !== 'INBODY_EXTRACT' ? previewDraft.draftId : null}
+        workflowType={previewDraft?.draftType}
+        onClose={() => setPreviewDraft(null)}
+        onDraftUpdated={(summary) => {
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.workflowDraftSummary?.draftId === summary.draftId
+                ? { ...t, workflowDraftSummary: summary }
+                : t,
+            ),
+          );
+          if (typeof aiAgentApi.getWorkflowDraft === 'function') {
+            void aiAgentApi
+              .getWorkflowDraft(summary.draftId)
+              .then((view) => {
+                if (mountedRef.current) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+              })
+              .catch(() => undefined);
+          }
+        }}
+      />
+      <InbodyDraftReviewSheet
+        visible={Boolean(previewDraft && previewDraft.draftType === 'INBODY_EXTRACT')}
+        draftId={previewDraft && previewDraft.draftType === 'INBODY_EXTRACT' ? previewDraft.draftId : null}
+        onClose={() => setPreviewDraft(null)}
+        onDraftUpdated={(summary, fullDraft) => {
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.workflowDraftSummary?.draftId === summary.draftId
+                ? { ...t, workflowDraftSummary: summary }
+                : t,
+            ),
+          );
+          if (fullDraft) {
+            setDraftsById((prev) => ({ ...prev, [summary.draftId]: fullDraft }));
+          } else if (typeof aiAgentApi.getWorkflowDraft === 'function') {
+            void aiAgentApi
+              .getWorkflowDraft(summary.draftId)
+              .then((view) => {
+                if (mountedRef.current) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+              })
+              .catch(() => undefined);
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

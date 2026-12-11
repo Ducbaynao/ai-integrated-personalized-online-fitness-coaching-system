@@ -22,6 +22,7 @@ import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutP
 import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecutionError;
 import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecutionFailure;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -78,6 +79,32 @@ public class ProgressEngineService implements ProgressEngineQuery {
             ZoneId timezone,
             Instant asOf
     ) {
+        return executeQuery(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf, false);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    public ProgressSnapshot queryInTransaction(
+            UUID actorId,
+            UUID studentId,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf
+    ) {
+        return executeQuery(actorId, studentId, null, fromDate, toDate, timezone, asOf, true);
+    }
+
+    private ProgressSnapshot executeQuery(
+            UUID actorId,
+            UUID studentId,
+            Set<String> metricCodes,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf,
+            boolean inCurrentTx
+    ) {
         // 1. Parameter Validation
         if (actorId == null || studentId == null || fromDate == null || toDate == null || timezone == null) {
             throw new ProgressFailure(ProgressError.INVALID_WINDOW_PARAMETERS, "Required parameters cannot be null");
@@ -100,7 +127,7 @@ public class ProgressEngineService implements ProgressEngineQuery {
 
         // 5. Fetch Measurement Section
         MeasurementProgressSection measurementSection = fetchMeasurementSection(
-                actorId, studentId, metricCodes, fromDate, toDate, timezone, effectiveAsOf
+                actorId, studentId, metricCodes, fromDate, toDate, timezone, effectiveAsOf, inCurrentTx
         );
 
         // 6. Fail-fast if actor is denied on BOTH sources
@@ -207,10 +234,13 @@ public class ProgressEngineService implements ProgressEngineQuery {
             LocalDate fromDate,
             LocalDate toDate,
             ZoneId timezone,
-            Instant asOf
+            Instant asOf,
+            boolean inCurrentTx
     ) {
         try {
-            var snapshot = measurementQuery.query(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf);
+            var snapshot = inCurrentTx
+                    ? measurementQuery.queryInTransaction(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf)
+                    : measurementQuery.query(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf);
             List<MetricTrendDelta> deltas = calculateMetricDeltas(snapshot.observations());
             return MeasurementProgressSection.available(snapshot, deltas);
         } catch (MeasurementFailure mf) {

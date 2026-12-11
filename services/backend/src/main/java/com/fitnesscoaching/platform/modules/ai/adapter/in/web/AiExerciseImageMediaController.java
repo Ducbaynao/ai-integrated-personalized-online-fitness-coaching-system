@@ -35,13 +35,24 @@ public class AiExerciseImageMediaController {
 
     private final ObjectProvider<ExerciseImageMediaPort> mediaPortProvider;
     private final boolean exerciseImageEnabled;
+    private final boolean inbodyExtractEnabled;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public AiExerciseImageMediaController(
             ObjectProvider<ExerciseImageMediaPort> mediaPortProvider,
-            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled
+            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled,
+            @Value("${ai.workflow.inbody-extract-enabled:false}") boolean inbodyExtractEnabled
     ) {
         this.mediaPortProvider = mediaPortProvider;
         this.exerciseImageEnabled = exerciseImageEnabled;
+        this.inbodyExtractEnabled = inbodyExtractEnabled;
+    }
+
+    public AiExerciseImageMediaController(
+            ObjectProvider<ExerciseImageMediaPort> mediaPortProvider,
+            boolean exerciseImageEnabled
+    ) {
+        this(mediaPortProvider, exerciseImageEnabled, false);
     }
 
     @PostMapping(value = "/exercise-images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -82,6 +93,53 @@ public class AiExerciseImageMediaController {
                 mediaId,
                 actorId,
                 ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE,
+                AiExerciseImageMediaService.MAX_FILE_SIZE
+        );
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(loaded.contentType()))
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(loaded.bytes());
+    }
+
+    @PostMapping(value = "/inbody-images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UploadedExerciseImage> uploadInbodyImage(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        if (!inbodyExtractEnabled) {
+            throw new AiFeatureDisabledException("InBody image extraction feature is currently disabled.");
+        }
+        UUID actorId = extractActorId(jwt);
+        if (file == null || file.isEmpty()) {
+            throw new AiRunValidationException("Uploaded image file must not be empty.");
+        }
+        ExerciseImageMediaPort mediaPort = mediaPortProvider.getIfAvailable();
+        if (mediaPort == null) {
+            throw new AiFeatureDisabledException("InBody image media service is unavailable.");
+        }
+        UploadedExerciseImage uploaded = mediaPort.uploadInbodyImage(
+                actorId,
+                file.getBytes(),
+                file.getOriginalFilename()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(uploaded);
+    }
+
+    @GetMapping("/inbody-images/{mediaId}/bytes")
+    public ResponseEntity<byte[]> downloadInbodyImageBytes(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID mediaId
+    ) {
+        UUID actorId = extractActorId(jwt);
+        ExerciseImageMediaPort mediaPort = mediaPortProvider.getIfAvailable();
+        if (mediaPort == null) {
+            throw new AiFeatureDisabledException("InBody image media service is unavailable.");
+        }
+        AuthorizedMediaBytes loaded = mediaPort.loadCleanOwnedMediaBytes(
+                mediaId,
+                actorId,
+                ExerciseImageMediaPort.PURPOSE_AI_INBODY_IMAGE,
                 AiExerciseImageMediaService.MAX_FILE_SIZE
         );
         return ResponseEntity.ok()

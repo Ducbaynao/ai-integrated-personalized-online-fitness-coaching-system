@@ -14,7 +14,11 @@ import com.fitnesscoaching.platform.modules.ai.application.port.in.CreateF01AiRu
 import com.fitnesscoaching.platform.modules.ai.application.port.out.AiRunRepository;
 import com.fitnesscoaching.platform.modules.ai.domain.AiRun;
 import com.fitnesscoaching.platform.modules.ai.domain.AiRunStatus;
+import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
+import com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery;
+import com.fitnesscoaching.platform.modules.user.application.port.in.UserTimePreferencesQuery;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityDecision;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityRequest;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
@@ -24,8 +28,10 @@ import com.fitnesscoaching.platform.modules.content.application.service.Knowledg
 import com.fitnesscoaching.platform.modules.content.application.service.F01RunEvidenceTracker;
 import com.fitnesscoaching.platform.modules.content.domain.RetrievedKnowledgeChunk;
 import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort;
+import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportCommandPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -46,6 +52,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -74,11 +81,100 @@ public class AiAgentConversationService {
     private final boolean agentEnabled;
     private final boolean proposalsEnabled;
     private final boolean exerciseImageEnabled;
+    private final boolean inbodyExtractEnabled;
     private final ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider;
+    private final ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider;
+    private final AgentTimeContextResolver timeContextResolver;
+    private final AgentDateResolver dateResolver = new AgentDateResolver();
+    private final AgentWorkflowRouter workflowRouter;
+    private final ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider;
+    private final ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider;
+    private final ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider;
+    private final ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider;
+    private final ObjectProvider<PlanDayPatchService> planDayPatchServiceProvider;
+    private final ObjectProvider<InbodyExtractionValidatorService> inbodyValidatorProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<InbodyReportCommandPort> inbodyReportCommandPortProvider;
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<Void>> inFlightRecognitions =
+            new java.util.concurrent.ConcurrentHashMap<>();
     private final RestClient restClient;
     private final TransactionTemplate txTemplate;
     private final F01RunEvidenceTracker evidenceTracker;
     private final AgentCitationValidator citationValidator;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<WorkflowRangeContextBuilder> rangeContextBuilderProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<PlanRangeGenerationService> planRangeGenerationServiceProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<WorkflowNutritionContextBuilder> nutritionContextBuilderProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ObjectProvider<NutritionMealPlanService> nutritionMealPlanServiceProvider;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AgentWorkflowRouter springWorkflowRouter;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            ObjectProvider<WorkflowIntentFallbackClassifier> fallbackClassifierProvider,
+            ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider,
+            ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider,
+            ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider,
+            ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider,
+            ObjectProvider<PlanDayPatchService> planDayPatchServiceProvider,
+            ObjectProvider<InbodyExtractionValidatorService> inbodyValidatorProvider,
+            @Value("${ai.agent.enabled:true}") boolean agentEnabled,
+            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled,
+            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled,
+            @Value("${ai.workflow.inbody-extract-enabled:false}") boolean inbodyExtractEnabled
+    ) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.aiRunUseCase = aiRunUseCase;
+        this.aiRunRepository = aiRunRepository;
+        this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
+        this.retrievalUseCase = retrievalUseCase;
+        this.aiProperties = aiProperties;
+        this.objectMapper = objectMapper;
+        this.clock = clock != null ? clock : Clock.systemUTC();
+        this.agentEnabled = agentEnabled;
+        this.proposalsEnabled = proposalsEnabled;
+        this.exerciseImageEnabled = exerciseImageEnabled;
+        this.inbodyExtractEnabled = inbodyExtractEnabled;
+        this.exerciseImageMediaPortProvider = exerciseImageMediaPortProvider;
+        this.coachingContextQueryProvider = coachingContextQueryProvider;
+        this.timeContextResolver = new AgentTimeContextResolver(this.clock, currentUserQueryProvider, timePreferencesQueryProvider);
+        this.workflowRouter = new AgentWorkflowRouter(this.dateResolver, fallbackClassifierProvider, this.exerciseImageEnabled, this.inbodyExtractEnabled);
+        this.workflowCommandServiceProvider = workflowCommandServiceProvider;
+        this.recognitionContextServiceProvider = recognitionContextServiceProvider;
+        this.catalogMatcherProvider = catalogMatcherProvider;
+        this.workflowDraftServiceProvider = workflowDraftServiceProvider;
+        this.planDayPatchServiceProvider = planDayPatchServiceProvider;
+        this.inbodyValidatorProvider = inbodyValidatorProvider;
+        this.txTemplate = new TransactionTemplate(transactionManager);
+        this.evidenceTracker = evidenceTracker;
+        this.citationValidator = citationValidator;
+
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Math.max(1000, aiProperties.connectTimeoutMs()));
+        requestFactory.setReadTimeout(Math.max(1000, aiProperties.readTimeoutMs()));
+        this.restClient = RestClient.builder()
+                .baseUrl(aiProperties.baseUrl() != null ? aiProperties.baseUrl() : "http://localhost:8000")
+                .requestFactory(requestFactory)
+                .build();
+    }
 
     public AiAgentConversationService(
             JdbcTemplate jdbcTemplate,
@@ -93,33 +189,191 @@ public class AiAgentConversationService {
             F01RunEvidenceTracker evidenceTracker,
             AgentCitationValidator citationValidator,
             ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
-            @Value("${ai.agent.enabled:true}") boolean agentEnabled,
-            @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled,
-            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            ObjectProvider<WorkflowIntentFallbackClassifier> fallbackClassifierProvider,
+            ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider,
+            ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider,
+            ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider,
+            ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider,
+            ObjectProvider<PlanDayPatchService> planDayPatchServiceProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
     ) {
-        this.jdbcTemplate = jdbcTemplate;
-        this.aiRunUseCase = aiRunUseCase;
-        this.aiRunRepository = aiRunRepository;
-        this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
-        this.retrievalUseCase = retrievalUseCase;
-        this.aiProperties = aiProperties;
-        this.objectMapper = objectMapper;
-        this.clock = clock != null ? clock : Clock.systemUTC();
-        this.agentEnabled = agentEnabled;
-        this.proposalsEnabled = proposalsEnabled;
-        this.exerciseImageEnabled = exerciseImageEnabled;
-        this.exerciseImageMediaPortProvider = exerciseImageMediaPortProvider;
-        this.txTemplate = new TransactionTemplate(transactionManager);
-        this.evidenceTracker = evidenceTracker;
-        this.citationValidator = citationValidator;
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
+                coachingContextQueryProvider, fallbackClassifierProvider, workflowCommandServiceProvider,
+                recognitionContextServiceProvider, catalogMatcherProvider, workflowDraftServiceProvider,
+                planDayPatchServiceProvider, null, agentEnabled, proposalsEnabled, exerciseImageEnabled, false);
+    }
 
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Math.max(1000, aiProperties.connectTimeoutMs()));
-        requestFactory.setReadTimeout(Math.max(1000, aiProperties.readTimeoutMs()));
-        this.restClient = RestClient.builder()
-                .baseUrl(aiProperties.baseUrl() != null ? aiProperties.baseUrl() : "http://localhost:8000")
-                .requestFactory(requestFactory)
-                .build();
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            ObjectProvider<WorkflowIntentFallbackClassifier> fallbackClassifierProvider,
+            ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider,
+            ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider,
+            ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider,
+            ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
+                coachingContextQueryProvider, fallbackClassifierProvider, workflowCommandServiceProvider,
+                recognitionContextServiceProvider, catalogMatcherProvider, workflowDraftServiceProvider, null,
+                agentEnabled, proposalsEnabled, exerciseImageEnabled);
+    }
+
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            ObjectProvider<WorkflowIntentFallbackClassifier> fallbackClassifierProvider,
+            ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider,
+            ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
+                coachingContextQueryProvider, fallbackClassifierProvider, workflowCommandServiceProvider,
+                recognitionContextServiceProvider, null, null,
+                agentEnabled, proposalsEnabled, exerciseImageEnabled);
+    }
+
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            ObjectProvider<WorkflowIntentFallbackClassifier> fallbackClassifierProvider,
+            ObjectProvider<AiWorkflowCommandService> workflowCommandServiceProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
+                coachingContextQueryProvider, fallbackClassifierProvider, workflowCommandServiceProvider, null,
+                agentEnabled, proposalsEnabled, exerciseImageEnabled);
+    }
+
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<UserTimePreferencesQuery> timePreferencesQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
+                coachingContextQueryProvider, null, null, null, agentEnabled, proposalsEnabled, exerciseImageEnabled);
+    }
+
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<CurrentCoachingContextQuery> coachingContextQueryProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, currentUserQueryProvider, null, coachingContextQueryProvider,
+                agentEnabled, proposalsEnabled, exerciseImageEnabled);
+    }
+
+    public AiAgentConversationService(
+            JdbcTemplate jdbcTemplate,
+            AiRunF01UseCase aiRunUseCase,
+            AiRunRepository aiRunRepository,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            KnowledgeRetrievalUseCase retrievalUseCase,
+            AiServiceProperties aiProperties,
+            ObjectMapper objectMapper,
+            Clock clock,
+            PlatformTransactionManager transactionManager,
+            F01RunEvidenceTracker evidenceTracker,
+            AgentCitationValidator citationValidator,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            boolean agentEnabled,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(jdbcTemplate, aiRunUseCase, aiRunRepository, coachingAuthorityQueryProvider, retrievalUseCase,
+                aiProperties, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
+                exerciseImageMediaPortProvider, null, null, agentEnabled, proposalsEnabled, exerciseImageEnabled);
     }
 
     public record ConversationSummary(
@@ -129,6 +383,13 @@ public class AiAgentConversationService {
             String title,
             String status,
             Instant updatedAt
+    ) {}
+
+    public record WorkflowDraftSummary(
+            UUID draftId,
+            String draftType,
+            int revision,
+            String status
     ) {}
 
     public record TurnView(
@@ -144,8 +405,71 @@ public class AiAgentConversationService {
             Map<String, Object> proposalDraft,
             String status,
             Instant createdAt,
-            UUID attachedMediaId
-    ) {}
+            UUID attachedMediaId,
+            AgentTimeContext timeContext,
+            WorkflowDraftSummary workflowDraftSummary,
+            ExerciseRecognitionContextService.RecognitionSummary recognition
+    ) {
+        public TurnView(
+                UUID turnId,
+                int turnIndex,
+                UUID aiRunId,
+                String userMessage,
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                String status,
+                Instant createdAt,
+                UUID attachedMediaId
+        ) {
+            this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, null, null, null);
+        }
+
+        public TurnView(
+                UUID turnId,
+                int turnIndex,
+                UUID aiRunId,
+                String userMessage,
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                String status,
+                Instant createdAt,
+                UUID attachedMediaId,
+                AgentTimeContext timeContext
+        ) {
+            this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, null, null);
+        }
+
+        public TurnView(
+                UUID turnId,
+                int turnIndex,
+                UUID aiRunId,
+                String userMessage,
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                String status,
+                Instant createdAt,
+                UUID attachedMediaId,
+                AgentTimeContext timeContext,
+                WorkflowDraftSummary workflowDraftSummary
+        ) {
+            this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, workflowDraftSummary, null);
+        }
+    }
 
     public record ConversationPage(
             List<ConversationSummary> items,
@@ -341,16 +665,23 @@ public class AiAgentConversationService {
 
         ConversationSummary conv = loadAndVerifyAccess(actorId, conversationId);
 
+        boolean isInbodyMedia = mediaId != null && AgentWorkflowRouter.isInbodyIntent(trimmed, true);
+        String expectedMediaPurpose = isInbodyMedia
+                ? ExerciseImageMediaPort.PURPOSE_AI_INBODY_IMAGE
+                : ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE;
         if (mediaId != null) {
-            if (!exerciseImageEnabled) {
+            if (isInbodyMedia && !inbodyExtractEnabled) {
+                throw new AiFeatureDisabledException("InBody image extraction feature is currently disabled.");
+            }
+            if (!isInbodyMedia && !exerciseImageEnabled) {
                 throw new AiFeatureDisabledException("Exercise image recognition feature is currently disabled.");
             }
             if (conv.subjectId() == null || !conv.subjectId().equals(actorId)) {
-                throw new AiRunAccessDeniedException("Exercise image attachment is restricted to Student-own conversations.");
+                throw new AiRunAccessDeniedException("AI image attachment is restricted to Student-own conversations.");
             }
             ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
             if (mediaPort == null || !mediaPort.isOwnedCleanMediaWithPurpose(
-                    mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE)) {
+                    mediaId, actorId, expectedMediaPurpose)) {
                 throw new AiRunAccessDeniedException("Attached media is missing, unscanned, wrong purpose, or not owned by actor.");
             }
         }
@@ -362,7 +693,9 @@ public class AiAgentConversationService {
                 int turnIndex,
                 AiRun run,
                 List<Map<String, String>> history,
-                Instant createdAt
+                Instant createdAt,
+                AgentTimeContext timeContext,
+                String coachingMode
         ) {}
 
         PreparedTurn prepared = txTemplate.execute(status -> {
@@ -381,11 +714,13 @@ public class AiAgentConversationService {
                         throw new AiRunLifecycleConflictException(
                                 "operationKey was already used with a different message or mediaId.");
                     }
-                    return new PreparedTurn(true, existing.get(), null, 0, null, List.of(), null);
+                    return new PreparedTurn(true, existing.get(), null, 0, null, List.of(), null, null, null);
                 }
             }
 
             List<Map<String, String>> history = loadRecentContextHistory(conversationId);
+            AgentTimeContext resolvedTimeContext = timeContextResolver.resolveForActor(actorId);
+            String resolvedCoachingMode = resolveAuthoritativeCoachingMode(conv.subjectId());
 
             UUID correlationId = UUID.randomUUID();
             AiRun run = aiRunUseCase.createF01Run(actorId, new CreateF01AiRunCommand(
@@ -396,7 +731,7 @@ public class AiAgentConversationService {
                     conv.subjectId(),
                     Boolean.FALSE
             ));
-            aiRunUseCase.transitionRunStatus(run.id(), AiRunStatus.QUEUED, AiRunStatus.RUNNING, Instant.now(clock), null);
+            aiRunUseCase.transitionRunStatus(run.id(), AiRunStatus.QUEUED, AiRunStatus.RUNNING, resolvedTimeContext.serverNow(), null);
 
             int nextIndex = jdbcTemplate.queryForObject(
                     "SELECT COALESCE(MAX(turn_index), 0) + 1 FROM fitness.ai_conversation_turns WHERE conversation_id = ?",
@@ -404,13 +739,14 @@ public class AiAgentConversationService {
                     conversationId
             );
             UUID turnId = requestedTurnId != null ? requestedTurnId : UUID.randomUUID();
-            Instant now = Instant.now(clock);
+            Instant now = resolvedTimeContext.frozenAt();
+            String timeContextJson = serializeTimeContext(resolvedTimeContext);
             jdbcTemplate.update("""
-                    INSERT INTO fitness.ai_conversation_turns (id, conversation_id, turn_index, operation_key, ai_run_id, user_message, attached_media_id, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
-                    """, turnId, conversationId, nextIndex, normalizedOpKey, run.id(), trimmed, mediaId, java.sql.Timestamp.from(now));
+                    INSERT INTO fitness.ai_conversation_turns (id, conversation_id, turn_index, operation_key, ai_run_id, user_message, attached_media_id, time_context_json, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), 'PENDING', ?)
+                    """, turnId, conversationId, nextIndex, normalizedOpKey, run.id(), trimmed, mediaId, timeContextJson, java.sql.Timestamp.from(now));
 
-            return new PreparedTurn(false, null, turnId, nextIndex, run, history, now);
+            return new PreparedTurn(false, null, turnId, nextIndex, run, history, now, resolvedTimeContext, resolvedCoachingMode);
         });
 
         if (prepared == null) {
@@ -422,19 +758,186 @@ public class AiAgentConversationService {
 
         // Execute external AI / retrieval OUTSIDE any DB transaction
         long startMs = System.currentTimeMillis();
+        WorkflowRouterModels.WorkflowOperationBudget budget = new WorkflowRouterModels.WorkflowOperationBudget(
+                5, 1, 8, 1, Math.max(1000L, aiProperties.readTimeoutMs()), System.nanoTime());
+        WorkflowRouterModels.WorkflowRoutingDecision routingDecision = null;
         TurnOutcome executionOutcome;
+        ExerciseRecognitionContextService recognitionService = recognitionContextServiceProvider != null
+                ? recognitionContextServiceProvider.getIfAvailable()
+                : null;
+        ExerciseCatalogMatcherService catalogMatcher = catalogMatcherProvider != null
+                ? catalogMatcherProvider.getIfAvailable()
+                : null;
+        AiWorkflowDraftService workflowDraftService = workflowDraftServiceProvider != null
+                ? workflowDraftServiceProvider.getIfAvailable()
+                : null;
+        UUID boundCoachingPeriodId = mediaId != null ? resolveAuthoritativeCoachingPeriodId(conv.subjectId()) : null;
+        final String[] ownFlightKey = new String[1];
+        @SuppressWarnings("unchecked")
+        final java.util.concurrent.CompletableFuture<Void>[] ownFlightRef = new java.util.concurrent.CompletableFuture[1];
         try {
-            if ("http".equalsIgnoreCase(aiProperties.mode())) {
-                executionOutcome = executeViaFastApi(conv, prepared.run(), trimmed, prepared.history(), mediaId);
+            AgentWorkflowRouter activeRouter = springWorkflowRouter != null ? springWorkflowRouter : workflowRouter;
+            TurnOutcome continuedDraftOutcome = (mediaId == null)
+                    ? tryContinuePendingDraftFromChat(
+                            actorId, conv, prepared.turnId(), prepared.timeContext(),
+                            trimmed, normalizedOpKey, budget, workflowDraftService)
+                    : null;
+            if (continuedDraftOutcome != null) {
+                executionOutcome = continuedDraftOutcome;
+                routingDecision = new WorkflowRouterModels.WorkflowRoutingDecision(
+                        WorkflowRouterModels.WorkflowRoute.DRAFT_COMMAND, null,
+                        WorkflowRouterModels.ResolutionMethod.CODE,
+                        WorkflowRouterModels.WorkflowCapabilityStatus.SUPPORTED,
+                        prepared.timeContext() != null ? AgentResolvedPeriod.noDateExpression() : null,
+                        null,
+                        continuedDraftOutcome.existingDraftSummary() != null
+                                ? continuedDraftOutcome.existingDraftSummary().draftId() : null,
+                        continuedDraftOutcome.existingDraftSummary() != null
+                                ? continuedDraftOutcome.existingDraftSummary().revision() : null,
+                        continuedDraftOutcome.reasonCode(),
+                        continuedDraftOutcome.assistantMessage(),
+                        continuedDraftOutcome.clarificationQuestion(),
+                        WorkflowRouterModels.WorkflowStepMetric.codeStep(
+                                1, WorkflowRouterModels.WorkflowRoute.DRAFT_COMMAND,
+                                WorkflowRouterModels.ResolutionMethod.CODE, 0L, "OK",
+                                continuedDraftOutcome.reasonCode())
+                );
             } else {
-                executionOutcome = executeSimulated(trimmed);
+            routingDecision = activeRouter.route(
+                    trimmed, mediaId != null, prepared.timeContext(), budget,
+                    () -> loadOpenDraftIds(conversationId, actorId));
+            budget.addStep(routingDecision.stepMetric());
+
+            ExerciseRecognitionContextService.ReferenceResolution refResolution =
+                    (mediaId == null && recognitionService != null && recognitionService.isExerciseReferencePhrase(trimmed))
+                            ? recognitionService.resolveExerciseReference(actorId, conv.subjectId(), conversationId, trimmed)
+                            : null;
+
+            if (routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.FEATURE_DISABLED) {
+                executionOutcome = new TurnOutcome(
+                        routingDecision.message(), null, "BLOCKED", routingDecision.reasonCode(),
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            } else if (refResolution != null
+                    && refResolution.status() != ExerciseRecognitionContextService.ReferenceResolutionStatus.NOT_REFERENCED
+                    && refResolution.status() != ExerciseRecognitionContextService.ReferenceResolutionStatus.RESOLVED) {
+                if (refResolution.status() == ExerciseRecognitionContextService.ReferenceResolutionStatus.AMBIGUOUS
+                        && routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_DAY_PATCH
+                        && catalogMatcher != null
+                        && planDayPatchServiceProvider != null && planDayPatchServiceProvider.getIfAvailable() != null
+                        && workflowDraftService != null) {
+                    executionOutcome = buildAmbiguousRecognizedExerciseDraft(
+                            conv, prepared.turnId(), prepared.run().id(), prepared.timeContext(),
+                            routingDecision, refResolution, normalizedOpKey, budget);
+                } else {
+                    executionOutcome = new TurnOutcome(
+                            null, refResolution.clarificationQuestion(), "CLARIFICATION_REQUIRED",
+                            refResolution.reasonCode(), List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+                }
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_DAY_PATCH
+                    && catalogMatcher != null
+                    && (refResolution == null || refResolution.status() == ExerciseRecognitionContextService.ReferenceResolutionStatus.RESOLVED)) {
+                ExerciseRecognitionContextService.RecognitionSummary resolvedRec =
+                        refResolution != null ? refResolution.resolved() : null;
+                executionOutcome = executePlanDayPatchMatch(
+                        actorId, conv, prepared.turnId(), prepared.run().id(), prepared.timeContext(), prepared.coachingMode(),
+                        routingDecision, resolvedRec, trimmed, normalizedOpKey, budget, catalogMatcher);
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.NEEDS_CLARIFICATION
+                    && routingDecision.secondaryRoute() == WorkflowRouterModels.WorkflowRoute.PLAN_DAY_PATCH
+                    && "MISSING_TARGET_DATE".equals(routingDecision.reasonCode())
+                    && catalogMatcher != null
+                    && planDayPatchServiceProvider != null && planDayPatchServiceProvider.getIfAvailable() != null
+                    && workflowDraftService != null) {
+                ExerciseRecognitionContextService.RecognitionSummary resolvedRec =
+                        refResolution != null ? refResolution.resolved() : null;
+                executionOutcome = buildPlanDayPatchMissingDateDraft(
+                        conv, prepared.turnId(), prepared.run().id(), prepared.timeContext(),
+                        resolvedRec, trimmed, normalizedOpKey, budget, catalogMatcher);
+            } else if (refResolution != null
+                    && refResolution.status() == ExerciseRecognitionContextService.ReferenceResolutionStatus.RESOLVED
+                    && routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_DAY_PATCH
+                    && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NOT_IMPLEMENTED) {
+                ExerciseRecognitionContextService.RecognitionSummary resolvedRec = refResolution.resolved();
+                executionOutcome = new TurnOutcome(
+                        routingDecision.message() + " Bài tập tham chiếu: " + resolvedRec.predictedLabel() + ".",
+                        null, "INSUFFICIENT_DATA", routingDecision.reasonCode(),
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
+            } else if (refResolution != null
+                    && refResolution.status() == ExerciseRecognitionContextService.ReferenceResolutionStatus.RESOLVED
+                    && routingDecision.route() == WorkflowRouterModels.WorkflowRoute.EXERCISE_IDENTIFY) {
+                ExerciseRecognitionContextService.RecognitionSummary resolvedRec = refResolution.resolved();
+                executionOutcome = new TurnOutcome(
+                        "Bài tập đã nhận diện trong hội thoại là: " + resolvedRec.predictedLabel()
+                                + " (" + resolvedRec.observedExercise() + ").",
+                        null, "INFORMATION", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.NEEDS_CLARIFICATION
+                    || routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NEEDS_USER_DATA) {
+                executionOutcome = new TurnOutcome(
+                        null,
+                        routingDecision.clarificationQuestion() != null
+                                ? routingDecision.clarificationQuestion()
+                                : routingDecision.message(),
+                        "CLARIFICATION_REQUIRED",
+                        routingDecision.reasonCode(),
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.DRAFT_COMMAND) {
+                executionOutcome = executeCodeOnlyDraftCommand(
+                        actorId, prepared.turnId(), normalizedOpKey, routingDecision, budget);
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE
+                    && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NOT_IMPLEMENTED) {
+                executionOutcome = executePlanRangeContextPreparation(
+                        actorId, conv, prepared.turnId(), prepared.run().id(),
+                        prepared.timeContext(), routingDecision, normalizedOpKey, budget);
+            } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.NUTRITION_MEAL_PLAN
+                    && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.SUPPORTED) {
+                executionOutcome = executeNutritionMealPlan(
+                        actorId, conv, prepared.turnId(), prepared.run().id(),
+                        prepared.timeContext(), routingDecision, normalizedOpKey, budget);
+            } else if (routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NOT_IMPLEMENTED) {
+                executionOutcome = new TurnOutcome(
+                        routingDecision.message(), null, "INSUFFICIENT_DATA", routingDecision.reasonCode(),
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            } else if (mediaId != null
+                    && routingDecision.route() == WorkflowRouterModels.WorkflowRoute.INBODY_EXTRACT
+                    && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.SUPPORTED) {
+                executionOutcome = executeInbodyExtract(
+                        conv, prepared.run(), prepared.turnId(), prepared.timeContext(),
+                        mediaId, normalizedOpKey, budget);
+            } else if (mediaId != null
+                    && routingDecision.route() == WorkflowRouterModels.WorkflowRoute.EXERCISE_IDENTIFY
+                    && recognitionService != null) {
+                String expectedSource = "http".equalsIgnoreCase(aiProperties.mode()) ? "PROVIDER" : "SIMULATED";
+                boolean bypassCache = recognitionService.isReRecognizeRequest(trimmed);
+                executionOutcome = executeExerciseRecognitionWithCache(
+                        conv, prepared.run(), prepared.turnId(), prepared.history(),
+                        prepared.timeContext(), prepared.coachingMode(), trimmed, mediaId, boundCoachingPeriodId,
+                        expectedSource, bypassCache, budget, recognitionService, ownFlightKey, ownFlightRef);
+            } else if (!budget.hasBudgetForModelCall(mediaId != null)) {
+                executionOutcome = new TurnOutcome(
+                        null, null, "INSUFFICIENT_DATA", "WF_BUDGET_EXCEEDED",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            } else {
+                AgentResolvedPeriod resolvedPeriod = routingDecision.resolvedPeriod() != null
+                        ? routingDecision.resolvedPeriod()
+                        : AgentResolvedPeriod.noDateExpression();
+                List<ExerciseRecognitionContextService.RecognitionSummary> recentRecs =
+                        refResolution != null && refResolution.resolved() != null
+                                ? List.of(refResolution.resolved())
+                                : List.of();
+                if ("http".equalsIgnoreCase(aiProperties.mode())) {
+                    executionOutcome = executeViaFastApi(conv, prepared.run(), prepared.turnId(), trimmed, prepared.history(), mediaId,
+                            prepared.timeContext(), prepared.coachingMode(), resolvedPeriod, recentRecs, budget, recognitionService);
+                } else {
+                    executionOutcome = executeSimulated(trimmed);
+                }
+            }
             }
             // Consent/account/media/run may have changed while external work was in flight.
             loadAndVerifyAccess(actorId, conversationId);
             if (mediaId != null) {
                 ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
                 if (mediaPort == null || !mediaPort.isOwnedCleanMediaWithPurpose(
-                        mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE)) {
+                        mediaId, actorId, expectedMediaPurpose)) {
                     throw new AiRunAccessDeniedException("Attached media was deleted, revoked, or is no longer CLEAN.");
                 }
                 AiRun latestRun = aiRunRepository.findById(prepared.run().id()).orElse(null);
@@ -443,15 +946,26 @@ public class AiAgentConversationService {
                 }
             }
         } catch (RuntimeException ex) {
-            executionOutcome = new TurnOutcome(null, null, "BLOCKED", "VALIDATION_FAILED", List.of(), null, List.of(), "FAILED");
+            executionOutcome = new TurnOutcome(
+                    "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại sau.",
+                    null, "INSUFFICIENT_DATA", "PROCESSING_ERROR", List.of(), null, buildRouterSteps(budget), "FAILED");
         } finally {
             evidenceTracker.clearRunEvidence(prepared.run().id());
         }
         int latencyMs = (int) Math.max(0, System.currentTimeMillis() - startMs);
         final TurnOutcome completedOutcome = executionOutcome;
+        final WorkflowRouterModels.WorkflowTurnMetrics turnMetrics = budget.toSummary(
+                routingDecision != null ? routingDecision.route() : WorkflowRouterModels.WorkflowRoute.UNKNOWN,
+                routingDecision != null ? routingDecision.resolutionMethod() : WorkflowRouterModels.ResolutionMethod.CODE,
+                routingDecision != null ? routingDecision.capabilityStatus() : WorkflowRouterModels.WorkflowCapabilityStatus.NEEDS_USER_DATA,
+                false,
+                completedOutcome.reasonCode()
+        );
 
         // Conditional finalize inside short transaction: never overwrite a CANCELLED turn
-        TurnView finalized = txTemplate.execute(status -> {
+        TurnView finalized;
+        try {
+            finalized = txTemplate.execute(status -> {
             TurnOutcome outcome = completedOutcome;
             int updated = jdbcTemplate.update("""
                     UPDATE fitness.ai_conversation_turns
@@ -481,6 +995,35 @@ public class AiAgentConversationService {
                 return findTurnById(conversationId, prepared.turnId()).orElseThrow();
             }
 
+            ExerciseRecognitionContextService.RecognitionSummary persistedRec = outcome.recognition();
+            if (persistedRec != null && mediaId != null && recognitionService != null) {
+                persistedRec = recognitionService.recordRecognitionInCurrentTx(
+                        actorId, conv.subjectId(), boundCoachingPeriodId, persistedRec);
+            }
+
+            WorkflowDraftSummary createdDraftSummary = outcome.existingDraftSummary();
+            if (outcome.pendingDraftCommand() != null && workflowDraftService != null) {
+                AiWorkflowDraftModels.WorkflowDraftView createdDraft =
+                        workflowDraftService.createDraft(actorId, outcome.pendingDraftCommand());
+                jdbcTemplate.update(
+                        "UPDATE fitness.ai_conversation_turns SET workflow_draft_id = ? WHERE id = ?",
+                        createdDraft.draftId(),
+                        prepared.turnId()
+                );
+                createdDraftSummary = new WorkflowDraftSummary(
+                        createdDraft.draftId(),
+                        createdDraft.workflowType().name(),
+                        createdDraft.revision(),
+                        createdDraft.status().name()
+                );
+            } else if (createdDraftSummary != null) {
+                jdbcTemplate.update(
+                        "UPDATE fitness.ai_conversation_turns SET workflow_draft_id = ? WHERE id = ?",
+                        createdDraftSummary.draftId(),
+                        prepared.turnId()
+                );
+            }
+
             AiRunStatus runTerminalStatus = "FAILED".equals(outcome.turnStatus())
                     ? AiRunStatus.FAILED
                     : ("CANCELLED".equals(outcome.turnStatus())
@@ -492,15 +1035,34 @@ public class AiAgentConversationService {
                         prepared.run().id(), AiRunStatus.RUNNING, AiRunStatus.CANCELLED, null, Instant.now(clock)
                 );
             } else {
+                Map<String, Object> runPayload = new LinkedHashMap<>();
+                runPayload.put("resultType", outcome.resultType());
+                runPayload.put("reasonCode", outcome.reasonCode());
+                runPayload.put("route", turnMetrics.route().name());
+                runPayload.put("resolutionMethod", turnMetrics.resolutionMethod().name());
+                runPayload.put("capabilityStatus", turnMetrics.capabilityStatus().name());
+                runPayload.put("modelCalls", turnMetrics.modelCalls());
+                runPayload.put("visionCalls", turnMetrics.visionCalls());
+                runPayload.put("toolCalls", turnMetrics.toolCalls());
+                runPayload.put("cacheHits", turnMetrics.cacheHits());
+                runPayload.put("providerAttempts", turnMetrics.providerAttempts());
+                runPayload.put("visionAttempts", turnMetrics.visionAttempts());
+                runPayload.put("retryCount", turnMetrics.retryCount());
+                runPayload.put("tokensComplete", turnMetrics.tokensComplete());
+                if (persistedRec != null) {
+                    runPayload.put("recognitionId", persistedRec.recognitionId().toString());
+                    runPayload.put("recognitionDecision", persistedRec.decision());
+                    runPayload.put("recognitionSource", persistedRec.resultSource());
+                }
                 aiRunUseCase.completeF01Run(new CompleteF01AiRunCommand(
                         prepared.run().id(),
                         runTerminalStatus,
-                        toJson(Map.of("resultType", outcome.resultType(), "reasonCode", outcome.reasonCode())),
+                        toJson(runPayload),
                         "FAILED".equals(outcome.turnStatus()) || "BLOCKED".equals(outcome.resultType()) ? outcome.reasonCode() : null,
                         null,
-                        null,
-                        null,
-                        null,
+                        turnMetrics.inputTokens(),
+                        turnMetrics.outputTokens(),
+                        turnMetrics.totalTokens(),
                         latencyMs,
                         Instant.now(clock)
                 ));
@@ -525,9 +1087,18 @@ public class AiAgentConversationService {
                     outcome.proposalDraft(),
                     outcome.turnStatus(),
                     prepared.createdAt(),
-                    mediaId
+                    mediaId,
+                    prepared.timeContext(),
+                    createdDraftSummary,
+                    persistedRec
             );
         });
+        } finally {
+            if (ownFlightRef[0] != null) {
+                inFlightRecognitions.remove(ownFlightKey[0], ownFlightRef[0]);
+                ownFlightRef[0].complete(null);
+            }
+        }
 
         return finalized;
     }
@@ -572,15 +1143,1828 @@ public class AiAgentConversationService {
             List<CitationDto> citations,
             Map<String, Object> proposalDraft,
             List<Map<String, Object>> steps,
-            String turnStatus
-    ) {}
+            String turnStatus,
+            ExerciseRecognitionContextService.RecognitionSummary recognition,
+            AiWorkflowDraftModels.CreateWorkflowDraftCommand pendingDraftCommand,
+            WorkflowDraftSummary existingDraftSummary
+    ) {
+        private TurnOutcome(
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                List<Map<String, Object>> steps,
+                String turnStatus
+        ) {
+            this(assistantMessage, clarificationQuestion, resultType, reasonCode, citations, proposalDraft, steps, turnStatus, null, null, null);
+        }
+
+        private TurnOutcome(
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                List<Map<String, Object>> steps,
+                String turnStatus,
+                ExerciseRecognitionContextService.RecognitionSummary recognition
+        ) {
+            this(assistantMessage, clarificationQuestion, resultType, reasonCode, citations, proposalDraft, steps, turnStatus, recognition, null, null);
+        }
+
+        private TurnOutcome(
+                String assistantMessage,
+                String clarificationQuestion,
+                String resultType,
+                String reasonCode,
+                List<CitationDto> citations,
+                Map<String, Object> proposalDraft,
+                List<Map<String, Object>> steps,
+                String turnStatus,
+                ExerciseRecognitionContextService.RecognitionSummary recognition,
+                AiWorkflowDraftModels.CreateWorkflowDraftCommand pendingDraftCommand
+        ) {
+            this(assistantMessage, clarificationQuestion, resultType, reasonCode, citations, proposalDraft, steps, turnStatus, recognition, pendingDraftCommand, null);
+        }
+    }
+
+    private TurnOutcome executePlanDayPatchMatch(
+            UUID actorId,
+            ConversationSummary conv,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            String coachingMode,
+            WorkflowRouterModels.WorkflowRoutingDecision routingDecision,
+            ExerciseRecognitionContextService.RecognitionSummary resolvedRec,
+            String trimmedMessage,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            ExerciseCatalogMatcherService catalogMatcher
+    ) {
+        AgentResolvedPeriod resolvedPeriod = routingDecision.resolvedPeriod() != null
+                ? routingDecision.resolvedPeriod()
+                : AgentResolvedPeriod.noDateExpression();
+
+        ExerciseCatalogMatcherService.ExerciseMatchResult matchResult;
+        if (resolvedRec != null) {
+            matchResult = catalogMatcher.matchFromRecognition(resolvedRec);
+        } else {
+            String query = catalogMatcher.extractExerciseQueryFromPatchMessage(trimmedMessage);
+            matchResult = catalogMatcher.matchByQuery(query, null, null);
+        }
+
+        if (matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.ERROR) {
+            return new TurnOutcome(
+                    null, null, "BLOCKED", matchResult.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "FAILED", resolvedRec);
+        }
+        if (matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.NEEDS_INPUT) {
+            return new TurnOutcome(
+                    null, matchResult.clarificationQuestion(), "CLARIFICATION_REQUIRED", matchResult.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
+        }
+
+        String targetDate = resolvedPeriod.startDate() != null ? resolvedPeriod.startDate().toString() : null;
+        Map<String, Object> payload = new LinkedHashMap<>();
+        if (targetDate != null) {
+            payload.put("targetDate", targetDate);
+        }
+        payload.put("matchStatus", matchResult.status().name());
+        payload.put("matchQuery", matchResult.query());
+        if (matchResult.sourceRecognitionId() != null) {
+            payload.put("sourceRecognitionId", matchResult.sourceRecognitionId().toString());
+        }
+        if (matchResult.sourceMediaId() != null) {
+            payload.put("sourceMediaId", matchResult.sourceMediaId().toString());
+        }
+        if (matchResult.recognitionTurnId() != null) {
+            payload.put("recognitionTurnId", matchResult.recognitionTurnId().toString());
+        }
+
+        String draftOpKey = operationKey != null ? "wf11-draft:" + operationKey : null;
+
+        ExerciseCatalogMatcherService.ExerciseReference effectiveRef =
+                matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.MATCHED
+                        ? matchResult.resolvedExerciseRef()
+                        : (matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.UNMATCHED
+                                ? matchResult.proposedCustomRef()
+                                : null);
+
+        if (effectiveRef != null) {
+            payload.put("resolvedExerciseRef", effectiveRef.toMap());
+            PlanDayPatchService patchService = planDayPatchServiceProvider != null
+                    ? planDayPatchServiceProvider.getIfAvailable()
+                    : null;
+            if (patchService != null && resolvedPeriod.startDate() != null) {
+                UUID seedDraftId = UUID.nameUUIDFromBytes(
+                        (conv.conversationId() + ":" + turnId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                PlanDayPatchService.PatchOutcome outcome = patchService.autoSelectSourceAndPatch(
+                        actorId, seedDraftId, conv.subjectId(), coachingMode, 1,
+                        resolvedPeriod.startDate(), timeContext, payload, trimmedMessage);
+                AiWorkflowDraftModels.WorkflowDraftStatus draftStatus = outcome.ready()
+                        ? AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY
+                        : AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+                AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                        conv.conversationId(),
+                        AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH,
+                        draftStatus,
+                        draftOpKey,
+                        turnId,
+                        aiRunId,
+                        timeContext,
+                        resolvedPeriod,
+                        outcome.sourceVersions(),
+                        outcome.payload(),
+                        outcome.message(),
+                        outcome.missingData(),
+                        outcome.clarification(),
+                        List.of(),
+                        Map.of(),
+                        null
+                );
+                if (outcome.ready()) {
+                    String answer = buildPlanDayPatchProposalAnswer(outcome, effectiveRef, resolvedPeriod.startDate());
+                    return new TurnOutcome(
+                            answer,
+                            null,
+                            "PROPOSAL_DRAFT",
+                            outcome.noOp() ? "WF_PLAN_DAY_PATCH_NO_OP" : "NONE",
+                            List.of(),
+                            null,
+                            buildRouterSteps(budget),
+                            "SUCCEEDED",
+                            resolvedRec,
+                            draftCmd
+                    );
+                }
+                String clarQ = outcome.clarification() != null && outcome.clarification().get("question") != null
+                        ? String.valueOf(outcome.clarification().get("question"))
+                        : outcome.message();
+                return new TurnOutcome(
+                        null,
+                        clarQ,
+                        "CLARIFICATION_REQUIRED",
+                        "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+                        List.of(),
+                        null,
+                        buildRouterSteps(budget),
+                        "SUCCEEDED",
+                        resolvedRec,
+                        draftCmd
+                );
+            }
+            Map<String, Object> clarification = new LinkedHashMap<>();
+            clarification.put("nextStep", "WF_PLAN_PATCH_NOT_IMPLEMENTED");
+            AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                    conv.conversationId(),
+                    AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH,
+                    AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                    draftOpKey,
+                    turnId,
+                    aiRunId,
+                    timeContext,
+                    resolvedPeriod,
+                    Map.of(),
+                    payload,
+                    "Đã đối chiếu bài tập \"" + effectiveRef.displayName() + "\" cho ngày " + targetDate
+                            + "; bước ghép vào giáo án sẽ triển khai ở WF-12.",
+                    List.of("planPatch"),
+                    clarification,
+                    List.of(),
+                    Map.of(),
+                    null
+            );
+            String msg = "Đã khớp bài tập \"" + effectiveRef.displayName()
+                    + "\" cho ngày " + (targetDate != null ? targetDate : "đã chọn")
+                    + ". Chức năng thêm bài vào giáo án chưa được mở trong phiên bản này (thuộc WF-12); chưa thêm hay lưu vào lịch/kho.";
+            return new TurnOutcome(
+                    msg, null, "INSUFFICIENT_DATA", "WF_PLAN_PATCH_NOT_IMPLEMENTED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec, draftCmd);
+        }
+
+        // AMBIGUOUS -> minimal NEEDS_INPUT draft with SELECT_EXERCISE_MATCH options
+        List<Map<String, Object>> optionMaps = matchResult.candidates().stream()
+                .map(ExerciseCatalogMatcherService.MatchCandidate::toOptionMap)
+                .toList();
+        if (matchResult.proposedCustomRef() != null) {
+            payload.put("proposedCustomRef", matchResult.proposedCustomRef().toMap());
+        }
+        Map<String, Object> clarification = new LinkedHashMap<>();
+        clarification.put("clarificationType", "SELECT_EXERCISE_MATCH");
+        clarification.put("question", matchResult.clarificationQuestion());
+        clarification.put("options", optionMaps);
+
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conv.conversationId(),
+                AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH,
+                AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                draftOpKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                resolvedPeriod,
+                Map.of(),
+                payload,
+                matchResult.reason(),
+                List.of("exerciseMatch"),
+                clarification,
+                List.of(),
+                Map.of(),
+                null
+        );
+        return new TurnOutcome(
+                null,
+                matchResult.clarificationQuestion(),
+                "CLARIFICATION_REQUIRED",
+                matchResult.reasonCode(),
+                List.of(),
+                null,
+                buildRouterSteps(budget),
+                "SUCCEEDED",
+                resolvedRec,
+                draftCmd
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String buildPlanDayPatchProposalAnswer(
+            PlanDayPatchService.PatchOutcome outcome,
+            ExerciseCatalogMatcherService.ExerciseReference ref,
+            java.time.LocalDate targetDate
+    ) {
+        if (outcome.noOp()) {
+            return "Ngày " + targetDate + " đã có bài \"" + ref.displayName()
+                    + "\" trong bản nguồn nên không thêm trùng; toàn bộ thông số hiện có được giữ nguyên.";
+        }
+        Map<String, Object> diff = outcome.payload().get("diff") instanceof Map<?, ?> d
+                ? (Map<String, Object>) d : Map.of();
+        List<?> addedList = diff.get("addedExercises") instanceof List<?> l ? l : List.of();
+        Map<?, ?> item = (!addedList.isEmpty() && addedList.getFirst() instanceof Map<?, ?> m) ? m : Map.of();
+
+        String time = item.get("time") != null ? String.valueOf(item.get("time")).trim() : "";
+        String sets = item.get("sets") != null ? String.valueOf(item.get("sets")).trim() : "";
+        String count = item.get("count") != null ? String.valueOf(item.get("count")).trim() : "";
+        String kind = item.get("kind") != null ? String.valueOf(item.get("kind")).trim() : "reps";
+        String load = item.get("load") != null ? String.valueOf(item.get("load")).trim() : "";
+        String loadGuidance = item.get("loadGuidance") != null ? String.valueOf(item.get("loadGuidance")).trim() : "";
+        Object restObj = item.get("restSeconds");
+
+        String customTag = "CUSTOM".equalsIgnoreCase(ref.source()) ? " (Bài ngoài thư viện)" : "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Đã chuẩn bị đề xuất thêm bài \"").append(ref.displayName()).append("\"").append(customTag)
+                .append(" vào ngày ").append(targetDate);
+        if (!time.isEmpty()) {
+            sb.append(" lúc ").append(time);
+        }
+        sb.append(": ");
+        if (!sets.isEmpty() && !count.isEmpty()) {
+            sb.append(sets).append(" hiệp × ").append(count)
+                    .append("seconds".equalsIgnoreCase(kind) ? " giây" : " lần");
+        }
+        if (!load.isEmpty()) {
+            sb.append(", mức tạ ").append(load).append(" kg");
+        } else if (!loadGuidance.isEmpty()) {
+            sb.append(", ").append(loadGuidance);
+        }
+        if (restObj instanceof Number n) {
+            sb.append(", nghỉ ").append(n.intValue()).append(" giây");
+        }
+        sb.append(". Đề xuất chưa được lưu vào kho hay áp dụng vào lịch đang dùng — bạn hãy xem và bấm \"Xác nhận lưu vào kho\".");
+        return sb.toString();
+    }
+
+    private TurnOutcome buildAmbiguousRecognizedExerciseDraft(
+            ConversationSummary conv,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            WorkflowRouterModels.WorkflowRoutingDecision routingDecision,
+            ExerciseRecognitionContextService.ReferenceResolution refResolution,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        AgentResolvedPeriod period = routingDecision.resolvedPeriod() != null
+                ? routingDecision.resolvedPeriod()
+                : AgentResolvedPeriod.noDateExpression();
+        List<Map<String, Object>> optionMaps = new ArrayList<>();
+        for (ExerciseRecognitionContextService.RecognitionSummary c : refResolution.candidates()) {
+            Map<String, Object> opt = new LinkedHashMap<>();
+            opt.put("optionId", "rec:" + c.recognitionId());
+            opt.put("source", "RECOGNIZED");
+            opt.put("displayName", c.predictedLabel());
+            opt.put("observedExercise", c.observedExercise());
+            opt.put("recognitionId", c.recognitionId().toString());
+            if (c.mediaId() != null) opt.put("mediaId", c.mediaId().toString());
+            if (c.turnId() != null) opt.put("turnId", c.turnId().toString());
+            optionMaps.add(opt);
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        if (period.startDate() != null) {
+            payload.put("targetDate", period.startDate().toString());
+        }
+        payload.put("matchStatus", "AMBIGUOUS");
+        Map<String, Object> clarification = new LinkedHashMap<>();
+        clarification.put("clarificationType", "SELECT_EXERCISE_MATCH");
+        clarification.put("pendingReason", "AMBIGUOUS_RECOGNIZED_EXERCISE");
+        clarification.put("question", "Bạn muốn lên đề xuất cho bài nào?");
+        clarification.put("options", optionMaps);
+
+        String draftOpKey = operationKey != null ? "wf11-draft:" + operationKey : null;
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conv.conversationId(),
+                AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH,
+                AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                draftOpKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                period,
+                Map.of(),
+                payload,
+                "Bạn muốn lên đề xuất cho bài nào?",
+                List.of("exerciseMatch"),
+                clarification,
+                List.of(),
+                Map.of(),
+                null
+        );
+        return new TurnOutcome(
+                null,
+                "Bạn muốn lên đề xuất cho bài nào?",
+                "CLARIFICATION_REQUIRED",
+                refResolution.reasonCode(),
+                List.of(),
+                null,
+                buildRouterSteps(budget),
+                "SUCCEEDED",
+                null,
+                draftCmd
+        );
+    }
+
+    private TurnOutcome buildPlanDayPatchMissingDateDraft(
+            ConversationSummary conv,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            ExerciseRecognitionContextService.RecognitionSummary resolvedRec,
+            String trimmedMessage,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            ExerciseCatalogMatcherService catalogMatcher
+    ) {
+        ExerciseCatalogMatcherService.ExerciseMatchResult matchResult = resolvedRec != null
+                ? catalogMatcher.matchFromRecognition(resolvedRec)
+                : catalogMatcher.matchByQuery(catalogMatcher.extractExerciseQueryFromPatchMessage(trimmedMessage), null, null);
+        if (matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.ERROR) {
+            return new TurnOutcome(
+                    null, null, "BLOCKED", matchResult.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "FAILED", resolvedRec);
+        }
+        if (matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.NEEDS_INPUT) {
+            return new TurnOutcome(
+                    null, matchResult.clarificationQuestion(), "CLARIFICATION_REQUIRED", matchResult.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
+        }
+
+        ExerciseCatalogMatcherService.ExerciseReference effectiveRef =
+                matchResult.status() == ExerciseCatalogMatcherService.MatchStatus.MATCHED
+                        ? matchResult.resolvedExerciseRef()
+                        : matchResult.proposedCustomRef();
+
+        java.time.LocalDate today = timeContext != null ? timeContext.localToday() : java.time.LocalDate.now(clock);
+        java.time.LocalDate tomorrow = today.plusDays(1);
+        List<AgentResolvedPeriod.ClarificationOption> dateOpts = List.of(
+                new AgentResolvedPeriod.ClarificationOption("TODAY", "Hôm nay (" + today + ")", today, today.plusDays(1), today, 1, false),
+                new AgentResolvedPeriod.ClarificationOption("TOMORROW", "Ngày mai (" + tomorrow + ")", tomorrow, tomorrow.plusDays(1), tomorrow, 1, false)
+        );
+        String exLabel = effectiveRef != null ? effectiveRef.displayName() : "bài tập này";
+        String question = "Bạn muốn tập \"" + exLabel + "\" vào ngày nào?";
+        AgentResolvedPeriod periodNeedsDate = AgentResolvedPeriod.needsClarification(
+                "", "MISSING_TARGET_DATE", "MISSING_TARGET_DATE", question, dateOpts);
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("matchStatus", matchResult.status().name());
+        payload.put("matchQuery", matchResult.query());
+        if (effectiveRef != null) {
+            payload.put("resolvedExerciseRef", effectiveRef.toMap());
+        } else if (matchResult.proposedCustomRef() != null) {
+            payload.put("proposedCustomRef", matchResult.proposedCustomRef().toMap());
+        }
+        Map<String, Object> clarification = new LinkedHashMap<>();
+        clarification.put("clarificationType", "SELECT_PERIOD");
+        clarification.put("pendingReason", "MISSING_TARGET_DATE");
+        clarification.put("question", question);
+        clarification.put("options", List.of(
+                Map.of("optionId", "TODAY", "label", "Hôm nay", "startDate", today.toString()),
+                Map.of("optionId", "TOMORROW", "label", "Ngày mai", "startDate", tomorrow.toString())
+        ));
+
+        String draftOpKey = operationKey != null ? "wf11-draft:" + operationKey : null;
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conv.conversationId(),
+                AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH,
+                AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                draftOpKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                periodNeedsDate,
+                Map.of(),
+                payload,
+                question,
+                List.of("targetDate"),
+                clarification,
+                List.of(),
+                Map.of(),
+                null
+        );
+        return new TurnOutcome(
+                null,
+                question,
+                "CLARIFICATION_REQUIRED",
+                "MISSING_TARGET_DATE",
+                List.of(),
+                null,
+                buildRouterSteps(budget),
+                "SUCCEEDED",
+                resolvedRec,
+                draftCmd
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    private TurnOutcome tryContinuePendingDraftFromChat(
+            UUID actorId,
+            ConversationSummary conv,
+            UUID turnId,
+            AgentTimeContext timeContext,
+            String trimmedMessage,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            AiWorkflowDraftService workflowDraftService
+    ) {
+        if (trimmedMessage == null || trimmedMessage.isBlank() || workflowDraftService == null) {
+            return null;
+        }
+        AiWorkflowCommandService commandService = workflowCommandServiceProvider != null
+                ? workflowCommandServiceProvider.getIfAvailable()
+                : null;
+        if (commandService == null) {
+            return null;
+        }
+        List<UUID> openDraftIds = loadOpenDraftIds(conv.conversationId(), actorId);
+        if (openDraftIds.isEmpty()) {
+            return null;
+        }
+        String lower = trimmedMessage.toLowerCase(java.util.Locale.ROOT).trim();
+        // Meal preferences and allergy answers continue the same draft, using its latest revision.
+        // Do not reuse the generic workout form/decision flow for nutrition.
+        if ((MealPlanChatPreferences.isReply(trimmedMessage) || MealPlanChatPreferences.isShortAllergyAnswer(trimmedMessage))
+                && dateResolver.resolve(trimmedMessage, timeContext).status() == AgentResolvedPeriod.Status.NO_DATE_EXPRESSION) {
+            var meals = openDraftIds.stream().map(id -> workflowDraftService.getDraft(actorId, id, null))
+                    .filter(d -> d.workflowType() == AiWorkflowDraftModels.WorkflowType.NUTRITION_MEAL_PLAN).toList();
+            if (meals.size() == 1) {
+                var meal = meals.getFirst();
+                boolean shortAnswer = MealPlanChatPreferences.isShortAllergyAnswer(trimmedMessage);
+                boolean awaitingAllergy = meal.clarification() != null
+                        && "WF_UNKNOWN_ALLERGIES".equals(meal.clarification().get("reasonCode"));
+                if (shortAnswer && !awaitingAllergy) return null;
+                Map<?, ?> profile = meal.payload().get("dietaryProfile") instanceof Map<?, ?> p ? p : Map.of();
+                Map<String, Object> selection = MealPlanChatPreferences.merge(shortAnswer
+                        ? MealPlanChatPreferences.expandAllergyAnswer(trimmedMessage) : trimmedMessage, profile);
+                if (meal.payload().get("days") instanceof Map<?, ?> days && !days.isEmpty()) {
+                    selection.put("regenerateMeals", true);
+                }
+                try {
+                    var response = commandService.clarifyDraft(actorId, meal.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(meal.revision(),
+                                    "chat:" + operationKey, "PROVIDE_DIETARY_PREFERENCES", selection));
+                    String validation = String.valueOf(response.payload().get("validationStatus"));
+                    boolean hasDays = response.payload().get("days") instanceof Map<?, ?> days && !days.isEmpty()
+                            && ("VALIDATED".equals(validation) || "UNVERIFIED".equals(validation));
+                    String question = hasDays ? null : mealChatQuestion(response.clarification(), response.explanation());
+                    return new TurnOutcome(hasDays ? "Đã cập nhật thực đơn theo yêu cầu của bạn. Bạn có thể xem và lưu bản tham khảo." : null,
+                            question, hasDays ? "PROPOSAL_DRAFT" : "CLARIFICATION_REQUIRED", "NONE",
+                            List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null,
+                            new WorkflowDraftSummary(response.draftId(), response.workflowType().name(), response.revision(), response.status().name()));
+                } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+                    if ("NO_PUBLISHED_FOODS".equals(ex.getErrorCode())) {
+                        return new TurnOutcome("Danh mục thực phẩm chưa có dữ liệu để lập thực đơn. Cần bổ sung thực phẩm trước khi tiếp tục.",
+                                null, "INSUFFICIENT_DATA", ex.getErrorCode(), List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+                    }
+                    return mapDraftContinueException(ex, budget);
+                }
+            }
+            if (meals.size() > 1) {
+                return new TurnOutcome(null, "Bạn muốn chỉnh thực đơn nào trong các đề xuất đang chờ?",
+                        "CLARIFICATION_REQUIRED", "WF_AMBIGUOUS_DRAFT_TARGET", List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            }
+        }
+        // Explicit new topics or knowledge questions never get hijacked into a pending draft
+        if (lower.contains("inbody") || lower.contains("phiếu")
+                || lower.contains("đây là bài gì") || lower.contains("bài này tên gì")
+                || lower.contains("thực đơn") || lower.contains("meal plan")
+                || (lower.endsWith("?") && (lower.contains("có phù hợp") || lower.contains("có nên")
+                || lower.contains("có bị") || lower.contains("tại sao") || lower.contains("bao nhiêu")
+                || lower.contains("là gì") || lower.contains("như thế nào")))) {
+            return null;
+        }
+        if ((lower.contains("lập giáo án") || lower.contains("tạo giáo án") || lower.contains("lên giáo án"))
+                && (lower.contains("ngày") || lower.contains("tháng") || lower.contains("tuần"))) {
+            return null;
+        }
+
+        boolean containsExerciseOrPlanCommand = lower.contains("bài")
+                || lower.contains("động tác")
+                || lower.contains("giáo án")
+                || lower.contains("lịch")
+                || lower.contains("thêm")
+                || lower.contains("bổ sung")
+                || lower.contains("chèn")
+                || lower.contains("tập")
+                || lower.contains("muốn")
+                || lower.startsWith("cho ")
+                || lower.startsWith("đưa ")
+                || lower.startsWith("xếp ")
+                || lower.startsWith("gắn ");
+        boolean looksLikeShortPref = lower.matches("^\\d{1,2}\\s*(?:buổi|ngày/tuần|buổi/tuần).*")
+                || lower.matches("^\\d{2,3}\\s*(?:phút|min).*")
+                || lower.contains("tạ đơn") || lower.contains("dây kháng lực")
+                || lower.contains("chỉ bodyweight") || lower.contains("không có hạn chế");
+        boolean looksLikeDateReply = !containsExerciseOrPlanCommand
+                && trimmedMessage.split("\\s+").length <= 6
+                && (dateResolver.resolve(trimmedMessage, timeContext).status() == AgentResolvedPeriod.Status.RESOLVED
+                        || parseInbodyMeasuredAtReply(trimmedMessage, timeContext) != null);
+        boolean looksLikeTimeReply = lower.matches("^(?:lúc\\s+)?\\d{1,2}[:h]\\d{0,2}(?:\\s*(?:sáng|chiều|tối))?$");
+        boolean looksLikeExplicitDecision = lower.equals("xác nhận lưu vào kho") || lower.equals("lưu vào kho")
+                || lower.equals("bỏ đề xuất") || lower.equals("hủy đề xuất") || lower.equals("huỷ đề xuất")
+                || lower.equals("hủy") || lower.equals("huỷ");
+
+        if (openDraftIds.size() > 1) {
+            if (looksLikeShortPref || looksLikeDateReply || looksLikeTimeReply || looksLikeExplicitDecision) {
+                return new TurnOutcome(
+                        null,
+                        "Hiện có nhiều đề xuất đang chờ trong cuộc trò chuyện. Bạn muốn tiếp tục đề xuất nào?",
+                        "CLARIFICATION_REQUIRED",
+                        "WF_AMBIGUOUS_DRAFT_TARGET",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            }
+            return null;
+        }
+
+        AiWorkflowDraftModels.WorkflowDraftView activeDraft = workflowDraftService.getDraft(actorId, openDraftIds.getFirst(), null);
+        String cmdKey = "chat:" + (operationKey != null ? operationKey : turnId.toString());
+
+        if (activeDraft.status() == AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY) {
+            if (!looksLikeExplicitDecision) {
+                return null;
+            }
+            AiWorkflowCommandModels.DecisionAction action = (lower.contains("bỏ"))
+                    ? AiWorkflowCommandModels.DecisionAction.REJECT
+                    : ((lower.contains("hủy") || lower.contains("huỷ"))
+                            ? AiWorkflowCommandModels.DecisionAction.CANCEL
+                            : AiWorkflowCommandModels.DecisionAction.ACCEPT);
+            try {
+                var resp = commandService.decideDraft(actorId, activeDraft.draftId(),
+                        new AiWorkflowCommandModels.WorkflowDecisionRequest(
+                                activeDraft.revision(), cmdKey, action,
+                                action == AiWorkflowCommandModels.DecisionAction.ACCEPT ? "SAVE_AS_NEW_TEMPLATE" : null,
+                                null));
+                WorkflowDraftSummary summary = new WorkflowDraftSummary(
+                        resp.draftId(), resp.workflowType().name(), resp.revision(), resp.status().name());
+                String msg = switch (action) {
+                    case ACCEPT -> "Đã lưu đề xuất vào kho giáo án (lịch đang sử dụng chưa thay đổi).";
+                    case REJECT -> "Đã bỏ đề xuất này.";
+                    case CANCEL -> "Đã hủy đề xuất này.";
+                };
+                return new TurnOutcome(
+                        msg, null, "INFORMATION", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, summary);
+            } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+                return mapDraftContinueException(ex, budget);
+            }
+        }
+
+        if (activeDraft.status() != AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT) {
+            return null;
+        }
+
+        if (lower.equals("hủy") || lower.equals("huỷ") || lower.equals("hủy đề xuất") || lower.equals("huỷ đề xuất")) {
+            try {
+                var resp = commandService.decideDraft(actorId, activeDraft.draftId(),
+                        new AiWorkflowCommandModels.WorkflowDecisionRequest(
+                                activeDraft.revision(), cmdKey, AiWorkflowCommandModels.DecisionAction.CANCEL, null, null));
+                WorkflowDraftSummary summary = new WorkflowDraftSummary(
+                        resp.draftId(), resp.workflowType().name(), resp.revision(), resp.status().name());
+                return new TurnOutcome(
+                        "Đã hủy đề xuất này.", null, "INFORMATION", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, summary);
+            } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+                return mapDraftContinueException(ex, budget);
+            }
+        }
+
+        String clarType = activeDraft.clarification() != null && activeDraft.clarification().get("clarificationType") != null
+                ? String.valueOf(activeDraft.clarification().get("clarificationType"))
+                : "";
+        if (clarType.isBlank() && activeDraft.workflowType() == AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE) {
+            clarType = "PROVIDE_RANGE_PREFERENCES";
+        }
+
+        try {
+            AiWorkflowCommandModels.WorkflowCommandResponse resp = null;
+            if ("SELECT_PERIOD".equals(clarType)) {
+                AgentResolvedPeriod period = dateResolver.resolve(trimmedMessage, timeContext);
+                if (period.status() == AgentResolvedPeriod.Status.RESOLVED && period.startDate() != null) {
+                    String optionId = "EXPLICIT_DATE";
+                    if (activeDraft.resolvedPeriod() != null && activeDraft.resolvedPeriod().clarificationOptions() != null) {
+                        for (var opt : activeDraft.resolvedPeriod().clarificationOptions()) {
+                            if (period.startDate().equals(opt.startDate())) {
+                                optionId = opt.optionId();
+                                break;
+                            }
+                        }
+                    }
+                    resp = commandService.clarifyDraft(actorId, activeDraft.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(
+                                    activeDraft.revision(), cmdKey, "SELECT_PERIOD",
+                                    Map.of("optionId", optionId, "startDate", period.startDate().toString())));
+                }
+            } else if ("SELECT_EXERCISE_MATCH".equals(clarType)) {
+                List<?> opts = activeDraft.clarification().get("options") instanceof List<?> l ? l : List.of();
+                Map<?, ?> matchedOpt = matchOptionFromText(opts, trimmedMessage);
+                if (matchedOpt != null) {
+                    Map<String, Object> selection = new LinkedHashMap<>();
+                    selection.put("optionId", matchedOpt.get("optionId"));
+                    if (matchedOpt.get("source") != null) {
+                        selection.put("source", matchedOpt.get("source"));
+                    }
+                    if ("CUSTOM".equals(String.valueOf(matchedOpt.get("source"))) && matchedOpt.get("displayName") != null) {
+                        selection.put("displayName", matchedOpt.get("displayName"));
+                    }
+                    resp = commandService.clarifyDraft(actorId, activeDraft.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(
+                                    activeDraft.revision(), cmdKey, "SELECT_EXERCISE_MATCH", selection));
+                }
+            } else if ("PROVIDE_MISSING_TIME".equals(clarType)) {
+                String parsedTime = new PlanDayPatchParameterAdvisor().parseUserDeclaredParams(trimmedMessage).time();
+                if (parsedTime != null) {
+                    resp = commandService.clarifyDraft(actorId, activeDraft.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(
+                                    activeDraft.revision(), cmdKey, "PROVIDE_MISSING_TIME", Map.of("time", parsedTime)));
+                }
+            } else if ("PROVIDE_INBODY_MEASURED_AT".equals(clarType)) {
+                String parsedMeasuredAt = parseInbodyMeasuredAtReply(trimmedMessage, timeContext);
+                if (parsedMeasuredAt != null) {
+                    resp = commandService.clarifyDraft(actorId, activeDraft.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(
+                                    activeDraft.revision(), cmdKey, "PROVIDE_INBODY_MEASURED_AT",
+                                    Map.of("measuredAt", parsedMeasuredAt)));
+                }
+            } else if ("PROVIDE_RANGE_PREFERENCES".equals(clarType)) {
+                Map<String, Object> parsedPrefs = parseShortRangePreferenceReply(trimmedMessage);
+                if (!parsedPrefs.isEmpty()) {
+                    PlanRangeGenerationService gen = planRangeGenerationServiceProvider != null
+                            ? planRangeGenerationServiceProvider.getIfAvailable() : null;
+                    if (gen == null || !gen.isEnabled()) {
+                        WorkflowDraftSummary summary = new WorkflowDraftSummary(
+                                activeDraft.draftId(), activeDraft.workflowType().name(),
+                                activeDraft.revision(), activeDraft.status().name());
+                        return new TurnOutcome(
+                                "Tính năng tạo giáo án nhiều ngày hiện đang tắt trên máy chủ. Đề xuất đã được giữ lại.",
+                                null, "BLOCKED", "WF_FEATURE_DISABLED",
+                                List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, summary);
+                    }
+                    resp = commandService.clarifyDraft(actorId, activeDraft.draftId(),
+                            new AiWorkflowCommandModels.ClarifyWorkflowDraftRequest(
+                                    activeDraft.revision(), cmdKey, "PROVIDE_RANGE_PREFERENCES", parsedPrefs));
+                }
+            }
+
+            if (resp == null) {
+                return null;
+            }
+            WorkflowDraftSummary updatedSummary = new WorkflowDraftSummary(
+                    resp.draftId(), resp.workflowType().name(), resp.revision(), resp.status().name());
+            if (resp.status() == AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY
+                    && resp.workflowType() == AiWorkflowDraftModels.WorkflowType.PLAN_DAY_PATCH) {
+                Map<String, Object> refMap = resp.payload().get("resolvedExerciseRef") instanceof Map<?, ?> rm
+                        ? (Map<String, Object>) rm : Map.of();
+                String refName = refMap.get("displayName") != null ? String.valueOf(refMap.get("displayName")) : "bài tập";
+                String refSource = refMap.get("source") != null ? String.valueOf(refMap.get("source")) : "CATALOG";
+                String customTag = "CUSTOM".equalsIgnoreCase(refSource) ? " (Bài ngoài thư viện)" : "";
+                String targetDateStr = resp.payload().get("targetDate") != null ? String.valueOf(resp.payload().get("targetDate")) : "";
+                return new TurnOutcome(
+                        "Đã chuẩn bị đề xuất cho bài \"" + refName + "\"" + customTag + " vào ngày " + targetDateStr
+                                + ". Bạn hãy xem và bấm \"Xác nhận lưu vào kho\".",
+                        null, "PROPOSAL_DRAFT", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, updatedSummary);
+            }
+            if (resp.status() == AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY
+                    && resp.workflowType() == AiWorkflowDraftModels.WorkflowType.INBODY_EXTRACT) {
+                long validMetricCount = countValidInbodyMetrics(resp.payload().get("mergedFields"));
+                return new TurnOutcome(
+                        "Đã đọc được " + validMetricCount + " chỉ số InBody.",
+                        null, "PROPOSAL_DRAFT", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, updatedSummary);
+            }
+            if (resp.status() == AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY) {
+                return new TurnOutcome(
+                        resp.message() != null ? resp.message() : "Đề xuất đã sẵn sàng để bạn xem và xác nhận.",
+                        null, "PROPOSAL_DRAFT", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, updatedSummary);
+            }
+            String nextQ = resp.clarification() != null && resp.clarification().get("question") != null
+                    ? String.valueOf(resp.clarification().get("question"))
+                    : (resp.clarification() != null && resp.clarification().get("prompts") instanceof List<?> ps && !ps.isEmpty()
+                            && ps.getFirst() instanceof Map<?, ?> pm && pm.get("question") != null
+                            ? String.valueOf(pm.get("question"))
+                            : (resp.missingData() != null && resp.missingData().contains("WF22_LIMITATIONS_UNKNOWN")
+                                    ? "Bạn có chấn thương hay hạn chế vận động nào cần lưu ý không?"
+                                    : "Bạn vui lòng bổ sung thông tin tiếp theo."));
+            return new TurnOutcome(
+                    null, nextQ, "CLARIFICATION_REQUIRED", "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, null, updatedSummary);
+        } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+            return mapDraftContinueException(ex, budget);
+        }
+    }
+
+    private TurnOutcome mapDraftContinueException(
+            com.fitnesscoaching.platform.common.exception.AiWorkflowException ex,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        if (ex.getStatus() == HttpStatus.FORBIDDEN || ex.getStatus() == HttpStatus.SERVICE_UNAVAILABLE) {
+            return new TurnOutcome(
+                    ex.getMessage(), null, "BLOCKED", ex.getErrorCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        return new TurnOutcome(
+                null, ex.getMessage(), "CLARIFICATION_REQUIRED", ex.getErrorCode(),
+                List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+    }
+
+    private static Map<?, ?> matchOptionFromText(List<?> opts, String rawText) {
+        if (opts == null || opts.isEmpty() || rawText == null) return null;
+        String t = rawText.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.matches("[1-9]")) {
+            int idx = Integer.parseInt(t) - 1;
+            if (idx >= 0 && idx < opts.size() && opts.get(idx) instanceof Map<?, ?> m) {
+                return m;
+            }
+        }
+        for (Object o : opts) {
+            if (!(o instanceof Map<?, ?> m)) continue;
+            String dn = m.get("displayName") != null ? String.valueOf(m.get("displayName")).trim().toLowerCase(java.util.Locale.ROOT) : "";
+            String lbl = m.get("label") != null ? String.valueOf(m.get("label")).trim().toLowerCase(java.util.Locale.ROOT) : "";
+            if ((!dn.isEmpty() && (t.equals(dn) || t.contains(dn) || dn.contains(t)))
+                    || (!lbl.isEmpty() && (t.equals(lbl) || t.contains(lbl)))) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    private String parseInbodyMeasuredAtReply(String rawText, AgentTimeContext timeContext) {
+        if (rawText == null || rawText.isBlank()) {
+            return null;
+        }
+        String trimmed = rawText.trim();
+        var isoTimeMatcher = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})(?:[T\\s]+(\\d{1,2}:\\d{2}))?").matcher(trimmed);
+        if (isoTimeMatcher.find()) {
+            try {
+                java.time.LocalDate d = java.time.LocalDate.parse(isoTimeMatcher.group(1));
+                String hm = isoTimeMatcher.group(2);
+                if (hm != null) {
+                    String[] parts = hm.split(":");
+                    var ldt = java.time.LocalDateTime.of(d.getYear(), d.getMonthValue(), d.getDayOfMonth(),
+                            Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+                    return String.format("%04d-%02d-%02dT%02d:%02d",
+                            ldt.getYear(), ldt.getMonthValue(), ldt.getDayOfMonth(), ldt.getHour(), ldt.getMinute());
+                }
+                return d + "T00:00";
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+        var dmyMatcher = java.util.regex.Pattern.compile("\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})(?:[T\\s]+(\\d{1,2}):(\\d{2}))?\\b").matcher(trimmed);
+        if (dmyMatcher.find()) {
+            try {
+                int day = Integer.parseInt(dmyMatcher.group(1));
+                int month = Integer.parseInt(dmyMatcher.group(2));
+                int year = Integer.parseInt(dmyMatcher.group(3));
+                int hour = dmyMatcher.group(4) != null ? Integer.parseInt(dmyMatcher.group(4)) : 0;
+                int minute = dmyMatcher.group(5) != null ? Integer.parseInt(dmyMatcher.group(5)) : 0;
+                var ldt = java.time.LocalDateTime.of(year, month, day, hour, minute);
+                return String.format("%04d-%02d-%02dT%02d:%02d",
+                        ldt.getYear(), ldt.getMonthValue(), ldt.getDayOfMonth(), ldt.getHour(), ldt.getMinute());
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+        if (trimmed.split("\\s+").length <= 6) {
+            AgentResolvedPeriod resolved = dateResolver.resolve(trimmed, timeContext);
+            if (resolved.status() == AgentResolvedPeriod.Status.RESOLVED && resolved.startDate() != null) {
+                return resolved.startDate() + "T00:00";
+            }
+        }
+        return null;
+    }
+
+    private static long countValidInbodyMetrics(Object mergedFieldsObj) {
+        if (!(mergedFieldsObj instanceof Map<?, ?> map)) {
+            return 0;
+        }
+        return map.entrySet().stream()
+                .filter(e -> e.getKey() != null && !"measuredAt".equals(String.valueOf(e.getKey())))
+                .filter(e -> e.getValue() != null && !String.valueOf(e.getValue()).isBlank())
+                .count();
+    }
+
+    private static Map<String, Object> parseShortRangePreferenceReply(String rawText) {
+        Map<String, Object> prefs = new LinkedHashMap<>();
+        String lower = rawText.toLowerCase(java.util.Locale.ROOT);
+        java.util.regex.Matcher daysM = java.util.regex.Pattern.compile("\\b([1-7])\\s*(?:buổi|ngày)(?:/tuần)?\\b").matcher(lower);
+        if (daysM.find()) {
+            prefs.put("preferredDaysPerWeek", Integer.parseInt(daysM.group(1)));
+        }
+        java.util.regex.Matcher minM = java.util.regex.Pattern.compile("\\b(1[5-9]|[2-9][0-9]|1[0-7][0-9]|180)\\s*(?:phút|min)\\b").matcher(lower);
+        if (minM.find()) {
+            prefs.put("preferredSessionMinutes", Integer.parseInt(minM.group(1)));
+        }
+        List<String> eq = new ArrayList<>();
+        if (lower.contains("tạ đơn") || lower.contains("dumbbell")) eq.add("DUMBBELL");
+        if (lower.contains("tạ đòn") || lower.contains("barbell")) eq.add("BARBELL");
+        if (lower.contains("dây kháng lực") || lower.contains("resistance band")) eq.add("RESISTANCE_BAND");
+        if (lower.contains("máy") || lower.contains("machine")) eq.add("MACHINE");
+        if (!eq.isEmpty()) {
+            prefs.put("equipment", eq);
+        } else if (lower.contains("bodyweight") || lower.contains("không có thiết bị") || lower.contains("tay không")) {
+            prefs.put("bodyweightOnly", true);
+        }
+        if (lower.contains("không có hạn chế") || lower.contains("không chấn thương")) {
+            prefs.put("noLimitations", true);
+        }
+        return prefs;
+    }
+
+    private List<UUID> loadOpenDraftIds(UUID conversationId, UUID actorId) {
+        return jdbcTemplate.query(
+                """
+                SELECT id FROM fitness.ai_workflow_drafts
+                WHERE conversation_id = ? AND actor_id = ? AND erased_at IS NULL
+                  AND status IN ('NEEDS_INPUT', 'DRAFT_READY')
+                ORDER BY updated_at DESC
+                """,
+                (rs, n) -> (UUID) rs.getObject(1),
+                conversationId, actorId);
+    }
+
+    private List<Map<String, Object>> buildRouterSteps(WorkflowRouterModels.WorkflowOperationBudget budget) {
+        return budget.steps().stream()
+                .map(s -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("step", s.stepIndex());
+                    m.put("action", s.stepType().name());
+                    m.put("route", s.route().name());
+                    m.put("resolutionMethod", s.resolutionMethod().name());
+                    m.put("modelCalls", s.modelCalls());
+                    m.put("visionCalls", s.visionCalls());
+                    m.put("providerAttempts", s.providerAttempts());
+                    m.put("status", s.status());
+                    m.put("stopReason", s.stopReason());
+                    return m;
+                })
+                .toList();
+    }
+
+    private TurnOutcome executeCodeOnlyDraftCommand(
+            UUID actorId,
+            UUID turnId,
+            String opKey,
+            WorkflowRouterModels.WorkflowRoutingDecision routing,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        if (routing.draftCommandAction() == AiWorkflowCommandModels.DecisionAction.ACCEPT) {
+            return new TurnOutcome(
+                    routing.message(), null, "INSUFFICIENT_DATA", "WF_DOMAIN_HANDLER_NOT_IMPLEMENTED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        AiWorkflowCommandService cmdService = workflowCommandServiceProvider != null
+                ? workflowCommandServiceProvider.getIfAvailable()
+                : null;
+        if (cmdService != null && routing.targetDraftId() != null && routing.targetRevision() != null) {
+            String cmdKey = opKey != null ? opKey : "chat-" + turnId;
+            try {
+                var res = cmdService.decideDraft(actorId, routing.targetDraftId(),
+                        new AiWorkflowCommandModels.WorkflowDecisionRequest(
+                                routing.targetRevision(), cmdKey, routing.draftCommandAction(), null));
+                return new TurnOutcome(
+                        "Đã cập nhật bản nháp sang trạng thái " + res.status() + ".",
+                        null, "INFORMATION", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+                return new TurnOutcome(
+                        ex.getMessage(), null, "BLOCKED", ex.getErrorCode(),
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            }
+        }
+        return new TurnOutcome(
+                routing.message(), null, "INSUFFICIENT_DATA", "WF_AMBIGUOUS_CONFIRMATION",
+                List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+    }
+
+    private TurnOutcome executePlanRangeContextPreparation(
+            UUID actorId,
+            ConversationSummary conv,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            WorkflowRouterModels.WorkflowRoutingDecision routing,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        WorkflowRangeContextBuilder builder = rangeContextBuilderProvider != null
+                ? rangeContextBuilderProvider.getIfAvailable()
+                : null;
+        if (builder == null) {
+            return new TurnOutcome(
+                    routing.message(), null, "INSUFFICIENT_DATA", routing.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        WorkflowRangeContextModels.WorkflowRangeContextEnvelope envelope = builder.build(
+                new WorkflowRangeContextModels.BuildRangeContextRequest(
+                        actorId,
+                        conv.actorRole(),
+                        conv.subjectId(),
+                        "PLAN_RANGE_CREATE",
+                        timeContext,
+                        routing.resolvedPeriod(),
+                        Map.of(),
+                        false
+                )
+        );
+        if (envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.RESTRICTED) {
+            return new TurnOutcome(
+                    null, null, "BLOCKED", "WF_COACHING_AUTHORITY_DENIED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        if (envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.ERROR) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_CONTEXT_QUERY_FAILED",
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        if (envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.NEEDS_INPUT) {
+            AiWorkflowDraftModels.CreateWorkflowDraftCommand needsInputDraftCmd = buildPlanRangeDraftCommand(
+                    conv.conversationId(), turnId, aiRunId, timeContext, operationKey, envelope);
+            String question = envelope.clarifications().stream()
+                    .map(WorkflowRangeContextModels.ClarificationPrompt::question)
+                    .filter(q -> q != null && !q.isBlank())
+                    .collect(java.util.stream.Collectors.joining(" "));
+            return new TurnOutcome(
+                    null,
+                    question.isBlank() ? routing.clarificationQuestion() : question,
+                    "CLARIFICATION_REQUIRED",
+                    "WF_CONTEXT_NEEDS_INPUT",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, needsInputDraftCmd);
+        }
+
+        PlanRangeGenerationService genService = planRangeGenerationServiceProvider != null
+                ? planRangeGenerationServiceProvider.getIfAvailable()
+                : null;
+        if (genService != null && genService.isEnabled()) {
+            PlanRangeGenerationService.GenerationOutcome outcome = genService.generateAndValidate(
+                    envelope, List.of(), budget);
+            if ("GENERATED".equals(outcome.status())) {
+                var report = outcome.validationReport();
+                boolean passed = report != null
+                        && report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
+                AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = buildPlanRangeGeneratedDraftCommand(
+                        conv.conversationId(), turnId, aiRunId, timeContext, operationKey, envelope, outcome);
+                if (passed) {
+                    return new TurnOutcome(
+                            outcome.summary(),
+                            null, "PROPOSAL_DRAFT", "NONE",
+                            List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+                }
+                String clarifyMsg = report != null && !report.findings().isEmpty()
+                        ? report.findings().stream()
+                                .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.NEEDS_INPUT
+                                        || f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.UNVERIFIED)
+                                .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::message)
+                                .findFirst().orElse("Giáo án cần bổ sung hoặc xác nhận thêm thông tin.")
+                        : "Giáo án cần bổ sung hoặc xác nhận thêm thông tin.";
+                return new TurnOutcome(
+                        outcome.summary(),
+                        clarifyMsg, "CLARIFICATION_REQUIRED", "WF22_NEEDS_INPUT",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+            }
+            AiWorkflowDraftModels.CreateWorkflowDraftCommand failedDraftCmd = buildPlanRangeDraftCommand(
+                    conv.conversationId(), turnId, aiRunId, timeContext, operationKey, envelope);
+            return new TurnOutcome(
+                    outcome.message(), null, "INSUFFICIENT_DATA", outcome.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "FAILED", null, failedDraftCmd);
+        }
+
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = buildPlanRangeDraftCommand(
+                conv.conversationId(), turnId, aiRunId, timeContext, operationKey, envelope);
+
+        return new TurnOutcome(
+                routing.message() + " Ngữ cảnh cá nhân hóa đã sẵn sàng cho giai đoạn "
+                        + envelope.requestedPeriod().startDate() + " đến "
+                        + envelope.requestedPeriod().inclusiveEndDate() + ".",
+                null, "INSUFFICIENT_DATA", routing.reasonCode(),
+                List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+    }
+
+    private TurnOutcome executeNutritionMealPlan(
+            UUID actorId,
+            ConversationSummary conv,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            WorkflowRouterModels.WorkflowRoutingDecision routing,
+            String operationKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        WorkflowNutritionContextBuilder nutritionBuilder = nutritionContextBuilderProvider != null
+                ? nutritionContextBuilderProvider.getIfAvailable()
+                : null;
+        NutritionMealPlanService mealPlanService = nutritionMealPlanServiceProvider != null
+                ? nutritionMealPlanServiceProvider.getIfAvailable()
+                : null;
+        if (nutritionBuilder == null || mealPlanService == null || !mealPlanService.isEnabled()) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_FEATURE_DISABLED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        var envelope = nutritionBuilder.build(
+                new com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextModels.BuildNutritionContextRequest(
+                        actorId,
+                        conv.actorRole(),
+                        conv.subjectId(),
+                        timeContext,
+                        routing.resolvedPeriod(),
+                        true,
+                        mealRequestPreferences(actorId, conv.conversationId(), turnId)
+                )
+        );
+        NutritionMealPlanService.MealPlanOutcome outcome = mealPlanService.proposeAndCompute(envelope, budget);
+        if ("BLOCKED".equals(outcome.status())) {
+            return new TurnOutcome(
+                    null, null, "BLOCKED", outcome.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        if ("ERROR".equals(outcome.status()) || "PROVIDER_ERROR".equals(outcome.status())
+                || "VALIDATION_FAILED".equals(outcome.status()) || "BUDGET_EXCEEDED".equals(outcome.status())) {
+            return new TurnOutcome(
+                    outcome.message(), null, "INSUFFICIENT_DATA", outcome.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+        if ("INSUFFICIENT_DATA".equals(outcome.status()) && !"NO_PUBLISHED_FOODS".equals(outcome.reasonCode())) {
+            return new TurnOutcome(
+                    outcome.message(), null, "INSUFFICIENT_DATA", outcome.reasonCode(),
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+
+        boolean ready = "VALIDATED_READY".equals(outcome.status()) && outcome.fullyValidated();
+        boolean needsPreInput = "NEEDS_INPUT".equals(outcome.status());
+        boolean unverified = "UNVERIFIED".equals(outcome.status());
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("wfO02Scope", "L2_TARGET_AND_DAILY_MEALS_NO_TARGET_MUTATION");
+        payload.put("calculationAuthority", "CODE_FOOD_DB");
+        payload.put("calculationRounding", "HALF_UP_SCALE_2");
+        payload.put("totalsComplete", outcome.totalsComplete());
+        payload.put("validationStatus", outcome.validationStatus());
+        payload.put("fullyValidated", outcome.fullyValidated());
+        payload.put("mealPlanValidationPending", false);
+        payload.put("validatedRevision", 1);
+        payload.put("genericUserConfirmationCannotVerify", true);
+        payload.put("nutritionGoalId", envelope.nutritionTarget().nutritionGoalId() != null
+                ? envelope.nutritionTarget().nutritionGoalId().toString() : null);
+        payload.put("nutritionGoalVersion", envelope.nutritionTarget().goalAggregateVersion());
+        payload.put("nutritionTargetVersion", envelope.nutritionTarget().targetVersionNumber());
+        payload.put("effectiveTargets", envelope.nutritionTarget().effectiveTargets());
+        payload.put("dietaryProfile", envelope.dietaryProfile());
+        payload.put("days", outcome.daysByIsoDate());
+        payload.put("summary", outcome.summary());
+        payload.put("suggestions", outcome.suggestions());
+        payload.put("usedData", outcome.usedData());
+        payload.put("missingData", outcome.missingData());
+        payload.put("assumptions", outcome.assumptions());
+        payload.put("limitations", outcome.limitations());
+        payload.put("findings", outcome.findings());
+        payload.put("unresolvedItems", outcome.unresolvedItems());
+        payload.put("acceptHandlerStatus", "NOT_IMPLEMENTED_PENDING_STANDALONE_MEAL_PLAN_CONTRACT");
+
+        Map<String, Object> clarification;
+        if (ready) {
+            clarification = Map.of(
+                    "validationStatus", "VALIDATED",
+                    "fullyValidated", true,
+                    "totalsComplete", outcome.totalsComplete()
+            );
+        } else if (needsPreInput) {
+            String missingField = "WF_MISSING_NUTRITION_TARGET".equals(outcome.reasonCode())
+                    ? "nutritionTarget"
+                    : ("MISSING_OR_UNRESOLVED_PERIOD".equals(outcome.reasonCode()) ? "period" : "allergies");
+            clarification = Map.of(
+                    "clarificationType", "PROVIDE_DIETARY_PREFERENCES",
+                    "validationStatus", outcome.validationStatus(),
+                    "reasonCode", outcome.reasonCode(),
+                    "prompts", List.of(Map.of(
+                            "field", missingField,
+                            "question", outcome.message() != null ? outcome.message()
+                                    : "Vui lòng bổ sung thông tin bắt buộc trước khi lập thực đơn."
+                    ))
+            );
+        } else if (unverified) {
+            clarification = Map.of(
+                    "clarificationType", "INSUFFICIENT_VERIFICATION_EVIDENCE",
+                    "validationStatus", "UNVERIFIED",
+                    "fullyValidated", false,
+                    "totalsComplete", outcome.totalsComplete(),
+                    "genericUserConfirmationAllowed", false,
+                    "reasonCode", outcome.reasonCode(),
+                    "message", outcome.message() != null ? outcome.message()
+                            : "Food DB hoặc ngữ cảnh hiện tại chưa đủ bằng chứng để xác minh đầy đủ các điều kiện bắt buộc; xác nhận chung không tự biến dữ liệu thành đã xác minh."
+            );
+        } else {
+            clarification = Map.of(
+                    "clarificationType", "RESOLVE_MEAL_PLAN_FINDINGS",
+                    "validationStatus", outcome.validationStatus(),
+                    "fullyValidated", false,
+                    "totalsComplete", outcome.totalsComplete(),
+                    "reasonCode", outcome.reasonCode(),
+                    "message", outcome.message() != null ? outcome.message()
+                            : "Thực đơn có xung đột hoặc mục chưa đối chiếu được cần chỉnh sửa."
+            );
+        }
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conv.conversationId(),
+                AiWorkflowDraftModels.WorkflowType.NUTRITION_MEAL_PLAN,
+                ready ? AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY : AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                operationKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                envelope.resolvedPeriod(),
+                envelope.sourceVersions(),
+                payload,
+                outcome.summary() != null ? outcome.summary() : outcome.message(),
+                envelope.missingData().stream().map(WorkflowRangeContextModels.MissingDataItem::field).toList(),
+                clarification,
+                envelope.warnings(),
+                Map.of("sourceWatermarks", envelope.sourceWatermarks()),
+                null
+        );
+        if (ready) {
+            return new TurnOutcome(
+                    outcome.summary(), null, "PROPOSAL_DRAFT", "NONE",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+        }
+        return new TurnOutcome(
+                outcome.summary(),
+                mealChatQuestion(clarification, outcome.message()),
+                needsPreInput ? "CLARIFICATION_REQUIRED" : "CLARIFICATION_REQUIRED",
+                outcome.reasonCode(),
+                List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+    }
+
+    private static String mealChatQuestion(Map<String, Object> clarification, String fallback) {
+        String reason = clarification != null ? String.valueOf(clarification.get("reasonCode")) : "";
+        if ("WF_UNKNOWN_ALLERGIES".equals(reason)) return "Bạn có dị ứng thực phẩm nào không?";
+        if ("NO_PUBLISHED_FOODS".equals(reason)) return "Tôi đã ghi nhận yêu cầu ăn uống của bạn. Danh mục thực phẩm chưa có dữ liệu để lập thực đơn; cần bổ sung thực phẩm trước khi tiếp tục.";
+        if ("WF_MISSING_NUTRITION_TARGET".equals(reason)) return "Bạn chưa có mục tiêu dinh dưỡng đang hiệu lực. Hãy thiết lập mục tiêu trong phần Dinh dưỡng, rồi nhắn tôi tiếp tục nhé.";
+        return fallback != null ? fallback : "Bạn muốn điều chỉnh thực đơn như thế nào?";
+    }
+
+    private Map<String, Object> mealRequestPreferences(UUID actorId, UUID conversationId, UUID turnId) {
+        // Reuse only authorized drafts from this conversation, never another user's preferences.
+        Map<?, ?> previous = Map.of();
+        if (workflowDraftServiceProvider != null && workflowDraftServiceProvider.getIfAvailable() != null) {
+            var drafts = loadOpenDraftIds(conversationId, actorId).stream()
+                    .map(id -> workflowDraftServiceProvider.getIfAvailable().getDraft(actorId, id, null))
+                    .filter(d -> d.workflowType() == AiWorkflowDraftModels.WorkflowType.NUTRITION_MEAL_PLAN).toList();
+            if (drafts.size() == 1 && drafts.getFirst().payload().get("dietaryProfile") instanceof Map<?, ?> p) previous = p;
+        }
+        String message = jdbcTemplate.queryForObject("SELECT user_message FROM fitness.ai_conversation_turns WHERE id = ? AND conversation_id = ?",
+                String.class, turnId, conversationId);
+        return MealPlanChatPreferences.merge(message != null ? message : "", previous);
+    }
+
+    private AiWorkflowDraftModels.CreateWorkflowDraftCommand buildPlanRangeGeneratedDraftCommand(
+            UUID conversationId,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            String operationKey,
+            WorkflowRangeContextModels.WorkflowRangeContextEnvelope envelope,
+            PlanRangeGenerationService.GenerationOutcome outcome
+    ) {
+        if (workflowDraftServiceProvider == null || workflowDraftServiceProvider.getIfAvailable() == null) {
+            return null;
+        }
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand base = buildPlanRangeDraftCommand(
+                conversationId, turnId, aiRunId, timeContext, operationKey, envelope);
+        Map<String, Object> payload = new LinkedHashMap<>(base.payload());
+        var report = outcome.validationReport();
+        boolean passed = report != null
+                && report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
+        AiWorkflowDraftModels.WorkflowDraftStatus targetStatus = passed
+                ? AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY
+                : AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+
+        payload.put("days", outcome.daysByIsoDate());
+        payload.put("summary", outcome.summary());
+        payload.put("reasoning", outcome.reasoning());
+        payload.put("usedData", outcome.usedData());
+        payload.put("missingData", outcome.missingData());
+        payload.put("assumptions", outcome.assumptions());
+        payload.put("limitations", outcome.limitations());
+        payload.put("validationLevel", "WF22_DOMAIN_VALIDATED");
+        payload.put("wf22ValidationPending", !passed);
+        payload.put("validationStatus", report != null ? report.status().name() : "UNVERIFIED");
+        if (report != null) {
+            payload.put("validationReport", report);
+            payload.put("validatedRevision", 1);
+        }
+        payload.put("generationProvider", outcome.providerSource());
+        if (outcome.model() != null) {
+            payload.put("generationModel", outcome.model());
+        }
+        if (outcome.promptVersion() != null) {
+            payload.put("promptVersion", outcome.promptVersion());
+        }
+        payload.remove("nextStep");
+
+        List<String> draftMissing = passed || report == null ? List.of() : report.findings().stream()
+                .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.NEEDS_INPUT
+                        || f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.UNVERIFIED)
+                .map(com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationFinding::reasonCode)
+                .distinct()
+                .toList();
+
+        Map<String, Object> clarification = new LinkedHashMap<>();
+        clarification.put("validationLevel", "WF22_DOMAIN_VALIDATED");
+        clarification.put("wf22ValidationPending", !passed);
+        clarification.put("validationStatus", report != null ? report.status().name() : "UNVERIFIED");
+        String draftOpKey = operationKey != null ? "wf20-range-draft:" + operationKey : null;
+        return new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conversationId,
+                AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE,
+                targetStatus,
+                draftOpKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                envelope.requestedPeriod(),
+                Map.of(),
+                payload,
+                outcome.summary(),
+                draftMissing,
+                clarification,
+                envelope.warnings(),
+                envelope.sourceVersions(),
+                null
+        );
+    }
+
+    private AiWorkflowDraftModels.CreateWorkflowDraftCommand buildPlanRangeDraftCommand(
+            UUID conversationId,
+            UUID turnId,
+            UUID aiRunId,
+            AgentTimeContext timeContext,
+            String operationKey,
+            WorkflowRangeContextModels.WorkflowRangeContextEnvelope envelope
+    ) {
+        if (workflowDraftServiceProvider == null || workflowDraftServiceProvider.getIfAvailable() == null) {
+            return null;
+        }
+        Map<String, Object> prefsMap = new LinkedHashMap<>();
+        Map<String, String> prefSources = new LinkedHashMap<>();
+        var prefs = envelope.preferences();
+        if (prefs != null) {
+            if (prefs.preferredDaysPerWeek() != null) {
+                prefsMap.put("preferredDaysPerWeek", prefs.preferredDaysPerWeek());
+            }
+            prefSources.put("preferredDaysPerWeek", prefs.daysPerWeekSource().name());
+            if (prefs.preferredSessionMinutes() != null) {
+                prefsMap.put("preferredSessionMinutes", prefs.preferredSessionMinutes());
+            }
+            prefSources.put("preferredSessionMinutes", prefs.sessionMinutesSource().name());
+            if (!prefs.equipment().isEmpty()) {
+                prefsMap.put("equipment", prefs.equipment());
+            }
+            if (prefs.bodyweightOnly() != null) {
+                prefsMap.put("bodyweightOnly", prefs.bodyweightOnly());
+            }
+            if (prefs.allowBodyweight() != null) {
+                prefsMap.put("allowBodyweight", prefs.allowBodyweight());
+            }
+            prefSources.put("equipment", prefs.equipmentSource().name());
+            if (!prefs.limitations().isEmpty()) {
+                prefsMap.put("limitations", prefs.limitations());
+            }
+            prefSources.put("limitations", prefs.limitationsSource().name());
+        }
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("contextReadiness", envelope.readiness().name());
+        payload.put("preferences", prefsMap);
+        payload.put("preferenceSources", prefSources);
+        payload.put("contextBuiltAt", envelope.builtAt().toString());
+        payload.put("consistencyNote", envelope.consistencyNote());
+        if (envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.READY) {
+            payload.put("nextStep", "GENERATOR_NOT_IMPLEMENTED");
+        }
+
+        List<String> requiredMissing = envelope.missingData().stream()
+                .filter(m -> "REQUIRED".equals(m.severity()))
+                .map(WorkflowRangeContextModels.MissingDataItem::field)
+                .toList();
+
+        Map<String, Object> clarification = new LinkedHashMap<>();
+        clarification.put("clarificationType", "PROVIDE_RANGE_PREFERENCES");
+        clarification.put("prompts", envelope.clarifications().stream().map(c -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("field", c.field());
+            m.put("reasonCode", c.reasonCode());
+            m.put("question", c.question());
+            return m;
+        }).toList());
+        clarification.put("fieldDefinitions", Map.of(
+                "preferredDaysPerWeek", Map.of("type", "integer", "min", 1, "max", 7),
+                "preferredSessionMinutes", Map.of("type", "integer", "min", 15, "max", 180),
+                "equipment", Map.of("type", "string_list"),
+                "bodyweightOnly", Map.of("type", "boolean"),
+                "allowBodyweight", Map.of("type", "boolean"),
+                "limitations", Map.of("type", "string_list"),
+                "noLimitations", Map.of("type", "boolean"),
+                "includeNutrition", Map.of("type", "boolean")
+        ));
+        if (envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.READY) {
+            clarification.put("nextStep", "GENERATOR_NOT_IMPLEMENTED");
+        }
+
+        String summary = envelope.readiness() == WorkflowRangeContextModels.ReadinessStatus.READY
+                ? "Ngữ cảnh lập giáo án đã sẵn sàng; chờ bộ sinh giáo án WF-21."
+                : "Chờ người dùng bổ sung thông tin lập giáo án.";
+        String draftOpKey = operationKey != null ? "wf20-range-draft:" + operationKey : null;
+        return new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conversationId,
+                AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE,
+                AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT,
+                draftOpKey,
+                turnId,
+                aiRunId,
+                timeContext,
+                envelope.requestedPeriod(),
+                Map.of(),
+                payload,
+                summary,
+                requiredMissing,
+                clarification,
+                envelope.warnings(),
+                envelope.sourceVersions(),
+                null
+        );
+    }
+
+    private TurnOutcome executeInbodyExtract(
+            ConversationSummary conv,
+            AiRun run,
+            UUID turnId,
+            AgentTimeContext timeContext,
+            UUID mediaId,
+            String opKey,
+            WorkflowRouterModels.WorkflowOperationBudget budget
+    ) {
+        UUID actorId = run.requestedBy();
+        if (!inbodyExtractEnabled) {
+            return new TurnOutcome(
+                    "Tính năng trích xuất ảnh phiếu InBody hiện đang tắt.",
+                    null, "BLOCKED", "WF_FEATURE_DISABLED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+        ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider != null
+                ? exerciseImageMediaPortProvider.getIfAvailable()
+                : null;
+        if (mediaPort == null) {
+            throw new AiRunAccessDeniedException("Media verification port is unavailable.");
+        }
+        ExerciseImageMediaPort.UploadedExerciseImage mediaMeta = mediaPort.findOwnedCleanMediaMetadata(
+                        mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_INBODY_IMAGE)
+                .orElseThrow(() -> new AiRunAccessDeniedException("Attached InBody media is missing, revoked, or not CLEAN."));
+
+        InbodyExtractionValidatorService validator = inbodyValidatorProvider != null
+                ? inbodyValidatorProvider.getIfAvailable()
+                : null;
+        if (validator == null) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_INBODY_VALIDATOR_UNAVAILABLE",
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        if (!budget.hasBudgetForModelCall(true)) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_BUDGET_EXCEEDED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+
+        Map<String, Object> rawResp;
+        if ("http".equalsIgnoreCase(aiProperties.mode())) {
+            Map<String, Object> reqBody = new LinkedHashMap<>();
+            reqBody.put("runId", run.id());
+            reqBody.put("correlationId", run.correlationId());
+            reqBody.put("actorId", actorId);
+            reqBody.put("subjectId", conv.subjectId());
+            reqBody.put("mediaId", mediaId);
+            reqBody.put("remainingModelCalls", budget.remainingModelCalls());
+            reqBody.put("remainingVisionCalls", budget.remainingVisionCalls());
+            reqBody.put("remainingRetries", budget.remainingRetries());
+            reqBody.put("remainingDeadlineMs", budget.remainingDeadlineMs());
+            try {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> body = restClient.post()
+                        .uri("/internal/v1/workflows/inbody/extract")
+                        .header("X-Internal-Service-Key", aiProperties.internalServiceKey())
+                        .body(reqBody)
+                        .retrieve()
+                        .body(Map.class);
+                rawResp = body;
+            } catch (RestClientException ex) {
+                boolean isTimeout = isTimeoutException(ex);
+                return new TurnOutcome(
+                        null, null, "INSUFFICIENT_DATA",
+                        isTimeout ? "WF_PROVIDER_TIMEOUT" : "WF_PROVIDER_ERROR",
+                        List.of(), null, buildRouterSteps(budget), "FAILED");
+            }
+        } else {
+            // Simulated mode (0 HTTP/provider calls)
+            rawResp = Map.of(
+                    "status", "SUCCEEDED",
+                    "measuredAtRaw", "2026-12-06 09:15",
+                    "rawModelOutput", Map.of(
+                            "status", "SUCCEEDED",
+                            "measuredAtRaw", "2026-12-06 09:15",
+                            "fields", Map.of(
+                                    "measuredAt", Map.of("rawText", "2026-12-06 09:15", "rawUnit", "", "origin", "EXTRACTED"),
+                                    "device", Map.of("rawText", "InBody 270", "rawUnit", "", "origin", "EXTRACTED"),
+                                    "weightKg", Map.of("rawText", "72.4", "rawUnit", "kg", "origin", "EXTRACTED"),
+                                    "skeletalMuscleKg", Map.of("rawText", "33.1", "rawUnit", "kg", "origin", "EXTRACTED"),
+                                    "bodyFatPercent", Map.of("rawText", "16.8", "rawUnit", "%", "origin", "EXTRACTED")
+                            ),
+                            "history", List.of(),
+                            "unreadableFields", List.of(),
+                            "warnings", List.of()
+                    ),
+                    "provider", "simulated_vision",
+                    "model", "simulated/inbody-v1",
+                    "promptVersion", "inbody-vision-extract-v1",
+                    "schemaVersion", "inbody_extract_v1",
+                    "imageSha256", mediaMeta.sha256(),
+                    "usage", Map.of(
+                            "modelCalls", 0, "visionCalls", 0, "toolCalls", 0, "cacheHits", 0,
+                            "providerAttempts", 0, "visionAttempts", 0, "retryCount", 0,
+                            "tokensComplete", false, "latencyMs", 0
+                    )
+            );
+        }
+
+        if (rawResp == null) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_PROVIDER_ERROR",
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        String rawStatus = rawResp.get("status") != null ? String.valueOf(rawResp.get("status")) : "OPERATIONAL_ERROR";
+        String errCode = rawResp.get("errorCode") != null ? String.valueOf(rawResp.get("errorCode")) : "WF_PROVIDER_ERROR";
+        recordInbodyUsageIntoBudget(
+                rawResp.get("usage"),
+                budget,
+                "OPERATIONAL_ERROR".equals(rawStatus) ? "FAILED" : "SUCCEEDED",
+                "OPERATIONAL_ERROR".equals(rawStatus) ? errCode : "NONE"
+        );
+        if ("OPERATIONAL_ERROR".equals(rawStatus)) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", errCode,
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        InbodyExtractionContract.ExtractionInput extractionInput;
+        try {
+            Object rawModelOut = rawResp.get("rawModelOutput");
+            if (rawModelOut == null) {
+                throw new IllegalArgumentException("rawModelOutput is missing.");
+            }
+            extractionInput = objectMapper.convertValue(rawModelOut, InbodyExtractionContract.ExtractionInput.class);
+        } catch (RuntimeException ex) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_VALIDATION_FAILED",
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        InbodyExtractionContract.ServerProvenance provenance = new InbodyExtractionContract.ServerProvenance(
+                mediaId,
+                mediaMeta.sha256(),
+                actorId,
+                conv.subjectId(),
+                conv.conversationId(),
+                turnId,
+                rawResp.get("provider") != null ? String.valueOf(rawResp.get("provider")) : "unknown",
+                rawResp.get("model") != null ? String.valueOf(rawResp.get("model")) : "unknown",
+                rawResp.get("promptVersion") != null ? String.valueOf(rawResp.get("promptVersion")) : "inbody-vision-extract-v1",
+                rawResp.get("schemaVersion") != null ? String.valueOf(rawResp.get("schemaVersion")) : "inbody_extract_v1",
+                Instant.now(clock)
+        );
+
+        InbodyExtractionContract.NormalizedExtractionResult normalized;
+        InbodyExtractionContract.InbodyDraftPayload draftPayloadObj;
+        try {
+            normalized = validator.normalizeAndValidate(extractionInput, provenance);
+            draftPayloadObj = validator.buildAndValidateDraftPayload(
+                    normalized,
+                    InbodyExtractionContract.InbodySaveMode.INBODY_NEW_VERSION,
+                    null,
+                    Map.of(),
+                    Set.of(),
+                    false
+            );
+        } catch (com.fitnesscoaching.platform.common.exception.AiWorkflowException ex) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", ex.getErrorCode(),
+                    List.of(), null, buildRouterSteps(budget), "FAILED");
+        }
+
+        Map<String, Object> payloadMap = objectMapper.convertValue(
+                draftPayloadObj, new TypeReference<Map<String, Object>>() {});
+        AiWorkflowDraftModels.WorkflowDraftStatus draftStatus;
+        List<String> missingData = new ArrayList<>();
+        Map<String, Object> clarification = null;
+        String assistantMsg = null;
+        String clarifyMsg = null;
+        String resultType = "PROPOSAL_DRAFT";
+        String reasonCode = "NONE";
+
+        long validMetricCount = normalized.extractedFields() != null
+                ? normalized.extractedFields().keySet().stream().filter(k -> !"measuredAt".equals(k)).count()
+                : 0;
+        switch (normalized.status()) {
+            case SUCCEEDED, PARTIAL -> {
+                if (validMetricCount == 0) {
+                    draftStatus = AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+                    missingData.add("inbodyImage");
+                    clarifyMsg = "Ảnh chưa đủ rõ để đọc chỉ số. Bạn gửi lại ảnh rõ hơn nhé.";
+                    clarification = Map.of(
+                            "clarificationType", "REUPLOAD_INBODY_IMAGE",
+                            "pendingReason", "NO_VALID_METRICS",
+                            "question", clarifyMsg
+                    );
+                    resultType = "CLARIFICATION_REQUIRED";
+                    reasonCode = "WF_NEEDS_BETTER_IMAGE";
+                } else if (normalized.measuredAt() == null || normalized.measuredAt().isBlank()) {
+                    draftStatus = AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+                    missingData.add("measuredAt");
+                    clarifyMsg = "Phiếu này đo ngày nào?";
+                    clarification = Map.of(
+                            "clarificationType", "PROVIDE_INBODY_MEASURED_AT",
+                            "pendingReason", "MISSING_MEASURED_AT",
+                            "question", clarifyMsg
+                    );
+                    resultType = "CLARIFICATION_REQUIRED";
+                    reasonCode = "WF_INBODY_MISSING_MEASURED_AT";
+                } else {
+                    draftStatus = AiWorkflowDraftModels.WorkflowDraftStatus.DRAFT_READY;
+                    assistantMsg = "Đã đọc được " + validMetricCount + " chỉ số InBody.";
+                }
+            }
+            case NEEDS_BETTER_IMAGE -> {
+                draftStatus = AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+                missingData.add("inbodyImage");
+                clarifyMsg = "Ảnh chưa đủ rõ để đọc chỉ số. Bạn gửi lại ảnh rõ hơn nhé.";
+                clarification = Map.of(
+                        "clarificationType", "REUPLOAD_INBODY_IMAGE",
+                        "pendingReason", "NEEDS_BETTER_IMAGE",
+                        "question", clarifyMsg
+                );
+                resultType = "CLARIFICATION_REQUIRED";
+                reasonCode = "WF_NEEDS_BETTER_IMAGE";
+            }
+            case NOT_INBODY_REPORT -> {
+                draftStatus = AiWorkflowDraftModels.WorkflowDraftStatus.NEEDS_INPUT;
+                missingData.add("inbodyImage");
+                clarifyMsg = "Ảnh vừa gửi không phải phiếu đo thành phần cơ thể InBody. Vui lòng gửi đúng ảnh phiếu InBody.";
+                clarification = Map.of(
+                        "clarificationType", "REUPLOAD_INBODY_IMAGE",
+                        "pendingReason", "NOT_INBODY_REPORT",
+                        "question", clarifyMsg
+                );
+                resultType = "CLARIFICATION_REQUIRED";
+                reasonCode = "WF_NOT_INBODY_REPORT";
+            }
+            default -> {
+                return new TurnOutcome(
+                        null, null, "INSUFFICIENT_DATA", "WF_PROVIDER_ERROR",
+                        List.of(), null, buildRouterSteps(budget), "FAILED");
+            }
+        }
+
+        Map<String, Object> sourceVersions = new LinkedHashMap<>();
+        InbodyReportCommandPort reportPort = inbodyReportCommandPortProvider != null
+                ? inbodyReportCommandPortProvider.getIfAvailable()
+                : null;
+        if (reportPort != null) {
+            try {
+                InbodyReportCommandPort.InbodyReportSnapshot latest = reportPort.latestReport(actorId);
+                sourceVersions.put("inbodyReportVersion", latest.version());
+                if (latest.id() != null) {
+                    sourceVersions.put("inbodyReportId", latest.id().toString());
+                }
+                String priorMeasuredAt = latest.fields() != null ? latest.fields().get("measuredAt") : null;
+                if (priorMeasuredAt != null && priorMeasuredAt.length() >= 10) {
+                    sourceVersions.put("inbodyMeasuredDate", priorMeasuredAt.substring(0, 10));
+                }
+                if (latest.version() > 0) {
+                    sourceVersions.put("inbodyPriorReport", Map.of(
+                            "reportId", latest.id() != null ? latest.id().toString() : "",
+                            "version", latest.version(),
+                            "measuredAt", priorMeasuredAt != null ? priorMeasuredAt : "",
+                            "fields", latest.fields() != null ? latest.fields() : Map.of()
+                    ));
+                }
+            } catch (RuntimeException ignored) {
+                // Keep empty sourceVersions if report port rejects inactive actor; post-checks still guard turn
+            }
+        }
+
+        String draftOpKey = "inbody:" + (opKey != null ? opKey : turnId.toString());
+        AiWorkflowDraftModels.CreateWorkflowDraftCommand draftCmd = new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                conv.conversationId(),
+                AiWorkflowDraftModels.WorkflowType.INBODY_EXTRACT,
+                draftStatus,
+                draftOpKey,
+                turnId,
+                run.id(),
+                timeContext,
+                null,
+                sourceVersions,
+                payloadMap,
+                assistantMsg != null ? assistantMsg : clarifyMsg,
+                missingData,
+                clarification,
+                normalized.warnings().stream().map(w -> w.code() + ": " + w.message()).toList(),
+                Map.of("mediaIds", List.of(mediaId.toString())),
+                null
+        );
+
+        return new TurnOutcome(
+                assistantMsg, clarifyMsg, resultType, reasonCode,
+                List.of(), null, buildRouterSteps(budget), "SUCCEEDED", null, draftCmd);
+    }
+
+    private void recordInbodyUsageIntoBudget(
+            Object rawUsageObj,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            String stepStatus,
+            String stopReason
+    ) {
+        if (!(rawUsageObj instanceof Map<?, ?> u)) {
+            return;
+        }
+        int modelCalls = u.get("modelCalls") instanceof Number n ? n.intValue() : 0;
+        int visionCalls = u.get("visionCalls") instanceof Number n ? n.intValue() : 0;
+        int providerAttempts = u.get("providerAttempts") instanceof Number n ? n.intValue() : 0;
+        int visionAttempts = u.get("visionAttempts") instanceof Number n ? n.intValue() : 0;
+        int retryCount = u.get("retryCount") instanceof Number n ? n.intValue() : 0;
+        Integer inTok = u.get("inputTokens") instanceof Number n ? n.intValue() : null;
+        Integer outTok = u.get("outputTokens") instanceof Number n ? n.intValue() : null;
+        Integer totTok = u.get("totalTokens") instanceof Number n ? n.intValue() : null;
+        int latencyMs = u.get("latencyMs") instanceof Number n ? n.intValue() : 0;
+        budget.recordModelUsage(
+                modelCalls, visionCalls, 0, 0,
+                providerAttempts, visionAttempts, retryCount,
+                inTok, outTok, totTok
+        );
+        budget.addStep(new WorkflowRouterModels.WorkflowStepMetric(
+                budget.steps().size() + 1,
+                WorkflowRouterModels.WorkflowStepType.LLM_VISION,
+                WorkflowRouterModels.WorkflowRoute.INBODY_EXTRACT,
+                WorkflowRouterModels.ResolutionMethod.CODE,
+                modelCalls, visionCalls, 0, 0,
+                providerAttempts, retryCount,
+                inTok, outTok, totTok,
+                Math.max(0L, latencyMs), null,
+                stepStatus, stopReason
+        ));
+    }
+
+    private TurnOutcome executeExerciseRecognitionWithCache(
+            ConversationSummary conv,
+            AiRun run,
+            UUID turnId,
+            List<Map<String, String>> history,
+            AgentTimeContext timeContext,
+            String coachingMode,
+            String message,
+            UUID mediaId,
+            UUID coachingPeriodId,
+            String expectedSource,
+            boolean bypassCache,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            ExerciseRecognitionContextService recognitionService,
+            String[] ownFlightKey,
+            java.util.concurrent.CompletableFuture<Void>[] ownFlightRef
+    ) {
+        UUID actorId = run.requestedBy();
+        ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider != null
+                ? exerciseImageMediaPortProvider.getIfAvailable()
+                : null;
+        if (mediaPort == null) {
+            throw new AiRunAccessDeniedException("Media verification port is unavailable.");
+        }
+        ExerciseImageMediaPort.UploadedExerciseImage mediaMeta = mediaPort.findOwnedCleanMediaMetadata(
+                        mediaId, actorId, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE)
+                .orElseThrow(() -> new AiRunAccessDeniedException("Attached media is missing, revoked, or not CLEAN."));
+
+        if (!bypassCache) {
+            Optional<ExerciseRecognitionContextService.RecognitionSummary> cached = recognitionService.findReusableCacheHit(
+                    actorId, conv.subjectId(), coachingPeriodId, mediaId, expectedSource);
+            if (cached.isEmpty()) {
+                String inflightKey = actorId + ":" + conv.subjectId() + ":" + mediaMeta.sha256();
+                java.util.concurrent.CompletableFuture<Void> candidateFlight = new java.util.concurrent.CompletableFuture<>();
+                java.util.concurrent.CompletableFuture<Void> existingFlight =
+                        inFlightRecognitions.putIfAbsent(inflightKey, candidateFlight);
+                if (existingFlight != null) {
+                    long waitMs = Math.max(0L, Math.min(budget.remainingDeadlineMs(), 5000L));
+                    if (waitMs > 0) {
+                        try {
+                            existingFlight.get(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                        } catch (Exception ignored) {
+                            // Fall through to cache check / normal execution if peer failed or timed out
+                        }
+                        cached = recognitionService.findReusableCacheHit(
+                                actorId, conv.subjectId(), coachingPeriodId, mediaId, expectedSource);
+                    }
+                } else {
+                    ownFlightKey[0] = inflightKey;
+                    ownFlightRef[0] = candidateFlight;
+                    cached = recognitionService.findReusableCacheHit(
+                            actorId, conv.subjectId(), coachingPeriodId, mediaId, expectedSource);
+                }
+            }
+            if (cached.isPresent()) {
+                ExerciseRecognitionContextService.RecognitionSummary hit = cached.get();
+                ExerciseRecognitionContextService.RecognitionSummary cacheView =
+                        new ExerciseRecognitionContextService.RecognitionSummary(
+                                UUID.randomUUID(), conv.conversationId(), turnId, mediaId, mediaMeta.sha256(),
+                                hit.decision(), hit.predictedLabel(), hit.observedExercise(), hit.reasoningBrief(),
+                                hit.askReason(), hit.outOfScopeDetail(), "CACHE", hit.recognitionId(),
+                                hit.modelVersion(), hit.promptVersion(), hit.schemaVersion(), false, Instant.now(clock));
+                budget.recordModelUsage(0, 0, 0, 1, 0, 0, 0, null, null, null);
+                String answer = "Bài tập trong ảnh là: " + hit.predictedLabel()
+                        + " (" + hit.observedExercise() + "). [Tái sử dụng kết quả đã nhận diện]";
+                return new TurnOutcome(
+                        answer, null, "INFORMATION", "NONE",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED", cacheView);
+            }
+        }
+
+        if (!budget.hasBudgetForModelCall(true)) {
+            return new TurnOutcome(
+                    null, null, "INSUFFICIENT_DATA", "WF_BUDGET_EXCEEDED",
+                    List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+        }
+
+        AgentResolvedPeriod resolvedPeriod = AgentResolvedPeriod.noDateExpression();
+        if ("http".equalsIgnoreCase(aiProperties.mode())) {
+            return executeViaFastApi(conv, run, turnId, message, history, mediaId,
+                    timeContext, coachingMode, resolvedPeriod, List.of(), budget, recognitionService);
+        }
+        return executeSimulated(message);
+    }
 
     private TurnOutcome executeViaFastApi(
             ConversationSummary conv,
             AiRun run,
+            UUID turnId,
             String message,
             List<Map<String, String>> history,
-            UUID attachedMediaId
+            UUID attachedMediaId,
+            AgentTimeContext timeContext,
+            String coachingMode,
+            AgentResolvedPeriod resolvedPeriod,
+            List<ExerciseRecognitionContextService.RecognitionSummary> recentRecognitions,
+            WorkflowRouterModels.WorkflowOperationBudget budget,
+            ExerciseRecognitionContextService recognitionService
     ) {
         List<String> allowedActions = new ArrayList<>(List.of(
                 "search_knowledge", "get_current_plan", "get_progress_summary", "get_availability"
@@ -599,10 +2983,38 @@ public class AiAgentConversationService {
         binding.put("actorId", run.requestedBy().toString());
         binding.put("actorRole", conv.actorRole());
         binding.put("subjectId", conv.subjectId() != null ? conv.subjectId().toString() : null);
+        if (coachingMode != null) {
+            binding.put("coachingMode", coachingMode);
+        }
         binding.put("allowedActions", allowedActions);
         binding.put("allowedSourceIds", new ArrayList<>(KnowledgeRetrievalService.APPROVED_SOURCES));
         if (attachedMediaId != null) {
             binding.put("attachedMediaId", attachedMediaId.toString());
+        }
+        if (timeContext != null) {
+            binding.put("timeContext", timeContext.toBindingMap());
+        }
+        if (resolvedPeriod != null && resolvedPeriod.status() == AgentResolvedPeriod.Status.RESOLVED) {
+            binding.put("resolvedPeriod", resolvedPeriod.toBindingMap());
+        }
+        if (recentRecognitions != null && !recentRecognitions.isEmpty()) {
+            List<Map<String, Object>> recRefs = new ArrayList<>(recentRecognitions.size());
+            for (ExerciseRecognitionContextService.RecognitionSummary r : recentRecognitions) {
+                Map<String, Object> ref = new LinkedHashMap<>();
+                ref.put("recognitionId", r.recognitionId().toString());
+                if (r.mediaId() != null) {
+                    ref.put("mediaId", r.mediaId().toString());
+                }
+                ref.put("decision", r.decision());
+                if (r.predictedLabel() != null) {
+                    ref.put("predictedLabel", r.predictedLabel());
+                }
+                if (r.observedExercise() != null) {
+                    ref.put("observedExercise", r.observedExercise());
+                }
+                recRefs.add(ref);
+            }
+            binding.put("recentRecognitions", recRefs);
         }
 
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -610,6 +3022,20 @@ public class AiAgentConversationService {
         payload.put("message", message);
         payload.put("language", "vi");
         payload.put("conversationHistory", history);
+        if (budget != null) {
+            if (!budget.hasBudgetForModelCall(false) || budget.remainingDeadlineMs() <= 0) {
+                return new TurnOutcome(
+                        null, null, "INSUFFICIENT_DATA", "WF_BUDGET_EXCEEDED",
+                        List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
+            }
+            payload.put("remainingModelCalls", budget.remainingModelCalls());
+            payload.put("remainingVisionCalls", budget.remainingVisionCalls());
+            payload.put("remainingRetries", budget.remainingRetries());
+            payload.put("remainingDeadlineMs", budget.remainingDeadlineMs());
+            payload.put("maxModelTurns", Math.max(1, Math.min(8, budget.remainingModelCalls())));
+            payload.put("maxToolCalls", Math.max(1, Math.min(12, budget.remainingToolCalls())));
+            payload.put("deadlineSeconds", Math.max(1.0, Math.min(90.0, budget.remainingDeadlineMs() / 1000.0)));
+        }
 
         Map<String, Object> resp;
         try {
@@ -632,6 +3058,21 @@ public class AiAgentConversationService {
 
         if (resp == null) {
             return new TurnOutcome(null, null, "INSUFFICIENT_DATA", "PROVIDER_ERROR", List.of(), null, List.of(), "FAILED");
+        }
+
+        if (budget != null && resp.get("usage") instanceof Map<?, ?> usageMap) {
+            int mc = usageMap.get("modelCalls") instanceof Number n ? n.intValue() : 0;
+            int vc = usageMap.get("visionCalls") instanceof Number n ? n.intValue() : 0;
+            int tc = usageMap.get("toolCalls") instanceof Number n ? n.intValue() : 0;
+            int ch = usageMap.get("cacheHits") instanceof Number n ? n.intValue() : 0;
+            int pa = usageMap.get("providerAttempts") instanceof Number n ? n.intValue() : 0;
+            int va = usageMap.get("visionAttempts") instanceof Number n ? n.intValue() : 0;
+            int rc = usageMap.get("retryCount") instanceof Number n ? n.intValue() : 0;
+            boolean complete = Boolean.TRUE.equals(usageMap.get("tokensComplete"));
+            Integer inTok = complete && usageMap.get("inputTokens") instanceof Number n ? n.intValue() : null;
+            Integer outTok = complete && usageMap.get("outputTokens") instanceof Number n ? n.intValue() : null;
+            Integer totTok = complete && usageMap.get("totalTokens") instanceof Number n ? n.intValue() : null;
+            budget.recordModelUsage(mc, vc, tc, ch, pa, va, rc, inTok, outTok, totTok);
         }
 
         List<CitationDto> citations = objectMapper.convertValue(
@@ -717,6 +3158,14 @@ public class AiAgentConversationService {
             assistantAnswer = resolveBlockedFallbackMessage(message);
         }
 
+        ExerciseRecognitionContextService.RecognitionSummary recognition = null;
+        if (resp.get("recognition") instanceof Map<?, ?> rawRec && attachedMediaId != null && recognitionService != null) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> typedRec = (Map<String, Object>) rawRec;
+            recognition = recognitionService.validateAndNormalizeFastApiRecognition(
+                    run.requestedBy(), conv.conversationId(), turnId, attachedMediaId, typedRec);
+        }
+
         return new TurnOutcome(
                 assistantAnswer,
                 (String) resp.get("clarificationQuestion"),
@@ -725,7 +3174,8 @@ public class AiAgentConversationService {
                 verifiedCitations,
                 draft,
                 steps,
-                turnStatus
+                turnStatus,
+                recognition
         );
     }
 
@@ -890,24 +3340,62 @@ public class AiAgentConversationService {
     private List<TurnView> loadTurnsPageDesc(UUID conversationId, Integer beforeTurnIndex, int fetchLimit) {
         if (beforeTurnIndex == null) {
             return jdbcTemplate.query("""
-                    SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
-                           result_type, reason_code, citations_json::text AS citations_text,
-                           proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
-                    FROM fitness.ai_conversation_turns
-                    WHERE conversation_id = ?
-                    ORDER BY turn_index DESC
+                    SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                           t.result_type, t.reason_code, t.citations_json::text AS citations_text,
+                           t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
+                           t.time_context_json::text AS time_context_text,
+                           d.id AS workflow_draft_id, d.workflow_type AS workflow_draft_type,
+                           d.current_revision AS workflow_draft_revision, d.status AS workflow_draft_status,
+                           rec.id AS rec_id, rec.media_id AS rec_media_id, rec.media_sha256 AS rec_media_sha256,
+                           rec.source_model_version AS rec_model_version, rec.source_prompt_version AS rec_prompt_version,
+                           rec.source_schema_version AS rec_schema_version, rec.context_json::text AS rec_context_text,
+                           rec.created_at AS rec_created_at
+                    FROM fitness.ai_conversation_turns t
+                    LEFT JOIN fitness.ai_workflow_drafts d
+                      ON d.id = t.workflow_draft_id AND d.erased_at IS NULL
+                    LEFT JOIN LATERAL (
+                        SELECT c.id, c.media_id, c.media_sha256, c.source_model_version,
+                               c.source_prompt_version, c.source_schema_version, c.context_json, c.created_at
+                        FROM fitness.ai_conversation_contexts c
+                        WHERE c.conversation_id = t.conversation_id
+                          AND c.turn_id = t.id
+                          AND c.context_type = 'EXERCISE_RECOGNITION'
+                        ORDER BY c.created_at DESC, c.id DESC
+                        LIMIT 1
+                    ) rec ON true
+                    WHERE t.conversation_id = ?
+                    ORDER BY t.turn_index DESC
                     LIMIT ?
-                    """, (rs, rowNum) -> mapTurnRow(rs), conversationId, fetchLimit);
+                    """, (rs, rowNum) -> mapTurnRow(rs, conversationId), conversationId, fetchLimit);
         }
         return jdbcTemplate.query("""
-                SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
-                       result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
-                FROM fitness.ai_conversation_turns
-                WHERE conversation_id = ? AND turn_index < ?
-                ORDER BY turn_index DESC
+                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                       t.result_type, t.reason_code, t.citations_json::text AS citations_text,
+                       t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
+                       t.time_context_json::text AS time_context_text,
+                       d.id AS workflow_draft_id, d.workflow_type AS workflow_draft_type,
+                       d.current_revision AS workflow_draft_revision, d.status AS workflow_draft_status,
+                       rec.id AS rec_id, rec.media_id AS rec_media_id, rec.media_sha256 AS rec_media_sha256,
+                       rec.source_model_version AS rec_model_version, rec.source_prompt_version AS rec_prompt_version,
+                       rec.source_schema_version AS rec_schema_version, rec.context_json::text AS rec_context_text,
+                       rec.created_at AS rec_created_at
+                FROM fitness.ai_conversation_turns t
+                LEFT JOIN fitness.ai_workflow_drafts d
+                  ON d.id = t.workflow_draft_id AND d.erased_at IS NULL
+                LEFT JOIN LATERAL (
+                    SELECT c.id, c.media_id, c.media_sha256, c.source_model_version,
+                           c.source_prompt_version, c.source_schema_version, c.context_json, c.created_at
+                    FROM fitness.ai_conversation_contexts c
+                    WHERE c.conversation_id = t.conversation_id
+                      AND c.turn_id = t.id
+                      AND c.context_type = 'EXERCISE_RECOGNITION'
+                    ORDER BY c.created_at DESC, c.id DESC
+                    LIMIT 1
+                ) rec ON true
+                WHERE t.conversation_id = ? AND t.turn_index < ?
+                ORDER BY t.turn_index DESC
                 LIMIT ?
-                """, (rs, rowNum) -> mapTurnRow(rs), conversationId, beforeTurnIndex, fetchLimit);
+                """, (rs, rowNum) -> mapTurnRow(rs, conversationId), conversationId, beforeTurnIndex, fetchLimit);
     }
 
     private List<Map<String, String>> loadRecentContextHistory(UUID conversationId) {
@@ -950,29 +3438,77 @@ public class AiAgentConversationService {
 
     private Optional<TurnView> findTurnById(UUID conversationId, UUID turnId) {
         List<TurnView> rows = jdbcTemplate.query("""
-                SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
-                       result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
-                FROM fitness.ai_conversation_turns
-                WHERE conversation_id = ? AND id = ?
-                """, (rs, rowNum) -> mapTurnRow(rs), conversationId, turnId);
+                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                       t.result_type, t.reason_code, t.citations_json::text AS citations_text,
+                       t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
+                       t.time_context_json::text AS time_context_text,
+                       d.id AS workflow_draft_id, d.workflow_type AS workflow_draft_type,
+                       d.current_revision AS workflow_draft_revision, d.status AS workflow_draft_status,
+                       rec.id AS rec_id, rec.media_id AS rec_media_id, rec.media_sha256 AS rec_media_sha256,
+                       rec.source_model_version AS rec_model_version, rec.source_prompt_version AS rec_prompt_version,
+                       rec.source_schema_version AS rec_schema_version, rec.context_json::text AS rec_context_text,
+                       rec.created_at AS rec_created_at
+                FROM fitness.ai_conversation_turns t
+                LEFT JOIN fitness.ai_workflow_drafts d
+                  ON d.id = t.workflow_draft_id AND d.erased_at IS NULL
+                LEFT JOIN LATERAL (
+                    SELECT c.id, c.media_id, c.media_sha256, c.source_model_version,
+                           c.source_prompt_version, c.source_schema_version, c.context_json, c.created_at
+                    FROM fitness.ai_conversation_contexts c
+                    WHERE c.conversation_id = t.conversation_id
+                      AND c.turn_id = t.id
+                      AND c.context_type = 'EXERCISE_RECOGNITION'
+                    ORDER BY c.created_at DESC, c.id DESC
+                    LIMIT 1
+                ) rec ON true
+                WHERE t.conversation_id = ? AND t.id = ?
+                """, (rs, rowNum) -> mapTurnRow(rs, conversationId), conversationId, turnId);
         return rows.stream().findFirst();
     }
 
     private Optional<TurnView> findTurnByOperationKey(UUID conversationId, String operationKey) {
         List<TurnView> rows = jdbcTemplate.query("""
-                SELECT id, turn_index, ai_run_id, user_message, assistant_message, clarification_question,
-                       result_type, reason_code, citations_json::text AS citations_text,
-                       proposal_draft_json::text AS draft_text, status, created_at, attached_media_id
-                FROM fitness.ai_conversation_turns
-                WHERE conversation_id = ? AND operation_key = ?
-                """, (rs, rowNum) -> mapTurnRow(rs), conversationId, operationKey);
+                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                       t.result_type, t.reason_code, t.citations_json::text AS citations_text,
+                       t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
+                       t.time_context_json::text AS time_context_text,
+                       d.id AS workflow_draft_id, d.workflow_type AS workflow_draft_type,
+                       d.current_revision AS workflow_draft_revision, d.status AS workflow_draft_status,
+                       rec.id AS rec_id, rec.media_id AS rec_media_id, rec.media_sha256 AS rec_media_sha256,
+                       rec.source_model_version AS rec_model_version, rec.source_prompt_version AS rec_prompt_version,
+                       rec.source_schema_version AS rec_schema_version, rec.context_json::text AS rec_context_text,
+                       rec.created_at AS rec_created_at
+                FROM fitness.ai_conversation_turns t
+                LEFT JOIN fitness.ai_workflow_drafts d
+                  ON d.id = t.workflow_draft_id AND d.erased_at IS NULL
+                LEFT JOIN LATERAL (
+                    SELECT c.id, c.media_id, c.media_sha256, c.source_model_version,
+                           c.source_prompt_version, c.source_schema_version, c.context_json, c.created_at
+                    FROM fitness.ai_conversation_contexts c
+                    WHERE c.conversation_id = t.conversation_id
+                      AND c.turn_id = t.id
+                      AND c.context_type = 'EXERCISE_RECOGNITION'
+                    ORDER BY c.created_at DESC, c.id DESC
+                    LIMIT 1
+                ) rec ON true
+                WHERE t.conversation_id = ? AND t.operation_key = ?
+                """, (rs, rowNum) -> mapTurnRow(rs, conversationId), conversationId, operationKey);
         return rows.stream().findFirst();
     }
 
-    private TurnView mapTurnRow(java.sql.ResultSet rs) throws java.sql.SQLException {
+    private TurnView mapTurnRow(java.sql.ResultSet rs, UUID conversationId) throws java.sql.SQLException {
+        UUID turnId = (UUID) rs.getObject("id");
+        UUID workflowDraftId = (UUID) rs.getObject("workflow_draft_id");
+        WorkflowDraftSummary draftSummary = workflowDraftId != null
+                ? new WorkflowDraftSummary(
+                        workflowDraftId,
+                        rs.getString("workflow_draft_type"),
+                        rs.getInt("workflow_draft_revision"),
+                        rs.getString("workflow_draft_status"))
+                : null;
+        ExerciseRecognitionContextService.RecognitionSummary recognition = mapTurnRecognition(rs, conversationId, turnId);
         return new TurnView(
-                (UUID) rs.getObject("id"),
+                turnId,
                 rs.getInt("turn_index"),
                 (UUID) rs.getObject("ai_run_id"),
                 rs.getString("user_message"),
@@ -984,8 +3520,133 @@ public class AiAgentConversationService {
                 parseMap(rs.getString("draft_text")),
                 rs.getString("status"),
                 rs.getTimestamp("created_at").toInstant(),
-                (UUID) rs.getObject("attached_media_id")
+                (UUID) rs.getObject("attached_media_id"),
+                parseTimeContext(rs.getString("time_context_text")),
+                draftSummary,
+                recognition
         );
+    }
+
+    private ExerciseRecognitionContextService.RecognitionSummary mapTurnRecognition(
+            java.sql.ResultSet rs,
+            UUID conversationId,
+            UUID turnId
+    ) throws java.sql.SQLException {
+        UUID recId = (UUID) rs.getObject("rec_id");
+        if (recId == null) {
+            return null;
+        }
+        Map<String, Object> ctx = parseMap(rs.getString("rec_context_text"));
+        if (ctx == null) {
+            ctx = Map.of();
+        }
+        String decision = ctx.get("decision") != null ? String.valueOf(ctx.get("decision")) : "ASK";
+        UUID originId = null;
+        if (ctx.get("originContextId") != null) {
+            try {
+                originId = UUID.fromString(String.valueOf(ctx.get("originContextId")));
+            } catch (IllegalArgumentException ignored) {
+                originId = null;
+            }
+        }
+        java.sql.Timestamp recTs = rs.getTimestamp("rec_created_at");
+        return new ExerciseRecognitionContextService.RecognitionSummary(
+                recId,
+                conversationId,
+                turnId,
+                (UUID) rs.getObject("rec_media_id"),
+                rs.getString("rec_media_sha256"),
+                decision,
+                "SUPPORTED".equals(decision) && ctx.get("predictedLabel") != null
+                        ? String.valueOf(ctx.get("predictedLabel"))
+                        : null,
+                ctx.get("observedExercise") != null ? String.valueOf(ctx.get("observedExercise")) : null,
+                ctx.get("reasoningBrief") != null ? String.valueOf(ctx.get("reasoningBrief")) : null,
+                ctx.get("askReason") != null ? String.valueOf(ctx.get("askReason")) : null,
+                ctx.get("outOfScopeDetail") != null ? String.valueOf(ctx.get("outOfScopeDetail")) : null,
+                ctx.get("resultSource") != null ? String.valueOf(ctx.get("resultSource")) : "PROVIDER",
+                originId,
+                rs.getString("rec_model_version"),
+                rs.getString("rec_prompt_version"),
+                rs.getString("rec_schema_version"),
+                false,
+                recTs != null ? recTs.toInstant() : null
+        );
+    }
+
+    private UUID resolveAuthoritativeCoachingPeriodId(UUID subjectId) {
+        if (subjectId == null || coachingContextQueryProvider == null) {
+            return null;
+        }
+        CurrentCoachingContextQuery query = coachingContextQueryProvider.getIfAvailable();
+        if (query == null) {
+            return null;
+        }
+        return query.findEffectiveContext(subjectId, false)
+                .map(CurrentCoachingContextQuery.CurrentCoachingContext::periodId)
+                .orElse(null);
+    }
+
+    private String resolveAuthoritativeCoachingMode(UUID subjectId) {
+        if (subjectId == null || coachingContextQueryProvider == null) {
+            return null;
+        }
+        CurrentCoachingContextQuery query = coachingContextQueryProvider.getIfAvailable();
+        if (query == null) {
+            return null;
+        }
+        return query.findEffectiveContext(subjectId, false)
+                .map(ctx -> ctx.mode() != null ? ctx.mode().name() : null)
+                .orElse(null);
+    }
+
+    private String serializeTimeContext(AgentTimeContext timeContext) {
+        if (timeContext == null) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(timeContext.toBindingMap());
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to serialize TimeContext.", ex);
+        }
+    }
+
+    private AgentTimeContext parseTimeContext(String raw) {
+        if (raw == null) {
+            // Legacy turn created before V84: absence of snapshot is intentional compatibility.
+            return null;
+        }
+        if (raw.isBlank()) {
+            throw new IllegalStateException("CORRUPT_TIME_CONTEXT: persisted time_context_json is blank.");
+        }
+        try {
+            Map<String, Object> map = objectMapper.readValue(raw, new TypeReference<Map<String, Object>>() {});
+            Object serverNowRaw = map.get("serverNow");
+            Object timezoneRaw = map.get("timezone");
+            Object localTodayRaw = map.get("localToday");
+            Object weekStartsOnRaw = map.get("weekStartsOn");
+            Object frozenAtRaw = map.get("frozenAt");
+            if (!(serverNowRaw instanceof String sNow)
+                    || !(timezoneRaw instanceof String tz)
+                    || !(localTodayRaw instanceof String lToday)
+                    || !(weekStartsOnRaw instanceof String weekStart)
+                    || !(frozenAtRaw instanceof String fAt)) {
+                throw new IllegalStateException(
+                        "CORRUPT_TIME_CONTEXT: persisted time_context_json has missing or non-string fields.");
+            }
+            return new AgentTimeContext(
+                    Instant.parse(sNow),
+                    tz,
+                    java.time.LocalDate.parse(lToday),
+                    weekStart,
+                    Instant.parse(fAt)
+            );
+        } catch (IllegalStateException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalStateException(
+                    "CORRUPT_TIME_CONTEXT: persisted time_context_json is malformed or inconsistent.", ex);
+        }
     }
 
     private static boolean isTimeoutException(Throwable ex) {

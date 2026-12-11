@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.agent.loop import BoundedAgentRunner
-from app.agent.model_adapter import AgentDecision, OpenAiAgentModelAdapter
+from app.agent.model_adapter import AgentDecision, OpenAiAgentModelAdapter, SimulatedAgentModelAdapter
 from app.agent.schemas import AgentRunBinding, AgentTurnRequest, ToolCallRequest, ToolObservation
 from app.agent.tools import ToolGateway
 from app.core.config import settings
@@ -2523,4 +2523,511 @@ def test_prompt_slimming_and_multi_turn_actor_subject_preservation(monkeypatch):
     assert res.citations[0].documentId == "WHO-PA-SB-2020-VI-06"
     assert b"\\u" not in captured_raw[1]  # Sent raw UTF-8 without \uXXXX escape expansion
     assert len(captured_raw[1]) < len(json.dumps(json.loads(captured_raw[1].decode("utf-8"))).encode("utf-8"))
+
+
+def test_usage_metrics_track_provider_attempts_tokens_and_null_when_absent(monkeypatch):
+    from pydantic import SecretStr
+    monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-usage"))
+    monkeypatch.setattr("app.core.config.settings.openai_max_retries", 1)
+
+    attempts = {"count": 0}
+
+    def retry_then_usage_handler(request: httpx.Request) -> httpx.Response:
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            return httpx.Response(429, json={"error": "rate_limited"})
+        return httpx.Response(200, json={
+            "choices": [{"message": {"role": "assistant", "content": json.dumps({
+                "resultType": "INSUFFICIENT_DATA",
+                "answerBasis": "NONE",
+                "answer": "",
+                "clarificationQuestion": None,
+                "citedChunkKeys": [],
+                "limitations": [],
+                "missingData": ["Không có tài liệu liên quan."],
+            })}}],
+            "usage": {"prompt_tokens": 120, "completion_tokens": 35, "total_tokens": 155},
+        })
+
+    binding = AgentRunBinding(
+        runId=uuid4(), correlationId=uuid4(), actorId=uuid4(), actorRole="STUDENT",
+        allowedActions=["search_knowledge"],
+    )
+    res_with_tokens = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(retry_then_usage_handler)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Câu hỏi thử nghiệm usage"))
+    )
+    assert res_with_tokens.usage is not None
+    assert res_with_tokens.usage.modelCalls == 1
+    assert res_with_tokens.usage.visionCalls == 0
+    assert res_with_tokens.usage.providerAttempts == 2
+    assert res_with_tokens.usage.retryCount == 1
+    assert res_with_tokens.usage.inputTokens == 120
+    assert res_with_tokens.usage.outputTokens == 35
+    assert res_with_tokens.usage.totalTokens == 155
+
+    # When provider omits usage tokens, keep None (never fabricate 0)
+    def no_usage_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={
+            "choices": [{"message": {"role": "assistant", "content": json.dumps({
+                "resultType": "INSUFFICIENT_DATA",
+                "answerBasis": "NONE",
+                "answer": "",
+                "clarificationQuestion": None,
+                "citedChunkKeys": [],
+                "limitations": [],
+                "missingData": ["Chưa có bằng chứng."],
+            })}}],
+        })
+
+    res_no_tokens = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(no_usage_handler)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Câu hỏi không có token usage"))
+    )
+    assert res_no_tokens.usage is not None
+    assert res_no_tokens.usage.modelCalls == 1
+    assert res_no_tokens.usage.inputTokens is None
+    assert res_no_tokens.usage.outputTokens is None
+    assert res_no_tokens.usage.totalTokens is None
+
+
+def test_usage_metrics_vision_calls_subset_and_not_double_counted(monkeypatch):
+    from pydantic import SecretStr
+    monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-vision"))
+    monkeypatch.setattr("app.core.config.settings.ai_exercise_image_enabled", True)
+
+    media_id = uuid4()
+    step_num = {"n": 0}
+
+    def vision_handler(request: httpx.Request) -> httpx.Response:
+        step_num["n"] += 1
+        if step_num["n"] == 1:
+            return httpx.Response(200, json={"choices": [{"message": {
+                "role": "assistant",
+                "tool_calls": [{"id": "tc1", "type": "function", "function": {
+                    "name": "recognize_exercise_image",
+                    "arguments": json.dumps({"mediaId": str(media_id)}),
+                }}],
+            }}]})
+        return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": json.dumps({
+            "resultType": "INFORMATION",
+            "answerBasis": "EXERCISE_IMAGE_OBSERVED",
+            "answer": "Ảnh cho thấy động tác Squat.",
+            "clarificationQuestion": None,
+            "citedChunkKeys": [],
+            "limitations": [],
+            "missingData": [],
+        })}}]})
+
+    class VisionGateway(OfflineToolGateway):
+        async def execute(self, tool_name, raw_args, binding):
+            return ToolObservation(
+                toolName=tool_name, status="OK", summary="Squat observed",
+                data={
+                    "decision": "SUPPORTED",
+                    "label": "Squat",
+                    "_telemetry": {
+                        "vision_calls": 1,
+                        "vision_attempts": 1,
+                        "model_calls": 1,
+                        "provider_attempts": 1,
+                        "retry_count": 0,
+                    },
+                },
+                sourceRefs=[f"exercise_image:{media_id}"],
+            ), [], None
+
+    binding = AgentRunBinding(
+        runId=uuid4(), correlationId=uuid4(), actorId=uuid4(), actorRole="STUDENT",
+        attachedMediaId=media_id,
+        allowedActions=["recognize_exercise_image", "search_knowledge"],
+    )
+    res = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(vision_handler)),
+            tool_gateway=VisionGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Đây là bài gì?"))
+    )
+    assert res.runStatus == "SUCCEEDED"
+    assert res.usage is not None
+    assert res.usage.visionCalls == 1
+    assert res.usage.visionAttempts == 1
+    assert res.usage.modelCalls == 3  # 2 decide_next + 1 vision call (visionCalls is subset of modelCalls)
+    assert res.usage.providerAttempts == 3
+    assert res.usage.visionCalls <= res.usage.modelCalls
+    assert res.usage.toolCalls == 1
+
+
+def test_hardened_usage_accuracy_errors_partial_tokens_and_code_only(monkeypatch):
+    from pydantic import SecretStr
+    monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-hardened"))
+    monkeypatch.setattr("app.core.config.settings.openai_max_retries", 1)
+
+    binding = AgentRunBinding(
+        runId=uuid4(), correlationId=uuid4(), actorId=uuid4(), actorRole="STUDENT",
+        allowedActions=["search_knowledge"],
+    )
+
+    # 1. Code-only / SimulatedAgentModelAdapter: 0 provider attempts, 0 modelCalls
+    res_sim = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=SimulatedAgentModelAdapter(),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Thời gian nghỉ giữa các hiệp?"))
+    )
+    assert res_sim.usage is not None
+    assert res_sim.usage.modelCalls == 0
+    assert res_sim.usage.providerAttempts == 0
+    assert res_sim.usage.tokensComplete is False
+    assert res_sim.usage.totalTokens is None
+
+    # 2. Retry exhausted (429 -> 429) preserves exact HTTP request count (2 attempts, 1 retry)
+    http_429_count = {"n": 0}
+
+    def always_429(request: httpx.Request) -> httpx.Response:
+        http_429_count["n"] += 1
+        return httpx.Response(429, json={"error": "rate_limited"})
+
+    res_429 = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(always_429)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Hết retry vẫn giữ attempts"))
+    )
+    assert res_429.runStatus == "FAILED"
+    assert res_429.usage is not None
+    assert http_429_count["n"] == 2
+    assert res_429.usage.modelCalls == 1
+    assert res_429.usage.providerAttempts == 2
+    assert res_429.usage.retryCount == 1
+
+    # 3. Network error preserves attempt count
+    net_count = {"n": 0}
+
+    def net_err(request: httpx.Request) -> httpx.Response:
+        net_count["n"] += 1
+        raise httpx.ConnectError("connection refused", request=request)
+
+    res_net = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(net_err)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Lỗi mạng"))
+    )
+    assert res_net.runStatus == "FAILED"
+    assert res_net.usage is not None
+    assert net_count["n"] == 2
+    assert res_net.usage.providerAttempts == 2
+
+    # 4. Partial token completeness across 2 calls (call 1 has usage, call 2 omits usage -> totalTokens=None, tokensComplete=False)
+    step_idx = {"n": 0}
+
+    def partial_tokens_handler(request: httpx.Request) -> httpx.Response:
+        step_idx["n"] += 1
+        if step_idx["n"] == 1:
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {
+                        "role": "assistant",
+                        "tool_calls": [{"id": "t1", "type": "function", "function": {
+                            "name": "search_knowledge",
+                            "arguments": json.dumps({"query": "who", "limit": 2}),
+                        }}],
+                    }}],
+                    "usage": {"prompt_tokens": 50, "completion_tokens": 10, "total_tokens": 60},
+                },
+            )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": json.dumps({
+                "resultType": "INSUFFICIENT_DATA",
+                "answerBasis": "NONE",
+                "answer": "",
+                "clarificationQuestion": None,
+                "citedChunkKeys": [],
+                "limitations": [],
+                "missingData": ["Thiếu dữ liệu."],
+            })}}]},
+        )
+
+    res_partial = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(partial_tokens_handler)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Partial usage test"))
+    )
+    assert res_partial.usage is not None
+    assert res_partial.usage.modelCalls == 2
+    assert res_partial.usage.providerAttempts == 2
+    assert res_partial.usage.tokensComplete is False
+    assert res_partial.usage.totalTokens is None
+    assert res_partial.usage.inputTokens is None
+
+
+def test_hardened_budget_zero_enforcement_and_vision_pre_provider_vs_retry(monkeypatch):
+    from pydantic import SecretStr
+    from app.services.exercise_image_vision import LlmExerciseImageRecognizer
+    from app.agent.tools import ToolGateway
+
+    monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-budget"))
+    monkeypatch.setattr("app.core.config.settings.openai_max_retries", 2)
+    monkeypatch.setattr("app.core.config.settings.ai_exercise_image_enabled", True)
+
+    spy_calls = {"n": 0}
+
+    def should_not_be_called(request: httpx.Request) -> httpx.Response:
+        spy_calls["n"] += 1
+        return httpx.Response(429, json={"error": "rate_limited"})
+
+    binding = AgentRunBinding(
+        runId=uuid4(), correlationId=uuid4(), actorId=uuid4(), actorRole="STUDENT",
+        allowedActions=["search_knowledge"],
+    )
+
+    # 1. remainingModelCalls=0 -> 0 HTTP requests
+    res_zero_calls = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(should_not_be_called)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Zero calls", remainingModelCalls=0))
+    )
+    assert res_zero_calls.reasonCode == "BUDGET_EXHAUSTED"
+    assert spy_calls["n"] == 0
+    assert res_zero_calls.usage is not None and res_zero_calls.usage.providerAttempts == 0
+
+    # 2. remainingDeadlineMs=0 -> 0 HTTP requests (never bumped to 1.0s)
+    res_zero_deadline = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(should_not_be_called)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Zero deadline", remainingDeadlineMs=0))
+    )
+    assert res_zero_deadline.reasonCode == "TIMEOUT"
+    assert spy_calls["n"] == 0
+
+    # 3. remainingRetries=0 -> 429 is NOT retried (exactly 1 HTTP request)
+    res_zero_retry = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(should_not_be_called)),
+            tool_gateway=OfflineToolGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Zero retry", remainingRetries=0))
+    )
+    assert res_zero_retry.runStatus == "FAILED"
+    assert spy_calls["n"] == 1
+    assert res_zero_retry.usage is not None
+    assert res_zero_retry.usage.providerAttempts == 1
+    assert res_zero_retry.usage.retryCount == 0
+
+    # 4. Vision pre-provider failure (backend 404) -> 0 Vision HTTP attempts; Vision 429->200 matches exact Vision HTTP spy
+    vision_http_calls = {"n": 0}
+    media_id = uuid4()
+
+    def vision_api_handler(request: httpx.Request) -> httpx.Response:
+        vision_http_calls["n"] += 1
+        if vision_http_calls["n"] == 1:
+            return httpx.Response(429, json={"error": "rate_limited"})
+        return httpx.Response(200, json={
+            "choices": [{"message": {"role": "assistant", "content": json.dumps({
+                "decision": "SUPPORTED",
+                "predicted_label": "Squat",
+                "observed_exercise": "Barbell back squat",
+                "reasoning_brief": "Clear squat posture",
+            })}}],
+            "usage": {"prompt_tokens": 80, "completion_tokens": 20, "total_tokens": 100},
+        })
+
+    def backend_image_404(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(404)
+
+    recognizer = LlmExerciseImageRecognizer(
+        provider="openai",
+        model_name="gpt-4.1-mini",
+        api_key_getter=lambda: "sk-test-v",
+        transport=httpx.MockTransport(vision_api_handler),
+        max_retries=1,
+        base_backoff_seconds=0.0,
+    )
+    gateway_404 = ToolGateway(http_transport=httpx.MockTransport(backend_image_404), image_recognizer=recognizer)
+    v_binding = AgentRunBinding(
+        runId=uuid4(), correlationId=uuid4(), actorId=uuid4(), actorRole="STUDENT",
+        attachedMediaId=media_id, allowedActions=["recognize_exercise_image"],
+    )
+    obs_404, _, _ = asyncio.run(gateway_404.execute("recognize_exercise_image", {"mediaId": str(media_id)}, v_binding))
+    assert obs_404.status == "NOT_FOUND"
+    assert vision_http_calls["n"] == 0
+    assert "_telemetry" not in obs_404.data
+
+    # Now backend returns valid image, Vision retries 429 -> 200 (2 HTTP requests)
+    import base64
+    png_bytes = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    )
+    import hashlib
+    sha = hashlib.sha256(png_bytes).hexdigest()
+
+    def backend_image_ok(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"content-type": "image/png", "x-media-sha256": sha}, content=png_bytes)
+
+    gateway_ok = ToolGateway(http_transport=httpx.MockTransport(backend_image_ok), image_recognizer=recognizer)
+    chat_step = {"n": 0}
+
+    def chat_with_vision_handler(request: httpx.Request) -> httpx.Response:
+        chat_step["n"] += 1
+        if chat_step["n"] == 1:
+            return httpx.Response(200, json={
+                "choices": [{"message": {
+                    "role": "assistant",
+                    "tool_calls": [{"id": "v1", "type": "function", "function": {
+                        "name": "recognize_exercise_image",
+                        "arguments": json.dumps({"mediaId": str(media_id)}),
+                    }}],
+                }}],
+                "usage": {"prompt_tokens": 30, "completion_tokens": 10, "total_tokens": 40},
+            })
+        return httpx.Response(200, json={
+            "choices": [{"message": {"role": "assistant", "content": json.dumps({
+                "resultType": "INFORMATION",
+                "answerBasis": "EXERCISE_IMAGE_OBSERVED",
+                "answer": "Bài tập trong ảnh là Squat.",
+                "clarificationQuestion": None,
+                "citedChunkKeys": [],
+                "limitations": [],
+                "missingData": [],
+            })}}],
+            "usage": {"prompt_tokens": 40, "completion_tokens": 12, "total_tokens": 52},
+        })
+
+    res_vision_full = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(chat_with_vision_handler)),
+            tool_gateway=gateway_ok,
+        ).run(AgentTurnRequest(binding=v_binding, message="Đây là bài gì?", remainingVisionCalls=1))
+    )
+    assert res_vision_full.runStatus == "SUCCEEDED"
+    assert res_vision_full.usage is not None
+    assert chat_step["n"] == 2
+    assert vision_http_calls["n"] == 2
+    assert res_vision_full.usage.visionCalls == 1
+    assert res_vision_full.usage.visionAttempts == 2
+    assert res_vision_full.usage.modelCalls == 3  # 2 chat + 1 vision (subset)
+    assert res_vision_full.usage.providerAttempts == 4  # 2 chat + 2 vision
+    assert res_vision_full.usage.totalTokens == 192  # 40 + 52 + 100
+    assert res_vision_full.usage.tokensComplete is True
+
+    # 5. remainingVisionCalls=0 blocks Vision tool with 0 Vision HTTP requests
+    vision_http_calls["n"] = 0
+    chat_step["n"] = 0
+    res_no_vision_budget = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(chat_with_vision_handler)),
+            tool_gateway=gateway_ok,
+        ).run(AgentTurnRequest(binding=v_binding, message="Đây là bài gì?", remainingVisionCalls=0))
+    )
+    assert vision_http_calls["n"] == 0
+    assert res_no_vision_budget.usage is not None
+    assert res_no_vision_budget.usage.visionCalls == 0
+    assert res_no_vision_budget.usage.visionAttempts == 0
+
+
+def test_wf10_structured_recognition_output_and_recent_recognitions(monkeypatch):
+    from app.agent.schemas import RecognitionContextRef
+
+    monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-wf10"))
+    monkeypatch.setattr("app.core.config.settings.ai_exercise_image_enabled", True)
+
+    media_id = uuid4()
+    sha_val = "a" * 64
+
+    class AskGateway(OfflineToolGateway):
+        async def execute(self, tool_name, raw_args, binding):
+            return ToolObservation(
+                toolName=tool_name,
+                status="OK",
+                summary="ASK due to occlusion",
+                data={
+                    "mediaId": str(media_id),
+                    "decision": "ASK",
+                    "predictedLabel": None,
+                    "observedExercise": "Prone plank-like posture with obscured elbows",
+                    "reasoningBrief": "Elbows obscured by angle",
+                    "askReason": "Không rõ góc khuỷu tay để phân biệt plank và push-up.",
+                    "provider": "openai_vision",
+                    "model": "gpt-4.1-mini-2025-04-14",
+                    "promptVersion": "open-exercise-llm-vision-v2",
+                    "schemaVersion": "exercise_image_vision_classification_v2",
+                    "resultSource": "PROVIDER",
+                    "imageSha256": sha_val,
+                    "_telemetry": {
+                        "vision_calls": 1,
+                        "vision_attempts": 1,
+                        "model_calls": 1,
+                        "provider_attempts": 1,
+                        "retry_count": 0,
+                    },
+                },
+                sourceRefs=[f"exercise_image:{media_id}"],
+            ), [], None
+
+    step_n = {"n": 0}
+
+    def ask_handler(request: httpx.Request) -> httpx.Response:
+        step_n["n"] += 1
+        if step_n["n"] == 1:
+            return httpx.Response(200, json={"choices": [{"message": {
+                "role": "assistant",
+                "tool_calls": [{"id": "tc_ask", "type": "function", "function": {
+                    "name": "recognize_exercise_image",
+                    "arguments": json.dumps({"mediaId": str(media_id)}),
+                }}],
+            }}]})
+        return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": json.dumps({
+            "resultType": "CLARIFICATION_REQUIRED",
+            "answerBasis": "NONE",
+            "answer": "",
+            "clarificationQuestion": "Ảnh hơi khuất góc khuỷu tay, bạn chụp rõ hơn giúp mình nhé.",
+            "citedChunkKeys": [],
+            "limitations": [],
+            "missingData": [],
+        })}}]})
+
+    binding = AgentRunBinding(
+        runId=uuid4(),
+        correlationId=uuid4(),
+        actorId=uuid4(),
+        actorRole="STUDENT",
+        attachedMediaId=media_id,
+        allowedActions=["recognize_exercise_image", "search_knowledge"],
+        recentRecognitions=[
+            RecognitionContextRef(
+                recognitionId=uuid4(),
+                mediaId=media_id,
+                decision="SUPPORTED",
+                predictedLabel="Squat",
+                observedExercise="Barbell back squat",
+            )
+        ],
+    )
+    res = asyncio.run(
+        BoundedAgentRunner(
+            model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(ask_handler)),
+            tool_gateway=AskGateway(),
+        ).run(AgentTurnRequest(binding=binding, message="Đây là bài gì?"))
+    )
+    assert res.resultType == "CLARIFICATION_REQUIRED"
+    assert res.recognition is not None
+    assert res.recognition.decision == "ASK"
+    assert res.recognition.predictedLabel is None
+    assert res.recognition.askReason == "Không rõ góc khuỷu tay để phân biệt plank và push-up."
+    assert res.recognition.promptVersion == "open-exercise-llm-vision-v2"
+    assert res.recognition.schemaVersion == "exercise_image_vision_classification_v2"
+    assert res.recognition.resultSource == "PROVIDER"
+    assert res.recognition.imageSha256 == sha_val
+
+
+
 

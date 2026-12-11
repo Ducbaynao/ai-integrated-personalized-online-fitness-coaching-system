@@ -7,6 +7,7 @@ import com.fitnesscoaching.platform.modules.user.application.model.UserCapabilit
 import com.fitnesscoaching.platform.modules.user.application.model.UserSettingsView;
 import com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserPermissionQuery;
+import com.fitnesscoaching.platform.modules.user.application.port.in.UserTimePreferencesQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.out.CoachingAuthorityQuery;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -20,7 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Component
-public class CurrentUserReadAdapter implements CurrentUserQuery {
+public class CurrentUserReadAdapter implements CurrentUserQuery, UserTimePreferencesQuery {
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
@@ -37,6 +38,23 @@ public class CurrentUserReadAdapter implements CurrentUserQuery {
         this.objectMapper = objectMapper;
         this.coachingAuthorityQuery = coachingAuthorityQuery;
         this.permissionQuery = permissionQuery;
+    }
+
+    @Override
+    public Optional<TimePreferences> findTimePreferencesById(UUID userId) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        List<TimePreferences> rows = jdbcTemplate.query("""
+                SELECT u.timezone, COALESCE(us.week_starts_on, 1) AS week_starts_on
+                FROM fitness.users u
+                LEFT JOIN fitness.user_settings us ON us.user_id = u.id
+                WHERE u.id = ?
+                """, (rs, rowNum) -> new TimePreferences(
+                rs.getString("timezone"),
+                rs.getInt("week_starts_on")
+        ), userId);
+        return rows.stream().findFirst();
     }
 
     @Override

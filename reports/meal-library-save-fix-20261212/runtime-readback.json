@@ -1,0 +1,36 @@
+{
+  "backendHealth": "UP",
+  "metroStatus": "packager-status:running",
+  "expoUrl": "exp://192.168.1.9:8081",
+  "mobileApiUrl": "http://192.168.1.9:8080/api/v1",
+  "bundleContainsCorrectApi": true,
+  "bundleContainsUnifiedLibrary": true,
+  "savedReferences": [
+    {
+      "id": "25043c94-e9bb-4982-ad1f-cb9c0291d78e",
+      "sourceDraftId": "c78ee25b-1254-44b3-b270-25366e4244db",
+      "sourceDraftRevision": 2,
+      "validationStatus": "UNVERIFIED",
+      "fullyValidated": false,
+      "ownerMatches": true,
+      "draftStatus": "MEAL_PLAN_SAVED",
+      "daysCount": 3,
+      "crossUserDetailHttp": 404,
+      "savedDaysMatchDraft": true
+    },
+    {
+      "id": "89701cfd-1b55-44ba-a968-63f46cdbaba3",
+      "sourceDraftId": "bda1993e-2346-4a76-882d-16a4049ba597",
+      "sourceDraftRevision": 2,
+      "validationStatus": "UNVERIFIED",
+      "fullyValidated": false,
+      "ownerMatches": true,
+      "draftStatus": "MEAL_PLAN_SAVED",
+      "daysCount": 3,
+      "crossUserDetailHttp": 404,
+      "savedDaysMatchDraft": true
+    }
+  ],
+  "providerCalls": 0,
+  "deviceUi": "NOT RUN"
+}

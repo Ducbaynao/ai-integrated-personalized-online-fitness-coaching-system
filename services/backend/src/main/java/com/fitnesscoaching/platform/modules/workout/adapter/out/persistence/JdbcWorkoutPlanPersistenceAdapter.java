@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.workout.adapter.out.persistence;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutPlanPersistencePort;
 import com.fitnesscoaching.platform.modules.workout.domain.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -40,9 +41,10 @@ public class JdbcWorkoutPlanPersistenceAdapter implements WorkoutPlanPersistence
     }
 
     @Override public void lockStudentAndActor(UUID studentId, UUID actorId) {
-        jdbc.query("SELECT user_id FROM fitness.student_profiles WHERE user_id=? FOR NO KEY UPDATE",
-                rs -> { while (rs.next()) {} }, studentId);
-        jdbc.query("SELECT id FROM fitness.users WHERE id=? FOR SHARE", rs -> { while (rs.next()) {} }, actorId);
+        jdbc.queryForList("SELECT id FROM fitness.users WHERE id=? FOR SHARE", UUID.class, actorId);
+        jdbc.queryForList("SELECT user_id FROM fitness.student_profiles WHERE user_id=? FOR NO KEY UPDATE",
+                UUID.class, studentId);
+        SubjectSourceLock.lockStudentSources(jdbc, studentId);
     }
 
     @Override public Optional<Receipt> lockReceipt(UUID actorId, String key) {

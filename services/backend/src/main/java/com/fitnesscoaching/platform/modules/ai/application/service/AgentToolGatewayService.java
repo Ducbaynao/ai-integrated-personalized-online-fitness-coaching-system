@@ -79,6 +79,7 @@ public class AgentToolGatewayService {
     private final Clock clock;
     private final boolean proposalsEnabled;
     private final boolean exerciseImageEnabled;
+    private final boolean inbodyExtractEnabled;
 
     @org.springframework.beans.factory.annotation.Autowired
     public AgentToolGatewayService(
@@ -95,7 +96,8 @@ public class AgentToolGatewayService {
             org.springframework.jdbc.core.JdbcTemplate jdbcTemplate,
             Clock clock,
             @Value("${ai.agent.proposals-enabled:false}") boolean proposalsEnabled,
-            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled
+            @Value("${ai.exercise-image.enabled:false}") boolean exerciseImageEnabled,
+            @Value("${ai.workflow.inbody-extract-enabled:false}") boolean inbodyExtractEnabled
     ) {
         this.aiRunRepository = aiRunRepository;
         this.aiRunF01UseCaseProvider = aiRunF01UseCaseProvider;
@@ -111,6 +113,29 @@ public class AgentToolGatewayService {
         this.clock = clock != null ? clock : Clock.systemUTC();
         this.proposalsEnabled = proposalsEnabled;
         this.exerciseImageEnabled = exerciseImageEnabled;
+        this.inbodyExtractEnabled = inbodyExtractEnabled;
+    }
+
+    public AgentToolGatewayService(
+            AiRunRepository aiRunRepository,
+            ObjectProvider<AiRunF01UseCase> aiRunF01UseCaseProvider,
+            ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
+            ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
+            ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider,
+            ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarProvider,
+            ObjectProvider<CurrentUserQuery> currentUserQueryProvider,
+            ObjectProvider<AiWorkoutAdjustmentUseCase> workoutAdjustmentUseCaseProvider,
+            ObjectProvider<AiWorkoutRescheduleUseCase> workoutRescheduleUseCaseProvider,
+            ObjectProvider<ExerciseImageMediaPort> exerciseImageMediaPortProvider,
+            org.springframework.jdbc.core.JdbcTemplate jdbcTemplate,
+            Clock clock,
+            boolean proposalsEnabled,
+            boolean exerciseImageEnabled
+    ) {
+        this(aiRunRepository, aiRunF01UseCaseProvider, coachingAuthorityQueryProvider,
+                workoutPlanQueryProvider, progressEngineQueryProvider, scheduleCalendarProvider,
+                currentUserQueryProvider, workoutAdjustmentUseCaseProvider, workoutRescheduleUseCaseProvider,
+                exerciseImageMediaPortProvider, jdbcTemplate, clock, proposalsEnabled, exerciseImageEnabled, false);
     }
 
     public AgentToolGatewayService(
@@ -499,9 +524,20 @@ public class AgentToolGatewayService {
         if (!exerciseImageEnabled) {
             throw new AiRunAccessDeniedException("Exercise image recognition feature is disabled.");
         }
+        return loadBoundAiImageBytes(input, ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE);
+    }
+
+    public AuthorizedMediaBytes getInbodyImageBytes(ToolCallInput input) {
+        if (!inbodyExtractEnabled) {
+            throw new AiRunAccessDeniedException("InBody image extraction feature is disabled.");
+        }
+        return loadBoundAiImageBytes(input, ExerciseImageMediaPort.PURPOSE_AI_INBODY_IMAGE);
+    }
+
+    private AuthorizedMediaBytes loadBoundAiImageBytes(ToolCallInput input, String expectedPurpose) {
         UUID subjectId = verifyRunAndResolveSubject(input);
         if (!input.actorId().equals(subjectId)) {
-            throw new AiRunAccessDeniedException("Exercise image access is restricted to Student-own requests.");
+            throw new AiRunAccessDeniedException("AI image access is restricted to Student-own requests.");
         }
         UUID mediaId = uuidArg(input.arguments(), "mediaId");
         if (mediaId == null) {
@@ -519,12 +555,12 @@ public class AgentToolGatewayService {
         }
         ExerciseImageMediaPort mediaPort = exerciseImageMediaPortProvider.getIfAvailable();
         if (mediaPort == null) {
-            throw new AiRunAccessDeniedException("Exercise image media service is unavailable.");
+            throw new AiRunAccessDeniedException("AI image media service is unavailable.");
         }
         return mediaPort.loadCleanOwnedMediaBytes(
                 mediaId,
                 input.actorId(),
-                ExerciseImageMediaPort.PURPOSE_AI_EXERCISE_IMAGE,
+                expectedPurpose,
                 10 * 1024 * 1024
         );
     }

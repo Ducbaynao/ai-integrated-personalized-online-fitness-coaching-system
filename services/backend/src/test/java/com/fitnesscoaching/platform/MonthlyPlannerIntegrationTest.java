@@ -1,5 +1,7 @@
 package com.fitnesscoaching.platform;
 
+import com.fitnesscoaching.platform.modules.audit.AuditRecord;
+import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
 import com.fitnesscoaching.platform.modules.user.application.model.CurrentUserView;
@@ -37,6 +39,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import java.time.*;
@@ -57,6 +60,7 @@ class MonthlyPlannerIntegrationTest {
     WorkoutScheduleChangeUseCase changes;
     WorkoutScheduleCalendarReadPort calendar;
     ExerciseCatalogUseCase exerciseCatalog;
+    AuditService audit;
     MonthlyPlannerService service;
     UUID actor;
     static Day day(String title) { return new Day(title,"",List.of(),List.of(new Meal("Bữa sáng","","07:00",""))); }
@@ -68,7 +72,11 @@ class MonthlyPlannerIntegrationTest {
         jdbc.execute("CREATE TABLE fitness.users(id uuid PRIMARY KEY)");
         jdbc.execute("CREATE TABLE fitness.student_profiles(user_id uuid PRIMARY KEY REFERENCES fitness.users(id))");
         jdbc.execute("CREATE TABLE fitness.workout_plan_versions(created_by uuid,locked_at timestamptz,change_summary text)");
-        try (var connection = source.getConnection()) { ScriptUtils.executeSqlScript(connection,new ClassPathResource("db/migration/V78__monthly_planner_library.sql")); }
+        try (var connection = source.getConnection()) {
+            ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V78__monthly_planner_library.sql"));
+            ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V87__monthly_planner_dated_range.sql"));
+            ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V91__monthly_planner_active_selection.sql"));
+        }
     }
     @AfterAll static void stop() { postgres.stop(); }
     @BeforeEach void setup() {
@@ -76,9 +84,10 @@ class MonthlyPlannerIntegrationTest {
         users = mock(CurrentUserQuery.class); contexts = mock(CurrentCoachingContextQuery.class);
         changes = mock(WorkoutScheduleChangeUseCase.class); calendar = mock(WorkoutScheduleCalendarReadPort.class);
         exerciseCatalog = mock(ExerciseCatalogUseCase.class);
+        audit = mock(AuditService.class);
         when(contexts.findEffectiveContext(any(),anyBoolean())).thenReturn(Optional.empty());
         when(calendar.findStudentWindow(any(),any(),any(),anyInt(),anyInt())).thenReturn(new WorkoutScheduleCalendarReadPort.Page(List.of(),0));
-        service = new MonthlyPlannerService(jdbc,new ObjectMapper(),users,contexts,Clock.fixed(Instant.parse("2026-12-04T08:00:00Z"),ZoneOffset.UTC),mock(WorkoutPlanPersistencePort.class),calendar,changes,exerciseCatalog);
+        service = new MonthlyPlannerService(jdbc,new ObjectMapper(),users,contexts,Clock.fixed(Instant.parse("2026-12-04T08:00:00Z"),ZoneOffset.UTC),mock(WorkoutPlanPersistencePort.class),calendar,changes,exerciseCatalog,90,audit);
         actor = account();
     }
     @Test void crossMonthMoveAndReplayAreAtomicAndKeepDay31AndItemData() {
@@ -360,5 +369,440 @@ class MonthlyPlannerIntegrationTest {
         assertThat(day1.meals()).hasSize(3);
         assertThat(day1.meals().getFirst().food()).isEqualTo("Phở");
         assertThat(day1.meals().getFirst().time()).isEqualTo("07:30");
+    }
+
+    @Test void datedRangeStorageSupportsDay31CrossYearAndBlocksLegacyDowngradeAndApply() throws Exception {
+        UUID datedId = UUID.randomUUID();
+        UUID catalogId = UUID.randomUUID();
+        when(exerciseCatalog.getDetail(catalogId)).thenReturn(null);
+
+        Map<String, Day> datedDays = Map.of(
+                "2026-12-31", new Day("Cuối năm", "", List.of(
+                        new Exercise(catalogId.toString(), "Squat", "4", "reps", "8", "60", "18:00", "CATALOG", "item-1", 0)
+                ), List.of()),
+                "2027-01-01", new Day("Đầu năm", "", List.of(
+                        new Exercise("", "Plank", "3", "seconds", "45", "", "08:00", "CUSTOM", "item-2", 0)
+                ), List.of())
+        );
+
+        Template saved = write(() -> service.saveTemplate(actor, datedId, new SaveTemplate(
+                "Giáo án qua năm",
+                0,
+                datedDays,
+                "dated-save-1",
+                2,
+                "DATED_RANGE",
+                LocalDate.of(2026, 12, 25),
+                LocalDate.of(2027, 1, 5),
+                "Asia/Ho_Chi_Minh",
+                Map.of("origin", "AI_WORKFLOW")
+        )));
+        assertThat(saved.schemaVersion()).isEqualTo(2);
+        assertThat(saved.templateKind()).isEqualTo("DATED_RANGE");
+        assertThat(saved.startDate()).isEqualTo(LocalDate.of(2026, 12, 25));
+        assertThat(saved.endExclusive()).isEqualTo(LocalDate.of(2027, 1, 5));
+        assertThat(saved.days()).containsKeys("2026-12-31", "2027-01-01");
+
+        // Legacy GET /templates (includeDated=false) excludes DATED_RANGE
+        assertThat(service.templates(actor)).noneMatch(t -> t.id().equals(datedId));
+        assertThat(service.templates(actor, true)).anyMatch(t -> t.id().equals(datedId));
+
+        // Legacy client PUT cannot overwrite/downgrade DATED_RANGE
+        assertThatThrownBy(() -> write(() -> service.saveTemplate(actor, datedId, new SaveTemplate(
+                "Legacy overwrite", 1, Map.of("1", day("A")), "legacy-downgrade"))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+
+        // DATED_RANGE editor update (omitting sourceMetadata) renames/moves days & preserves existing sourceMetadata
+        Template editedDated = write(() -> service.saveTemplate(actor, datedId, new SaveTemplate(
+                "Giáo án qua năm (đã sửa)",
+                1,
+                Map.of(
+                        "2026-12-31", new Day("", "", List.of(), List.of()),
+                        "2027-01-01", new Day("Ngày 01/01", "", List.of(
+                                new Exercise(catalogId.toString(), "Goblet Squat", "4", "reps", "10", "16", "18:30", "CATALOG",
+                                        "ex-move-1", 0, null, "Dumbbell", "KG", null, 90, null, Map.of("sets", "USER_DECLARED"))),
+                                List.of())
+                ),
+                "dated-edit-1",
+                2,
+                "DATED_RANGE",
+                LocalDate.of(2026, 12, 25),
+                LocalDate.of(2027, 1, 5),
+                "Asia/Ho_Chi_Minh",
+                null
+        )));
+        assertThat(editedDated.version()).isEqualTo(2);
+        assertThat(editedDated.name()).isEqualTo("Giáo án qua năm (đã sửa)");
+        assertThat(editedDated.sourceMetadata()).containsEntry("origin", "AI_WORKFLOW");
+        assertThat(editedDated.days().get("2027-01-01").exercises().getFirst().restSeconds()).isEqualTo(90);
+
+        // Apply on DATED_RANGE succeeds across year boundary (2026-12-25..2027-01-04) and records single active selection
+        assertThat(service.activeSelection(actor).active()).isFalse();
+        var applyDated = write(() -> service.apply(actor, datedId,
+                new Apply(0, editedDated.version(), "2026-12", "Asia/Ho_Chi_Minh", "apply-dated-1",
+                        0L, Map.of("2026-12", 0L, "2027-01", 0L))));
+        assertThat(applyDated.activeSelection()).isNotNull();
+        assertThat(applyDated.activeSelection().active()).isTrue();
+        assertThat(applyDated.activeSelection().templateId()).isEqualTo(datedId);
+        assertThat(applyDated.activeSelection().syncStatus()).isEqualTo("IN_SYNC");
+        assertThat(applyDated.appliedMonths()).hasSize(2);
+        assertThat(service.month(actor, "2026-12").days()).doesNotContainKey("31");
+        assertThat(service.month(actor, "2027-01").days().get("1").exercises().getFirst().restSeconds()).isEqualTo(90);
+        assertThat(service.activeSelection(actor).templateId()).isEqualTo(datedId);
+        verify(audit).recordAudit(any(AuditRecord.class));
+
+        // Out-of-range key and exceeding max days cap are rejected
+        assertThatThrownBy(() -> write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Out of range", 0,
+                Map.of("2027-01-10", day("Outside")),
+                "dated-oor", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 5), "Asia/Ho_Chi_Minh", null))))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Too long", 0,
+                Map.of(),
+                "dated-cap", 2, "DATED_RANGE",
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 1), "Asia/Ho_Chi_Minh", null))))
+                .isInstanceOf(ResponseStatusException.class);
+
+        // MVC endpoint compatibility: default excludes DATED_RANGE, includeDated=true includes it
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new MonthlyPlannerController(service))
+                .setControllerAdvice(new MonthlyPlannerErrorAdvice())
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(JsonMapper.builder()
+                        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()))
+                .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
+                    @Override public boolean supportsParameter(MethodParameter p) { return p.getParameterType().equals(Jwt.class); }
+                    @Override public Object resolveArgument(MethodParameter p, ModelAndViewContainer m, NativeWebRequest w, WebDataBinderFactory f) {
+                        return Jwt.withTokenValue("test").header("alg", "none").subject(actor.toString()).build();
+                    }
+                }).build();
+        mvc.perform(get("/api/v1/planner/templates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mvc.perform(get("/api/v1/planner/templates").param("includeDated", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id", org.hamcrest.Matchers.is(datedId.toString())))
+                .andExpect(jsonPath("$[0].templateKind", org.hamcrest.Matchers.is("DATED_RANGE")));
+
+        // LEGACY_30_DAY cannot be overwritten into DATED_RANGE (409 CONFLICT)
+        Template legacyTpl = template(Map.of("1", day("Push up")));
+        assertThatThrownBy(() -> write(() -> service.saveTemplate(actor, legacyTpl.id(), new SaveTemplate(
+                "Upgrade fail", legacyTpl.version(), Map.of("2026-12-25", day("Push up")),
+                "legacy-upgrade-fail", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 5), "Asia/Ho_Chi_Minh", null))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+    }
+
+    @Test void switchingDatedTemplatesReplacesRangeClearsRestDaysPreservesOutsideAndSupersedesOnlyOnce() throws Exception {
+        UUID catId = UUID.randomUUID();
+        UUID varId = UUID.randomUUID();
+        when(exerciseCatalog.getDetail(catId)).thenReturn(null);
+
+        // Seed days outside [2026-12-25, 2027-01-04) that MUST survive Apply A and Apply B
+        write(() -> service.saveMonth(actor, "2026-12", new SaveMonth(0, Map.of("10", day("Ngoài phạm vi trước")), "seed-dec-10")));
+        write(() -> service.saveMonth(actor, "2027-01", new SaveMonth(0, Map.of("10", day("Ngoài phạm vi sau")), "seed-jan-10")));
+
+        // Save template A & template B in library (saving does NOT apply)
+        Template tplA = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Giáo án A", 0,
+                Map.of(
+                        "2026-12-25", new Day("Ngày 25 A", "", List.of(
+                                new Exercise(catId.toString(), "Squat", "4", "reps", "8", "80", "07:00", "CATALOG", "a-1", 0)
+                        ), List.of()),
+                        "2026-12-31", new Day("Ngày 31 A", "", List.of(
+                                new Exercise("", "Burpee", "3", "reps", "15", "", "08:00", "CUSTOM", "a-2", 0)
+                        ), List.of()),
+                        "2027-01-01", new Day("Ngày 01 A", "", List.of(
+                                new Exercise("", "Plank cũ A", "3", "seconds", "60", "", "09:00", "CUSTOM", "a-3", 0)
+                        ), List.of())
+                ),
+                "save-a", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 4), "Asia/Ho_Chi_Minh", null)));
+
+        Template tplB = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Giáo án B", 0,
+                Map.of(
+                        "2026-12-25", new Day("Ngày 25 B", "", List.of(
+                                new Exercise("", "Lat pulldown", "4", "reps", "12", "45", "18:00", "CUSTOM", "b-custom", 0,
+                                        null, "Wide Grip", "kg", "RIR 2", 90, "Giữ lưng thẳng", Map.of("sets", "USER_DECLARED")),
+                                new Exercise(catId.toString(), "Bulgarian Split Squat", "3", "reps", "10", "20", "18:30", "CATALOG", "b-cat", 1,
+                                        varId.toString(), "DB Rear-Foot Elevated", "kg", null, 75, "Chậm nhịp hạ", Map.of("load", "RECENT_HISTORY"))
+                        ), List.of(new Meal("Bữa tối", "Cơm ức gà", "19:30", "620", "b-meal", 2)))
+                        // 2026-12-31 and 2027-01-01 are intentional rest/empty days in B!
+                ),
+                "save-b", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 4), "Asia/Ho_Chi_Minh", null)));
+
+        assertThat(service.activeSelection(actor).active()).isFalse();
+        assertThat(service.month(actor, "2026-12").days()).containsOnlyKeys("10");
+
+        // Apply A -> active selection is A, calendar matches A
+        MonthlyPlannerService.Month appliedA = write(() -> service.apply(actor, tplA.id(),
+                new Apply(1, tplA.version(), "2026-12", "Asia/Ho_Chi_Minh", "cmd-apply-a",
+                        0L, Map.of("2026-12", 1L, "2027-01", 1L))));
+        assertThat(appliedA.activeSelection().templateId()).isEqualTo(tplA.id());
+        assertThat(service.month(actor, "2026-12").days()).containsKeys("10", "25", "31");
+        assertThat(service.month(actor, "2027-01").days()).containsKeys("1", "10");
+
+        // Apply B -> ONLY B is ACTIVE, A is SUPERSEDED, rest days (Dec 31 & Jan 01) cleared, outside (Dec 10 & Jan 10) intact
+        MonthlyPlannerService.Month appliedB = write(() -> service.apply(actor, tplB.id(),
+                new Apply(2, tplB.version(), "2026-12", "Asia/Ho_Chi_Minh", "cmd-apply-b",
+                        1L, Map.of("2026-12", 2L, "2027-01", 2L))));
+        assertThat(appliedB.activeSelection().templateId()).isEqualTo(tplB.id());
+        assertThat(appliedB.activeSelection().selectionVersion()).isEqualTo(2L);
+        assertThat(appliedB.activeSelection().syncStatus()).isEqualTo("IN_SYNC");
+
+        Integer activeCount = jdbc.queryForObject(
+                "SELECT count(*) FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE'",
+                Integer.class, actor);
+        Integer supersededCount = jdbc.queryForObject(
+                "SELECT count(*) FROM fitness.monthly_planner_selections WHERE student_id=? AND status='SUPERSEDED'",
+                Integer.class, actor);
+        assertThat(activeCount).isEqualTo(1);
+        assertThat(supersededCount).isEqualTo(1);
+
+        // Verify full parameter preservation on 2026-12-25 & rest day cleanup & outside range preservation
+        MonthlyPlannerService.Month decRead = service.month(actor, "2026-12");
+        assertThat(decRead.days()).containsOnlyKeys("10", "25");
+        assertThat(decRead.days().get("10").title()).isEqualTo("Ngoài phạm vi trước");
+        assertThat(decRead.replacedDays()).containsExactly("25", "26", "27", "28", "29", "30", "31");
+        Day dec25 = decRead.days().get("25");
+        assertThat(dec25.exercises()).hasSize(2);
+        Exercise customEx = dec25.exercises().get(0);
+        assertThat(customEx.source()).isEqualTo("CUSTOM");
+        assertThat(customEx.name()).isEqualTo("Lat pulldown");
+        assertThat(customEx.variantLabel()).isEqualTo("Wide Grip");
+        assertThat(customEx.sets()).isEqualTo("4");
+        assertThat(customEx.count()).isEqualTo("12");
+        assertThat(customEx.load()).isEqualTo("45");
+        assertThat(customEx.loadUnit()).isEqualTo("kg");
+        assertThat(customEx.loadGuidance()).isEqualTo("RIR 2");
+        assertThat(customEx.restSeconds()).isEqualTo(90);
+        assertThat(customEx.notes()).isEqualTo("Giữ lưng thẳng");
+        assertThat(customEx.time()).isEqualTo("18:00");
+        assertThat(customEx.parameterSources()).containsEntry("sets", "USER_DECLARED");
+        Exercise catEx = dec25.exercises().get(1);
+        assertThat(catEx.source()).isEqualTo("CATALOG");
+        assertThat(catEx.catalogVariationId()).isEqualTo(varId.toString());
+        assertThat(catEx.variantLabel()).isEqualTo("DB Rear-Foot Elevated");
+        assertThat(dec25.meals()).hasSize(1);
+        assertThat(dec25.meals().getFirst().food()).isEqualTo("Cơm ức gà");
+        assertThat(dec25.meals().getFirst().kcal()).isEqualTo("620");
+
+        MonthlyPlannerService.Month janRead = service.month(actor, "2027-01");
+        assertThat(janRead.days()).containsOnlyKeys("10");
+        assertThat(janRead.days().get("10").title()).isEqualTo("Ngoài phạm vi sau");
+        assertThat(janRead.replacedDays()).containsExactly("1", "2", "3");
+
+        // Replay / double-tap returns identical result without creating selection v3
+        MonthlyPlannerService.Month replayedB = write(() -> service.apply(actor, tplB.id(),
+                new Apply(2, tplB.version(), "2026-12", "Asia/Ho_Chi_Minh", "cmd-apply-b",
+                        1L, Map.of("2026-12", 2L, "2027-01", 2L))));
+        assertThat(replayedB).isEqualTo(appliedB);
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM fitness.monthly_planner_selections WHERE student_id=?",
+                Integer.class, actor)).isEqualTo(2);
+
+        // Editing template B in library does NOT alter current calendar; activeSelection reports TEMPLATE_UPDATED
+        Template editedB = write(() -> service.saveTemplate(actor, tplB.id(), new SaveTemplate(
+                "Giáo án B v2", tplB.version(),
+                Map.of("2026-12-26", day("Ngày 26 mới")),
+                "edit-b-v2", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 4), "Asia/Ho_Chi_Minh", null)));
+        assertThat(editedB.version()).isEqualTo(2L);
+        assertThat(service.month(actor, "2026-12").days()).containsOnlyKeys("10", "25");
+        var afterTplEdit = service.activeSelection(actor);
+        assertThat(afterTplEdit.templateVersion()).isEqualTo(1L);
+        assertThat(afterTplEdit.currentTemplateVersion()).isEqualTo(2L);
+        assertThat(afterTplEdit.templateModifiedAfterApply()).isTrue();
+        assertThat(afterTplEdit.calendarModifiedAfterApply()).isFalse();
+        assertThat(afterTplEdit.syncStatus()).isEqualTo("TEMPLATE_UPDATED");
+
+        // Editing calendar OUTSIDE range (Dec 10) keeps calendarModifiedAfterApply=false; editing INSIDE range (Dec 27) sets OUT_OF_SYNC
+        MonthlyPlannerService.Month decAfterOutsideEdit = write(() -> service.saveMonth(actor, "2026-12",
+                new SaveMonth(decRead.version(), Map.of("10", day("Ngoài phạm vi sửa"), "25", dec25), "edit-outside")));
+        assertThat(service.activeSelection(actor).calendarModifiedAfterApply()).isFalse();
+        assertThat(service.activeSelection(actor).syncStatus()).isEqualTo("TEMPLATE_UPDATED");
+
+        write(() -> service.saveMonth(actor, "2026-12",
+                new SaveMonth(decAfterOutsideEdit.version(), Map.of("10", day("Ngoài phạm vi sửa"), "25", dec25, "27", day("Sửa tay trong range")), "edit-inside")));
+        var afterCalEdit = service.activeSelection(actor);
+        assertThat(afterCalEdit.calendarModifiedAfterApply()).isTrue();
+        assertThat(afterCalEdit.syncStatus()).isEqualTo("OUT_OF_SYNC");
+
+        // MVC GET /active-selection & POST /apply endpoint
+        MockMvc mvc = mvc();
+        mvc.perform(get("/api/v1/planner/active-selection"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.templateId").value(tplB.id().toString()))
+                .andExpect(jsonPath("$.syncStatus").value("OUT_OF_SYNC"));
+    }
+
+    @Test void datedRangeApplySupportsLeapFeb29NonLeapFeb28AndDay31WithoutShifting() {
+        // 1) Non-leap Feb 28 + Jan 31 (with clock fixed at 2026-12-04, Jan 31..Mar 03 2027 is in future)
+        Template nonLeap = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Jan31 & Feb28 2027", 0,
+                Map.of(
+                        "2027-01-31", day("Ngày 31/01"),
+                        "2027-02-28", day("Ngày 28/02")
+                ),
+                "save-non-leap", 2, "DATED_RANGE",
+                LocalDate.of(2027, 1, 31), LocalDate.of(2027, 3, 1), "Asia/Ho_Chi_Minh", null)));
+        MonthlyPlannerService.Month appliedNonLeap = write(() -> service.apply(actor, nonLeap.id(),
+                new Apply(0, nonLeap.version(), "2027-01", "Asia/Ho_Chi_Minh", "apply-non-leap",
+                        0L, Map.of("2027-01", 0L, "2027-02", 0L))));
+        assertThat(appliedNonLeap.appliedMonths()).hasSize(2);
+        assertThat(service.month(actor, "2027-01").days()).containsOnlyKeys("31");
+        assertThat(service.month(actor, "2027-02").days()).containsOnlyKeys("28");
+        assertThat(service.month(actor, "2027-03").days()).isEmpty();
+
+        // 2) Leap year Feb 29 (2028-02-26..2028-03-03)
+        Template leap = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Leap Feb29 2028", 0,
+                Map.of(
+                        "2028-02-29", day("Ngày nhuận 29/02"),
+                        "2028-03-01", day("Ngày 01/03")
+                ),
+                "save-leap", 2, "DATED_RANGE",
+                LocalDate.of(2028, 2, 26), LocalDate.of(2028, 3, 3), "Asia/Ho_Chi_Minh", null)));
+        MonthlyPlannerService.Month appliedLeap = write(() -> service.apply(actor, leap.id(),
+                new Apply(0, leap.version(), "2028-02", "Asia/Ho_Chi_Minh", "apply-leap",
+                        1L, Map.of("2028-02", 0L, "2028-03", 0L))));
+        assertThat(appliedLeap.appliedMonths()).hasSize(2);
+        assertThat(service.month(actor, "2028-02").days()).containsOnlyKeys("29");
+        assertThat(service.month(actor, "2028-03").days()).containsOnlyKeys("1");
+    }
+
+    @Test void concurrentDatedAppliesAndMidTransactionFailureNeverLeaveSplitActiveOrPartialCalendar() throws Exception {
+        Template tplA = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Race A", 0, Map.of("2026-12-25", day("A25"), "2027-01-02", day("A02")),
+                "race-save-a", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 4), "Asia/Ho_Chi_Minh", null)));
+        Template tplB = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Race B", 0, Map.of("2026-12-26", day("B26"), "2027-01-03", day("B03")),
+                "race-save-b", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 4), "Asia/Ho_Chi_Minh", null)));
+
+        // Concurrent race between A and B at same expectedSelectionVersion=0
+        var executor = Executors.newFixedThreadPool(2);
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        try {
+            Future<UUID> f1 = executor.submit(() -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                try {
+                    return write(() -> service.apply(actor, tplA.id(),
+                            new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "race-a",
+                                    0L, Map.of("2026-12", 0L, "2027-01", 0L)))).activeSelection().templateId();
+                } catch (ResponseStatusException conflict) { return null; }
+            });
+            Future<UUID> f2 = executor.submit(() -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                try {
+                    return write(() -> service.apply(actor, tplB.id(),
+                            new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "race-b",
+                                    0L, Map.of("2026-12", 0L, "2027-01", 0L)))).activeSelection().templateId();
+                } catch (ResponseStatusException conflict) { return null; }
+            });
+            UUID w1 = f1.get(20, TimeUnit.SECONDS);
+            UUID w2 = f2.get(20, TimeUnit.SECONDS);
+            assertThat(List.of(w1 == null ? "" : w1.toString(), w2 == null ? "" : w2.toString())
+                    .stream().filter(s -> !s.isEmpty()).count()).isEqualTo(1);
+        } finally {
+            executor.shutdownNow();
+        }
+        var activeAfterRace = service.activeSelection(actor);
+        assertThat(activeAfterRace.active()).isTrue();
+        assertThat(activeAfterRace.calendarModifiedAfterApply()).isFalse();
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE'",
+                Integer.class, actor)).isEqualTo(1);
+
+        // Mid-transaction failure when cancelling an occurrence rolls back selection and month writes
+        UUID priorWinner = activeAfterRace.templateId();
+        UUID occId = UUID.randomUUID();
+        when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
+                new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
+                        occId, 1L, actor, "SCHEDULED",
+                        Instant.parse("2026-12-28T03:00:00Z"), Instant.parse("2026-12-28T03:00:00Z"),
+                        null, null, Instant.parse("2026-12-28T04:00:00Z"),
+                        "Asia/Ho_Chi_Minh", "2026-12-28T10:00", "2026-12-28T11:00", "+07:00", "+07:00",
+                        null, null, null, "SELF_ALLOWED", false
+                )), 1L));
+        doThrow(new com.fitnesscoaching.platform.modules.workout.domain.WorkoutScheduleFailure("WORKOUT_SCHEDULE_APPOINTMENT_LINKED", 409))
+                .when(changes).cancel(any());
+
+        UUID loser = priorWinner.equals(tplA.id()) ? tplB.id() : tplA.id();
+        long decVersionBefore = service.month(actor, "2026-12").version();
+        long janVersionBefore = service.month(actor, "2027-01").version();
+        assertThatThrownBy(() -> write(() -> service.apply(actor, loser,
+                new Apply(decVersionBefore, 1, "2026-12", "Asia/Ho_Chi_Minh", "fail-mid-tx",
+                        activeAfterRace.selectionVersion(),
+                        Map.of("2026-12", decVersionBefore, "2027-01", janVersionBefore)))))
+                .isInstanceOf(com.fitnesscoaching.platform.modules.workout.domain.WorkoutScheduleFailure.class);
+
+        // State must remain 100% priorWinner & untouched months & no receipt for failed command
+        assertThat(service.activeSelection(actor).templateId()).isEqualTo(priorWinner);
+        assertThat(service.month(actor, "2026-12").version()).isEqualTo(decVersionBefore);
+        assertThat(service.month(actor, "2027-01").version()).isEqualTo(janVersionBefore);
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM fitness.monthly_planner_receipts WHERE actor_id=? AND command_key=?",
+                Integer.class, actor, "fail-mid-tx")).isZero();
+    }
+
+    @Test void datedRangeRejectsPastDatesExecutedOccurrencesAndRevokedOrCrossUserAuthority() {
+        // Past startDate (2026-12-01 < clock 2026-12-04) rejected cleanly
+        Template pastTpl = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Past Range", 0, Map.of("2026-12-01", day("Quá khứ")),
+                "save-past", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10), "Asia/Ho_Chi_Minh", null)));
+        assertThatThrownBy(() -> write(() -> service.apply(actor, pastTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-past", 0L, Map.of("2026-12", 0L)))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+
+        // Future template blocked when an occurrence in range already has executionStartedAt != null / COMPLETED
+        Template futureTpl = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
+                "Future Range", 0, Map.of("2026-12-20", day("Ngày 20")),
+                "save-future", 2, "DATED_RANGE",
+                LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 22), "Asia/Ho_Chi_Minh", null)));
+        when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
+                new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
+                        UUID.randomUUID(), 1L, actor, "COMPLETED",
+                        Instant.parse("2026-12-20T03:00:00Z"), Instant.parse("2026-12-20T03:00:00Z"),
+                        null, null, Instant.parse("2026-12-20T04:00:00Z"),
+                        "Asia/Ho_Chi_Minh", "2026-12-20T10:00", "2026-12-20T11:00", "+07:00", "+07:00",
+                        null, null, Instant.parse("2026-12-20T03:05:00Z"), "SELF_ALLOWED", false
+                )), 1L));
+        assertThatThrownBy(() -> write(() -> service.apply(actor, futureTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-executed", 0L, Map.of("2026-12", 0L)))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+        assertThat(service.activeSelection(actor).active()).isFalse();
+
+        // Cross-user blocked (404), HUMAN_COACH blocked (403), revoked capability blocked (403)
+        UUID other = account();
+        assertThatThrownBy(() -> write(() -> service.apply(other, futureTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-cross", 0L, Map.of("2026-12", 0L)))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(404));
+
+        when(contexts.findEffectiveContext(eq(actor), eq(true))).thenReturn(Optional.of(
+                new CurrentCoachingContextQuery.CurrentCoachingContext(UUID.randomUUID(), CurrentCoachingContextQuery.Mode.HUMAN_COACH, UUID.randomUUID(), UUID.randomUUID(), Instant.EPOCH, null)));
+        assertThatThrownBy(() -> write(() -> service.apply(actor, futureTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-hc", 0L, Map.of("2026-12", 0L)))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(403));
+
+        when(contexts.findEffectiveContext(eq(actor), eq(true))).thenReturn(Optional.empty());
+        when(users.findCurrentUserById(actor)).thenReturn(Optional.of(new CurrentUserView(
+                actor, "test@example.com", "Test", AccountStatus.SUSPENDED, "vi-VN", "Asia/Ho_Chi_Minh",
+                Instant.EPOCH, Instant.EPOCH, null, List.of("STUDENT"), new UserCapabilitiesView(true, false, false), null)));
+        assertThatThrownBy(() -> write(() -> service.apply(actor, futureTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-suspended", 0L, Map.of("2026-12", 0L)))))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(403));
     }
 }

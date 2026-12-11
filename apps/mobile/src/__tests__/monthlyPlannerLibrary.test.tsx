@@ -8,11 +8,12 @@ import { emptyPlannerDay } from '@/features/daily-diary/plannerDraft';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { plannerDaysFromDates, plannerCalendarBuckets } from '@/features/daily-diary/monthlyPlanner';
 import { ApiError } from '@/types/auth';
+jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 const mockBinding = { authEpoch: 1, capabilityEpoch: 1 };
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ ...mockBinding }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ activeCapability: 'STUDENT', user: { id: 'owner', timezone: 'Asia/Ho_Chi_Minh' } }) }));
-jest.mock('@/services/monthlyPlannerApi', () => ({ monthlyPlannerApi: { templates: jest.fn(), month: jest.fn(), apply: jest.fn(), saveTemplate: jest.fn() } }));
+jest.mock('@/services/monthlyPlannerApi', () => ({ monthlyPlannerApi: { templates: jest.fn(), month: jest.fn(), activeSelection: jest.fn(), apply: jest.fn(), saveTemplate: jest.fn() } }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
 const template = { id: 'template-one', name: 'Giáo án mẫu', version: 3, days: { '1': { ...emptyPlannerDay(), title: 'Ngày đầu' }, '30': { ...emptyPlannerDay(), title: 'Ngày cuối' } } };
@@ -29,12 +30,30 @@ beforeEach(() => {
   jest.clearAllMocks(); mockBinding.authEpoch = 1;
   (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([JSON.parse(JSON.stringify(template))]);
   (monthlyPlannerApi.month as jest.Mock).mockResolvedValue({ month, version: 5, days: {}, replacesMonth: false });
+  (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValue({
+    active: false,
+    selectionId: null,
+    selectionVersion: 0,
+    templateId: null,
+    templateName: null,
+    templateVersion: 0,
+    currentTemplateVersion: null,
+    templateKind: null,
+    appliedStartDate: null,
+    appliedEndExclusive: null,
+    appliedTimezone: null,
+    appliedAt: null,
+    templateModifiedAfterApply: false,
+    calendarModifiedAfterApply: false,
+    syncStatus: 'NONE',
+  });
   (monthlyPlannerApi.apply as jest.Mock).mockResolvedValue({ month, version: 6, days: template.days, replacesMonth: true });
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); client?.clear(); });
 it('opens a saved row as a 30-day calendar, edits a day, and saves the template version', async () => {
   await mount();
   act(() => tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án mẫu', accessibilityRole: 'button' }).props.onPress());
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
   expect(new Set(tree.root.findAll(node => typeof node.props.testID === 'string' && node.props.testID.startsWith('template-day-')).map(node => node.props.testID)).size).toBe(30);
   act(() => tree.root.findByProps({ testID: 'template-day-30', accessibilityRole: 'button' }).props.onPress());
   const editor = tree.root.findByType(PlannerDayEditor);
@@ -47,14 +66,16 @@ it('opens a saved row as a 30-day calendar, edits a day, and saves the template 
 });
 it('applies to the current month with observed versions and only reports success after the server responds', async () => {
   await mount();
-  await act(async () => { await tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   expect(monthlyPlannerApi.apply).toHaveBeenCalledWith('template-one', expect.objectContaining({ month, expectedVersion: 5, templateVersion: 3, timezone: 'Asia/Ho_Chi_Minh' }));
-  expect(applied).toHaveBeenCalledWith(month);
+  expect(applied).toHaveBeenCalledWith(month, [month]);
 });
 it('keeps the same command and observed version when retrying an uncertain network result', async () => {
   (monthlyPlannerApi.apply as jest.Mock).mockRejectedValueOnce(new Error('connection lost'));
   await mount();
-  await act(async () => { await tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   expect(applied).not.toHaveBeenCalled();
   const first = (monthlyPlannerApi.apply as jest.Mock).mock.calls[0][1];
   const monthCallsBeforeRetry = (monthlyPlannerApi.month as jest.Mock).mock.calls.length;
@@ -69,7 +90,8 @@ it('keeps the same command and observed version when retrying an uncertain netwo
 it('does not claim success or silently replay when the month version conflicts', async () => {
   (monthlyPlannerApi.apply as jest.Mock).mockRejectedValueOnce(new ApiError(409, 'stale'));
   await mount();
-  await act(async () => { await tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   expect(applied).not.toHaveBeenCalled();
   expect(monthlyPlannerApi.apply).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(tree.toJSON())).toContain('Đóng kho rồi mở lại');
@@ -81,6 +103,7 @@ it('preserves the edited template and displays the server validation reason when
   }));
   await mount();
   act(() => tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án mẫu', accessibilityRole: 'button' }).props.onPress());
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ label: 'Lưu giáo án' }).props.onPress(); });
   expect(tree.root.findByProps({ accessibilityRole: 'alert' }).props.children).toBe(message);
   expect(tree.root.findByProps({ label: 'Tên giáo án' }).props.value).toBe('Giáo án mẫu');
@@ -91,6 +114,7 @@ it('ignores an apply completion after the authentication session changes', async
   (monthlyPlannerApi.apply as jest.Mock).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
   await mount();
   await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
+  await act(async () => { tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   mockBinding.authEpoch += 1;
   await act(async () => { finish({ month, version: 6, days: template.days, replacesMonth: true }); });
   expect(applied).not.toHaveBeenCalled();

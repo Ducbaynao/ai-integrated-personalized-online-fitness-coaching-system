@@ -17,6 +17,7 @@ import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { emptyPlannerDay } from '@/features/daily-diary/plannerDraft';
 import { monthlyPlannerApi } from '@/services/monthlyPlannerApi';
 import { coachingApi } from '@/services/coachingApi';
+jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.unmock('expo-router');
 
@@ -50,6 +51,7 @@ jest.mock('@/services/monthlyPlannerApi', () => ({
   monthlyPlannerApi: {
     templates: jest.fn(),
     month: jest.fn(),
+    activeSelection: jest.fn(),
     apply: jest.fn(),
     saveTemplate: jest.fn(),
     saveMonth: jest.fn(),
@@ -139,6 +141,23 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
         '31': { ...emptyPlannerDay(), title: 'Ngày 31 bảo toàn' },
       },
       replacesMonth: false,
+    });
+    (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValue({
+      active: false,
+      selectionId: null,
+      selectionVersion: 0,
+      templateId: null,
+      templateName: null,
+      templateVersion: 0,
+      currentTemplateVersion: null,
+      templateKind: null,
+      appliedStartDate: null,
+      appliedEndExclusive: null,
+      appliedTimezone: null,
+      appliedAt: null,
+      templateModifiedAfterApply: false,
+      calendarModifiedAfterApply: false,
+      syncStatus: 'NONE',
     });
     (monthlyPlannerApi.saveTemplate as jest.Mock).mockImplementation(async (id, body) => ({
       id,
@@ -864,6 +883,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Mẫu mới độc lập' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Tên giáo án' }).props.onChangeText('Mẫu mới đã sửa');
     });
@@ -896,6 +916,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án chuẩn' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     expect(tree.root.findAllByProps({ label: 'Chỉnh sửa ngày' })).toHaveLength(0);
     // Large bold detail heading removed from detail view (name lives in Tên giáo án input)
     expect(
@@ -944,6 +965,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án cũ' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await act(async () => {
       tree.root.findByProps({ testID: 'template-day-3' }).props.onPress();
     });
@@ -1066,7 +1088,10 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     await act(async () => {
-      await tree.root.findByProps({ label: 'Áp dụng' }).props.onPress();
+      tree.root.findByProps({ label: 'Áp dụng' }).props.onPress();
+    });
+    await act(async () => {
+      await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress();
     });
 
     expect(monthlyPlannerApi.apply).toHaveBeenCalledWith(
@@ -1176,13 +1201,31 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([JSON.parse(JSON.stringify(template))]);
     await mount('/planner-library');
     expect(tree.root.findByProps({ label: 'Áp dụng' }).props.disabled).toBe(true);
+    expect(tree.root.findByProps({ testID: 'template-apply-reason-template-one' })).toBeTruthy();
   });
 
-  it('shows non-clickable Đang áp dụng when active month matches applied source template, re-enables Áp dụng on changes or month error', async () => {
+  it('shows non-clickable Đang sử dụng from backend activeSelection, detects out-of-sync edits, persists across reopen, and disables with reason on selection error', async () => {
     const identicalClone = {
       ...JSON.parse(JSON.stringify(template)),
       id: 'template-clone',
       name: 'Giáo án trùng nội dung',
+    };
+    const activeSelection = {
+      active: true,
+      selectionId: 'sel-1',
+      selectionVersion: 1,
+      templateId: 'template-one',
+      templateName: 'Giáo án chuẩn',
+      templateVersion: 2,
+      currentTemplateVersion: 2,
+      templateKind: 'LEGACY_30_DAY',
+      appliedStartDate: `${month}-01`,
+      appliedEndExclusive: `${month}-31`,
+      appliedTimezone: 'Asia/Ho_Chi_Minh',
+      appliedAt: '2026-12-08T10:00:00Z',
+      templateModifiedAfterApply: false,
+      calendarModifiedAfterApply: false,
+      syncStatus: 'IN_SYNC',
     };
     const activeMonth = {
       month,
@@ -1196,17 +1239,18 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     };
     (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([JSON.parse(JSON.stringify(template)), identicalClone]);
     (monthlyPlannerApi.month as jest.Mock).mockResolvedValue(activeMonth);
+    (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValue(activeSelection);
 
     await mount('/planner-library');
-    // Applied template shows non-interactive badge; identical clone NOT applied still shows "Áp dụng"
+    // Applied template shows non-interactive Đang sử dụng badge; identical clone NOT applied still shows "Áp dụng"
     const badge = tree.root.findByProps({ testID: 'template-applied-template-one' });
     expect(badge.props.accessibilityRole).toBe('text');
     expect(badge.props.onPress).toBeUndefined();
-    expect(badge.findByType(Text).props.children).toBe('Đang áp dụng');
+    expect(badge.findByType(Text).props.children).toBe('Đang sử dụng');
     expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(1);
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-clone' })).toHaveLength(0);
 
-    // Leave Kho giáo án and reopen -> still shows "Đang áp dụng" from real month data
+    // Leave Kho giáo án and reopen -> still shows "Đang sử dụng" from backend activeSelection
     await act(async () => {
       router.back();
     });
@@ -1216,27 +1260,28 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await mount('/planner-library');
     expect(tree.root.findByProps({ testID: 'template-applied-template-one' })).toBeTruthy();
 
-    // If current month is modified manually (days differ & sourceTemplateId cleared), "Áp dụng" button turns back on
-    (monthlyPlannerApi.month as jest.Mock).mockResolvedValueOnce({
-      ...activeMonth,
-      version: 9,
-      sourceTemplateId: null,
-      days: { '1': { ...emptyPlannerDay(), title: 'Đã sửa trực tiếp tháng' } },
+    // If calendar is manually modified after apply, mark out-of-sync and allow re-applying
+    (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValueOnce({
+      ...activeSelection,
+      calendarModifiedAfterApply: true,
+      syncStatus: 'CALENDAR_MODIFIED',
     });
     await act(async () => {
-      await client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
+      await client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-one' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'template-applied-out-of-sync-template-one' })).toBeTruthy();
     expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(2);
 
-    // When month query fails or is loading, NEVER show "Đang áp dụng" and keep "Áp dụng" disabled
-    (monthlyPlannerApi.month as jest.Mock).mockRejectedValueOnce(new Error('month fetch failed'));
+    // When activeSelection fails, NEVER show "Đang sử dụng", show error alert, and disable "Áp dụng" with readable reason
+    (monthlyPlannerApi.activeSelection as jest.Mock).mockRejectedValueOnce(new Error('selection fetch failed'));
     await act(async () => {
-      await client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
+      await client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-one' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'planner-active-selection-error' })).toBeTruthy();
     tree.root.findAllByProps({ label: 'Áp dụng' }).forEach((btn) => {
       expect(btn.props.disabled).toBe(true);
     });

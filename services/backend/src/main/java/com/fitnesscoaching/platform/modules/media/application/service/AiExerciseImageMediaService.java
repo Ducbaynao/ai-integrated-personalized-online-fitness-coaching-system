@@ -115,6 +115,22 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
     @Override
     @Transactional
     public UploadedExerciseImage uploadExerciseImage(UUID actorId, byte[] fileBytes, String filename) {
+        return uploadAiImage(actorId, fileBytes, filename, PURPOSE_AI_EXERCISE_IMAGE, "ai-exercise-images/");
+    }
+
+    @Override
+    @Transactional
+    public UploadedExerciseImage uploadInbodyImage(UUID actorId, byte[] fileBytes, String filename) {
+        return uploadAiImage(actorId, fileBytes, filename, PURPOSE_AI_INBODY_IMAGE, "ai-inbody-images/");
+    }
+
+    private UploadedExerciseImage uploadAiImage(
+            UUID actorId,
+            byte[] fileBytes,
+            String filename,
+            String purpose,
+            String keyPrefix
+    ) {
         if (actorId == null) {
             throw new AiRunAccessDeniedException("Actor ID is required.");
         }
@@ -123,7 +139,7 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
             throw new AiRunAccessDeniedException("Actor account is not active.");
         }
         if (!students.hasProfile(actorId)) {
-            throw new AiRunAccessDeniedException("Only active Student profiles may upload AI exercise images.");
+            throw new AiRunAccessDeniedException("Only active Student profiles may upload AI images.");
         }
 
         String contentType = validateAndInspectImage(fileBytes, filename);
@@ -139,7 +155,7 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
 
         UUID mediaId = UUID.randomUUID();
         String ext = "image/png".equals(contentType) ? "png" : "jpg";
-        String objectKey = "ai-exercise-images/" + actorId + "/" + mediaId + "." + ext;
+        String objectKey = keyPrefix + actorId + "/" + mediaId + "." + ext;
         String sha256 = sha256Hex(fileBytes);
 
         storeObject(objectKey, fileBytes, contentType);
@@ -163,7 +179,7 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
                     .addValue("contentType", contentType)
                     .addValue("sizeBytes", (long) fileBytes.length)
                     .addValue("checksum", sha256)
-                    .addValue("purpose", PURPOSE_AI_EXERCISE_IMAGE));
+                    .addValue("purpose", purpose));
         } catch (Exception ex) {
             log.error("Failed to persist AI exercise image metadata; deleting S3 object {}", objectKey);
             deleteObjectQuietly(objectKey);
@@ -171,6 +187,24 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
         }
 
         return new UploadedExerciseImage(mediaId, sha256, contentType, fileBytes.length);
+    }
+
+    @Override
+    public boolean isOwnedCleanMedia(UUID mediaId, UUID ownerUserId) {
+        if (mediaId == null || ownerUserId == null) {
+            return false;
+        }
+        Integer count = jdbc.queryForObject("""
+                SELECT count(*)
+                FROM fitness.media_files
+                WHERE id = :mediaId
+                  AND owner_user_id = :ownerUserId
+                  AND deleted_at IS NULL
+                  AND scan_status = 'CLEAN'
+                """, new MapSqlParameterSource()
+                .addValue("mediaId", mediaId)
+                .addValue("ownerUserId", ownerUserId), Integer.class);
+        return count != null && count == 1;
     }
 
     @Override
@@ -191,6 +225,35 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
                 .addValue("ownerUserId", ownerUserId)
                 .addValue("purpose", expectedPurpose), Integer.class);
         return count != null && count == 1;
+    }
+
+    @Override
+    public java.util.Optional<UploadedExerciseImage> findOwnedCleanMediaMetadata(
+            UUID mediaId,
+            UUID expectedOwnerId,
+            String expectedPurpose
+    ) {
+        if (mediaId == null || expectedOwnerId == null || expectedPurpose == null || expectedPurpose.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        List<UploadedExerciseImage> rows = jdbc.query("""
+                SELECT id, checksum_sha256, content_type, size_bytes
+                FROM fitness.media_files
+                WHERE id = :mediaId
+                  AND owner_user_id = :ownerId
+                  AND media_purpose = :purpose
+                  AND deleted_at IS NULL
+                  AND scan_status = 'CLEAN'
+                """, new MapSqlParameterSource()
+                .addValue("mediaId", mediaId)
+                .addValue("ownerId", expectedOwnerId)
+                .addValue("purpose", expectedPurpose), (rs, rowNum) -> new UploadedExerciseImage(
+                (UUID) rs.getObject("id"),
+                rs.getString("checksum_sha256"),
+                rs.getString("content_type"),
+                rs.getLong("size_bytes")
+        ));
+        return rows.stream().findFirst();
     }
 
     @Override

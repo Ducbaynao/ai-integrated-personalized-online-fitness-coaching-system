@@ -108,6 +108,7 @@ class AiExerciseImageMediaIntegrationTest {
         registry.add("spring.datasource.hikari.connection-init-sql", () -> "SET search_path TO fitness, public;");
         registry.add("ai.service.internal-service-key", () -> INTERNAL_KEY);
         registry.add("ai.exercise-image.enabled", () -> "true");
+        registry.add("ai.workflow.inbody-extract-enabled", () -> "true");
     }
 
     @TestConfiguration
@@ -232,6 +233,29 @@ class AiExerciseImageMediaIntegrationTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(img, "png", out);
         return out.toByteArray();
+    }
+
+    @Test
+    void inbodyUploadCreatesCleanDedicatedMediaAndRestrictsReadToOwner() throws Exception {
+        byte[] png = validPngBytes();
+        var result = mockMvc.perform(multipart("/api/v1/ai/media/inbody-images")
+                        .file(new MockMultipartFile("file", "inbody-synthetic.png", "image/png", png))
+                        .header("Authorization", "Bearer " + jwtFor(STUDENT_1, "STUDENT")))
+                .andExpect(status().isCreated()).andReturn();
+        var mediaId = UUID.fromString(objectMapper.readTree(result.getResponse().getContentAsString()).get("mediaId").asText());
+        assertThat(jdbcTemplate.queryForObject("SELECT media_purpose FROM fitness.media_files WHERE id=?", String.class, mediaId))
+                .isEqualTo("AI_INBODY_IMAGE");
+        assertThat(jdbcTemplate.queryForObject("SELECT scan_status FROM fitness.media_files WHERE id=?", String.class, mediaId))
+                .isEqualTo("CLEAN");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/api/v1/ai/media/inbody-images/" + mediaId + "/bytes")
+                        .header("Authorization", "Bearer " + jwtFor(STUDENT_1, "STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(png));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/api/v1/ai/media/inbody-images/" + mediaId + "/bytes")
+                        .header("Authorization", "Bearer " + jwtFor(STUDENT_2, "STUDENT")))
+                .andExpect(status().isForbidden());
     }
 
     @Test

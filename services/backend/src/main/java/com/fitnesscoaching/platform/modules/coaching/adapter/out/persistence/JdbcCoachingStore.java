@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.coaching.adapter.out.persistence;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.modules.coaching.application.port.out.CoachingStore;
 import com.fitnesscoaching.platform.modules.coaching.application.CoachingFailure;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingState.*;
@@ -182,6 +183,7 @@ public class JdbcCoachingStore implements CoachingStore {
     }
 
     @Override public Instant closePeriod(Period period, Instant at) {
+        SubjectSourceLock.lockStudentSources(jdbc, period.studentId());
         try {
             List<Timestamp> closed = jdbc.query("""
                     UPDATE fitness.coaching_periods SET ended_at = clock_timestamp()
@@ -203,6 +205,7 @@ public class JdbcCoachingStore implements CoachingStore {
 
     @Override public Period openPeriod(UUID studentId, String mode, UUID relationshipId,
                                         UUID trainerId, UUID actor, Instant at) {
+        SubjectSourceLock.lockStudentSources(jdbc, studentId);
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO fitness.coaching_periods
