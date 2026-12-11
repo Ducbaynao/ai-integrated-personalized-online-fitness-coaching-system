@@ -1,4 +1,4 @@
-import { ConversationHeader, ChatAvatar, conversationUi as threadUi } from './ConversationUi';
+import { ConversationHeader, ConversationStatus, ChatAvatar, conversationUi as threadUi } from './ConversationUi';
 import { OlderMessagesStatus } from './OlderMessagesStatus';
 import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
@@ -385,26 +385,24 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
         <Text style={{ ...typography.bodySmall, color: message.senderId === actor ? '#FFFFFF' : '#211B2C' }}>{message.body}</Text>
       </View>
     ) : null;
-  return <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={threadUi.threadScreen}>
+  return <SafeAreaView edges={coachName ? [] : ['top', 'bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={threadUi.threadScreen}>
     <ConversationHeader title={detailReadable ? peer?.counterparty.displayName || detail.data?.counterpartyName || coachName || 'Hội thoại' : 'Hội thoại'}
       subtitle={detailReadable ? `Huấn luyện${detail.data && !detail.data.sendAllowed ? ' · Chỉ đọc' : ''}` : ''}
       canCoach={detailReadable && (detail.data?.counterpartyCanCoach === true || !conversationId && peer?.counterparty.canCoach === true)}
       online={detailReadable && !!detail.data && online.includes(detail.data.studentId === actor ? detail.data.trainerId : detail.data.studentId)}
       back={onBack || (() => router.canGoBack() ? router.back() : router.replace('/messages' as never))}
       details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
-    {role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never)} /> : null}
     <View style={threadUi.messagesWrap}>
     <ScrollView ref={scrollRef} onLayout={onLayout} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} maintainVisibleContentPosition={maintainVisibleContentPosition} testID={coachName ? "coach-chat-messages" : "chat-conversation"} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}
         errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
         retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
         retry={messages.isFetchNextPageError ? retryOlder : () => { void detail.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={detail.isFetching || messages.isFetching} />
-    {detail.isPending && conversationId ? <CoachingState busy title="Đang tải hội thoại" message="Vui lòng chờ." /> : null}
-    {detail.isError && !detailReadable ? <CoachingState title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
-    {messages.isPending && conversationId ? <CoachingState busy title="Đang tải tin nhắn" message="Vui lòng chờ." /> : null}
-    {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <CoachingState title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
+    {conversationId && !detail.isError && (detail.isPending || messages.isPending) ? <ConversationStatus busy title="Đang tải hội thoại" /> : null}
+    {detail.isError && !detailReadable ? <ConversationStatus title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
+    {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <ConversationStatus title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
     {!conversationId ? <Text style={threadUi.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
-    {conversationId && detail.data && !detail.data.sendAllowed ? <CoachingState title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
+    {conversationId && detail.data && !detail.data.sendAllowed ? <ConversationStatus title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
     {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, message.contentKind && threadUi.contentBubble]} details={<>
       <Text style={threadUi.messageTime}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
       {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
@@ -420,10 +418,10 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
           onPress={() => router.push(`/chat/linked/${message.id}` as never)} />
         : <Text style={[styles.body, { color: theme.textSecondary }]}>Tài nguyên không còn khả dụng.</Text> : null}
     </MessageBubble>)}
-    {send.isError ? <CoachingState title="Chưa gửi được" message={errorText(send.error)} /> : null}
-    {attachmentError ? <CoachingState title="Tệp đính kèm" message={attachmentError} /> : null}
-    {sendFile.isError ? <CoachingState title="Chưa gửi được tệp" message={errorText(sendFile.error)} /> : null}
-    {sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message={errorText(sendLink.error)}
+    {send.isError ? <ConversationStatus title="Chưa gửi được" message={errorText(send.error)} /> : null}
+    {attachmentError ? <ConversationStatus title="Tệp đính kèm" message={attachmentError} /> : null}
+    {sendFile.isError ? <ConversationStatus title="Chưa gửi được tệp" message={errorText(sendFile.error)} /> : null}
+    {sendLink.isError ? <ConversationStatus title="Chưa gửi được liên kết" message={errorText(sendLink.error)}
       onRetry={pendingLink ? () => { if (isLive() && !sending.current) { sending.current = true; sendLink.mutate(makeIntent(pendingLink)); } } : undefined} /> : null}
     </ScrollView>
     {hasNewMessages ? (
@@ -448,7 +446,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       </View> : null}
       {richComposer}
     </View> : null}
-  {info && conversationId && detail.data && detailReadable ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
+  {info && conversationId && detail.data && detailReadable ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {

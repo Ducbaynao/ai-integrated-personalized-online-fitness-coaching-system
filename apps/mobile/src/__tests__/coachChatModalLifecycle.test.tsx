@@ -38,3 +38,15 @@ it('retains the loaded modal conversation and draft on transient background fail
   expect(mockUnmount).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
+
+it('keeps a visible back action during lookup loading and denied lookup',()=>{
+ const close=jest.fn();const props={relationship:{studentId:'s',trainerId:'t',counterparty:{displayName:'Coach'}} as any,periodId:'p',draftStore:{} as any,onClose:close};
+ let tree!:renderer.ReactTestRenderer;mockQuery={isPending:true,isError:false};
+ act(()=>{tree=renderer.create(<CoachChatModal {...props}/>);});
+ act(()=>tree.root.findByProps({accessibilityLabel:'Quay lại tin nhắn'}).props.onPress());
+ expect(close).toHaveBeenCalledTimes(1);
+ mockQuery={isPending:false,isError:true,error:new ApiError(403,'denied')};act(()=>tree.update(<CoachChatModal {...props}/>));
+ act(()=>tree.root.findByProps({accessibilityLabel:'Quay lại tin nhắn'}).props.onPress());
+ expect(close).toHaveBeenCalledTimes(2);expect(tree.root.findAllByProps({testID:'retained-chat'})).toHaveLength(0);
+ act(()=>tree.unmount());
+});

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { CoachingRelationship } from '@/types/coaching';
 import { chatApi } from '@/services/chatApi';
 import { ConversationScreen, ChatDraftStore } from '@/features/chat/ChatScreens';
 import { useChatDiagnosticTrace } from '@/features/chat/chatDiagnostics';
+import { ConversationHeader, ConversationStatus } from '@/features/chat/ConversationUi';
 import { chatReadIsUsable } from '@/features/chat/chatReadState';
 import { useDiaryScope } from '../useDiaryScope';
-import { AppButton } from '@/design-system/components/AppButton';
-import { coachStyles as styles, coachPalette as palette } from './CoachUi';
+import { coachStyles as styles } from './CoachUi';
 
 export function CoachChatModal({ relationship, periodId, draftStore, onClose }: { relationship: CoachingRelationship; periodId: string; draftStore: ChatDraftStore; onClose: () => void }) {
   const [created, setCreated] = useState<string>();
@@ -27,7 +27,8 @@ export function CoachChatModal({ relationship, periodId, draftStore, onClose }: 
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}><View style={styles.backdrop}>
     <Pressable accessibilityRole="button" accessibilityLabel="Đóng chat" style={StyleSheet.absoluteFill} onPress={onClose} />
     <View testID="coach-chat-modal" accessibilityViewIsModal style={[styles.modal, { height: '85%', padding: 0 }]}>
-      {conversation.isPending ? <ActivityIndicator color={palette.primary} /> : conversation.isError && !readable ? <View style={{ padding: 18, gap: 12 }}><Text style={styles.error}>Chưa kiểm tra được hội thoại. Không tạo cuộc trò chuyện khác để thay thế.</Text><AppButton isDark={false} label="Thử lại hội thoại" onPress={() => { void conversation.refetch(); }} /></View> : <ConversationScreen key={created || conversation.data || 'new'} conversationId={created || conversation.data || undefined} studentId={relationship.studentId} expectedCoachingPeriodId={periodId} coachName={relationship.counterparty.displayName} draftStore={draftStore} onBack={onClose} onConversationCreated={setCreated} />}
+      {conversation.isPending || conversation.isError && !readable ? <ConversationHeader title={relationship.counterparty.displayName} subtitle="Huấn luyện" canCoach={relationship.counterparty.canCoach === true} back={onClose} details={() => undefined} detailsDisabled /> : null}
+      {conversation.isPending ? <ConversationStatus busy title="Đang tải hội thoại" /> : conversation.isError && !readable ? <ConversationStatus title="Chưa kiểm tra được hội thoại" message="Không tạo cuộc trò chuyện khác để thay thế." onRetry={() => { void conversation.refetch(); }} /> : <ConversationScreen key={created || conversation.data || 'new'} conversationId={created || conversation.data || undefined} studentId={relationship.studentId} expectedCoachingPeriodId={periodId} coachName={relationship.counterparty.displayName} draftStore={draftStore} onBack={onClose} onConversationCreated={setCreated} />}
     </View>
   </View></Modal>;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors, lightSemanticColors as c } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
@@ -25,6 +26,15 @@ export function ConversationHeader({ title, subtitle, canCoach = false, online =
     <ChatAvatar name={title} size={38} online={online} canCoach={canCoach} />
     <View style={conversationUi.threadName}><Text numberOfLines={1} accessibilityLabel={canCoach ? `Huấn luyện viên ${title}` : title} style={conversationUi.threadTitle}>{title}</Text><Text style={conversationUi.threadSubtitle}>{subtitle}</Text></View>
     <Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={conversationUi.icon} disabled={detailsDisabled} onPress={details}><AppIcon name="info" color={c.primary} /></Pressable>
+  </View>;
+}
+
+export function ConversationStatus({ title, message, busy = false, onRetry }: { title: string; message?: string; busy?: boolean; onRetry?: () => void }) {
+  return <View style={{ padding: 18, alignItems: 'center', gap: 12 }}>
+    {busy ? <ActivityIndicator color={c.primary} accessibilityLabel={title} /> : null}
+    <Text accessibilityRole={onRetry ? 'alert' : undefined} style={{ ...typography.bodySmall, color: onRetry ? c.dangerText : c.textSecondary }}>{title}</Text>
+    {message ? <Text style={{ ...typography.bodySmall, color: c.textSecondary, textAlign: 'center' }}>{message}</Text> : null}
+    {onRetry ? <AppButton label="Thử lại" variant="secondary" onPress={onRetry} /> : null}
   </View>;
 }
 

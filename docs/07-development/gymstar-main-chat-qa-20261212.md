@@ -11,7 +11,7 @@ PR223 was used as reference for selected chat changes, not merged/cherry-picked.
 
 | Requirement | Implementation / verification boundary |
 | --- | --- |
-| Same coaching/SOCIAL presentation | `ConversationUi` owns the main SOCIAL header/avatar/geometry/palette and both callers use it. Coaching standalone, new-period route and embedded CoachChatModal all use one conversation render branch. Composer/media/viewer/player already share components. Different relationship/read-only subtitles remain real backend facts. Source/component verified; new Browser/native visual acceptance pending. |
+| Same coaching/SOCIAL presentation | `ConversationUi` owns the main SOCIAL header/avatar/geometry/palette and both callers use it. Coaching standalone, new-period route and embedded CoachChatModal all use one conversation render branch. Composer/media/viewer/player and loading/error presentation share components. Modal retains a visible back action during lookup loading/error; proposal design stays in conversation details. Different relationship/read-only subtitles remain real backend facts. Source/component verified; new Browser/native visual acceptance pending. |
 | Eligible coach ring | Existing four-color `inboxUi.coachRing` reused at unchanged avatar sizes. `SocialIdentityQuery.Person.canCoach`, SOCIAL members and `ChatConversation.counterpartyCanCoach` come from current backend eligibility. Relationship summary includes the same minimal flag for a not-yet-open coaching chat. Batch identity/eligibility reads serve list pages; no HTTP request per avatar. Test checks one batch and no single canCoach call for SOCIAL list enrichment. Ring never changes channel/authority. |
 | Open newest, older on upward scroll | Server first page is latest-first/keyset30; combined pages are deduplicated and rendered oldest-to-newest. Initial pin waits through viewport/content layout; initial programmatic scroll cannot trigger older fetch. User gesture releases initial pin. Delayed media follows only while at bottom. New thread/session keys reset local scroll state. No bulk fetch to find the end. |
 | History position | Automatic near-top fetch, in-flight/cursor guard and small fixed loading/retry slot; no visible “Tải tin cũ”. Web measures the visible whole row and restores before paint with browser anchoring disabled. Native delegates prepend to maintainVisibleContentPosition. Pending refetch/prepend/incoming races are tested. These are source/unit assertions, not physical scroll acceptance. |
@@ -35,7 +35,7 @@ PR223 was used as reference for selected chat changes, not merged/cherry-picked.
 
 | Layer | Result |
 | --- | --- |
-| Mobile chat regression |163 tests /24 suites PASS; final source checks and CI state recorded in PR/chat. |
+| Mobile chat regression |164 tests /24 suites PASS; final source checks and CI state recorded in PR/chat. |
 | Shared consumers |37 tests /3 suites PASS: AI conversation, dated-range library workflow, nutrition library. |
 | Backend |21 tests PASS: ChatContentIntegrationTest, ChatUpdatesSocketTest, CoachingErrorAdviceTest. Fresh disposable PostgreSQL18+pgvector; no owner DB fixtures seeded/reset. Includes dated preview → send → recipient reopen, immutable source snapshot, replay,409,403/410 visibility and SOCIAL coach metadata. |
 | Build/static/contracts | Backend package PASS; TypeScript, focused lint, OpenAPI/schema validation and22 contract tests recorded with final check results in PR/chat. |
