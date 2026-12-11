@@ -104,11 +104,19 @@ class ExerciseVisionOutput(BaseModel):
 class ExerciseImageVisionError(RuntimeError):
     """Explicit operational failure from LLM Vision recognizer (fails closed)."""
 
-    def __init__(self, code: str, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        telemetry: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(f"{code}: {message}")
         self.code = code
         self.message = message
         self.retryable = retryable
+        self.telemetry = telemetry
 
 
 def _parse_retry_after(headers: httpx.Headers) -> float | None:
@@ -168,6 +176,9 @@ class LlmExerciseImageRecognizer:
         image_bytes: bytes,
         *,
         content_type: str = "image/jpeg",
+        max_retries_override: int | None = None,
+        remaining_seconds: float | None = None,
+        max_completion_tokens_override: int | None = None,
     ) -> dict[str, Any]:
         if not image_bytes:
             raise ExerciseImageVisionError("EMPTY_IMAGE", "Image bytes cannot be empty.")
@@ -186,12 +197,34 @@ class LlmExerciseImageRecognizer:
                 "outOfScopeDetail": None,
                 "askReason": None,
                 "recognitionScope": "OPEN_VOCABULARY",
+                "_telemetry": {
+                    "model_calls": 0,
+                    "vision_calls": 0,
+                    "provider_attempts": 0,
+                    "vision_attempts": 0,
+                    "retry_count": 0,
+                    "input_tokens": None,
+                    "output_tokens": None,
+                    "total_tokens": None,
+                },
             }
 
         if self.provider != "openai":
             raise ExerciseImageVisionError(
                 "UNSUPPORTED_VISION_PROVIDER",
                 f"Unsupported vision provider: {self.provider}",
+            )
+
+        if remaining_seconds is not None and remaining_seconds <= 0:
+            raise ExerciseImageVisionError(
+                "TIMEOUT",
+                "Remaining operation deadline exhausted before LLM Vision request.",
+                retryable=False,
+                telemetry={
+                    "model_calls": 0, "vision_calls": 0,
+                    "provider_attempts": 0, "vision_attempts": 0, "retry_count": 0,
+                    "input_tokens": None, "output_tokens": None, "total_tokens": None,
+                },
             )
 
         api_key = self._api_key_getter().strip() if self._api_key_getter else ""
@@ -201,6 +234,22 @@ class LlmExerciseImageRecognizer:
                 "Server-side OPENAI_API_KEY is not configured for LLM Vision.",
                 retryable=False,
             )
+
+        effective_max_tokens = (
+            min(self.max_completion_tokens, max(1, max_completion_tokens_override))
+            if max_completion_tokens_override is not None
+            else self.max_completion_tokens
+        )
+        effective_timeout_s = (
+            min(self.timeout_seconds, max(0.05, remaining_seconds))
+            if remaining_seconds is not None
+            else self.timeout_seconds
+        )
+        effective_retries = (
+            min(self.max_retries, max(0, max_retries_override))
+            if max_retries_override is not None
+            else self.max_retries
+        )
 
         mime = content_type if content_type in ("image/jpeg", "image/png") else "image/jpeg"
         b64 = base64.b64encode(image_bytes).decode("ascii")
@@ -220,7 +269,7 @@ class LlmExerciseImageRecognizer:
                 },
             ],
             "response_format": {"type": "json_schema", "json_schema": EXERCISE_VISION_RESPONSE_SCHEMA},
-            "max_completion_tokens": self.max_completion_tokens,
+            "max_completion_tokens": effective_max_tokens,
             "temperature": 0.0,
             "store": False,
         }
@@ -230,16 +279,31 @@ class LlmExerciseImageRecognizer:
         }
         payload_bytes = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         timeout = httpx.Timeout(
-            connect=min(5.0, self.timeout_seconds),
-            read=self.timeout_seconds,
-            write=min(10.0, self.timeout_seconds),
+            connect=min(5.0, effective_timeout_s),
+            read=effective_timeout_s,
+            write=min(10.0, effective_timeout_s),
             pool=5.0,
         )
 
         resp_json: dict[str, Any] | None = None
-        max_attempts = self.max_retries + 1
+        max_attempts = effective_retries + 1
+        attempts_made = 0
+
+        def _err_telemetry() -> dict[str, Any]:
+            return {
+                "model_calls": 1 if attempts_made > 0 else 0,
+                "vision_calls": 1 if attempts_made > 0 else 0,
+                "provider_attempts": attempts_made,
+                "vision_attempts": attempts_made,
+                "retry_count": max(0, attempts_made - 1),
+                "input_tokens": None,
+                "output_tokens": None,
+                "total_tokens": None,
+            }
+
         with httpx.Client(timeout=timeout, transport=self._transport) as client:
             for attempt in range(max_attempts):
+                attempts_made += 1
                 try:
                     resp = client.post(self.api_url, headers=headers, content=payload_bytes)
                     if resp.status_code == 200:
@@ -252,6 +316,7 @@ class LlmExerciseImageRecognizer:
                             code,
                             f"LLM Vision upstream returned HTTP {resp.status_code}.",
                             retryable=is_transient,
+                            telemetry=_err_telemetry(),
                         )
                     retry_after = _parse_retry_after(resp.headers)
                     delay = (
@@ -264,6 +329,7 @@ class LlmExerciseImageRecognizer:
                             "RETRY_AFTER_EXCEEDED",
                             f"Upstream Retry-After ({delay}s) exceeds max backoff ({self.max_backoff_seconds}s).",
                             retryable=True,
+                            telemetry=_err_telemetry(),
                         )
                     if delay > 0:
                         self._sleep(delay)
@@ -273,6 +339,7 @@ class LlmExerciseImageRecognizer:
                             "TIMEOUT",
                             f"LLM Vision request timed out: {type(exc).__name__}",
                             retryable=True,
+                            telemetry=_err_telemetry(),
                         ) from exc
                     delay = min(self.max_backoff_seconds, self.base_backoff_seconds * (2**attempt))
                     if delay > 0:
@@ -283,12 +350,27 @@ class LlmExerciseImageRecognizer:
                             "TRANSPORT_ERROR",
                             f"LLM Vision transport failure: {type(exc).__name__}",
                             retryable=True,
+                            telemetry=_err_telemetry(),
                         ) from exc
                     delay = min(self.max_backoff_seconds, self.base_backoff_seconds * (2**attempt))
                     if delay > 0:
                         self._sleep(delay)
 
         assert resp_json is not None
+        raw_usage = resp_json.get("usage") if isinstance(resp_json.get("usage"), dict) else {}
+        in_tok = raw_usage.get("prompt_tokens")
+        out_tok = raw_usage.get("completion_tokens")
+        tot_tok = raw_usage.get("total_tokens")
+        success_telemetry = {
+            "model_calls": 1,
+            "vision_calls": 1,
+            "provider_attempts": attempts_made,
+            "vision_attempts": attempts_made,
+            "retry_count": max(0, attempts_made - 1),
+            "input_tokens": int(in_tok) if isinstance(in_tok, int) and in_tok >= 0 else None,
+            "output_tokens": int(out_tok) if isinstance(out_tok, int) and out_tok >= 0 else None,
+            "total_tokens": int(tot_tok) if isinstance(tot_tok, int) and tot_tok >= 0 else None,
+        }
         try:
             msg = resp_json["choices"][0]["message"]
             if msg.get("refusal"):
@@ -296,6 +378,7 @@ class LlmExerciseImageRecognizer:
                     "MODEL_REFUSAL",
                     "LLM Vision refused to classify this image.",
                     retryable=False,
+                    telemetry=success_telemetry,
                 )
             parsed = ExerciseVisionOutput.model_validate_json((msg.get("content") or "").strip())
         except ExerciseImageVisionError:
@@ -305,6 +388,7 @@ class LlmExerciseImageRecognizer:
                 "INVALID_PREDICTION_PAYLOAD",
                 f"LLM Vision returned invalid structured JSON: {type(exc).__name__}",
                 retryable=False,
+                telemetry=success_telemetry,
             ) from exc
 
         return {
@@ -319,6 +403,7 @@ class LlmExerciseImageRecognizer:
             "outOfScopeDetail": parsed.out_of_scope_detail.strip() if parsed.out_of_scope_detail else None,
             "askReason": parsed.ask_reason.strip() if parsed.ask_reason else None,
             "recognitionScope": "OPEN_VOCABULARY",
+            "_telemetry": success_telemetry,
         }
 
 

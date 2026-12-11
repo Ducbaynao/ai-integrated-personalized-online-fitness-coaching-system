@@ -14,6 +14,7 @@ export function ScheduleDayCell({
   planned,
   isSelected = false,
   isToday = false,
+  disabled = false,
   dragAppearance = 'none',
   gesture,
   cellRef,
@@ -26,6 +27,7 @@ export function ScheduleDayCell({
   planned: boolean;
   isSelected?: boolean;
   isToday?: boolean;
+  disabled?: boolean;
   dragAppearance?: ScheduleDayDragAppearance;
   gesture?: ReturnType<typeof Gesture.Pan>;
   cellRef?: React.Ref<React.ComponentRef<typeof View>>;
@@ -39,7 +41,8 @@ export function ScheduleDayCell({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: isSelected }}
+      accessibilityState={{ selected: isSelected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={styles.pressableFill}
     >

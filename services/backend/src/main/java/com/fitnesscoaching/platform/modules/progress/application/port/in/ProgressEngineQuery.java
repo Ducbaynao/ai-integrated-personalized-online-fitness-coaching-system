@@ -59,6 +59,17 @@ public interface ProgressEngineQuery {
         return query(actorId, studentId, (Set<String>) null, fromDate, toDate, timezone, asOf);
     }
 
+    default ProgressSnapshot queryInTransaction(
+            UUID actorId,
+            UUID studentId,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf
+    ) {
+        return query(actorId, studentId, (Set<String>) null, fromDate, toDate, timezone, asOf);
+    }
+
     enum SourceAvailability {
         AVAILABLE,
         RESTRICTED,

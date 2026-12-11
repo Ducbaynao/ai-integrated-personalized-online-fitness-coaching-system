@@ -58,6 +58,35 @@ class Settings(BaseSettings):
     exercise_image_inference_timeout_seconds: float = 30.0
     exercise_image_max_bytes: int = 10 * 1024 * 1024
 
+    # WF-16: InBody report image extraction via single-turn LLM Vision (disabled by default)
+    ai_inbody_extract_enabled: bool = False
+    inbody_vision_provider: str = "auto"  # "auto" (follows f01_provider), "openai", or "simulated"
+    inbody_vision_model: str = "gpt-4.1-mini-2025-04-14"
+    inbody_vision_detail: str = "high"
+    inbody_vision_max_completion_tokens: int = 2500
+    inbody_vision_timeout_seconds: float = 25.0
+    inbody_vision_max_retries: int = 2
+    inbody_vision_base_backoff_seconds: float = 1.0
+    inbody_vision_max_backoff_seconds: float = 30.0
+
+    # WF-21: Range-based workout plan generation (disabled in Spring by default; simulated in dev/test)
+    plan_range_provider: str = "auto"  # "auto" (follows f02_provider), "openai", or "simulated"
+    plan_range_model: str = "gpt-4o-mini-2024-07-18"
+    plan_range_max_completion_tokens: int = 2500
+    plan_range_timeout_seconds: float = 25.0
+    plan_range_max_retries: int = 1
+    plan_range_base_backoff_seconds: float = 0.5
+    plan_range_max_backoff_seconds: float = 5.0
+
+    # WF-26: Nutrition meal plan structure proposal (WF-O02 L2; disabled in Spring by default)
+    nutrition_meal_plan_provider: str = "auto"
+    nutrition_meal_plan_model: str = "gpt-4o-mini-2024-07-18"
+    nutrition_meal_plan_max_completion_tokens: int = 2500
+    nutrition_meal_plan_timeout_seconds: float = 25.0
+    nutrition_meal_plan_max_retries: int = 1
+    nutrition_meal_plan_base_backoff_seconds: float = 0.0
+    nutrition_meal_plan_max_backoff_seconds: float = 5.0
+
     model_config = SettingsConfigDict(
         env_file=_AI_SERVICE_ENV_FILE,
         env_file_encoding="utf-8",

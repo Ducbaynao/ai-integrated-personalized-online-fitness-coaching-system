@@ -16,6 +16,7 @@ import { aiAgentApi, detectAllowedImageMagicMime } from '@/services/aiAgentApi';
 
 export interface ChatbotTurnImageProps {
   mediaId?: string | null;
+  mediaPurpose?: 'EXERCISE' | 'INBODY';
   localUri?: string;
   authScopeKey: string;
   onPressImage: (uri: string) => void;
@@ -29,6 +30,7 @@ type FetchState = {
 
 export function ChatbotTurnImage({
   mediaId,
+  mediaPurpose = 'EXERCISE',
   localUri,
   authScopeKey,
   onPressImage,
@@ -39,7 +41,7 @@ export function ChatbotTurnImage({
   const [fetchState, setFetchState] = useState<FetchState | null>(null);
 
   const effectiveLocalUri = localUri && brokenLocalUri !== localUri ? localUri : null;
-  const fetchKey = !effectiveLocalUri && mediaId ? `${authScopeKey}:${mediaId}:${retryCount}` : null;
+  const fetchKey = !effectiveLocalUri && mediaId ? `${authScopeKey}:${mediaPurpose}:${mediaId}:${retryCount}` : null;
 
   useEffect(() => {
     if (!fetchKey || !mediaId) {
@@ -56,7 +58,10 @@ export function ChatbotTurnImage({
         setFetchState({ key: fetchKey, status: 'loading', uri: null });
       }
       try {
-        const bytes = await aiAgentApi.downloadExerciseImageBytes(mediaId, isCurrent, abort.signal);
+        const bytes =
+          mediaPurpose === 'INBODY'
+            ? await aiAgentApi.downloadInbodyImageBytes(mediaId, isCurrent, abort.signal)
+            : await aiAgentApi.downloadExerciseImageBytes(mediaId, isCurrent, abort.signal);
         if (!isCurrent()) return;
         const mime = detectAllowedImageMagicMime(bytes) ?? 'image/jpeg';
         createdUri = localCopy(bytes, mime, `ai-${mediaId}-${retryCount}`);
@@ -80,7 +85,7 @@ export function ChatbotTurnImage({
         releaseLocal(createdUri);
       }
     };
-  }, [fetchKey, mediaId, retryCount]);
+  }, [fetchKey, mediaId, mediaPurpose, retryCount]);
 
   const currentFetch = fetchKey && fetchState?.key === fetchKey ? fetchState : null;
   const activeUri = effectiveLocalUri ?? (currentFetch?.status === 'loaded' ? currentFetch.uri : null);
@@ -129,7 +134,9 @@ export function ChatbotTurnImage({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Xem ảnh bài tập kích thước lớn"
+      accessibilityLabel={
+        mediaPurpose === 'INBODY' ? 'Xem ảnh phiếu InBody kích thước lớn' : 'Xem ảnh bài tập kích thước lớn'
+      }
       onPress={() => onPressImage(activeUri)}
       style={styles.imagePressable}
     >

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import logging
 import re
@@ -16,6 +17,8 @@ from app.agent.schemas import (
     AgentStepTrace,
     AgentTurnRequest,
     AgentTurnResponse,
+    AgentUsageMetrics,
+    ExerciseRecognitionOutput,
     ProposedActionDraft,
     ToolObservation,
     format_chunk_citation_key,
@@ -52,11 +55,49 @@ class BoundedAgentRunner:
         is_cancelled: Callable[[], bool] | None = None,
     ) -> AgentTurnResponse:
         steps: list[AgentStepTrace] = []
+        usage_acc: dict[str, Any] = {
+            "started_at": time.monotonic(),
+            "model_calls": 0,
+            "vision_calls": 0,
+            "tool_calls": 0,
+            "cache_hits": 0,
+            "provider_attempts": 0,
+            "vision_attempts": 0,
+            "retry_count": 0,
+            "input_tokens": None,
+            "output_tokens": None,
+            "total_tokens": None,
+            "tokens_complete": True,
+            "saw_provider_call": False,
+        }
+        effective_deadline_s = (
+            min(request.deadlineSeconds, request.remainingDeadlineMs / 1000.0)
+            if request.remainingDeadlineMs is not None
+            else request.deadlineSeconds
+        )
+        if effective_deadline_s <= 0:
+            return self._timeout_response(request, steps, usage_acc)
+        if request.remainingModelCalls is not None and request.remainingModelCalls <= 0:
+            return self._budget_exhausted_response(request, steps, "MODEL_BUDGET_EXCEEDED", usage_acc)
         try:
-            async with asyncio.timeout(request.deadlineSeconds):
-                return await self._run(request, is_cancelled, steps)
+            async with asyncio.timeout(effective_deadline_s):
+                return await self._run(request, is_cancelled, steps, usage_acc, effective_deadline_s)
         except TimeoutError:
-            return self._timeout_response(request, steps)
+            return self._timeout_response(request, steps, usage_acc)
+        except asyncio.CancelledError:
+            return AgentTurnResponse(
+                runId=request.binding.runId,
+                correlationId=request.binding.correlationId,
+                runStatus="CANCELLED",
+                resultType="BLOCKED",
+                reasonCode="CANCELLED",
+                stopReason="CANCELLED",
+                promptVersion=AGENT_PROMPT_VERSION,
+                model=self.model_adapter.model_name,
+                provider=self.model_adapter.provider_name,
+                steps=steps,
+                usage=self._build_usage_metrics(usage_acc),
+            )
         except (httpx.HTTPError, RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:
             status_detail = (
                 f" HTTP {exc.response.status_code}"
@@ -70,17 +111,87 @@ class BoundedAgentRunner:
                 request.binding.runId,
                 request.binding.correlationId,
             )
-            return self._timeout_response(request, steps).model_copy(update={
+            return self._timeout_response(request, steps, usage_acc).model_copy(update={
                 "reasonCode": "PROVIDER_ERROR", "stopReason": "PROVIDER_ERROR",
             })
+
+    @staticmethod
+    def _accumulate_tokens(
+        usage_acc: dict[str, Any],
+        *,
+        is_provider_call: bool,
+        in_tok: int | None,
+        out_tok: int | None,
+        tot_tok: int | None,
+    ) -> None:
+        if not is_provider_call:
+            return
+        usage_acc["saw_provider_call"] = True
+        if in_tok is None or out_tok is None or tot_tok is None:
+            usage_acc["tokens_complete"] = False
+            usage_acc["input_tokens"] = None
+            usage_acc["output_tokens"] = None
+            usage_acc["total_tokens"] = None
+            return
+        if not usage_acc["tokens_complete"]:
+            return
+        usage_acc["input_tokens"] = (usage_acc["input_tokens"] or 0) + in_tok
+        usage_acc["output_tokens"] = (usage_acc["output_tokens"] or 0) + out_tok
+        usage_acc["total_tokens"] = (usage_acc["total_tokens"] or 0) + tot_tok
+
+    @staticmethod
+    def _accumulate_decision_usage(
+        usage_acc: dict[str, Any],
+        decision: Any,
+        *,
+        counted_via_sink: bool,
+    ) -> None:
+        is_provider = bool(getattr(decision, "is_provider_call", False))
+        attempts = int(getattr(decision, "attempts", 0) or 0)
+        if not counted_via_sink and (is_provider or attempts > 0):
+            eff_attempts = max(1, attempts)
+            usage_acc["model_calls"] += 1
+            usage_acc["provider_attempts"] += eff_attempts
+            if eff_attempts > 1:
+                usage_acc["retry_count"] += eff_attempts - 1
+            is_provider = True
+        BoundedAgentRunner._accumulate_tokens(
+            usage_acc,
+            is_provider_call=is_provider,
+            in_tok=getattr(decision, "input_tokens", None),
+            out_tok=getattr(decision, "output_tokens", None),
+            tot_tok=getattr(decision, "total_tokens", None),
+        )
+
+    @staticmethod
+    def _build_usage_metrics(usage_acc: dict[str, Any]) -> AgentUsageMetrics:
+        latency_ms = max(0, int((time.monotonic() - usage_acc["started_at"]) * 1000))
+        complete = bool(usage_acc["saw_provider_call"] and usage_acc["tokens_complete"])
+        return AgentUsageMetrics(
+            modelCalls=usage_acc["model_calls"],
+            visionCalls=usage_acc["vision_calls"],
+            toolCalls=usage_acc["tool_calls"],
+            cacheHits=usage_acc["cache_hits"],
+            providerAttempts=usage_acc["provider_attempts"],
+            visionAttempts=usage_acc["vision_attempts"],
+            retryCount=usage_acc["retry_count"],
+            inputTokens=usage_acc["input_tokens"] if complete else None,
+            outputTokens=usage_acc["output_tokens"] if complete else None,
+            totalTokens=usage_acc["total_tokens"] if complete else None,
+            tokensComplete=complete,
+            latencyMs=latency_ms,
+            estimatedCostUsd=None,
+        )
 
     async def _run(
         self,
         request: AgentTurnRequest,
         is_cancelled: Callable[[], bool] | None,
         steps: list[AgentStepTrace],
+        usage_acc: dict[str, Any],
+        effective_deadline_s: float,
     ) -> AgentTurnResponse:
-        start = time.monotonic()
+        start = usage_acc["started_at"]
         observations: list[ToolObservation] = []
         seen_calls: set[str] = set()
         tool_calls_used = 0
@@ -102,17 +213,33 @@ class BoundedAgentRunner:
                     model=self.model_adapter.model_name,
                     provider=self.model_adapter.provider_name,
                     steps=steps,
+                    usage=self._build_usage_metrics(usage_acc),
                 )
 
-            if (time.monotonic() - start) >= request.deadlineSeconds:
-                return self._timeout_response(request, steps)
+            if request.remainingModelCalls is not None and usage_acc["model_calls"] >= request.remainingModelCalls:
+                return self._budget_exhausted_response(request, steps, "MODEL_BUDGET_EXCEEDED", usage_acc)
+
+            rem_s = effective_deadline_s - (time.monotonic() - start)
+            if rem_s <= 0:
+                return self._timeout_response(request, steps, usage_acc)
 
             t0 = time.monotonic()
+            decide_kwargs: dict[str, Any] = {"remaining_seconds": rem_s}
+            counted_via_sink = False
+            try:
+                sig = inspect.signature(self.model_adapter.decide_next)
+                if "remaining_retries" in sig.parameters and request.remainingRetries is not None:
+                    decide_kwargs["remaining_retries"] = max(0, request.remainingRetries - usage_acc["retry_count"])
+                if "usage_sink" in sig.parameters:
+                    decide_kwargs["usage_sink"] = usage_acc
+                    counted_via_sink = True
+            except (TypeError, ValueError):
+                pass
             decision = await self.model_adapter.decide_next(
-                request, observations, turn,
-                remaining_seconds=request.deadlineSeconds - (time.monotonic() - start),
+                request, observations, turn, **decide_kwargs,
             )
             decision_ms = int((time.monotonic() - t0) * 1000)
+            self._accumulate_decision_usage(usage_acc, decision, counted_via_sink=counted_via_sink)
 
             if decision.kind == "CLARIFY":
                 steps.append(
@@ -130,11 +257,13 @@ class BoundedAgentRunner:
                     resultType="CLARIFICATION_REQUIRED",
                     reasonCode="CLARIFICATION_REQUIRED",
                     clarificationQuestion=decision.clarification_question,
+                    recognition=self._extract_recognition_output(observations, request.binding.attachedMediaId),
                     stopReason="CLARIFICATION_REQUIRED",
                     promptVersion=AGENT_PROMPT_VERSION,
                     model=self.model_adapter.model_name,
                     provider=self.model_adapter.provider_name,
                     steps=steps,
+                    usage=self._build_usage_metrics(usage_acc),
                 )
 
             if decision.kind == "FINAL":
@@ -148,7 +277,7 @@ class BoundedAgentRunner:
                 )
                 citations = self._build_verified_citations(decision.cited_chunk_keys, chunk_index)
                 if len(citations) != len(decision.cited_chunk_keys):
-                    return self._timeout_response(request, steps).model_copy(update={
+                    return self._timeout_response(request, steps, usage_acc).model_copy(update={
                         "runStatus": "REJECTED_BY_VALIDATOR", "resultType": "BLOCKED",
                         "reasonCode": "UNVERIFIED_CITATION", "stopReason": "UNVERIFIED_CITATION",
                     })
@@ -158,7 +287,7 @@ class BoundedAgentRunner:
                     result_type = decision.result_type
 
                 if result_type in ("BLOCKED", "INSUFFICIENT_DATA") and decision.cited_chunk_keys:
-                    return self._timeout_response(request, steps).model_copy(update={
+                    return self._timeout_response(request, steps, usage_acc).model_copy(update={
                         "runStatus": "REJECTED_BY_VALIDATOR", "resultType": "BLOCKED",
                         "reasonCode": "UNVERIFIED_CITATION", "stopReason": "UNVERIFIED_CITATION",
                     })
@@ -227,7 +356,7 @@ class BoundedAgentRunner:
                             extra_updates["limitations"] = [
                                 "Hệ thống từ chối hiển thị nội dung chưa được xác minh đầy đủ từ nguồn hiện có; không tự lược bỏ câu sai để phát hành phần còn lại."
                             ]
-                        return self._timeout_response(request, steps).model_copy(update=extra_updates)
+                        return self._timeout_response(request, steps, usage_acc).model_copy(update=extra_updates)
 
                 final_answer = (decision.answer or "").strip() if result_type == "BLOCKED" else decision.answer
                 final_limitations = list(decision.limitations)
@@ -270,11 +399,13 @@ class BoundedAgentRunner:
                     limitations=final_limitations,
                     missingData=decision.missing_data,
                     proposalDraft=proposal_draft,
+                    recognition=self._extract_recognition_output(observations, request.binding.attachedMediaId),
                     stopReason=stop_reason,
                     promptVersion=AGENT_PROMPT_VERSION,
                     model=self.model_adapter.model_name,
                     provider=self.model_adapter.provider_name,
                     steps=steps,
+                    usage=self._build_usage_metrics(usage_acc),
                 )
 
             # TOOL_CALL handling
@@ -301,7 +432,7 @@ class BoundedAgentRunner:
                         status="TOOL_BUDGET_EXCEEDED",
                     )
                 )
-                return self._budget_exhausted_response(request, steps, "TOOL_BUDGET_EXCEEDED")
+                return self._budget_exhausted_response(request, steps, "TOOL_BUDGET_EXCEEDED", usage_acc)
 
             if tc.toolName == "search_knowledge" and search_calls_used >= request.maxSearchCalls:
                 obs = ToolObservation(
@@ -340,11 +471,59 @@ class BoundedAgentRunner:
 
             seen_calls.add(call_key)
             tool_calls_used += 1
+            usage_acc["tool_calls"] += 1
             if tc.toolName == "search_knowledge":
                 search_calls_used += 1
 
             t_tool = time.monotonic()
-            obs, _, maybe_draft = await self.tool_gateway.execute(tc.toolName, tc.arguments, request.binding)
+            if (
+                tc.toolName == "recognize_exercise_image"
+                and request.remainingVisionCalls is not None
+                and usage_acc["vision_calls"] >= request.remainingVisionCalls
+            ):
+                obs = ToolObservation(
+                    toolName=tc.toolName,
+                    status="DENIED",
+                    summary="Vision call budget exhausted for this turn.",
+                )
+                maybe_draft = None
+            else:
+                exec_kwargs: dict[str, Any] = {}
+                if tc.toolName == "recognize_exercise_image":
+                    try:
+                        if "vision_budget" in inspect.signature(self.tool_gateway.execute).parameters:
+                            exec_kwargs["vision_budget"] = {
+                                "remaining_seconds": max(0.0, effective_deadline_s - (time.monotonic() - start)),
+                                "remaining_retries": (
+                                    max(0, request.remainingRetries - usage_acc["retry_count"])
+                                    if request.remainingRetries is not None
+                                    else None
+                                ),
+                                "max_completion_tokens": request.maxCompletionTokensBudget,
+                            }
+                    except (TypeError, ValueError):
+                        pass
+                obs, _, maybe_draft = await self.tool_gateway.execute(
+                    tc.toolName, tc.arguments, request.binding, **exec_kwargs,
+                )
+                if tc.toolName == "recognize_exercise_image" and isinstance(obs.data, dict):
+                    tel = obs.data.pop("_telemetry", None)
+                    if isinstance(tel, dict) and int(tel.get("provider_attempts", 0) or 0) > 0:
+                        v_calls = int(tel.get("vision_calls", 0) or 0)
+                        v_attempts = int(tel.get("vision_attempts", 0) or 0)
+                        v_retries = int(tel.get("retry_count", 0) or 0)
+                        usage_acc["vision_calls"] += v_calls
+                        usage_acc["model_calls"] += int(tel.get("model_calls", v_calls) or 0)
+                        usage_acc["vision_attempts"] += v_attempts
+                        usage_acc["provider_attempts"] += int(tel.get("provider_attempts", v_attempts) or 0)
+                        usage_acc["retry_count"] += v_retries
+                        self._accumulate_tokens(
+                            usage_acc,
+                            is_provider_call=True,
+                            in_tok=tel.get("input_tokens"),
+                            out_tok=tel.get("output_tokens"),
+                            tot_tok=tel.get("total_tokens"),
+                        )
             tool_ms = int((time.monotonic() - t_tool) * 1000)
             observations.append(obs)
             if maybe_draft is not None:
@@ -366,7 +545,50 @@ class BoundedAgentRunner:
                 )
             )
 
-        return self._budget_exhausted_response(request, steps, "MAX_MODEL_TURNS_EXCEEDED")
+        return self._budget_exhausted_response(request, steps, "MAX_MODEL_TURNS_EXCEEDED", usage_acc)
+
+    @staticmethod
+    def _extract_recognition_output(
+        observations: list[ToolObservation],
+        attached_media_id: Any,
+    ) -> ExerciseRecognitionOutput | None:
+        for obs in reversed(observations):
+            if obs.toolName != "recognize_exercise_image" or obs.status != "OK":
+                continue
+            data = obs.data if isinstance(obs.data, dict) else {}
+            decision = data.get("decision")
+            if decision not in ("SUPPORTED", "ASK", "OUT_OF_SCOPE"):
+                continue
+            observed = str(data.get("observedExercise") or data.get("predictedLabel") or "").strip()
+            if not observed:
+                continue
+            raw_media_id = data.get("mediaId") or (str(attached_media_id) if attached_media_id is not None else None)
+            if not raw_media_id:
+                continue
+            provider_val = str(data.get("provider") or "openai_vision").strip()
+            result_source = data.get("resultSource")
+            if result_source not in ("PROVIDER", "SIMULATED"):
+                result_source = "SIMULATED" if provider_val.lower() == "simulated" else "PROVIDER"
+            try:
+                return ExerciseRecognitionOutput(
+                    mediaId=raw_media_id,
+                    decision=decision,
+                    predictedLabel=data.get("predictedLabel") if decision == "SUPPORTED" else None,
+                    observedExercise=observed,
+                    reasoningBrief=str(data.get("reasoningBrief") or ""),
+                    askReason=data.get("askReason"),
+                    outOfScopeDetail=data.get("outOfScopeDetail"),
+                    provider=provider_val,
+                    model=str(data.get("model") or ""),
+                    promptVersion=str(data.get("promptVersion") or data.get("taxonomyVersion") or ""),
+                    schemaVersion=str(data.get("schemaVersion") or "exercise_image_vision_classification_v2"),
+                    imageSha256=str(data.get("imageSha256") or ""),
+                    resultSource=result_source,
+                    limitations=[str(x) for x in (data.get("limitations") or [])],
+                )
+            except (TypeError, ValueError):
+                return None
+        return None
 
     @staticmethod
     def _validate_information_grounding(
@@ -736,7 +958,10 @@ class BoundedAgentRunner:
         return citations
 
     def _timeout_response(
-        self, request: AgentTurnRequest, steps: list[AgentStepTrace]
+        self,
+        request: AgentTurnRequest,
+        steps: list[AgentStepTrace],
+        usage_acc: dict[str, Any] | None = None,
     ) -> AgentTurnResponse:
         return AgentTurnResponse(
             runId=request.binding.runId,
@@ -749,10 +974,15 @@ class BoundedAgentRunner:
             model=self.model_adapter.model_name,
             provider=self.model_adapter.provider_name,
             steps=steps,
+            usage=self._build_usage_metrics(usage_acc) if usage_acc is not None else None,
         )
 
     def _budget_exhausted_response(
-        self, request: AgentTurnRequest, steps: list[AgentStepTrace], stop_reason: str
+        self,
+        request: AgentTurnRequest,
+        steps: list[AgentStepTrace],
+        stop_reason: str,
+        usage_acc: dict[str, Any] | None = None,
     ) -> AgentTurnResponse:
         return AgentTurnResponse(
             runId=request.binding.runId,
@@ -766,6 +996,7 @@ class BoundedAgentRunner:
             model=self.model_adapter.model_name,
             provider=self.model_adapter.provider_name,
             steps=steps,
+            usage=self._build_usage_metrics(usage_acc) if usage_acc is not None else None,
         )
 
 

@@ -186,11 +186,11 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
   return (
     <View testID="gymstar-body-map" style={styles.root}>
       <SavedInbodyExport
-        data={savedInbodyData(user?.displayName ?? '', snapshot.rows)}
+        data={savedInbodyData(user?.displayName ?? '', snapshot.rows, snapshot.report?.isError ? null : snapshot.report?.data)}
         enabled={active}
         isCurrent={isLive}
-        loading={snapshot.catalog.isPending || snapshot.queries.some(query => query.isPending)}
-        failed={snapshot.catalog.isError || snapshot.queries.some(query => query.isError)}
+        loading={Boolean(snapshot.report?.isPending) || (!snapshot.report?.data?.id && (snapshot.catalog.isPending || snapshot.queries.some(query => query.isPending)))}
+        failed={Boolean(snapshot.report?.isError) || (!snapshot.report?.data?.id && (snapshot.catalog.isError || snapshot.queries.some(query => query.isError)))}
         trigger={InbodyHeader}
         onOpen={() => { if (isLive()) router.push('/inbody' as never); }}
       />

@@ -93,6 +93,8 @@ jest.mock('@/services/aiAgentApi', () => {
       sendTurn: jest.fn(),
       cancelTurn: jest.fn(),
       uploadExerciseImage: jest.fn(),
+      uploadInbodyImage: jest.fn(),
+      getWorkflowCapabilities: jest.fn(),
     },
   };
 });
@@ -161,6 +163,8 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (aiAgentApi.getWorkflowCapabilities as jest.Mock).mockResolvedValue({ inbodyExtractEnabled: true });
+    (aiAgentApi.uploadInbodyImage as jest.Mock).mockResolvedValue({ mediaId: 'media-inbody-1' });
     (useAuth as jest.Mock).mockReturnValue({
       status: 'AUTHENTICATED',
       user: { id: 'student', capabilities: { hasStudentProfile: true } },
@@ -602,6 +606,23 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
     }
   });
 
+  it('uploads a gallery image through the InBody endpoint when the message asks to read InBody', async () => {
+    await settle();
+    draft('Đọc phiếu này và đề xuất cập nhật thông tin InBody của tôi');
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({ canceled: false,
+      assets: [{ uri: 'file:///inbody.jpg', fileName: 'inbody.jpg', mimeType: 'image/jpeg' }] });
+    (prepareMediaPickerAssets as jest.Mock).mockResolvedValueOnce([{ uri: 'file:///inbody.jpg', name: 'inbody.jpg',
+      mime: 'image/jpeg', sizeBytes: 4096, width: 1024, height: 768, cleanup: jest.fn() }]);
+    renderer.act(() => tree.root.findByProps({ testID: 'chatbot-plus-button' }).props.onPress());
+    await renderer.act(async () => tree.root.findByProps({ testID: 'chatbot-plus-gallery' }).props.onPress());
+    renderer.act(() => send()());
+    await settle();
+    expect(aiAgentApi.uploadInbodyImage).toHaveBeenCalledTimes(1);
+    expect(aiAgentApi.uploadExerciseImage).not.toHaveBeenCalled();
+    expect(aiAgentApi.sendTurn).toHaveBeenCalledWith('conv-new', expect.any(String), expect.anything(),
+      expect.objectContaining({ mediaId: 'media-inbody-1' }));
+  });
+
   it('opens floating + menu with Máy ảnh and Hình ảnh, handles Expo Go gallery & camera AI image upload, and keeps composer behaviors', async () => {
     draft('Giữ nguyên nháp này');
 
@@ -902,6 +923,25 @@ describe('ChatGiHiHi presentation helpers', () => {
     expect(answerPresentation({ ...legacyResult, resultType: 'BLOCKED' }).information).toBe(false);
     expect(answerPresentation({ ...legacyResult, runStatus: 'FAILED' }).information).toBe(false);
     expect(turnPresentation(makeTurn('t1', 1, 'Q', 'A', 'FAILED')).failed).toBe(true);
+    const failedInbody = turnPresentation({
+      ...makeTurn('inbody-disabled', 2, 'Đọc phiếu InBody', null, 'FAILED', 'INSUFFICIENT_DATA'),
+      reasonCode: 'WF_FEATURE_DISABLED',
+    });
+    expect(failedInbody.failed).toBe(true);
+    expect(failedInbody.body).toContain('đang tắt trên máy chủ');
+    expect(failedInbody.body).not.toContain('tra cứu');
+    expect(failedInbody.body).not.toContain('chính sách');
+    const failedMedia = turnPresentation({
+      ...makeTurn('inbody-media', 3, 'Đọc phiếu InBody', null, 'FAILED', 'INSUFFICIENT_DATA'),
+      reasonCode: 'MEDIA_FETCH_FAILED',
+    });
+    expect(failedMedia.title).toBe('Chưa đọc được ảnh đã gửi');
+    expect(failedMedia.body).toContain('chưa lấy được ảnh');
+    expect(failedMedia.failed).toBe(true);
+    expect(turnPresentation({
+      ...makeTurn('inbody-timeout', 3, 'Đọc phiếu InBody', null, 'FAILED'),
+      reasonCode: 'WF_PROVIDER_TIMEOUT',
+    }).body).toContain('Hết thời gian');
     expect(turnPresentation(makeTurn('t1-ok', 1, 'Q', 'A', 'SUCCEEDED')).provenance).toBe('ChatGiHiHi');
     expect(turnPresentation(makeTurn('t1-ok', 1, 'Q', 'A', 'SUCCEEDED')).provenance).not.toContain('Lịch sử đã lưu');
     expect(
@@ -913,5 +953,349 @@ describe('ChatGiHiHi presentation helpers', () => {
     for (const status of [0, 400, 401, 403, 404, 429, 500, 502, 503, 504]) {
       expect(chatbotError(new ApiError(status, 'SECRET UUID stack trace'))).not.toContain('SECRET');
     }
+    expect(
+      turnPresentation({
+        ...makeTurn('t-disabled', 3, 'Q', 'Tính năng sinh giáo án đang tắt.', 'SUCCEEDED', 'BLOCKED'),
+        reasonCode: 'WF_FEATURE_DISABLED',
+      }).body,
+    ).not.toContain('chính sách an toàn');
+    expect(
+      turnPresentation({
+        ...makeTurn('t-unverified', 4, 'Q', '', 'SUCCEEDED', 'BLOCKED'),
+        reasonCode: 'UNVERIFIED_CITATION',
+      }).body,
+    ).not.toContain('chính sách an toàn');
+  });
+
+  it('renders inline clarification chips and compact final proposal card in StudentChatbotTabScreen without technical enums', async () => {
+    const api = aiAgentApi as jest.Mocked<typeof aiAgentApi>;
+    const mockGetCapabilities = jest.fn().mockResolvedValue({
+      datedPlannerEnabled: true,
+      planDayPatchSaveEnabled: true,
+      planRangeCreateEnabled: false,
+      inbodyExtractEnabled: true,
+      inbodyConfirmSaveEnabled: true,
+      datedPlannerApplyEnabled: false,
+      datedPlannerMaxDays: 90,
+    });
+    const mockGetDraft = jest.fn().mockResolvedValue({
+      draftId: 'draft-inline-1',
+      workflowType: 'PLAN_DAY_PATCH',
+      conversationId: 'conv-1',
+      actorId: 'student-1',
+      actorRole: 'STUDENT',
+      subjectId: 'student-1',
+      coachingPeriodId: null,
+      coachingMode: 'SELF_DIRECTED',
+      revision: 1,
+      latestRevision: 1,
+      status: 'NEEDS_INPUT',
+      timeContext: {
+        serverNow: '2026-12-09T10:00:00Z',
+        timezone: 'Asia/Ho_Chi_Minh',
+        localToday: '2026-12-09',
+        weekStartsOn: 'MONDAY',
+        frozenAt: '2026-12-09T10:00:00Z',
+      },
+      resolvedPeriod: {
+        status: 'NEEDS_CLARIFICATION',
+        startDate: null,
+        endExclusive: null,
+        inclusiveEndDate: null,
+        totalDays: 0,
+        rawExpression: '',
+        resolutionRule: null,
+        clarificationReason: 'MISSING_TARGET_DATE',
+        clarificationOptions: [],
+      },
+      sourceVersions: {},
+      payload: {
+        resolvedExerciseRef: {
+          source: 'CUSTOM',
+          catalogExerciseId: null,
+          catalogVariationId: null,
+          displayName: 'Lat pulldown',
+          variantLabel: null,
+          matchMethod: 'UNMATCHED',
+          confirmationState: 'PENDING_CUSTOM_CONFIRMATION',
+          sourceMediaId: null,
+          recognitionTurnId: null,
+          recognitionId: null,
+        },
+      },
+      explanation: 'Bạn muốn tập Lat pulldown vào ngày nào?',
+      missingData: ['targetDate'],
+      clarification: {
+        clarificationType: 'SELECT_PERIOD',
+        question: 'Bạn muốn tập Lat pulldown vào ngày nào?',
+        options: [
+          { optionId: 'TODAY', label: 'Hôm nay', startDate: '2026-12-09' },
+          { optionId: 'TOMORROW', label: 'Ngày mai', startDate: '2026-12-10' },
+        ],
+      },
+      warnings: [],
+      references: {},
+      sourceTurnId: 'turn-1',
+      sourceAiRunId: 'run-1',
+      expiresAt: null,
+      createdAt: '2026-12-09T10:00:00Z',
+      updatedAt: '2026-12-09T10:00:00Z',
+    });
+    const readyDraft = {
+      draftId: 'draft-inline-1',
+      workflowType: 'PLAN_DAY_PATCH' as const,
+      conversationId: 'conv-1',
+      actorId: 'student-1',
+      actorRole: 'STUDENT' as const,
+      subjectId: 'student-1',
+      coachingPeriodId: null,
+      coachingMode: 'SELF_DIRECTED' as const,
+      revision: 2,
+      latestRevision: 2,
+      status: 'DRAFT_READY' as const,
+      timeContext: {
+        serverNow: '2026-12-09T10:00:00Z',
+        timezone: 'Asia/Ho_Chi_Minh',
+        localToday: '2026-12-09',
+        weekStartsOn: 'MONDAY' as const,
+        frozenAt: '2026-12-09T10:00:00Z',
+      },
+      resolvedPeriod: {
+        status: 'RESOLVED' as const,
+        startDate: '2026-12-10',
+        endExclusive: '2026-12-11',
+        inclusiveEndDate: '2026-12-10',
+        totalDays: 1,
+        rawExpression: 'Ngày mai',
+        resolutionRule: 'USER_CLARIFIED:TOMORROW',
+        clarificationReason: null,
+        clarificationOptions: [],
+      },
+      sourceVersions: { sourceKind: 'NEW_TEMPLATE' },
+      payload: {
+        targetDate: '2026-12-10',
+        addedItemId: 'wf12-lat-1',
+        noOp: false,
+        resolvedExerciseRef: {
+          source: 'CUSTOM',
+          catalogExerciseId: null,
+          catalogVariationId: null,
+          displayName: 'Lat pulldown',
+          variantLabel: null,
+          matchMethod: 'UNMATCHED',
+          confirmationState: 'PENDING_CUSTOM_CONFIRMATION',
+          sourceMediaId: null,
+          recognitionTurnId: null,
+          recognitionId: null,
+        },
+        days: {
+          '2026-12-10': {
+            title: '',
+            workoutTime: '',
+            exercises: [
+              {
+                id: '',
+                name: 'Lat pulldown',
+                sets: '3',
+                kind: 'reps',
+                count: '10',
+                load: '',
+                loadGuidance: 'Chọn mức tạ vừa sức (RIR 2–3)',
+                restSeconds: 90,
+                time: '18:00',
+                source: 'CUSTOM',
+                itemId: 'wf12-lat-1',
+                order: 0,
+              },
+            ],
+            meals: [],
+          },
+        },
+      },
+      explanation: null,
+      missingData: [],
+      clarification: null,
+      warnings: [],
+      references: {},
+      domainResult: null,
+      aiRunId: null,
+      sourceTurnId: 'turn-1',
+      sourceAiRunId: 'run-1',
+      expiresAt: null,
+      createdAt: '2026-12-09T10:00:00Z',
+      updatedAt: '2026-12-09T10:01:00Z',
+    };
+    const mockClarify = jest.fn().mockImplementation(async () => {
+      mockGetDraft.mockResolvedValue(readyDraft);
+      return {
+        ...readyDraft,
+        operationType: 'CLARIFY',
+        operationStatus: 'COMPLETED',
+        message: 'Ready',
+      };
+    });
+    const mockDecide = jest.fn().mockImplementation(async () => {
+      const saved = {
+        draftId: 'draft-inline-1',
+        workflowType: 'PLAN_DAY_PATCH' as const,
+        conversationId: 'conv-1',
+        actorId: 'student-1',
+        actorRole: 'STUDENT' as const,
+        subjectId: 'student-1',
+        coachingPeriodId: null,
+        coachingMode: 'SELF_DIRECTED' as const,
+        revision: 3,
+        latestRevision: 3,
+        status: 'SAVED_TO_LIBRARY' as const,
+        operationType: 'ACCEPT' as const,
+        operationStatus: 'COMPLETED' as const,
+        timeContext: readyDraft.timeContext,
+        resolvedPeriod: readyDraft.resolvedPeriod,
+        sourceVersions: {},
+        payload: {},
+        explanation: null,
+        missingData: [],
+        clarification: null,
+        warnings: [],
+        references: {},
+        domainResult: { templateId: 'tpl-inline-1', templateName: 'Bổ sung Lat pulldown (2026-12-10)' },
+        aiRunId: null,
+        sourceTurnId: 'turn-1',
+        sourceAiRunId: 'run-1',
+        expiresAt: null,
+        createdAt: '2026-12-09T10:00:00Z',
+        updatedAt: '2026-12-09T10:02:00Z',
+        message: 'Accepted',
+      };
+      mockGetDraft.mockResolvedValue(saved);
+      return saved;
+    });
+    const apiMutable = api as unknown as Record<string, unknown>;
+    apiMutable.getWorkflowCapabilities = mockGetCapabilities;
+    apiMutable.getWorkflowDraft = mockGetDraft;
+    apiMutable.clarifyWorkflowDraft = mockClarify;
+    apiMutable.decideWorkflowDraft = mockDecide;
+
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'student-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
+      activeCapability: 'STUDENT',
+    });
+    api.createConversation.mockResolvedValue({
+      conversationId: 'conv-1',
+      actorRole: 'STUDENT',
+      subjectId: 'student-1',
+      title: 'Tập',
+      status: 'ACTIVE',
+      updatedAt: '2026-12-09T10:00:00Z',
+    });
+    api.sendTurn.mockResolvedValue({
+      turnId: 'turn-1',
+      turnIndex: 1,
+      aiRunId: 'run-1',
+      userMessage: 'Tôi muốn tập bài này',
+      assistantMessage: null,
+      clarificationQuestion: 'Bạn muốn tập Lat pulldown vào ngày nào?',
+      resultType: 'CLARIFICATION_REQUIRED',
+      reasonCode: 'MISSING_TARGET_DATE',
+      citations: [],
+      proposalDraft: null,
+      status: 'SUCCEEDED',
+      createdAt: '2026-12-09T10:00:00Z',
+      workflowDraftSummary: {
+        draftId: 'draft-inline-1',
+        draftType: 'PLAN_DAY_PATCH',
+        revision: 1,
+        status: 'NEEDS_INPUT',
+      },
+    });
+
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => {
+      tree = renderer.create(
+        <ChatbotSessionProvider>
+          <StudentChatbotTabScreen />
+        </ChatbotSessionProvider>,
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'chatbot-draft' }).props.onChangeText('Tôi muốn tập bài này');
+    });
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'chatbot-send' }).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(tree.root.findByProps({ testID: 'inline-workflow-clarify-draft-inline-1' })).toBeTruthy();
+    const chipTomorrow = tree.root.findByProps({ testID: 'inline-chip-period-TOMORROW-1' });
+    await renderer.act(async () => {
+      chipTomorrow.props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockClarify).toHaveBeenCalledWith('draft-inline-1', expect.objectContaining({
+      clarificationType: 'SELECT_PERIOD',
+      selection: { optionId: 'TOMORROW', startDate: '2026-12-10' },
+    }));
+    expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-inline-1' })).toBeTruthy();
+
+    const compactTexts = tree.root.findAllByType(Text).map((n) => String(n.props.children ?? '')).join(' ');
+    expect(compactTexts).toContain('Bổ sung Lat pulldown (10/12/2026)');
+    expect(compactTexts).toContain('10/12/2026 · 18:00');
+    expect(compactTexts).toContain('Xem chi tiết');
+    expect(compactTexts).toContain('Lưu giáo án');
+    expect(compactTexts).not.toContain('Mở trong kho giáo án');
+    expect(compactTexts).not.toContain('Nghỉ 90 giây');
+    expect(compactTexts).not.toContain('Thu hồi chia sẻ');
+    expect(compactTexts).not.toContain('NEEDS_INPUT');
+    expect(compactTexts).not.toContain('DRAFT_READY');
+    expect(compactTexts).not.toContain('· CUSTOM');
+    expect(mockDecide).not.toHaveBeenCalled();
+
+    // Open minimal popup -> inspect calendar & pre-selected target day -> close with X keeps card & causes 0 saves
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'open-workflow-draft-draft-inline-1' }).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(tree.root.findByProps({ testID: 'wf-workout-popup' })).toBeTruthy();
+    const modalTexts = tree.root.findAllByType(Text).map((n) => String(n.props.children ?? '')).join(' ');
+    expect(modalTexts).toContain('Ngày 10/12/2026');
+    expect(modalTexts).toContain('Lat pulldown · Bài ngoài thư viện · 18:00');
+    expect(modalTexts).toContain('Nghỉ 90 giây');
+    expect(tree.root.findAllByProps({ testID: 'wf-accept-btn' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'wf-open-library-btn' })).toHaveLength(0);
+
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'wf-close-preview' }).props.onPress();
+    });
+    expect(mockDecide).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-inline-1' })).toBeTruthy();
+
+    // Direct Save from chat card ("Lưu giáo án") -> transitions button to disabled "Đã lưu", no library link
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'inline-save-draft-draft-inline-1' }).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockDecide).toHaveBeenCalledTimes(1);
+    expect(mockDecide).toHaveBeenCalledWith('draft-inline-1', expect.objectContaining({
+      action: 'ACCEPT',
+      saveMode: 'SAVE_AS_NEW_TEMPLATE',
+    }));
+    expect(tree.root.findByProps({ testID: 'inline-workflow-saved-draft-inline-1' })).toBeTruthy();
+    const afterSaveTexts = tree.root.findAllByType(Text).map((n) => String(n.props.children ?? '')).join(' ');
+    expect(afterSaveTexts).toContain('Đã lưu');
+    expect(afterSaveTexts).toContain('Xem chi tiết');
+    expect(afterSaveTexts).not.toContain('Mở trong kho giáo án');
+    expect(afterSaveTexts).not.toContain('Thu hồi chia sẻ');
+    expect(tree.root.findByProps({ testID: 'inline-save-draft-draft-inline-1' }).props.disabled).toBe(true);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { ApiError } from '@/types/auth';
-import { AiConversationTurn } from '@/types/aiAgent';
+import { AiConversationTurn, WorkflowDraftView } from '@/types/aiAgent';
+import { rangeDraftMessage } from './rangeClarification';
 import { F01KnowledgeQueryResponse } from '@/types/aiKnowledge';
 import { AiKnowledgeValidationError, countCodePoints } from '@/services/aiKnowledgeApi';
 export function questionIssue(question: string): string | null {
@@ -10,7 +11,7 @@ export function chatbotError(error: unknown): string {
   if (error instanceof AiKnowledgeValidationError) return 'Câu hỏi cần từ 5 đến 1.000 ký tự.';
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Phiên đăng nhập cần được xác thực lại. Hãy đăng nhập rồi mở lại ChatGiHiHi.';
-    if (error.status === 403) return 'Bạn chưa có quyền dùng tính năng hỏi đáp này.';
+    if (error.status === 403) return 'Không thể truy cập cuộc trò chuyện hoặc ảnh đính kèm. Hãy kiểm tra phiên đăng nhập; nếu đang gửi ảnh, thử chọn lại đúng loại ảnh.';
     if (error.status === 429) return 'Bạn đã gửi nhiều câu hỏi. Hãy chờ trước khi tra cứu tiếp.';
     if (error.status === 0) return 'Mất kết nối. Chưa rõ máy chủ đã xử lý câu hỏi hay chưa.';
     if (error.status === 400) return 'Câu hỏi chưa hợp lệ. Hãy kiểm tra nội dung và thử lại.';
@@ -31,8 +32,15 @@ export function answerPresentation(result: F01KnowledgeQueryResponse) {
   if (result.resultType !== 'INFORMATION' || !result.answer?.trim()) return { title: 'Chưa có câu trả lời hợp lệ', body: 'Hệ thống chưa trả nội dung có thể hiển thị. Bạn có thể tra cứu lại bằng một lượt mới.', provenance, information: false };
   return { title: 'ChatGiHiHi', body: result.answer, provenance, information: true };
 }
-export function turnPresentation(turn: AiConversationTurn) {
+export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraftView | null) {
   const provenance = 'ChatGiHiHi';
+  if (draft?.workflowType === 'PLAN_RANGE_CREATE' &&
+    (draft.status === 'DRAFT_READY' || draft.status === 'SAVED_TO_LIBRARY' ||
+      (draft.status === 'NEEDS_INPUT' &&
+        (draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' ||
+          draft.missingData?.some(key => key.startsWith('WF22_')))))) {
+    return { title: 'ChatGiHiHi', body: rangeDraftMessage(draft), provenance, information: true, failed: false };
+  }
   if (turn.status === 'CANCELLED') {
     return {
       title: 'Đã hủy lượt trò chuyện',
@@ -43,18 +51,65 @@ export function turnPresentation(turn: AiConversationTurn) {
     };
   }
   if (turn.status === 'FAILED') {
-    const body = turn.reasonCode === 'TIMEOUT'
+    if (turn.reasonCode === 'MEDIA_FETCH_FAILED') {
+      return {
+        title: 'Chưa đọc được ảnh đã gửi',
+        body: 'Dịch vụ xử lý chưa lấy được ảnh từ máy chủ. Thông tin của bạn chưa được cập nhật. Bạn có thể gửi lại bằng lượt mới.',
+        provenance,
+        information: false,
+        failed: true,
+      };
+    }
+    if (turn.reasonCode === 'WF_FEATURE_DISABLED') {
+      return {
+        title: 'Tính năng hiện chưa khả dụng',
+        body: 'Dịch vụ xử lý yêu cầu này đang tắt trên máy chủ. Thông tin của bạn chưa được cập nhật.',
+        provenance,
+        information: false,
+        failed: true,
+      };
+    }
+    const body = turn.reasonCode === 'TIMEOUT' || turn.reasonCode === 'WF_PROVIDER_TIMEOUT'
       ? 'Hết thời gian xử lý yêu cầu. Bạn có thể thử gửi lại bằng lượt mới.'
-      : turn.reasonCode === 'PROVIDER_ERROR'
+      : turn.reasonCode === 'PROVIDER_ERROR' || turn.reasonCode === 'WF_PROVIDER_ERROR'
         ? 'Dịch vụ AI hiện đang bận hoặc gặp gián đoạn. Vui lòng thử lại sau.'
         : 'Lượt tra cứu chưa hoàn tất hợp lệ. Bạn có thể thử lại.';
     return { title: 'Chưa xác nhận được câu trả lời', body, provenance, information: false, failed: true };
   }
   if (turn.resultType === 'BLOCKED') {
+    const code = turn.reasonCode ?? '';
+    if (code === 'RULE_BLOCKED' || code === 'POLICY_GUARDRAIL_TRIGGERED') {
+      return {
+        title: 'Chưa thể trả lời câu hỏi này',
+        body: turn.assistantMessage?.trim()
+          || 'Câu hỏi bị chặn theo chính sách an toàn của hệ thống. Hãy diễn đạt lại trong phạm vi kiến thức thể hình.',
+        provenance,
+        information: false,
+        failed: false,
+      };
+    }
+    if (code === 'WF_FEATURE_DISABLED') {
+      return {
+        title: 'Tính năng hiện đang tắt',
+        body: turn.assistantMessage?.trim() || 'Tính năng này hiện đang tắt trên máy chủ.',
+        provenance,
+        information: false,
+        failed: false,
+      };
+    }
+    if (code === 'WF_COACHING_AUTHORITY_DENIED' || code === 'WF_ACCESS_DENIED' || code === 'TOOL_ACCESS_DENIED') {
+      return {
+        title: 'Không có quyền thao tác',
+        body: turn.assistantMessage?.trim() || 'Bạn chưa có quyền thực hiện thao tác này.',
+        provenance,
+        information: false,
+        failed: false,
+      };
+    }
     return {
-      title: 'Chưa thể trả lời câu hỏi này',
+      title: 'Chưa thể xác nhận phản hồi',
       body: turn.assistantMessage?.trim()
-        || 'Câu hỏi bị chặn theo chính sách an toàn của hệ thống. Hãy diễn đạt lại trong phạm vi kiến thức thể hình.',
+        || 'Hệ thống chưa đủ dữ liệu xác thực để trả lời yêu cầu này. Bạn có thể hỏi rõ hơn hoặc nêu cụ thể bài tập/ngày tập.',
       provenance,
       information: false,
       failed: false,
@@ -73,7 +128,7 @@ export function turnPresentation(turn: AiConversationTurn) {
   if (turn.resultType === 'INSUFFICIENT_DATA') {
     return {
       title: 'Chưa đủ cơ sở để trả lời',
-      body: 'Chưa có đủ dữ liệu hoặc nguồn phù hợp. Hãy hỏi cụ thể hơn để được hỗ trợ chính xác.',
+      body: turn.assistantMessage?.trim() || 'Chưa đủ dữ liệu hoặc bằng chứng hợp lệ để kết luận.',
       provenance,
       information: false,
       failed: false,
@@ -82,8 +137,8 @@ export function turnPresentation(turn: AiConversationTurn) {
   if (turn.resultType === 'PROPOSAL_DRAFT') {
     return {
       title: 'ChatGiHiHi',
-      body: turn.assistantMessage?.trim() || turn.proposalDraft?.summary || 'Đã tạo bản nháp gợi ý.',
-      provenance: 'ChatGiHiHi · Bản nháp cần bạn xác nhận',
+      body: turn.assistantMessage?.trim() || turn.proposalDraft?.summary || 'Đã tạo đề xuất.',
+      provenance,
       information: true,
       failed: false,
     };

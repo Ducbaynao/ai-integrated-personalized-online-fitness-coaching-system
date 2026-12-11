@@ -1117,6 +1117,13 @@ public class GlobalExceptionHandler {
                 RequestIdHolder.get(), Collections.emptyList()));
     }
 
+    @ExceptionHandler(AiWorkflowException.class)
+    public ResponseEntity<ErrorResponse> handleAiWorkflowException(AiWorkflowException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(ErrorResponse.of(
+                ex.getErrorCode(), ex.getMessage(), Instant.now(clock),
+                RequestIdHolder.get(), ex.getFieldErrors()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
         log.error("Unhandled exception caught in controller advice", ex);

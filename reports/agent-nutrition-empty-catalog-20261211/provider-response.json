@@ -1,0 +1,350 @@
+{
+  "status": "PROPOSED",
+  "providerSource": "OPENAI",
+  "model": "gpt-4o-mini-2024-07-18",
+  "promptVersion": "wf26-meal-plan-v1",
+  "days": [
+    {
+      "date": "2026-12-11",
+      "dayType": "DEFAULT",
+      "meals": [
+        {
+          "mealSlot": "BREAKFAST",
+          "title": "Breakfast Pho",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Pho noodles",
+              "quantity": 80.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Beef slices",
+              "quantity": 100.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "Veggies and herbs",
+              "quantity": 50.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": "Include cilantro, bean sprouts,"
+            },
+            {
+              "sequenceNumber": 4,
+              "catalogKey": null,
+              "foodNameQuery": "Broth",
+              "quantity": 300.0,
+              "basis": "MILLILITRE",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "mealSlot": "LUNCH",
+          "title": "Vietnamese Grilled Chicken Rice",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Grilled chicken",
+              "quantity": 150.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Jasmine rice",
+              "quantity": 90.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "Pickled vegetables",
+              "quantity": 50.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "mealSlot": "DINNER",
+          "title": "Shrimp Spring Rolls",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Rice paper",
+              "quantity": 50.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "UNSPECIFIED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Shrimp",
+              "quantity": 100.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "Lettuce and herbs",
+              "quantity": 80.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": "Use mint and cilantro."
+            }
+          ]
+        }
+      ],
+      "notes": null
+    },
+    {
+      "date": "2026-12-12",
+      "dayType": "DEFAULT",
+      "meals": [
+        {
+          "mealSlot": "BREAKFAST",
+          "title": "Vietnamese Omelette",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Eggs",
+              "quantity": 2.0,
+              "basis": "SERVING",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": "Cook with a little oil."
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Onions and tomatoes",
+              "quantity": 100.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": "Sauté before adding eggs."
+            }
+          ]
+        },
+        {
+          "mealSlot": "LUNCH",
+          "title": "Banh Mi Sandwich",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Baguette",
+              "quantity": 1.0,
+              "basis": "SERVING",
+              "portionLabel": null,
+              "preparationState": "UNSPECIFIED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Pork or chicken filling",
+              "quantity": 150.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "Pickled carrots and daikon",
+              "quantity": 50.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "mealSlot": "DINNER",
+          "title": "Vegetarian Stir-Fried Noodles",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Rice noodles",
+              "quantity": 80.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Mixed vegetables",
+              "quantity": 150.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": "Bell peppers, broccoli, and carrots."
+            }
+          ]
+        }
+      ],
+      "notes": null
+    },
+    {
+      "date": "2026-12-13",
+      "dayType": "DEFAULT",
+      "meals": [
+        {
+          "mealSlot": "BREAKFAST",
+          "title": "Vietnamese Black Coffee and Croissant",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Vietnamese coffee",
+              "quantity": 220.0,
+              "basis": "MILLILITRE",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": "Served hot."
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Croissant",
+              "quantity": 1.0,
+              "basis": "SERVING",
+              "portionLabel": null,
+              "preparationState": "UNSPECIFIED",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "mealSlot": "LUNCH",
+          "title": "Mango Salad with Grilled Chicken",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Grilled chicken",
+              "quantity": 150.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Mango slices",
+              "quantity": 100.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "Mixed greens",
+              "quantity": 80.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "mealSlot": "DINNER",
+          "title": "Veggie Curry with Rice",
+          "items": [
+            {
+              "sequenceNumber": 1,
+              "catalogKey": null,
+              "foodNameQuery": "Coconut curry sauce",
+              "quantity": 150.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 2,
+              "catalogKey": null,
+              "foodNameQuery": "Mixed vegetables (eggplant, zucchini)",
+              "quantity": 200.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "RAW",
+              "notes": null
+            },
+            {
+              "sequenceNumber": 3,
+              "catalogKey": null,
+              "foodNameQuery": "White rice",
+              "quantity": 90.0,
+              "basis": "GRAM",
+              "portionLabel": null,
+              "preparationState": "COOKED",
+              "notes": null
+            }
+          ]
+        }
+      ],
+      "notes": null
+    }
+  ],
+  "summary": "A 3-day meal plan featuring Vietnamese dishes, simple to prepare, ensuring three meals each day.",
+  "suggestions": [],
+  "usedData": [],
+  "missingData": [],
+  "assumptions": [],
+  "limitations": [],
+  "errorCode": null,
+  "errorMessage": null,
+  "usage": {
+    "modelCalls": 1,
+    "providerAttempts": 1,
+    "retryCount": 0,
+    "inputTokens": 770,
+    "outputTokens": 1383,
+    "totalTokens": 2153,
+    "tokensComplete": true
+  }
+}

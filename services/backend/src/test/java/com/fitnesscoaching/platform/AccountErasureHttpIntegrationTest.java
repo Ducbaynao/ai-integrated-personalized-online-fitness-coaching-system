@@ -763,6 +763,7 @@ class AccountErasureHttpIntegrationTest {
                 """, String.class);
         assertThat(actualFkTables).containsExactlyInAnyOrder(
                 "account_erasure_objects",
+                "ai_conversation_contexts",
                 "ai_conversation_turns",
                 "exercise_media",
                 "food_analysis_requests",

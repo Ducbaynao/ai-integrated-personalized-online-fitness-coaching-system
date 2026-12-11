@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 AGENT_PROMPT_VERSION = "agent-v1.0.8"
 
 SYSTEM_PROMPT_V1 = """Bạn là Trợ lý AI Huấn luyện Thể hình (Fitness AI Assistance).
@@ -34,3 +36,36 @@ def wrap_untrusted_data(label: str, content: str) -> str:
     """Wrap external/untrusted text in explicit delimiters to separate it from system instructions."""
     safe_label = "".join(ch for ch in label.upper() if ch.isalnum() or ch == "_") or "DATA"
     return f"[UNTRUSTED_{safe_label}_START]\n{content}\n[UNTRUSTED_{safe_label}_END]"
+
+
+def format_server_time_context(time_context: Any) -> str:
+    """Format server-supplied TimeContext for model instructions without trusting client/LLM clocks."""
+    if time_context is None:
+        return (
+            "SERVER_TIME_CONTEXT: NOT_PROVIDED. "
+            "Không tự đoán ngày hiện tại bằng trí nhớ nếu yêu cầu phụ thuộc ngày cụ thể."
+        )
+    return (
+        "SERVER_TIME_CONTEXT (AUTHORITATIVE): "
+        f"localToday={time_context.localToday.isoformat()}, "
+        f"timezone={time_context.timezone}, "
+        f"weekStartsOn={time_context.weekStartsOn}, "
+        f"frozenAt={time_context.frozenAt.isoformat()}, "
+        f"serverNow={time_context.serverNow.isoformat()}. "
+        "Mọi mốc thời gian tương đối phải đối chiếu theo dữ liệu server này."
+    )
+
+
+def format_server_resolved_period(resolved_period: Any) -> str:
+    """Format deterministic ResolvedPeriod supplied by Spring Boot."""
+    if resolved_period is None or resolved_period.status != "RESOLVED":
+        return ""
+    return (
+        "\nSERVER_RESOLVED_PERIOD (AUTHORITATIVE): "
+        f"startDate={resolved_period.startDate.isoformat()}, "
+        f"endExclusive={resolved_period.endExclusive.isoformat()}, "
+        f"inclusiveEndDate={resolved_period.inclusiveEndDate.isoformat()}, "
+        f"totalDays={resolved_period.totalDays}, "
+        f"containsPastDates={str(resolved_period.containsPastDates).lower()}, "
+        f"rule={resolved_period.resolutionRule}."
+    )

@@ -127,4 +127,19 @@ public class InternalAgentToolController {
                 .header("X-Media-Sha256", media.sha256())
                 .body(media.bytes());
     }
+
+    @PostMapping("/inbody-image-bytes")
+    public ResponseEntity<byte[]> inbodyImageBytes(
+            @RequestHeader(value = "X-Internal-Service-Key", required = false) String internalKey,
+            @RequestBody ToolCallInput input
+    ) {
+        if (!isAuthorizedKey(internalKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        AuthorizedMediaBytes media = gatewayService.getInbodyImageBytes(input);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(media.contentType()))
+                .header("X-Media-Sha256", media.sha256())
+                .body(media.bytes());
+    }
 }

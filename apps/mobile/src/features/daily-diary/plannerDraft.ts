@@ -11,6 +11,13 @@ export type PlannerExercise = {
   source?: PlannerExerciseSource;
   itemId?: string;
   order?: number;
+  catalogVariationId?: string | null;
+  variantLabel?: string | null;
+  loadUnit?: string | null;
+  loadGuidance?: string | null;
+  restSeconds?: number | null;
+  notes?: string | null;
+  parameterSources?: Record<string, string> | null;
 };
 export type PlannerMeal = {
   name: string;
@@ -20,7 +27,7 @@ export type PlannerMeal = {
   itemId?: string;
   order?: number;
 };
-export type PlannerDayDraft = { title: string; workoutTime: string; exercises: PlannerExercise[]; meals: PlannerMeal[] };
+export type PlannerDayDraft = { title: string; workoutTime: string; exercises: PlannerExercise[]; meals: PlannerMeal[]; nutritionDay?: import('@/types/aiAgent').NutritionMealPlanDay };
 
 export function emptyPlannerDay(): PlannerDayDraft {
   return { title: '', workoutTime: '', exercises: [], meals: ['Bữa sáng', 'Bữa trưa', 'Bữa tối'].map(name => ({ name, food: '', time: '', kcal: '' })) };
@@ -58,6 +65,7 @@ export function normalizeTemplateDay(
     }));
   return {
     title: day.title ?? '',
+    ...(day.nutritionDay ? { nutritionDay: day.nutritionDay } : {}),
     workoutTime: day.workoutTime ?? '',
     exercises,
     meals,
@@ -127,6 +135,11 @@ export function validatePlannerExercise(row: PlannerExercise): string | null {
   if (load && (!NUMBER_PATTERN.test(load) || !Number.isFinite(Number(load.replace(',', '.'))))) {
     return 'Tạ phải là số không âm hoặc để trống.';
   }
+  if (row.restSeconds !== null && row.restSeconds !== undefined) {
+    if (!Number.isInteger(row.restSeconds) || row.restSeconds < 0 || row.restSeconds > 600) {
+      return 'Thời gian nghỉ phải từ 0 đến 600 giây.';
+    }
+  }
   return null;
 }
 
@@ -144,9 +157,71 @@ export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
     parts.push(`${count} ${unit}`);
   }
   if (load) {
-    parts.push(`${load} kg`);
+    parts.push(exercise.loadUnit ? `${load} ${exercise.loadUnit}` : `${load}`);
+  } else if (exercise.loadGuidance) {
+    parts.push(`Hướng dẫn chọn tải: ${exercise.loadGuidance}`);
+  }
+  if (typeof exercise.restSeconds === 'number') {
+    parts.push(`Nghỉ ${exercise.restSeconds} giây`);
   }
   return parts.length ? parts.join(' · ') : 'Chưa nhập thông số';
+}
+
+export function workflowDayToPlannerDayDraft(rawDay: Record<string, unknown> | null | undefined): PlannerDayDraft {
+  if (!rawDay || typeof rawDay !== 'object') return emptyTemplatePlannerDay();
+  const isRangeStyle = typeof rawDay.isRestDay === 'boolean';
+  if (isRangeStyle && rawDay.isRestDay) {
+    return emptyTemplatePlannerDay();
+  }
+  const rawExercises = Array.isArray(rawDay.exercises) ? (rawDay.exercises as Record<string, unknown>[]) : [];
+  const exercises: PlannerExercise[] = rawExercises.map((ex, idx) => {
+    const rawKind = String(ex.kind ?? 'reps').toLowerCase();
+    const kind: 'reps' | 'seconds' = rawKind === 'seconds' || rawKind === 'duration' ? 'seconds' : 'reps';
+    return {
+      id: typeof ex.id === 'string' ? ex.id : typeof ex.catalogExerciseId === 'string' ? ex.catalogExerciseId : '',
+      name: String(ex.name ?? ex.displayName ?? 'Bài tập'),
+      sets: ex.sets !== null && ex.sets !== undefined ? String(ex.sets) : '',
+      kind,
+      count: ex.count !== null && ex.count !== undefined ? String(ex.count) : '',
+      load: ex.load !== null && ex.load !== undefined ? String(ex.load) : '',
+      time: typeof ex.time === 'string' ? ex.time : '',
+      source: ex.source === 'CUSTOM' ? 'CUSTOM' : 'CATALOG',
+      itemId: typeof ex.itemId === 'string' ? ex.itemId : `wf-ex-${idx}`,
+      order: typeof ex.order === 'number' ? ex.order : typeof ex.sequenceNumber === 'number' ? ex.sequenceNumber - 1 : idx,
+      catalogVariationId: typeof ex.catalogVariationId === 'string' ? ex.catalogVariationId : null,
+      variantLabel:
+        typeof ex.variantLabel === 'string'
+          ? ex.variantLabel
+          : typeof ex.variationName === 'string'
+            ? ex.variationName
+            : null,
+      loadUnit: typeof ex.loadUnit === 'string' ? ex.loadUnit : null,
+      loadGuidance: typeof ex.loadGuidance === 'string' ? ex.loadGuidance : null,
+      restSeconds: typeof ex.restSeconds === 'number' ? ex.restSeconds : null,
+      notes: typeof ex.notes === 'string' ? ex.notes : null,
+    };
+  });
+  const rawMeals = Array.isArray(rawDay.meals) ? (rawDay.meals as Record<string, unknown>[]) : [];
+  const meals: PlannerMeal[] = rawMeals.map((m, idx) => ({
+    name: String(m.name ?? `Bữa ${idx + 1}`),
+    food: typeof m.food === 'string' ? m.food : '',
+    time: typeof m.time === 'string' ? m.time : '',
+    kcal: m.kcal !== null && m.kcal !== undefined ? String(m.kcal) : '',
+    itemId: typeof m.itemId === 'string' ? m.itemId : `wf-meal-${idx}`,
+    order: typeof m.order === 'number' ? m.order : exercises.length + idx,
+  }));
+  const title =
+    typeof rawDay.title === 'string' && rawDay.title.trim()
+      ? rawDay.title
+      : typeof rawDay.focus === 'string' && rawDay.focus.trim()
+        ? rawDay.focus
+        : '';
+  return {
+    title,
+    workoutTime: typeof rawDay.workoutTime === 'string' ? rawDay.workoutTime : '',
+    exercises,
+    meals,
+  };
 }
 
 function timelineEntryLabel(entry: TemplateTimelineEntry): string {

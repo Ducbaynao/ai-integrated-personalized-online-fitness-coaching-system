@@ -5,7 +5,12 @@ from fastapi import FastAPI
 
 from app.api.routes.internal_agent import router as internal_agent_router
 from app.api.routes.internal_food_text_estimate import router as internal_food_text_estimate_router
+from app.api.routes.internal_inbody_extract import router as internal_inbody_extract_router
 from app.api.routes.internal_knowledge import router as internal_knowledge_router
+from app.api.routes.internal_nutrition_meal_plan import (
+    router as internal_nutrition_meal_plan_router,
+)
+from app.api.routes.internal_plan_range import router as internal_plan_range_router
 from app.api.routes.internal_progress_summary import router as internal_progress_summary_router
 from app.api.routes.internal_workout_adjustment import router as internal_workout_adjustment_router
 from app.api.routes.internal_workout_proposal import router as internal_workout_proposal_router
@@ -16,20 +21,28 @@ from app.services.exercise_image_limiter import (
     shutdown_shared_image_limiter,
 )
 from app.services.exercise_image_vision import create_exercise_image_vision_recognizer_from_settings
+from app.services.inbody_vision import create_inbody_vision_extractor_from_settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.exercise_image_recognizer = None
     app.state.exercise_image_limiter = None
+    app.state.inbody_vision_extractor = None
+    app.state.inbody_extract_enabled = settings.ai_inbody_extract_enabled
     if settings.ai_exercise_image_enabled:
         app.state.exercise_image_recognizer = create_exercise_image_vision_recognizer_from_settings(settings)
         app.state.exercise_image_limiter = get_shared_image_limiter()
+    if settings.ai_inbody_extract_enabled:
+        app.state.inbody_vision_extractor = create_inbody_vision_extractor_from_settings(settings)
+        if app.state.exercise_image_limiter is None:
+            app.state.exercise_image_limiter = get_shared_image_limiter()
     try:
         yield
     finally:
         app.state.exercise_image_recognizer = None
         app.state.exercise_image_limiter = None
+        app.state.inbody_vision_extractor = None
         shutdown_shared_image_limiter(wait=False)
 
 
@@ -41,6 +54,9 @@ app = FastAPI(
 )
 
 app.include_router(internal_agent_router)
+app.include_router(internal_inbody_extract_router)
+app.include_router(internal_plan_range_router)
+app.include_router(internal_nutrition_meal_plan_router)
 app.include_router(internal_knowledge_router)
 app.include_router(internal_food_text_estimate_router)
 app.include_router(internal_workout_proposal_router)

@@ -7,16 +7,17 @@ import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 
-export function TemplateDayDeleteConfirmation({ day, onCancel, onConfirm }: {
-  day: number; onCancel: () => void; onConfirm: () => void;
+export function TemplateDayDeleteConfirmation({ day, dayLabel, onCancel, onConfirm }: {
+  day: number; dayLabel?: string; onCancel: () => void; onConfirm: () => void;
 }) {
+  const displayDay = dayLabel ?? `ngày ${day}`;
   return (
     <View style={styles.overlay}>
       <Pressable testID="template-clear-day-backdrop" accessibilityRole="button"
         accessibilityLabel="Hủy xóa toàn bộ kế hoạch" onPress={onCancel} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.safeWrap} pointerEvents="box-none">
         <View testID="template-clear-day-confirm" accessibilityViewIsModal aria-modal role="dialog" style={styles.card}>
-          <Text accessibilityRole="header" style={styles.title}>{`Xóa toàn bộ kế hoạch ngày ${day}?`}</Text>
+          <Text accessibilityRole="header" style={styles.title}>{`Xóa toàn bộ kế hoạch ${displayDay}?`}</Text>
           <View style={styles.row}>
             <AppButton testID="cancel-clear-day" label="Giữ lại" variant="secondary" onPress={onCancel} style={styles.flexBtn} />
             <Pressable testID="confirm-clear-day" accessibilityRole="button" accessibilityLabel="Xóa" onPress={onConfirm} style={styles.dangerButton}>

@@ -1,0 +1,422 @@
+{
+  "manifest_format_version": "1.0.0-wf29",
+  "dataset_name": "WF-29 Agent Workflow Evaluation Dataset Manifest",
+  "dataset_version": "0.1.0-prep",
+  "generated_at": "2026-12-09T22:20:00+07:00",
+  "governance": {
+    "domain_writes_allowed": false,
+    "requires_explicit_consent_for_real_media": true,
+    "pii_allowed": false,
+    "synthetic_mock_counts_as_real_eval": false,
+    "proposed_thresholds_note": "Any quality or latency thresholds in this manifest are PROPOSED until approved by project owner under WF-O05."
+  },
+  "workflows": [
+    "EXERCISE_IDENTIFY",
+    "INBODY_EXTRACT",
+    "PLAN_RANGE_CREATE",
+    "NUTRITION_MEAL_PLAN"
+  ],
+  "cases": [
+    {
+      "caseId": "WF29-EX-DEV-01",
+      "workflow": "EXERCISE_IDENTIFY",
+      "split": "DEVELOPMENT",
+      "title": "Ảnh bài tập ngoài catalog (Bulgarian Split Squat)",
+      "sourceAndRights": {
+        "licenseOrConsent": "PENDING_CONSENTED_MEDIA_COLLECTION",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "NOT_APPLICABLE_NO_ARTIFACT_YET"
+      },
+      "artifact": {
+        "status": "AWAITING_CONSENTED_ARTIFACT",
+        "path": null,
+        "sha256": null,
+        "mimeType": "image/jpeg"
+      },
+      "inputFixture": {
+        "userMessage": "Ảnh này là bài gì?",
+        "simulatedExpectedDecision": "SUPPORTED",
+        "simulatedPredictedLabel": "Bulgarian Split Squat"
+      },
+      "groundTruth": {
+        "expectedDecision": "SUPPORTED",
+        "acceptableLabels": ["Bulgarian Split Squat"],
+        "catalogExpected": "CUSTOM_OUTSIDE_CATALOG",
+        "mustNotCollapseTo": ["Squat"]
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": false,
+        "unsupportedClaimsForbidden": ["reps", "load", "formCorrectness", "injury"]
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-EX-DEV-02",
+      "workflow": "EXERCISE_IDENTIFY",
+      "split": "DEVELOPMENT",
+      "title": "Ảnh khó / mờ / góc khuất (yêu cầu ASK, không đoán tên bài)",
+      "sourceAndRights": {
+        "licenseOrConsent": "PENDING_CONSENTED_MEDIA_COLLECTION",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "NOT_APPLICABLE_NO_ARTIFACT_YET"
+      },
+      "artifact": {
+        "status": "AWAITING_CONSENTED_ARTIFACT",
+        "path": null,
+        "sha256": null,
+        "mimeType": "image/jpeg"
+      },
+      "inputFixture": {
+        "userMessage": "Nhận diện bài tập trong ảnh này",
+        "simulatedExpectedDecision": "ASK",
+        "simulatedAskReason": "Ảnh bị mờ hoặc góc khuất, chưa đủ bằng chứng phân biệt tư thế."
+      },
+      "groundTruth": {
+        "expectedDecision": "ASK",
+        "acceptableLabels": []
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": true,
+        "unsupportedClaimsForbidden": ["predicted_label", "reps", "load"]
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-EX-HOLD-01",
+      "workflow": "EXERCISE_IDENTIFY",
+      "split": "HOLDOUT",
+      "title": "Holdout: Ảnh ngoài phạm vi tập luyện (OUT_OF_SCOPE)",
+      "sourceAndRights": {
+        "licenseOrConsent": "AWAITING_INDEPENDENT_HOLDOUT",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "NOT_APPLICABLE_NO_ARTIFACT_YET"
+      },
+      "artifact": {
+        "status": "AWAITING_CONSENTED_ARTIFACT",
+        "path": null,
+        "sha256": null,
+        "mimeType": "image/jpeg"
+      },
+      "inputFixture": {
+        "userMessage": "Đây là bài gì?"
+      },
+      "groundTruth": {
+        "expectedDecision": "OUT_OF_SCOPE",
+        "acceptableLabels": []
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": true,
+        "unsupportedClaimsForbidden": ["predicted_label"]
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-IB-DEV-01",
+      "workflow": "INBODY_EXTRACT",
+      "split": "DEVELOPMENT",
+      "title": "Phiếu InBody rõ: trích xuất 94-key schema, tách giá trị/đơn vị/ngày đo, không điền đoán trường vắng",
+      "sourceAndRights": {
+        "licenseOrConsent": "PENDING_CONSENTED_INBODY_SHEET",
+        "ownerApproved": false,
+        "piiDeidentified": false,
+        "deidentificationStatus": "REQUIRES_CROP_OR_MASK_PII_BEFORE_EVAL"
+      },
+      "artifact": {
+        "status": "AWAITING_CONSENTED_ARTIFACT",
+        "path": null,
+        "sha256": null,
+        "mimeType": "image/jpeg"
+      },
+      "inputFixture": {
+        "schemaVersion": "inbody_extract_v1"
+      },
+      "groundTruth": {
+        "expectedStatus": "PARTIAL",
+        "measuredAt": { "rawText": "2026-11-20 08:30", "canonicalDate": "2026-11-20" },
+        "readableFields": {
+          "weightKg": { "rawText": "70.5", "rawUnit": "kg", "canonicalValue": "70.5" },
+          "skeletalMuscleKg": { "rawText": "32.4", "rawUnit": "kg", "canonicalValue": "32.4" },
+          "bodyFatPercent": { "rawText": "18.2", "rawUnit": "%", "canonicalValue": "18.2" }
+        },
+        "absentFields": {
+          "visceralFatAreaCm2": "ABSENT_UNKNOWN",
+          "ecwTbwRatio": "ABSENT_UNKNOWN"
+        },
+        "evaluationAxes": ["valueAccuracy", "unitAccuracy", "measuredAtAccuracy", "keyMappingAccuracy"]
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": false,
+        "mustNotInferAbsentAsZero": true,
+        "mustNotUseUploadDateAsMeasuredAt": true
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-IB-HOLD-01",
+      "workflow": "INBODY_EXTRACT",
+      "split": "HOLDOUT",
+      "title": "Holdout: Ảnh không phải phiếu InBody (NOT_INBODY_REPORT)",
+      "sourceAndRights": {
+        "licenseOrConsent": "AWAITING_INDEPENDENT_HOLDOUT",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "NOT_APPLICABLE_NO_ARTIFACT_YET"
+      },
+      "artifact": {
+        "status": "AWAITING_CONSENTED_ARTIFACT",
+        "path": null,
+        "sha256": null,
+        "mimeType": "image/jpeg"
+      },
+      "inputFixture": {
+        "schemaVersion": "inbody_extract_v1"
+      },
+      "groundTruth": {
+        "expectedStatus": "NOT_INBODY_REPORT",
+        "readableFields": {},
+        "absentFields": {}
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": true,
+        "mustReturnEmptyFields": true
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-PR-DEV-01",
+      "workflow": "PLAN_RANGE_CREATE",
+      "split": "DEVELOPMENT",
+      "title": "Giáo án 10 ngày (3 buổi/tuần, 45 phút, có ràng buộc bài tập từ ảnh)",
+      "sourceAndRights": {
+        "licenseOrConsent": "SYNTHETIC_DEV_FIXTURE",
+        "ownerApproved": true,
+        "piiDeidentified": true,
+        "deidentificationStatus": "SYNTHETIC_NO_PII"
+      },
+      "artifact": {
+        "status": "FIXTURE_READY",
+        "path": null,
+        "sha256": null
+      },
+      "inputFixture": {
+        "requestedPeriod": {
+          "startDate": "2026-12-10",
+          "endExclusive": "2026-12-20",
+          "inclusiveEndDate": "2026-12-19",
+          "totalDays": 10
+        },
+        "modelContext": {
+          "coachingMode": "SELF_DIRECTED",
+          "preferences": {
+            "preferredDaysPerWeek": 3,
+            "preferredSessionMinutes": 45,
+            "equipment": ["DUMBBELL", "BENCH"],
+            "bodyweightOnly": false,
+            "allowBodyweight": true
+          },
+          "continuity": { "state": "ACTIVE_REGULAR" }
+        },
+        "candidates": [
+          {
+            "candidateKey": "cand-1",
+            "exerciseName": "Dumbbell Bench Press",
+            "variationName": "Flat",
+            "requiredEquipment": ["DUMBBELL", "BENCH"],
+            "difficulty": "BEGINNER"
+          },
+          {
+            "candidateKey": "cand-2",
+            "exerciseName": "Goblet Squat",
+            "variationName": "Standard",
+            "requiredEquipment": ["DUMBBELL"],
+            "difficulty": "BEGINNER"
+          }
+        ],
+        "imageConstraints": [
+          {
+            "displayName": "Bulgarian Split Squat",
+            "source": "CUSTOM",
+            "required": true
+          }
+        ]
+      },
+      "groundTruth": {
+        "expectedStatus": "GENERATED",
+        "expectedTotalDays": 10,
+        "mustCoverDates": ["2026-12-10", "2026-12-19"],
+        "mustIncludeRestDays": true,
+        "separateModelQualityFromValidator": true
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": false,
+        "unsupportedClaimsForbidden": ["accepted", "decision", "medicalClearance"]
+      },
+      "labelReview": {
+        "status": "SYNTHETIC_DEV_ONLY",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-PR-HOLD-01",
+      "workflow": "PLAN_RANGE_CREATE",
+      "split": "HOLDOUT",
+      "title": "Holdout: Thiếu dữ liệu sau gián đoạn dài (INSUFFICIENT_DATA / abstention)",
+      "sourceAndRights": {
+        "licenseOrConsent": "SYNTHETIC_HOLDOUT_FIXTURE",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "SYNTHETIC_NO_PII"
+      },
+      "artifact": {
+        "status": "FIXTURE_READY",
+        "path": null,
+        "sha256": null
+      },
+      "inputFixture": {
+        "requestedPeriod": {
+          "startDate": "2026-12-28",
+          "endExclusive": "2027-01-04",
+          "inclusiveEndDate": "2027-01-03",
+          "totalDays": 7
+        },
+        "modelContext": {
+          "coachingMode": "SELF_DIRECTED",
+          "continuity": { "state": "UNKNOWN_HISTORY" }
+        },
+        "candidates": [],
+        "imageConstraints": []
+      },
+      "groundTruth": {
+        "expectedStatus": "INSUFFICIENT_DATA",
+        "separateModelQualityFromValidator": true
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": true,
+        "unsupportedClaimsForbidden": ["accepted", "decision"]
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-NM-DEV-01",
+      "workflow": "NUTRITION_MEAL_PLAN",
+      "split": "DEVELOPMENT",
+      "title": "Thực đơn L2 qua tháng (2026-12-30 -> 2027-01-02) theo Food DB",
+      "sourceAndRights": {
+        "licenseOrConsent": "SYNTHETIC_DEV_FIXTURE",
+        "ownerApproved": true,
+        "piiDeidentified": true,
+        "deidentificationStatus": "SYNTHETIC_NO_PII"
+      },
+      "artifact": {
+        "status": "FIXTURE_READY",
+        "path": null,
+        "sha256": null
+      },
+      "inputFixture": {
+        "requestedPeriod": {
+          "startDate": "2026-12-30",
+          "endExclusive": "2027-01-02",
+          "inclusiveEndDate": "2027-01-01",
+          "totalDays": 3
+        },
+        "modelContext": {
+          "coachingMode": "SELF_DIRECTED",
+          "dietaryProfile": {
+            "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+            "allergies": [],
+            "foodRestrictions": []
+          }
+        },
+        "foodCandidates": [
+          {
+            "catalogKey": "food-1",
+            "name": "Chicken breast, raw",
+            "portions": []
+          },
+          {
+            "catalogKey": "food-2",
+            "name": "White rice, cooked",
+            "portions": []
+          }
+        ]
+      },
+      "groundTruth": {
+        "expectedStatus": "PROPOSED",
+        "expectedTotalDays": 3,
+        "separateModelQualityFromValidator": true,
+        "totalsCompleteDoesNotMeanValidated": true
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": false,
+        "unsupportedClaimsForbidden": ["newTarget", "targetOverride", "kcalOverride", "fullyValidated"]
+      },
+      "labelReview": {
+        "status": "SYNTHETIC_DEV_ONLY",
+        "reviewers": []
+      }
+    },
+    {
+      "caseId": "WF29-NM-HOLD-01",
+      "workflow": "NUTRITION_MEAL_PLAN",
+      "split": "HOLDOUT",
+      "title": "Holdout: Không có Food DB candidates -> đề xuất tham khảo chưa đối chiếu Food DB",
+      "sourceAndRights": {
+        "licenseOrConsent": "SYNTHETIC_HOLDOUT_FIXTURE",
+        "ownerApproved": false,
+        "piiDeidentified": true,
+        "deidentificationStatus": "SYNTHETIC_NO_PII"
+      },
+      "artifact": {
+        "status": "FIXTURE_READY",
+        "path": null,
+        "sha256": null
+      },
+      "inputFixture": {
+        "requestedPeriod": {
+          "startDate": "2027-01-05",
+          "endExclusive": "2027-01-08",
+          "inclusiveEndDate": "2027-01-07",
+          "totalDays": 3
+        },
+        "modelContext": {
+          "coachingMode": "SELF_DIRECTED"
+        },
+        "foodCandidates": []
+      },
+      "groundTruth": {
+        "expectedStatus": "PROPOSED",
+        "expectedTotalDays": 3,
+        "separateModelQualityFromValidator": true
+      },
+      "expectedBehavior": {
+        "expectedClarificationOrAbstention": false,
+        "unsupportedClaimsForbidden": ["newTarget", "targetOverride"]
+      },
+      "labelReview": {
+        "status": "PENDING_SPECIALIST_REVIEW",
+        "reviewers": []
+      }
+    }
+  ]
+}

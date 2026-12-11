@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.measurement.application.service;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.measurement.adapter.in.web.dto.CorrectMeasurementRequest;
@@ -47,6 +48,7 @@ public class MeasurementService {
 
         UUID studentId = request.studentId() != null ? request.studentId() : actorId;
         accessPolicy.evaluateWriteAccess(actorId, studentId);
+        SubjectSourceLock.lockStudentSources(jdbc, studentId);
 
         Instant measuredAt = request.measuredAt() != null ? request.measuredAt() : Instant.now();
         if (measuredAt.isAfter(Instant.now().plusSeconds(300))) {
@@ -221,6 +223,7 @@ public class MeasurementService {
         try {
             UUID studentId = old.studentId();
             accessPolicy.evaluateWriteAccess(actorId, studentId);
+            SubjectSourceLock.lockStudentSources(jdbc, studentId);
 
             UUID existingSuperseded = old.supersededById();
             if (existingSuperseded != null) {
@@ -412,6 +415,7 @@ public class MeasurementService {
         var target = rows.get(0);
         UUID studentId = target.studentId();
         accessPolicy.evaluateWriteAccess(actorId, studentId);
+        SubjectSourceLock.lockStudentSources(jdbc, studentId);
 
         if (target.supersededById() != null || "SUPERSEDED".equalsIgnoreCase(target.validationStatus())) {
             throw new MeasurementFailure(MeasurementError.MEASUREMENT_CORRECTION_CONFLICT,

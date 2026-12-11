@@ -9,7 +9,12 @@ from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.agent.prompts import SYSTEM_PROMPT_V1, wrap_untrusted_data
+from app.agent.prompts import (
+    SYSTEM_PROMPT_V1,
+    format_server_resolved_period,
+    format_server_time_context,
+    wrap_untrusted_data,
+)
 from app.agent.schemas import (
     AgentTurnRequest,
     ToolCallRequest,
@@ -100,6 +105,12 @@ class AgentDecision:
     cited_chunk_keys: list[str] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
     missing_data: list[str] = field(default_factory=list)
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    total_tokens: int | None = None
+    attempts: int = 0
+    is_provider_call: bool = False
+    tokens_known: bool = False
 
 
 class AgentFinalOutput(BaseModel):
@@ -486,7 +497,11 @@ class OpenAiAgentModelAdapter:
         observations: list[ToolObservation],
         turn_index: int,
         remaining_seconds: float | None = None,
+        remaining_retries: int | None = None,
+        usage_sink: dict[str, Any] | None = None,
     ) -> AgentDecision:
+        if remaining_seconds is not None and remaining_seconds <= 0:
+            raise TimeoutError("Remaining operation deadline exhausted before model call.")
         api_key = settings.openai_api_key.get_secret_value().strip()
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY is not configured")
@@ -523,6 +538,8 @@ class OpenAiAgentModelAdapter:
                 "role": "system",
                 "content": (
                     SYSTEM_PROMPT_V1
+                    + "\n" + format_server_time_context(request.binding.timeContext)
+                    + format_server_resolved_period(request.binding.resolvedPeriod)
                     + "\nKhi kết thúc (không gọi tool), trả JSON theo schema: chỉ đưa chuỗi `citationKey` đầy đủ "
                     "(khớp `sourceRefs` của kết quả `search_knowledge`) vào citedChunkKeys, không cắt ngắn chỉ còn `documentCode`; "
                     "nếu chỉ dùng domain tools, thiếu bằng chứng (`INSUFFICIENT_DATA`), hoặc từ chối an toàn (`BLOCKED`) thì citedChunkKeys bắt buộc là []."
@@ -562,7 +579,17 @@ class OpenAiAgentModelAdapter:
 
         timeout_val = min(
             settings.openai_read_timeout_seconds,
-            max(0.5, remaining_seconds) if remaining_seconds is not None else settings.openai_read_timeout_seconds,
+            max(0.05, remaining_seconds) if remaining_seconds is not None else settings.openai_read_timeout_seconds,
+        )
+        effective_max_tokens = (
+            min(settings.openai_max_completion_tokens, request.maxCompletionTokensBudget)
+            if request.maxCompletionTokensBudget is not None
+            else settings.openai_max_completion_tokens
+        )
+        effective_retries = (
+            min(settings.openai_max_retries, max(0, remaining_retries))
+            if remaining_retries is not None
+            else settings.openai_max_retries
         )
 
         payload: dict[str, Any] = {
@@ -570,7 +597,7 @@ class OpenAiAgentModelAdapter:
             "messages": messages,
             "tools": allowed_defs,
             "tool_choice": "auto",
-            "max_completion_tokens": settings.openai_max_completion_tokens,
+            "max_completion_tokens": effective_max_tokens,
             "response_format": {"type": "json_schema", "json_schema": response_schema},
             "temperature": 0.1,
             "store": False,
@@ -578,10 +605,18 @@ class OpenAiAgentModelAdapter:
         }
         payload_bytes = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-        max_attempts = max(1, settings.openai_max_retries + 1)
+        max_attempts = max(1, effective_retries + 1)
         data: dict[str, Any] | None = None
+        attempts_made = 0
         async with httpx.AsyncClient(timeout=timeout_val, transport=self._transport) as client:
             for attempt in range(max_attempts):
+                attempts_made += 1
+                if usage_sink is not None:
+                    if attempts_made == 1:
+                        usage_sink["model_calls"] += 1
+                    else:
+                        usage_sink["retry_count"] += 1
+                    usage_sink["provider_attempts"] += 1
                 try:
                     resp = await client.post(settings.openai_api_url, headers=headers, content=payload_bytes)
                     resp.raise_for_status()
@@ -597,9 +632,22 @@ class OpenAiAgentModelAdapter:
                         raise
         assert data is not None
 
+        raw_usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+        in_tok = raw_usage.get("prompt_tokens")
+        out_tok = raw_usage.get("completion_tokens")
+        tot_tok = raw_usage.get("total_tokens")
+        input_tokens = int(in_tok) if isinstance(in_tok, int) and in_tok >= 0 else None
+        output_tokens = int(out_tok) if isinstance(out_tok, int) and out_tok >= 0 else None
+        total_tokens = int(tot_tok) if isinstance(tot_tok, int) and tot_tok >= 0 else None
+        tokens_known = input_tokens is not None and output_tokens is not None and total_tokens is not None
+
         choice = data["choices"][0]["message"]
         if choice.get("refusal"):
-            return AgentDecision(kind="FINAL", result_type="BLOCKED", reason_code="RULE_BLOCKED")
+            return AgentDecision(
+                kind="FINAL", result_type="BLOCKED", reason_code="RULE_BLOCKED",
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
+            )
         tool_calls = choice.get("tool_calls") or []
         if tool_calls:
             # Execute one tool call per bounded turn so repeat/budget/cancel checks apply before each next step.
@@ -609,6 +657,8 @@ class OpenAiAgentModelAdapter:
             return AgentDecision(
                 kind="TOOL_CALL",
                 tool_call=ToolCallRequest(toolName=fn["name"], arguments=args),
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
 
         raw_content = (choice.get("content") or "").strip()
@@ -620,6 +670,8 @@ class OpenAiAgentModelAdapter:
                 result_type="INSUFFICIENT_DATA",
                 reason_code="VALIDATION_FAILED",
                 missing_data=["Model output did not conform to structured JSON contract."],
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
 
         res_type = parsed.get("resultType", "INFORMATION")
@@ -628,6 +680,8 @@ class OpenAiAgentModelAdapter:
                 kind="CLARIFY",
                 clarification_question=parsed.get("clarificationQuestion")
                 or "Vui lòng cung cấp thêm thông tin để tiếp tục.",
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
         if res_type == "BLOCKED":
             return AgentDecision(
@@ -638,6 +692,8 @@ class OpenAiAgentModelAdapter:
                 answer=(parsed.get("answer") or "").strip(),
                 cited_chunk_keys=parsed.get("citedChunkKeys") or [],
                 limitations=parsed.get("limitations") or [],
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
         if res_type == "INSUFFICIENT_DATA":
             return AgentDecision(
@@ -649,6 +705,8 @@ class OpenAiAgentModelAdapter:
                 cited_chunk_keys=parsed.get("citedChunkKeys") or [],
                 missing_data=parsed.get("missingData") or [],
                 limitations=parsed.get("limitations") or [],
+                input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+                attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
         return AgentDecision(
             kind="FINAL",
@@ -659,4 +717,6 @@ class OpenAiAgentModelAdapter:
             cited_chunk_keys=parsed.get("citedChunkKeys") or [],
             limitations=parsed.get("limitations") or [],
             missing_data=parsed.get("missingData") or [],
+            input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
+            attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
         )

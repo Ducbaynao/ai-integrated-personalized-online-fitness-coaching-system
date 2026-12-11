@@ -5,6 +5,7 @@
 | Nghiệp vụ | Bề mặt UI bắt buộc | Actor | Tài liệu chi tiết |
 |---|---|---|---|
 | Common account và multi-role | Onboarding, role switcher, Become a Trainer | Student/Trainer | `student/student-screens.md` |
+| Kho giáo án chung — owner correction 12/12/2026 | Một list/card/calendar/day view tại `/(app)/planner-library` cho tập/ăn/cả hai; chat chỉ Xem chi tiết/Lưu giáo án, không điều hướng sau lưu | Student | [Component spec](../component-specifications.md), [contract 12.3](../../08-ai/agent-workflow-extension-contracts.md), [evidence](../../../reports/unified-planner-library-20261212/handoff.md); native acceptance chờ owner |
 | Trainer verification | Application status, review queue, detail | Trainer/Admin | `trainer/trainer-screens.md`, `admin/admin-screens.md` |
 | Coaching Period | Coaching status, history, transition | Student/Trainer | Student và Trainer screens |
 | F12 Coaching QR — Phase 2, Dev A, PLANNED | SH-07 camera/ảnh → SH-09 hồ sơ thật → lời mời B03 → counterparty chấp nhận; SH-08 QR cá nhân; entry ST-17/TR-01/TR-02 | Student/Trainer | [F12 và QR01–QR10](../../07-development/features/phase-2-dev-a-coaching-qr.md), Student/Trainer flows, screen inventory |

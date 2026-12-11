@@ -44,6 +44,18 @@ public interface MeasurementProgressQuery {
         return query(actorId, studentId, (Set<String>) null, fromDate, toDate, timezone, asOf);
     }
 
+    default MeasurementProgressSnapshot queryInTransaction(
+            UUID actorId,
+            UUID studentId,
+            Set<String> metricCodes,
+            LocalDate fromDate,
+            LocalDate toDate,
+            ZoneId timezone,
+            Instant asOf
+    ) {
+        return query(actorId, studentId, metricCodes, fromDate, toDate, timezone, asOf);
+    }
+
     default Optional<Instant> getEarliestObservationTime(UUID actorId, UUID studentId) {
         return Optional.empty();
     }

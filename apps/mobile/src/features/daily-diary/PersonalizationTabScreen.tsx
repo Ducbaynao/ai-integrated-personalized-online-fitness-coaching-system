@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { queryReadScope, assertQueryReadScope } from '@/features/shared/queryReadScope';
 import { coachingApi, createCommandKey } from '@/services/coachingApi';
@@ -91,6 +91,12 @@ export function PersonalizationTabScreen() {
   const setBrowse = session ? session.setBrowse : setLocalBrowse;
   const monthKey = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}`;
   const monthly = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
+  useFocusEffect(React.useCallback(() => {
+    if (self && user?.id) {
+      void client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
+      void client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
+    }
+  }, [self, user?.id, client]));
   const query = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, self);
   const bounds = getMonthQueryBounds(browse.year, browse.month, timezone);
   const trainerSchedule = useQuery({ queryKey: ['planner-trainer-month', owner, browse.year, browse.month, timezone], gcTime: 0, enabled: trainer && !!recipient, queryFn: async ({ signal }) => {
@@ -105,9 +111,12 @@ export function PersonalizationTabScreen() {
     const planned = plannerCalendarBuckets(monthly.data.days, browse.year, browse.month);
     return Object.fromEntries(Object.entries(legacy).map(([date, bucket]) => {
       const day = Number(date.slice(-2));
-      const replaced = (monthly.data!.replacesMonth && day <= 30) || Object.hasOwn(monthly.data!.days, String(day));
+      const replacedByAppliedRange =
+        Boolean(monthly.data!.replacedDays?.includes(String(day))) ||
+        (monthly.data!.replacesMonth && day <= 30);
+      const replaced = replacedByAppliedRange || Object.hasOwn(monthly.data!.days, String(day));
       if (!replaced) return [date, bucket];
-      return [date, monthly.data!.replacesMonth ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
+      return [date, replacedByAppliedRange ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
         : { ...bucket, hasPlanned: bucket.hasPlanned || Boolean(planned[date]) }];
     }));
   }, [browse, schedule.data, timezone, self, monthly.data, monthly.isError]);
@@ -167,12 +176,20 @@ export function PersonalizationTabScreen() {
   if (self) for (const [date, value] of Object.entries(snapshot)) if (date.startsWith(`${monthKey}-`) && visibleBuckets[date]) {
     visibleBuckets[date] = { ...visibleBuckets[date], hasPlanned: hasPlannerContent(value) || visibleBuckets[date].plannedOccurrences.length > 0 };
   }
-  const hasSavedDay = self && !monthly.isError && monthly.data && selectedDay &&
-    ((monthly.data.replacesMonth && Number(selectedDay.slice(-2)) <= 30) || Object.hasOwn(monthly.data.days, String(Number(selectedDay.slice(-2)))));
+  const selectedDayStr = selectedDay ? String(Number(selectedDay.slice(-2))) : '';
+  const selectedDayReplaced = Boolean(
+    self && !monthly.isError && monthly.data && selectedDay &&
+      (Boolean(monthly.data.replacedDays?.includes(selectedDayStr)) ||
+        (monthly.data.replacesMonth && Number(selectedDayStr) <= 30)),
+  );
+  const hasSavedDay = Boolean(
+    self && !monthly.isError && monthly.data && selectedDay &&
+      (selectedDayReplaced || Object.hasOwn(monthly.data.days, selectedDayStr)),
+  );
   const legacyOccurrences = selectedDay ? buckets[selectedDay]?.plannedOccurrences ?? [] : [];
   const selectedPreview = <>
     {hasSavedDay ? <PlannerDaySummary day={draft} /> : null}
-    {!hasSavedDay || (!monthly.data?.replacesMonth && legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED')) ? <HomeScheduleTimeline actor={user?.id ?? ''} timezone={timezone} date={selectedDay ?? today} now={new Date()} occurrences={legacyOccurrences} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} /> : null}
+    {!hasSavedDay || (!selectedDayReplaced && legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED')) ? <HomeScheduleTimeline actor={user?.id ?? ''} timezone={timezone} date={selectedDay ?? today} now={new Date()} occurrences={legacyOccurrences} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} /> : null}
   </>;
   React.useEffect(() => {
     if (!shell || !selectedDay) return;

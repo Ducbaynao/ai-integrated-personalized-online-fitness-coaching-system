@@ -18,7 +18,7 @@ export type PlannerSessionValue = {
   setSelectedDay: React.Dispatch<React.SetStateAction<string | null>>;
   editing: boolean;
   setEditing: React.Dispatch<React.SetStateAction<boolean>>;
-  applyCompleted: (month: string) => void;
+  applyCompleted: (month: string, affectedMonths?: string[]) => void;
 };
 
 const PlannerSessionContext = createContext<PlannerSessionValue | null>(null);
@@ -36,10 +36,14 @@ export function PlannerSessionProvider({ children }: { children: React.ReactNode
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
 
-  const applyCompleted = useCallback((month: string) => {
+  const applyCompleted = useCallback((month: string, affectedMonths?: string[]) => {
+    const prefixes = (affectedMonths && affectedMonths.length ? affectedMonths : [month]).map(item => `${item}-`);
     setDrafts((previous) =>
       Object.fromEntries(
-        Object.entries(previous).filter(([key]) => !(JSON.parse(key) as string[])[5].startsWith(month))
+        Object.entries(previous).filter(([key]) => {
+          const dayKey = String((JSON.parse(key) as string[])[5] ?? '');
+          return !prefixes.some(prefix => dayKey.startsWith(prefix)) && !dayKey.startsWith(month);
+        })
       )
     );
     setBrowse({ year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) - 1 });

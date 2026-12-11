@@ -18,7 +18,108 @@ export interface CellRect {
 
 export type TemplateDropStatus = 'none' | 'valid' | 'swap' | 'blocked';
 
-export type TemplateDragState = { sourceDay: number; targetDay: number | null; overTrash: boolean };
+export type TemplateDragState = {
+  sourceDay: number;
+  targetDay: number | null;
+  overTrash: boolean;
+  sourceKey?: string;
+  targetKey?: string | null;
+};
+
+const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidDatedDayKey(dayKey: string, startDate: string, endExclusive: string): boolean {
+  return ISO_DAY_PATTERN.test(dayKey) && dayKey >= startDate && dayKey < endExclusive;
+}
+
+export function canMoveDatedDay(
+  days: Record<string, PlannerDayDraft>,
+  sourceKey: string,
+  targetKey: string,
+  startDate: string,
+  endExclusive: string,
+): boolean {
+  if (!isValidDatedDayKey(sourceKey, startDate, endExclusive) || !isValidDatedDayKey(targetKey, startDate, endExclusive)) {
+    return false;
+  }
+  if (sourceKey === targetKey) return false;
+  const sourcePlan = days[sourceKey];
+  if (!sourcePlan || !hasPlannerContent(sourcePlan)) return false;
+  const targetPlan = days[targetKey];
+  if (targetPlan && hasPlannerContent(targetPlan)) return false;
+  return true;
+}
+
+export function moveDatedDayPlan(
+  days: Record<string, PlannerDayDraft>,
+  sourceKey: string,
+  targetKey: string,
+  startDate: string,
+  endExclusive: string,
+): Record<string, PlannerDayDraft> | null {
+  if (!canMoveDatedDay(days, sourceKey, targetKey, startDate, endExclusive)) return null;
+  const clonedSource = JSON.parse(JSON.stringify(days[sourceKey])) as PlannerDayDraft;
+  const nextDays: Record<string, PlannerDayDraft> = {
+    ...days,
+    [targetKey]: clonedSource,
+  };
+  delete nextDays[sourceKey];
+  return nextDays;
+}
+
+export function swapDatedDayPlans(
+  days: Record<string, PlannerDayDraft>,
+  sourceKey: string,
+  targetKey: string,
+  startDate: string,
+  endExclusive: string,
+): Record<string, PlannerDayDraft> | null {
+  if (
+    sourceKey === targetKey ||
+    !isValidDatedDayKey(sourceKey, startDate, endExclusive) ||
+    !isValidDatedDayKey(targetKey, startDate, endExclusive) ||
+    !days[sourceKey] ||
+    !days[targetKey] ||
+    !hasPlannerContent(days[sourceKey]) ||
+    !hasPlannerContent(days[targetKey])
+  ) {
+    return null;
+  }
+  return {
+    ...days,
+    [sourceKey]: JSON.parse(JSON.stringify(days[targetKey])) as PlannerDayDraft,
+    [targetKey]: JSON.parse(JSON.stringify(days[sourceKey])) as PlannerDayDraft,
+  };
+}
+
+export function getDatedDropStatus(
+  days: Record<string, PlannerDayDraft>,
+  sourceKey: string,
+  targetKey: string | null,
+  startDate: string,
+  endExclusive: string,
+): TemplateDropStatus {
+  if (!targetKey || targetKey === sourceKey) return 'none';
+  if (!isValidDatedDayKey(targetKey, startDate, endExclusive)) return 'blocked';
+  if (days[sourceKey] && hasPlannerContent(days[sourceKey]) && days[targetKey] && hasPlannerContent(days[targetKey])) {
+    return 'swap';
+  }
+  return canMoveDatedDay(days, sourceKey, targetKey, startDate, endExclusive) ? 'valid' : 'blocked';
+}
+
+export function findKeyAtPoint(
+  rects: Record<string, CellRect>,
+  x: number,
+  y: number,
+): string | null {
+  for (const [key, rect] of Object.entries(rects)) {
+    if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+    if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {
+      return key;
+    }
+  }
+  return null;
+}
 
 export function swapTemplateDayPlans(days: Record<string, PlannerDayDraft>, source: number, target: number): Record<string, PlannerDayDraft> | null {
   if (source === target || !isValidTemplateDayNumber(source) || !isValidTemplateDayNumber(target)
@@ -119,6 +220,13 @@ export interface DragControllerBindings {
   allowSameDayDrop?: () => boolean;
   canLiftDay?: (day: number) => boolean;
   isFrozen: () => boolean;
+  getCellKeys?: () => string[];
+  getCellNodeByKey?: (key: string) => MeasurableNode | null;
+  onMoveDayKey?: (sourceKey: string, targetKey: string) => boolean;
+  onDeleteDayKey?: (sourceKey: string) => void;
+  getPrevMonthNode?: () => MeasurableNode | null;
+  getNextMonthNode?: () => MeasurableNode | null;
+  onStepMonth?: (delta: -1 | 1) => boolean;
 }
 
 export class TemplateDragController {
@@ -127,13 +235,19 @@ export class TemplateDragController {
   private gridOrigin = { x: 0, y: 0 };
   private cellLayoutRects: Partial<Record<number, CellRect>> = {};
   private cellWindowRects: Partial<Record<number, CellRect>> = {};
+  private cellLayoutRectsByKey: Record<string, CellRect> = {};
+  private cellWindowRectsByKey: Record<string, CellRect> = {};
+  private prevMonthRect: CellRect | null = null;
+  private nextMonthRect: CellRect | null = null;
+  private hoverMonthDir: -1 | 1 | null = null;
+  private hoverMonthSince = 0;
   private activeDrag: TemplateDragState | null = null;
   private trashRect: CellRect | null = null;
   private lastPoint: { x: number; y: number } | null = null;
   private windowOffset = { x: 0, y: 0 };
   private suppressTapUntil = 0;
-  private cancelledBeforeActive: Record<number, boolean> = {};
-  private touchOrigin: Record<number, { x: number; y: number }> = {};
+  private cancelledBeforeActive: Record<string, boolean> = {};
+  private touchOrigin: Record<string, { x: number; y: number }> = {};
   private bindings: DragControllerBindings | null = null;
 
   bind(bindings: DragControllerBindings) {
@@ -143,12 +257,17 @@ export class TemplateDragController {
   unbind() {
     this.activeDrag = null;
     this.trashRect = null;
+    this.hoverMonthDir = null;
     this.bindings?.onDraggingChange?.(false);
     this.bindings = null;
   }
 
   setCellLayout(day: number, rect: CellRect) {
     this.cellLayoutRects[day] = rect;
+  }
+
+  setCellLayoutByKey(key: string, rect: CellRect) {
+    this.cellLayoutRectsByKey[key] = rect;
   }
 
   shouldSuppressTap() {
@@ -184,8 +303,70 @@ export class TemplateDragController {
   refreshLayout = () => {
     this.cellWindowRects = {};
     this.cellLayoutRects = {};
-    if (this.activeDrag) this.measureCoordinates(-1, { x: 0, y: 0, absoluteX: 0, absoluteY: 0 });
+    this.cellWindowRectsByKey = {};
+    this.cellLayoutRectsByKey = {};
+    if (this.activeDrag) {
+      if (this.activeDrag.sourceKey) {
+        this.measureCoordinatesByKey(this.activeDrag.sourceKey, { x: 0, y: 0, absoluteX: 0, absoluteY: 0 });
+      } else {
+        this.measureCoordinates(-1, { x: 0, y: 0, absoluteX: 0, absoluteY: 0 });
+      }
+    }
   };
+
+  private measureCoordinatesByKey(sourceKey: string, touch: { x: number; y: number; absoluteX: number; absoluteY: number }) {
+    const active = this.activeDrag;
+    this.bindings?.getRootNode()?.measureInWindow?.((x, y) => {
+      this.rootOrigin = { x, y };
+      this.bindings?.onRootMeasured?.(y);
+      if (this.activeDrag && this.lastPoint) this.updateGhost(this.lastPoint.x, this.lastPoint.y);
+    });
+    this.bindings?.getGridNode()?.measureInWindow?.((x, y) => {
+      this.gridOrigin = { x, y };
+    });
+    this.bindings?.getPrevMonthNode?.()?.measureInWindow?.((x, y, width, height) => {
+      this.prevMonthRect = width > 0 && height > 0 ? { x, y, width, height } : null;
+    });
+    this.bindings?.getNextMonthNode?.()?.measureInWindow?.((x, y, width, height) => {
+      this.nextMonthRect = width > 0 && height > 0 ? { x, y, width, height } : null;
+    });
+    const keys = this.bindings?.getCellKeys?.() ?? Object.keys(this.cellLayoutRectsByKey);
+    for (const key of keys) {
+      this.bindings?.getCellNodeByKey?.(key)?.measureInWindow?.((x, y, width, height) => {
+        if (width > 0 && height > 0) {
+          this.cellWindowRectsByKey[key] = { x, y, width, height };
+          if (key === sourceKey && active && this.activeDrag === active && Number.isFinite(touch.x) && Number.isFinite(touch.y)) {
+            this.windowOffset = { x: x + touch.x - touch.absoluteX, y: y + touch.y - touch.absoluteY };
+            if (this.lastPoint) this.updateGhost(this.lastPoint.x, this.lastPoint.y);
+          }
+        }
+      });
+    }
+  }
+
+  private getActiveRectsByKey(): Record<string, CellRect> {
+    if (Object.keys(this.cellWindowRectsByKey).length > 0) {
+      return this.cellWindowRectsByKey;
+    }
+    const fallback: Record<string, CellRect> = {};
+    for (const [key, layoutRect] of Object.entries(this.cellLayoutRectsByKey)) {
+      if (!layoutRect) continue;
+      fallback[key] = {
+        x: this.gridOrigin.x + layoutRect.x,
+        y: this.gridOrigin.y + layoutRect.y,
+        width: layoutRect.width,
+        height: layoutRect.height,
+      };
+    }
+    return fallback;
+  }
+
+  private isInRect(rect: CellRect | null, absX: number, absY: number): boolean {
+    if (!rect) return false;
+    const x = absX + this.windowOffset.x;
+    const y = absY + this.windowOffset.y;
+    return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+  }
 
   measureTrash = () => {
     const active = this.activeDrag;
@@ -233,10 +414,113 @@ export class TemplateDragController {
     }
     this.activeDrag = null;
     this.trashRect = null;
+    this.prevMonthRect = null;
+    this.nextMonthRect = null;
+    this.hoverMonthDir = null;
     this.lastPoint = null;
     this.bindings?.setDragState(null);
     this.bindings?.onDraggingChange?.(false);
   };
+
+  buildGestureByKey(key: string, displayDayNumber: number, enabled: boolean) {
+    const controller = this;
+    const gKey = `k:${key}`;
+    return Gesture.Pan()
+      .enabled(enabled)
+      .activateAfterLongPress(TEMPLATE_DRAG_HOLD_MS)
+      .maxPointers(1)
+      .shouldCancelWhenOutside(false)
+      .runOnJS(true)
+      .onBegin(e => {
+        controller.cancelledBeforeActive[gKey] = false;
+        controller.touchOrigin[gKey] = { x: e.x, y: e.y };
+      })
+      .onTouchesMove(e => {
+        if (controller.activeDrag || controller.cancelledBeforeActive[gKey]) return;
+        const origin = controller.touchOrigin[gKey];
+        const touch = e.allTouches?.[0];
+        if (!origin || !touch) return;
+        if (Math.hypot(touch.x - origin.x, touch.y - origin.y) > TEMPLATE_DRAG_CANCEL_DISTANCE_PX) {
+          controller.cancelledBeforeActive[gKey] = true;
+          controller.suppressTapUntil = Date.now() + 300;
+        }
+      })
+      .onStart(e => {
+        if (controller.cancelledBeforeActive[gKey] || controller.bindings?.isFrozen()) return;
+        controller.windowOffset = { x: 0, y: 0 };
+        controller.suppressTapUntil = Date.now() + 300;
+        controller.activeDrag = { sourceDay: displayDayNumber, targetDay: null, overTrash: false, sourceKey: key, targetKey: null };
+        controller.trashRect = null;
+        controller.hoverMonthDir = null;
+        controller.lastPoint = { x: e.absoluteX, y: e.absoluteY };
+        controller.measureCoordinatesByKey(key, e);
+        controller.updateGhost(e.absoluteX, e.absoluteY);
+        controller.bindings?.setDragState({ ...controller.activeDrag });
+        controller.bindings?.onDraggingChange?.(true);
+        AccessibilityInfo?.announceForAccessibility?.(`Đang di chuyển kế hoạch ngày ${key.split('-').reverse().join('/')}`);
+      })
+      .onUpdate(e => {
+        if (!controller.activeDrag) return;
+        controller.updateGhost(e.absoluteX, e.absoluteY);
+        controller.bindings?.onPointerMove?.(e.absoluteX + controller.windowOffset.x, e.absoluteY + controller.windowOffset.y);
+        const overTrash = controller.isOverTrash(e.absoluteX, e.absoluteY);
+        const monthDir: -1 | 1 | null = overTrash
+          ? null
+          : controller.isInRect(controller.prevMonthRect, e.absoluteX, e.absoluteY)
+            ? -1
+            : controller.isInRect(controller.nextMonthRect, e.absoluteX, e.absoluteY)
+              ? 1
+              : null;
+        const now = Date.now();
+        if (monthDir === null) {
+          controller.hoverMonthDir = null;
+        } else if (controller.hoverMonthDir !== monthDir) {
+          controller.hoverMonthDir = monthDir;
+          controller.hoverMonthSince = now;
+        } else if (now - controller.hoverMonthSince >= 420) {
+          controller.hoverMonthSince = now + 400;
+          if (controller.bindings?.onStepMonth?.(monthDir)) {
+            controller.cellWindowRectsByKey = {};
+            setTimeout(() => {
+              if (controller.activeDrag?.sourceKey) {
+                controller.measureCoordinatesByKey(controller.activeDrag.sourceKey, { x: 0, y: 0, absoluteX: 0, absoluteY: 0 });
+              }
+            }, 60);
+          }
+        }
+        const nextTargetKey = overTrash ? null : findKeyAtPoint(controller.getActiveRectsByKey(), e.absoluteX + controller.windowOffset.x, e.absoluteY + controller.windowOffset.y);
+        const nextTargetDay = nextTargetKey ? Number(nextTargetKey.slice(-2)) : null;
+        if (nextTargetKey !== controller.activeDrag.targetKey || overTrash !== controller.activeDrag.overTrash) {
+          controller.activeDrag.targetKey = nextTargetKey;
+          controller.activeDrag.targetDay = nextTargetDay;
+          controller.activeDrag.overTrash = overTrash;
+          controller.bindings?.setDragState({ ...controller.activeDrag });
+        }
+      })
+      .onEnd(e => {
+        const active = controller.activeDrag;
+        if (!active || !active.sourceKey) return;
+        const overTrash = controller.isOverTrash(e.absoluteX, e.absoluteY);
+        const dropTargetKey = findKeyAtPoint(controller.getActiveRectsByKey(), e.absoluteX + controller.windowOffset.x, e.absoluteY + controller.windowOffset.y);
+        controller.activeDrag = null;
+        controller.trashRect = null;
+        controller.hoverMonthDir = null;
+        controller.lastPoint = null;
+        controller.suppressTapUntil = Date.now() + 300;
+        controller.bindings?.setDragState(null);
+        controller.bindings?.onDraggingChange?.(false);
+        if (overTrash) {
+          controller.bindings?.onDeleteDayKey?.(active.sourceKey);
+        } else if (dropTargetKey !== null && dropTargetKey !== active.sourceKey) {
+          controller.bindings?.onMoveDayKey?.(active.sourceKey, dropTargetKey);
+        }
+      })
+      .onFinalize(() => {
+        if (controller.activeDrag) {
+          controller.cancelDrag();
+        }
+      });
+  }
 
   buildGesture(day: number, enabled: boolean, surface = false) {
     const controller = this;

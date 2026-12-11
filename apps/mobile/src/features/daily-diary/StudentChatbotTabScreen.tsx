@@ -1,4 +1,5 @@
 import React, { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
 import {
   ActivityIndicator,
   Image,
@@ -15,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { File, FileMode, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -29,7 +30,13 @@ import {
 } from '@/services/aiAgentApi';
 import { createCommandKey } from '@/services/coachingApi';
 import { MediaDraft } from '@/services/chatContentApi';
-import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
+import {
+  AiConversationSummary,
+  AiConversationTurn,
+  WorkflowCapabilitiesView,
+  WorkflowDraftView,
+  WorkflowType,
+} from '@/types/aiAgent';
 import { ApiError } from '@/types/auth';
 import { AppIcon, AppIconName } from '@/design-system/components/AppIcon';
 import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
@@ -43,6 +50,9 @@ import { prepareMediaPickerAssets } from '@/features/chat/InlinePhotoPicker';
 import { usesChatSystemPhotoPicker } from '@/features/chat/chatPhotoEnvironment';
 import { ChatbotSessionProvider, ChatbotTurn, useChatbotSession } from '@/features/chatbot/ChatbotSession';
 import { ChatbotTurnImage } from '@/features/chatbot/ChatbotTurnImage';
+import { InbodyDraftReviewSheet } from '@/features/chatbot/InbodyDraftReviewSheet';
+import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
+import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
 import {
   answerPresentation,
   chatbotError,
@@ -60,6 +70,7 @@ const suggestions = [
 
 type ChatbotImageAttachment = MediaDraft & {
   uploadedMediaId?: string;
+  attachmentPurpose?: 'EXERCISE' | 'INBODY';
 };
 
 function validateAiImageDraft(
@@ -184,6 +195,7 @@ export function StudentChatbotTabScreen() {
 function ChatbotContent() {
   const { state, setState } = useChatbotSession()!;
   const tabShell = useStudentTabShell();
+  const router = useRouter();
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   const live = useDiaryScope([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':'));
@@ -226,6 +238,85 @@ function ChatbotContent() {
   const [conversationLoading, setConversationLoading] = useState(false);
   const [conversationError, setConversationError] = useState<string | null>(null);
   const [loadingOlderTurns, setLoadingOlderTurns] = useState(false);
+  const [previewDraft, setPreviewDraft] = useState<{ draftId: string; draftType?: WorkflowType } | null>(null);
+  const [workflowCapabilities, setWorkflowCapabilities] = useState<WorkflowCapabilitiesView | null>(null);
+  const [draftsById, setDraftsById] = useState<Record<string, WorkflowDraftView>>({});
+  const [settledDraftIds, setSettledDraftIds] = useState<Record<string, boolean>>({});
+  const fetchedDraftIdsRef = useRef<Set<string>>(new Set());
+
+  const handleInlineDraftUpdated = useCallback((updated: WorkflowDraftView) => {
+    setDraftsById((prev) => ({ ...prev, [updated.draftId]: updated }));
+    setState((current) => ({
+      ...current,
+      turns: current.turns.map((t) =>
+        t.turn?.workflowDraftSummary?.draftId === updated.draftId
+          ? {
+              ...t,
+              turn: {
+                ...t.turn,
+                workflowDraftSummary: {
+                  draftId: updated.draftId,
+                  draftType: updated.workflowType,
+                  revision: updated.revision,
+                  status: updated.status,
+                },
+              },
+            }
+          : t,
+      ),
+    }));
+  }, [setState]);
+
+  useEffect(() => {
+    if (typeof aiAgentApi.getWorkflowDraft !== 'function') return;
+    const toFetch: string[] = [];
+    for (const item of state.turns) {
+      const summary = item.turn?.workflowDraftSummary;
+      if (!summary) continue;
+      const existing = draftsById[summary.draftId];
+      const stale = !existing || existing.revision !== summary.revision || existing.status !== summary.status;
+      if (stale && !fetchedDraftIdsRef.current.has(`${summary.draftId}:${summary.revision}:${summary.status}`)) {
+        fetchedDraftIdsRef.current.add(`${summary.draftId}:${summary.revision}:${summary.status}`);
+        toFetch.push(summary.draftId);
+      }
+    }
+    if (toFetch.length === 0) return;
+    let active = true;
+    for (const id of toFetch) {
+      void aiAgentApi
+        .getWorkflowDraft(id)
+        .then((view) => {
+          if (active && live()) {
+            setDraftsById((prev) => ({ ...prev, [id]: view }));
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (active && live()) {
+            setSettledDraftIds((prev) => ({ ...prev, [id]: true }));
+          }
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [state.turns, draftsById, live]);
+
+  useEffect(() => {
+    let active = true;
+    const currentBinding = getAuthSessionBinding();
+    aiAgentApi
+      .getWorkflowCapabilities({ scope: { ...currentBinding, shouldContinue: () => active && live() } })
+      .then((caps) => {
+        if (active && live()) setWorkflowCapabilities(caps);
+      })
+      .catch(() => {
+        if (active && live()) setWorkflowCapabilities(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch, live]);
 
   const allowed =
     activeCapability === 'STUDENT'
@@ -534,7 +625,7 @@ function ChatbotContent() {
     retryTarget?: ChatbotTurn | null,
   ) => {
     if (!allowed || !live() || locked.current || cooldown || conversationLoading) return;
-    const activeImage =
+    let activeImage =
       attached !== undefined
         ? attached
         : retryTarget
@@ -546,10 +637,21 @@ function ChatbotContent() {
                 mime: retryTarget.localImageMime ?? 'image/jpeg',
                 uploadedMediaId: retryTarget.mediaId ?? retryTarget.turn?.attachedMediaId ?? undefined,
                 cleanup: retryTarget.localImageCleanup,
+                attachmentPurpose: retryTarget.localImagePurpose,
               }
             : null
           : selectedImageRef.current;
     const text = question.trim();
+    if (activeImage) {
+      const purpose = imageAttachmentPurpose(text, activeImage.attachmentPurpose);
+      const purposeChanged = purpose !== (activeImage.attachmentPurpose ?? 'EXERCISE');
+      if (purposeChanged && activeImage.uploadedMediaId && !activeImage.uri) {
+        setNotice('Bạn chọn lại ảnh phiếu InBody để gửi đúng loại nhé.');
+        return;
+      }
+      activeImage = { ...activeImage, attachmentPurpose: purpose,
+        uploadedMediaId: purposeChanged ? undefined : activeImage.uploadedMediaId };
+    }
     const issue = questionIssue(text);
     if (issue) {
       setNotice(issue);
@@ -596,6 +698,7 @@ function ChatbotContent() {
         localImageUri: activeImage?.uri || undefined,
         localImageMime: activeImage?.mime as 'image/jpeg' | 'image/png' | undefined,
         localImageName: activeImage?.name,
+        localImagePurpose: activeImage?.attachmentPurpose,
         mediaId: activeImage?.uploadedMediaId,
         localImageCleanup: activeImage?.cleanup,
       };
@@ -615,8 +718,16 @@ function ChatbotContent() {
     try {
       let mediaId = activeImage?.uploadedMediaId;
       if (activeImage && !mediaId) {
+        const isInbody = activeImage.attachmentPurpose === 'INBODY';
+        if (isInbody && !workflowCapabilities?.inbodyExtractEnabled) {
+          setNotice('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
+          locked.current = false;
+          return;
+        }
         imageUploadStage = true;
-        const uploaded = await aiAgentApi.uploadExerciseImage(
+        const uploaded = await (isInbody
+          ? aiAgentApi.uploadInbodyImage
+          : aiAgentApi.uploadExerciseImage)(
           {
             fileUri: activeImage.uri,
             fileName: activeImage.name,
@@ -843,9 +954,13 @@ function ChatbotContent() {
     setCaptureOpen(true);
   };
 
-  const openGalleryPicker = async () => {
+  const openGalleryPicker = async (purpose: 'EXERCISE' | 'INBODY' = 'EXERCISE') => {
     setPlusMenuOpen(false);
     if (!allowed || !live() || waiting || cooldown || conversationLoading || pickingImage) return;
+    if (purpose === 'INBODY' && !workflowCapabilities?.inbodyExtractEnabled) {
+      setNotice('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
+      return;
+    }
     setPickingImage(true);
     try {
       // In Expo Go and web, usesChatSystemPhotoPicker() is true and we always open the
@@ -879,7 +994,7 @@ function ChatbotContent() {
         return;
       }
       setNotice('');
-      replaceSelectedImage(draft);
+      replaceSelectedImage({ ...draft, attachmentPurpose: purpose });
     } catch {
       if (live()) {
         setNotice('Chưa thể mở thư viện ảnh trên thiết bị này.');
@@ -1099,6 +1214,16 @@ function ChatbotContent() {
                 <View style={styles.userMessage}>
                   <ChatbotTurnImage
                     mediaId={turn.mediaId ?? turn.turn?.attachedMediaId}
+                    mediaPurpose={
+                      turn.localImagePurpose === 'INBODY' ||
+                      turn.turn?.workflowDraftSummary?.draftType === 'INBODY_EXTRACT' ||
+                      turn.turn?.reasonCode === 'WF_INBODY_MISSING_MEASURED_AT' ||
+                      turn.turn?.reasonCode === 'WF_INBODY_PARTIAL_EXTRACTION' ||
+                      turn.turn?.reasonCode === 'WF_NEEDS_BETTER_IMAGE' ||
+                      turn.turn?.reasonCode === 'WF_NOT_INBODY_REPORT'
+                        ? 'INBODY'
+                        : 'EXERCISE'
+                    }
                     localUri={turn.localImageUri}
                     authScopeKey={`${user?.id ?? 'anon'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
                     onPressImage={(uri) => setPreviewImageUri(uri)}
@@ -1146,7 +1271,8 @@ function ChatbotContent() {
                   </View>
                 ) : turn.turn ? (
                   (() => {
-                    const presentation = turnPresentation(turn.turn);
+                    const presentation = turnPresentation(turn.turn, turn.turn.workflowDraftSummary
+                      ? draftsById[turn.turn.workflowDraftSummary.draftId] : null);
                     const citations = presentation.information ? (turn.turn.citations ?? []) : [];
                     return (
                       <View style={styles.assistant}>
@@ -1155,6 +1281,32 @@ function ChatbotContent() {
                         <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
                           {presentation.body}
                         </Text>
+                        {turn.turn?.workflowDraftSummary ? (() => {
+                          const wfDraft = turn.turn.workflowDraftSummary;
+                          return (
+                            <InlineWorkflowCard
+                              draft={draftsById[wfDraft.draftId] ?? null}
+                              summary={wfDraft}
+                              capabilities={workflowCapabilities}
+                              loadingDraft={
+                                typeof aiAgentApi.getWorkflowDraft === 'function' &&
+                                !draftsById[wfDraft.draftId] &&
+                                !settledDraftIds[wfDraft.draftId]
+                              }
+                              onDraftUpdated={handleInlineDraftUpdated}
+                              onOpenDetails={(draftId, draftType) =>
+                                setPreviewDraft({ draftId, draftType })
+                              }
+                              onOpenLibrary={() => {
+                                router?.push?.('/(app)/planner-library');
+                              }}
+                              onRequestComposerFocus={(hint) => {
+                                if (hint) setNotice(hint);
+                                draftInput.current?.focus?.();
+                              }}
+                            />
+                          );
+                        })() : null}
                         {citations.map((citation, index) => {
                           const url = safeSourceUrl(citation.locator?.sourcePath);
                           const excerpt = citation.quoteOrExcerpt;
@@ -1346,6 +1498,24 @@ function ChatbotContent() {
                 >
                   <AppIcon name="photo" size={20} color={palette.textPrimary} />
                   <Text style={styles.plusMenuLabel}>Hình ảnh</Text>
+                </Pressable>
+                <Pressable
+                  testID="chatbot-plus-inbody"
+                  accessibilityRole="button"
+                  accessibilityLabel="Phiếu InBody"
+                  disabled={pickingImage}
+                  onPress={() => {
+                    void openGalleryPicker('INBODY');
+                  }}
+                  style={({ pressed }) => [
+                    styles.plusMenuItem,
+                    pressed && styles.plusMenuItemPressed,
+                  ]}
+                >
+                  <AppIcon name="photo" size={20} color={palette.textPrimary} />
+                  <Text style={styles.plusMenuLabel}>
+                    {workflowCapabilities?.inbodyExtractEnabled ? 'Phiếu InBody' : 'Phiếu InBody (Đang tắt)'}
+                  </Text>
                 </Pressable>
               </View>
             ) : null}
@@ -1696,6 +1866,56 @@ function ChatbotContent() {
           </View>
         </View>
       </Modal>
+      <WorkflowDraftPreviewSheet
+        visible={Boolean(previewDraft && previewDraft.draftType !== 'INBODY_EXTRACT')}
+        draftId={previewDraft && previewDraft.draftType !== 'INBODY_EXTRACT' ? previewDraft.draftId : null}
+        workflowType={previewDraft?.draftType}
+        onClose={() => setPreviewDraft(null)}
+        onDraftUpdated={(summary) => {
+          setState((current) => ({
+            ...current,
+            turns: current.turns.map((t) =>
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn
+                ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
+                : t,
+            ),
+          }));
+          if (typeof aiAgentApi.getWorkflowDraft === 'function') {
+            void aiAgentApi
+              .getWorkflowDraft(summary.draftId)
+              .then((view) => {
+                if (live()) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+              })
+              .catch(() => undefined);
+          }
+        }}
+      />
+      <InbodyDraftReviewSheet
+        visible={Boolean(previewDraft && previewDraft.draftType === 'INBODY_EXTRACT')}
+        draftId={previewDraft && previewDraft.draftType === 'INBODY_EXTRACT' ? previewDraft.draftId : null}
+        onClose={() => setPreviewDraft(null)}
+        onRequestReuploadInbody={() => {
+          void openGalleryPicker('INBODY');
+        }}
+        onDraftUpdated={(summary) => {
+          setState((current) => ({
+            ...current,
+            turns: current.turns.map((t) =>
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn
+                ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
+                : t,
+            ),
+          }));
+          if (typeof aiAgentApi.getWorkflowDraft === 'function') {
+            void aiAgentApi
+              .getWorkflowDraft(summary.draftId)
+              .then((view) => {
+                if (live()) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+              })
+              .catch(() => undefined);
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

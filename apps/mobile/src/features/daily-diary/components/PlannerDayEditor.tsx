@@ -94,6 +94,7 @@ type ExerciseFormDraft = {
   kind: 'reps' | 'seconds';
   count: string;
   load: string;
+  restSeconds: string;
 };
 
 type FloatingItemForm =
@@ -103,7 +104,7 @@ type FloatingItemForm =
 type SubPickerView = 'time' | 'catalog' | null;
 
 function emptyNewExercise(): ExerciseFormDraft {
-  return { id: '', catalogName: '', name: '', source: 'CUSTOM', time: '', sets: '', kind: 'reps', count: '', load: '' };
+  return { id: '', catalogName: '', name: '', source: 'CUSTOM', time: '', sets: '', kind: 'reps', count: '', load: '', restSeconds: '' };
 }
 
 function emptyNewMeal(): PlannerMeal {
@@ -112,6 +113,8 @@ function emptyNewMeal(): PlannerMeal {
 
 function TemplateDayEditor({
   date,
+  dayTitleLabel,
+  deleteDayLabel,
   draft,
   onChange,
   onClose,
@@ -121,6 +124,8 @@ function TemplateDayEditor({
   onDelete,
 }: {
   date: string;
+  dayTitleLabel?: string;
+  deleteDayLabel?: string;
   draft: PlannerDayDraft;
   onChange: (draft: PlannerDayDraft) => void;
   onClose: () => void;
@@ -136,7 +141,7 @@ function TemplateDayEditor({
   const [subView, setSubView] = useState<SubPickerView>(null);
 
   const dayNumber = Number(date.slice(-2));
-  const dayTitle = `Ngày ${dayNumber}`;
+  const dayTitle = dayTitleLabel ?? `Ngày ${dayNumber}`;
   const dayHasPlan = hasPlannerContent(draft);
 
   const removeExerciseById = (itemId: string) => {
@@ -186,6 +191,7 @@ function TemplateDayEditor({
         kind: exercise.kind,
         count: exercise.count,
         load: exercise.load,
+        restSeconds: typeof exercise.restSeconds === 'number' ? String(exercise.restSeconds) : '',
       },
     });
   };
@@ -243,6 +249,15 @@ function TemplateDayEditor({
     if (itemForm.kind === 'exercise') {
       const formDraft = itemForm.draft;
       const isCatalog = formDraft.source === 'CATALOG' && Boolean(formDraft.id);
+      const rawRest = formDraft.restSeconds.trim();
+      let parsedRest: number | null = null;
+      if (rawRest) {
+        if (!/^\d+$/.test(rawRest)) {
+          setFormError('Thời gian nghỉ phải là số nguyên không âm (0–600 giây).');
+          return;
+        }
+        parsedRest = Number(rawRest);
+      }
       const candidate: PlannerDayDraft['exercises'][number] = {
         id: isCatalog ? formDraft.id : '',
         name: formDraft.name.trim(),
@@ -252,6 +267,7 @@ function TemplateDayEditor({
         load: formDraft.load.trim(),
         time: formDraft.time.trim(),
         source: isCatalog ? 'CATALOG' : 'CUSTOM',
+        restSeconds: parsedRest,
       };
       const error =
         validatePlannerExercise(candidate) ??
@@ -263,15 +279,35 @@ function TemplateDayEditor({
       if (itemForm.mode === 'add') {
         const itemId = createCommandKey();
         const order = nextPlannerOrder(draft);
-        onChange({ ...draft, exercises: [...draft.exercises, { ...candidate, itemId, order }] });
+        onChange({
+          ...draft,
+          exercises: [
+            ...draft.exercises,
+            {
+              ...candidate,
+              loadUnit: candidate.load ? 'kg' : null,
+              itemId,
+              order,
+            },
+          ],
+        });
       } else if (itemForm.itemId) {
         onChange({
           ...draft,
-          exercises: draft.exercises.map((row, index) =>
-            (row.itemId || `exercise-${index}`) === itemForm.itemId
-              ? { ...row, ...candidate, itemId: row.itemId ?? itemForm.itemId }
-              : row
-          ),
+          exercises: draft.exercises.map((row, index) => {
+            if ((row.itemId || `exercise-${index}`) !== itemForm.itemId) return row;
+            const nextLoadUnit = candidate.load ? (row.loadUnit ?? 'kg') : null;
+            const nextLoadGuidance = candidate.load ? null : row.loadGuidance ?? null;
+            const nextCatalogVarId = candidate.source === 'CATALOG' ? (row.catalogVariationId ?? null) : null;
+            return {
+              ...row,
+              ...candidate,
+              loadUnit: nextLoadUnit,
+              loadGuidance: nextLoadGuidance,
+              catalogVariationId: nextCatalogVarId,
+              itemId: row.itemId ?? itemForm.itemId,
+            };
+          }),
         });
       }
       closeItemForm();
@@ -474,9 +510,14 @@ function TemplateDayEditor({
                                     </View>
                                     {(entry.exercise.source ?? (entry.exercise.id ? 'CATALOG' : 'CUSTOM')) === 'CATALOG' ? (
                                       <Text style={styles.sourceTag}>Thư viện</Text>
-                                    ) : null}
+                                    ) : (
+                                      <Text style={styles.sourceTag}>Bài ngoài thư viện</Text>
+                                    )}
                                   </View>
-                                  <Text style={styles.cardTitle}>{entry.exercise.name || 'Bài tập chưa đặt tên'}</Text>
+                                  <Text style={styles.cardTitle}>
+                                    {entry.exercise.name || 'Bài tập chưa đặt tên'}
+                                    {entry.exercise.variantLabel ? ` (${entry.exercise.variantLabel})` : ''}
+                                  </Text>
                                   <Text style={styles.cardMeta}>{formatTemplateExerciseMeta(entry.exercise)}</Text>
                                   {cardError ? (
                                     <Text testID={`item-error-${entry.itemId}`} accessibilityRole="alert" style={styles.errorText}>
@@ -676,6 +717,15 @@ function TemplateDayEditor({
                             </Pressable>
                           </View>
                         </View>
+
+                        <PlannerField
+                          label="Thời gian nghỉ (giây)"
+                          accessibilityLabel="Thời gian nghỉ giây"
+                          value={itemForm.draft.restSeconds}
+                          placeholder="Ví dụ: 90"
+                          numeric
+                          onChange={restSeconds => updateExerciseForm({ restSeconds })}
+                        />
                       </>
                     ) : (
                       <>
@@ -830,6 +880,7 @@ function TemplateDayEditor({
         {confirmClearDay ? (
           <TemplateDayDeleteConfirmation
             day={dayNumber}
+            dayLabel={deleteDayLabel}
             onCancel={() => setConfirmClearDay(false)}
             onConfirm={() => {
               if (onDelete) { setConfirmClearDay(false); onDelete(); return; }
@@ -845,8 +896,8 @@ function TemplateDayEditor({
   );
 }
 
-export function PlannerDayEditor({ date, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false }: {
-  date: string; draft: PlannerDayDraft; onChange: (draft: PlannerDayDraft) => void; onClose: () => void; onLibrary: () => void; onManage: () => void;
+export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false }: {
+  date: string; dayTitleLabel?: string; deleteDayLabel?: string; draft: PlannerDayDraft; onChange: (draft: PlannerDayDraft) => void; onClose: () => void; onLibrary: () => void; onManage: () => void;
   onSave?: () => void; saving?: boolean; saveError?: string | null; template?: boolean;
   timeline?: boolean; onDelete?: () => void;
 }) {
@@ -859,6 +910,8 @@ export function PlannerDayEditor({ date, draft, onChange, onClose, onLibrary, on
     return (
       <TemplateDayEditor
         date={date}
+        dayTitleLabel={dayTitleLabel}
+        deleteDayLabel={deleteDayLabel}
         draft={draft}
         onChange={onChange}
         onClose={onClose}

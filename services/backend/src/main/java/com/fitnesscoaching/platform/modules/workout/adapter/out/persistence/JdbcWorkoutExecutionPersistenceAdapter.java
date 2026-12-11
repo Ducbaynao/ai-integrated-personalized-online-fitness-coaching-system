@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.workout.adapter.out.persistence;
 
+import com.fitnesscoaching.platform.common.concurrency.SubjectSourceLock;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionSnapshotUseCase.*;
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort;
 import com.fitnesscoaching.platform.modules.workout.domain.*;
@@ -21,8 +22,9 @@ public class JdbcWorkoutExecutionPersistenceAdapter implements WorkoutExecutionP
     private static Instant instant(Timestamp value) { return value == null ? null : value.toInstant(); }
 
     @Override public void lockStudent(UUID studentId) {
-        jdbc.query("SELECT user_id FROM fitness.student_profiles WHERE user_id=? FOR NO KEY UPDATE",
-                rs -> { while (rs.next()) {} }, studentId);
+        jdbc.queryForList("SELECT user_id FROM fitness.student_profiles WHERE user_id=? FOR NO KEY UPDATE",
+                UUID.class, studentId);
+        SubjectSourceLock.lockStudentSources(jdbc, studentId);
     }
 
     @Override public Optional<Receipt> lockReceipt(UUID actorId, String key) {

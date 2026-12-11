@@ -20,3 +20,15 @@ auth:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8081,http://127.0.0.1:8081,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
+
+ai:
+  exercise-image:
+    enabled: ${AI_EXERCISE_IMAGE_ENABLED:true}
+  workflow:
+    dated-planner-enabled: ${AI_WORKFLOW_DATED_PLANNER_ENABLED:true}
+    dated-planner-apply-enabled: ${AI_WORKFLOW_DATED_PLANNER_APPLY_ENABLED:true}
+    plan-range-generate-enabled: ${AI_WORKFLOW_PLAN_RANGE_GENERATE_ENABLED:true}
+    inbody-extract-enabled: ${AI_WORKFLOW_INBODY_EXTRACT_ENABLED:true}
+    inbody-confirm-enabled: ${AI_WORKFLOW_INBODY_CONFIRM_ENABLED:true}
+    nutrition-meal-plan-enabled: ${AI_WORKFLOW_NUTRITION_MEAL_PLAN_ENABLED:true}
+    nutrition-meal-plan-save-enabled: ${AI_WORKFLOW_NUTRITION_MEAL_PLAN_SAVE_ENABLED:true}

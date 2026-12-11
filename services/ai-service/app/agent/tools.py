@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import logging
 from typing import Any, Literal
@@ -332,6 +333,7 @@ class ToolGateway:
         tool_name: str,
         raw_args: dict[str, Any],
         binding: AgentRunBinding,
+        vision_budget: dict[str, Any] | None = None,
     ) -> tuple[ToolObservation, list[RetrievedChunkDto], ProposedActionDraft | None]:
         if not self.is_tool_allowed(tool_name, binding):
             return (
@@ -364,7 +366,7 @@ class ToolGateway:
 
         if tool_name == "recognize_exercise_image":
             assert isinstance(parsed_args, RecognizeExerciseImageArgs)
-            return await self._exec_recognize_exercise_image(parsed_args, binding), [], None
+            return await self._exec_recognize_exercise_image(parsed_args, binding, vision_budget=vision_budget), [], None
 
         path_map: dict[str, str] = {
             "get_current_plan": "/internal/v1/agent/tools/current-plan",
@@ -544,6 +546,8 @@ class ToolGateway:
         self,
         args: RecognizeExerciseImageArgs,
         binding: AgentRunBinding,
+        *,
+        vision_budget: dict[str, Any] | None = None,
     ) -> ToolObservation:
         if binding.attachedMediaId is None:
             return ToolObservation(
@@ -578,15 +582,48 @@ class ToolGateway:
             return fetch_error
         assert image_bytes is not None
 
+        rem_seconds = vision_budget.get("remaining_seconds") if vision_budget else None
+        if rem_seconds is not None and rem_seconds <= 0:
+            return ToolObservation(
+                toolName="recognize_exercise_image",
+                status="ERROR",
+                summary="Remaining operation deadline exhausted before Vision execution.",
+                data={
+                    "operationalFailure": True,
+                    "failureKind": "TIMEOUT",
+                    "retryable": False,
+                    "reasonCode": "TIMEOUT",
+                },
+            )
+
+        q_timeout = settings.exercise_image_queue_timeout_seconds
+        inf_timeout = settings.exercise_image_inference_timeout_seconds
+        if rem_seconds is not None:
+            q_timeout = min(q_timeout, max(0.05, float(rem_seconds)))
+            inf_timeout = min(inf_timeout, max(0.05, float(rem_seconds)))
+
+        predict_kwargs: dict[str, Any] = {"content_type": content_type or "image/jpeg"}
+        try:
+            sig = inspect.signature(recognizer.predict_bytes)
+            if vision_budget:
+                if "max_retries_override" in sig.parameters and vision_budget.get("remaining_retries") is not None:
+                    predict_kwargs["max_retries_override"] = int(vision_budget["remaining_retries"])
+                if "remaining_seconds" in sig.parameters and rem_seconds is not None:
+                    predict_kwargs["remaining_seconds"] = float(rem_seconds)
+                if "max_completion_tokens_override" in sig.parameters and vision_budget.get("max_completion_tokens") is not None:
+                    predict_kwargs["max_completion_tokens_override"] = int(vision_budget["max_completion_tokens"])
+        except (TypeError, ValueError):
+            pass
+
         limiter = self.inference_limiter or get_shared_image_limiter()
         try:
             # Concurrency slots stay held until the worker thread finishes predict_bytes;
             # caller timeout or cancellation does not release a still-running worker's slot.
             result = await limiter.run(
-                lambda b: recognizer.predict_bytes(b, content_type=content_type or "image/jpeg"),
+                lambda b: recognizer.predict_bytes(b, **predict_kwargs),
                 image_bytes,
-                queue_timeout=settings.exercise_image_queue_timeout_seconds,
-                inference_timeout=settings.exercise_image_inference_timeout_seconds,
+                queue_timeout=q_timeout,
+                inference_timeout=inf_timeout,
             )
         except ExerciseImageQueueFullError:
             return ToolObservation(
@@ -638,16 +675,19 @@ class ToolGateway:
             )
         except ExerciseImageVisionError as exc:
             reason_code = "TIMEOUT" if exc.code == "TIMEOUT" else "PROVIDER_ERROR"
+            err_data: dict[str, Any] = {
+                "operationalFailure": True,
+                "failureKind": exc.code,
+                "retryable": bool(exc.retryable),
+                "reasonCode": reason_code,
+            }
+            if exc.telemetry is not None:
+                err_data["_telemetry"] = exc.telemetry
             return ToolObservation(
                 toolName="recognize_exercise_image",
                 status="ERROR",
                 summary=f"LLM Vision recognizer failed ({exc.code}).",
-                data={
-                    "operationalFailure": True,
-                    "failureKind": exc.code,
-                    "retryable": bool(exc.retryable),
-                    "reasonCode": reason_code,
-                },
+                data=err_data,
             )
         except (RuntimeError, ValueError, TypeError, OSError) as exc:
             logger.warning("Exercise image recognition error: %s", type(exc).__name__)
@@ -686,26 +726,35 @@ class ToolGateway:
             "no_active_catalog_exercise_id_auto_assigned",
         ]
         summary_label = f"{decision}:{predicted_label}" if predicted_label else str(decision)
+        vision_telemetry = result.pop("_telemetry", None) if isinstance(result, dict) else None
+        provider_name = str(result.get("provider", "openai_vision"))
+        result_source = "SIMULATED" if provider_name.strip().lower() == "simulated" else "PROVIDER"
+        obs_data: dict[str, Any] = {
+            "mediaId": str(binding.attachedMediaId),
+            "decision": decision,
+            "predictedLabel": predicted_label,
+            "observedExercise": result.get("observedExercise", ""),
+            "reasoningBrief": result.get("reasoningBrief", ""),
+            "outOfScopeDetail": result.get("outOfScopeDetail"),
+            "askReason": result.get("askReason"),
+            "recognitionScope": "OPEN_VOCABULARY",
+            "provider": provider_name,
+            "model": result.get("model", settings.exercise_image_vision_model),
+            "taxonomyVersion": result.get("taxonomyVersion", TAXONOMY_VERSION),
+            "promptVersion": result.get("promptVersion", result.get("taxonomyVersion", TAXONOMY_VERSION)),
+            "schemaVersion": result.get("schemaVersion", "exercise_image_vision_classification_v2"),
+            "resultSource": result_source,
+            "imageSha256": result.get("imageSha256", ""),
+            "catalogMapped": False,
+            "limitations": limitations,
+        }
+        if isinstance(vision_telemetry, dict):
+            obs_data["_telemetry"] = vision_telemetry
         return ToolObservation(
             toolName="recognize_exercise_image",
             status="OK",
             summary=f"LLM Vision classified exercise image as {summary_label} (model={result.get('model', '')}).",
-            data={
-                "mediaId": str(binding.attachedMediaId),
-                "decision": decision,
-                "predictedLabel": predicted_label,
-                "observedExercise": result.get("observedExercise", ""),
-                "reasoningBrief": result.get("reasoningBrief", ""),
-                "outOfScopeDetail": result.get("outOfScopeDetail"),
-                "askReason": result.get("askReason"),
-                "recognitionScope": "OPEN_VOCABULARY",
-                "provider": result.get("provider", "openai_vision"),
-                "model": result.get("model", settings.exercise_image_vision_model),
-                "taxonomyVersion": result.get("taxonomyVersion", TAXONOMY_VERSION),
-                "imageSha256": result.get("imageSha256", ""),
-                "catalogMapped": False,
-                "limitations": limitations,
-            },
+            data=obs_data,
             sourceRefs=[f"exercise_image:{binding.attachedMediaId}"],
         )
 

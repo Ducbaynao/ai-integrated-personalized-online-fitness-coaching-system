@@ -167,5 +167,10 @@ public class NutritionAccountErasureService implements NutritionAccountErasure {
                     OR carbohydrate_g_per_serving IS NOT NULL OR fat_g_per_serving IS NOT NULL
                     OR archived_at IS NULL)
                 """, userId);
+        // WF-27b: Remove independent saved meal plan references owned or confirmed by the erased user.
+        jdbc.update("""
+                DELETE FROM fitness.nutrition_meal_plans
+                WHERE owner_id=? OR confirmed_by_actor_id=?
+                """, userId, userId);
     }
 }

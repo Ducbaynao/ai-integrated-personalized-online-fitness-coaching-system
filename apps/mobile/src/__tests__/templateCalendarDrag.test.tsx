@@ -18,6 +18,7 @@ import {
 import { colors } from '@/design-system/tokens/colors';
 import { monthlyPlannerApi } from '@/services/monthlyPlannerApi';
 import type { PlannerDayDraft } from '@/features/daily-diary/plannerDraft';
+jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
@@ -44,6 +45,7 @@ jest.mock('@/services/monthlyPlannerApi', () => ({
     saveTemplate: jest.fn(),
     apply: jest.fn(),
     month: jest.fn(),
+    activeSelection: jest.fn(),
   },
 }));
 
@@ -215,6 +217,23 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
       },
     ]);
     mockedMonth.mockResolvedValue({ month: '2026-12', version: 1, days: {} });
+    (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValue({
+      active: false,
+      selectionId: null,
+      selectionVersion: 0,
+      templateId: null,
+      templateName: null,
+      templateVersion: 0,
+      currentTemplateVersion: null,
+      templateKind: null,
+      appliedStartDate: null,
+      appliedEndExclusive: null,
+      appliedTimezone: null,
+      appliedAt: null,
+      templateModifiedAfterApply: false,
+      calendarModifiedAfterApply: false,
+      syncStatus: 'NONE',
+    });
     mockedSaveTemplate.mockImplementation(async (id, body) => ({
       id,
       name: body.name,
@@ -257,6 +276,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án kéo thả' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     // Populate layout rects for day cells 1..30 in a 7-column grid (width 44, height 46)
     for (const cell of tree.root.findAllByType(ScheduleDayCell)) {
       const day = cell.props.dayNumber as number;

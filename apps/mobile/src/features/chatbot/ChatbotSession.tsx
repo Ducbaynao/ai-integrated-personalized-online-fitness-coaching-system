@@ -16,6 +16,7 @@ export type ChatbotTurn = {
   localImageUri?: string;
   localImageMime?: 'image/jpeg' | 'image/png';
   localImageName?: string;
+  localImagePurpose?: 'EXERCISE' | 'INBODY';
   mediaId?: string;
   localImageCleanup?: () => void;
   mayBeProcessingOnServer?: boolean;

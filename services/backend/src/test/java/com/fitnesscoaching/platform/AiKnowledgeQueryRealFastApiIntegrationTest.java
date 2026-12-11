@@ -95,9 +95,7 @@ class AiKnowledgeQueryRealFastApiIntegrationTest {
         // Determine Python / Uvicorn executable in virtualenv
         File projectDir = new File(System.getProperty("user.dir")).getParentFile().getParentFile();
         File aiServiceDir = new File(projectDir, "services/ai-service");
-        String pythonPath = System.getProperty("os.name").startsWith("Windows")
-                ? ".venv/Scripts/python.exe" : ".venv/bin/python";
-        File venvPython = new File(aiServiceDir, pythonPath);
+        File venvPython = new File(FastApiTestSupport.pythonExecutable(aiServiceDir.toPath()));
 
         if (!venvPython.exists()) {
             throw new IllegalStateException("FastAPI virtual environment python not found at: " + venvPython.getAbsolutePath());
