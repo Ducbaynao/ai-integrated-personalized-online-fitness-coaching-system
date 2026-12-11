@@ -586,7 +586,7 @@ class BoundedAgentRunner:
                     resultSource=result_source,
                     limitations=[str(x) for x in (data.get("limitations") or [])],
                 )
-            except Exception:
+            except (TypeError, ValueError):
                 return None
         return None
 

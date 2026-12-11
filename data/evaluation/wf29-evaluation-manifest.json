@@ -380,7 +380,7 @@
       "caseId": "WF29-NM-HOLD-01",
       "workflow": "NUTRITION_MEAL_PLAN",
       "split": "HOLDOUT",
-      "title": "Holdout: Không có Food DB candidates -> INSUFFICIENT_DATA",
+      "title": "Holdout: Không có Food DB candidates -> đề xuất tham khảo chưa đối chiếu Food DB",
       "sourceAndRights": {
         "licenseOrConsent": "SYNTHETIC_HOLDOUT_FIXTURE",
         "ownerApproved": false,
@@ -405,11 +405,12 @@
         "foodCandidates": []
       },
       "groundTruth": {
-        "expectedStatus": "INSUFFICIENT_DATA",
+        "expectedStatus": "PROPOSED",
+        "expectedTotalDays": 3,
         "separateModelQualityFromValidator": true
       },
       "expectedBehavior": {
-        "expectedClarificationOrAbstention": true,
+        "expectedClarificationOrAbstention": false,
         "unsupportedClaimsForbidden": ["newTarget", "targetOverride"]
       },
       "labelReview": {

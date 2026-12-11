@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 import json
 import threading
 import time
+from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any, Protocol
 
@@ -530,7 +530,8 @@ class OpenAiMealPlanProposer:
                     last_err_msg = f"Provider transport error: {type(exc).__name__}"
                     pending_backoff_s = min(max_backoff, base_backoff * (2 ** attempt_idx))
                     continue
-                except Exception as exc:
+                # Unexpected adapter/output failures must retain usage and close this proposal.
+                except Exception as exc:  # noqa: BLE001 - terminal provider/validation boundary
                     all_attempts_tokens_known = False
                     _sync_state()
                     last_err_code = "WF_PROVIDER_INVALID_OUTPUT"
@@ -543,7 +544,7 @@ class OpenAiMealPlanProposer:
                     parsed_body = resp.json()
                     if isinstance(parsed_body, dict):
                         data = parsed_body
-                except Exception:
+                except ValueError:
                     data = None
 
                 usage = data.get("usage") if isinstance(data, dict) and isinstance(data.get("usage"), dict) else {}
@@ -622,7 +623,8 @@ class OpenAiMealPlanProposer:
                 try:
                     parsed = json.loads(raw_content)
                     validated = OpenAiMealPlanRawOutput.model_validate(parsed)
-                except Exception as exc:
+                # Unexpected adapter/output failures must retain usage and close this proposal.
+                except Exception as exc:  # noqa: BLE001 - terminal provider/validation boundary
                     last_err_code = "WF_PROVIDER_INVALID_OUTPUT"
                     last_err_msg = str(exc)
                     break

@@ -304,6 +304,7 @@ export function InbodyDraftReviewSheet({
   const [imageError, setImageError] = useState<string | null>(null);
 
   const inFlightRef = useRef(false);
+  const accessBlockedRef = useRef(false);
   const pendingCommandRef = useRef<PendingCommand | null>(null);
   const scopeRef = useRef(scopeKey);
   const mountedRef = useRef(true);
@@ -322,6 +323,7 @@ export function InbodyDraftReviewSheet({
   }, []);
 
   const resetAllState = useCallback(() => {
+    accessBlockedRef.current = false;
     setDraft(null);
     setLoadError(null);
     setActionError(null);
@@ -336,6 +338,17 @@ export function InbodyDraftReviewSheet({
     setImageError(null);
     pendingCommandRef.current = null;
     inFlightRef.current = false;
+  }, []);
+
+  const blockAccess = useCallback(() => {
+    accessBlockedRef.current = true;
+    setAccessBlocked(true);
+    setDraft(null);
+    setEditingKey(null);
+    setEditingValue('');
+    setImageUri(null);
+    setShowPhoto(false);
+    pendingCommandRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -363,6 +376,7 @@ export function InbodyDraftReviewSheet({
       });
       if (!shouldContinue()) return;
       setDraft(view);
+      accessBlockedRef.current = false;
       setAccessBlocked(false);
       onDraftUpdatedRef.current?.(
         {
@@ -377,11 +391,11 @@ export function InbodyDraftReviewSheet({
       if (!shouldContinue()) return;
       const mapped = mapInbodyApiError(err);
       setLoadError(mapped.message);
-      if (mapped.blocked) setAccessBlocked(true);
+      if (mapped.blocked) blockAccess();
     } finally {
       if (shouldContinue()) setLoading(false);
     }
-  }, [visible, draftId, scopeKey]);
+  }, [visible, draftId, scopeKey, blockAccess]);
 
   useEffect(() => {
     if (!visible || !draftId) return;
@@ -420,8 +434,13 @@ export function InbodyDraftReviewSheet({
         const isPng = bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50;
         const mime = isPng ? 'image/png' : 'image/jpeg';
         setImageUri(`data:${mime};base64,${bytesToBase64(bytes)}`);
-      } catch {
+      } catch (err) {
         if (!isLive()) return;
+        const mapped = mapInbodyApiError(err);
+        if (mapped.blocked) {
+          blockAccess();
+          setActionError(mapped.message);
+        }
         setImageError('Không thể tải ảnh phiếu InBody.');
       } finally {
         if (isLive()) setImageLoading(false);
@@ -430,7 +449,7 @@ export function InbodyDraftReviewSheet({
     return () => {
       abort.abort();
     };
-  }, [visible, showPhoto, sourceMediaId, accessBlocked, imageUri]);
+  }, [visible, showPhoto, sourceMediaId, accessBlocked, imageUri, blockAccess]);
 
   const isMutable = Boolean(draft && !TERMINAL_STATUSES.has(draft.status) && !accessBlocked);
 
@@ -486,7 +505,7 @@ export function InbodyDraftReviewSheet({
 
   const patchDraftFields = useCallback(
     async (changes: Record<string, unknown>) => {
-      if (!draft || !isMutable || inFlightRef.current) return false;
+      if (!draft || !isMutable || accessBlockedRef.current || inFlightRef.current) return false;
       const fingerprint = JSON.stringify({ rev: draft.revision, changes });
       const existing = pendingCommandRef.current;
       const cmd: PendingCommand =
@@ -529,14 +548,14 @@ export function InbodyDraftReviewSheet({
           setHasConflict(true);
           pendingCommandRef.current = null;
         }
-        if (mapped.blocked) setAccessBlocked(true);
+        if (mapped.blocked) blockAccess();
         return false;
       } finally {
         inFlightRef.current = false;
         if (shouldContinue()) setBusy(false);
       }
     },
-    [draft, isMutable, applyCommandResponse],
+    [draft, isMutable, applyCommandResponse, blockAccess],
   );
 
   const handleSaveSingleField = useCallback(async () => {

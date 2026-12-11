@@ -7,9 +7,10 @@ import hashlib
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Literal
+from typing import Any, Literal
 
 from app.core.config import Settings, settings
 from app.schemas.inbody_extract import (
@@ -99,9 +100,10 @@ class EvalBudgetConfig:
             raise ValueError("WF_EVAL_INVALID_BUDGET_CONFIG: min_per_call_reserve_tokens must be >= 0.")
         if self.estimated_input_tokens_per_call <= 0:
             raise ValueError("WF_EVAL_INVALID_BUDGET_CONFIG: estimated_input_tokens_per_call must be > 0.")
-        if self.max_estimated_cost_usd is not None:
-            if not math.isfinite(self.max_estimated_cost_usd) or self.max_estimated_cost_usd <= 0.0:
-                raise ValueError("WF_EVAL_INVALID_BUDGET_CONFIG: max_estimated_cost_usd must be finite and > 0.")
+        if self.max_estimated_cost_usd is not None and (
+            not math.isfinite(self.max_estimated_cost_usd) or self.max_estimated_cost_usd <= 0.0
+        ):
+            raise ValueError("WF_EVAL_INVALID_BUDGET_CONFIG: max_estimated_cost_usd must be finite and > 0.")
 
 
 @dataclass(frozen=True)
@@ -300,7 +302,8 @@ def load_manifest(manifest_path: str | Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, dict) or not isinstance(data.get("cases"), list):
-        raise ValueError("Invalid WF-29 manifest: missing 'cases' list.")
+        # JSON content validation preserves the loader's existing ValueError contract.
+        raise ValueError("Invalid WF-29 manifest: missing 'cases' list.")  # noqa: TRY004
     return data
 
 
@@ -448,7 +451,8 @@ def _evaluate_exercise_case(
                 content_type=mime,
                 max_retries_override=resv.effective_retries,
             )
-        except Exception as exc:
+        # Adapter failures must reconcile reserved attempts/tokens before ending this case.
+        except Exception as exc:  # noqa: BLE001 - evaluation lifecycle boundary for injected providers
             tel = getattr(exc, "telemetry", None) or {}
             err_attempts = tel.get("provider_attempts")
             tracker.reconcile_case(
@@ -635,7 +639,8 @@ def _evaluate_inbody_case(
                 content_type=mime,
                 max_retries_override=resv.effective_retries,
             )
-        except Exception as exc:
+        # Adapter failures must reconcile reserved attempts/tokens before ending this case.
+        except Exception as exc:  # noqa: BLE001 - evaluation lifecycle boundary for injected providers
             tel = getattr(exc, "telemetry", None) or {}
             err_attempts = tel.get("provider_attempts")
             tracker.reconcile_case(
@@ -809,7 +814,8 @@ def _evaluate_plan_range_case(
         )
         try:
             resp = gen_live.generate(bounded_req)
-        except Exception as exc:
+        # Adapter failures must reconcile reserved attempts/tokens before ending this case.
+        except Exception as exc:  # noqa: BLE001 - evaluation lifecycle boundary for injected providers
             tracker.reconcile_case(
                 resv,
                 actual_attempts=None,
@@ -933,7 +939,8 @@ def _evaluate_nutrition_case(
         )
         try:
             resp = proposer_live.propose(bounded_req)
-        except Exception as exc:
+        # Adapter failures must reconcile reserved attempts/tokens before ending this case.
+        except Exception as exc:  # noqa: BLE001 - evaluation lifecycle boundary for injected providers
             tracker.reconcile_case(
                 resv,
                 actual_attempts=None,

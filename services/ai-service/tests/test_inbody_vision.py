@@ -54,6 +54,7 @@ def test_inbody_media_fetch_path_matches_spring_controller_contract() -> None:
 
 def test_inbody_backend_callback_ignores_environment_proxy(monkeypatch) -> None:
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
     from app.api.routes.internal_inbody_extract import _fetch_inbody_image_bytes
     from app.core.config import settings
 
@@ -532,7 +533,11 @@ def test_internal_inbody_route_handles_media_fetch_timeout_network_error_and_dea
             while not blocker_started.is_set():
                 await asyncio.sleep(0.005)
             from starlette.requests import Request as StarletteRequest
-            from app.api.routes.internal_inbody_extract import InbodyExtractHttpRequest, extract_inbody_report
+
+            from app.api.routes.internal_inbody_extract import (
+                InbodyExtractHttpRequest,
+                extract_inbody_report,
+            )
 
             http_req = StarletteRequest({"type": "http", "app": app, "headers": []})
             req_model = InbodyExtractHttpRequest(
@@ -638,7 +643,11 @@ def test_internal_inbody_route_limiter_timeout_preserves_attempts_holds_slot_and
 
 def test_internal_inbody_route_propagates_cancelled_error_and_signals_worker() -> None:
     from starlette.requests import Request as StarletteRequest
-    from app.api.routes.internal_inbody_extract import InbodyExtractHttpRequest, extract_inbody_report
+
+    from app.api.routes.internal_inbody_extract import (
+        InbodyExtractHttpRequest,
+        extract_inbody_report,
+    )
 
     async def _run() -> None:
         started = threading.Event()

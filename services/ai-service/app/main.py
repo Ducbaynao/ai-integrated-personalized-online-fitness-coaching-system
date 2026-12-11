@@ -7,7 +7,9 @@ from app.api.routes.internal_agent import router as internal_agent_router
 from app.api.routes.internal_food_text_estimate import router as internal_food_text_estimate_router
 from app.api.routes.internal_inbody_extract import router as internal_inbody_extract_router
 from app.api.routes.internal_knowledge import router as internal_knowledge_router
-from app.api.routes.internal_nutrition_meal_plan import router as internal_nutrition_meal_plan_router
+from app.api.routes.internal_nutrition_meal_plan import (
+    router as internal_nutrition_meal_plan_router,
+)
 from app.api.routes.internal_plan_range import router as internal_plan_range_router
 from app.api.routes.internal_progress_summary import router as internal_progress_summary_router
 from app.api.routes.internal_workout_adjustment import router as internal_workout_adjustment_router

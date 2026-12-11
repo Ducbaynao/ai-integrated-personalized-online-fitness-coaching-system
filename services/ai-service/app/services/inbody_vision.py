@@ -465,12 +465,12 @@ class LlmInbodyVisionExtractor:
             content = choices[0]["message"]["content"]
             raw_dict = json.loads(content) if isinstance(content, str) else content
             if not isinstance(raw_dict, dict):
-                raise ValueError("Vision output must be a JSON object.")
+                raise TypeError("Vision output must be a JSON object.")
 
             # Convert schema array fields -> dict[key, ObservedFieldInput]
             raw_fields_list = raw_dict.get("fields")
             if not isinstance(raw_fields_list, list):
-                raise ValueError("Vision output 'fields' must be an array.")
+                raise TypeError("Vision output 'fields' must be an array.")
             fields_map: dict[str, dict[str, Any]] = {}
             for item in raw_fields_list:
                 if not isinstance(item, dict) or "key" not in item:

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Image, Text, TextInput } from 'react-native';
+import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
 import renderer, { act } from 'react-test-renderer';
 import {
   INBODY_BASIC_ANTHROPOMETRIC_FIELDS,
@@ -9,7 +10,7 @@ import {
 import { inbodyFields } from '@/features/measurements/inbodySchema';
 import { aiAgentApi } from '@/services/aiAgentApi';
 import { ApiError } from '@/services/apiClient';
-import { WorkflowCommandResponse, WorkflowDraftView } from '@/types/aiAgent';
+import { WorkflowCapabilitiesView, WorkflowCommandResponse, WorkflowDraftView } from '@/types/aiAgent';
 
 let mockAuthState = {
   user: { id: 'student-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
@@ -152,281 +153,210 @@ function makeInbodyDraft(
   };
 }
 
-describe('InbodyDraftReviewSheet (WF-17)', () => {
+
+const caps = { inbodyConfirmSaveEnabled: true, inbodyExtractEnabled: true } as WorkflowCapabilitiesView;
+function response(draft: WorkflowDraftView, overrides: Partial<WorkflowCommandResponse> = {}): WorkflowCommandResponse {
+  return { ...draft, operationType: 'PATCH', operationStatus: 'COMPLETED', domainResult: null,
+    aiRunId: null, message: null, ...overrides } as WorkflowCommandResponse;
+}
+async function edit(tree: renderer.ReactTestRenderer, key: string) {
+  await act(async () => { tree.root.findByProps({ testID: `inbody-field-${key}` }).findAll(node => typeof node.props.onPress === 'function')[0].props.onPress(); });
+  return tree.root.findByProps({ testID: `inbody-inline-editor-${key}` }).findByType(TextInput);
+}
+let tree: renderer.ReactTestRenderer;
+async function mount(props: Partial<React.ComponentProps<typeof InbodyDraftReviewSheet>> = {}) {
+  await act(async () => { tree = renderer.create(<InbodyDraftReviewSheet visible draftId="draft-inbody-1" onClose={jest.fn()} {...props} />); });
+  await flush();
+}
+
+describe('InbodyDraftReviewSheet current per-field review flow (WF-17)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockAuthState = {
-      user: { id: 'student-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } },
-      activeCapability: 'STUDENT',
-    };
+    jest.resetAllMocks();
+    mockAuthState = { user: { id: 'student-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: false } }, activeCapability: 'STUDENT' };
     mockBinding = { authEpoch: 1, capabilityEpoch: 1, userId: 'student-1', capability: 'STUDENT' };
+    mockedApi.getWorkflowDraft.mockResolvedValue(makeInbodyDraft());
+    mockedApi.getWorkflowCapabilities.mockResolvedValue(caps);
     mockedApi.downloadInbodyImageBytes.mockResolvedValue(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
-    mockedApi.getWorkflowCapabilities.mockResolvedValue({
-      datedPlannerEnabled: false,
-      planDayPatchSaveEnabled: false,
-      planRangeCreateEnabled: false,
-      inbodyExtractEnabled: true,
-      inbodyConfirmSaveEnabled: false,
-      datedPlannerApplyEnabled: false,
-      datedPlannerMaxDays: 90,
-    });
+  });
+  afterEach(async () => { if (tree) await act(async () => tree.unmount()); });
+
+  it('covers all 94 fields without duplication', () => {
+    expect(INBODY_BASIC_ANTHROPOMETRIC_FIELDS.map(f => f.key)).toEqual(['weightKg', 'heightCm']);
+    expect(inbodyFields.length).toBe(92); expect(TOTAL_INBODY_REVIEW_FIELDS).toBe(94);
+    expect(new Set([...INBODY_BASIC_ANTHROPOMETRIC_FIELDS, ...inbodyFields].map(f => f.key)).size).toBe(94);
   });
 
-  it('covers all 94 fields (weightKg + heightCm + 92 schema fields) without duplication', () => {
-    expect(INBODY_BASIC_ANTHROPOMETRIC_FIELDS.map((f) => f.key)).toEqual(['weightKg', 'heightCm']);
-    expect(inbodyFields.length).toBe(92);
-    expect(TOTAL_INBODY_REVIEW_FIELDS).toBe(94);
-    const keys = new Set([...INBODY_BASIC_ANTHROPOMETRIC_FIELDS, ...inbodyFields].map((f) => f.key));
-    expect(keys.size).toBe(94);
+  it('loads the authoritative draft, keeps zero distinct from missing, and downloads authenticated bytes only on photo disclosure', async () => {
+    await mount();
+    expect(mockedApi.getWorkflowDraft).toHaveBeenCalledWith('draft-inbody-1', expect.objectContaining({ scope: expect.objectContaining({ authEpoch: 1, capabilityEpoch: 1 }) }));
+    expect(mockedApi.downloadInbodyImageBytes).not.toHaveBeenCalled();
+    expect(collectText(tree.root)).toContain('06/12/2026 · 09:15');
+    expect(collectText(tree.root.findByProps({ testID: 'inbody-field-bodyFatPercent' }))).toContain('0 %');
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-heightCm' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'inbody-group-composition' })).toHaveLength(0);
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'inbody-confirm-save-btn' })).toHaveLength(0);
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled();
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-toggle-photo' }).props.onPress(); });
+    expect(mockedApi.downloadInbodyImageBytes).toHaveBeenCalledWith('media-inbody-1', expect.any(Function), expect.any(AbortSignal));
+    expect(tree.root.findByType(Image).props.source.uri).toMatch(/^data:image\/jpeg;base64,/);
+    expect(mockedApi.uploadInbodyImage).not.toHaveBeenCalled();
   });
 
-  it('loads authoritative draft + authenticated image, distinguishes 0 vs missing, and locks Confirm save', async () => {
-    mockedApi.getWorkflowDraft.mockResolvedValue(makeInbodyDraft());
-
-    let tree!: renderer.ReactTestRenderer;
-    await act(async () => {
-      tree = renderer.create(
-        <InbodyDraftReviewSheet visible={true} draftId="draft-inbody-1" onClose={jest.fn()} />,
-      );
-    });
-    await flush();
-
-    expect(mockedApi.getWorkflowDraft).toHaveBeenCalledWith('draft-inbody-1', expect.any(Object));
-    expect(mockedApi.downloadInbodyImageBytes).toHaveBeenCalledWith(
-      'media-inbody-1',
-      expect.any(Function),
-      expect.any(Object),
-    );
-
-    const text = collectText(tree.root);
-    expect(text).toContain('Ngày giờ đo trên phiếu: 2026-12-06T09:15');
-    expect(text).toContain('Thời điểm trích xuất: 2026-12-08T10:00:00Z');
-    expect(text).toContain('Bản đọc từ ảnh: 72,4 kg');
-    expect(text).toContain('Không đọc được chiều cao trên phiếu.');
-    expect(text).toContain('Cập nhật cùng ngày (Chưa khả dụng)');
-    expect(text).not.toContain('Đã lưu InBody');
-
-    const confirmBtn = tree.root.findByProps({ testID: 'inbody-confirm-save-btn' });
-    expect(confirmBtn.props.disabled).toBe(true);
-  });
-
-  it('sends PATCH with userClearedFields + userEditedFields, locks double-click, and preserves 409 edits', async () => {
-    mockedApi.getWorkflowDraft.mockResolvedValue(makeInbodyDraft());
-    const patchedResp: WorkflowCommandResponse = {
-      draftId: 'draft-inbody-1',
-      workflowType: 'INBODY_EXTRACT',
-      revision: 2,
-      status: 'DRAFT_READY',
-      operationType: 'PATCH',
-      operationStatus: 'COMPLETED',
-      timeContext: null,
-      resolvedPeriod: null,
-      sourceVersions: {},
-      payload: makeInbodyDraft({
-        revision: 2,
-        payloadOverrides: {
-          userEditedFields: { weightKg: '71.8' },
-          userClearedFields: ['bodyFatPercent'],
-          mergedFields: { measuredAt: '2026-12-06T09:15', weightKg: '71.8', skeletalMuscleKg: '33.1' },
-          fieldOrigins: {
-            measuredAt: 'EXTRACTED',
-            weightKg: 'USER_EDITED',
-            skeletalMuscleKg: 'EXTRACTED',
-            bodyFatPercent: 'USER_CLEARED',
-          },
-        },
-      }).payload,
-      explanation: null,
-      missingData: [],
-      clarification: null,
-      warnings: [],
-      references: { mediaIds: ['media-inbody-1'] },
-      domainResult: null,
-      aiRunId: null,
-      message: 'Draft patched.',
-    };
-    mockedApi.patchWorkflowDraft.mockResolvedValue(patchedResp);
-
-    let tree!: renderer.ReactTestRenderer;
-    await act(async () => {
-      tree = renderer.create(
-        <InbodyDraftReviewSheet visible={true} draftId="draft-inbody-1" onClose={jest.fn()} />,
-      );
-    });
-    await flush();
-
-    // Expand composition group so bodyFatPercent is rendered
-    await act(async () => {
-      tree.root.findByProps({ testID: 'inbody-group-composition' }).props.onPress();
-    });
-
-    const weightInput = tree.root.findByProps({ accessibilityLabel: 'Cân nặng' });
-    await act(async () => {
-      weightInput.props.onChangeText('71,8');
-      tree.root.findByProps({ testID: 'inbody-clear-bodyFatPercent' }).props.onPress();
-    });
-
-    const saveBtn = tree.root.findByProps({ testID: 'inbody-save-draft-btn' });
-    await act(async () => {
-      saveBtn.props.onPress();
-      saveBtn.props.onPress();
-    });
-    await flush();
-
+  it('PATCHes only the edited field and current revision, locks double tap, retains retry identity and preserves a 409 edit', async () => {
+    const updated = makeInbodyDraft({ revision: 2, latestRevision: 2, payloadOverrides: {
+      userEditedFields: { weightKg: '71.8' }, mergedFields: { measuredAt: '2026-12-06T09:15', weightKg: '71.8', skeletalMuscleKg: '33.1', bodyFatPercent: '0' },
+    } });
+    const onDraftUpdated = jest.fn();
+    mockedApi.patchWorkflowDraft.mockRejectedValueOnce(new Error('Connection lost')).mockResolvedValueOnce(response(updated));
+    await mount({ onDraftUpdated });
+    const input = await edit(tree, 'weightKg');
+    expect(input.props.accessibilityLabel).toBe('Sửa Cân nặng');
+    await act(async () => { input.props.onChangeText('71,8'); });
+    await act(async () => { const save = tree.root.findByProps({ testID: 'inbody-edit-save-weightKg' }); save.props.onPress(); save.props.onPress(); });
     expect(mockedApi.patchWorkflowDraft).toHaveBeenCalledTimes(1);
-    expect(mockedApi.patchWorkflowDraft.mock.calls[0][1]).toMatchObject({
-      expectedRevision: 1,
-      patchType: 'INBODY_EDIT',
-      changes: {
-        userEditedFields: { weightKg: '71.8' },
-        userClearedFields: ['bodyFatPercent'],
-      },
-    });
-    expect(collectText(tree.root)).toContain('Phiên bản 2');
-
-    // 409 preserves local edit and never auto-replays with new revision
-    await act(async () => {
-      tree.root.findByProps({ accessibilityLabel: 'Cân nặng' }).props.onChangeText('71.5');
-    });
-    mockedApi.patchWorkflowDraft.mockRejectedValueOnce(
-      new ApiError(409, 'Revision conflict', { errorCode: 'WF_REVISION_CONFLICT', message: 'Revision conflict', timestamp: '', requestId: '', fieldErrors: [] }),
-    );
-    await act(async () => {
-      tree.root.findByProps({ testID: 'inbody-save-draft-btn' }).props.onPress();
-    });
-    await flush();
-
+    const first = mockedApi.patchWorkflowDraft.mock.calls[0];
+    expect(first[0]).toBe('draft-inbody-1');
+    expect(first[1]).toEqual({ expectedRevision: 1, commandKey: expect.any(String), patchType: 'INBODY_EDIT', changes: { userEditedFields: { weightKg: '71.8' } } });
+    expect(first[2]).toMatchObject({ retryOn401: false, scope: { authEpoch: 1, capabilityEpoch: 1, shouldContinue: expect.any(Function) } });
+    expect(tree.root.findByType(TextInput).props.value).toBe('71,8');
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-edit-save-weightKg' }).props.onPress(); });
+    expect(mockedApi.patchWorkflowDraft.mock.calls[1][1]).toEqual(first[1]);
+    expect(onDraftUpdated).toHaveBeenLastCalledWith(expect.objectContaining({ revision: 2 }), expect.objectContaining({ revision: 2 }));
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    expect(collectText(tree.root.findByProps({ testID: 'inbody-field-bodyFatPercent' }))).toContain('0 %');
+    await edit(tree, 'weightKg');
+    await act(async () => { tree.root.findByType(TextInput).props.onChangeText('71.5'); });
+    mockedApi.patchWorkflowDraft.mockRejectedValueOnce(new ApiError(409, 'Revision conflict', { errorCode: 'WF_REVISION_CONFLICT', message: 'Revision conflict', timestamp: '', requestId: '', fieldErrors: [] }));
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-edit-save-weightKg' }).props.onPress(); });
     expect(tree.root.findByProps({ testID: 'inbody-reload-conflict' })).toBeTruthy();
-    expect(tree.root.findByProps({ accessibilityLabel: 'Cân nặng' }).props.value).toBe('71.5');
-    expect(mockedApi.patchWorkflowDraft).toHaveBeenCalledTimes(2);
+    expect(tree.root.findByType(TextInput).props.value).toBe('71.5');
+    expect(mockedApi.patchWorkflowDraft.mock.calls[2][1]).toMatchObject({ expectedRevision: 2, changes: { userEditedFields: { weightKg: '71.5' } } });
+    expect(mockedApi.patchWorkflowDraft).toHaveBeenCalledTimes(3);
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled();
   });
 
-  it('guards unsaved edits on close, clears state on epoch switch, and shows reupload for NEEDS_BETTER_IMAGE', async () => {
-    const onClose = jest.fn();
-    const onReupload = jest.fn();
-    mockedApi.getWorkflowDraft.mockResolvedValue(
-      makeInbodyDraft({
-        status: 'NEEDS_INPUT',
-        payloadOverrides: { extractionStatus: 'NEEDS_BETTER_IMAGE', mergedFields: {}, extractedFields: {} },
-      }),
-    );
-
-    let tree!: renderer.ReactTestRenderer;
-    await act(async () => {
-      tree = renderer.create(
-        <InbodyDraftReviewSheet
-          visible={true}
-          draftId="draft-inbody-1"
-          onClose={onClose}
-          onRequestReuploadInbody={onReupload}
-        />,
-      );
-    });
-    await flush();
-
-    expect(tree.root.findByProps({ testID: 'inbody-reupload-card' })).toBeTruthy();
-    await act(async () => {
-      tree.root.findByProps({ testID: 'inbody-reupload-btn' }).props.onPress();
-    });
+  it('rejects blank edits instead of deleting a known measurement, and guards unsaved close', async () => {
+    const onClose = jest.fn(); await mount({ onClose });
+    await edit(tree, 'bodyFatPercent');
+    await act(async () => { tree.root.findByType(TextInput).props.onChangeText(''); });
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-edit-save-bodyFatPercent' }).props.onPress(); });
+    expect(mockedApi.patchWorkflowDraft).not.toHaveBeenCalled();
+    expect(collectText(tree.root.findByProps({ testID: 'inbody-field-bodyFatPercent' }))).toContain('0 %');
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-review-close' }).props.onPress(); });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({ testID: 'inbody-unsaved-confirm' })).toBeTruthy();
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-discard-and-close' }).props.onPress(); });
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onReupload).toHaveBeenCalledTimes(1);
-
-    // Switch capability/auth epoch -> clears draft state
-    mockAuthState = { ...mockAuthState, activeCapability: 'TRAINER' };
-    mockBinding = { authEpoch: 1, capabilityEpoch: 2, userId: 'student-1', capability: 'TRAINER' };
-    await act(async () => {
-      tree.update(
-        <InbodyDraftReviewSheet
-          visible={true}
-          draftId="draft-inbody-1"
-          onClose={onClose}
-          onRequestReuploadInbody={onReupload}
-        />,
-      );
-    });
-    await flush();
-    expect(mockedApi.getWorkflowDraft).toHaveBeenCalledTimes(1);
   });
 
-  it('enables Confirm when inbodyConfirmSaveEnabled=true, blocks unsaved edits, saves report, and navigates to /(app)/inbody', async () => {
-    mockedApi.getWorkflowCapabilities.mockResolvedValue({
-      datedPlannerEnabled: false,
-      planDayPatchSaveEnabled: false,
-      planRangeCreateEnabled: false,
-      inbodyExtractEnabled: true,
-      inbodyConfirmSaveEnabled: true,
-      datedPlannerApplyEnabled: false,
-      datedPlannerMaxDays: 90,
-    });
-    mockedApi.getWorkflowDraft.mockResolvedValue(makeInbodyDraft());
-    mockedApi.decideWorkflowDraft.mockResolvedValue({
-      draftId: 'draft-inbody-1',
-      workflowType: 'INBODY_EXTRACT',
-      revision: 1,
-      status: 'INBODY_SAVED',
-      operationType: 'ACCEPT',
-      operationStatus: 'COMPLETED',
-      timeContext: null,
-      resolvedPeriod: null,
-      sourceVersions: { inbodyReportVersion: 0 },
-      payload: makeInbodyDraft().payload,
-      explanation: null,
-      missingData: [],
-      clarification: null,
-      warnings: [],
-      references: { mediaIds: ['media-inbody-1'] },
-      domainResult: { reportId: 'rep-1', version: 1 },
-      aiRunId: null,
-      message: 'Saved',
-    });
+  it('removes private review data and prevents further edits when PATCH access is revoked', async () => {
+    await mount(); await edit(tree, 'weightKg');
+    await act(async () => { tree.root.findByType(TextInput).props.onChangeText('71.9'); });
+    const save = tree.root.findByProps({ testID: 'inbody-edit-save-weightKg' });
+    const retryRevoked = save.props.onPress;
+    mockedApi.patchWorkflowDraft.mockRejectedValueOnce(new ApiError(403, 'Revoked'));
+    await act(async () => { retryRevoked(); });
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-weightKg' })).toHaveLength(0);
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    await act(async () => { retryRevoked(); });
+    expect(mockedApi.patchWorkflowDraft).toHaveBeenCalledTimes(1);
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled();
+  });
 
-    const onClose = jest.fn();
-    let tree!: renderer.ReactTestRenderer;
-    await act(async () => {
-      tree = renderer.create(
-        <InbodyDraftReviewSheet visible={true} draftId="draft-inbody-1" onClose={onClose} />,
-      );
-    });
-    await flush();
+  it('discards pending photo bytes after auth scope changes and rechecks draft access', async () => {
+    let finish!: (bytes: Uint8Array) => void;
+    mockedApi.downloadInbodyImageBytes.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    await mount();
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-toggle-photo' }).props.onPress(); });
+    const [, live, signal] = mockedApi.downloadInbodyImageBytes.mock.calls[0];
+    mockAuthState = { ...mockAuthState, activeCapability: 'TRAINER' };
+    mockBinding = { ...mockBinding, authEpoch: 2, capabilityEpoch: 2, capability: 'TRAINER' };
+    mockedApi.getWorkflowDraft.mockRejectedValueOnce(new ApiError(403, 'Revoked'));
+    await act(async () => { tree.update(<InbodyDraftReviewSheet visible draftId="draft-inbody-1" onClose={jest.fn()} />); });
+    expect(live!()).toBe(false); expect(signal!.aborted).toBe(true);
+    await act(async () => { finish(new Uint8Array([0xff, 0xd8, 0xff])); });
+    expect(tree.root.findAllByType(Image)).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-weightKg' })).toHaveLength(0);
+    expect(mockedApi.getWorkflowDraft).toHaveBeenLastCalledWith('draft-inbody-1', expect.objectContaining({ scope: expect.objectContaining({ authEpoch: 2, capabilityEpoch: 2 }) }));
+  });
 
-    // Unsaved edit disables Confirm
-    await act(async () => {
-      tree.root.findByProps({ accessibilityLabel: 'Cân nặng' }).props.onChangeText('71.9');
-    });
-    expect(tree.root.findByProps({ testID: 'inbody-confirm-save-btn' }).props.disabled).toBe(true);
-    expect(collectText(tree.root)).toContain('Vui lòng lưu thay đổi bản nháp trước khi xác nhận');
+  it('clears private data when authenticated photo access is revoked', async () => {
+    mockedApi.downloadInbodyImageBytes.mockRejectedValueOnce(new ApiError(403, 'Revoked'));
+    await mount();
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-toggle-photo' }).props.onPress(); });
+    expect(tree.root.findAllByType(Image)).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-weightKg' })).toHaveLength(0);
+    expect(collectText(tree.root)).toContain('Bạn không còn quyền truy cập nội dung này.');
+  });
 
-    // Reload clean draft, then Confirm ACCEPT (double-click locked)
-    await act(async () => {
-      tree.update(<InbodyDraftReviewSheet visible={false} draftId={null} onClose={onClose} />);
-    });
-    await act(async () => {
-      tree.update(<InbodyDraftReviewSheet visible={true} draftId="draft-inbody-1" onClose={onClose} />);
-    });
-    await flush();
+  it('ignores a PATCH completion from the previous auth scope', async () => {
+    let finish!: (value: WorkflowCommandResponse) => void;
+    const onDraftUpdated = jest.fn();
+    mockedApi.patchWorkflowDraft.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    await mount({ onDraftUpdated }); await edit(tree, 'weightKg');
+    await act(async () => { tree.root.findByType(TextInput).props.onChangeText('71.9'); });
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-edit-save-weightKg' }).props.onPress(); });
+    const scope = mockedApi.patchWorkflowDraft.mock.calls[0][2]!.scope!;
+    mockBinding = { ...mockBinding, authEpoch: 2 };
+    mockedApi.getWorkflowDraft.mockRejectedValueOnce(new ApiError(403, 'Revoked'));
+    await act(async () => { tree.update(<InbodyDraftReviewSheet visible draftId="draft-inbody-1" onClose={jest.fn()} onDraftUpdated={onDraftUpdated} />); });
+    expect(scope.shouldContinue!()).toBe(false);
+    await act(async () => { finish(response(makeInbodyDraft({ revision: 99 }))); });
+    expect(onDraftUpdated).not.toHaveBeenCalledWith(expect.objectContaining({ revision: 99 }), expect.anything());
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-weightKg' })).toHaveLength(0);
+  });
 
-    const confirmBtn = tree.root.findByProps({ testID: 'inbody-confirm-save-btn' });
-    expect(confirmBtn.props.disabled).toBe(false);
-    await act(async () => {
-      confirmBtn.props.onPress();
-      confirmBtn.props.onPress();
-    });
-    await flush();
+  it.each(['flag-off', 'missing-date'])('does not send official ACCEPT with %s', async reason => {
+    const draft = makeInbodyDraft({ payloadOverrides: reason === 'missing-date' ? { mergedFields: { weightKg: '72.4' }, measuredAt: null } : {} });
+    await act(async () => { tree = renderer.create(<InlineWorkflowCard draft={draft}
+      summary={{ draftId: draft.draftId, draftType: draft.workflowType, revision: 1, status: draft.status }}
+      capabilities={{ ...caps, inbodyConfirmSaveEnabled: reason !== 'flag-off' }} onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />); });
+    const accept = tree.root.findByProps({ testID: 'inline-save-draft-draft-inbody-1' });
+    expect(accept.props.disabled).toBe(true);
+    await act(async () => { accept.props.onPress(); });
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled();
+  });
 
+  it('keeps an unreadable report as a re-send-image instruction on the chat card, without fake values or obsolete reupload forms', async () => {
+    const draft = makeInbodyDraft({ status: 'NEEDS_INPUT', payloadOverrides: { extractionStatus: 'NEEDS_BETTER_IMAGE', mergedFields: {}, extractedFields: {}, observedFields: {} } });
+    mockedApi.getWorkflowDraft.mockResolvedValue(draft);
+    const onReupload = jest.fn(); await mount({ onRequestReuploadInbody: onReupload });
+    expect(tree.root.findAllByProps({ testID: 'inbody-reupload-card' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'inbody-field-weightKg' })).toHaveLength(0);
+    await act(async () => { tree.unmount(); });
+    await act(async () => { tree = renderer.create(<InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType, revision: draft.revision, status: draft.status }} capabilities={caps} onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />); });
+    expect(tree.root.findByProps({ testID: 'inline-inbody-reupload-draft-inbody-1' })).toBeTruthy();
+    expect(collectText(tree.root)).toContain('Bạn gửi lại ảnh rõ hơn nhé.');
+    expect(tree.root.findAllByProps({ testID: 'inline-save-draft-draft-inbody-1' })).toHaveLength(0);
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled(); expect(onReupload).not.toHaveBeenCalled();
+  });
+
+  it('saves officially only from explicit chat acceptance after valid same-date confirmation and the updated revision', async () => {
+    const seed = makeInbodyDraft({ payloadOverrides: { sameDateSessionConfirmationRequired: true } });
+    const confirmed = makeInbodyDraft({ revision: 2, latestRevision: 2, payloadOverrides: { sameDateSessionConfirmationRequired: true, sameDateSessionConfirmed: true } });
+    mockedApi.getWorkflowDraft.mockResolvedValue(seed);
+    mockedApi.patchWorkflowDraft.mockResolvedValue(response(confirmed));
+    let finish!: (value: WorkflowCommandResponse) => void;
+    mockedApi.decideWorkflowDraft.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    function Harness() {
+      const [current, setCurrent] = React.useState(seed);
+      return <><InbodyDraftReviewSheet visible draftId={seed.draftId} onClose={jest.fn()} onDraftUpdated={(_summary, draft) => { if (draft) setCurrent(draft); }} />
+        <InlineWorkflowCard draft={current} summary={{ draftId: current.draftId, draftType: current.workflowType, revision: current.revision, status: current.status }} capabilities={caps} onDraftUpdated={setCurrent} onOpenDetails={jest.fn()} /></>;
+    }
+    await act(async () => { tree = renderer.create(<Harness />); }); await flush();
+    expect(tree.root.findByProps({ testID: 'inline-save-draft-draft-inbody-1' }).props.disabled).toBe(true);
+    expect(mockedApi.decideWorkflowDraft).not.toHaveBeenCalled();
+    await act(async () => { tree.root.findByProps({ testID: 'inbody-same-date-confirm' }).props.onPress(); });
+    expect(mockedApi.patchWorkflowDraft.mock.calls[0][1]).toMatchObject({ expectedRevision: 1, changes: { sameDateSessionConfirmed: true } });
+    const accept = tree.root.findByProps({ testID: 'inline-save-draft-draft-inbody-1' });
+    expect(accept.props.disabled).toBe(false);
+    await act(async () => { accept.props.onPress(); accept.props.onPress(); });
     expect(mockedApi.decideWorkflowDraft).toHaveBeenCalledTimes(1);
-    expect(mockedApi.decideWorkflowDraft.mock.calls[0][1]).toMatchObject({
-      expectedRevision: 1,
-      action: 'ACCEPT',
-      saveMode: 'INBODY_NEW_VERSION',
-    });
-    expect(tree.root.findByProps({ testID: 'inbody-saved-ref-box' })).toBeTruthy();
-    expect(collectText(tree.root)).toContain('Đã lưu phiếu InBody chính thức');
-    expect(collectText(tree.root)).toContain('Đã lưu InBody (phiên bản 1)');
-
-    await act(async () => {
-      tree.root.findByProps({ testID: 'inbody-open-saved-btn' }).props.onPress();
-    });
-    expect(onClose).toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/(app)/inbody');
+    expect(mockedApi.decideWorkflowDraft.mock.calls[0][1]).toMatchObject({ expectedRevision: 2, action: 'ACCEPT', saveMode: 'INBODY_NEW_VERSION' });
+    expect(tree.root.findAllByProps({ testID: 'inline-workflow-saved-draft-inbody-1' })).toHaveLength(0);
+    await act(async () => { finish(response(confirmed, { status: 'INBODY_SAVED', operationType: 'ACCEPT', domainResult: { reportId: 'rep-1', version: 1 } })); });
+    expect(tree.root.findByProps({ testID: 'inline-workflow-saved-draft-inbody-1' })).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

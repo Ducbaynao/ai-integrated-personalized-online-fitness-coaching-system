@@ -12,7 +12,8 @@ import os
 import platform
 import threading
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import httpx
 from pydantic import SecretStr
@@ -35,7 +36,7 @@ from app.services.plan_range_generator import SimulatedPlanRangeGenerator
 def _percentile(sorted_vals: list[float], pct: float) -> float:
     if not sorted_vals:
         return 0.0
-    idx = min(len(sorted_vals) - 1, max(0, int(round((pct / 100.0) * (len(sorted_vals) - 1)))))
+    idx = min(len(sorted_vals) - 1, max(0, round((pct / 100.0) * (len(sorted_vals) - 1))))
     return round(sorted_vals[idx], 3)
 
 

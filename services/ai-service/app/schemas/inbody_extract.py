@@ -133,9 +133,8 @@ class InbodyExtractModelOutput(BaseModel):
     @model_validator(mode="after")
     def _validate_status_payload(self) -> InbodyExtractModelOutput:
         _assert_no_embedded_image(self.measuredAtRaw, "measuredAtRaw")
-        if self.status in ("NOT_INBODY_REPORT", "NEEDS_BETTER_IMAGE", "OPERATIONAL_ERROR"):
-            if self.fields:
-                raise ValueError(f"Status {self.status} must not emit extracted fields.")
+        if self.status in ("NOT_INBODY_REPORT", "NEEDS_BETTER_IMAGE", "OPERATIONAL_ERROR") and self.fields:
+            raise ValueError(f"Status {self.status} must not emit extracted fields.")
         return self
 
 
@@ -206,6 +205,7 @@ def _normalize_datetime_value(raw_text: str | None) -> tuple[str | None, str | N
         hour = int(dmy.group(4)) if dmy.group(4) is not None else 0
         minute = int(dmy.group(5)) if dmy.group(5) is not None else 0
     try:
+        # Validate the report's local wall time; extraction must not invent a timezone.
         dt = datetime(year, month, day, hour, minute)
     except ValueError:
         return None, "INVALID_DATE_VALUE"
@@ -266,7 +266,7 @@ def _normalize_number_field(
             if u_low == "kg":
                 pass
             elif u_low == "g":
-                dec = dec / Decimal("1000")
+                dec = dec / Decimal(1000)
                 needs_review = True
                 review_reason = "UNIT_CONVERTED_G_TO_KG"
             else:
@@ -275,7 +275,7 @@ def _normalize_number_field(
             if u_low == "l":
                 pass
             elif u_low == "ml":
-                dec = dec / Decimal("1000")
+                dec = dec / Decimal(1000)
                 needs_review = True
                 review_reason = "UNIT_CONVERTED_ML_TO_L"
             else:
@@ -284,7 +284,7 @@ def _normalize_number_field(
             if u_low == "cm":
                 pass
             elif u_low == "m":
-                dec = dec * Decimal("100")
+                dec = dec * Decimal(100)
                 needs_review = True
                 review_reason = "UNIT_CONVERTED_M_TO_CM"
             else:
@@ -430,17 +430,16 @@ def normalize_inbody_extraction(raw: InbodyExtractModelOutput) -> InbodyNormaliz
     for key in list(extracted.keys()):
         if key.startswith("ref_") and key.endswith("_low"):
             high_key = key[:-4] + "_high"
-            if high_key in extracted:
-                if Decimal(extracted[key]) > Decimal(extracted[high_key]):
-                    warnings.append(
-                        InbodyExtractionWarning(
-                            code="INVALID_REFERENCE_RANGE",
-                            fieldKey=key,
-                            message=f"Khoảng tham chiếu {key} lớn hơn {high_key}; cần người dùng kiểm tra.",
-                        )
+            if high_key in extracted and Decimal(extracted[key]) > Decimal(extracted[high_key]):
+                warnings.append(
+                    InbodyExtractionWarning(
+                        code="INVALID_REFERENCE_RANGE",
+                        fieldKey=key,
+                        message=f"Khoảng tham chiếu {key} lớn hơn {high_key}; cần người dùng kiểm tra.",
                     )
-                    observed[key].needsReview = True
-                    observed[key].reviewReason = "INVALID_REFERENCE_RANGE"
+                )
+                observed[key].needsReview = True
+                observed[key].reviewReason = "INVALID_REFERENCE_RANGE"
 
     # Normalize measuredAt
     measured_at = extracted.get("measuredAt")

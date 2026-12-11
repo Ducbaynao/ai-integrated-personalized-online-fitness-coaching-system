@@ -77,6 +77,9 @@ def test_offline_runner_separates_structural_checks_from_quality_and_never_passe
 
     nm_hold = next(c for c in report["cases"] if c["caseId"] == "WF29-NM-HOLD-01")
     assert nm_hold["structuralCheckPassed"] is True
+    assert nm_hold["details"] == {"status": "PROPOSED", "daysCount": 3}
+    assert nm_hold["clarificationOrAbstentionOk"] is True
+    assert nm_hold["validatorStatus"] == "SEPARATE_SPRING_WF26_REQUIRED"
     assert nm_hold["contentQualityStatus"] == "NOT_REVIEWED"
     assert nm_hold["holdoutAcceptanceEligible"] is False
 

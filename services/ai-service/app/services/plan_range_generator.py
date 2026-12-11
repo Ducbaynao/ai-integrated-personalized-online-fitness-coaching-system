@@ -522,7 +522,8 @@ class OpenAiPlanRangeGenerator:
                 last_err_code = "WF_PROVIDER_TIMEOUT"
                 last_err_msg = "Provider HTTP timeout."
                 tokens_complete = False
-            except Exception as exc:
+            # Preserve terminal usage accounting for unexpected provider/output failures.
+            except Exception as exc:  # noqa: BLE001 - generation lifecycle boundary
                 last_err_code = "WF_PROVIDER_INVALID_OUTPUT"
                 last_err_msg = str(exc)
                 tokens_complete = False

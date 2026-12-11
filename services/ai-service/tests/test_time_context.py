@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from uuid import uuid4
 
 import httpx
@@ -33,7 +33,7 @@ def _binding(*, time_context: TimeContext | None = None) -> AgentRunBinding:
 
 
 def test_time_context_two_timezones_at_same_instant() -> None:
-    instant = datetime(2026, 12, 7, 18, 0, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 12, 7, 18, 0, 0, tzinfo=UTC)
     hcm = TimeContext(
         serverNow=instant,
         timezone="Asia/Ho_Chi_Minh",
@@ -53,7 +53,7 @@ def test_time_context_two_timezones_at_same_instant() -> None:
 
 
 def test_time_context_rejects_invalid_timezone_and_inconsistent_fields() -> None:
-    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=UTC)
 
     with pytest.raises(ValidationError):
         TimeContext(
@@ -73,7 +73,8 @@ def test_time_context_rejects_invalid_timezone_and_inconsistent_fields() -> None
 
     with pytest.raises(ValidationError):
         TimeContext(
-            serverNow=datetime(2026, 12, 7, 16, 30, 0),  # naive datetime
+            # Intentionally invalid: TimeContext must reject a naive instant.
+            serverNow=datetime(2026, 12, 7, 16, 30, 0),
             timezone="Asia/Ho_Chi_Minh",
             localToday=date(2026, 12, 7),
             frozenAt=instant,
@@ -84,7 +85,7 @@ def test_time_context_rejects_invalid_timezone_and_inconsistent_fields() -> None
             serverNow=instant,
             timezone="Asia/Ho_Chi_Minh",
             localToday=date(2026, 12, 7),
-            frozenAt=datetime(2026, 12, 7, 16, 35, 0, tzinfo=timezone.utc),
+            frozenAt=datetime(2026, 12, 7, 16, 35, 0, tzinfo=UTC),
         )
 
 
@@ -123,7 +124,7 @@ def test_openai_adapter_injects_server_time_context(monkeypatch: pytest.MonkeyPa
             },
         )
 
-    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=UTC)
     tc = TimeContext(
         serverNow=instant,
         timezone="Asia/Ho_Chi_Minh",
@@ -217,7 +218,7 @@ def test_resolved_period_validation_and_prompt_injection(monkeypatch: pytest.Mon
             },
         )
 
-    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 12, 7, 16, 30, 0, tzinfo=UTC)
     tc = TimeContext(
         serverNow=instant,
         timezone="Asia/Ho_Chi_Minh",

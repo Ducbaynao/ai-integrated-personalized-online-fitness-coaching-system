@@ -10,7 +10,11 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.agent.loop import BoundedAgentRunner
-from app.agent.model_adapter import AgentDecision, OpenAiAgentModelAdapter, SimulatedAgentModelAdapter
+from app.agent.model_adapter import (
+    AgentDecision,
+    OpenAiAgentModelAdapter,
+    SimulatedAgentModelAdapter,
+)
 from app.agent.schemas import AgentRunBinding, AgentTurnRequest, ToolCallRequest, ToolObservation
 from app.agent.tools import ToolGateway
 from app.core.config import settings
@@ -2771,8 +2775,9 @@ def test_hardened_usage_accuracy_errors_partial_tokens_and_code_only(monkeypatch
 
 def test_hardened_budget_zero_enforcement_and_vision_pre_provider_vs_retry(monkeypatch):
     from pydantic import SecretStr
-    from app.services.exercise_image_vision import LlmExerciseImageRecognizer
+
     from app.agent.tools import ToolGateway
+    from app.services.exercise_image_vision import LlmExerciseImageRecognizer
 
     monkeypatch.setattr("app.core.config.settings.openai_api_key", SecretStr("sk-test-budget"))
     monkeypatch.setattr("app.core.config.settings.openai_max_retries", 2)

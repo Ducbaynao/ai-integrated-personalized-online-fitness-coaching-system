@@ -15,7 +15,10 @@ from app.schemas.nutrition_meal_plan import (
     NutritionMealPlanProposeRequest,
     NutritionRequestedPeriodInput,
 )
-from app.services.nutrition_meal_plan_proposer import OpenAiMealPlanProposer, SimulatedMealPlanProposer
+from app.services.nutrition_meal_plan_proposer import (
+    OpenAiMealPlanProposer,
+    SimulatedMealPlanProposer,
+)
 
 
 def _sample_foods() -> list[FoodCandidateInput]:
