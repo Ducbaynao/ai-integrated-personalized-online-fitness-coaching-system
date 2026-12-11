@@ -229,11 +229,12 @@ class AiNutritionMealPlanIntegrationTest {
 
         // 3. Direct context + meal plan readiness check with explicit noAllergiesReported=true
         Instant now = Instant.now();
-        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", LocalDate.now(), "MONDAY", now);
+        LocalDate contextToday = now.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate();
+        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", contextToday, "MONDAY", now);
         var env = nutritionContextBuilder.build(new BuildNutritionContextRequest(
                 studentId, "STUDENT", studentId, tc,
                 AgentResolvedPeriod.resolved(
-                        LocalDate.now().plusDays(1), LocalDate.now().plusDays(8), tc, "7 ngày", "EXPLICIT_DAYS"),
+                        contextToday.plusDays(1), contextToday.plusDays(8), tc, "7 ngày", "EXPLICIT_DAYS"),
                 true, Map.of("noAllergiesReported", true)));
         assertThat(env.scopeCapabilities().wfO02DecisionStatus()).isEqualTo("DECIDED_L2");
         assertThat(env.scopeCapabilities().targetBasedSuggestionsEnabled()).isTrue();
@@ -271,7 +272,8 @@ class AiNutritionMealPlanIntegrationTest {
         ensurePublishedChickenFood(studentId);
 
         ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
-        LocalDate today = LocalDate.now(zone);
+        Instant now = Instant.now();
+        LocalDate today = now.atZone(zone).toLocalDate();
         LocalDate d1 = today.plusDays(1); // Scheduled workout -> TRAINING_DAY on v1
         LocalDate d2 = today.plusDays(2); // Explicit REST_DAY choice on v1 (mock LLM claims TRAINING_DAY!)
         LocalDate d3 = today.plusDays(3); // No workout -> DEFAULT on v2 (HALF_OPEN transition at d3)
@@ -284,7 +286,6 @@ class AiNutritionMealPlanIntegrationTest {
         long plannedMealsBefore = jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.planned_meals", Long.class);
         long templatesBefore = jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.monthly_planner_templates", Long.class);
 
-        Instant now = Instant.now();
         AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", today, "WEDNESDAY", now);
         AgentResolvedPeriod period = AgentResolvedPeriod.resolved(d1, d3.plusDays(1), tc, "3 ngày", "EXPLICIT_DAYS");
 

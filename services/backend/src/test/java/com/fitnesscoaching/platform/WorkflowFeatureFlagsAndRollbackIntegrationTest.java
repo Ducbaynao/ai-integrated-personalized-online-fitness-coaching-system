@@ -115,14 +115,15 @@ class WorkflowFeatureFlagsAndRollbackIntegrationTest {
 
         // 3. Existing drafts (simulating pre-rollback in-flight/ready drafts) cannot trigger domain writes when flags are OFF
         Instant now = Instant.now();
-        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", LocalDate.now(), "MONDAY", now);
+        LocalDate contextToday = now.atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate();
+        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", contextToday, "MONDAY", now);
         AgentResolvedPeriod period = AgentResolvedPeriod.resolved(
-                LocalDate.now().plusDays(1), LocalDate.now().plusDays(4), tc, "3 ngày", "EXPLICIT_DAYS");
+                contextToday.plusDays(1), contextToday.plusDays(4), tc, "3 ngày", "EXPLICIT_DAYS");
 
         var mealDraft = draftService.createDraft(studentId, new CreateWorkflowDraftCommand(
                 conv.conversationId(), WorkflowType.NUTRITION_MEAL_PLAN, WorkflowDraftStatus.DRAFT_READY,
                 "wf30-meal-draft-1", null, null, tc, period, Map.of(),
-                Map.of("days", Map.of(LocalDate.now().plusDays(1).toString(), Map.of("meals", List.of()))),
+                Map.of("days", Map.of(contextToday.plusDays(1).toString(), Map.of("meals", List.of()))),
                 "Pre-rollback meal draft", List.of(), Map.of(), List.of(), Map.of(), null
         ));
 
@@ -181,7 +182,7 @@ class WorkflowFeatureFlagsAndRollbackIntegrationTest {
 
         // 6. DATED_RANGE Apply is enforced OFF at backend when dated-planner-apply-enabled=false
         UUID datedTplId = UUID.randomUUID();
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        LocalDate tomorrow = contextToday.plusDays(1);
         jdbcTemplate.update("""
                 INSERT INTO fitness.monthly_planner_templates
                 (id, owner_id, name, version, days, schema_version, template_kind, start_date, end_exclusive, timezone, updated_at)

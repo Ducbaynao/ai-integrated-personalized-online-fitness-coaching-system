@@ -94,9 +94,8 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
     private void startFastApi() throws Exception {
         if (fastApiProcess != null) return;
         var service = java.nio.file.Path.of("../ai-service").toAbsolutePath().normalize();
-        String python = System.getProperty("os.name").toLowerCase().contains("win")
-                ? ".venv/Scripts/python.exe" : ".venv/bin/python";
-        var pb = new ProcessBuilder(service.resolve(python).toString(), "-m", "uvicorn",
+        String python = FastApiTestSupport.pythonExecutable(service);
+        var pb = new ProcessBuilder(python, "-m", "uvicorn",
                 "agent_http_fixture:app", "--app-dir", "tests", "--host", "127.0.0.1", "--port", String.valueOf(fastApiPort));
         pb.directory(service.toFile());
         pb.environment().put("AGENT_HTTP_E2E", "true");
@@ -307,6 +306,7 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
             assertThat(result.get("status").asText()).isEqualTo("FAILED");
             assertThat(result.get("citations").size()).isZero();
             assertThat(result.get("assistantMessage").isNull()).isTrue();
+            assertRevokedTurnPersistedWithoutContent(result);
         }
     }
 
@@ -548,6 +548,7 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
             // Outer turn fails closed because consent/authority was revoked before completion
             assertThat(json.get("status").asText()).isEqualTo("FAILED");
             assertThat(json.get("assistantMessage").isNull()).isTrue();
+            assertRevokedTurnPersistedWithoutContent(json);
             // Sensitive progress service MUST NEVER have been invoked after revocation
             verify(progressEngineQuery, never()).query(any(), any(), any(), any(), any(), any());
             // Model observation for get_progress_summary MUST be DENIED with empty data
@@ -562,6 +563,27 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
             }
             assertThat(sawDeniedProgress).isTrue();
         }
+    }
+
+    private void assertRevokedTurnPersistedWithoutContent(tools.jackson.databind.JsonNode turn) {
+        assertThat(turn.get("resultType").asText()).isEqualTo("BLOCKED");
+        assertThat(turn.get("reasonCode").asText()).isEqualTo("WF_ACCESS_DENIED");
+        assertThat(turn.get("citations").size()).isZero();
+        assertThat(turn.get("proposalDraft").isNull()).isTrue();
+        UUID turnId = UUID.fromString(turn.get("turnId").asText());
+        var saved = jdbcTemplate.queryForMap("""
+                SELECT assistant_message, clarification_question, citations_json::text AS citations,
+                       proposal_draft_json, result_type, reason_code
+                FROM fitness.ai_conversation_turns WHERE id = ?
+                """, turnId);
+        assertThat(saved.get("assistant_message")).isNull();
+        assertThat(saved.get("clarification_question")).isNull();
+        assertThat(saved.get("citations")).isEqualTo("[]");
+        assertThat(saved.get("proposal_draft_json")).isNull();
+        assertThat(saved.get("result_type")).isEqualTo("BLOCKED");
+        assertThat(saved.get("reason_code")).isEqualTo("WF_ACCESS_DENIED");
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.ai_conversation_contexts WHERE turn_id=?",
+                Integer.class, turnId)).isZero();
     }
 
     @Test

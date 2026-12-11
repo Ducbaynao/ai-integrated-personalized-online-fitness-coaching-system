@@ -132,7 +132,8 @@ class WorkflowNutritionContextIntegrationTest {
                 """, studentId);
 
         Instant now = Instant.now();
-        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", LocalDate.now(), "MONDAY", now);
+        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh",
+                now.atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate(), "MONDAY", now);
 
         // 1. Owner reads target + actual intake + explicit noAllergiesReported
         var ownerEnv = nutritionContextBuilder.build(new BuildNutritionContextRequest(

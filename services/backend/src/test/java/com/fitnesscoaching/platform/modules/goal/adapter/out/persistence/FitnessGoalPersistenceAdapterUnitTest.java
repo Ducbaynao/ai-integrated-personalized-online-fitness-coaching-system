@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -27,11 +31,25 @@ class FitnessGoalPersistenceAdapterUnitTest {
 
     private JdbcTemplate jdbcTemplate;
     private FitnessGoalPersistenceAdapter adapter;
+    // The JDBC mock has no connection; let Spring own the transaction lifecycle/synchronization.
+    private final TransactionTemplate transactions = new TransactionTemplate(new AbstractPlatformTransactionManager() {
+        @Override protected Object doGetTransaction() { return new Object(); }
+        @Override protected void doBegin(Object transaction, TransactionDefinition definition) { }
+        @Override protected void doCommit(DefaultTransactionStatus status) { }
+        @Override protected void doRollback(DefaultTransactionStatus status) { }
+    });
 
     @BeforeEach
     void setUp() {
         jdbcTemplate = mock(JdbcTemplate.class);
         adapter = new FitnessGoalPersistenceAdapter(jdbcTemplate);
+    }
+
+    @Test
+    void directAdapterCallStillRequiresAnActiveTransaction() {
+        assertThatThrownBy(() -> adapter.pauseGoal(UUID.randomUUID(), UUID.randomUUID(), "No transaction", Instant.now()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("requires an active transaction");
+        org.mockito.Mockito.verifyNoInteractions(jdbcTemplate);
     }
 
     @Test
@@ -50,7 +68,7 @@ class FitnessGoalPersistenceAdapterUnitTest {
         when(jdbcTemplate.query(anyString(), any(RowMapper.class), eq(goalId)))
                 .thenReturn(Collections.emptyList());
 
-        assertThatThrownBy(() -> adapter.pauseGoal(goalId, studentId, reason, pausedAt))
+        assertThatThrownBy(() -> transactions.executeWithoutResult(status -> adapter.pauseGoal(goalId, studentId, reason, pausedAt)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Failed to load paused fitness goal");
 
@@ -80,7 +98,7 @@ class FitnessGoalPersistenceAdapterUnitTest {
         when(jdbcTemplate.update(anyString(), any(), any(), any(), eq(goalId), eq(wrongStudentId)))
                 .thenReturn(0);
 
-        assertThatThrownBy(() -> adapter.pauseGoal(goalId, wrongStudentId, "Pause attempt", pausedAt))
+        assertThatThrownBy(() -> transactions.executeWithoutResult(status -> adapter.pauseGoal(goalId, wrongStudentId, "Pause attempt", pausedAt)))
                 .isInstanceOf(GoalLifecycleConflictException.class)
                 .hasMessageContaining("Cannot pause fitness goal: goal status is no longer ACTIVE or was concurrently modified");
 
@@ -106,7 +124,7 @@ class FitnessGoalPersistenceAdapterUnitTest {
         when(jdbcTemplate.query(anyString(), any(RowMapper.class), eq(goalId)))
                 .thenReturn(Collections.emptyList());
 
-        assertThatThrownBy(() -> adapter.resumeGoal(goalId, studentId, reason, resumedAt))
+        assertThatThrownBy(() -> transactions.executeWithoutResult(status -> adapter.resumeGoal(goalId, studentId, reason, resumedAt)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Failed to load resumed fitness goal");
 
@@ -135,7 +153,7 @@ class FitnessGoalPersistenceAdapterUnitTest {
         when(jdbcTemplate.update(anyString(), any(), any(), eq(goalId), eq(wrongStudentId)))
                 .thenReturn(0);
 
-        assertThatThrownBy(() -> adapter.resumeGoal(goalId, wrongStudentId, "Resume attempt", resumedAt))
+        assertThatThrownBy(() -> transactions.executeWithoutResult(status -> adapter.resumeGoal(goalId, wrongStudentId, "Resume attempt", resumedAt)))
                 .isInstanceOf(GoalLifecycleConflictException.class)
                 .hasMessageContaining("Cannot resume fitness goal: goal status is no longer PAUSED or was concurrently modified");
 

@@ -394,19 +394,21 @@ class WorkoutExecutionConcurrencyIntegrationTest {
     }
 
     private void rescheduleThroughSharedBoundary(Fixture fixture) {
-        planStore.lockStudentAndActor(fixture.studentId(), fixture.studentId());
-        var occurrence = planStore.lockOccurrence(fixture.occurrenceId());
-        if (occurrence.executionStartedAt() != null) {
-            throw new WorkoutPlanFailure(WorkoutPlanError.PLANNED_WORKOUT_SCHEDULE_LOCKED,
-                    "Started occurrence schedule is locked");
-        }
-        Instant moved = Instant.now().plusSeconds(172800);
-        int changed = jdbc.update("""
-                UPDATE fitness.planned_workouts SET planned_start_at=?,version=version+1,updated_at=clock_timestamp()
-                WHERE id=? AND version=? AND execution_started_at IS NULL
-                """, java.sql.Timestamp.from(moved), fixture.occurrenceId(), occurrence.version());
-        if (changed != 1) throw new WorkoutPlanFailure(WorkoutPlanError.PLANNED_WORKOUT_VERSION_CONFLICT,
-                "Concurrent schedule update");
+        transactionTemplate().executeWithoutResult(status -> {
+            planStore.lockStudentAndActor(fixture.studentId(), fixture.studentId());
+            var occurrence = planStore.lockOccurrence(fixture.occurrenceId());
+            if (occurrence.executionStartedAt() != null) {
+                throw new WorkoutPlanFailure(WorkoutPlanError.PLANNED_WORKOUT_SCHEDULE_LOCKED,
+                        "Started occurrence schedule is locked");
+            }
+            Instant moved = Instant.now().plusSeconds(172800);
+            int changed = jdbc.update("""
+                    UPDATE fitness.planned_workouts SET planned_start_at=?,version=version+1,updated_at=clock_timestamp()
+                    WHERE id=? AND version=? AND execution_started_at IS NULL
+                    """, java.sql.Timestamp.from(moved), fixture.occurrenceId(), occurrence.version());
+            if (changed != 1) throw new WorkoutPlanFailure(WorkoutPlanError.PLANNED_WORKOUT_VERSION_CONFLICT,
+                    "Concurrent schedule update");
+        });
     }
 
     private SetExecution completedSet(UUID clientSetId) {

@@ -194,10 +194,9 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
             return;
         }
         Path service = Path.of("../ai-service").toAbsolutePath().normalize();
-        String python = System.getProperty("os.name").toLowerCase().contains("win")
-                ? ".venv/Scripts/python.exe" : ".venv/bin/python";
+        String python = FastApiTestSupport.pythonExecutable(service);
         var pb = new ProcessBuilder(
-                service.resolve(python).toString(),
+                python,
                 "-m", "uvicorn",
                 "agent_http_fixture:app",
                 "--app-dir", "tests",
@@ -404,6 +403,13 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
             JsonNode turn2 = objectMapper.readTree(pendingFuture.get().getResponse().getContentAsString());
             assertThat(turn2.get("status").asText()).isEqualTo("FAILED");
             assertThat(turn2.get("resultType").asText()).isEqualTo("BLOCKED");
+            assertThat(turn2.get("reasonCode").asText()).isEqualTo("WF_ACCESS_DENIED");
+            assertThat(turn2.get("citations").size()).isZero();
+            assertThat(turn2.get("proposalDraft").isNull()).isTrue();
+            assertThat(turn2.get("recognition").isNull()).isTrue();
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT count(*) FROM fitness.ai_conversation_contexts WHERE turn_id=?",
+                    Integer.class, UUID.fromString(turn2.get("turnId").asText()))).isZero();
             assertThat(turn2.get("assistantMessage").isNull() || turn2.get("assistantMessage").asText().isBlank()).isTrue();
 
             // History readback MUST NOT expose the blocked/revoked answer
@@ -415,6 +421,8 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
             assertThat(convDetail.get("turns").get(2).get("clarificationQuestion").asText()).isEqualTo(clarification);
             assertThat(convDetail.get("turns").get(3).get("status").asText()).isEqualTo("FAILED");
             assertThat(convDetail.get("turns").get(3).get("assistantMessage").isNull()).isTrue();
+            assertThat(convDetail.get("turns").get(3).get("citations").size()).isZero();
+            assertThat(convDetail.get("turns").get(3).get("recognition").isNull()).isTrue();
         } finally {
             controlRequest("/test/control", "{\"waiting\":false,\"release\":true,\"vision_case_index\":0}");
             pool.shutdownNow();

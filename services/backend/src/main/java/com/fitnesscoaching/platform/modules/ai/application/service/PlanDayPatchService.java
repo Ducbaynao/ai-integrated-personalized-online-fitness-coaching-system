@@ -989,12 +989,18 @@ public class PlanDayPatchService {
                     ? catalogMatcherProvider.getIfAvailable()
                     : null;
             if (matcher != null) {
-                return matcher.revalidateAndBuildCatalogReference(
+                Map<String, Object> validated = new LinkedHashMap<>(matcher.revalidateAndBuildCatalogReference(
                         exId, varId,
                         parseOptionalUuid(refMap.get("sourceMediaId")),
                         parseOptionalUuid(refMap.get("recognitionTurnId")),
                         parseOptionalUuid(refMap.get("recognitionId"))
-                ).toMap();
+                ).toMap());
+                // Revalidation checks availability; it is not a new user selection.
+                validated.put("confirmationState", confState);
+                if (refMap.get("matchMethod") != null) {
+                    validated.put("matchMethod", refMap.get("matchMethod"));
+                }
+                return validated;
             }
             return deepCopyMap(refMap);
         }

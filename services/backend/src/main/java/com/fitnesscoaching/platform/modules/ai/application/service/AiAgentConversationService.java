@@ -2,6 +2,7 @@ package com.fitnesscoaching.platform.modules.ai.application.service;
 
 import com.fitnesscoaching.platform.common.exception.AiFeatureDisabledException;
 import com.fitnesscoaching.platform.common.exception.AiRunAccessDeniedException;
+import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.AiRunNotFoundException;
 import com.fitnesscoaching.platform.common.exception.AiRunValidationException;
 import com.fitnesscoaching.platform.common.exception.AiRunLifecycleConflictException;
@@ -945,6 +946,10 @@ public class AiAgentConversationService {
                     throw new AiRunAccessDeniedException("AI run was cancelled or terminated during execution.");
                 }
             }
+        } catch (AiRunAccessDeniedException | AccountUnavailableException denied) {
+            // Revoke the whole late result: no model text, citations, recognition or draft may survive.
+            executionOutcome = new TurnOutcome(
+                    null, null, "BLOCKED", "WF_ACCESS_DENIED", List.of(), null, buildRouterSteps(budget), "FAILED");
         } catch (RuntimeException ex) {
             executionOutcome = new TurnOutcome(
                     "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại sau.",

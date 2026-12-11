@@ -15,6 +15,7 @@ import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDra
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDraftService;
 import com.fitnesscoaching.platform.modules.ai.application.service.ExerciseCatalogMatcherService;
 import com.fitnesscoaching.platform.modules.ai.application.service.ExerciseRecognitionContextService;
+import com.fitnesscoaching.platform.modules.ai.application.service.PlanDayPatchService;
 import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowIntentFallbackClassifier;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
@@ -112,6 +113,7 @@ class AiExerciseCatalogMatchIntegrationTest {
     @Autowired private ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider;
     @Autowired private AiWorkflowDraftService workflowDraftService;
     @Autowired private ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider;
+    @Autowired private ObjectProvider<PlanDayPatchService> planDayPatchServiceProvider;
     @Autowired private AccountErasureService accountErasureService;
     @Autowired private AccountErasureWorker accountErasureWorker;
 
@@ -123,7 +125,7 @@ class AiExerciseCatalogMatchIntegrationTest {
                 props, objectMapper, clock, transactionManager, evidenceTracker, citationValidator,
                 exerciseImageMediaPortProvider, currentUserQueryProvider, timePreferencesQueryProvider,
                 coachingContextQueryProvider, fallbackClassifierProvider, workflowCommandServiceProvider,
-                recognitionContextServiceProvider, catalogMatcherProvider, workflowDraftServiceProvider,
+                recognitionContextServiceProvider, catalogMatcherProvider, workflowDraftServiceProvider, planDayPatchServiceProvider,
                 true, false, true
         );
     }
@@ -301,15 +303,16 @@ class AiExerciseCatalogMatchIntegrationTest {
             var convAsk = svc.createConversation(studentA, "Ask", null, null);
             var convOther = svc.createConversation(studentB, "Other", null, null);
 
-            // 1. Exact single-variation catalog match ("Forearm Plank") -> 0 HTTP calls, minimal NEEDS_INPUT draft
+            // 1. Exact single-variation catalog match -> ready proposal, no provider call or domain write.
             TurnView exactTurn = svc.sendTurn(studentA, convExact.conversationId(),
                     "Thêm bài Forearm Plank vào ngày mai", UUID.randomUUID(), "wf11-exact", null);
             assertThat(httpCalls.get()).isZero();
-            assertThat(exactTurn.resultType()).isEqualTo("INSUFFICIENT_DATA");
-            assertThat(exactTurn.reasonCode()).isEqualTo("WF_PLAN_PATCH_NOT_IMPLEMENTED");
+            assertThat(exactTurn.resultType()).isEqualTo("PROPOSAL_DRAFT");
+            assertThat(exactTurn.reasonCode()).isEqualTo("NONE");
             assertThat(exactTurn.assistantMessage()).doesNotContain("đã thêm").doesNotContain("đã lưu");
             assertThat(exactTurn.workflowDraftSummary()).isNotNull();
             WorkflowDraftView exactDraft = workflowDraftService.getDraft(studentA, exactTurn.workflowDraftSummary().draftId(), null);
+            assertThat(assertReadySelection(exactDraft, "CATALOG").get("id")).isEqualTo(plankExId.toString());
             @SuppressWarnings("unchecked")
             Map<String, Object> exactRef = (Map<String, Object>) exactDraft.payload().get("resolvedExerciseRef");
             assertThat(exactRef.get("source")).isEqualTo("CATALOG");
@@ -321,9 +324,10 @@ class AiExerciseCatalogMatchIntegrationTest {
             TurnView aliasTurn = svc.sendTurn(studentA, convExact.conversationId(),
                     "Thêm bài RDL vào ngày mai", UUID.randomUUID(), "wf11-alias", null);
             assertThat(httpCalls.get()).isZero();
-            assertThat(aliasTurn.resultType()).isEqualTo("INSUFFICIENT_DATA");
+            assertThat(aliasTurn.resultType()).isEqualTo("PROPOSAL_DRAFT");
             assertThat(aliasTurn.workflowDraftSummary()).isNotNull();
             WorkflowDraftView aliasDraft = workflowDraftService.getDraft(studentA, aliasTurn.workflowDraftSummary().draftId(), null);
+            assertThat(assertReadySelection(aliasDraft, "CATALOG").get("id")).isEqualTo(rdlExId.toString());
             @SuppressWarnings("unchecked")
             Map<String, Object> aliasRef = (Map<String, Object>) aliasDraft.payload().get("resolvedExerciseRef");
             assertThat(aliasRef.get("catalogExerciseId")).isEqualTo(rdlExId.toString());
@@ -371,13 +375,27 @@ class AiExerciseCatalogMatchIntegrationTest {
             WorkflowCommandResponse selectedResp = workflowCommandService.clarifyDraft(studentA, multiDraftId,
                     new ClarifyWorkflowDraftRequest(1, "cmd-select-bb", "SELECT_EXERCISE_MATCH",
                             Map.of("optionId", squatExId + ":" + squatBbVarId, "source", "CATALOG")));
-            assertThat(selectedResp.operationStatus()).isEqualTo("NEEDS_SOURCE_SELECTION");
+            assertThat(selectedResp.operationStatus()).isEqualTo("COMPLETED");
             assertThat(selectedResp.revision()).isEqualTo(2);
+            Map<String, Object> selectedItem = assertReadySelection(selectedResp, "CATALOG");
+            assertThat(selectedItem.get("id")).isEqualTo(squatExId.toString());
+            assertThat(selectedItem.get("catalogVariationId")).isEqualTo(squatBbVarId.toString());
+            // No parameters were requested: the single-confirm workflow uses transparent recommendations.
+            assertThat(selectedItem).containsEntry("sets", "3").containsEntry("kind", "reps")
+                    .containsEntry("count", "10").containsEntry("time", "18:00").containsEntry("restSeconds", 90);
+            assertThat(selectedItem.get("parameterSources")).isEqualTo(Map.of(
+                    "sets", "PROFILE_OR_GOAL", "count", "PROFILE_OR_GOAL",
+                    "restSeconds", "PROFILE_OR_GOAL", "time", "DEFAULT_BASELINE", "load", "GUIDANCE_ONLY"));
+            assertThat(selectedItem.get("load")).isEqualTo("");
+            assertThat(String.valueOf(selectedItem.get("loadGuidance"))).isNotBlank();
             WorkflowCommandResponse replayResp = workflowCommandService.clarifyDraft(studentA, multiDraftId,
                     new ClarifyWorkflowDraftRequest(1, "cmd-select-bb", "SELECT_EXERCISE_MATCH",
                             Map.of("optionId", squatExId + ":" + squatBbVarId, "source", "CATALOG")));
             assertThat(replayResp.revision()).isEqualTo(2);
-            assertThat(replayResp.operationStatus()).isEqualTo("NEEDS_SOURCE_SELECTION");
+            assertThat(replayResp.operationStatus()).isEqualTo("COMPLETED");
+            assertPayloadJsonEqual(replayResp.payload(), selectedResp.payload());
+            assertThat(assertReadySelection(replayResp, "CATALOG").get("itemId")).isEqualTo(selectedItem.get("itemId"));
+            assertThat(httpCalls.get()).isEqualTo(1);
 
             // Stale revision rejected
             assertThatThrownBy(() -> workflowCommandService.clarifyDraft(studentA, multiDraftId,
@@ -385,7 +403,7 @@ class AiExerciseCatalogMatchIntegrationTest {
                             Map.of("optionId", "custom", "source", "CUSTOM", "displayName", "Other"))))
                     .isInstanceOf(AiWorkflowException.class);
 
-            // 5. UNMATCHED ("Bulgarian Split Squat" NOT collapsed to "Squat") -> CUSTOM pending -> user confirms
+            // 5. UNMATCHED becomes a ready CUSTOM proposal; only final ACCEPT may confirm/save it.
             TurnView idBulgarian = svc.sendTurn(studentA, convCustom.conversationId(),
                     "Đây là bài gì?", UUID.randomUUID(), "wf11-id-bulg", mediaBulgarian);
             assertThat(httpCalls.get()).isEqualTo(2);
@@ -394,33 +412,37 @@ class AiExerciseCatalogMatchIntegrationTest {
             TurnView bulgPatch = svc.sendTurn(studentA, convCustom.conversationId(),
                     "Thêm bài này vào ngày mai", UUID.randomUUID(), "wf11-patch-bulg", null);
             assertThat(httpCalls.get()).isEqualTo(2);
-            assertThat(bulgPatch.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
-            assertThat(bulgPatch.reasonCode()).isEqualTo("WF_CUSTOM_EXERCISE_CONFIRMATION_REQUIRED");
+            assertThat(bulgPatch.resultType()).as("CUSTOM reason: %s", bulgPatch.reasonCode()).isEqualTo("PROPOSAL_DRAFT");
+            assertThat(bulgPatch.reasonCode()).isEqualTo("NONE");
             UUID customDraftId = bulgPatch.workflowDraftSummary().draftId();
 
-            WorkflowDraftView beforeConfirm = workflowDraftService.getDraft(studentA, customDraftId, null);
-            assertThat(beforeConfirm.payload().get("resolvedExerciseRef")).isNull();
-
-            WorkflowCommandResponse customResp = workflowCommandService.clarifyDraft(studentA, customDraftId,
-                    new ClarifyWorkflowDraftRequest(1, "cmd-confirm-custom", "SELECT_EXERCISE_MATCH",
-                            Map.of("optionId", "custom", "source", "CUSTOM",
-                                    "displayName", "Bulgarian Split Squat (Dumbbell)",
-                                    "variantLabel", "Rear foot elevated")));
-            assertThat(customResp.operationStatus()).isEqualTo("NEEDS_SOURCE_SELECTION");
+            WorkflowDraftView customResp = workflowDraftService.getDraft(studentA, customDraftId, null);
+            assertThat(customResp.revision()).isEqualTo(1);
+            Map<String, Object> customItem = assertReadySelection(customResp, "CUSTOM");
+            assertThat(customItem.get("id")).isEqualTo("");
+            assertThat(customItem.get("catalogVariationId")).isNull();
+            assertThat(customItem.get("name")).isEqualTo("Bulgarian Split Squat");
             @SuppressWarnings("unchecked")
             Map<String, Object> customRef = (Map<String, Object>) customResp.payload().get("resolvedExerciseRef");
             assertThat(customRef.get("source")).isEqualTo("CUSTOM");
             assertThat(customRef.get("catalogExerciseId")).isNull();
             assertThat(customRef.get("catalogVariationId")).isNull();
-            assertThat(customRef.get("displayName")).isEqualTo("Bulgarian Split Squat (Dumbbell)");
-            assertThat(customRef.get("variantLabel")).isEqualTo("Rear foot elevated");
-            assertThat(customRef.get("confirmationState")).isEqualTo("USER_CONFIRMED_CUSTOM");
+            assertThat(customRef.get("displayName")).isEqualTo("Bulgarian Split Squat");
+            assertThat(customRef.get("variantLabel")).isNull();
+            assertThat(customRef.get("confirmationState")).isEqualTo("PENDING_CUSTOM_CONFIRMATION");
             assertThat(customRef.get("sourceMediaId")).isEqualTo(mediaBulgarian.toString());
 
             // Resume reads saved selection
             WorkflowDraftView resumedCustom = workflowDraftService.getDraft(studentA, customDraftId, null);
-            assertThat(resumedCustom.revision()).isEqualTo(2);
+            assertThat(resumedCustom.revision()).isEqualTo(1);
             assertThat(resumedCustom.payload().get("resolvedExerciseRef")).isNotNull();
+            assertPayloadJsonEqual(resumedCustom.payload(), customResp.payload());
+            TurnView customReplay = svc.sendTurn(studentA, convCustom.conversationId(),
+                    "Thêm bài này vào ngày mai", UUID.randomUUID(), "wf11-patch-bulg", null);
+            assertThat(customReplay.turnId()).isEqualTo(bulgPatch.turnId());
+            assertThat(customReplay.workflowDraftSummary().draftId()).isEqualTo(customDraftId);
+            assertThat(customReplay.workflowDraftSummary().revision()).isEqualTo(1);
+            assertThat(httpCalls.get()).isEqualTo(2);
 
             // 6. ASK recognition cannot become CUSTOM or CATALOG
             svc.sendTurn(studentA, convAsk.conversationId(), "Đây là bài gì?",
@@ -459,5 +481,44 @@ class AiExerciseCatalogMatchIntegrationTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    private void assertPayloadJsonEqual(Map<String, Object> actual, Map<String, Object> expected) {
+        // JSON persistence can narrow an integral Long to Integer; compare the complete wire payload.
+        assertThat(objectMapper.readTree(objectMapper.writeValueAsString(actual)))
+                .isEqualTo(objectMapper.readTree(objectMapper.writeValueAsString(expected)));
+    }
+
+    private static Map<String, Object> assertReadySelection(WorkflowDraftView draft, String source) {
+        return assertReadySelection(draft.status().name(), draft.missingData(), draft.resolvedPeriod().startDate().toString(),
+                draft.timeContext().localToday().plusDays(1).toString(), draft.payload(), source);
+    }
+
+    private static Map<String, Object> assertReadySelection(WorkflowCommandResponse response, String source) {
+        return assertReadySelection(response.status().name(), response.missingData(), response.resolvedPeriod().startDate().toString(),
+                response.timeContext().localToday().plusDays(1).toString(), response.payload(), source);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> assertReadySelection(String status, List<String> missingData, String target,
+            String tomorrow, Map<String, Object> payload, String source) {
+        assertThat(status).isEqualTo("DRAFT_READY");
+        assertThat(missingData).isEmpty();
+        assertThat(target).isEqualTo(tomorrow);
+        assertThat(payload.get("targetDate")).isEqualTo(target);
+        Map<String, Object> days = (Map<String, Object>) payload.get("days");
+        assertThat(days).containsOnlyKeys(target);
+        Map<String, Object> day = (Map<String, Object>) days.get(target);
+        List<Map<String, Object>> exercises = (List<Map<String, Object>>) day.get("exercises");
+        assertThat(exercises).hasSize(1);
+        Map<String, Object> item = exercises.getFirst();
+        assertThat(item.get("source")).isEqualTo(source);
+        for (String key : List.of("itemId", "sets", "kind", "count", "time")) {
+            assertThat(item.get(key)).as(key).isNotNull();
+            assertThat(item.get(key).toString()).isNotBlank();
+        }
+        Map<String, Object> diff = (Map<String, Object>) payload.get("diff");
+        assertThat(diff.get("addedExercises")).isEqualTo(List.of(item));
+        return item;
     }
 }
