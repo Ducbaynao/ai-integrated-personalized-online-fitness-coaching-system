@@ -18,6 +18,24 @@ The owner-selected **GymStar HTML prototype and current owner decisions** are th
 7. Compare rendered app/prototype at actual CSS360/390/430 and relevant native sizes/states; use the [review checklist](references/review-checklist.md). Rendering a component or passing geometry/unit tests is not visual acceptance. Report missing capability/device as NOT RUN; do not bypass policy.
 8. Update the relevant docs/traceability when a pattern, token or navigation contract changes; record implementation and verification separately, preserving historical evidence.
 
+## Student UI references
+
+Compare Student screens and shared Mobile components with the closest current pattern alongside the canonical HTML. Check the active capability. Paths below are relative to `apps/mobile/src/features/`. Reuse the relevant interaction and hierarchy. Keep the Home gradient, profile ruler and editing controls local to screens that need them.
+
+| Student tab | Inspect | Reuse |
+| --- | --- | --- |
+| Trang chủ | `daily-diary/StudentDailyDiaryHome.tsx`, HomeMetricCards, HomeScheduleTimeline | Two compact cards emphasize values over units. Arrows flank a centered “Hôm nay · 12/12” calendar trigger. Show the day's timeline or one short empty state. |
+| Cá nhân hóa | `daily-diary/PersonalizationTabScreen.tsx`, PersonalPlannerCalendar, ReadOnlyScheduleCalendar | Rounded white rows with icon, left-aligned text and chevron. Center month navigation over a seven-column grid. Distinguish planned, selected, today and unavailable dates with accessible states. Open day details on demand. |
+| Cá nhân | `student/StudentPersonalScreen.tsx`, `measurements/BodyMap.tsx` | Group related facts. Use a short muted label, prominent localized value and smaller unit, e.g. “76,6 kg”. Show “—” for missing values. Separate editing from inspection. |
+
+### Copy and sharing
+
+- Review the whole sheet including child components. State each fact once. Keep actionable errors, confirmation, permission and missing-data states. Move obvious tap instructions into accessible hints. Use the light sheet, short heading, close action and a reachable primary action.
+- In direct chat with a clear destination, omit the repeated “Người nhận” line. Preserve target binding. Identify the destination when ambiguous or switchable.
+- **Chia sẻ lịch** — Prefer selectable library rows. Omit redundant “Giáo án đã lưu trong Kho” and the permanent unsupported nutrition notice. Preserve the saved title verbatim. Avoid redundant generated ranges, retain unambiguous years and show the inclusive last day. Never parse free text as date authority. Disable out-of-range cells with accessible labels. Remove repeated “Chọn ngày…” and “Ngày xám…” legends including calendar fallbacks. Keep previews and received snapshots read-only.
+- **Chia sẻ chỉ số** — Prefer the Home day selector and date picker over raw ISO entry. Load readings on day change, distinguishing empty, loading and retry. Offer selectable rows with metric, value, unit and time. Distinguish multiple readings. Keep selection explicit, preview before sending and prevent stale selections after a day change.
+- **Date and time** — Keep ISO dates, timezone identifiers and exclusive bounds in data. Omit raw IANA identifiers such as `Asia/Ho_Chi_Minh` from ordinary date-only summaries. Preserve [component time rules](../../../docs/06-ui-ux/component-specifications.md) for recorded instants, unknown zones, scheduling, DST choices and confirmations. Never strip offsets globally or silently use device time.
+
 ## Actor routing
 
 - Student: [flows](../../../docs/06-ui-ux/student/student-flows.md) and [screens](../../../docs/06-ui-ux/student/student-screens.md); use only the canonical mapped HTML coverage.

@@ -11,6 +11,8 @@ For Student/PT QR discovery load the [approved Dev A Phase 2 plan](../../../docs
 
 Read `digital-fitness-core` and the domain skill for the feature.
 
+For Expo screens, sheets, forms and visual QA, follow [digital-fitness-ui](../digital-fitness-ui/SKILL.md) and its Student examples for dates, calendars, measurements and sharing.
+
 Use React Native, TypeScript, Expo, Expo Router, TanStack Query, Axios, Zustand, and React Hook Form. Treat server data as authoritative server state; keep local/global state focused on UI/session concerns.
 
 ## Product behavior

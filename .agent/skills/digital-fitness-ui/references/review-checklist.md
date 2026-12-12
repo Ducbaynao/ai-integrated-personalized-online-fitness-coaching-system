@@ -13,6 +13,10 @@ Use the [canonical GymStar reference](../../../../docs/06-ui-ux/references/gymst
 
 ## Visual consistency
 
+- [ ] Compare the rendered Mobile surface with its [Student reference pattern](../SKILL.md#student-ui-references). Review the entire sheet for duplicate context, technical date inputs and permanent help text.
+- [ ] Check library, preview and received detail with a dated workout crossing New Year. Verify the inclusive last day, no raw zone in date-only summaries, no meal-only hint on a workout and no repeated calendar legend. Keep required timezone context for scheduled instants.
+- [ ] Check measurement sharing with an empty day, multiple readings, a day change and a failed load. Verify accessible selection, units, preview and explicit send.
+
 - [ ] Covered surface matches GymStar source/current owner decisions; uncovered design is labeled as an extension.
 - [ ] Web UI uses Segoe UI / Arial / sans-serif; native UI uses platform system font. Verify computed family, weight and italic against current tokens/callers. There is no blanket ban on fontWeight/fontStyle.
 - [ ] Vietnamese glyphs, fallback, truncation/wrapping and readable hierarchy are checked. PDF embedded fonts are assessed separately; historical Be Vietnam Pro assets/evidence are not automatically defects.
