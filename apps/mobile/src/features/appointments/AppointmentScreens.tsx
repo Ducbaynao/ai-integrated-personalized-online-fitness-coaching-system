@@ -185,7 +185,7 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
   const [tzExpanded, setTzExpanded] = useState(false);
   const timezone = manualTimezone ?? (appointmentId
     ? resolveExistingRecordTimezone(source.data?.timezone)
-    : user?.timezone || resolveNewRecordDefaultTimezone());
+    : resolveNewRecordDefaultTimezone());
   const [localStart, setLocalStart] = useState('');
   const [localEnd, setLocalEnd] = useState('');
   const [startUtcOffset, setStartUtcOffset] = useState('');
@@ -347,7 +347,14 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
   const pending = useRef<{ expectedAppointmentVersion: number; reason: string; commandKey: string } | null>(null);
   const query = useQuery({ queryKey: [...root(actor, role), 'detail', appointmentId], enabled: !!actor,
     gcTime: 0, queryFn: () => appointmentApi.detail(appointmentId) });
-  const denied = isConcealed(query.error);
+  const [expanded, setExpanded] = useState(false);
+  const history = useInfiniteQuery({
+    queryKey: [...root(actor, role), 'events', appointmentId], initialPageParam: 0,
+    enabled: expanded && !!query.data && !query.isError, gcTime: 0, retry: false,
+    queryFn: ({ pageParam }) => appointmentApi.history(appointmentId, pageParam),
+    getNextPageParam: page => (page.page + 1) * page.size < page.totalItems ? page.page + 1 : undefined,
+  });
+  const denied = isConcealed(query.error) || isConcealed(history.error);
   useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
   const cancel = useMutation({ mutationFn: (body: NonNullable<typeof pending.current>) => appointmentApi.cancel(appointmentId, body),
     onSuccess: async () => { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
@@ -376,6 +383,16 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
     {item && !denied ? <CoachingCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
+      <CoachingButton secondary label={expanded ? 'Ẩn lịch sử' : 'Lịch sử lịch hẹn'} onPress={() => setExpanded(!expanded)} />
+      {expanded && (history.isError ? <CoachingButton label="Thử lại" onPress={() => void history.refetch()} />
+        : history.isPending ? <Text>Đang tải…</Text> : history.data.pages.flatMap(page => page.items).map(event => {
+          const names: Record<string,string> = { APPOINTMENT_CONFIRMED: 'Xác nhận', APPOINTMENT_CANCELLED: 'Hủy lịch',
+            RESCHEDULE_REQUESTED: 'Đề xuất đổi giờ', APPOINTMENT_RESCHEDULED: 'Đổi giờ', RESCHEDULE_REJECTED: 'Từ chối đổi giờ' };
+          return <Text key={event.eventId} style={{ color: theme.textSecondary }}>
+            {moment(event.occurredAt).tz(item.timezone).format('DD/MM/YYYY HH:mm')} · {names[event.eventType] ?? 'Cập nhật lịch'}
+          </Text>;
+        }))}
+      {expanded && history.hasNextPage ? <CoachingButton label="Xem thêm" busy={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
       {item.plannedWorkoutId ? <Text style={[styles.body, { color: theme.textSecondary }]}>Có liên kết buổi tập</Text> : null}
       {item.plannedWorkoutId ? (
         <View style={{ gap: spacing.xs, marginVertical: spacing.sm }}>

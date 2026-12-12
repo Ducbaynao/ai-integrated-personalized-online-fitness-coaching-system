@@ -24,3 +24,11 @@ Thước cũ dịch vạch theo cả giá trị preview và translation. MetricR
 Ba tệp hợp lệ có ID khác nhau và checksum giống nhau đi qua kiểm tra kỹ thuật để Admin duyệt. Không tìm thấy AI ra quyết định ở bước này. Không dùng giấy tờ thật để kiểm thử.
 
 Kiểm tra thủ công còn cần thực hiện trên Web 360/390/430, 360×540/400 và Expo Go. Dùng hai tài khoản thử riêng để đối chiếu đổi lịch, hủy lịch, refetch, bàn phím, avatar, giới hạn chia sẻ và quyền bị thu hồi. Dữ liệu giả trong Testcontainers không chứng minh camera, storage hoặc UI thiết bị thật.
+
+## Kết quả HTTP riêng trên bản sao QA
+
+Với tài khoản synthetic, kích hoạt StudentProfile từ HLV giữ nguyên canCoach. Tắt nhận mới vẫn đủ điều kiện huấn luyện, bật lại thành công. Ghi từng giá trị cân nặng ở trên, kiểm tra đúng chủ thể trong phản hồi, đọc numeric_value theo ID trong PostgreSQL và lấy lại đúng bản ghi qua API. Chưa kiểm tra kéo tay trên máy thật.
+
+HLV gửi đề xuất 15 giờ Việt Nam ngày 31/12/2026. Retry giữ cùng yêu cầu. Server từ chối người đề xuất tự xác nhận. Học viên xác nhận, từ chối đổi lịch rồi chấp nhận đổi sang ngày 01/01/2027. Sau khi hủy, cả hai danh sách API đều trả trạng thái đã hủy. Chưa kiểm chứng hiển thị trên thiết bị.
+
+Không có API lịch sử workout-executions theo học viên trong WorkoutExecutionController ở baseline. Không dùng API lịch sử cá nhân để giả lập lịch sử của người khác. Quyền xem dữ liệu chi tiết của học viên vẫn cần kiểm thử từng scope.

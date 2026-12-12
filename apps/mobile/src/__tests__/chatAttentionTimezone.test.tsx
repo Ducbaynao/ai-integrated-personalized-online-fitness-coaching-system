@@ -236,6 +236,11 @@ describe('Chat and notifications are independent of the device timezone', () => 
       for (const element of [<ChatInboxScreen key="i" />, <ConversationScreen key="c" conversationId="conversation-1" />, <NotificationsScreen key="n" />]) {
         const tree = render(element);
         await settle();
+        // Messages load after the detail query. Wait for the target, not a fixed render latency.
+        if (element.type === ConversationScreen) {
+          for (let i = 0; i < 25 && !tree.root.findAllByProps({ testID: 'message-bubble-m2' }).length; i++) await settle();
+          expect(tree.root.findAllByProps({ testID: 'message-bubble-m2' }).length).toBeGreaterThan(0);
+        }
         revealMessageTimes(tree);
         const text = visibleText(tree);
         expect(text).toContain(UNKNOWN);

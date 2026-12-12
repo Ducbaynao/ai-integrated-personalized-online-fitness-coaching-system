@@ -85,7 +85,10 @@ function MessengerSession() {
   const request = (person: SocialPerson) => { const body = { userId: person.id, commandKey: createCommandKey() }; action.run(() => api.request(body, live), refresh); };
   const createGroup = () => { const body = { title: groupTitle.trim(), memberIds: [...selected], commandKey: createCommandKey() }; action.run(() => api.group(body, live), async result => { await refresh(); if (live()) { setPanel(null); setSelected([]); setGroupTitle(''); router.push(`/social-chat/${result.id}` as never); } }); };
   const filter = normalizeSearch(search);
-  const socialMatches = category === 'Học viên' ? [] : rows.filter(row => normalizeSearch(row.title).includes(filter)
+  const friendIds = new Set(accepted.map(connection => connection.person.id));
+  const socialMatches = category === 'Học viên' ? [] : rows
+    .filter(row => category === 'Tất cả' || (row.kind === 'DIRECT' && row.members.some(person => friendIds.has(person.id))))
+    .filter(row => normalizeSearch(row.title).includes(filter)
     || row.members.some(person => person.id !== actor && normalizeSearch(person.displayName).includes(filter)));
   const coachingRows = chatReadIsUsable(coachingThreads) ? [...new Map((coachingThreads.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()] : [];
   const coachingMatches = coachingRows.filter(row => category === 'Tất cả' || (category === 'Học viên' && row.trainerId === actor)).filter(row => normalizeSearch(row.counterpartyName || 'Hội thoại huấn luyện').includes(filter));
@@ -97,7 +100,7 @@ function MessengerSession() {
   const showCoachCard = category === 'Tất cả' && !!currentCoach && !coachingRows.some(row => row.coachingPeriodId === coach.data?.currentPeriod?.id)
     && normalizeSearch(currentCoach.displayName).includes(filter);
   const threadOnline = (members: SocialPerson[]) => members.some(person => person.id !== actor && online.includes(person.id));
-  const coachPerson = currentCoach && { id: currentCoach.userId, displayName: currentCoach.displayName };
+  const coachPerson = category === 'Tất cả' && currentCoach && { id: currentCoach.userId, displayName: currentCoach.displayName };
   const allContacts = coachPerson && !contacts.some(person => person.id === coachPerson.id) ? [...contacts, coachPerson] : contacts;
   const pickerLabel = (person: SocialPerson) => {
     const matches = allContacts.filter(other => normalizeSearch(other.displayName) === normalizeSearch(person.displayName));
@@ -112,7 +115,7 @@ function MessengerSession() {
     <View style={s.head}><View style={s.headRow}><Text accessibilityRole="header" style={s.title}>Tin nhắn</Text><View style={s.headActions}><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR kết bạn" disabled={action.locked} onPress={() => setPanel('qr')} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable><Pressable testID="messenger-create-group" accessibilityRole="button" accessibilityLabel="Tạo nhóm chat" disabled={action.locked} onPress={() => setPanel('group')} style={s.icon}><AppIcon name="plus" size={25} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
     {canCoach ? <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16 }}>
       {['Tất cả', 'Học viên', 'Bạn bè'].map(name => <Pressable key={name} accessibilityRole="button"
-        accessibilityState={{ selected: category === name }} onPress={() => select(name)}
+        accessibilityLabel={name} accessibilityState={{ selected: category === name }} onPress={() => select(name)}
         style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: category === name ? c.primary : c.canvas }}>
         <Text style={{ color: category === name ? 'white' : c.textPrimary }}>{name}</Text>
       </Pressable>)}

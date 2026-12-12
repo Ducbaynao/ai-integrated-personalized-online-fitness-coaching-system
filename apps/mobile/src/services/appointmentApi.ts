@@ -34,6 +34,10 @@ export const appointmentApi = {
   appointments(from: string, until: string, page = 0) {
     return request<AppointmentPage<Appointment>>(`/appointments/me?from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&page=${page}&size=20`);
   },
+  history(id: string, page = 0) {
+    return request<AppointmentPage<{ eventId: string; eventType: string; occurredAt: string }>>(
+      `/appointments/${encodeURIComponent(id)}/history?page=${page}&size=20`);
+  },
   detail(id: string) {
     return request<Appointment>(`/appointments/${encodeURIComponent(id)}`);
   },

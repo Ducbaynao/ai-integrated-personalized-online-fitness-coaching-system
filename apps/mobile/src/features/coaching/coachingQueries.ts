@@ -73,6 +73,7 @@ export const useTrainerDirectory = (query: string) => useInfiniteQuery(trainerDi
 export const useRelationships = () => useInfiniteQuery(relationshipCollectionOptions());
 export const useRelationshipDetail = (id: string, requireFreshRead = false) => useQuery({
   ...relationshipDetailOptions(id),
+  refetchInterval: requireFreshRead ? 30000 : false,
   refetchOnMount: requireFreshRead ? 'always' : undefined,
 });
 export const useRelationshipHistory = (id: string) => useInfiniteQuery(relationshipHistoryOptions(id));

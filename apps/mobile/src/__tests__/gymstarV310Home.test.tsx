@@ -36,6 +36,16 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ data: undefined, isPending: false, isError: false, refetch: jest.fn() });
   });
   afterEach(() => { if (tree) act(() => tree.unmount()); });
+  it('offers one management entry and leaves self measurements disabled for a legacy coach', () => {
+    (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
+      user: { id: 'coach', capabilities: { hasTrainerProfile: true, canCoach: true, hasStudentProfile: false } } });
+    act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
+    const entries = tree.root.findAllByProps({ accessibilityLabel: 'Học viên của tôi' }).filter(node => typeof node.props.onPress === 'function');
+    expect(entries).toHaveLength(1);
+    act(() => entries[0].props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching');
+    expect((useSevenDayWeight as jest.Mock).mock.calls.at(-1)[3]).toBe(false);
+  });
   it('opens charts in place, leaves missing values unknown, and never enters actual logging from the calendar', () => {
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
     expect(text(tree)).toContain('GymStar');

@@ -69,6 +69,10 @@ export function StudentDailyDiaryHome() {
     return () => shell.releaseSwipeLock('home-v310-sheet');
   }, [shell, sheet]);
   const open = (kind: 'calendar' | 'weight' | 'energy') => {
+    if (!canReadOwnDiary && kind !== 'calendar' && user?.capabilities?.hasTrainerProfile) {
+      router.push('/(onboarding)/student');
+      return;
+    }
     origin.current = kind;
     if (kind === 'calendar') setBrowse({ year: Number(selectedDay.slice(0, 4)), month: Number(selectedDay.slice(5, 7)) - 1 });
     setSheet(kind);
