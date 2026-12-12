@@ -75,8 +75,48 @@ class ChatContentIntegrationTest {
         content.revoke(a,channel,thread,message);
         assertThatThrownBy(()->content.detail(b,channel,thread,message)).isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(410));
     }
+    private void qualifyCoach(UUID coach) {
+        db.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='TRAINER'",coach);
+        db.update("INSERT INTO fitness.trainer_profiles(user_id,verification_status,activity_status,is_active) VALUES (?,'VERIFIED','ACTIVE',true)",coach);
+    }
+
+    @Test void syntheticMetricsFreezeOnlySelectedRowsForFriendAndEligibleCoach() {
+        UUID owner=user(), friend=user(), coach=user();
+        qualifyCoach(coach);
+        List<UUID> readings=new ArrayList<>();
+        for(int i=0;i<17;i++) {
+            UUID id=UUID.randomUUID();
+            readings.add(id);
+            db.update("""
+                INSERT INTO fitness.measurements(id,student_id,metric_definition_id,numeric_value,unit_id,
+                    measured_at,source_id,validation_status,created_at)
+                SELECT ?,?,id,?,default_unit_id,timestamptz '2025-12-08 23:00:00+00' + ? * interval '1 minute',
+                    (SELECT id FROM fitness.measurement_sources LIMIT 1),'VALID',now()
+                FROM fitness.metric_definitions WHERE code='WEIGHT'
+                """,id,owner,70+i,i);
+        }
+        for(UUID peer:List.of(friend,coach)) {
+            connect(owner,peer);
+            UUID thread=social.open(owner,new SocialChatService.Open(peer,key())).id();
+            var tooMany=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings);
+            assertThatThrownBy(()->content.preview(owner,channel,thread,tooMany)).isInstanceOf(ChatFailure.class);
+            for(int count:List.of(1,2,16)) {
+                var selection=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings.subList(1,count+1));
+                var preview=content.preview(owner,channel,thread,selection);
+                assertThat(preview.snapshot().sections()).hasSize(count);
+                assertThat(preview.snapshot().sections().getFirst().items().getFirst()).contains("71","kg");
+                assertThat(preview.snapshot().sections().getFirst().items().getLast()).contains("09/12/2025 06:01 +07:00");
+                var command=new ChatContentService.Share(selection,preview.version(),UUID.randomUUID());
+                UUID message=content.share(owner,channel,thread,command).messageId();
+                assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+                assertThat(content.share(owner,channel,thread,command).messageId()).isEqualTo(message);
+                assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+            }
+        }
+    }
+
     @Test void datedSnapshotKeepsExclusiveYearBoundaryTimezoneAndFrozenContent() {
-        UUID a=user(),b=user();connect(a,b);UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
+        UUID a=user(),b=user();qualifyCoach(b);connect(a,b);UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
         UUID template=UUID.randomUUID();
         var day=new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Day(
             "Ngày cuối", "", List.of(), List.of(new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Meal("Bữa tối","Cá và rau","19:00","600")));
