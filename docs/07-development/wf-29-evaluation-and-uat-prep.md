@@ -1,9 +1,11 @@
 # Chuẩn bị WF-29: Checklist UAT Thiết bị thật & Gói đề xuất WF-O05
 
-**Ngày cập nhật:** 09/12/2026 (UTC+7) · **Trạng thái:** `PREPARATION_ONLY` (`WF-29` chưa chạy live eval và chưa chạy UAT thiết bị thật).  
+**Bổ sung ngày 12/12/2026.** Đưa [C01–C16](agent-conversation-plan.md) vào đánh giá hội thoại. Chạy hồi quy trên dữ liệu giả lập trước, sau đó báo cáo riêng chất lượng model và hành trình trên thiết bị tại [CV-12–14](agent-conversation-progress.md). Giữ các ca ảnh và InBody hiện có.
+
+**Cập nhật 12/12/2026.** WF-29 đang thực hiện. AT-31 đã có xác nhận theo từng kịch bản. Chưa hoàn thành bộ đánh giá model thật.
 **Liên kết:** [Tiến độ](agent-workflow-extension-progress.md) · [Nghiệm thu](agent-workflow-extension-acceptance.md) · [Quyết định WF-04](agent-workflow-extension-decisions.md) · [Manifest WF-29](../../data/evaluation/wf29-evaluation-manifest.json) · [Runner WF-29](../../services/ai-service/app/evaluation/wf29_runner.py).
 
-> **Quy tắc nghiêm ngặt:** Mọi mục UAT bên dưới mặc định là `NOT_RUN` cho tới khi được thực hiện trên thiết bị iOS/Android thật và ghi rõ thiết bị, OS, build và quan sát thực tế. Không tự ghi thực đơn đã lưu domain (`WF-27b` chưa mở) hay `DATED_RANGE` đã Apply (`WF-O06a` chưa mở).
+> Đối chiếu [AT-31](agent-workflow-extension-acceptance.md) trước khi chạy tiếp. Ghi thiết bị, OS, build và kết quả từng ca. Luồng hiện hành dùng chung kho, cho sửa từng món và Apply cả tập lẫn ăn theo khoảng ngày. Dùng tài khoản thử nghiệm để kiểm tra xuyên tháng, đóng/mở lại app, màn hình nhỏ và chữ lớn. Không suy diễn kết quả từ các bài kiểm thử độc lập.
 
 ---
 

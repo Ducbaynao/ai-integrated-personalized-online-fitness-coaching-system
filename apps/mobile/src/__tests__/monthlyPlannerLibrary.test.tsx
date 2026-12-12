@@ -94,7 +94,7 @@ it('does not claim success or silently replay when the month version conflicts',
   await act(async () => { await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   expect(applied).not.toHaveBeenCalled();
   expect(monthlyPlannerApi.apply).toHaveBeenCalledTimes(1);
-  expect(JSON.stringify(tree.toJSON())).toContain('Đóng kho rồi mở lại');
+  expect(tree.root.findByProps({ testID: 'planner-apply-confirm-sheet' }).findByProps({ testID: 'planner-apply-error' }).props.children).toContain('Kiểm tra lại phạm vi');
 });
 it('preserves the edited template and displays the server validation reason when saving is rejected', async () => {
   const message = 'Ngày 3: Chọn giờ cho bài tập "Plank".';

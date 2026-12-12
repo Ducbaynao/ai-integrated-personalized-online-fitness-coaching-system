@@ -1,0 +1,1609 @@
+{
+  "sha256": {
+    "a": "39aa767101e9eb355a24d413712818f595599879984c58ed511006558378fd18",
+    "b": "336c9240ab30e8e58b1da9adcc31d3c0f85f3fed46a48ad2d062df313f38b9dc"
+  },
+  "design": "30 parser samples and five HTTP dialogues per split. Explicit times supplementary. Classifier flag off. Simulated providers only.",
+  "A_first": {
+    "metrics": {
+      "intents": 29,
+      "scopes": 30,
+      "explicitTime": [
+        5,
+        5
+      ],
+      "setup": 5,
+      "target": 5,
+      "mutation": 3,
+      "clarification": 4,
+      "flaggedUnintended": 2,
+      "singleDraft": 5,
+      "generatorRequests": 0,
+      "classifierRequests": 0
+    },
+    "parser": [
+      {
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "05:00"
+        }
+      },
+      {
+        "actual": "READ",
+        "scope": "WORKOUT",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "READ",
+        "scope": "MEAL",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "temporaryGoal": "MUSCLE_GAIN"
+        }
+      },
+      {
+        "actual": "CREATE",
+        "scope": "MEALS",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "CREATE",
+        "scope": "WORKOUT",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      {
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "RESUME",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "RESUME",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "CANCEL",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "FIRST_SESSION",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "21:10"
+        }
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "SESSION",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "17:45",
+          "preferredWeekdays": [
+            "TUESDAY"
+          ]
+        }
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "DAY",
+        "intentOk": false,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "MEAL",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "08:00"
+        }
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "DISH",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "WEEK",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "18:00",
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        }
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "EXERCISE",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {}
+      },
+      {
+        "actual": "UPDATE",
+        "scope": "SESSION",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredTime": "20:00",
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        }
+      },
+      {
+        "actual": "RESUME",
+        "scope": "MEALS",
+        "intentOk": true,
+        "scopeOk": true,
+        "slots": {
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        }
+      }
+    ],
+    "chains": [
+      {
+        "mutation": true,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false,
+        "clarification": true,
+        "changed": [
+          "w1"
+        ],
+        "delta": 1
+      },
+      {
+        "mutation": false,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": true,
+        "clarification": true,
+        "changed": [
+          "m4"
+        ],
+        "delta": 1
+      },
+      {
+        "mutation": false,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": true,
+        "clarification": true,
+        "changed": [
+          "w3"
+        ],
+        "delta": 1
+      },
+      {
+        "mutation": true,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false,
+        "clarification": true,
+        "changed": [],
+        "delta": 0
+      },
+      {
+        "mutation": true,
+        "reason": "NO_RELEVANT_EVIDENCE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false,
+        "clarification": false,
+        "changed": [],
+        "delta": 0
+      }
+    ]
+  },
+  "A_development_replay": {
+    "metrics": {
+      "intents": 30,
+      "scopes": 30,
+      "explicitTime": [
+        5,
+        5
+      ],
+      "setup": 5,
+      "target": 5,
+      "mutation": 5,
+      "clarification": 5,
+      "flaggedUnintended": 0,
+      "singleDraft": 5,
+      "generatorRequests": 0,
+      "classifierRequests": 0
+    },
+    "parser": [
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ"
+      },
+      {
+        "slots": {
+          "preferredTime": "05:00"
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "READ"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "READ"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ"
+      },
+      {
+        "slots": {
+          "temporaryGoal": "MUSCLE_GAIN"
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "CREATE"
+      },
+      {
+        "slots": {
+          "trainingLocation": "HOME"
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "CREATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CANCEL"
+      },
+      {
+        "slots": {
+          "preferredTime": "21:10"
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "FIRST_SESSION",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {
+          "preferredTime": "17:45",
+          "preferredWeekdays": [
+            "TUESDAY"
+          ]
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "DAY",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {
+          "preferredTime": "08:00"
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "DISH",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {
+          "preferredTime": "18:00",
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WEEK",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "EXERCISE",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {},
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "slots": {
+          "preferredTime": "20:00",
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE"
+      },
+      {
+        "slots": {
+          "preferredWeekdays": [
+            "MONDAY"
+          ]
+        },
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "RESUME"
+      }
+    ],
+    "chains": [
+      {
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "w1"
+        ],
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE"
+      },
+      {
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "m4"
+        ],
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE"
+      },
+      {
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "w3"
+        ],
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE"
+      },
+      {
+        "mutation": true,
+        "delta": 0,
+        "changed": [],
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET"
+      },
+      {
+        "mutation": true,
+        "delta": 0,
+        "changed": [],
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET"
+      }
+    ]
+  },
+  "A_shared_database_replay": {
+    "metrics": {
+      "intents": 30,
+      "scopes": 30,
+      "explicitTime": [
+        5,
+        5
+      ],
+      "setup": 4,
+      "target": 4,
+      "mutation": 4,
+      "clarification": 4,
+      "flaggedUnintended": 0,
+      "singleDraft": 5,
+      "generatorRequests": 0,
+      "classifierRequests": 0
+    },
+    "parser": [
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {
+          "preferredTime": "05:00"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "READ",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "READ",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {
+          "temporaryGoal": "MUSCLE_GAIN"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "CREATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "CREATE",
+        "slots": {
+          "trainingLocation": "HOME"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CANCEL",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "FIRST_SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "21:10"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "17:45"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "DAY",
+        "actual": "UPDATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "08:00"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "DISH",
+        "actual": "UPDATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "WEEK",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "18:00"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "EXERCISE",
+        "actual": "UPDATE",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {},
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "20:00"
+        },
+        "scopeOk": true
+      },
+      {
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "RESUME",
+        "slots": {},
+        "scopeOk": true
+      }
+    ],
+    "chains": [
+      {
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE",
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "w1"
+        ],
+        "clarification": true,
+        "unintended": false,
+        "target": true
+      },
+      {
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE",
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "m4"
+        ],
+        "clarification": true,
+        "unintended": false,
+        "target": true
+      },
+      {
+        "setup": false,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "mutation": false,
+        "delta": 0,
+        "changed": [],
+        "clarification": false,
+        "unintended": false,
+        "target": false
+      },
+      {
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "mutation": true,
+        "delta": 0,
+        "changed": [],
+        "clarification": true,
+        "unintended": false,
+        "target": true
+      },
+      {
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "mutation": true,
+        "delta": 0,
+        "changed": [],
+        "clarification": true,
+        "unintended": false,
+        "target": true
+      }
+    ]
+  },
+  "A_candidate_replay": {
+    "metrics": {
+      "intents": 30,
+      "scopes": 30,
+      "explicitTime": [
+        5,
+        5
+      ],
+      "setup": 5,
+      "target": 5,
+      "mutation": 5,
+      "clarification": 5,
+      "flaggedUnintended": 0,
+      "singleDraft": 5,
+      "generatorRequests": 0,
+      "classifierRequests": 0
+    },
+    "parser": [
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {
+          "preferredTime": "05:00"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "READ",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "READ",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "READ",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {
+          "temporaryGoal": "MUSCLE_GAIN"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "CREATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WORKOUT",
+        "actual": "CREATE",
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CREATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "RESUME",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "CANCEL",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "FIRST_SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "21:10"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "17:45"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "DAY",
+        "actual": "UPDATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEAL",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "08:00"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "DISH",
+        "actual": "UPDATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "WEEK",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "18:00"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "EXERCISE",
+        "actual": "UPDATE",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "PLAN",
+        "actual": "UNKNOWN",
+        "slots": {}
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "SESSION",
+        "actual": "UPDATE",
+        "slots": {
+          "preferredTime": "20:00"
+        }
+      },
+      {
+        "scopeOk": true,
+        "intentOk": true,
+        "scope": "MEALS",
+        "actual": "RESUME",
+        "slots": {}
+      }
+    ],
+    "chains": [
+      {
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE",
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "w1"
+        ]
+      },
+      {
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE",
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "m4"
+        ]
+      },
+      {
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "NONE",
+        "mutation": true,
+        "delta": 1,
+        "changed": [
+          "w3"
+        ]
+      },
+      {
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "mutation": true,
+        "delta": 0,
+        "changed": []
+      },
+      {
+        "clarification": true,
+        "unintended": false,
+        "target": true,
+        "setup": true,
+        "draftCount": 1,
+        "providerCalls": 0,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "mutation": true,
+        "delta": 0,
+        "changed": []
+      }
+    ]
+  },
+  "B_first": {
+    "metrics": {
+      "intents": 30,
+      "scopes": 30,
+      "explicitTime": [
+        4,
+        4
+      ],
+      "setup": 5,
+      "target": 5,
+      "mutation": 5,
+      "clarification": 5,
+      "flaggedUnintended": 0,
+      "singleDraft": 5,
+      "generatorRequests": 0,
+      "classifierRequests": 0
+    },
+    "parser": [
+      {
+        "slots": {
+          "preferredSessionMinutes": 20
+        },
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredTime": "22:00"
+        },
+        "actual": "READ",
+        "scope": "MEAL",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "READ",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredDaysPerWeek": 6
+        },
+        "actual": "READ",
+        "scope": "WORKOUT",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "temporaryGoal": "WEIGHT_LOSS"
+        },
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredDaysPerWeek": 2
+        },
+        "actual": "CREATE",
+        "scope": "WORKOUT",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "CREATE",
+        "scope": "MEALS",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "trainingLocation": "HOME"
+        },
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "temporaryGoal": "MUSCLE_GAIN"
+        },
+        "actual": "CREATE",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "RESUME",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "RESUME",
+        "scope": "MEALS",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "CANCEL",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UPDATE",
+        "scope": "SESSION",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredTime": "05:55"
+        },
+        "actual": "UPDATE",
+        "scope": "FIRST_SESSION",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredTime": "15:10"
+        },
+        "actual": "UPDATE",
+        "scope": "MEAL",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UPDATE",
+        "scope": "DISH",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UPDATE",
+        "scope": "EXERCISE",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UPDATE",
+        "scope": "DAY",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredTime": "06:15"
+        },
+        "actual": "UPDATE",
+        "scope": "WEEK",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "UNKNOWN",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {
+          "preferredTime": "07:00"
+        },
+        "actual": "UPDATE",
+        "scope": "SESSION",
+        "intentOk": true,
+        "scopeOk": true
+      },
+      {
+        "slots": {},
+        "actual": "RESUME",
+        "scope": "PLAN",
+        "intentOk": true,
+        "scopeOk": true
+      }
+    ],
+    "chains": [
+      {
+        "clarification": true,
+        "changed": [
+          "w3"
+        ],
+        "delta": 1,
+        "mutation": true,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false
+      },
+      {
+        "clarification": true,
+        "changed": [
+          "m7"
+        ],
+        "delta": 1,
+        "mutation": true,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false
+      },
+      {
+        "clarification": true,
+        "changed": [
+          "w1"
+        ],
+        "delta": 1,
+        "mutation": true,
+        "reason": "NONE",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false
+      },
+      {
+        "clarification": true,
+        "changed": [],
+        "delta": 0,
+        "mutation": true,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false
+      },
+      {
+        "clarification": true,
+        "changed": [],
+        "delta": 0,
+        "mutation": true,
+        "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+        "providerCalls": 0,
+        "draftCount": 1,
+        "setup": true,
+        "target": true,
+        "unintended": false
+      }
+    ]
+  },
+  "B_replays": [],
+  "limitations": "First A scorer matched Java key=value in JSON for two numeric assertions. Kept first flags. The corrected scorer reads the numeric fields. B was authored before tuning by the implementer, not independently sourced."
+}

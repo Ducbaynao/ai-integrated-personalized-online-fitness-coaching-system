@@ -5,9 +5,9 @@ import { StudentDailyDiaryHome, homeDateLabel } from '@/features/daily-diary/Stu
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryMonthSchedule, useSevenDayEnergy, useSevenDayWeight } from '@/features/daily-diary/dailyDiaryQueries';
-import { HomeScheduleTimeline, timelineClockPosition } from '@/features/daily-diary/components/HomeScheduleTimeline';
+import { HomeScheduleTimeline, markerIndex } from '@/features/daily-diary/components/HomeScheduleTimeline';
 import { useMonthlyPlannerMonth } from '@/features/daily-diary/monthlyPlannerQueries';
-import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
+import { buildMonthDayBuckets, getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 
 jest.mock('@/features/appointments/accountAgenda', () => ({ useAccountAgenda: () => ({ confirmed: [], names: new Map() }) }));
 const mockPush = jest.fn();
@@ -45,6 +45,50 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     act(() => entries[0].props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/coaching');
     expect((useSevenDayWeight as jest.Mock).mock.calls.at(-1)[3]).toBe(false);
+  });
+  it('uses viewer date and clock across midnight with a missing meal clock', () => {
+    const event = { occurrenceId: 'utc', status: 'SCHEDULED', plannedStartAt: '2026-12-31T17:30:00Z', localStart: '2026-12-31T17:30', timezone: 'UTC' };
+    const zone = 'Asia/Ho_Chi_Minh';
+    const rows = buildMonthDayBuckets(2027, 0, [event] as never, [], zone, true)['2027-01-01'].plannedOccurrences;
+    expect(rows).toHaveLength(1);
+    const render = (now: string) => <HomeScheduleTimeline occurrences={rows} actor="student" enabled timezone={zone}
+      date="2027-01-01" now={new Date(now)} loading={false} error={false} onRetry={jest.fn()}
+      plannedDay={{ title: '', workoutTime: '', exercises: [], meals: [{ name: 'Snack', food: 'Apple', kcal: '', time: '' }] }} />;
+    act(() => { tree = renderer.create(render('2026-12-31T16:59:00Z')); });
+    expect(text(tree)).not.toContain('Hiện tại');
+    act(() => tree.update(render('2026-12-31T17:00:00Z')));
+    expect(text(tree)).toContain('00:30');
+    expect(text(tree).indexOf('Hiện tại')).toBeLessThan(text(tree).indexOf('00:30'));
+    act(() => tree.update(render('2026-12-31T18:00:00Z')));
+    expect(text(tree).indexOf('Hiện tại')).toBeGreaterThan(text(tree).indexOf('00:30'));
+    expect(text(tree).indexOf('Hiện tại')).toBeLessThan(text(tree).indexOf('Chưa đặt giờ'));
+    act(() => tree.update(render('2027-01-01T17:00:00Z')));
+    expect(text(tree)).not.toContain('Hiện tại');
+  });
+  it('reads applied CUSTOM meals from the backend month with original portion, unknown kcal and allergy evidence', () => {
+    const plannedDay = { title: '', workoutTime: '', exercises: [],
+      meals: [{ name: 'Bữa trưa', food: 'Cá hấp', time: '', kcal: '', itemId: 'meal-0' }],
+      nutritionDay: { date: '2027-01-15', validationStatus: 'UNVERIFIED', meals: [{ mealSlot: 'LUNCH', title: 'Bữa trưa', totalsComplete: false, totals: null,
+        items: [{ itemId: 'fish', foodNameQuery: 'Cá hấp', quantity: 1, basis: 'SERVING', portionLabel: 'đĩa nhỏ', resolutionStatus: 'CUSTOM_REFERENCE', computedNutrients: null,
+          allergenEvidence: 'Có cá: kiểm tra dị ứng cá' }] }] } };
+    act(() => { tree = renderer.create(<HomeScheduleTimeline plannedDay={plannedDay as never} occurrences={[]} actor="student" timezone="Asia/Ho_Chi_Minh" date="2027-01-15"
+      now={new Date('2027-01-15T02:00:00Z')} loading={false} error={false} enabled onRetry={jest.fn()} />); });
+    expect(text(tree)).toContain('Cá hấp (1 đĩa nhỏ)');
+    expect(text(tree)).toContain('Có cá: kiểm tra dị ứng cá');
+    expect(text(tree)).toContain('Dinh dưỡng chưa xác minh');
+    expect(text(tree)).toContain('Chưa đặt giờ');
+    expect(text(tree)).not.toContain('0 kcal');
+    expect(text(tree)).not.toContain('12:00');
+  });
+
+  it('does not hide an existing scheduled workout when the backend replaces meals only', () => {
+    const today = getTodayInTimezone('Asia/Ho_Chi_Minh');
+    const occurrence = { occurrenceId: 'kept-workout', status: 'SCHEDULED', plannedStartAt: `${today}T01:00:00Z`, plannedEndAt: `${today}T02:00:00Z`, timezone: 'Asia/Ho_Chi_Minh', planSummary: null, sessionSummary: { name: 'Existing workout' } };
+    (useDiaryMonthSchedule as jest.Mock).mockReturnValue({ ...empty(), data: [occurrence] });
+    (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ data: { version: 1, replacesMonth: false, replacedDays: [String(Number(today.slice(-2)))], replacedWorkoutDays: [],
+      days: { [String(Number(today.slice(-2)))]: { title: '', workoutTime: '', exercises: [], meals: [{ name: 'Lunch', food: 'Rice', time: '', kcal: '' }] } } }, isPending: false, isError: false, refetch: jest.fn() });
+    act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
+    expect(tree.root.findByType(HomeScheduleTimeline).props.occurrences).toEqual([occurrence]);
   });
   it('opens charts in place, leaves missing values unknown, and never enters actual logging from the calendar', () => {
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
@@ -110,10 +154,13 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     expect((mockVersionQueries.mock.calls.at(-1) as any)[0].queries[0].queryKey).toContain('old-version');
     expect(tree.root.findAll(n => typeof n.props.onPress === 'function')).toHaveLength(0);
   });
-  it('labels yesterday across year boundaries and interpolates the clock through measured row positions', () => {
+  it('labels yesterday across year boundaries and inserts the clock before ties and untimed events', () => {
     expect(homeDateLabel('2026-12-31', '2027-01-01')).toBe('Hôm qua · 31/12');
-    expect(timelineClockPosition(600, [{ minute: 480, y: 20 }, { minute: 720, y: 220 }], 400)).toBe(120);
-    expect(timelineClockPosition(1440, [{ minute: 480, y: 20 }, { minute: 720, y: 220 }], 400)).toBe(400);
+    const times = [420, 720, 930, 1080, 1080, null];
+    expect([300, 420, 836, 1080, 1380].map(value => markerIndex(times, value))).toEqual([0, 0, 2, 3, 5]);
+    expect(markerIndex([null], 600)).toBe(0);
+    expect(markerIndex([300], 600)).toBe(1);
+    expect(markerIndex([], 600)).toBe(0);
   });
   it('shows meals and exercises from Cá nhân hóa in one chronological agenda without counting planned calories as intake', () => {
     const today = getTodayInTimezone('Asia/Ho_Chi_Minh');
@@ -134,8 +181,8 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     const plannedDay = { title: '', workoutTime: '', exercises: [], meals: [{ name: 'Bữa trưa', food: 'Cơm gà', time: '12:00', kcal: '' }] };
     act(() => { tree = renderer.create(<HomeScheduleTimeline plannedDay={plannedDay} occurrences={[occurrence] as any} actor="student" enabled date="2026-12-05" timezone="Asia/Ho_Chi_Minh" now={new Date('2026-12-05T03:00:00Z')} loading={false} error={false} onRetry={jest.fn()} />); });
     expect(text(tree).indexOf('Buổi tập đã lên lịch')).toBeLessThan(text(tree).indexOf('Cơm gà'));
-    const rows = tree.root.findAll(node => typeof node.props.testID === 'string' && node.props.testID.startsWith('home-planned-') && typeof node.props.onLayout === 'function');
-    act(() => rows.forEach((row, index) => row.props.onLayout({ nativeEvent: { layout: { y: index * 100 } } })));
+    expect(text(tree).indexOf('Hiện tại')).toBeGreaterThan(text(tree).indexOf('Buổi tập đã lên lịch'));
+    expect(text(tree).indexOf('Hiện tại')).toBeLessThan(text(tree).indexOf('Cơm gà'));
     expect(tree.root.findByProps({ testID: 'home-time-track' })).toBeTruthy();
     expect(text(tree)).toContain('không phải trạng thái hoàn thành');
     act(() => tree.update(<HomeScheduleTimeline plannedDay={plannedDay} occurrences={[occurrence] as any} actor="student" enabled date="2026-12-06" timezone="Asia/Ho_Chi_Minh" now={new Date('2026-12-05T03:00:00Z')} loading={false} error={false} onRetry={jest.fn()} />));

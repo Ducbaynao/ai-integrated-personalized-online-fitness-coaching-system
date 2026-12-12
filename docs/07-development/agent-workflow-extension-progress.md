@@ -1,9 +1,28 @@
 # Theo dõi tiến độ mở rộng agent theo workflow
 
-**Cập nhật:** 11/12/2026 (UTC+7)  
+**Cập nhật ngày 12/12/2026 (UTC+7)**
 **Đặc tả:** [Yêu cầu và thiết kế](../08-ai/agent-workflow-extension-spec.md) · **Roadmap:** [Các mốc triển khai](agent-workflow-extension-roadmap.md) · **Kiểm chứng:** [Nghiệm thu](agent-workflow-extension-acceptance.md).
 
-**Tiến độ triển khai: 28/32 task DONE (kỹ thuật).** Đã khép review kỹ thuật `WF-08`–`WF-23` và hoàn thành triển khai kỹ thuật `WF-27b` (lưu thực đơn tham khảo độc lập: `V90`, `NutritionMealPlanReferencePort`/`Service`/`Controller`, `NutritionMealPlanAcceptHandler`, `ai.workflow.nutrition-meal-plan-save-enabled=false` mặc định, Mobile `WorkflowDraftPreviewSheet` + `MealPlanLibraryScreen` + `/(app)/meal-plan-library`; `10/10` Backend + `17/17` Mobile Jest + `tsc`/`expo lint` 0 errors). Còn lại: `WF-04` (`IN_REVIEW`, chờ quyết định `WF-O01`, `WF-O03`–`O06b`) và `WF-29`–`WF-31` (`IN_PROGRESS`, chờ chạy live eval & UAT thiết bị thật `AT-31`). Tỷ lệ số task không phải tỷ lệ effort hoặc mức sẵn sàng phát hành.
+**28/32 công việc của đợt workflow đã hoàn thành về kỹ thuật.** Chủ dự án xác nhận luồng lưu giáo án đã hoạt động sau cập nhật Backend dev. Phiên 17:54–17:55 ngày 12/12 cho thấy lỗi hiểu thời lượng, nối tiếp hội thoại và sinh giáo án. Ưu tiên [đợt nâng cấp hội thoại đa lượt](agent-conversation-roadmap.md) trước khi kết luận WF-29–31. [14 công việc mới](agent-conversation-progress.md) được theo dõi riêng. Các ghi chép cũ về kho thực đơn riêng, Apply từng phần và chờ đổi Backend chỉ mô tả các phiên trước.
+
+## Bàn giao ngày 12/12/2026
+
+- **Đề xuất và lưu.** Yêu cầu giáo án chung mặc định gồm tập và ăn. Yêu cầu riêng vẫn tạo được từng phần. Bổ sung nội dung vào cùng bản nháp theo phiên bản. Lưu vào một kho, không tự thay lịch.
+- **Chỉnh sửa.** Giáo án tự tạo và AI dùng chung trình sửa. Có thể đổi tên, thêm bài tập, thêm hoặc xóa từng món, sửa khẩu phần và giờ. Khi lưu lần đầu thực đơn cũ, hệ thống giữ UUID và tăng phiên bản. Lưu bản sửa trở lại chi tiết đúng ngày, tạo mới trở lại danh sách. Có thông báo kết quả và thử lại khi kết quả chưa rõ.
+- **Áp dụng.** Người dùng xác nhận ngày bắt đầu và giờ gợi ý nếu cần. `REPLACE_ALL` thay cả lịch tập và bữa ăn dự kiến cá nhân trong khoảng đã chọn, kể cả ngày trống. Giữ ngày ngoài khoảng, dữ liệu đã thực hiện, mục tiêu và quyền huấn luyện. Xem [hợp đồng hiện hành](../08-ai/agent-workflow-extension-contracts.md).
+- **Bằng chứng lưu.** [Thử nghiệm cô lập](../../reports/planner-save-20261212/handoff.md) tái hiện PUT 409 trên JAR cũ khi sửa thực đơn V93. Bản mới trả 200 và giữ cùng ID. [Cập nhật dev V93](../../reports/planner-save-20261212/execution-result.md) xác nhận PUT v1 → v2, thử lại không tạo trùng, GET và PostgreSQL khớp ba món, giờ 08:15 và bài tập. Lần này chỉ kiểm lưu trên tài khoản thử nghiệm, không Apply.
+- **Phạm vi QA.** [Giáo án thống nhất](../../reports/unified-plan-system-20261212/acceptance-matrix.md) có 68/70 ca PASS và [quản lý món](../../reports/planner-food-items-20261212/qa.md) có 29/30 ca PASS theo lớp kiểm thử. Còn kiểm mở lại app (QA-28 và ca 16) và màn hình nhỏ/chữ lớn (QA-70). Hai bộ có phần trùng nhau. [AT-31](agent-workflow-extension-acceptance.md) tiếp tục ghi nhận từng kịch bản.
+
+### Việc tiếp theo theo thứ tự phụ thuộc
+
+| Công việc | Điều kiện hoàn tất |
+|---|---|
+| WF-04 · Quyết định còn mở | Chốt cách hiểu khoảng ngày thiếu mốc, “nửa tháng”, ngày cuối tháng (O01/03/04), lưu mẫu thiếu giờ tập (O06b) và hạn mức, chi phí, ngưỡng đánh giá (O05). Giữ nhánh hỏi lại khi ngày mơ hồ. |
+| WF-29 · UAT và đánh giá | Trên tài khoản thử nghiệm, đi từ chat → sửa cùng bản nháp → lưu → mở lại → Apply xuyên tháng → kiểm Home và lịch. Kiểm tra thêm ảnh bài tập, InBody mờ/cắt, lỗi mạng và đổi tài khoản. Đánh giá model thật với bộ mẫu được phép và ngân sách đã chốt. Đo riêng giáo án kết hợp 7/28 ngày, giới hạn token và các cách diễn đạt khi sửa qua chat. |
+| WF-30 · Vận hành | Đo số lần gọi, token, chi phí, độ trễ và cache trên cùng bộ mẫu. Kiểm thử hết ngân sách, timeout, tắt từng tính năng và quay lại phiên bản trước theo [runbook](wf-30-operations-and-rollback-runbook.md). |
+| WF-31 · Bàn giao | Đối chiếu các ca AT còn thiếu với báo cáo hiện có trước khi chạy bổ sung. Rà lại quyền, xóa tài khoản, retry và ghi đồng thời trên bản phát hành. Ghi phiên bản, kết quả G0–G6 và quyết định phát hành trong [WF-31](wf-31-release-readiness-and-handoff.md). |
+
+Các lượt thử riêng lẻ với model thật chưa đo được chất lượng tổng thể. [Giới hạn đã ghi nhận](../../reports/unified-plan-system-20261212/handoff.md) gồm sửa bằng câu tự nhiên có nhiều buổi, câu thiếu thông tin và sửa qua chat sau khi lưu. Cần kiểm chứng các trường hợp này trước khi mở rộng phạm vi hỗ trợ.
 
 ## UAT hạn chế vận động: thêm mô tả ngoài lựa chọn có sẵn — 11/12/2026
 
@@ -137,7 +156,7 @@ Phụ thuộc là điều kiện bàn giao của task, không phải yêu cầu 
 | WF-01 | Inventory source/contracts/migrations và thay đổi đang có | — | G0 | DONE | — | 07/12/2026 | [Inventory](agent-workflow-extension-inventory.md) (HEAD `4f3f455`; review bằng đối chiếu source, không phải nghiệm thu sản phẩm) |
 | WF-02 | Contract workflow/draft/decision/ownership | WF-01 | G0, AT-01–03, AT-33–38 | DONE | — | 08/12/2026 | [Contracts](../08-ai/agent-workflow-extension-contracts.md) (review kỹ thuật hoàn tất, chưa phê duyệt chủ dự án) |
 | WF-03 | Kho có mốc ngày, compatibility và mapping Apply | WF-01 | G0, AT-18–20 | DONE | — | 08/12/2026 | [Planner Design](../08-ai/agent-workflow-extension-planner-design.md) (review kỹ thuật hoàn tất, chưa phê duyệt chủ dự án) |
-| WF-04 | Decision log và giới hạn scope/budget | WF-01 | G0 | IN_REVIEW | — | 08/12/2026 | [Decisions](agent-workflow-extension-decisions.md) (chờ trả lời `WF-O01`–`WF-O06b`) |
+| WF-04 | Decision log và giới hạn scope/budget | WF-01 | G0 | IN_REVIEW | — | 12/12/2026 | [Quyết định](agent-workflow-extension-decisions.md) còn O01, O03, O04, O05 và phần giờ tập của O06b. |
 | WF-05 | TimeContext server clock và timezone | WF-02 | AT-04 (phần TimeContext) | DONE | — | 08/12/2026 | `AiAgentConversationTimeContextIntegrationTest` PASS trên Docker `pgvector/pgvector:pg18` + Flyway `V84`; `pytest` & `mvnw` unit tests PASS |
 | WF-06 | Parser ngày, range và clarification | WF-05; quyết định liên quan | AT-04–06 PASS; AT-07–08 chờ UI/WF-07 | DONE | — | 08/12/2026 | `AgentDateResolver` (`isSchedulingIntent`, cụm `N ngày từ ngày mai/kia/hôm nay/DD/MM/YYYY`, unconsumed guard), `AgentResolvedPeriod`; `mvnw` 6 test classes & `pytest` 39 passed |
 | WF-07 | Draft/context persistent, revision, resume, erasure | WF-02 | AT-01–03, AT-30 | DONE | — | 08/12/2026 | `V85__ai_workflow_drafts_and_context.sql`, `AiWorkflowDraftService`, `AiWorkflowDraftController`, `AiWorkflowErasureService`, `AiWorkflowMediaReferenceService`, `UserTimePreferencesQuery` (SQL `sendTurn` 39 -> 31), fixture `NO_PROXY` ở `AiAgentCrossLayerHttpE2EIntegrationTest`, nối `TurnView.workflowDraftSummary` (`AiAgentConversationService`) & `AccountErasureService`; `58/58` Maven tests (Docker `pgvector/pgvector:pg18`, `0` lỗi/skip) + `39/39` pytest PASS; xong về mặt kỹ thuật, chờ `WF-08` (command/receipt) & nghiệm thu sản phẩm |
@@ -178,8 +197,8 @@ Các yêu cầu WF-D01–08 đã được ghi tại đặc tả. Bảng này ch�
 | WF-O03 | Ý nghĩa nửa tháng | OPEN | — | WF-06, WF-21 |
 | WF-O04 | Tháng tương đối/ngày cuối tháng | OPEN | — | WF-06, WF-23 |
 | WF-O05 | Budget, giới hạn và ngưỡng chấp nhận | OPEN | — | WF-09, WF-29–30 |
-| WF-O06a | Cho phép Apply `DATED_RANGE` vào tháng tương lai (tách từ `WF-O06`) | OPEN | — | WF-03, WF-14, WF-23–24 |
-| WF-O06b | Cho phép lưu `DATED_RANGE` template chưa gán giờ (tách từ `WF-O06`) | OPEN | — | WF-03, WF-12, WF-14, WF-23 |
+| WF-O06a | Apply giáo án có mốc ngày sang tháng tương lai | DECIDED | Chủ dự án 12/12/2026, chọn ngày bắt đầu và thay toàn bộ kế hoạch cá nhân trong khoảng xác nhận. [Kiểm chứng xuyên tháng](../../reports/planner-meal-times-20261212/execution-result.md). | WF-03, WF-14, WF-23–24 |
+| WF-O06b | Lưu mẫu DATED_RANGE thiếu giờ tập | OPEN | Tách khỏi giờ ăn gợi ý đã có cơ chế xác nhận. | WF-03, WF-12, WF-14, WF-23 |
 
 ## 5. Blocker và rủi ro
 
@@ -306,3 +325,7 @@ Bước tiếp theo:
 - Chạy mới Python: `.venv\Scripts\python.exe -m pytest tests/test_nutrition_meal_plan_proposer.py tests/test_plan_range_generator.py tests/test_agent_loop.py -q` tại `services/ai-service`: **49 passed**, gồm meal-plan `5`, plan-range `6`, agent-loop `38`; 2 deprecation warnings và 1 pytest cache permission warning, không có test failure.
 - Chạy mới backend tại `services/backend`: `.\mvnw.cmd test "-Dtest=NutritionMealPlanServiceTest,AiNutritionMealPlanIntegrationTest,WorkflowNutritionContextBuilderTest,WorkflowNutritionContextIntegrationTest,AgentWorkflowRouterTest,AiWorkflowRouterIntegrationTest,AiWorkflowCommandServiceTest,AiWorkflowCommandIntegrationTest"`: **31 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS** (PostgreSQL Testcontainers `pgvector:pg18`, Flyway `v89`). Chi tiết: `5 + 2 + 4 + 1 + 5 + 2 + 3 + 9` theo thứ tự class trong lệnh. Đây là lượt mới sau sửa lỗi, không cộng dồn với 47/27 của lần trước.
 - Không gọi live model, không migration DB thật, không deploy hoặc Git write. Feature flags/save handler giữ giới hạn hiện có; live eval/UAT và Mobile WF-27 chưa chạy. Working tree đã có nhiều thay đổi từ các WF trước; không loại bỏ hoặc stage các thay đổi đó. `git diff --check` toàn working tree còn báo blank line cuối `services/ai-service/tests/test_agent_loop.py:3030` có sẵn trước lượt sửa này.
+
+## 12/12/2026 · Giáo án cá nhân
+
+Quyết định thay cả hai phần kế hoạch và dùng chung trình sửa đã được triển khai. [Kết quả cập nhật Backend dev](../../reports/planner-save-20261212/execution-result.md) thay thế trạng thái chờ trong báo cáo chuẩn bị.

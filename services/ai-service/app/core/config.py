@@ -12,6 +12,14 @@ class Settings(BaseSettings):
     internal_service_key: str = "dev-ai-internal-key-change-me"
     backend_base_url: str = "http://localhost:8080"
     backend_internal_retrieval_enabled: bool = True
+    semantic_classifier_provider: str = "disabled"
+    semantic_qa_approved: bool = False
+    semantic_qa_model: str = ""
+    semantic_qa_ledger: str = ""
+    semantic_qa_requests: int = 0
+    semantic_qa_budget_micros: int = 0
+    semantic_qa_input_micros_per_million: int = 0
+    semantic_qa_output_micros_per_million: int = 0
     f01_mock_enabled: bool = True
     f01_prompt_version: str = "v1.0"
     f01_rule_version: str = "f01-rule-v1"

@@ -43,6 +43,7 @@ export function PlannerTimeTrigger({
   onClear,
   testID,
   clearTestID,
+  suggestion,
   accessibilityLabel,
 }: {
   label: string;
@@ -51,8 +52,10 @@ export function PlannerTimeTrigger({
   onClear?: () => void;
   testID?: string;
   clearTestID?: string;
+  suggestion?: string;
   accessibilityLabel?: string;
 }) {
+  const display = value || (suggestion ? `Gợi ý ${suggestion}` : 'Chưa chọn giờ');
   return (
     <View style={styles.triggerBlock}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -60,13 +63,13 @@ export function PlannerTimeTrigger({
         <Pressable
           testID={testID}
           accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? `${label}: ${value || 'Chưa chọn giờ'}`}
+          accessibilityLabel={accessibilityLabel ?? `${label}: ${display}`}
           onPress={onPress}
           style={({ pressed }) => [styles.trigger, pressed && styles.triggerPressed]}
         >
           <AppIcon name="history" size={iconSize.small} color={value ? palette.primary : palette.textSecondary} />
           <Text style={[styles.triggerText, !value && styles.placeholderText]}>
-            {value || 'Chưa chọn giờ'}
+            {display}
           </Text>
           <Text style={styles.actionHint}>Chọn giờ</Text>
         </Pressable>

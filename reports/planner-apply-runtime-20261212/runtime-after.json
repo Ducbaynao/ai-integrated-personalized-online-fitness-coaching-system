@@ -1,0 +1,29 @@
+{
+  "backendPid": 23828,
+  "jar": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\runtime-update-20261212\\backend-planner-apply-20261212.jar",
+  "jarSha256": "662fcb06f9d21f2477d3a49ef8731fd3c53fd1e443dff797d789a12a37cfaa24",
+  "health": {
+    "http://127.0.0.1:8080": {
+      "httpStatus": 200,
+      "status": "UP"
+    },
+    "http://192.168.1.9:8080": {
+      "httpStatus": 200,
+      "status": "UP"
+    }
+  },
+  "flyway": {
+    "version": "92",
+    "success": true,
+    "script": "V92__planner_nutrition_selection.sql"
+  },
+  "failedMigrations": 0,
+  "freshBackupArchiveCheck": "PASS",
+  "previousBackupRetained": true,
+  "oldJarRetained": true,
+  "metro": {
+    "httpStatus": 200,
+    "hostUri": "192.168.1.9:8081"
+  },
+  "deviceUat": "NOT RUN"
+}

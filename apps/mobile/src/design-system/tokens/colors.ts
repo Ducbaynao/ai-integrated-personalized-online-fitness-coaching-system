@@ -29,6 +29,11 @@ export const colors = {
   warning: { 100: '#FFF3D6', 600: '#D88800' },
   danger: { 100: '#FFE2E3', 600: '#D9434E', 700: '#B82E38' },
   // GymStar 3.10 dashboard accents; these are not success/warning statuses.
+  personalCalendar: {
+    past: '#E3E4E9', pastText: '#5C606D',
+    pastPlan: '#E7DDDF', pastPlanBorder: '#CEBFC3', pastPlanText: '#80565E',
+    plannedBorder: '#F59AA5',
+  },
   dashboard: {
     weight: '#2F9F96', weightSoft: '#EFFAF6', weightBorder: '#DAEEE6',
     energy: '#EAA361', energyText: '#9C622D', energySoft: '#FFF4E6', energyBorder: '#F1E0CB',

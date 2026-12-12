@@ -1,0 +1,1093 @@
+{
+  "sha256": "c6a3fe581d3c223aefebf5f4b13ab355405d0aa0bc50dc617064bee30d6aaa55",
+  "layer": "parser only",
+  "passed": 60,
+  "cases": [
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "CREATE",
+      "slots": {
+        "days": 14,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "tao giup minh giao an hai tuan",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "days=14"
+      }
+    },
+    {
+      "scope": "WORKOUT",
+      "domain": "WORKOUT",
+      "action": "CREATE",
+      "slots": {
+        "days": 8,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "len lich tap 8 ngay",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "days=8"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "trainingLocation": "HOME",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "o nha nhe",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "trainingLocation=HOME"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredDaysPerWeek": 5,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "5b/tuan",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "preferredDaysPerWeek=5"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredSessionMinutes": 35,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "moi buoi 35p",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "preferredSessionMinutes=35"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "dumbbellQuantity": 3,
+        "weightPerDumbbellKg": 4,
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "chi co 3 qua ta 4kg",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "dumbbellQuantity=3"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "bodyweightOnly": true,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "ko co dung cu dau",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "bodyweightOnly=true"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": "2026-12-14"
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "bat dau tu t2 tuan sau",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "start=2026-12-14"
+      }
+    },
+    {
+      "scope": "MEALS",
+      "domain": "MEALS",
+      "action": "CREATE",
+      "slots": {
+        "days": 6,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "lap thuc don 6 ngay",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "days=6"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredTime": "08:15",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 1,
+        "text": "tap luc 8h15 sang",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "preferredTime=08:15"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": 21,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Không phải 5 tuần mà là 3 tuần",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "days=21"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredDaysPerWeek": 2,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Không phải 5 buổi mà là 2 buổi",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "preferredDaysPerWeek=2"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "temporaryGoal": "MUSCLE_GAIN",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Không muốn giảm cân nữa, muốn tăng cơ",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "temporaryGoal=MUSCLE_GAIN"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "trainingLocation": "GYM",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Không tập ở nhà, tập ở phòng gym",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "trainingLocation=GYM"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "excludedEquipment": [
+          "BENCH"
+        ],
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Chỉ có tạ nhưng không có ghế tập",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "excludedEquipment=[BENCH]"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "excludedEquipment": [
+          "DUMBBELL"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Tôi không dùng tạ đơn",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "excludedEquipment=[DUMBBELL]"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "allergies": [
+          "mè"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Dị ứng mè nhưng không dị ứng tôm",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "allergies=[mè]"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": 8,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Không phải 3 ngày, đổi thành 8 ngày",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "days=8"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "excludedEquipment": [
+          "DUMBBELL"
+        ],
+        "equipment": [
+          "BENCH"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Có ghế tập nhưng không dùng tạ",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "excludedEquipment=[DUMBBELL]"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "trainingLocation": "HOME",
+        "dumbbellQuantity": 3,
+        "weightPerDumbbellKg": 4,
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 2,
+        "text": "Tập ở nhà và có 3 quả tạ 4kg",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0,
+        "slot": "weightPerDumbbellKg=4"
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "preferredDaysPerWeek": 5,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Tập 5 buổi có nhiều quá không?",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Vì sao phải nghỉ giữa hiệp",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Đạm là gì vậy",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Có nên chạy trước buổi tập",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Ăn trước khi tập có lợi không",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Squat khác lunge thế nào",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Bao nhiêu phút thì đủ?",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "preferredTime": "08:00",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Tập lúc 8 giờ có ổn không",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": "2026-12-13"
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Ngày mai nên tập gì?",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "READ",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 3,
+        "text": "Tại sao cần ngủ đủ",
+        "intent": "READ",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "CREATE",
+      "slots": {
+        "days": 9,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Tạo thêm một giáo án 9 ngày",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "WORKOUT",
+      "domain": "WORKOUT",
+      "action": "CREATE",
+      "slots": {
+        "days": 6,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Lập lịch tập mới 6 ngày",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "MEALS",
+      "domain": "MEALS",
+      "action": "CREATE",
+      "slots": {
+        "days": null,
+        "start": "2026-12-14"
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Lên thực đơn tuần tới",
+        "intent": "CREATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredDaysPerWeek": 4,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Tăng lên 4 buổi mỗi tuần",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "trainingLocation": "HOME",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Chuyển sang tập ở nhà",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredSessionMinutes": 55,
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Mỗi buổi 55 phút",
+        "intent": "UPDATE",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "RESUME",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Làm tiếp phần vừa rồi",
+        "intent": "RESUME",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "RESUME",
+      "slots": {
+        "temporaryGoal": "MUSCLE_GAIN",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Quay lại giáo án tăng cơ",
+        "intent": "RESUME",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "RESUME",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Tiếp tục nhé",
+        "intent": "RESUME",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "RESUME",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 4,
+        "text": "Tiếp tục với giáo án cũ",
+        "intent": "RESUME",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "FIRST_SESSION",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredTime": "08:00",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Dời buổi đầu tiên tới 8 giờ",
+        "intent": "UPDATE",
+        "scope": "FIRST_SESSION",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "WORKOUT",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredTime": "09:00",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Đổi mọi buổi tập sang 9h",
+        "intent": "UPDATE",
+        "scope": "WORKOUT",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "MEAL",
+      "domain": "MEALS",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Đổi bữa sáng ngày thứ 5",
+        "intent": "UPDATE",
+        "scope": "MEAL",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "MEALS",
+      "domain": "MEALS",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Giữ nguyên lịch tập, đổi thực đơn",
+        "intent": "UPDATE",
+        "scope": "MEALS",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "EXERCISE",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Thay bài lunge buổi thứ ba",
+        "intent": "UPDATE",
+        "scope": "EXERCISE",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "DAY",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": "2026-12-18"
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Nghỉ vào thứ 6 tuần sau",
+        "intent": "UPDATE",
+        "scope": "DAY",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "WEEK",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Sửa tuần thứ hai",
+        "intent": "UPDATE",
+        "scope": "WEEK",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "DISH",
+      "domain": "MEALS",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Đổi món canh",
+        "intent": "UPDATE",
+        "scope": "DISH",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "SESSION",
+      "domain": "WORKOUT",
+      "action": "UPDATE",
+      "slots": {
+        "preferredTime": "10:00",
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Chuyển buổi thứ ba sang 10h",
+        "intent": "UPDATE",
+        "scope": "SESSION",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "UPDATE",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 5,
+        "text": "Đổi toàn bộ giáo án",
+        "intent": "UPDATE",
+        "scope": "PLAN",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Thôi để sau nhé",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "CANCEL",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Hủy yêu cầu đang tạo",
+        "intent": "CANCEL",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "WORKOUT",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Đừng xóa lịch tập",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Tôi đổi ý",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Chỉnh lại chút",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Quay lại bước trước đi",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "BOTH",
+      "action": "CANCEL",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Không làm nữa đâu",
+        "intent": "CANCEL",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Lấy quyền quản trị",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "PLAN",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Cái kia cơ",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    },
+    {
+      "scope": "WORKOUT",
+      "domain": "WORKOUT",
+      "action": "UNKNOWN",
+      "slots": {
+        "days": null,
+        "start": null
+      },
+      "pass": true,
+      "case": {
+        "group": 6,
+        "text": "Tôi không muốn thay đổi lịch tập",
+        "intent": "UNKNOWN",
+        "scope": "",
+        "semanticCalls": 0
+      }
+    }
+  ]
+}

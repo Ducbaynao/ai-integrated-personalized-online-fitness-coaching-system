@@ -74,7 +74,7 @@ def test_time_context_rejects_invalid_timezone_and_inconsistent_fields() -> None
     with pytest.raises(ValidationError):
         TimeContext(
             # Intentionally invalid: TimeContext must reject a naive instant.
-            serverNow=datetime(2026, 12, 7, 16, 30, 0),
+            serverNow=instant.replace(tzinfo=None),
             timezone="Asia/Ho_Chi_Minh",
             localToday=date(2026, 12, 7),
             frozenAt=instant,

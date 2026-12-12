@@ -437,7 +437,8 @@ describe('WF-13 WorkflowDraftPreviewSheet & Chatbot integration', () => {
       rejectFirst(new Error('Network timeout'));
       await Promise.resolve();
     });
-    expect(allText(tree)).toContain('Network timeout');
+    expect(allText(tree)).toContain('Lỗi kết nối. Bạn có thể bấm thử lại.');
+    expect(allText(tree)).not.toContain('Network timeout');
     expect(allText(tree)).not.toContain('Đã lưu');
 
     // Retry sends identical commandKey and expectedRevision

@@ -1,7 +1,9 @@
 # Gói quyết định, Phạm vi bản đầu và Readiness (WF-04)
 
 **Ngày:** 08/12/2026 (UTC+7) · **Task:** WF-04 (Milestone WF-M0)  
-**Trạng thái:** `IN_REVIEW` (chờ chủ dự án xem xét và trả lời các câu hỏi `OPEN`; chưa tự chốt quyết định hay mở triển khai code).  
+**Rà soát ngày 12/12/2026 · IN_REVIEW.** [Nhật ký quyết định hiện hành](agent-workflow-extension-progress.md) thay thế trạng thái lịch sử ngày 08/12 bên dưới. WF-O02 đã chốt L2. WF-O06a đã chốt chọn ngày bắt đầu, hỗ trợ tháng tương lai. Chủ dự án chọn giáo án chung mặc định gồm tập và ăn, bổ sung trên cùng bản nháp, Apply thay cả hai phần kế hoạch cá nhân trong phạm vi xác nhận, kể cả ngày trống. [Hợp đồng](../08-ai/agent-workflow-extension-contracts.md) áp dụng cả với giáo án cũ.
+
+Còn O01, O03, O04, O05 và O06b về giờ tập. Mục 6 dưới đây là bộ câu hỏi ban đầu.
 **Tài liệu liên quan:** [Đặc tả](../08-ai/agent-workflow-extension-spec.md) · [Hợp đồng WF-02](../08-ai/agent-workflow-extension-contracts.md) · [Thiết kế kho WF-03](../08-ai/agent-workflow-extension-planner-design.md) · [Inventory WF-01](agent-workflow-extension-inventory.md) · [Roadmap](agent-workflow-extension-roadmap.md) · [Tiến độ](agent-workflow-extension-progress.md) · [Nghiệm thu](agent-workflow-extension-acceptance.md)
 
 ---
@@ -93,7 +95,7 @@
 1. **`WF-O01`:** Khi người dùng nói *"10 ngày"* hoặc *"1 tháng"* mà không nêu tháng bắt đầu, hệ thống nên **hỏi lại để người dùng chọn** (khuyến nghị), hay mặc định tháng hiện tại / tháng sau?
 2. **`WF-O03`:** *"Nửa tháng"* được tính là **15 ngày liên tiếp** (khuyến nghị) hay nửa đầu/nửa sau tháng lịch?
 3. **`WF-O04`:** *"1 tháng từ ngày 31"* ở tháng thiếu ngày sẽ **kết thúc vào ngày cuối tháng sau** (khuyến nghị) hay cố định 30 ngày?
-4. **`WF-O06a`:** Có đồng ý cho giáo án `DATED_RANGE` được **Apply sang tháng tương lai** (trong khi mẫu cũ 30 ngày vẫn giữ nguyên chỉ tháng hiện tại) không?
+4. **`WF-O06a` đã chốt.** Cho phép chọn ngày bắt đầu trong tương lai.
 5. **`WF-O06b`:** Có đồng ý cho **lưu giáo án `DATED_RANGE` vào kho khi chưa gán giờ tập**, và chỉ yêu cầu bổ sung giờ khi bấm Apply không?
-6. **`WF-O02`:** Phần dinh dưỡng trong bản đầu chỉ **gợi ý theo Target hiện có** (khuyến nghị), có kèm thực đơn từng ngày không, hay bao gồm cả sinh Target mới?
+6. **`WF-O02` đã chốt L2.** Dùng mục tiêu hiện có và đề xuất thực đơn theo ngày.
 7. **`WF-O05`:** Xác nhận ngân sách thử nghiệm model thật (Live Eval) và ngưỡng chấp nhận trước khi bước vào `WF-29`/`WF-30`.

@@ -14,11 +14,12 @@ export type PlannerSessionValue = {
   setRelationshipId: React.Dispatch<React.SetStateAction<string | null>>;
   subject: string;
   setSubject: React.Dispatch<React.SetStateAction<string>>;
+  appliedAt?: number;
   selectedDay: string | null;
   setSelectedDay: React.Dispatch<React.SetStateAction<string | null>>;
   editing: boolean;
   setEditing: React.Dispatch<React.SetStateAction<boolean>>;
-  applyCompleted: (month: string, affectedMonths?: string[]) => void;
+  applyCompleted: (month: string, affectedMonths?: string[], appliedStartDate?: string) => void;
 };
 
 const PlannerSessionContext = createContext<PlannerSessionValue | null>(null);
@@ -36,6 +37,12 @@ export function PlannerSessionProvider({ children }: { children: React.ReactNode
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
 
+  const [appliedAt, setAppliedAt] = useState(0);
+  React.useEffect(() => {
+    if (!appliedAt) return;
+    const timer = setTimeout(() => setAppliedAt(0), 2600);
+    return () => clearTimeout(timer);
+  }, [appliedAt]);
   const applyCompleted = useCallback((month: string, affectedMonths?: string[]) => {
     const prefixes = (affectedMonths && affectedMonths.length ? affectedMonths : [month]).map(item => `${item}-`);
     setDrafts((previous) =>
@@ -48,6 +55,7 @@ export function PlannerSessionProvider({ children }: { children: React.ReactNode
     );
     setBrowse({ year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) - 1 });
     setSelectedDay(null);
+    setAppliedAt(Date.now());
     setEditing(false);
   }, []);
 
@@ -61,13 +69,13 @@ export function PlannerSessionProvider({ children }: { children: React.ReactNode
       setRelationshipId,
       subject,
       setSubject,
-      selectedDay,
+      selectedDay, appliedAt,
       setSelectedDay,
       editing,
       setEditing,
       applyCompleted,
     }),
-    [drafts, browse, relationshipId, subject, selectedDay, editing, applyCompleted]
+    [drafts, browse, relationshipId, subject, selectedDay, appliedAt, editing, applyCompleted]
   );
 
   return <PlannerSessionContext.Provider value={value}>{children}</PlannerSessionContext.Provider>;

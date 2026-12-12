@@ -1,3 +1,4 @@
+import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React from 'react';
 import { Text } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
@@ -219,7 +220,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     expect(tree.root.findByProps({ testID: `inline-save-draft-${base.draftId}` }).props.disabled).toBe(true);
     expect(allText(tree)).toContain('hạn chế vận động bạn đã khai báo');
     expect(mockedAiApi.decideWorkflowDraft).not.toHaveBeenCalled();
-    const ready = { ...blocked, status: 'DRAFT_READY' as const, missingData: [], payload: { ...blocked.payload, validationStatus: 'PASSED', wf22ValidationPending: false } };
+    const ready = { ...blocked, status: 'DRAFT_READY' as const, missingData: [], payload: { ...blocked.payload, limitations: ['Sau thời gian gián đoạn, hãy tập làm quen lại, không dùng ngay mức tạ cũ.'], validationStatus: 'PASSED', wf22ValidationPending: false } };
     mockedAiApi.clarifyWorkflowDraft.mockResolvedValueOnce({ ...ready, revision: 3, operationType: 'CLARIFY',
       operationStatus: 'REVALIDATED', domainResult: null, aiRunId: null, message: 'Reviewed' });
     await act(async () => { tree.root.findByProps({ testID: 'range-review-reference' }).props.onPress(); });
@@ -229,6 +230,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       }),
     }));
     expect(tree.root.findByProps({ testID: `inline-save-draft-${base.draftId}` }).props.disabled).toBe(false);
+    expect(allText(tree)).toContain('không dùng ngay mức tạ cũ');
     expect(rangeDraftMessage(ready)).toContain('sẵn sàng');
     const staleTurn = { resultType: 'CLARIFICATION_REQUIRED', clarificationQuestion: 'Bạn có thiết bị tập nào?', status: 'SUCCEEDED' };
     expect(turnPresentation(staleTurn as never, blocked).body).not.toContain('thiết bị');
@@ -623,6 +625,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     expect(savedEx.parameterSources).toEqual({ sets: 'RECENT_HISTORY', load: 'GUIDANCE_ONLY' });
     expect(mockedPlannerApi.apply).not.toHaveBeenCalled();
 
+    expect(allText(tree)).toContain('Nghỉ 105 giây');
+    await act(async () => { tree.root.findByProps({ accessibilityLabel: 'Quay lại kho' }).props.onPress(); });
     // Reopen updated template and confirm changes persisted
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án đẩy kéo đã sửa' }).props.onPress();
@@ -912,6 +916,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
     });
 
+    await act(async () => { tree.root.findByProps({ label: 'Hủy' }).props.onPress(); });
+    expect(tree.root.findByProps({ testID: 'planner-dated-day-2028-03-02' })).toBeTruthy();
     // 2) Non-leap Feb 28 & Jan 31 template: Feb has no day 29
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Quay lại kho' }).props.onPress();
@@ -942,6 +948,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
     });
 
+    await act(async () => { tree.root.findByProps({ label: 'Hủy' }).props.onPress(); });
+    expect(allText(tree)).toContain('Plank');
     // 3) LEGACY_30_DAY keeps relative 1..30 grid (no DatedRangeCalendar month label)
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Quay lại kho' }).props.onPress();
@@ -1129,7 +1137,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
         timezone: 'Asia/Ho_Chi_Minh',
       }),
     );
-    expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12', '2027-01']);
+    expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12', '2027-01'], '2026-12-25');
     expect(tree.root.findAllByProps({ testID: 'template-applied-tpl-a' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'template-applied-tpl-b' })).toBeTruthy();
 
@@ -1139,7 +1147,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     qc.clear();
   });
 
-  it('supports FROM_TODAY apply preview and confirmation for mid-month DATED_RANGE templates and blocks expired templates', async () => {
+  it('rebases saved DATED_RANGE templates onto the chosen start date, including expired templates', async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplMidMonth = {
       id: 'tpl-mid-month',
@@ -1229,17 +1237,17 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await flush(30);
 
     // Expired template is disabled with clear reason; mid-month template is enabled
-    expect(tree.root.findByProps({ testID: 'template-apply-tpl-expired' }).props.disabled).toBe(true);
-    expect(tree.root.findByProps({ testID: 'template-apply-reason-tpl-expired' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'template-apply-tpl-expired' }).props.disabled).toBe(false);
+    expect(tree.root.findAllByProps({ testID: 'template-apply-reason-tpl-expired' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'template-apply-tpl-mid-month' }).props.disabled).toBe(false);
 
     // Press Áp dụng -> confirmation sheet shows FROM_TODAY mode & preserved past range
     await act(async () => {
       tree.root.findByProps({ testID: 'template-apply-tpl-mid-month' }).props.onPress();
     });
-    expect(tree.root.findByProps({ testID: 'planner-apply-confirm-mode' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'planner-apply-confirm-preserved-past' })).toBeTruthy();
-    expect(allText(tree)).toContain('Áp dụng từ hôm nay đến hết giáo án');
+    await flush(20);
+    expect(tree.root.findByProps({ testID: 'planner-apply-confirm-scope' })).toBeTruthy();
+    expect(allText(tree)).toContain('Thay toàn bộ lịch tập và ăn');
 
     // Confirm apply -> sends scopeMode: 'FROM_TODAY'
     await act(async () => {
@@ -1250,11 +1258,11 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       'tpl-mid-month',
       expect.objectContaining({
         templateVersion: 2,
-        scopeMode: 'FROM_TODAY',
+        scopeMode: 'REPLACE_ALL', startDate: getTodayInTimezone('Asia/Ho_Chi_Minh'), replaceConfirmed: true,
         expectedMonthVersions: { '2026-12': 4 },
       }),
     );
-    expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12']);
+    expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12'], '2026-12-10');
 
     await act(async () => {
       tree.unmount();

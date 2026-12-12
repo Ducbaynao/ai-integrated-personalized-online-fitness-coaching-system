@@ -82,7 +82,8 @@ export function buildMonthDayBuckets(
   monthIndexZeroBased: number,
   occurrences: readonly PlannedWorkoutOccurrence[],
   executions: readonly WorkoutExecutionSummary[],
-  fallbackTimezone: string
+  fallbackTimezone: string,
+  useViewerDate = false
 ): Record<string, CalendarDayBucket> {
   const buckets: Record<string, CalendarDayBucket> = {};
   const daysInMonth = new Date(year, monthIndexZeroBased + 1, 0).getDate();
@@ -100,7 +101,7 @@ export function buildMonthDayBuckets(
 
   for (const occ of occurrences) {
     if (!isActivePlannedStatus(occ.status)) continue;
-    const key =
+    const key = useViewerDate ? toLocalDateKey(occ.plannedStartAt, null, fallbackTimezone) :
       occ.localStart && /^\d{4}-\d{2}-\d{2}/.test(occ.localStart)
         ? occ.localStart.slice(0, 10)
         : toLocalDateKey(occ.plannedStartAt, occ.timezone, fallbackTimezone);

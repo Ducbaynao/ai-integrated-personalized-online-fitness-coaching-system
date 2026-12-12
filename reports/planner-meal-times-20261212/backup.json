@@ -1,0 +1,22 @@
+{
+  "archive": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\meal-time-update-20261212\\digital_fitness-before-v93.dump",
+  "sha256": "711ab4df2a65feba7b514c5e9e650490d01d7e878b4375d38e9e4678d63ac7f8",
+  "bytes": 2390635,
+  "archiveListCheck": 0,
+  "createdAtUtc": "2026-12-11T22:39:39.039610+00:00",
+  "devMigration": false,
+  "restoreRehearsal": "PASS",
+  "restoreExitCode": 0,
+  "cloneSqlRehearsal": "PASS",
+  "baselineMetadata": {
+    "flywayVersion": "92",
+    "nutritionReferences": 3,
+    "calendarRevisions": 29
+  },
+  "afterCloneSql": {
+    "nutritionReferences": 3,
+    "calendarRevisions": 29,
+    "nutritionSelectionColumn": true,
+    "workoutProjectionColumn": true
+  }
+}

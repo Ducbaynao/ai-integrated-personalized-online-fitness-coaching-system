@@ -643,6 +643,11 @@ class OpenAiAgentModelAdapter:
 
         choice = data["choices"][0]["message"]
         if choice.get("refusal"):
+            logger.info(
+                "stage=agent_final category=RULE_BLOCKED reason=PROVIDER_REFUSAL correlationId=%s attempts=%s",
+                request.binding.correlationId,
+                attempts_made,
+            )
             return AgentDecision(
                 kind="FINAL", result_type="BLOCKED", reason_code="RULE_BLOCKED",
                 input_tokens=input_tokens, output_tokens=output_tokens, total_tokens=total_tokens,
@@ -684,6 +689,11 @@ class OpenAiAgentModelAdapter:
                 attempts=attempts_made, is_provider_call=True, tokens_known=tokens_known,
             )
         if res_type == "BLOCKED":
+            logger.info(
+                "stage=agent_final category=RULE_BLOCKED reason=STRUCTURED_BLOCKED correlationId=%s attempts=%s",
+                request.binding.correlationId,
+                attempts_made,
+            )
             return AgentDecision(
                 kind="FINAL",
                 result_type="BLOCKED",

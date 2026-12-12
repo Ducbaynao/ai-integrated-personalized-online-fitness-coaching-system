@@ -156,12 +156,16 @@ class AgentDateResolverTest {
         assertEquals(AgentResolvedPeriod.Status.RESOLVED, tenFromExplicit.status());
         assertEquals(10, tenFromExplicit.totalDays());
 
-        // Unsupported compound expressions must NOT silently drop duration and return 1 day
+        // A weekday anchor must not replace the duration. Conflicting anchors still require clarification.
         var twoWeeksFromTomorrow = resolver.resolve("Lên giáo án 2 tuần từ ngày mai", tc);
-        assertEquals(AgentResolvedPeriod.Status.NEEDS_CLARIFICATION, twoWeeksFromTomorrow.status());
+        assertEquals(14, twoWeeksFromTomorrow.totalDays());
+        assertEquals(LocalDate.of(2026,12,8),twoWeeksFromTomorrow.startDate());
 
         var tenDaysFromWeekday = resolver.resolve("10 ngày từ thứ Sáu tuần sau", tc);
-        assertEquals(AgentResolvedPeriod.Status.NEEDS_CLARIFICATION, tenDaysFromWeekday.status());
+        assertEquals(10,tenDaysFromWeekday.totalDays());
+        assertEquals(LocalDate.of(2026,12,18),tenDaysFromWeekday.startDate());
+        assertEquals(AgentResolvedPeriod.Status.NEEDS_CLARIFICATION,
+                resolver.resolve("2 tuần từ ngày mai hoặc 15/12/2026",tc).status());
     }
 
     @Test

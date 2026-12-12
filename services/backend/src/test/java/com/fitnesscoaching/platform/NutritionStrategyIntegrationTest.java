@@ -460,7 +460,7 @@ class NutritionStrategyIntegrationTest {
     @org.springframework.transaction.annotation.Transactional
     void migratedGoalTypesAreAvailableWithoutSeedAndRespectLocalConfiguration() throws Exception {
         String migration = new org.springframework.core.io.ClassPathResource(
-                "db/migration/V92__nutrition_goal_type_reference.sql").getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+                "db/migration/V94__nutrition_goal_type_reference.sql").getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(jdbc.queryForList("SELECT code FROM fitness.nutrition_goal_types", String.class))
                 .containsExactlyInAnyOrder("GENERAL_HEALTH", "CALORIC_DEFICIT", "CALORIC_SURPLUS",
                         "MAINTENANCE", "PERFORMANCE_SUPPORT", "SUPPORT_MUSCLE_GAIN");

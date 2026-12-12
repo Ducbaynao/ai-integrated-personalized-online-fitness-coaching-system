@@ -1,0 +1,7 @@
+# Kiểm chứng HTTP M4.2A
+
+AiPlanRangeAcceptIntegrationTest.fastApiTransport, Spring RANDOM_PORT, JWT, PostgreSQL Testcontainers và FastAPI app.main qua Uvicorn tại 127.0.0.1. Test khởi chạy tests/test_intent_qa.py bằng Python venv, đọc cổng ngẫu nhiên từ stdout, truyền -Dqa.intent.port và -Dai.workflow.semantic-classifier-enabled=true. Tắt tiến trình con trong finally. Khóa tổng hợp. Fake transport HTTPX được gắn ở constructor adapter. Không mock classifier. Retrieval kiến thức dùng đoạn Squat tổng hợp để kiểm kết quả cuối.
+
+[Trace](wire-counts.txt) ghi số cộng dồn. Câu rõ không sinh request provider. Câu fallback hợp lệ trả kiến thức, một lượt FastAPI, một provider. simulated, disabled, sai khóa, quota 0 không gọi provider. UNKNOWN, confidence thấp, evidence sai, JSON sai, UPDATE, 429, 503 và timeout mỗi trường hợp một request. Thu hồi tài khoản lúc transport bị giữ bằng asyncio.Event, nhả sau khi cập nhật PostgreSQL. Kết quả FAILED, không answer, không citations, không gọi retrieval. Tổng 14 nội bộ và 10 provider, không tạo draft. Không có kết nối OpenAI thật.
+
+Kiểm riêng ở Spring SemanticClassifierIntegrationTest cho cờ tắt, deadline 0. semanticRevocation kiểm thu hồi tại latch HTTP. httpE kiểm hủy và kết quả muộn trên generator. FastAPI test_boundary kiểm oversize và sai khóa trước transport, quota, schema, usage và khóa sau lỗi. Test Python hủy task giữ nguyên khóa quota. Chưa có thao tác hủy classifier từ client xuyên cả hai service. Không suy các kiểm thử riêng thành 20 ca xuyên tầng.

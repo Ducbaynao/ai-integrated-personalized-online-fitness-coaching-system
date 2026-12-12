@@ -13,7 +13,7 @@ export function GymStarSheet({ title, onClose, headerAction, children, maxWidth 
     <SafeAreaView style={styles.overlay}>
       <Pressable testID="gymstar-sheet-backdrop" accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" onPress={onClose} style={StyleSheet.absoluteFill} />
       <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={[styles.sheet, { maxWidth }]}>
-        <View style={styles.head}><Text accessibilityRole="header" style={styles.title}>{title}</Text>
+        <View style={styles.head}><Text numberOfLines={2} accessibilityRole="header" style={styles.title}>{title}</Text>
           {headerAction}
           <Pressable testID="gymstar-sheet-close" accessibilityRole="button" accessibilityLabel={`Đóng ${title}`} onPress={onClose} style={styles.close}>
             <AppIcon name="close" color={colors.neutral[700]} size={22} />
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   keyboard: { flex: 1 },
   overlay: { flex: 1, backgroundColor: '#25203880', justifyContent: 'center', alignItems: 'center', padding: 12 },
   sheet: { width: '100%', maxWidth: 420, maxHeight: '90%', borderRadius: 26, overflow: 'hidden', backgroundColor: colors.neutral[0] },
-  head: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: colors.neutral[200] },
+  head: { flexWrap: 'wrap', padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: colors.neutral[200] },
   title: { ...typography.h2, color: colors.neutral[900], flex: 1 },
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.neutral[50], alignItems: 'center', justifyContent: 'center' },
   body: { padding: 12, gap: 16 },

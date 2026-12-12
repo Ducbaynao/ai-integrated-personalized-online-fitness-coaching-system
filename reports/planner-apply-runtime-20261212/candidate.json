@@ -1,0 +1,10 @@
+{
+  "jar": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\runtime-update-20261212\\backend-planner-apply-20261212.jar",
+  "sha256": "662fcb06f9d21f2477d3a49ef8731fd3c53fd1e443dff797d789a12a37cfaa24",
+  "bytes": 82050719,
+  "nutritionRoute": true,
+  "rangeRoute": true,
+  "migration": "BOOT-INF/classes/db/migration/V92__planner_nutrition_selection.sql",
+  "migrationSha256": "ccc0215493649c7e550ccfe3abfb78ad5e8c0963163d3e9fc0f09df9a47833e2",
+  "migrationMatchesSource": true
+}

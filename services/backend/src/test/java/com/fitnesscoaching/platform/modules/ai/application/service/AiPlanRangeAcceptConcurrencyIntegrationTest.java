@@ -246,7 +246,7 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
         UUID student = seedStudent();
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF24 Concurrency " + prefix);
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, prefix + "-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai", null, prefix + "-turn-1");
         UUID draftId = turn.workflowDraftSummary().draftId();
 
         var genResp = workflowCommandService.clarifyDraft(student, draftId,
@@ -650,7 +650,7 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
 
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF24 Prod Sched");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, "case-c-prod-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai", null, "case-c-prod-turn-1");
         UUID draftId = turn.workflowDraftSummary().draftId();
         var genResp = workflowCommandService.clarifyDraft(student, draftId,
                 new ClarifyWorkflowDraftRequest(1, "case-c-prod-gen-1", "PROVIDE_RANGE_PREFERENCES",

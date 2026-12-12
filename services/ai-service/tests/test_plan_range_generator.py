@@ -298,6 +298,19 @@ def test_openai_refusal_empty_partial_usage_and_extra_authority_keys_fail_closed
         budget=PlanRangeBudgetInput(maxModelCalls=1, maxCompletionTokensBudget=2500, remainingRetries=1, remainingDeadlineMs=10000),
     )
 
+    for finish, expected in (("length", "WF_PROVIDER_OUTPUT_TRUNCATED"), ("stop", "WF_PROVIDER_INVALID_OUTPUT")):
+        malformed = MagicMock(status_code=200)
+        malformed.json.return_value = {
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+            "choices": [{"finish_reason": finish, "message": {"content": "{"}}],
+        }
+        with patch("app.services.plan_range_generator.httpx.Client") as client:
+            client.return_value.__enter__.return_value.post.return_value = malformed
+            failure = gen.generate(req)
+        assert failure.status == "PROVIDER_ERROR"
+        assert failure.errorCode == expected
+        assert failure.days == []
+
     # Refusal -> PROVIDER_ERROR (WF_PROVIDER_REFUSAL), 0 fallback
     resp_refusal = MagicMock(status_code=200)
     resp_refusal.json.return_value = {

@@ -1,0 +1,51 @@
+{
+  "baseline": "39f92a0",
+  "backend": {
+    "tests": 66,
+    "failures": 0,
+    "errors": 0,
+    "exitCode": 0,
+    "log": "D:/Projects/planner-final-backend.log",
+    "database": "PostgreSQL 18 pgvector Testcontainers only",
+    "timezone": "UTC"
+  },
+  "mobile": {
+    "priorAttemptWithNavigationTimeout": {
+      "suites": 205,
+      "passedSuites": 204,
+      "tests": 1973,
+      "passedTests": 1972,
+      "failures": 1,
+      "failure": "plannerLibraryNavigation: exceeded existing 5000 ms timeout",
+      "log": "D:/Projects/planner-mobile-navigation-timeout.log"
+    },
+    "isolatedNavigationRerun": {
+      "exitCode": 0,
+      "log": "D:/Projects/planner-final-navigation.log"
+    },
+    "finalFullRerun": {
+      "suites": 205,
+      "tests": 1973,
+      "failures": 0,
+      "exitCode": 0,
+      "seconds": 98.597,
+      "log": "D:/Projects/planner-final-mobile-full.log",
+      "note": "Completed in background after turn interruption; log and result JSON subsequently read using escalated execution because ordinary sandbox process creation failed. No timeout or assertion was changed."
+    },
+    "transportTests": { "tests": 3, "failures": 0, "log": "D:/Projects/planner-api-tests.log" },
+    "priorFullRunBeforeTransportTests": { "suites": 204, "tests": 1970, "failures": 0 },
+    "lintAndTypecheck": {
+      "lintExitCode": 0,
+      "lintErrors": 0,
+      "lintWarnings": 31,
+      "typecheckExitCode": 0,
+      "logs": ["D:/Projects/planner-final-lint.log", "D:/Projects/planner-final-typecheck.log"]
+    }
+  },
+  "openapi": "Validation passed after adding both new routes.",
+  "deviceUat": "NOT RUN",
+  "browserVisual": "NOT RUN",
+  "devMigration": "NOT RUN",
+  "devRestart": "NOT RUN",
+  "gitWrite": "NOT PERFORMED"
+}

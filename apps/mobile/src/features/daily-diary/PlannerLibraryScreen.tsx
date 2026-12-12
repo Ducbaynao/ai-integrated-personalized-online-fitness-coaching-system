@@ -19,8 +19,8 @@ export function PlannerLibraryScreen() {
   const session = usePlannerSession();
 
   const controller = usePlannerLibrary({
-    onApplied: (month, affectedMonths) => {
-      session?.applyCompleted(month, affectedMonths);
+    onApplied: (month, affectedMonths, appliedStartDate) => {
+      session?.applyCompleted(month, affectedMonths, appliedStartDate);
       screenBack(router, PERSONALIZE_ROUTE);
     },
   });
@@ -28,27 +28,27 @@ export function PlannerLibraryScreen() {
   const [dragging, setDragging] = useState(false);
   const cancelDragRef = useRef<(() => void) | null>(null);
 
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (controller.savedNotice && !controller.detail) scroll.current?.scrollTo?.({ y: 0, animated: false });
+  }, [controller.savedNotice, controller.detail]);
   const hasDetail = Boolean(controller.detail);
   const hasDayEditor = Boolean(controller.editorProps);
-  const { backToList, closeDayEditor, isScopeLive } = controller;
+  const { back, isScopeLive } = controller;
 
   const handleBack = useCallback(() => {
     if (dragging) {
       cancelDragRef.current?.();
       return;
     }
-    if (hasDayEditor) {
-      closeDayEditor();
-      return;
-    }
-    if (hasDetail) {
-      backToList();
+    if (hasDetail || controller.applyConfirm) {
+      back();
       return;
     }
     screenBack(router, PERSONALIZE_ROUTE);
-  }, [dragging, hasDayEditor, hasDetail, closeDayEditor, backToList, router]);
+  }, [dragging, hasDetail, controller.applyConfirm, back, router]);
 
-  usePreventRemove(hasDetail || dragging, ({ repeat }) => {
+  usePreventRemove(hasDetail || Boolean(controller.applyConfirm) || dragging, ({ repeat }) => {
     if (dragging) {
       cancelDragRef.current?.();
       return;
@@ -67,12 +67,12 @@ export function PlannerLibraryScreen() {
         cancelDragRef.current?.();
         return true;
       }
-      if (hasDayEditor || router.canGoBack?.()) return false;
+      if (hasDayEditor || (!hasDetail && router.canGoBack?.())) return false;
       handleBack();
       return true;
     });
     return () => subscription?.remove?.();
-  }, [dragging, hasDayEditor, handleBack, router]);
+  }, [dragging, hasDayEditor, hasDetail, handleBack, router]);
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
@@ -90,6 +90,7 @@ export function PlannerLibraryScreen() {
         {dragging ? <View testID="planner-library-header-shade" pointerEvents="none" style={styles.headerShade} /> : null}
       </View>
       <ScrollView
+        ref={scroll}
         testID="planner-library-screen"
         scrollEnabled={!dragging}
         style={styles.scrollView}

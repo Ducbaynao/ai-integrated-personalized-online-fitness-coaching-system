@@ -981,6 +981,11 @@ public class NutritionMealPlanService {
                         "fatG", round2(mealFat)
                 ) : null);
                 mealOut.put("items", materializedItems);
+                if (!checkForbiddenProviderKeys) {
+                    for (String key : List.of("mealId", "time", "suggestedTime", "timeStatus")) {
+                        if (mMap.get(key) instanceof String value) mealOut.put(key, value);
+                    }
+                }
                 materializedMeals.add(mealOut);
 
                 if (mealTotalsComplete) {
@@ -1030,12 +1035,22 @@ public class NutritionMealPlanService {
                     "fatG", round2(dayFat)
             ) : null);
             dayOut.put("targetComparison", targetComparison);
-            dayOut.put("meals", materializedMeals);
+            dayOut.put("meals", com.fitnesscoaching.platform.modules.nutrition.MealTimeSuggestions.suggest(
+                    materializedMeals, envelope.dietaryProfile().dietaryPreferences(),
+                    (int) java.time.temporal.ChronoUnit.DAYS.between(period.startDate(), parsedDate) + 1));
             dayOut.put("notes", str(dMap.get("notes")));
             daysByIsoDate.put(isoDate, dayOut);
         }
 
         if (daysByIsoDate.size() != expectedDates.size()) {
+            // Keep only materialized days for a bounded repair. This result is never acceptable.
+            if (!daysByIsoDate.isEmpty() && unresolvedItems.isEmpty()
+                    && findings.stream().noneMatch(f -> Set.of("BLOCKER", "ACTION_REQUIRED").contains(String.valueOf(f.get("severity"))))) {
+                return new MealPlanOutcome("VALIDATION_FAILED", "NOT_VALIDATED", false, false,
+                        "WF_MEAL_PLAN_INCOMPLETE_RANGE", "Thiếu một ngày thực đơn.", providerSource, model, promptVersion,
+                        daysByIsoDate, null, List.of(), List.of(), List.of(), List.of(), List.of(), findings, unresolvedItems,
+                        modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete);
+            }
             return failValidation("WF_MEAL_PLAN_INCOMPLETE_RANGE",
                     "Meal plan did not cover all dates in requested range (" + daysByIsoDate.size() + "/" + expectedDates.size() + ").",
                     providerSource, model, promptVersion, modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete);

@@ -1172,6 +1172,7 @@ describe('ChatGiHiHi presentation helpers', () => {
     });
     const apiMutable = api as unknown as Record<string, unknown>;
     apiMutable.getWorkflowCapabilities = mockGetCapabilities;
+    mockGetDraft.mockRejectedValueOnce(new Error('offline'));
     apiMutable.getWorkflowDraft = mockGetDraft;
     apiMutable.clarifyWorkflowDraft = mockClarify;
     apiMutable.decideWorkflowDraft = mockDecide;
@@ -1230,6 +1231,11 @@ describe('ChatGiHiHi presentation helpers', () => {
       await Promise.resolve();
     });
 
+    expect(mockGetDraft).toHaveBeenCalledTimes(1);
+    await renderer.act(async () => {
+      tree.root.findByProps({ testID: 'retry-workflow-draft' }).props.onPress();
+    });
+    expect(mockGetDraft).toHaveBeenCalledTimes(2);
     expect(tree.root.findByProps({ testID: 'inline-workflow-clarify-draft-inline-1' })).toBeTruthy();
     const chipTomorrow = tree.root.findByProps({ testID: 'inline-chip-period-TOMORROW-1' });
     await renderer.act(async () => {
@@ -1266,7 +1272,9 @@ describe('ChatGiHiHi presentation helpers', () => {
     expect(tree.root.findByProps({ testID: 'wf-workout-popup' })).toBeTruthy();
     const modalTexts = tree.root.findAllByType(Text).map((n) => String(n.props.children ?? '')).join(' ');
     expect(modalTexts).toContain('Ngày 10/12/2026');
-    expect(modalTexts).toContain('Lat pulldown · Bài ngoài thư viện · 18:00');
+    expect(modalTexts).toContain('Lat pulldown · Bài ngoài thư viện');
+      expect(modalTexts).not.toContain('Bài ngoài thư viện · 18:00');
+      expect(tree.root.findAllByType(Text).some(node => node.props.children === '18:00')).toBe(true);
     expect(modalTexts).toContain('Nghỉ 90 giây');
     expect(tree.root.findAllByProps({ testID: 'wf-accept-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'wf-open-library-btn' })).toHaveLength(0);

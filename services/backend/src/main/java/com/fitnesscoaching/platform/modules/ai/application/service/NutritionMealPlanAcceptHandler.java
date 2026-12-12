@@ -173,6 +173,26 @@ public class NutritionMealPlanAcceptHandler implements WorkflowAcceptHandler {
         return result;
     }
 
+    Map<String,Object> verifiedCombinedDays(AcceptContext ctx, Map<String,Object> payload) {
+        if (!nutritionMealPlanEnabled || !nutritionMealPlanSaveEnabled || !"STUDENT".equals(ctx.actorRole())
+                || !ctx.actorId().equals(ctx.subjectId())) {
+            throw new AiWorkflowException(HttpStatus.FORBIDDEN, "WF_FORBIDDEN", "Không có quyền lưu thực đơn.");
+        }
+        if (!java.util.Set.of("VALIDATED","UNVERIFIED").contains(String.valueOf(payload.get("validationStatus")))
+                || !Boolean.FALSE.equals(payload.get("mealPlanValidationPending"))
+                || !java.util.Objects.equals(toInt(payload.get("validatedRevision")), ctx.revision())) {
+            throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_VALIDATION_STALE", "Cần kiểm tra lại phần ăn.");
+        }
+        var period = resolvePeriodBounds(ctx, payload);
+        var days = asObjectMap(payload.get("days"));
+        if (!days.keySet().equals(period.startDate().datesUntil(period.endExclusive()).map(LocalDate::toString)
+                .collect(java.util.stream.Collectors.toSet()))) {
+            throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_VALIDATION_FAILED", "Thực đơn chưa đủ ngày.");
+        }
+        verifyNutritionTargetDrift(ctx, period, days);
+        return days;
+    }
+
     private void verifyNutritionTargetDrift(AcceptContext ctx, PeriodBounds period, Map<String, Object> days) {
         NutritionCatalogMealPort catalogPort = catalogMealPortProvider != null
                 ? catalogMealPortProvider.getIfAvailable()

@@ -634,3 +634,53 @@ Quyết định này thay phương án tách nhóm/kho/viewer thực đơn trư�
 - Việc thống nhất kho không mở rộng writer/Apply. Saved nutrition reference vẫn bất biến theo contract WF-27b; Apply cho nguồn này bị chặn rõ trong controller và hiển thị lý do. Lưu không thay selection ACTIVE/lịch, actual workout, Food Log hoặc Nutrition Target. Quyền, revision, source guard và UNVERIFIED giữ nguyên.
 - Endpoint nutrition trả 404 cho bản không thuộc actor. Các route/export legacy chỉ dùng lại màn/controller chung, không còn renderer/kho riêng. Không cần migration.
 - Bằng chứng cũ ở `reports/meal-library-save-fix-20261212/` là checkpoint trước đính chính. Bằng chứng hiện hành ở `reports/unified-planner-library-20261212/`. Test renderer và bundle không thay nghiệm thu trên thiết bị.
+
+
+### 12.4 Apply thực đơn vào lịch chung — owner authorization 12/12/2026
+
+Yêu cầu trực tiếp mới thay giới hạn Apply của mục 12.3; các checkpoint lịch sử vẫn được giữ. ACCEPT vẫn chỉ lưu kho, không Apply. Student có quyền lập lịch hiện tại chủ động chọn ngày bắt đầu và xác nhận phạm vi thay thế.
+
+- `POST /api/v1/planner/nutrition/{id}/apply` đọc bản nutrition đã ACCEPT qua domain port, giữ ID/source gốc, không sao chép thành workout template. Cùng lifecycle/transaction/selection/receipt/audit và API tháng như Apply planner. Backend giữ account authority và SELF_DIRECTED guard hiện có; không mở quyền Student ghi đè lịch HUMAN_COACH.
+- `startDate`, `replaceConfirmed=true`, `expectedSelectionVersion` và phiên bản mọi tháng trong preview là bắt buộc cho luồng mới. Giữ độ lệch tất cả ngày từ đầu bản gốc, kể cả ngày nghỉ/khoảng trống và xuyên tháng/năm. Không gộp nguồn thư viện với một bản khác. Client hiển thị ngắn nội dung lane và phạm vi sẽ thay thế trước khi gửi; phiên bản thay đổi sau preview trả 409, không tự ghi đè.
+- Mobile gửi planner có ngày bắt đầu tới `POST /api/v1/planner/templates/{id}/apply-range` (cùng service Apply). Backend cũ sẽ 404 route mới thay vì bỏ qua `startDate` rồi áp nhầm ngày cũ. Nutrition dùng `/planner/nutrition/{id}/apply`; client legacy tiếp tục endpoint `/templates/{id}/apply` cũ.
+- Apply có startDate yêu cầu REPLACE_ALL. Thay toàn bộ lịch tập và ăn dự kiến cá nhân trong khoảng ngày đã xác nhận, bao gồm ngày trống. Giữ ngày ngoài phạm vi.
+- Tháng mới trong `monthly_planner_revisions.days` là nguồn Backend mà Personalize/Home hiện đọc, không tạo thêm hàng `planned_meals` song song gây trùng hai nguồn lịch. `nutritionDay` giữ snapshot gốc, portions/units/null nutrients/CUSTOM_REFERENCE, verification/findings/provenance/source date/timezone. Applied date ở key tháng; source date không bị sửa. Không match lại catalog, không nâng UNVERIFIED hay cần catalog có dữ liệu. Giờ fallback của slot chỉ để hiển thị; giờ chưa lưu được giữ trống trên lịch.
+- Retry chính xác body/commandKey trả receipt cũ, kể cả phiên bản lịch đã tăng. Tài khoản bị thu hồi không được replay. Same-key concurrent Apply chỉ tạo một selection/revision set. Kết quả gồm toàn bộ `appliedMonths` và `activeSelection`; chỉ sau commit Mobile cập nhật/invalidate cache theo actor/auth/capability rồi đọc Backend. API workout cũ không có startDate giữ hành vi legacy/FROM_TODAY cho client cũ.
+- V92 bổ sung source nutrition có FK thật cho selection, không đổi dữ liệu source/không tạo template giả. Migration được chuẩn bị và chỉ chạy trong Testcontainers; chưa chạy DB dev. Phải áp dụng V92 qua quy trình được owner cho phép trước khi chạy Backend mới.
+- Tầng trình bày dùng tên ngắn cho tên AI dạng mô tả (kể cả bản cũ); tên ngắn tự đặt được giữ, DB không rename hàng loạt. Card chỉ tên/range/Apply-status; viewer là popup lịch/day timeline chung, một nhãn “Dinh dưỡng chưa xác minh”, không liệt kê cảnh báo generic lặp. Dị ứng/hạn chế cụ thể vẫn nằm tại món/bữa liên quan. Không gọi AI để đổi tên.
+
+Bằng chứng và giới hạn: `reports/planner-meal-apply-20261212/handoff.md`. Source/renderer/HTTP tests không phải Device UAT.
+# Planner Apply runtime supplement — 12/12/2026
+
+The pending V92 also adds nullable `monthly_planner_revisions.replaced_workout_days`. API `replacedWorkoutDays` separates workout-lane replacement from `replacedDays` (any lane). Historical meals-only receipts can have an empty array. REPLACE_ALL includes each affected day. Absent/null follows historical replacement semantics. This changes projection metadata only, with no Food Log, Nutrition Target, execution or active Workout Plan mutation. Runtime update and real API readback were subsequently completed with explicit owner approval; see `reports/planner-apply-runtime-20261212/execution-result.md`. Device UAT remains NOT RUN.
+
+## Reference meal-hour edits — owner request 12/12/2026
+
+Accepted nutrition facts/provenance retain their source. Before promotion, the legacy API lets the owning Student edit local meal time and persist stable per-day mealId through PATCH /nutrition/meal-plans/{planId}/meal-times with source expectedVersion and exact commandKey retry. This edit is neither ACCEPT nor Apply, does not change validation status, and does not modify already applied calendar snapshots. A new Apply uses the latest saved reference version. A missing time permits a separate suggestion. Stable identity is mealId (legacy original-unsorted-index ID), not mealSlot or chronological position. See contracts/openapi/nutrition-reference-times.yaml and reports/planner-meal-times-20261212/handoff.md. V93 was subsequently applied to dev with explicit owner approval; live save/GET/cross-month Apply/GET and retry checks PASS. Device UAT NOT RUN; see reports/planner-meal-times-20261212/execution-result.md.
+
+### Meal suggestion and confirmation
+
+Spring assigns local HH:mm suggestedTime with timeStatus SUGGESTED after provider output validation. The provider does not choose clock authority. Existing edited clocks win, followed by explicit meal times in dietary preferences, then 07:00, 12:00, 15:30 and 19:30 by slot. Repeated slots use distinct available clocks. Old references gain suggestions on read without a migration. An explicit PATCH stores time with EDITED. Chosen-start Apply requires useSuggestedTimes=true for missing meal clocks and stores CONFIRMED in the rich calendar snapshot. The source version, recipe, portions, unknown nutrients and verification status remain unchanged. See reports/planner-suggestions-20261212/handoff.md.
+
+## Quyết định giáo án cá nhân 12/12/2026
+
+Mục này thay thế các quy tắc trước về giới hạn sửa thực đơn và thay thế từng phần. Giáo án chung mặc định có cả tập và ăn. PLAN_RANGE_CREATE giữ days của phần tập và nutritionPlan.days theo cùng ISO date. Ngày nghỉ vẫn có bữa ăn. Khi bổ sung nội dung, giữ draftId và kiểm revision. ACCEPT lưu một giáo án. Không tự Apply.
+
+Thực đơn V90–93 dùng lại ID khi lưu bằng PUT /planner/templates/{id}, expectedVersion của bản gốc, DATED_RANGE, giữ khoảng ngày và timezone. Bản gốc trở thành lịch sử. Biểu diễn danh sách ưu tiên template theo UUID. Apply có startDate cần scopeMode REPLACE_ALL, replaceConfirmed, expectedMonthVersions và expectedSelectionVersion. Hai phần kế hoạch dự kiến cá nhân trong [startDate, endExclusive) được thay cùng nhau kể cả ngày trống. Giờ gợi ý cần xác nhận riêng. Không ghi nhật ký thực hiện hoặc đổi mục tiêu.
+
+## M1 · Hội thoại giáo án (12/12/2026)
+
+Không thêm endpoint hay loại lệnh công khai. Text trong POST turns được Spring kiểm tra và có thể chuyển thành PROVIDE_RANGE_PREFERENCES trên đúng revision. Không mở rộng allowlist selection từ client. Câu trả lời chưa đủ dữ liệu tiếp tục CLARIFICATION_REQUIRED. Không diễn giải đồng ý mơ hồ thành ACCEPT. Đổi mục tiêu tạm không sửa hồ sơ.
+
+- V85 PLAN_SOURCE với source_schema_version pending-plan-v1 dành cho yêu cầu chưa có draft. context_json gồm content, duration (ngày), start (ngày địa phương), slots, waitingFor, cancelled. Giới hạn đọc 24h, không dùng sau khi có turn gắn draft mới. Xác thực theo PLAN_RANGE_CREATE. Sau khi tạo draft, revision là nguồn chính.
+- payload.preferences có thể thêm temporaryGoal, trainingLocation, preferredTime (HH:mm), preferredWeekdays, unavailableWeekdays, excludedEquipment, dumbbellQuantity và weightPerDumbbellKg, cùng dữ liệu kiêng/dị ứng đã khai báo. Trường thiếu không phải số 0. Chỉ trường tạm tập được chọn lọc đưa vào modelContext dạng object hiện có. Cấm tự đổi Nutrition Target, tạo lịch hay ghi dữ liệu đã thực hiện.
+- V86 FAILED CLARIFY sinh khoảng có thể chứa response_json nội bộ {rangeInput,time,period}. Chỉ dùng làm input khi actor/draft/revision khớp và được kiểm quyền, không phải response thành công. Replay cùng key theo fingerprint, thử sinh mới sau lỗi dùng key mới. Không log nội dung.
+- Thời lượng ngày/tuần dùng lịch địa phương, mốc mặc định hôm nay khi cho phép. Sửa điểm bắt đầu giữ số ngày. Ngày kết thúc loại trừ. Mốc tháng chưa rõ cần hỏi lại. Xem [quy tắc](../../reports/agent-conversation-m1-20261212/temporal-resolution.md).
+
+## M2 · Ngữ nghĩa nội bộ 12/12/2026
+
+[PlanIntent và PlanReply](../../reports/agent-conversation-m2-20261212/intent-and-slot-contract.md) chạy trước khi chọn draft. [Phân loại dự phòng](../../reports/agent-conversation-m2-20261212/semantic-fallback.md) chỉ dẫn tới đọc hoặc hỏi lại. Không đổi DTO Mobile, quyền hay quyết định Save/Apply.
+
+## M3 · Chỉnh sửa đề xuất thống nhất
+
+Giữ endpoint và DTO. [Sửa cục bộ](../../reports/agent-conversation-m3-20261212/scoped-plan-editing.md) chỉ cập nhật bản nháp đã kiểm tra revision. Khi phần ăn thiếu ngày, giữ phần tập và hỏi lại theo [quy tắc recovery](../../reports/agent-conversation-m3-20261212/generator-recovery.md). Không tự Save/Apply.

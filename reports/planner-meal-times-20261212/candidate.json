@@ -1,0 +1,9 @@
+{
+  "jar": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\meal-time-update-20261212\\backend-planner-meal-times-20261212.jar",
+  "sha256": "b260aa9ef31376d0f9abd1fed18d1523dd56a6b6cc31283ec9a7ca3c1f71fd25",
+  "mealTimeRoute": true,
+  "servicePresent": true,
+  "v93Sha256": "720ce2fc18da6dc62efcd7df3db08ee6aff38f654e71123d5e407c0938df9aee",
+  "migrationMatchesSource": true,
+  "notStarted": true
+}

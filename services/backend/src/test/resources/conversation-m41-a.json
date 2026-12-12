@@ -1,0 +1,186 @@
+{
+  "samples": [
+    {
+      "intent": "READ",
+      "scope": "PLAN",
+      "text": "Vì sao protein hỗ trợ phục hồi sau 24 giờ?"
+    },
+    {
+      "intent": "READ",
+      "scope": "PLAN",
+      "text": "Cardio là gì khi tập lúc 5h?"
+    },
+    {
+      "intent": "READ",
+      "scope": "WORKOUT",
+      "text": "Có nên đổi lịch tập khi thiếu ngủ?"
+    },
+    {
+      "intent": "READ",
+      "scope": "MEAL",
+      "text": "Bữa sáng nên ăn gì trước khi tập?"
+    },
+    {
+      "intent": "READ",
+      "scope": "PLAN",
+      "text": "Tại sao tôi cần nghỉ sau khi tập?"
+    },
+    {
+      "intent": "CREATE",
+      "scope": "PLAN",
+      "text": "Tao giao an tang co 12 ngay"
+    },
+    {
+      "intent": "CREATE",
+      "scope": "MEALS",
+      "text": "Lập thực đơn cho 6 ngày từ mai"
+    },
+    {
+      "intent": "CREATE",
+      "scope": "WORKOUT",
+      "text": "Tạo lịch tập tại nhà trong 3 tuần"
+    },
+    {
+      "intent": "CREATE",
+      "scope": "PLAN",
+      "text": "Lên giáo án 9 ngày từ tuần sau"
+    },
+    {
+      "intent": "CREATE",
+      "scope": "PLAN",
+      "text": "Tạo giúp mình 1 giáo án 2 tuần"
+    },
+    {
+      "intent": "RESUME",
+      "scope": "PLAN",
+      "text": "Làm tiếp phần dang dở"
+    },
+    {
+      "intent": "RESUME",
+      "scope": "PLAN",
+      "text": "Tiếp tục bản hôm qua"
+    },
+    {
+      "intent": "CANCEL",
+      "scope": "PLAN",
+      "text": "Hủy yêu cầu"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "FIRST_SESSION",
+      "text": "Chuyển buổi đầu sang 21h10"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "SESSION",
+      "text": "Dời buổi thứ ba sang 17h45"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "DAY",
+      "text": "Ngày thứ tư cho tôi nghỉ"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "MEAL",
+      "text": "Đổi bữa sáng thành 8h"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "DISH",
+      "text": "Đổi món cơm ngày 3 thành ngô"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Tôi chưa rõ cái kia"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Để sau nhé"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Đừng lưu vào kho"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Tôi đổi ý rồi"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Không tạo gì hết"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Tạo j đó đc ko"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Chưa chắc tôi muốn tập"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "WEEK",
+      "text": "Đổi tuần thứ hai sang 18h"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "EXERCISE",
+      "text": "Đổi bài Leg Press thành Row"
+    },
+    {
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "text": "Chỉnh lại chút nhé"
+    },
+    {
+      "intent": "UPDATE",
+      "scope": "SESSION",
+      "text": "Không phải sáng, chuyển buổi thứ hai sang 20h"
+    },
+    {
+      "intent": "RESUME",
+      "scope": "MEALS",
+      "text": "Tiếp tục thực đơn thứ hai"
+    }
+  ],
+  "chains": [
+    [
+      "Chuyển buổi đầu sang 21h10",
+      "Chuyển nó sang 21h20",
+      "w1",
+      "21:20"
+    ],
+    [
+      "Đổi Rice ngày 4 thành đậu",
+      "Thêm 45g nữa",
+      "m4",
+      "quantity=145"
+    ],
+    [
+      "Thêm Row vào buổi thứ ba",
+      "Mỗi hiệp 15 lần",
+      "w3",
+      "count=15"
+    ],
+    [
+      "Chuyển buổi đầu sang 9h",
+      "Chuyển buổi đầu sang 12h45",
+      "?",
+      ""
+    ],
+    [
+      "Thêm 45g táo vào bữa sáng ngày 6",
+      "Thêm một hộp sữa chua",
+      "?",
+      ""
+    ]
+  ]
+}

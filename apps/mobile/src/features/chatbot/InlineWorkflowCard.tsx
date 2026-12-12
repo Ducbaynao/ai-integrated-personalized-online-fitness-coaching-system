@@ -303,8 +303,12 @@ export function InlineWorkflowCard({
       pending = { fingerprint, commandKey: createCommandKey(), expectedRevision };
       pendingRef.current = pending;
     }
+    const binding = getAuthSessionBinding();
+    const stillCurrent = () => {
+      const now = getAuthSessionBinding();
+      return now.authEpoch === binding.authEpoch && now.capabilityEpoch === binding.capabilityEpoch;
+    };
     try {
-      const binding = getAuthSessionBinding();
       const resp = await exec(pending.commandKey, pending.expectedRevision);
       const currentBinding = getAuthSessionBinding();
       if (currentBinding.authEpoch !== binding.authEpoch || currentBinding.capabilityEpoch !== binding.capabilityEpoch) return;
@@ -322,6 +326,7 @@ export function InlineWorkflowCard({
       }
       onDraftUpdated(updated);
     } catch (err) {
+      if (!stillCurrent()) return;
       if (err instanceof ApiError) {
         const code = err.errorResponse?.errorCode;
         if (err.status === 409 || code === 'WF_REVISION_CONFLICT' || code === 'WF_SOURCE_VERSION_CONFLICT') {
@@ -329,7 +334,7 @@ export function InlineWorkflowCard({
           if (isAccept) pendingAcceptKeys.delete(acceptKeyId);
           setErrorMsg('Đề xuất vừa được cập nhật. Vui lòng thử lại trên bản mới nhất.');
           if (typeof aiAgentApi.getWorkflowDraft === 'function') {
-            void aiAgentApi.getWorkflowDraft(summary.draftId).then(onDraftUpdated).catch(() => undefined);
+            void aiAgentApi.getWorkflowDraft(summary.draftId).then(view => { if (stillCurrent() && view.revision >= expectedRevision) onDraftUpdated(view); }).catch(() => undefined);
           }
           return;
         }
@@ -337,10 +342,10 @@ export function InlineWorkflowCard({
           pendingRef.current = null;
           if (isAccept) pendingAcceptKeys.delete(acceptKeyId);
         }
-        setErrorMsg(rangeCommandError(code) || err.message || 'Không thể lưu đề xuất lúc này.');
+        setErrorMsg(rangeCommandError(code) || 'Không thể lưu đề xuất lúc này.');
         return;
       }
-      setErrorMsg(err instanceof Error ? err.message : 'Lỗi kết nối. Bạn có thể bấm thử lại.');
+      setErrorMsg('Lỗi kết nối. Bạn có thể bấm thử lại.');
     } finally {
       lockRef.current = false;
       setSubmitting(false);
@@ -386,11 +391,20 @@ export function InlineWorkflowCard({
     diff?.addedExercises?.[0] ||
     null;
 
+  const mealPlanSaveable = draft.workflowType === 'NUTRITION_MEAL_PLAN' &&
+    Boolean(capabilities?.nutritionMealPlanSaveEnabled) &&
+    !payload.mealPlanValidationPending && payload.validatedRevision === draft.revision &&
+    Object.keys(daysMap).length > 0 &&
+    ((draft.status === 'DRAFT_READY' && payload.validationStatus === 'VALIDATED') ||
+      ((draft.status === 'DRAFT_READY' || draft.status === 'NEEDS_INPUT') &&
+        payload.validationStatus === 'UNVERIFIED'));
+
+  const menu = draft.workflowType === 'NUTRITION_MEAL_PLAN';
   const isWorkoutPlan = draft.workflowType === 'PLAN_DAY_PATCH' || draft.workflowType === 'PLAN_RANGE_CREATE';
 
-  if (isWorkoutPlan && (draft.status === 'DRAFT_READY' || draft.status === 'SAVED_TO_LIBRARY' ||
+  if (mealPlanSaveable || (menu && (draft.status === 'MEAL_PLAN_SAVED' || draft.status === 'DRAFT_READY')) || (isWorkoutPlan && (draft.status === 'DRAFT_READY' || draft.status === 'SAVED_TO_LIBRARY' ||
     (draft.workflowType === 'PLAN_RANGE_CREATE' && draft.status === 'NEEDS_INPUT' &&
-      !rangePreferenceField(draft) && Object.keys(daysMap).length > 0))) {
+      !rangePreferenceField(draft) && Object.keys(daysMap).length > 0)))) {
     const startIso = draft.resolvedPeriod?.startDate ?? targetDate;
     const endExclIso = draft.resolvedPeriod?.endExclusive ?? null;
     const inclEndIso =
@@ -429,8 +443,10 @@ export function InlineWorkflowCard({
       }
     }
 
+    if (menu) planTitle = `Thực đơn ${totalDays || Object.keys(daysMap).length} ngày`;
+    if (payload.combinedRequested && !savedTemplateName && !payloadTemplateName) planTitle = `Giáo án ${totalDays || Object.keys(daysMap).length} ngày`;
     let rangeText = '';
-    if (draft.workflowType === 'PLAN_RANGE_CREATE' && startIso && inclEndIso) {
+    if ((menu || draft.workflowType === 'PLAN_RANGE_CREATE') && startIso && inclEndIso) {
       rangeText = `${formatDisplayDateVi(startIso)} – ${formatDisplayDateVi(inclEndIso)}${
         totalDays ? ` · ${totalDays} ngày` : ''
       }`;
@@ -438,7 +454,7 @@ export function InlineWorkflowCard({
       rangeText = `${formatDisplayDateVi(startIso)}${proposed?.time ? ` · ${proposed.time}` : ''}`;
     }
 
-    const isSaved = draft.status === 'SAVED_TO_LIBRARY';
+    const isSaved = draft.status === 'SAVED_TO_LIBRARY' || draft.status === 'MEAL_PLAN_SAVED';
     const validationStatus =
       typeof payload.validationStatus === 'string' ? payload.validationStatus : null;
     const wf22ValidationPending = Boolean(payload.wf22ValidationPending);
@@ -452,7 +468,7 @@ export function InlineWorkflowCard({
         );
       });
 
-    const saveEnabledByServer = Boolean(
+    const saveEnabledByServer = menu ? Boolean(capabilities?.nutritionMealPlanSaveEnabled) : Boolean(
       draft.workflowType === 'PLAN_DAY_PATCH'
         ? capabilities?.planDayPatchSaveEnabled
         : capabilities?.planRangeSaveEnabled,
@@ -466,11 +482,22 @@ export function InlineWorkflowCard({
     const canReviewReference = draft.workflowType === 'PLAN_RANGE_CREATE' && draft.status === 'NEEDS_INPUT' &&
       draft.missingData.length > 0 && draft.missingData.every(code => reviewableCodes.has(code)) &&
       typeof report?.planDigest === 'string' && typeof report?.catalogMetadataDigest === 'string';
-    const canSave = draft.status === 'DRAFT_READY' && Boolean(capabilities) && saveEnabledByServer && !isNoOp && rangeReadyForSave;
+    const canSave = draft.revision === (draft.latestRevision ?? draft.revision) && (menu ? mealPlanSaveable :
+      draft.status === 'DRAFT_READY' && Boolean(capabilities) && saveEnabledByServer && !isNoOp && rangeReadyForSave &&
+      (!payload.combinedRequested || Boolean(payload.nutritionPlan && capabilities?.nutritionMealPlanSaveEnabled)));
+    const waitingForFood = payload.combinedRequested === true && validationStatus === 'PASSED' &&
+      !['VALIDATED', 'UNVERIFIED'].includes(String((payload.nutritionPlan as Record<string, unknown> | undefined)?.validationStatus));
+    const mealReason = draft.clarification?.reasonCode;
+    const foodPrompt = mealReason === 'WF_UNKNOWN_ALLERGIES'
+      ? 'Bạn có dị ứng thực phẩm nào không?'
+      : mealReason === 'WF_MISSING_NUTRITION_TARGET'
+        ? 'Hãy thiết lập mục tiêu dinh dưỡng rồi nhắn “Thử lại phần ăn”.'
+        : 'Đã giữ lịch tập. Nhắn “Thử lại phần ăn” để bổ sung thực đơn.';
     const saveDisabledReason = isSaved || !capabilities
       ? null
       : isNoOp
         ? 'Bài tập đã có trong ngày đích.'
+        : waitingForFood ? foodPrompt
         : !saveEnabledByServer
           ? 'Chức năng lưu giáo án này hiện đang tắt.'
           : draft.workflowType === 'PLAN_RANGE_CREATE' && rangeDaysMissingTime
@@ -500,7 +527,14 @@ export function InlineWorkflowCard({
             </Text>
           ) : null}
 
-          {!isSaved && rangeDaysMissingTime && capabilities?.planRangeCreateEnabled ? (
+          {Array.isArray(payload.limitations) && payload.limitations.includes(
+            'Sau thời gian gián đoạn, hãy tập làm quen lại, không dùng ngay mức tạ cũ.',
+          ) ? (
+            <Text testID="inline-return-guidance" style={styles.planCardMeta}>
+              Sau thời gian gián đoạn, hãy tập làm quen lại, không dùng ngay mức tạ cũ.
+            </Text>
+          ) : null}
+          {!isSaved && !waitingForFood && rangeDaysMissingTime && capabilities?.planRangeCreateEnabled ? (
             <View testID={`inline-quick-time-${draft.draftId}`} style={styles.chipsWrap}>
               {['07:00', '18:00', '19:00'].map((t) => (
                 <Pressable
@@ -600,8 +634,7 @@ export function InlineWorkflowCard({
                       expectedRevision: rev,
                       commandKey: key,
                       action: 'ACCEPT',
-                      saveMode: 'SAVE_AS_NEW_TEMPLATE',
-                      templateName: planTitle,
+                      ...(menu ? {} : { saveMode: 'SAVE_AS_NEW_TEMPLATE' as const, templateName: planTitle }),
                     }),
                   true,
                 );
@@ -654,7 +687,7 @@ export function InlineWorkflowCard({
     const sameDateBlocked = Boolean(
       payload.sameDateSessionConfirmationRequired && !payload.sameDateSessionConfirmed,
     );
-    const saveEnabledByServer = Boolean(capabilities?.inbodyConfirmSaveEnabled);
+    const saveEnabledByServer = menu ? Boolean(capabilities?.nutritionMealPlanSaveEnabled) : Boolean(capabilities?.inbodyConfirmSaveEnabled);
     const canAccept =
       !isSaved &&
       draft.status === 'DRAFT_READY' &&
@@ -843,14 +876,6 @@ export function InlineWorkflowCard({
       </View>
     );
   }
-
-  const mealPlanSaveable = draft.workflowType === 'NUTRITION_MEAL_PLAN' &&
-    Boolean(capabilities?.nutritionMealPlanSaveEnabled) &&
-    !payload.mealPlanValidationPending && payload.validatedRevision === draft.revision &&
-    Object.keys(daysMap).length > 0 &&
-    ((draft.status === 'DRAFT_READY' && payload.validationStatus === 'VALIDATED') ||
-      ((draft.status === 'DRAFT_READY' || draft.status === 'NEEDS_INPUT') &&
-        payload.validationStatus === 'UNVERIFIED'));
 
   if (draft.status === 'NEEDS_INPUT' && !mealPlanSaveable) {
     if (draft.workflowType === 'NUTRITION_MEAL_PLAN' && Object.keys(daysMap).length === 0) {

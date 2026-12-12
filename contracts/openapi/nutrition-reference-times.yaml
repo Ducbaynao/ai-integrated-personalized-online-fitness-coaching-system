@@ -1,0 +1,74 @@
+paths:
+  mealTimes:
+    parameters:
+      - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Basic Nutrition]
+      operationId: editOwnedReferenceMealTimes
+      summary: Explicitly save meal times in an owned library reference without applying a calendar
+      description: >-
+        Active owning Student only. Uses the source transaction lock shared with Apply and account erasure.
+        Date is the original reference date; mealId is stable within that day, never mealSlot or sorted position.
+        A legacy meal without mealId uses meal-{original unsorted index}; the ID is persisted on explicit edit.
+        time is local HH:mm in the reference timezone, or empty to explicitly clear it. Missing times are unknown.
+        Changes only meal identity and clock metadata in days_json and increments the reference version. Foods, portions, verification,
+        provenance, timezone and date range remain intact. Never applies or changes existing calendar snapshots,
+        Food Log, Nutrition Target or Workout Plan. Uncertain retries must reuse the exact body/commandKey.
+        Matching retries do not write again and return the latest owned reference, even after a later edit.
+        A reused key with a changed body or stale expectedVersion returns 409. All changes commit atomically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedVersion, commandKey, changes]
+              properties:
+                expectedVersion: { type: integer, minimum: 1 }
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+                changes:
+                  type: array
+                  minItems: 1
+                  maxItems: 900
+                  items:
+                    type: object
+                    required: [date, mealId, time]
+                    properties:
+                      date: { type: string, format: date }
+                      mealId: { type: string, description: Stable ID within the original source day }
+                      time: { type: string, pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$' }
+      responses:
+        '200':
+          description: Latest persisted reference, including the new version and stored meal times
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, version, days, timezone, provenance, validationStatus]
+                properties:
+                  id: { type: string, format: uuid }
+                  version: { type: integer, minimum: 1 }
+                  timezone: { type: string }
+                  validationStatus: { type: string, enum: [VALIDATED, UNVERIFIED] }
+                  provenance: { type: object, additionalProperties: true }
+                  days:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        meals:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              mealId: { type: string }
+                              time: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', description: Absent when not explicitly recorded }
+                              suggestedTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', description: Local clock pending explicit confirmation }
+                              timeStatus: { type: string, enum: [SUGGESTED, CONFIRMED, EDITED] }
+                              mealSlot: { type: string }
+                              items: { type: array, items: { type: object, additionalProperties: true } }
+        '400': { description: Invalid time, duplicate changes or unknown source date/meal identity }
+        '401': { description: Authentication required or account revoked }
+        '403': { description: Active Student ownership required }
+        '404': { description: Owned reference not found; no source content disclosed }
+        '409': { description: Source version changed or commandKey reused with different content }

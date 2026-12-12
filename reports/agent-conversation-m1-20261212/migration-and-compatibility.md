@@ -1,0 +1,6 @@
+# Candidate Backend local
+
+- JAR đã đóng gói tại services/backend/target/m1b/backend-0.0.1-SNAPSHOT.jar, SHA256 8234a3dc8a4aa3b998ec258ad8bef79d57157222d949bb4682b75314407f7632. Đối chiếu 9 class M1 trong BOOT-INF/classes với output javac. Không dùng JAR trung gian target/m1.
+- Không migration. V85 có PLAN_SOURCE, JSONB và liên kết conversation, turn, actor, subject, coaching period. V86 có response_json object cho FAILED. Không đổi bảng, endpoint hay OpenAPI. Dữ liệu cũ thiếu snapshot không tự khôi phục. Không tự sửa history.
+- Kiểm tra runtime trước khi đổi. Lần quan sát 8080 PID 26652, bản cũ target/save-qa/backend-0.0.1-SNAPSHOT.jar SHA256 6e720012ade291c2f499bf7dbe548efc183a6026469d310cf29f9b818f781f50 vẫn còn. Không thay tiến trình. Trước khi chuyển cần xác nhận lại PID, cấu hình, backup hiện hành và checksum. Không in secrets.
+- Chỉ sau khi chủ dự án xác nhận mới backup PostgreSQL và kiểm khả năng đọc backup, giữ JAR cũ, dừng đúng PID, chạy candidate với cấu hình cũ và Flyway tắt. Kiểm tra health, thử A/B trên tài khoản thử, kiểm tra giới hạn quyền và lịch không đổi. Nếu có vấn đề quay lại JAR cũ với cấu hình cũ. Không tự restore DB hay xóa dữ liệu mới. Bản cũ không tiếp tục được pending M1. Chưa chạy thử rollback hoặc sao lưu mới trong M1.

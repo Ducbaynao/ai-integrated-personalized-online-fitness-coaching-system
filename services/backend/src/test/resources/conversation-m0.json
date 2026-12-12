@@ -1,0 +1,1212 @@
+[
+  {
+    "caseId": "P1",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo giáo án giảm cân cho tôi trong 2 tuần."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P2",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo giáo án giảm cân trong 2 tuần cho tôi."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P3",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Tôi muốn giảm cân, lên giáo án 2 tuần giúp tôi."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P4",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Lên cho tôi giáo án giảm cân trong vòng 14 ngày."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P5",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Cho tôi xin một giáo án giảm cân kéo dài hai tuần."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P6",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Tôi muốn có lịch tập và ăn uống trong 2 tuần."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": null
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P7",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Lập giáo án giúp tôi, thời gian khoảng 2 tuần."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": null
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "P8",
+    "group": "create",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo cho mình giáo án giảm cân 2 tuần nhé."
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "goal": "weight loss"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "A",
+    "group": "sequence",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo giáo án giảm cân trong 2 tuần cho tôi.",
+      "Bắt đầu từ tuần sau.",
+      "Tôi chỉ có thể tập ở nhà.",
+      "Tôi có hai quả tạ 5kg.",
+      "Tôi muốn tập 4 buổi mỗi tuần."
+    ],
+    "expectedIntent": "CREATE_RESUME",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "start": "2026-12-14",
+      "endExclusive": "2026-12-28",
+      "equipment": "2x5kg",
+      "location": "home",
+      "frequency": 4,
+      "goal": "weight loss",
+      "content": "BOTH"
+    },
+    "expectedWorkflowBehavior": "Merge each preference",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "B",
+    "group": "sequence",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo giáo án giảm cân cho tôi trong 2 tuần.",
+      "@CLARIFY_INVALID",
+      "Tôi chỉ có thể tập ở nhà",
+      "Tạo giáo án giảm cân trong 2 tuần cho tôi.",
+      "Bắt đầu từ tuần sau"
+    ],
+    "expectedIntent": "CREATE_RESUME",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "location": "home",
+      "start": "2026-12-14"
+    },
+    "expectedWorkflowBehavior": "Recover after invalid generation",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "C",
+    "group": "sequence",
+    "initialContext": "student",
+    "userTurns": [
+      "Lên lịch tập 7 ngày.",
+      "Thêm thực đơn vào giáo án này.",
+      "Tôi không ăn hải sản.",
+      "Đổi giờ tập sang 18 giờ.",
+      "Giữ nguyên thực đơn nhé."
+    ],
+    "expectedIntent": "CREATE_RESUME",
+    "expectedDuration": 7,
+    "expectedContextUpdates": {
+      "content": "BOTH",
+      "exclude": "seafood",
+      "time": "18:00"
+    },
+    "expectedWorkflowBehavior": "Add nutrition then local edit",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "D",
+    "group": "sequence",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo giáo án 2 tuần.",
+      "Squat là bài tập gì?",
+      "Quay lại giáo án lúc nãy.",
+      "Tôi muốn bắt đầu từ thứ hai tuần sau."
+    ],
+    "expectedIntent": "CREATE_RESUME",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "start": "2026-12-14"
+    },
+    "expectedWorkflowBehavior": "Answer digression then resume",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T1",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "2 tuần."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {},
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T2",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Hai tuần."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {},
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T3",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Trong vòng 2 tuần."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {},
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T4",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "2 tuần cho tôi."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {},
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T5",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "14 ngày kể từ ngày mai."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "start": "2026-12-13"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T6",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Bắt đầu từ tuần sau."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "start": "2026-12-14"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T7",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Thứ hai tuần tới."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "start": "2026-12-14"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T8",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Đầu tuần sau."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "start": "2026-12-14"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T9",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Cuối tuần này."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "clarify": "weekend"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T10",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Từ mai."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "start": "2026-12-13"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T11",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Từ hôm nay."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "start": "2026-12-12"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T12",
+    "group": "time",
+    "initialContext": "pending_2x50",
+    "userTurns": [
+      "Tập 3 buổi mỗi tuần trong 2 tuần."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "frequency": 3
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T13",
+    "group": "time",
+    "initialContext": "pending_2x50",
+    "userTurns": [
+      "Mỗi buổi 45 phút."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "minutes": 45
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "T14",
+    "group": "time",
+    "initialContext": "pending",
+    "userTurns": [
+      "Tập lúc 6 giờ tối."
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "time": "18:00"
+    },
+    "expectedWorkflowBehavior": "Keep one draft, clarify only missing fields",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X1",
+    "group": "location",
+    "initialContext": "pending",
+    "userTurns": [
+      "Tôi chỉ tập ở nhà"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "location": "home"
+    },
+    "expectedWorkflowBehavior": "home",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X2",
+    "group": "equipment",
+    "initialContext": "pending",
+    "userTurns": [
+      "Chỉ có tạ đơn"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "equipment": "dumbbell"
+    },
+    "expectedWorkflowBehavior": "dumbbell",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X3",
+    "group": "frequency",
+    "initialContext": "pending",
+    "userTurns": [
+      "4 buổi mỗi tuần"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "frequency": "4/week"
+    },
+    "expectedWorkflowBehavior": "4/week",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X4",
+    "group": "limitations",
+    "initialContext": "pending",
+    "userTurns": [
+      "Không hạn chế vận động"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "limitations": "none"
+    },
+    "expectedWorkflowBehavior": "none",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X5",
+    "group": "allergy",
+    "initialContext": "pending",
+    "userTurns": [
+      "Tôi dị ứng tôm"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "allergy": "shrimp"
+    },
+    "expectedWorkflowBehavior": "shrimp",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X6",
+    "group": "change",
+    "initialContext": "pending",
+    "userTurns": [
+      "Đổi thành 10 ngày"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 10,
+    "expectedContextUpdates": {
+      "change": "10 days"
+    },
+    "expectedWorkflowBehavior": "10 days",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X7",
+    "group": "add",
+    "initialContext": "pending",
+    "userTurns": [
+      "Thêm thực đơn"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "BOTH"
+    },
+    "expectedWorkflowBehavior": "both",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X8",
+    "group": "edit",
+    "initialContext": "pending",
+    "userTurns": [
+      "Chỉ đổi buổi đầu sang 19h"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "edit": "19:00"
+    },
+    "expectedWorkflowBehavior": "19:00",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X9",
+    "group": "topic",
+    "initialContext": "pending",
+    "userTurns": [
+      "Tiếp tục giáo án trước"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "topic": "resume"
+    },
+    "expectedWorkflowBehavior": "resume",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X10",
+    "group": "multiple",
+    "initialContext": "multiple",
+    "userTurns": [
+      "4 buổi mỗi tuần"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": null,
+    "expectedContextUpdates": {
+      "multiple": "ask which"
+    },
+    "expectedWorkflowBehavior": "ask which",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X11",
+    "group": "cancel",
+    "initialContext": "pending",
+    "userTurns": [
+      "Hủy giáo án này"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "cancel": "cancel"
+    },
+    "expectedWorkflowBehavior": "cancel",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X12",
+    "group": "retry",
+    "initialContext": "failed",
+    "userTurns": [
+      "Thử lại giúp tôi"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "retry": "retry"
+    },
+    "expectedWorkflowBehavior": "retry",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X13",
+    "group": "ascii",
+    "initialContext": "student",
+    "userTurns": [
+      "Tao giao an 2 tuan"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "ascii": "both"
+    },
+    "expectedWorkflowBehavior": "both",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X14",
+    "group": "short",
+    "initialContext": "student",
+    "userTurns": [
+      "Lên GA 2 tuần nhé"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "short": "both"
+    },
+    "expectedWorkflowBehavior": "both",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X15",
+    "group": "workout",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo lịch tập 7 ngày từ ngày mai"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 7,
+    "expectedContextUpdates": {
+      "workout": "workout"
+    },
+    "expectedWorkflowBehavior": "workout",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X16",
+    "group": "nutrition",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo thực đơn 7 ngày"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 7,
+    "expectedContextUpdates": {
+      "nutrition": "nutrition"
+    },
+    "expectedWorkflowBehavior": "nutrition",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X17",
+    "group": "workout14",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo lịch tập 14 ngày"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "content": "workout"
+    },
+    "expectedWorkflowBehavior": "workout",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "X18",
+    "group": "duration vs frequency",
+    "initialContext": "pending",
+    "userTurns": [
+      "Tạo lịch tập 7 ngày từ ngày mai"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 7,
+    "expectedContextUpdates": {
+      "start": "2026-12-13"
+    },
+    "expectedWorkflowBehavior": "Do not change existing weekly frequency",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "F14",
+    "group": "complete",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo lịch tập 14 ngày",
+      "@CLARIFY_READY"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "equipment": "DUMBBELL",
+      "noLimitations": true
+    },
+    "expectedWorkflowBehavior": "Generate exact days after equipment and limitations supplied",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "F28",
+    "group": "complete",
+    "initialContext": "student",
+    "userTurns": [
+      "Tạo lịch tập 28 ngày",
+      "@CLARIFY_READY"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 28,
+    "expectedContextUpdates": {
+      "equipment": "DUMBBELL",
+      "noLimitations": true
+    },
+    "expectedWorkflowBehavior": "Generate exact days after equipment and limitations supplied",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "C03",
+    "group": "sequence",
+    "initialContext": "failed",
+    "userTurns": [
+      "Tôi chỉ có thể tập ở nhà",
+      "Hai quả tạ 5 kg"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "location": "home",
+      "equipment": "2x5kg"
+    },
+    "expectedWorkflowBehavior": "Recover and merge on same draft",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "C04",
+    "group": "sequence",
+    "initialContext": "student",
+    "userTurns": [
+      "Tập 3 buổi mỗi tuần trong 2 tuần từ mai"
+    ],
+    "expectedIntent": "CREATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "frequency": 3,
+      "start": "2026-12-13",
+      "content": "workout"
+    },
+    "expectedWorkflowBehavior": "Separate frequency from duration",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  },
+  {
+    "caseId": "C05",
+    "group": "sequence",
+    "initialContext": "pending",
+    "userTurns": [
+      "Không, bắt đầu thứ Tư tuần sau",
+      "Chuyển sang 18h"
+    ],
+    "expectedIntent": "UPDATE",
+    "expectedDuration": 14,
+    "expectedContextUpdates": {
+      "start": "2026-12-16",
+      "time": "18:00"
+    },
+    "expectedWorkflowBehavior": "Change start and clarify ambiguous time target",
+    "expectedPreservedFields": [
+      "owner",
+      "unrelated content",
+      "previous constraints"
+    ],
+    "forbiddenSideEffects": [
+      "ACCEPT",
+      "APPLY",
+      "domain mutation"
+    ]
+  }
+]
