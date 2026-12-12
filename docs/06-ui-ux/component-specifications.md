@@ -297,3 +297,9 @@ Thẻ chat có “Xem chi tiết” / “Lưu giáo án”, sau backend thành c
 ### Chat v3 · 12/12/2026
 
 Trong Tin nhắn, ChatAvatar dùng colors.coachRing xanh dương chuyển nhẹ sang lavender hướng 1–2 giờ, khoảng hở lấy nền nơi đặt avatar. Chỉ metadata đủ điều kiện mới bật viền. Ảnh đã có và chữ cái dùng cùng khung. GymStarSheet giữ tiêu đề, ShareSheetBody tách vùng cuộn khỏi nút gửi và đổi giáo án hoặc xác nhận chỉ số. Bộ chọn, thẻ và chi tiết dùng chung tên chỉ số tiếng Việt từ danh mục, giữ nguyên dữ liệu gốc và thời điểm đo.
+
+## GymStar · Unified account decision · 2026-12-12
+
+The trainer dashboard is superseded by Trang chủ, Cá nhân hóa, ChatGiHiHi, Tin nhắn and Cá nhân. A single Home group icon opens Học viên của tôi. Professional status and editing belong with personal information. An eligible coach has no personal goal card. Keep the blue–lavender coach ring. A deferred personal profile cannot block authorized coaching. Self data belongs to the actor. Student data requires a current relationship, period and scope.
+
+Admin assesses document content manually. Three valid independent uploads may share a checksum. Verification, coaching authority and accepting new students are separate. Confirmed appointments appear for both participants, independent of workout lifecycle. A weight drag has a single preview and release value at the needle. See the [implementation and QA record](../07-development/gymstar-unified-1212.md) for limitations.
