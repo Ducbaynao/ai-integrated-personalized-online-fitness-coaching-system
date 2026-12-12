@@ -12,7 +12,13 @@ import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.ste
   return ids.stream().filter(all::containsKey).map(all::get).toList();
  }
  public Person person(UUID id){return persons(List.of(id)).get(id);}
- public Map<UUID, Person> persons(Collection<UUID> ids){
+ public Map<UUID,String> displayNames(Collection<UUID> ids){
+  Map<UUID,String> names=new LinkedHashMap<>();
+  project(ids,false).forEach((id,person)->names.put(id,person.displayName()));
+  return names;
+ }
+ public Map<UUID, Person> persons(Collection<UUID> ids){return project(ids,true);}
+ private Map<UUID, Person> project(Collection<UUID> ids,boolean withCapability){
   if(ids==null||ids.isEmpty())return Map.of();
   List<UUID> distinct=ids.stream().filter(Objects::nonNull).distinct().toList();
   if(distinct.isEmpty())return Map.of();
@@ -21,7 +27,7 @@ import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.ste
   for(UUID id:distinct){
    if(!active.contains(id))result.put(id,new Person(id,"Tài khoản không hoạt động"));
   }
-  Map<UUID,Boolean> eligibility=capabilities.canCoachAll(active);
+  Map<UUID,Boolean> eligibility=withCapability?capabilities.canCoachAll(active):Map.of();
   UUID[] activeArray=active.toArray(UUID[]::new);
   if(activeArray.length>0){
    db.query("SELECT id,display_name FROM fitness.users WHERE id = ANY(?)",rs->{

@@ -517,6 +517,10 @@ class ChatAndAiHistoryOptimizationIntegrationTest {
         JsonNode sp1 = socialPages.getFirst();
         assertThat(sp1.get("items").size()).isEqualTo(20);
         assertThat(sp1.get("hasMore").asBoolean()).isTrue();
+        sp1.get("items").forEach(thread -> {
+            assertThat(thread.get("members").size()).isPositive();
+            thread.get("members").forEach(member -> assertThat(member.get("canCoach").isBoolean()).isTrue());
+        });
         System.out.println("[BENCHMARK] Social inbox (20 threads batched) SQL statements: " + socialInboxSql);
         assertThat(socialInboxSql).isLessThanOrEqualTo(10); // Down from ~150+ queries!
 

@@ -9,6 +9,8 @@ public interface SocialIdentityQuery {
  record Person(UUID id,String displayName,boolean canCoach) { public Person(UUID id,String displayName){this(id,displayName,false);} }
  List<Person> search(String query);
  Person person(UUID id);
+ /** Message rows show only names and need no capability enrichment. */
+ Map<UUID,String> displayNames(Collection<UUID> ids);
  default Map<UUID, Person> persons(Collection<UUID> ids) {
   if (ids == null || ids.isEmpty()) return Map.of();
   Map<UUID, Person> map = new LinkedHashMap<>();
