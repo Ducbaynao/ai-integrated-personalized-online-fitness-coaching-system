@@ -132,7 +132,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]}>
     <CoachHeading title="Lịch hẹn huấn luyện" back="/messages" />
     {studentId ? <CoachingButton label="Đề xuất lịch hẹn" onPress={() => router.push(`/appointments/new?studentId=${studentId}` as never)} /> : null}
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ bên còn lại có thể chấp nhận hoặc từ chối yêu cầu. Lịch hẹn không tự tạo hay đổi lịch tập.</Text>
+    <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch hẹn và lịch tập được quản lý riêng.</Text>
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Yêu cầu</Text>
     {requests.isPending ? <CoachingState busy title="Đang tải yêu cầu" message="Vui lòng chờ." /> : null}
     {requests.isError ? <CoachingState title="Không thể tải yêu cầu" message={message(requests.error)} onRetry={() => requests.refetch()} /> : null}
@@ -140,7 +140,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
     {!denied && requestRows.map(item => <CoachingCard key={item.requestId}>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{item.kind === 'CREATE' ? 'Hẹn mới' : 'Đề xuất đổi lịch'} · {label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item.interval)}</Text>
-      <CoachingButton label="Xem yêu cầu" secondary onPress={() => router.push(`/appointments/requests/${item.requestId}` as never)} />
+      <ActionRow icon="calendar" label="Xem yêu cầu" divider onPress={() => router.push(`/appointments/requests/${item.requestId}` as never)} />
     </CoachingCard>)}
     {requests.hasNextPage && !denied ? <CoachingButton label="Tải thêm yêu cầu" secondary busy={requests.isFetchingNextPage} onPress={() => requests.fetchNextPage()} /> : null}
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Lịch đã xác nhận và lịch sử</Text>
@@ -168,7 +168,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
     {!denied && appointmentRows.map(item => <CoachingCard key={item.appointmentId}>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
-      <CoachingButton label="Xem lịch hẹn" secondary onPress={() => router.push(`/appointments/${item.appointmentId}` as never)} />
+      <ActionRow icon="calendar" label="Xem lịch hẹn" divider onPress={() => router.push(`/appointments/${item.appointmentId}` as never)} />
     </CoachingCard>)}
     {appointments.hasNextPage && !denied ? <CoachingButton label="Tải thêm lịch hẹn" secondary busy={appointments.isFetchingNextPage} onPress={() => appointments.fetchNextPage()} /> : null}
   </ScrollView></SafeAreaView>;
@@ -307,7 +307,8 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
   const [confirm, setConfirm] = useState<'ACCEPT' | 'REJECT' | null>(null);
   const pending = useRef<{ decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; expectedAppointmentVersion?: number; commandKey: string } | null>(null);
   const query = useQuery({ queryKey: [...root(actor, role), 'request', requestId], enabled: !!actor,
-    gcTime: 0, queryFn: () => appointmentApi.requestDetail(requestId) });
+    gcTime: 0, refetchInterval: current => current.state.data?.status === 'PENDING' && !current.state.error ? 15000 : false,
+    queryFn: () => appointmentApi.requestDetail(requestId) });
   const appointment = useQuery({ queryKey: [...root(actor, role), 'detail', query.data?.appointmentId],
     gcTime: 0, enabled: !!actor && query.data?.kind === 'RESCHEDULE' && !!query.data.appointmentId,
     queryFn: () => appointmentApi.detail(query.data!.appointmentId!) });
@@ -337,11 +338,10 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{item.kind === 'CREATE' ? 'Hẹn mới' : 'Đổi lịch hẹn'} · {label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất: {localText(item.interval)}</Text>
       {item.kind === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textSecondary }]}>Hiện tại: {appointment.isPending ? 'Đang tải…' : appointment.data ? localText(appointment.data) : 'Chưa thể tải lịch hiện tại'}</Text> : null}
-      <Text style={[styles.label, { color: theme.textSecondary }]}>Phiên bản yêu cầu {item.version}</Text>
     </CoachingCard> : null}
     {item?.status === 'PENDING' && item.requestedBy !== actor && !denied ? <View>
       {!confirm ? <><CoachingButton label="Chấp nhận" onPress={() => setConfirm('ACCEPT')} /><CoachingButton label="Từ chối" secondary onPress={() => setConfirm('REJECT')} /></> : <CoachingCard>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận' : 'từ chối'} toàn bộ yêu cầu? Máy chủ sẽ kiểm tra lại quyền, thời gian và lịch trùng.</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận' : 'từ chối'} yêu cầu này?</Text>
         <CoachingButton label="Xác nhận quyết định" busy={decide.isPending} disabled={decide.isPending || (item.kind === 'RESCHEDULE' && !appointment.data)} onPress={submit} />
         <CoachingButton label="Xem lại" secondary onPress={() => { pending.current = null; setConfirm(null); }} />
       </CoachingCard>}
