@@ -35,6 +35,7 @@ export function TrainerCalendar({ actor, timezone, studentId }: { actor: string;
         <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: c.textPrimary }}>Lịch hẹn</Text>
         <AppButton label="Tạo" icon="plus" variant="ghost" onPress={() => {setSearch(""); showPicker(true);}} />
       </View>
+      {studentId && students[0] ? <Text style={{ color: c.textSecondary }}>{students[0].counterparty.displayName}</Text> : null}
       {picker ? <GymStarSheet title="Chọn học viên" onClose={() => showPicker(false)}>
         <TextInput accessibilityLabel="Tìm học viên" placeholder="Tìm theo tên" value={search} onChangeText={setSearch}
           style={{backgroundColor: c.surfaceSubtle, borderRadius: 16, padding: 14, color: c.textPrimary}} />

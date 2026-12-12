@@ -66,7 +66,7 @@ export function buildStrategyTargets(values: Record<string, string>, nutrients: 
   return result;
 }
 
-export function NutritionStrategyScreen({ studentId, relationshipId }: { studentId?: string; relationshipId?: string }) {
+export function NutritionStrategyScreen({ studentId, studentName, relationshipId }: { studentId?: string; studentName?: string; relationshipId?: string }) {
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const trainer = Boolean(studentId || relationshipId);
@@ -360,6 +360,8 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
     <View style={{ marginBottom: 10 }}><Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text>
       <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'}
         style={{ borderWidth: 1, borderColor: theme.border, color: theme.textPrimary, minHeight: 48, padding: 10, borderRadius: 8 }} /></View>;
+  const inlineFeedback = trainer && proposing && canPropose && !!typesQuery.data?.length && !!nutrientsQuery.data?.length;
+  const feedback = message ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.textPrimary }]}>{message}</Text> : null;
   const statusView = (content: React.ReactNode) => trainer ? (
     <ScrollView contentContainerStyle={[styles.content, coachFrame]}>
       <CoachHeading title="Mục tiêu dinh dưỡng" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
@@ -381,7 +383,8 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
   return <ScrollView testID={trainer ? 'trainer-nutrition-strategy' : 'student-nutrition-strategy'} style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, trainer && coachFrame]} automaticallyAdjustKeyboardInsets>
     { trainer ? <CoachHeading title="Mục tiêu dinh dưỡng" back={'/coaching/' + relationshipId} /> :
       <Text style={[styles.title, {color: theme.textPrimary}]}>Mục tiêu dinh dưỡng</Text> }
-    {message ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.textPrimary }]}>{message}</Text> : null}
+    {trainer && studentName ? <Text style={[styles.body, { color: theme.textSecondary }]}>{studentName}</Text> : null}
+    {!inlineFeedback ? feedback : null}
     {pending && !busy && (pending.kind !== 'propose' || canPropose) && (!['dayType', 'override', 'frozenCorrection'].includes(pending.kind) || resolvedTargetDayReady) ? <WorkoutButton label="Thử gửi lại" onPress={() => send(pending)} /> : null}
     <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{goal?.title ?? 'Chưa có mục tiêu'}</Text>
@@ -412,7 +415,7 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
       <Text style={[styles.body, {color: theme.textSecondary}]}>Chưa có danh mục để tạo đề xuất.</Text> :
       <WorkoutButton label={proposing ? 'Thu gọn đề xuất' : 'Tạo đề xuất'} disabled={busy || !typesQuery.data || !nutrientsQuery.data}
         onPress={() => setProposing(!proposing)} /> : null}
-    {(!trainer || (canPropose && proposing && !!typesQuery.data?.length && !!nutrientsQuery.data?.length)) && <WorkoutCard>
+    {(!trainer || inlineFeedback) && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ tiêu chỉ thay đổi khi học viên chấp nhận.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>
       <View style={styles.row}>
@@ -421,7 +424,7 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
           onPress={() => runInScope(opScope, false, () => { setKind('CHANGE_TARGET'); setManualStrategyTimezone(null); setPreviewChange(null); })} />
       </View>
       {input('Tên mục tiêu', title, (value) => { setTitle(value); setPreviewChange(null); })}
-      <Text style={[styles.label, { color: theme.textPrimary }]}>Loại mục tiêu từ danh mục</Text>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>Loại mục tiêu</Text>
       {typesQuery.isPending || nutrientsQuery.isPending ? <WorkoutState title="Đang tải danh mục" message="Vui lòng chờ." busy /> : null}
       {typesQuery.isError || nutrientsQuery.isError ? <WorkoutState title="Không tải được danh mục" message="Không thể chọn mục khi danh mục chưa có." onRetry={() => { typesQuery.refetch(); nutrientsQuery.refetch(); }} /> : null}
       {typesQuery.data?.length === 0 ? <WorkoutState title="Danh mục trống" message="Chưa có loại mục tiêu hợp lệ; không thể gửi dữ liệu tự đoán." /> : null}
@@ -458,9 +461,10 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
           targetValues[`${nutrient.id}:${dayType}`] ?? '', (value) => { setTargetValues(old => ({ ...old, [`${nutrient.id}:${dayType}`]: value })); setPreviewChange(null); }, true)}</React.Fragment>)}
       </View>)}
       {trainer ? input('Lý do đề xuất', reason, (value) => { setReason(value); setPreviewChange(null); }) : null}
+      {inlineFeedback ? feedback : null}
       <WorkoutButton label="Xem trước toàn bộ mục tiêu" disabled={busy || !typesQuery.data?.length || !nutrientsQuery.data?.length} onPress={prepareChange} />
       {previewChange ? <WorkoutCard>
-        <Text style={[styles.h2, { color: theme.textPrimary }]}>Xem trước mục tiêu</Text>
+        <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer && studentName ? 'Gửi cho ' + studentName : 'Xem trước mục tiêu'}</Text>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{previewChange.kind === 'NEW_GOAL' ? 'Mục tiêu mới' : 'Đổi chỉ tiêu'} · {previewChange.title} · {moment(previewChange.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(previewChange.timezone)}</Text>
         {typesQuery.data?.filter(type => type.id === previewChange.goalTypeId).map(type =>
           <Text key={type.id} style={[styles.body, { color: theme.textPrimary }]}>{goalTypeLabel(type)}</Text>)}

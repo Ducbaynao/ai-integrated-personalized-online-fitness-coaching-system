@@ -479,6 +479,7 @@ export function ChatContentComposer({
               lock.current = value;
             }}
             kind={sheet}
+            hasStudentProfile={user?.capabilities?.hasStudentProfile}
             target={target}
             recipient={recipient}
             group={group}

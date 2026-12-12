@@ -81,12 +81,15 @@ describe('B07 nutrition strategy Mobile', () => {
       { dataScope: 'NUTRITION_GOAL', state: 'ALLOWED', accessLevel: 'CONTRIBUTE' },
     ] } });
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen studentId="one" relationshipId="r" />); });
+    renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen studentId="one" studentName="Học viên A" relationshipId="r" />); });
     renderer.act(() => press(tree, 'Tạo đề xuất'));
+    renderer.act(() => press(tree, 'Xem trước toàn bộ mục tiêu'));
+    expect(JSON.stringify(tree.toJSON())).toContain('Chọn loại mục tiêu, tên');
+    expect(JSON.stringify(tree.toJSON())).toContain('Học viên A');
     type(tree, 'Tên mục tiêu', 'Bản nháp riêng');
     renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
     renderer.act(() => press(tree, 'Tạo đề xuất'));
-    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Bản nháp riêng|NUTRITION_GOAL/);
+    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Bản nháp riêng|Học viên A|NUTRITION_GOAL/);
     (useSharingSummary as jest.Mock).mockReturnValue({ isError: true });
     renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
     expect(JSON.stringify(tree.toJSON())).not.toContain('Tên mục tiêu');
