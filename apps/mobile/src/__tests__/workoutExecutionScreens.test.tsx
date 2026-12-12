@@ -214,6 +214,25 @@ describe('B05 Workout Execution screens', () => {
 
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
+  it('keeps dual-role trainer routes read-only, including an in-progress workout', () => {
+    const scope = { actor: 'trainer-a', student: detail.execution.studentId, relationship: 'rel-a',
+      period: 'period-a', grant: 'grant-a', version: 0, from: '2026-01-01T00:00:00Z', until: null,
+      authEpoch: 1, capabilityEpoch: 2 };
+    (useAuth as jest.Mock).mockReturnValue({ user: { ...user, id: scope.actor,
+      capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } }, activeCapability: 'TRAINER' });
+    const tree = render(<WorkoutHistoryScreen scope={scope} />);
+    expect(useWorkoutExecutionHistory).toHaveBeenCalledWith(scope.student, true, scope);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết buổi tập' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/rel-a/workout-history/' + detail.execution.executionId);
+    renderer.act(() => tree.unmount());
+    const page = render(<WorkoutExecutionDetailScreen scope={scope} executionId={detail.execution.executionId} />);
+    expect(page.root.findByProps({ testID: 'workout-execution-summary' })).toBeTruthy();
+    for (const testID of ['complete-workout-button', 'abort-workout-button', 'save-workout-set-' + set.clientSetId]) {
+      expect(page.root.findAllByProps({ testID })).toHaveLength(0);
+    }
+    renderer.act(() => page.unmount());
+  });
+
   it('separates a missing current execution from retryable errors', () => {
     (useCurrentWorkoutExecution as jest.Mock).mockReturnValue({
       data: undefined,

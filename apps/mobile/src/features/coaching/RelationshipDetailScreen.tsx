@@ -142,6 +142,8 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
       ? <NavigationAction testID="open-appointments-button" title="Lịch hẹn" accessibilityLabel="Lịch hẹn huấn luyện" icon="calendar"
           onPress={() => router.push(`/appointments?studentId=${relationship.studentId}` as never)} /> : null}
     {user?.capabilities?.canCoach && relationship.trainerId === user.id && relationship.status === 'ACTIVE' ? <>
+      <NavigationAction testID="open-workout-history" title="Lịch sử tập luyện" accessibilityLabel="Lịch sử tập luyện" icon="history"
+        onPress={() => router.push(`/coaching/${relationship.id}/workout-history` as never)} />
       <NavigationAction title="Lịch tập" accessibilityLabel="Lịch tập học viên" icon="calendar"
         onPress={() => router.push(`/coaching/${relationship.id}/workout-schedule` as never)} />
       <NavigationAction title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="workout"

@@ -18,17 +18,22 @@ import { layout } from '@/design-system/tokens/spacing';
 export function CoachingHubScreen() {
   const router = useRouter();
   const { activeCapability, user } = useAuth();
-  const query = useRelationships();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const managing = activeCapability === 'TRAINER' && !!user?.capabilities?.canCoach;
   const [search, setSearch] = React.useState('');
   const [filter, setFilter] = React.useState('ACTIVE');
-  const rows = query.isError ? [] : query.data?.pages.flatMap(page => page.items) ?? [];
+  const term = managing ? search.trim() : '';
+  const [debounced, setDebounced] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDebounced(term), 300);
+    return () => clearTimeout(timer);
+  }, [term]);
+  const query = useRelationships(term ? debounced : '', managing ? user?.id : undefined);
+  const waiting = Boolean(term && term !== debounced);
+  const rows = waiting || query.isError ? [] : query.data?.pages.flatMap(page => page.items) ?? [];
   const own = rows.filter(row => activeCapability === 'TRAINER' ? row.trainerId === user?.id : row.studentId === user?.id);
   const invitations = own.filter(row => row.status === 'PENDING').length;
-  const term = search.trim().toLocaleLowerCase();
   const relationships = managing ? own.filter(row => {
-    if (!row.counterparty.displayName.toLocaleLowerCase().includes(term)) return false;
     if (term) return true;
     return filter === 'HISTORY' ? !['ACTIVE', 'PENDING'].includes(row.status) : row.status === filter;
   }) : own;
@@ -49,7 +54,7 @@ export function CoachingHubScreen() {
           <AppIcon name="plus" size={22} color={theme.primary} />
         </Pressable>
       </View>
-      <TextInput accessibilityLabel="Tìm học viên" placeholder="Tìm kiếm học viên" value={search} onChangeText={setSearch}
+      <TextInput accessibilityLabel="Tìm học viên" placeholder="Tìm kiếm học viên" maxLength={120} value={search} onChangeText={setSearch}
         placeholderTextColor={theme.textSecondary} style={{ color: theme.textPrimary, padding: 14, backgroundColor: theme.surface, borderRadius: 18 }} />
       <NavigationAction title="Lịch hẹn" icon="calendar" accessibilityLabel="Lịch hẹn" onPress={() => router.push('/appointments' as never)} />
       {!term ? <View style={{ flexDirection: 'row' }}>
@@ -79,9 +84,9 @@ export function CoachingHubScreen() {
       ? <AppCard state="info" testID="trainer-ineligible" title="Chưa thể mời học viên" message="Quyền huấn luyện hiện chưa có hiệu lực. Bạn vẫn có thể xử lý các quan hệ hiện có." />
       : null}
     </>}
-    {query.isPending ? <AppCard testID="relationships-loading" state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /> : null}
-    {query.isError ? <AppCard state="error" testID="relationships-error" title="Chưa thể tải quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? 'Chưa có học viên phù hợp' : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Bạn có thể tìm huấn luyện viên hoặc chờ lời mời.'} /> : null}
+    {waiting || query.isPending ? <AppCard testID="relationships-loading" state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /> : null}
+    {!waiting && query.isError ? <AppCard state="error" testID="relationships-error" title="Chưa thể tải quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
+    {!waiting && !query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? 'Chưa có học viên phù hợp' : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Bạn có thể tìm huấn luyện viên hoặc chờ lời mời.'} /> : null}
     {!managing ? <Text accessibilityRole="header" aria-level={2} style={[styles.h2, { color: theme.textPrimary }]}>Lời mời và quan hệ</Text> : null}
     {relationships.map((relationship) => managing ? (
       <Pressable key={relationship.id} accessibilityRole="button" testID={`relationship-${relationship.id}`}
@@ -101,7 +106,7 @@ export function CoachingHubScreen() {
       description={`${coachingStatusLabels[relationship.status]} · ${relationship.status !== 'PENDING' ? 'Xem chi tiết' : relationship.direction === 'INCOMING' ? 'Lời mời đến' : 'Đã gửi'}`}
       accessibilityLabel={`Mở quan hệ với ${relationship.counterparty.displayName}, ${coachingStatusLabels[relationship.status]}`}
       onPress={() => router.push(`/coaching/${relationship.id}` as never)} />)}
-    {query.hasNextPage ? <AppButton icon="plus" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm'} loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} variant="secondary" /> : null}
+    {!waiting && query.hasNextPage ? <AppButton icon="plus" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm'} loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} variant="secondary" /> : null}
   </ScrollView></SafeAreaView>;
 }
 

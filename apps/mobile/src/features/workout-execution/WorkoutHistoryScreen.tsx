@@ -14,7 +14,7 @@ import {
   executionStyles as styles,
 } from './components/WorkoutExecutionUi';
 import {
-  useWorkoutExecutionHistory,
+  useWorkoutExecutionHistory, type TrainerHistoryScope,
 } from './workoutExecutionQueries';
 import {
   supervisionLabels,
@@ -22,18 +22,19 @@ import {
   workoutExecutionStatusLabels,
 } from './workoutExecutionMessages';
 
-export function WorkoutHistoryScreen() {
+export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } = {}) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  const studentId = user?.id ?? '';
-  const query = useWorkoutExecutionHistory(
-    studentId,
-    activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile)
-  );
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
+  const studentId = scope?.student ?? user?.id ?? '';
+  const allowed = scope
+    ? activeCapability === 'TRAINER' && user?.id === scope.actor && !!user.capabilities?.canCoach && studentId !== user.id
+    : activeCapability === 'STUDENT' && !!user?.capabilities?.hasStudentProfile;
+  const query = useWorkoutExecutionHistory(studentId, allowed, scope);
+  const items = useMemo(() => query.isError ? [] : query.data?.pages.flatMap(page => page.items) ?? [],
+    [query.data, query.isError]);
 
-  if (activeCapability !== 'STUDENT' || !user?.capabilities?.hasStudentProfile) {
+  if (!allowed) {
     return (
       <ExecutionState
         title="Chỉ dành cho Học viên"
@@ -50,7 +51,8 @@ export function WorkoutHistoryScreen() {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
         Lịch sử tập luyện
       </Text>
-      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
+      <ExecutionButton label={scope ? 'Quay lại học viên' : 'Quay lại kế hoạch'} secondary
+        onPress={() => screenBack(router, scope ? `/coaching/${scope.relationship}` as never : '/personalize')} />
       {query.isPending ? (
         <ExecutionState
           busy
@@ -70,7 +72,7 @@ export function WorkoutHistoryScreen() {
         <ExecutionState
           testID="workout-history-empty"
           title="Chưa có buổi tập đã ghi"
-          message="Các buổi tập đã bắt đầu sẽ xuất hiện tại đây."
+          message={scope ? 'Chưa có buổi tập trong khoảng được chia sẻ.' : 'Các buổi tập đã bắt đầu sẽ xuất hiện tại đây.'}
         />
       ) : null}
       {items.map((item) => (
@@ -97,11 +99,13 @@ export function WorkoutHistoryScreen() {
           <ExecutionButton
             label="Xem chi tiết buổi tập"
             secondary
-            onPress={() => router.push(`/workouts/${item.executionId}` as never)}
+            onPress={() => router.push((scope
+              ? `/coaching/${scope.relationship}/workout-history/${item.executionId}`
+              : `/workouts/${item.executionId}`) as never)}
           />
         </ExecutionCard>
       ))}
-      {query.hasNextPage ? (
+      {!query.isError && query.hasNextPage ? (
         <ExecutionButton
           label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm lịch sử'}
           busy={query.isFetchingNextPage}

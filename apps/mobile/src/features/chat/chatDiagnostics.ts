@@ -26,7 +26,7 @@ export function emitChatDiagnostic(event: Event, snapshot: ChatDiagnosticSnapsho
   const focusedInput = Platform.OS === 'web' && typeof document !== 'undefined'
     ? ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '')
     : !!TextInput.State.currentlyFocusedInput();
-  console.info('[GymStarChatTrace]', JSON.stringify({ build: 'gymstar-unified-20261212-v3', event, kind,
+  console.info('[GymStarChatTrace]', JSON.stringify({ build: 'gymstar-unified-20261212-v4', event, kind,
     authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch,
     documentStart: Platform.OS === 'web' && typeof performance !== 'undefined' ? performance.timeOrigin : undefined,
     ...sanitizeChatDiagnostic({ ...snapshot, focusedInput }),

@@ -33,4 +33,18 @@ Với tài khoản synthetic, kích hoạt StudentProfile từ HLV giữ nguyên
 
 HLV gửi đề xuất 15 giờ Việt Nam ngày 31/12/2026. Retry giữ cùng yêu cầu. Server từ chối người đề xuất tự xác nhận. Học viên xác nhận, từ chối đổi lịch rồi chấp nhận đổi sang ngày 01/01/2027. Sau khi hủy, cả hai danh sách API đều trả trạng thái đã hủy. Chưa kiểm chứng hiển thị trên thiết bị.
 
-Không có API lịch sử workout-executions theo học viên trong WorkoutExecutionController ở baseline. Không dùng API lịch sử cá nhân để giả lập lịch sử của người khác. Quyền xem dữ liệu chi tiết của học viên vẫn cần kiểm thử từng scope.
+## Lịch sử tập luyện của học viên · 12/12/2026
+
+Đính chính báo cáo ban đầu. Main `17e612c4` và `e71998c6` đều có `GET /api/v1/workout-executions?studentId={studentId}&page=0&size=20`. Trước đây client mobile chỉ truyền page và size. Bỏ qua studentId sẽ đọc lịch sử của người đăng nhập.
+
+- Mở Trang chủ → Học viên của tôi → chọn học viên → Lịch sử tập luyện. Lịch sử quan hệ là mục riêng. Ứng dụng lấy chủ thể từ quan hệ đang hoạt động, xác nhận kỳ huấn luyện và quyền WORKOUT_HISTORY, rồi dùng lại danh sách và chi tiết ở chế độ chỉ xem. Backend quyết định quyền VIEW và khoảng thời gian theo thời điểm bắt đầu thực tế.
+- Khóa truy vấn HLV chứa người xem, học viên, quan hệ, kỳ, quyền, phiên bản và giới hạn thời gian. Màn hình kiểm tra lại khi lấy nét và mỗi 10 giây, ngừng hiển thị khi mất quyền hoặc không cập nhật quyền trong 30 giây. Không giữ cache sau khi rời màn.
+- Tái hiện với tài khoản thử riêng trên DB QA. Học viên đọc lịch sử cá nhân trả 200. HLV có quyền gọi danh sách size=30 và chi tiết đều trả 500. Log Spring và PostgreSQL xác nhận SQLSTATE 25006 tại SELECT FOR SHARE trên student_profiles. Hai phương thức đọc dùng giao dịch READ COMMITTED cho phép khóa chia sẻ đến hết giao dịch, đọc lại quyết định đã commit sau khi chờ khóa.
+- Sau sửa, HTTP trả đúng 3/5 buổi trong [historyFrom, historyUntil), phân trang 2 + 1. Chi tiết đầu khoảng trả 200, cuối khoảng trả 404. Chưa chia sẻ, thu hồi, tạm dừng, kết thúc hoặc đình chỉ đều trả danh sách rỗng và 404 khi mở chi tiết. Tài khoản hai vai trò vẫn đọc đúng buổi tập của mình.
+- Kiểm thử đồng thời giữ khóa hồ sơ thử, xếp yêu cầu thu hồi trước hai GET. PostgreSQL ghi nhận ba truy vấn chờ. Sau khi nhả khóa, thu hồi trả 200, danh sách 200 rỗng và chi tiết 404. Testcontainers cũng xác nhận truy vấn đang chờ đọc được quyền sau khi thu hồi.
+
+## Tìm học viên
+
+`GET /api/v1/coaching/relationships/me` nhận thêm `studentName` tùy chọn, tìm chuỗi con không phân biệt hoa thường trong tên hiển thị của học viên mà HLV còn được phép xem. SQL lọc trước LIMIT/OFFSET, giữ tóm tắt theo lô. Mobile đợi 300 ms và tách khóa theo người tìm và từ khóa.
+
+HTTP thực tế với 26 quan hệ thử tìm thấy người ở trang hai ngay trong trang đầu kết quả. Ký tự % và _ được tìm theo nghĩa đen. 25 kết quả cùng từ khóa phân thành 20 và 5. HLV khác không thấy kết quả, HLV đình chỉ nhận 403. Chưa nghiệm thu trực quan các màn mới trên Web hoặc thiết bị thật.

@@ -43,7 +43,7 @@ import {
 import { executionStyles as styles } from './components/WorkoutExecutionUi';
 import {
   useCurrentWorkoutExecution,
-  useWorkoutExecutionDetail,
+  useWorkoutExecutionDetail, type TrainerHistoryScope,
   workoutExecutionQueryKeys,
 } from './workoutExecutionQueries';
 import {
@@ -477,27 +477,40 @@ export function CurrentWorkoutExecutionScreen() {
   return <WorkoutExecutionContent key={`${studentId}-${query.data.execution.executionId}`} detail={query.data} currentRoute onRefresh={() => query.refetch()} />;
 }
 
-export function WorkoutExecutionDetailScreen({ executionId }: { executionId: string }) {
+export function WorkoutExecutionDetailScreen({ executionId, scope }: { executionId: string; scope?: TrainerHistoryScope }) {
   const { user, activeCapability } = useAuth();
-  const studentId = user?.id ?? '';
-  const allowed = user?.status === 'ACTIVE' && activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile);
-  const query = useWorkoutExecutionDetail(studentId, executionId, allowed);
+  const router = useRouter();
+  const studentId = scope?.student ?? user?.id ?? '';
+  const allowed = user?.status === 'ACTIVE' && (scope
+    ? activeCapability === 'TRAINER' && user.id === scope.actor && !!user.capabilities?.canCoach && studentId !== user.id
+    : activeCapability === 'STUDENT' && Boolean(user.capabilities?.hasStudentProfile));
+  const query = useWorkoutExecutionDetail(studentId, executionId, allowed, scope);
 
+  if (scope && (!allowed || query.isPending || query.isError || !query.data ||
+      query.data.execution.studentId !== studentId || query.data.execution.executionId !== executionId)) {
+    return <SafeAreaView style={styles.screen}>
+      <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, `/coaching/${scope.relationship}/workout-history` as never)} />
+      {allowed && query.isPending ? <AppCard state="loading" title="Đang tải buổi tập" /> :
+        <AppCard state="error" title="Không thể mở buổi tập" message="Hãy kiểm tra quyền chia sẻ và thử lại." onRetry={() => query.refetch()} />}
+    </SafeAreaView>;
+  }
   if (!allowed) return <AppCard title="Không có quyền truy cập buổi tập" message="Buổi tập chỉ dành cho tài khoản đang hoạt động với hồ sơ Học viên. Hãy kiểm tra tài khoản và hồ sơ hiện tại." state="info" />;
   if (query.isPending) return <AppCard title="Đang tải chi tiết" message="Vui lòng chờ trong giây lát." state="loading" />;
   if (query.isError || !query.data) return <AppCard testID="workout-detail-error" title="Không thể mở buổi tập" message={workoutExecutionErrorMessage(query.error)} onRetry={() => query.refetch()} state="error" />;
   if (query.data.execution.studentId !== studentId) {
     return <AppCard title="Không thể mở buổi tập" message="Hãy tải lại buổi tập trong hồ sơ Học viên của bạn." state="info" />;
   }
-  return <WorkoutExecutionContent key={`${studentId}-${query.data.execution.executionId}`} detail={query.data} onRefresh={() => query.refetch()} />;
+  return <WorkoutExecutionContent trainerScope={scope} key={`${studentId}-${query.data.execution.executionId}`} detail={query.data} onRefresh={() => query.refetch()} />;
 }
 
 function WorkoutExecutionContent({
   detail,
+  trainerScope,
   currentRoute = false,
   onRefresh,
 }: {
   detail: WorkoutExecutionDetail;
+  trainerScope?: TrainerHistoryScope;
   currentRoute?: boolean;
   onRefresh: () => Promise<unknown>;
 }) {
@@ -521,7 +534,7 @@ function WorkoutExecutionContent({
   const terminalKey = useRef<string | null>(null);
   const exerciseDetail = useExerciseDetail(selectedExercise?.id);
   const inProgress = detail.execution.status === 'IN_PROGRESS';
-  const writable = inProgress && user?.status === 'ACTIVE' && activeCapability === 'STUDENT' &&
+  const writable = !trainerScope && inProgress && user?.status === 'ACTIVE' && activeCapability === 'STUDENT' &&
     Boolean(user?.capabilities?.hasStudentProfile) && studentId === detail.execution.studentId;
   const live = useRef({ detail, writable, studentId, mounted: true });
   useLayoutEffect(() => {
@@ -748,8 +761,9 @@ function WorkoutExecutionContent({
         {inProgress ? 'Buổi tập đang diễn ra' : 'Kết quả buổi tập'}
       </Text></View>
       <View style={styles.row}>
-        <AppButton label="Quay lại" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
-        <AppButton label="Lịch sử tập luyện" onPress={() => router.push('/workouts/history' as never)} variant="secondary" icon="history" />
+        <AppButton label="Quay lại" onPress={() => screenBack(router, trainerScope
+          ? `/coaching/${trainerScope.relationship}/workout-history` as never : '/personalize')} variant="secondary" icon="back" />
+        {!trainerScope ? <AppButton label="Lịch sử tập luyện" onPress={() => router.push('/workouts/history' as never)} variant="secondary" icon="history" /> : null}
       </View>
       <AppCard testID="workout-execution-summary">
         <Text style={[styles.h2, { color: theme.textPrimary }]}>
