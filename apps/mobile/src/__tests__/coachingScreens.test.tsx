@@ -372,6 +372,20 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
+  it('opens the student’s own nutrition proposals only from their active coaching period', () => {
+    const period = { id: 'period-1', mode: 'HUMAN_COACH' };
+    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, currentPeriod: period }, isPending: false, isError: false });
+    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const entry = () => tree.root.findAllByType(NavigationAction).find(node => node.props.testID === 'open-own-nutrition-strategy');
+    renderer.act(() => entry()!.props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/nutrition/strategy');
+    renderer.act(() => tree.unmount());
+    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'PAUSED' }, currentPeriod: period } });
+    const paused = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    expect(paused.root.findAllByProps({ testID: 'open-own-nutrition-strategy' })).toHaveLength(0);
+    renderer.act(() => paused.unmount());
+  });
+
   it('preserves Trainer workspace navigation and removes active-only entries when paused', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: 'trainer-1' }, activeCapability: 'TRAINER' });
     const period = { id: 'period-1', mode: 'HUMAN_COACH', startedAt: '2026-01-02T00:00:00Z', endedAt: null };

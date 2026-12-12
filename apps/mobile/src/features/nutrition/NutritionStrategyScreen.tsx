@@ -362,12 +362,14 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
         style={{ borderWidth: 1, borderColor: theme.border, color: theme.textPrimary, minHeight: 48, padding: 10, borderRadius: 8 }} /></View>;
   const inlineFeedback = trainer && proposing && canPropose && !!typesQuery.data?.length && !!nutrientsQuery.data?.length;
   const feedback = message ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.textPrimary }]}>{message}</Text> : null;
-  const statusView = (content: React.ReactNode) => trainer ? (
+  const heading = <CoachHeading title="Mục tiêu dinh dưỡng"
+    back={trainer && relationshipId ? '/coaching/' + relationshipId : '/messages'} />;
+  const statusView = (content: React.ReactNode) => (
     <ScrollView contentContainerStyle={[styles.content, coachFrame]}>
-      <CoachHeading title="Mục tiêu dinh dưỡng" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
+      {heading}
       {content}
     </ScrollView>
-  ) : content;
+  );
   if (trainer ? activeCapability !== 'TRAINER' : activeCapability !== 'STUDENT')
     return statusView(<WorkoutState title="Không thể mở mục tiêu" message="Hãy kiểm tra lại tài khoản đang sử dụng." />);
   if (trainer && !studentId) return statusView(<WorkoutState title="Không xác định được học viên" message="Hãy mở lại từ danh sách học viên." />);
@@ -380,9 +382,8 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
   if (stateQuery.isPending || (trainer && stateQuery.isFetching)) return statusView(<WorkoutState title="Đang tải mục tiêu" message="Vui lòng chờ." busy />);
   if (stateQuery.isError || !stateQuery.data) return statusView(<WorkoutState title="Không thể xem mục tiêu" message={concealed ? 'Quyền xem hiện không còn.' : 'Kiểm tra kết nối rồi thử lại.'}
     onRetry={concealed ? undefined : () => stateQuery.refetch()} />);
-  return <ScrollView testID={trainer ? 'trainer-nutrition-strategy' : 'student-nutrition-strategy'} style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, trainer && coachFrame]} automaticallyAdjustKeyboardInsets>
-    { trainer ? <CoachHeading title="Mục tiêu dinh dưỡng" back={'/coaching/' + relationshipId} /> :
-      <Text style={[styles.title, {color: theme.textPrimary}]}>Mục tiêu dinh dưỡng</Text> }
+  return <ScrollView testID={trainer ? 'trainer-nutrition-strategy' : 'student-nutrition-strategy'} style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]} automaticallyAdjustKeyboardInsets>
+    {heading}
     {trainer && studentName ? <Text style={[styles.body, { color: theme.textSecondary }]}>{studentName}</Text> : null}
     {!inlineFeedback ? feedback : null}
     {pending && !busy && (pending.kind !== 'propose' || canPropose) && (!['dayType', 'override', 'frozenCorrection'].includes(pending.kind) || resolvedTargetDayReady) ? <WorkoutButton label="Thử gửi lại" onPress={() => send(pending)} /> : null}

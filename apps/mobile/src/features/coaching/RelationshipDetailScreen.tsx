@@ -145,6 +145,10 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
       <View style={{borderRadius: 18, overflow: "hidden", backgroundColor: theme.surface}}>
         {inPeriod ? <NavigationAction grouped testID="open-appointments-button" title="Lịch hẹn" accessibilityLabel="Lịch hẹn huấn luyện" icon="calendar"
           onPress={() => router.push(`/appointments?studentId=${relationship.studentId}` as never)} /> : null}
+        {inPeriod && activeCapability === 'STUDENT' && relationship.studentId === user?.id ?
+          <NavigationAction grouped testID="open-own-nutrition-strategy" title="Mục tiêu dinh dưỡng"
+            accessibilityLabel="Mục tiêu dinh dưỡng và đề xuất" icon="nutrition"
+            onPress={() => router.push('/nutrition/strategy' as never)} /> : null}
         {canManage ? <NavigationAction grouped title="Lịch tập" accessibilityLabel="Lịch tập học viên" icon="calendar"
         onPress={() => router.push(`/coaching/${relationship.id}/workout-schedule` as never)} /> : null}
         {canManage ? <NavigationAction grouped testID="open-workout-history" title="Lịch sử tập luyện" accessibilityLabel="Lịch sử tập luyện" icon="history"
