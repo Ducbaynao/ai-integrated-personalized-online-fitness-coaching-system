@@ -61,6 +61,24 @@ class AppointmentHttpIntegrationTest {
     @Autowired InAppNotificationService notifications;
     @Autowired CoachingLifecycleUseCase lifecycle;
 
+    @Test void dualAccountRetainsTrainerRequestsAndAppointments() throws Exception {
+        Fixture f = fixture();
+        jdbc.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='STUDENT'", f.trainer());
+        jdbc.update("INSERT INTO fitness.student_profiles(user_id) VALUES (?)", f.trainer());
+        var request = appointments.request(new RequestCommand(f.trainer(), f.student(), null, interval(10,11), UUID.randomUUID())).request();
+        mvc.perform(get("/api/v1/appointment-requests/me").with(jwt().jwt(token -> token.subject(f.trainer().toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].requestId").value(request.requestId().toString()));
+        var appointment = appointments.decide(new DecisionCommand(f.student(), request.requestId(), "ACCEPT", 0, UUID.randomUUID())).appointment();
+        for (UUID participant : java.util.List.of(f.student(), f.trainer())) {
+            mvc.perform(get("/api/v1/appointments/me")
+                    .param("from", appointment.startAt().minusSeconds(1).toString())
+                    .param("until", appointment.endAt().toString())
+                    .with(jwt().jwt(token -> token.subject(participant.toString()))))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1))
+                    .andExpect(jsonPath("$.items[0].appointmentId").value(appointment.appointmentId().toString()));
+        }
+    }
+
     @Test void studentRequestAndTrainerAcceptCommitOneAppointmentAndReplay() throws Exception {
         Fixture f = fixture();
         UUID key = UUID.randomUUID();

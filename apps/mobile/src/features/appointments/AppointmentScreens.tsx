@@ -1,6 +1,8 @@
+import moment from 'moment-timezone';
+import { TrainerCalendar } from './TrainerCalendar';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -27,11 +29,11 @@ const message = (error: unknown) => isConcealed(error) ? 'Bạn không còn quy�
   : isConflict(error) ? 'Dữ liệu đã thay đổi. Hãy xem lại trước khi quyết định.'
     : 'Không thể kết nối. Hãy thử lại; lệnh cũ vẫn được giữ nguyên nếu chưa biết kết quả.';
 const label = (status: string) => ({ PENDING: 'Chờ quyết định', ACCEPTED: 'Đã chấp nhận', REJECTED: 'Đã từ chối',
-  CONFIRMED: 'Đã xác nhận', CANCELLED: 'Đã hủy', COMPLETED: 'Đã hoàn tất', ABSENT: 'Vắng mặt', RESCHEDULED: 'Đã đổi lịch' })[status] ?? status;
+  CONFIRMED: 'Đã xác nhận', CANCELLED: 'Đã hủy', COMPLETED: 'Đã hoàn tất', ABSENT: 'Vắng mặt', RESCHEDULED: 'Đã đổi lịch' })[status] ?? 'Chưa xác định';
 const localText = (interval: { localStart: string | null; localEnd: string | null; timezone: string;
   startUtcOffset: string | null; endUtcOffset: string | null } | null) => interval
   && interval.localStart && interval.localEnd && interval.startUtcOffset && interval.endUtcOffset
-  ? `${interval.localStart} ${interval.startUtcOffset} → ${interval.localEnd} ${interval.endUtcOffset} · ${formatTimezoneDisplay(interval.timezone)}`
+  ? `${moment.utc(interval.localStart).format('DD/MM/YYYY · HH:mm')} – ${moment.utc(interval.localEnd).format(interval.localStart.slice(0, 10) === interval.localEnd.slice(0, 10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · ${formatTimezoneDisplay(interval.timezone)}`
   : 'Lịch cũ thiếu dữ liệu thời gian; không thể xác nhận yêu cầu mới.';
 
 function useGuidanceNow() {
@@ -46,6 +48,13 @@ function useGuidanceNow() {
 }
 
 export function AppointmentHomeScreen({ studentId }: { studentId?: string }) {
+  const { user } = useAuth();
+  return user?.capabilities?.canCoach && studentId !== user.id
+    ? <TrainerCalendar actor={user.id} timezone={user.timezone || 'Asia/Ho_Chi_Minh'} studentId={studentId} />
+    : <PersonalAppointments studentId={studentId} />;
+}
+
+function PersonalAppointments({ studentId }: { studentId?: string }) {
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const role = activeCapability ?? '';
@@ -113,9 +122,9 @@ export function AppointmentHomeScreen({ studentId }: { studentId?: string }) {
     gcTime: 0, initialPageParam: 0, queryFn: ({ pageParam }) => appointmentApi.appointments(from, until, pageParam),
     getNextPageParam: page => (page.page + 1) * page.size < page.totalItems ? page.page + 1 : undefined });
   const denied = isConcealed(requests.error) || isConcealed(appointments.error);
-  useEffect(() => { if (denied) cache.removeQueries({ queryKey: root(actor, role) }); }, [actor, cache, denied, role]);
-  const requestRows = requests.data?.pages.flatMap(page => page.items) ?? [];
-  const appointmentRows = appointments.data?.pages.flatMap(page => page.items) ?? [];
+  useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
+  const requestRows = (requests.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
+  const appointmentRows = (appointments.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Lịch hẹn huấn luyện</Text>
     <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
@@ -176,7 +185,7 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
   const [tzExpanded, setTzExpanded] = useState(false);
   const timezone = manualTimezone ?? (appointmentId
     ? resolveExistingRecordTimezone(source.data?.timezone)
-    : resolveNewRecordDefaultTimezone());
+    : user?.timezone || resolveNewRecordDefaultTimezone());
   const [localStart, setLocalStart] = useState('');
   const [localEnd, setLocalEnd] = useState('');
   const [startUtcOffset, setStartUtcOffset] = useState('');
@@ -186,22 +195,22 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
   const [stale, setStale] = useState(false);
   const starts = useMemo(() => validProposalOffsets(timezone, localStart), [timezone, localStart]);
   const ends = useMemo(() => validProposalOffsets(timezone, localEnd), [timezone, localEnd]);
-  const start = starts.find(item => item.offset === startUtcOffset);
-  const end = ends.find(item => item.offset === endUtcOffset);
+  const start = starts.length === 1 ? starts[0] : starts.find(item => item.offset === startUtcOffset);
+  const end = ends.length === 1 ? ends[0] : ends.find(item => item.offset === endUtcOffset);
   const valid = !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
   const reset = () => { setPreview(false); setPending(null); setStale(false); };
   const create = useMutation({ mutationFn: (body: AppointmentInterval & { commandKey: string; expectedAppointmentVersion?: number }) =>
     appointmentId ? appointmentApi.reschedule(appointmentId, { ...body, expectedAppointmentVersion: body.expectedAppointmentVersion! })
       : appointmentApi.create(studentId, body),
-    onSuccess: async result => { setPending(null); await cache.invalidateQueries({ queryKey: root(actor, role) }); router.replace(`/appointments/requests/${result.request.requestId}` as never); },
+    onSuccess: async result => { setPending(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); router.replace(`/appointments/requests/${result.request.requestId}` as never); },
     onError: async error => {
-      if (isConflict(error)) { setPending(null); setPreview(false); setStale(true); await cache.invalidateQueries({ queryKey: root(actor, role) }); }
-      else if (isConcealed(error)) { setPending(null); setPreview(false); cache.removeQueries({ queryKey: root(actor, role) }); }
+      if (isConflict(error)) { setPending(null); setPreview(false); setStale(true); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
+      else if (isConcealed(error)) { setPending(null); setPreview(false); cache.removeQueries({ queryKey: ['appointments', actor] }); }
     },
   });
   const submit = () => { if (!preview || !valid || create.isPending || stale) return;
     if (appointmentId && !source.data) return;
-    const body = pending ?? { localStart, localEnd, timezone, startUtcOffset, endUtcOffset,
+    const body = pending ?? { localStart, localEnd, timezone, startUtcOffset: start.offset, endUtcOffset: end.offset,
       expectedAppointmentVersion: source.data?.version, commandKey: createCommandKey() };
     setPending(body); create.mutate(body);
   };
@@ -211,7 +220,7 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
     {appointmentId && source.isPending ? <CoachingState busy title="Đang tải lịch hẹn hiện tại" message="Vui lòng chờ." /> : null}
     {appointmentId && source.isError ? <CoachingState title="Không thể tải lịch hiện tại" message={message(source.error)} onRetry={() => source.refetch()} /> : null}
     {source.data ? <CoachingCard><Text style={[styles.body, { color: theme.textPrimary }]}>Lịch hiện tại: {localText(source.data)}</Text></CoachingCard> : null}
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Chọn ngày giờ và xác nhận UTC offset phù hợp; người còn lại sẽ xác nhận toàn bộ yêu cầu.</Text>
+    <Text style={[styles.body, { color: theme.textSecondary }]}>Đối phương sẽ xác nhận giờ hẹn.</Text>
     <TimezoneContextPicker
       testIDPrefix="appointment-timezone"
       label="Khung giờ áp dụng"
@@ -237,7 +246,18 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
       timeAccessibilityLabel="Giờ bắt đầu (HH:mm)"
       sessionKey={`${actor}:${role}:${appointmentId ?? studentId}`}
     />
-    {starts.map(choice => <CoachingButton key={choice.offset} label={`Bắt đầu UTC ${choice.offset}`} secondary={choice.offset !== startUtcOffset} onPress={() => { setStartUtcOffset(choice.offset); reset(); }} />)}
+    {starts.length > 1 && starts.map(choice => <CoachingButton key={choice.offset} label={`Bắt đầu UTC ${choice.offset}`} secondary={choice.offset !== startUtcOffset} onPress={() => { setStartUtcOffset(choice.offset); reset(); }} />)}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {[30, 45, 60, 90].map(minutes => <Pressable key={minutes} accessibilityRole="button" disabled={!start}
+        style={{ padding: 12, borderRadius: 16, backgroundColor: theme.surface, opacity: start ? 1 : 0.5 }}
+        onPress={() => {
+          if (!start) return;
+          const finish = moment(start.instant).tz(timezone).add(minutes, 'minutes');
+          setLocalEnd(finish.format('YYYY-MM-DDTHH:mm'));
+          setEndUtcOffset(finish.format('Z'));
+          reset();
+        }}><Text style={{ color: theme.primary }}>{minutes} phút</Text></Pressable>)}
+    </View>
     <LocalDateTimeInputField
       label="Kết thúc"
       value={localEnd}
@@ -248,11 +268,11 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
       timeAccessibilityLabel="Giờ kết thúc (HH:mm)"
       sessionKey={`${actor}:${role}:${appointmentId ?? studentId}`}
     />
-    {ends.map(choice => <CoachingButton key={choice.offset} label={`Kết thúc UTC ${choice.offset}`} secondary={choice.offset !== endUtcOffset} onPress={() => { setEndUtcOffset(choice.offset); reset(); }} />)}
-    {!valid ? <CoachingState title="Chưa thể gửi" message="Chọn giờ hợp lệ trong tương lai và UTC offset cho từng mốc. Giờ không tồn tại do DST không được chọn." /> : null}
+    {ends.length > 1 && ends.map(choice => <CoachingButton key={choice.offset} label={`Kết thúc UTC ${choice.offset}`} secondary={choice.offset !== endUtcOffset} onPress={() => { setEndUtcOffset(choice.offset); reset(); }} />)}
+    {!valid ? <CoachingState title="Chưa thể gửi" message="Chọn giờ bắt đầu trong tương lai và giờ kết thúc muộn hơn." /> : null}
     {!preview ? <CoachingButton label="Xem trước yêu cầu" disabled={!valid} onPress={() => setPreview(true)} /> : <CoachingCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận trước khi gửi</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{localText({ localStart, localEnd, timezone, startUtcOffset, endUtcOffset })}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{localText({ localStart, localEnd, timezone, startUtcOffset: start?.offset ?? null, endUtcOffset: end?.offset ?? null })}</Text>
       <CoachingButton label={pending && create.isError ? 'Thử lại cùng lệnh' : 'Gửi yêu cầu'} busy={create.isPending} disabled={create.isPending || stale || (!!appointmentId && !source.data)} onPress={submit} />
       <CoachingButton label="Sửa yêu cầu" secondary onPress={reset} />
     </CoachingCard>}
@@ -275,15 +295,15 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
     gcTime: 0, enabled: !!actor && query.data?.kind === 'RESCHEDULE' && !!query.data.appointmentId,
     queryFn: () => appointmentApi.detail(query.data!.appointmentId!) });
   const denied = isConcealed(query.error) || isConcealed(appointment.error);
-  useEffect(() => { if (denied) cache.removeQueries({ queryKey: root(actor, role) }); }, [actor, cache, denied, role]);
+  useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
   const decide = useMutation({ mutationFn: async (body: NonNullable<typeof pending.current>) =>
     query.data?.kind === 'RESCHEDULE'
       ? appointmentApi.decideReschedule(requestId, { ...body, expectedAppointmentVersion: body.expectedAppointmentVersion! })
       : appointmentApi.decide(requestId, body),
-    onSuccess: async () => { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: root(actor, role) }); },
+    onSuccess: async () => { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
     onError: async error => {
-      if (isConflict(error)) { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: root(actor, role) }); }
-      else if (isConcealed(error)) { pending.current = null; setConfirm(null); cache.removeQueries({ queryKey: root(actor, role) }); }
+      if (isConflict(error)) { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
+      else if (isConcealed(error)) { pending.current = null; setConfirm(null); cache.removeQueries({ queryKey: ['appointments', actor] }); }
     },
   });
   const item = query.data;
@@ -328,17 +348,17 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
   const query = useQuery({ queryKey: [...root(actor, role), 'detail', appointmentId], enabled: !!actor,
     gcTime: 0, queryFn: () => appointmentApi.detail(appointmentId) });
   const denied = isConcealed(query.error);
-  useEffect(() => { if (denied) cache.removeQueries({ queryKey: root(actor, role) }); }, [actor, cache, denied, role]);
+  useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
   const cancel = useMutation({ mutationFn: (body: NonNullable<typeof pending.current>) => appointmentApi.cancel(appointmentId, body),
-    onSuccess: async () => { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: root(actor, role) }); },
+    onSuccess: async () => { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
     onError: async error => {
-      if (isConflict(error)) { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: root(actor, role) }); }
-      else if (isConcealed(error)) { pending.current = null; setConfirmCancel(false); cache.removeQueries({ queryKey: root(actor, role) }); }
+      if (isConflict(error)) { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
+      else if (isConcealed(error)) { pending.current = null; setConfirmCancel(false); cache.removeQueries({ queryKey: ['appointments', actor] }); }
     },
   });
   const item = query.data;
   const relationshipsQuery = useRelationships();
-  const activeRelationship = role === 'TRAINER' && item?.studentId
+  const activeRelationship = item?.trainerId === actor && item?.studentId
     ? (relationshipsQuery.data?.pages.flatMap((page) => page.items) ?? []).find(
         (rel) => rel.studentId === item.studentId && rel.status === 'ACTIVE'
       )
@@ -356,13 +376,13 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
     {item && !denied ? <CoachingCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {item.version}{item.plannedWorkoutId ? ' · Có liên kết buổi tập' : ''}</Text>
+      {item.plannedWorkoutId ? <Text style={[styles.body, { color: theme.textSecondary }]}>Có liên kết buổi tập</Text> : null}
       {item.plannedWorkoutId ? (
         <View style={{ gap: spacing.xs, marginVertical: spacing.sm }}>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
             Lịch hẹn này có liên kết với một buổi tập theo lịch ({item.plannedWorkoutId}). Sau khi đổi lịch hẹn thành công, cần tạo và xem xét đề xuất dời lịch AI (F05) mới cho buổi tập.
           </Text>
-          {role === 'TRAINER' ? (
+          {item.trainerId === actor ? (
             <CoachingButton
               testID="open-linked-workout-button"
               label={activeRelationship ? 'Mở lịch tập học viên liên kết' : 'Mở khu vực huấn luyện viên'}
