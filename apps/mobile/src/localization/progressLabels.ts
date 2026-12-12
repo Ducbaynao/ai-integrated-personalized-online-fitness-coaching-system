@@ -51,6 +51,18 @@ export function metricLabel(code?: string | null, serverName?: string | null): s
   return name ? name : UNNAMED_METRIC_LABEL;
 }
 
+// Frozen chat snapshots have display names only. V56/V79 names match
+// their codes after normalization, except for Body Mass Index.
+export function sharedMetricLabel(code: string | undefined, heading: string): string {
+  const name = heading.trim();
+  const key = name.toUpperCase().replace(/[\s-]+/g, '_');
+  const known = lookupOwn(SYSTEM_METRIC_LABELS, code)
+    ?? lookupOwn(SYSTEM_METRIC_LABELS, key === 'BODY_MASS_INDEX' ? 'BMI' : key);
+  if (known) return known;
+  if (!name || name === code || /^[A-Z0-9_]+$/.test(name) || name.includes('_')) return 'Chỉ số cơ thể';
+  return name;
+}
+
 /**
  * Units seeded by Flyway V56. The seed symbols for SCORE/COUNT/SECOND/MINUTE/SERVING are English
  * (`score`, `count`, `s`, `min`, `serving`), so those are labelled here (P7-016 user decision).

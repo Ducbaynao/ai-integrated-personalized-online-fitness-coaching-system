@@ -468,6 +468,7 @@ export function ChatContentComposer({
 
       {sheet ? (
         <GymStarSheet
+          customBody
           title={sheetTitle}
           onClose={() => {
             if (!lock.current) setSheet(null);

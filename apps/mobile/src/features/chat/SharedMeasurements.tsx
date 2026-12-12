@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
+import { sharedMetricLabel } from '@/localization/progressLabels';
 import type { Measurement } from '@/types/measurement';
 import type { Snapshot } from '@/services/chatContentApi';
 
@@ -16,7 +17,7 @@ export function measurementReading(row: Measurement, timezone: string): Reading 
   const time = Number.isFinite(Date.parse(row.measuredAt))
     ? new Date(row.measuredAt).toLocaleTimeString('vi-VN', { timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     : '—';
-  return { name: row.metricDisplayName, value, unit: row.unitSymbol ?? '', time };
+  return { name: sharedMetricLabel(row.metricCode, row.metricDisplayName), value, unit: row.unitSymbol ?? '', time };
 }
 
 // METRICS v2 stores display lines, not live measurement IDs. Preserve the recorded
@@ -27,7 +28,7 @@ function frozenReading(section: Snapshot['sections'][number]): Reading {
   const value = match?.[1] ?? raw;
   const numeric = /^-?\d+(,\d+)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
   const [time] = stamp.split(' · ');
-  return { name: section.heading, unit: match?.[2] ?? '', time,
+  return { name: sharedMetricLabel(undefined, section.heading), unit: match?.[2] ?? '', time,
     value: Number.isFinite(numeric) ? localized.format(numeric) : !value || value === 'Chưa có giá trị' ? '—' : value };
 }
 

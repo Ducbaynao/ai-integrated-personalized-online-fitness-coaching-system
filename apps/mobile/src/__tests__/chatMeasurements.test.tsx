@@ -3,7 +3,8 @@ import renderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChatSharePicker } from '@/features/chat/ChatSharePicker';
 import { SharedSnapshotView } from '@/features/chat/SharedSnapshotView';
-import { measurementReading } from '@/features/chat/SharedMeasurements';
+import { sharedMetricLabel } from '@/localization/progressLabels';
+import { measurementReading, SharedMeasurements } from '@/features/chat/SharedMeasurements';
 import { measurementApi } from '@/services/measurementApi';
 import { contentApi } from '@/services/chatContentApi';
 import { ApiError } from '@/services/apiClient';
@@ -107,4 +108,41 @@ it('limits explicit sharing to 16 and deduplicates only repeated IDs across page
   expect(output()).toContain('Chọn tối đa 16 lần đo.');
   await press('Xem trước (16)');
   expect((contentApi.preview as jest.Mock).mock.calls[0][1].measurements).toEqual(['a', ...Array.from({ length: 15 }, (_, i) => String(i))]);
+});
+
+it('localizes every V56/V79 metric in live rows and frozen headings without changing custom labels', () => {
+  const pairs = [
+    ['Weight','Cân nặng'], ['Height','Chiều cao'], ['Body Mass Index','Chỉ số BMI'],
+    ['Body Fat Percentage','Tỷ lệ mỡ cơ thể'], ['Muscle Mass','Khối lượng cơ'],
+    ['Body Water Percentage','Tỷ lệ nước cơ thể'], ['Protein Percentage','Tỷ lệ protein'],
+    ['Visceral Fat','Mỡ nội tạng'], ['Bone Mass','Khối lượng xương'], ['Waist Circumference','Vòng eo'],
+    ['Chest Circumference','Vòng ngực'], ['Hip Circumference','Vòng mông'], ['Arm Circumference','Vòng tay'],
+    ['Thigh Circumference','Vòng đùi'], ['Strength Load','Mức tạ sức mạnh'], ['Resting Heart Rate','Nhịp tim khi nghỉ'],
+    ['Calf Circumference','Bắp chân'], ['Forearm Circumference','Cẳng tay'],
+  ];
+  for (const [name, label] of pairs) {
+    expect(sharedMetricLabel(undefined, name)).toBe(label);
+    const code = name === 'Body Mass Index' ? 'BMI' : name.toUpperCase().replace(/ /g, '_');
+    expect(sharedMetricLabel(code, 'ignored')).toBe(label);
+  }
+  expect(sharedMetricLabel(undefined, 'INTERNAL_KEY')).toBe('Chỉ số cơ thể');
+  expect(sharedMetricLabel(undefined, 'Vòng cổ')).toBe('Vòng cổ');
+  const frozen = { ...snapshot, sections: [{ ...snapshot.sections[0], heading: 'Weight' }] };
+  act(() => { tree = renderer.create(<SharedMeasurements compact snapshot={frozen} />); });
+  expect(output()).toContain('Cân nặng');
+  expect(output()).not.toMatch(/\bWeight\b/);
+  expect(frozen.sections[0].heading).toBe('Weight');
+});
+
+it('keeps actions outside long lists and caps explicit selections at 16', async () => {
+  list.mockResolvedValueOnce({ ...page, content: Array.from({ length: 20 }, (_, i) =>
+    ({ ...row, metricCode: 'WEIGHT', metricDisplayName: 'Weight', id: String(i) })) });
+  await renderPicker();
+  for (let i = 0; i < 17; i++) check(i);
+  expect(output()).toContain('Chọn tối đa 16');
+  expect(output()).not.toMatch(/\bWeight\b/);
+  expect(tree.root.findByProps({testID:'share-scroll'}).findAllByProps({testID:'share-actions'})).toHaveLength(0);
+  await press('Xem trước (16)');
+  expect(tree.root.findByProps({testID:'share-actions'}).findByProps({label:'Xác nhận chia sẻ'})).toBeDefined();
+  expect(contentApi.share).not.toHaveBeenCalled();
 });

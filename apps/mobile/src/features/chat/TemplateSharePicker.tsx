@@ -15,6 +15,7 @@ import { createCommandKey } from '@/services/coachingApi';
 import { plannerLibraryApi } from '@/services/plannerLibraryApi';
 import { useRouter } from 'expo-router';
 import { chatReadIsUsable } from './chatReadState';
+import { ShareSheetBody } from './ShareSheetBody';
 import { SharedSnapshotView } from './SharedSnapshotView';
 
 function TemplateRow({ template, disabled, onPress }: {
@@ -109,13 +110,15 @@ export function TemplateSharePicker({ target, recipient, group, timezone, done, 
     void query.refetch({ cancelRefetch: false });
   };
   const libraryReadable = chatReadIsUsable(query);
-  return <View style={{ gap: 12 }}>
+  const actions = preview && libraryReadable && !denied ? <>
+      <AppButton label={uncertain ? 'Thử gửi lại' : 'Gửi lịch'} disabled={busy} loading={busy} onPress={() => void send()} />
+      {!uncertain ? <AppButton label="Chọn giáo án khác" variant="secondary" disabled={busy} onPress={chooseAnother} /> : null}
+    </> : null;
+  return <ShareSheetBody key={preview ? 'preview' : 'picker'} actions={actions} error={error}>
     {group ? <Text style={typography.label}>Nhóm · {recipient}</Text> : null}
     {denied || !libraryReadable && preview ? <Text accessibilityRole="alert">Không còn quyền chia sẻ trong hội thoại này. Đóng và mở lại để kiểm tra quyền.</Text> : preview ? <>
       <SharedSnapshotView snapshot={preview.view.snapshot} />
       {uncertain ? <Text>Kết quả gửi chưa xác định. Giữ nguyên bản này và thử lại trước khi đóng.</Text> : null}
-      <AppButton label={uncertain ? 'Thử gửi lại' : 'Gửi lịch'} disabled={busy} loading={busy} onPress={() => void send()} />
-      {!uncertain ? <AppButton label="Chọn giáo án khác" variant="secondary" disabled={busy} onPress={chooseAnother} /> : null}
     </> : <>
       {query.isPending || query.isFetching ? <ActivityIndicator accessibilityLabel="Đang tải kho giáo án" />
         : query.isError ? <><Text accessibilityRole="alert">Chưa tải được Kho giáo án.</Text>
@@ -126,6 +129,5 @@ export function TemplateSharePicker({ target, recipient, group, timezone, done, 
           <AppButton label="Mở Kho giáo án" variant="secondary" onPress={() => router.push('/planner-library' as never)} /></>}
       {busy ? <ActivityIndicator accessibilityLabel="Đang tải giáo án" /> : null}
     </>}
-    {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-  </View>;
+  </ShareSheetBody>;
 }

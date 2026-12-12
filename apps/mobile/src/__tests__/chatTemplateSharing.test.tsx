@@ -28,6 +28,10 @@ it('selects a library template without date-range inputs and previews all 30 cel
  expect(new Set(days.map(n=>n.props.testID)).size).toBe(30);
  await act(async()=>tree.root.findAllByProps({testID:'shared-template-day-30'}).find(n=>n.props.onPress)!.props.onPress());
  expect(JSON.stringify(tree.toJSON())).toContain('Cá và rau');
+ const footer = tree.root.findByProps({testID:'share-actions'});
+ expect(footer.findByProps({label:'Gửi lịch'})).toBeDefined();
+ expect(footer.findByProps({label:'Chọn giáo án khác'})).toBeDefined();
+ expect(tree.root.findByProps({testID:'share-scroll'}).findAllByProps({testID:'share-actions'})).toHaveLength(0);
  await press('Gửi lịch');expect(contentApi.share).toHaveBeenCalledWith(expect.any(Object),expect.objectContaining({templateId:'template'}),'source-token',expect.any(String));expect(done).toHaveBeenCalledTimes(1);
 });
 it('retries an uncertain send with the same frozen source and command key',async()=>{

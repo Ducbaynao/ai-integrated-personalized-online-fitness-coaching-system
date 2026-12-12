@@ -13,6 +13,7 @@ import { createCommandKey } from '@/services/coachingApi';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { addDaysIso, formatDisplayDateVi } from '@/features/chatbot/planRangeDateUtils';
+import { ShareSheetBody } from './ShareSheetBody';
 import { SharedSnapshotView } from './SharedSnapshotView';
 import { measurementReading, ReadingRow } from './SharedMeasurements';
 import { TemplateSharePicker } from './TemplateSharePicker';
@@ -102,13 +103,16 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
   const change = (next: string | null) => {
     if (next && live() && !lock.current) { setCalendar(false); setDay(next); }
   };
-  if (denied) return <Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text>;
-  return <View style={{ gap: 10 }}>
+  if (denied) return <ShareSheetBody><Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text></ShareSheetBody>;
+  const actions = preview ? <>
+      <AppButton label={uncertain ? 'Thử gửi lại' : 'Xác nhận chia sẻ'} disabled={busy} loading={busy} onPress={() => void submit()} />
+      {!uncertain ? <AppButton label="Quay lại" variant="secondary" disabled={busy} onPress={() => setPreview(null)} /> : null}
+    </> : !query.isError && rows.length ? <AppButton label={ids.length ? 'Xem trước (' + ids.length + ')' : 'Xem trước'}
+      loading={busy} disabled={busy || !ids.length || query.isFetching} onPress={() => void submit()} /> : null;
+  return <ShareSheetBody key={preview ? 'preview' : 'picker'} actions={actions} error={error}>
     {group ? <Text style={typography.label}>Nhóm · {recipient}</Text> : null}
     {preview ? <>
       <SharedSnapshotView snapshot={preview.view.snapshot} />
-      <AppButton label={uncertain ? 'Thử gửi lại' : 'Xác nhận chia sẻ'} disabled={busy} onPress={() => void submit()} />
-      {!uncertain ? <AppButton label="Quay lại" variant="secondary" disabled={busy} onPress={() => setPreview(null)} /> : null}
     </> : <>
       <View style={s.nav}>
         <Pressable accessibilityRole="button" accessibilityLabel="Ngày trước" disabled={busy} onPress={() => change(addDaysIso(day, -1))} style={s.arrow}><Text style={s.symbol}>‹</Text></Pressable>
@@ -129,12 +133,10 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
             style={s.more} onPress={() => void query.fetchNextPage({ cancelRefetch: false })}>
             {query.isFetchingNextPage ? <ActivityIndicator /> : <Text style={s.note}>Xem thêm</Text>}
           </Pressable> : null}
-          {rows.length ? <AppButton label={ids.length ? 'Xem trước (' + ids.length + ')' : 'Xem trước'}
-            disabled={busy || !ids.length || query.isFetching} onPress={() => void submit()} /> : null}
+
         </>}
     </>}
-    {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-  </View>;
+  </ShareSheetBody>;
 }
 
 const s = StyleSheet.create({
