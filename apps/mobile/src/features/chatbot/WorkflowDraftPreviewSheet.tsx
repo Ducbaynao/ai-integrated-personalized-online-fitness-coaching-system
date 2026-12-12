@@ -758,7 +758,14 @@ export function WorkflowDraftPreviewSheet({
   const diff = (payload.diff ?? null) as PlanDayPatchDiff | null;
   const isNoOp = Boolean(payload.noOp) || diff?.action === 'NO_OP';
   const daysMap = useMemo(
-    () => ((payload.days && typeof payload.days === 'object' ? payload.days : {}) as Record<string, PlanDaySnapshot>),
+    () => {
+      const days = { ...((payload.days && typeof payload.days === 'object' ? payload.days : {}) as Record<string, PlanDaySnapshot>) };
+      const nutrition = payload.nutritionPlan as { days?: Record<string, NutritionMealPlanDay>; findings?: NutritionMealPlanFinding[] } | undefined;
+      for (const [date, day] of Object.entries(nutrition?.days ?? {})) {
+        days[date] = { ...days[date], nutritionDay: { ...day, findings: nutrition?.findings?.filter(f => !f.date || f.date === date) } } as PlanDaySnapshot;
+      }
+      return days;
+    },
     [payload],
   );
   const isPlanRange = draft?.workflowType === 'PLAN_RANGE_CREATE';
@@ -839,7 +846,8 @@ export function WorkflowDraftPreviewSheet({
         out[key] = Boolean(mealDay?.meals?.some(meal => meal.items?.length > 0));
       } else if (isPlanRange) {
         const rDay = dayVal as unknown as PlanRangeDay | undefined;
-        out[key] = Boolean(rDay && !rDay.isRestDay && Array.isArray(rDay.exercises) && rDay.exercises.length > 0);
+        out[key] = Boolean((dayVal as unknown as { nutritionDay?: NutritionMealPlanDay }).nutritionDay?.meals.length) ||
+          Boolean(rDay && !rDay.isRestDay && Array.isArray(rDay.exercises) && rDay.exercises.length > 0);
       } else {
         out[key] = hasPlannerContent(workflowDayToPlannerDayDraft(dayVal as unknown as Record<string, unknown>));
       }
@@ -1368,7 +1376,9 @@ export function WorkflowDraftPreviewSheet({
                         </Text>
                         {mealPopup ? (
                           <View testID="wf-meal-day-detail" style={{ gap: spacing.sm }}>
-                            <MealPlanDayTimeline day={activeMealPlanDay} />
+                            <MealPlanDayTimeline day={activeMealPlanDay && { ...activeMealPlanDay,
+                              findings: mealPlanFindings.filter(f => !f.date || f.date === selectedDayKey),
+                            }} />
                           </View>
                         ) : <PlannerDaySummary
                           day={workflowDayToPlannerDayDraft(

@@ -32,7 +32,7 @@ import { AiConversationSummary, AiConversationTurn, WorkflowCapabilitiesView, Wo
 import { InbodyDraftReviewSheet } from '@/features/chatbot/InbodyDraftReviewSheet';
 import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
 import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
-import { turnPresentation } from '@/features/chatbot/chatbotPresentation';
+import { supersededPlanTurns, turnPresentation } from '@/features/chatbot/chatbotPresentation';
 
 export interface AiAgentConversationScreenProps {
   initialConversationId?: string;
@@ -219,23 +219,26 @@ function AiAgentConversationInner({
     };
   }, [currentUserId]);
 
+  const superseded = useMemo(() => supersededPlanTurns(turns), [turns]);
+
   useEffect(() => {
     if (typeof aiAgentApi.getWorkflowDraft !== 'function') return;
-    const toFetch: string[] = [];
+    const requestedKeys = fetchedDraftKeysRef.current;
+    const toFetch = new Map<string, string>();
     for (const turn of turns) {
       const summary = turn.workflowDraftSummary;
-      if (!summary) continue;
+      if (!summary || superseded.has(turn)) continue;
       const existing = draftsById[summary.draftId];
       const stale = !existing || existing.revision !== summary.revision || existing.status !== summary.status;
       const fetchKey = `${summary.draftId}:${summary.revision}:${summary.status}`;
-      if (stale && !fetchedDraftKeysRef.current.has(fetchKey)) {
-        fetchedDraftKeysRef.current.add(fetchKey);
-        toFetch.push(summary.draftId);
+      if (stale && !requestedKeys.has(fetchKey)) {
+        requestedKeys.add(fetchKey);
+        toFetch.set(summary.draftId, `${summary.draftId}:${summary.revision}:${summary.status}`);
       }
     }
-    if (toFetch.length === 0) return;
+    if (toFetch.size === 0) return;
     let active = true;
-    for (const id of toFetch) {
+    for (const [id] of toFetch) {
       void aiAgentApi
         .getWorkflowDraft(id)
         .then((view) => {
@@ -245,6 +248,7 @@ function AiAgentConversationInner({
         })
         .catch(() => undefined)
         .finally(() => {
+          toFetch.delete(id);
           if (active && mountedRef.current) {
             setSettledDraftIds((prev) => ({ ...prev, [id]: true }));
           }
@@ -252,8 +256,9 @@ function AiAgentConversationInner({
     }
     return () => {
       active = false;
+      for (const key of toFetch.values()) requestedKeys.delete(key);
     };
-  }, [turns, draftsById]);
+  }, [turns, draftsById, superseded]);
   const [listAttempt, setListAttempt] = useState(0);
   const [failedRetry, setFailedRetry] = useState<{
     message: string;
@@ -862,7 +867,7 @@ function AiAgentConversationInner({
                 </Pressable>
               )}
 
-              {turn.workflowDraftSummary && (
+              {turn.workflowDraftSummary && !superseded.has(turn) && (
                 <InlineWorkflowCard
                   draft={draftsById[turn.workflowDraftSummary.draftId] ?? null}
                   summary={turn.workflowDraftSummary}

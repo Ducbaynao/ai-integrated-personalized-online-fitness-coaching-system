@@ -1,6 +1,6 @@
 # Roadmap mở rộng agent theo workflow
 
-**Cập nhật:** 07/12/2026 · **Trạng thái:** PLANNED, chưa bắt đầu triển khai phần mở rộng.  
+**12/12/2026 · 28/32 công việc hoàn tất kỹ thuật.** WF-04 đang rà soát, WF-29–31 đang thực hiện. Ưu tiên tiếp theo là [hội thoại đa lượt](agent-conversation-roadmap.md) · [kế hoạch triển khai](agent-conversation-plan.md) · [tiến độ riêng](agent-conversation-progress.md).
 **Yêu cầu:** [Đặc tả](../08-ai/agent-workflow-extension-spec.md) · **Theo dõi:** [Tiến độ](agent-workflow-extension-progress.md) · **Kiểm chứng:** [Nghiệm thu](agent-workflow-extension-acceptance.md).
 
 Roadmap dành cho chủ dự án và người thực hiện nâng cấp. Mỗi milestone bàn giao một khả năng kiểm chứng được; phần đã có trong source là đầu vào tái sử dụng, không tính thành tiến độ của chức năng mới. Các chức năng này mở rộng ngoài roadmap Phase 2–4 ban đầu, không đổi coaching authority.

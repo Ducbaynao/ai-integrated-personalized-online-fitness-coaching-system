@@ -256,9 +256,9 @@ class AiAgentConversationTimeContextTest {
             assertEquals(LocalDate.of(2026, 12, 7), retryTurn1.timeContext().localToday());
             assertEquals(1, capturedRequests.size());
 
-            // Ambiguous scheduling expression "Lập giáo án 10 ngày" returns CLARIFICATION_REQUIRED with 0 LLM/FastAPI calls
+            // Ambiguous scheduling expression "Lập giáo án 1 tháng" returns CLARIFICATION_REQUIRED with 0 LLM/FastAPI calls
             when(jdbc.query(anyString(), any(RowMapper.class), eq(convId), eq("op-ambig"))).thenReturn(List.of());
-            var ambigTurn = service.sendTurn(actorId, convId, "Lập giáo án 10 ngày", null, "op-ambig", null);
+            var ambigTurn = service.sendTurn(actorId, convId, "Lập giáo án 1 tháng", null, "op-ambig", null);
             assertEquals("CLARIFICATION_REQUIRED", ambigTurn.resultType());
             assertEquals("WF_O01_OPEN", ambigTurn.reasonCode());
             assertEquals(1, capturedRequests.size());

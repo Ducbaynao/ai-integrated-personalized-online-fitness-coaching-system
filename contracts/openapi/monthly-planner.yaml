@@ -47,7 +47,9 @@ paths:
     get:
       tags: [Workout Plan]
       operationId: listMonthlyPlannerTemplates
-      summary: List the actor's private 30-day calendar templates
+      summary: List the actor's private calendar templates
+      parameters:
+        - { name: includeDated, in: query, schema: { type: boolean, default: false } }
       responses:
         '200':
           description: Private templates owned by the current account
@@ -63,6 +65,7 @@ paths:
       tags: [Workout Plan]
       operationId: saveMonthlyPlannerTemplate
       summary: Create or update an owned calendar template using an expected version
+      description: An owned V93 nutrition reference becomes an editable DATED_RANGE template on first save under the original UUID and version stream. The reference remains historical. No calendar is applied.
       requestBody:
         required: true
         content:
@@ -127,10 +130,14 @@ paths:
     post:
       tags: [Workout Plan]
       operationId: applyMonthlyPlannerTemplate
-      summary: Replace days 1-30 of the current month atomically from an owned saved template
+      summary: Apply an owned saved plan atomically to the confirmed calendar range
       description: >-
-        Omitted template days clear corresponding calendar days. Day 31 is preserved.
-        Days absent in February are skipped, never rolled into March. Account, template,
+        With startDate, rebase all source days by their offsets onto that date, retaining rest days/gaps
+        and timezone. Require replaceConfirmed=true, expectedSelectionVersion and every affected
+        expectedMonthVersions from the preview. With startDate require REPLACE_ALL and replaceConfirmed=true. Replace both personal
+        workouts and meals atomically, clearing missing days within the confirmed range.
+        Without startDate, retain the legacy days 1-30/current-month and FULL_RANGE/FROM_TODAY behavior.
+        Account, template,
         month versions and command identity are checked. Replaceable SCHEDULED Workout
         occurrences are cancelled through their owning domain command in the same transaction;
         sealed or executed work and actual food/exercise logs are preserved. New calendar
@@ -140,14 +147,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [expectedVersion, templateVersion, month, timezone, commandKey]
-              properties:
-                expectedVersion: { type: integer, minimum: 0 }
-                templateVersion: { type: integer, minimum: 1 }
-                month: { type: string, example: '2026-12' }
-                timezone: { type: string, example: Asia/Ho_Chi_Minh }
-                commandKey: { type: string, minLength: 1, maxLength: 120 }
+              $ref: '#/components/schemas/ApplyCommand'
       responses:
         '200':
           description: Applied month revision; identical retry returns the original response
@@ -157,8 +157,88 @@ paths:
         '403': { description: Student profile required; cannot override HUMAN_COACH authority }
         '404': { description: Owned template not found }
         '409': { description: Current month, source version or schedule changed; nothing applied }
+  applyRange:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Workout Plan]
+      operationId: applyPlannerAtChosenStart
+      summary: Apply a saved exercise or mixed plan at an explicitly chosen start
+      description: Uses the same Apply transaction. A separate route prevents older servers from ignoring startDate. Keeps source offsets, requires confirmed replacement scope and all observed month/selection versions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ApplyCommand' }
+                - type: object
+                  required: [startDate, replaceConfirmed, expectedSelectionVersion, expectedMonthVersions]
+      responses:
+        '200':
+          description: All affected month revisions committed together
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '400': { description: Missing date or confirmation }
+        '401': { description: Authentication required }
+        '403': { description: Account or calendar authority unavailable }
+        '404': { description: Owned planner template not found }
+        '409': { description: Stale source or calendar; no partial commit }
+        '503': { description: Dated planner apply is disabled }
+  applyNutrition:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Workout Plan]
+      operationId: applySavedNutritionReference
+      summary: Apply meals from the owning Student's accepted nutrition reference to the shared calendar
+      description: >-
+        Uses the same transaction, selection, version guards, audit and retry receipts as planner Apply.
+        Resolves the edited template first, otherwise the original owned nutrition reference. Apply never creates a template.
+        Requires startDate and explicit replacement confirmation. Retains original CUSTOM_REFERENCE,
+        portions, nullable nutrients, verification state, provenance and source timezone in nutritionDay.
+        Missing meal clocks require useSuggestedTimes=true. Only the applied calendar receives confirmed times.
+        REPLACE_ALL replaces both personal workouts and meals across the confirmed dates, including empty days.
+        No Food Log, Nutrition Target or executable Workout Plan is created or activated.
+        Requires active Student and existing self-directed calendar planning authority.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ApplyCommand' }
+                - type: object
+                  required: [startDate, replaceConfirmed, expectedSelectionVersion, expectedMonthVersions]
+      responses:
+        '200':
+          description: Committed month revisions and active selection; exact retry returns the receipt
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '400': { description: Missing date, confirmation or observed versions }
+        '401': { description: Authentication required }
+        '403': { description: Account or calendar authority unavailable }
+        '404': { description: Saved nutrition plan not owned by actor }
+        '409': { description: Reference, selection, calendar or command identity changed; no partial write }
+        '503': { description: Dated planner apply is disabled }
+
 components:
   schemas:
+    ApplyCommand:
+      type: object
+      required: [expectedVersion, templateVersion, month, timezone, commandKey]
+      properties:
+        expectedVersion: { type: integer, minimum: 0 }
+        templateVersion: { type: integer, minimum: 1 }
+        month: { type: string, pattern: '^\d{4}-\d{2}$' }
+        timezone: { type: string, example: Asia/Ho_Chi_Minh }
+        commandKey: { type: string, minLength: 1, maxLength: 120 }
+        expectedSelectionVersion: { type: integer, minimum: 0 }
+        expectedMonthVersions:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        scopeMode: { type: string, enum: [FULL_RANGE, FROM_TODAY, REPLACE_ALL] }
+        startDate: { type: string, format: date, description: 'Optional chosen start; mandatory for nutrition reference Apply. Preserve source offsets.' }
+        useSuggestedTimes: { type: boolean, description: 'Explicit consent to confirm missing meal times from the preview. Saved clocks take precedence.' }
+        replaceConfirmed: { type: boolean, description: 'Must be true for chosen-start Apply after previewing the replacement scope.' }
     Days:
       type: object
       description: Day numbers as keys. Templates accept 1-30; monthly calendars accept only days existing in that month.
@@ -173,6 +253,16 @@ components:
         exercise and meal must provide a non-empty unique HH:mm time.
       required: [title, workoutTime, exercises, meals]
       properties:
+        nutritionDay:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: |
+            Structured meal snapshot. meals[].mealId links to the flat meal itemId.
+            Ordered items preserve foodNameQuery, itemId unique within the meal, optional positive
+            quantity, basis, portionLabel, nullable nutrients and original provenance.
+            For legacy string-only meals the original food text remains one item on edit.
+            The meal owns time. Missing portions and calories are unknown, never zero-filled.
         title: { type: string, maxLength: 160 }
         workoutTime: { type: string, description: 'HH:mm or empty when unknown' }
         exercises:
@@ -190,6 +280,7 @@ components:
               load: { type: string, description: Nonnegative kilograms or empty when unknown }
               time: { type: string, description: 'Per-exercise unique planned time (HH:mm) or empty when unknown' }
               source: { type: string, enum: [CATALOG, CUSTOM], default: CATALOG, description: Catalog-linked exercise or user-entered custom exercise }
+              sessionId: { type: string, nullable: true, pattern: "^[a-zA-Z0-9_:.~-]{1,128}$", description: Optional session membership within this day }
               itemId: { type: string, maxLength: 60, description: Optional stable item identifier within the day }
               order: { type: integer, minimum: 0, nullable: true, description: Optional insertion order among untimed items }
         meals:
@@ -202,7 +293,9 @@ components:
               name: { type: string, minLength: 1, maxLength: 60 }
               food: { type: string, maxLength: 1000 }
               time: { type: string, description: 'Unique planned time (HH:mm) or empty when unknown' }
+              suggestedTime: { type: string, readOnly: true, description: Local clock pending explicit confirmation }
               kcal: { type: string, description: Planned nonnegative kcal or empty when unknown; never actual intake }
+              sessionId: { type: string, nullable: true, pattern: "^[a-zA-Z0-9_:.~-]{1,128}$", description: Optional session membership within this day }
               itemId: { type: string, maxLength: 60, description: Optional stable item identifier within the day }
               order: { type: integer, minimum: 0, nullable: true, description: Optional insertion order among untimed items }
     Template:
@@ -212,7 +305,35 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         version: { type: integer, minimum: 1 }
-        days: { $ref: '#/components/schemas/Days' }
+        days:
+          type: object
+          description: Day number keys for legacy plans, ISO source dates for DATED_RANGE.
+          additionalProperties: { $ref: '#/components/schemas/Day' }
+        schemaVersion: { type: integer, enum: [1, 2] }
+        templateKind: { type: string, enum: [LEGACY_30_DAY, DATED_RANGE] }
+        startDate: { type: string, format: date, nullable: true }
+        endExclusive: { type: string, format: date, nullable: true }
+        timezone: { type: string, nullable: true }
+        sourceMetadata: { type: object, nullable: true, additionalProperties: true }
+    ActiveSelection:
+      type: object
+      required: [active, selectionVersion, syncStatus]
+      properties:
+        active: { type: boolean }
+        selectionId: { type: string, format: uuid, nullable: true }
+        selectionVersion: { type: integer, minimum: 0 }
+        templateId: { type: string, format: uuid, nullable: true, description: ID of the selected planner template or nutrition reference }
+        templateName: { type: string, nullable: true }
+        templateVersion: { type: integer }
+        currentTemplateVersion: { type: integer, nullable: true }
+        templateKind: { type: string, nullable: true }
+        appliedStartDate: { type: string, format: date, nullable: true }
+        appliedEndExclusive: { type: string, format: date, nullable: true }
+        appliedTimezone: { type: string, nullable: true }
+        appliedAt: { type: string, format: date-time, nullable: true }
+        templateModifiedAfterApply: { type: boolean }
+        calendarModifiedAfterApply: { type: boolean }
+        syncStatus: { type: string, enum: [NONE, IN_SYNC, TEMPLATE_UPDATED, CALENDAR_MODIFIED, OUT_OF_SYNC] }
     Month:
       type: object
       required: [month, version, days, replacesMonth]
@@ -221,6 +342,20 @@ components:
         version: { type: integer, minimum: 0 }
         days: { $ref: '#/components/schemas/Days' }
         replacesMonth: { type: boolean, description: Whether days 1-30 replace the entire prior design including empty days }
+        sourceTemplateVersion: { type: integer, nullable: true }
+        selectionId: { type: string, format: uuid, nullable: true }
+        replacedDays: { type: array, items: { type: string } }
+        replacedWorkoutDays:
+          type: array
+          nullable: true
+          description: Days whose workout lane was replaced. Null or absent retains legacy replacedDays behavior. New applications replace all dates in the confirmed interval.
+          items: { type: string }
+        activeSelection: { $ref: '#/components/schemas/ActiveSelection' }
+        appliedMonths:
+          type: array
+          nullable: true
+          description: All committed affected months; absent on a normal GET.
+          items: { $ref: '#/components/schemas/Month' }
         sourceTemplateId:
           type: string
           format: uuid

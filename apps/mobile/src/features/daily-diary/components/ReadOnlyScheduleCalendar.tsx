@@ -13,6 +13,8 @@ export function ScheduleDayCell({
   accessibilityLabel,
   planned,
   isSelected = false,
+  personalCalendar = false,
+  isPast = false,
   isToday = false,
   disabled = false,
   dragAppearance = 'none',
@@ -26,6 +28,8 @@ export function ScheduleDayCell({
   accessibilityLabel: string;
   planned: boolean;
   isSelected?: boolean;
+  personalCalendar?: boolean;
+  isPast?: boolean;
   isToday?: boolean;
   disabled?: boolean;
   dragAppearance?: ScheduleDayDragAppearance;
@@ -50,6 +54,8 @@ export function ScheduleDayCell({
         style={[
           styles.day,
           planned && styles.planned,
+          personalCalendar && planned && styles.personalPlan,
+          isPast && (planned ? styles.pastPlan : styles.past),
           isSelected && styles.selected,
           isToday && styles.today,
           dragAppearance === 'origin' && styles.dragOrigin,
@@ -58,7 +64,7 @@ export function ScheduleDayCell({
           dragAppearance === 'past-blocked' && styles.pastBlocked,
         ]}
       >
-        <Text style={[styles.number, planned && styles.plannedText]}>{dayNumber}</Text>
+        <Text style={[styles.number, planned && styles.plannedText, isPast && (planned ? styles.pastPlanText : styles.pastText), isToday && styles.todayNumber, isSelected && styles.selectedNumber]}>{dayNumber}</Text>
         {dragAppearance === 'drop-blocked' ? (
           <View pointerEvents="none" testID={`${testID}-blocked-mark`} style={styles.dropBlockedOverlay}>
             <Text style={styles.dropBlockedText}>×</Text>
@@ -75,8 +81,8 @@ export function ScheduleDayCell({
   );
 }
 
-export function ReadOnlyScheduleCalendar({ year, monthIndex, today, selected, buckets, loading, error, onRetry, onMonth, onSelect, showLegend = true, drag }: {
-  year: number; monthIndex: number; today: string; selected: string;
+export function ReadOnlyScheduleCalendar({ year, monthIndex, distinguishPast = false, today, selected, buckets, loading, error, onRetry, onMonth, onSelect, showLegend = true, drag }: {
+  distinguishPast?: boolean; year: number; monthIndex: number; today: string; selected: string;
   buckets: Record<string, CalendarDayBucket>; loading: boolean; error: boolean;
   onRetry: () => void; onMonth: (delta: number) => void; onSelect: (day: string) => void;
   showLegend?: boolean;
@@ -110,6 +116,8 @@ export function ReadOnlyScheduleCalendar({ year, monthIndex, today, selected, bu
               accessibilityLabel={`Ngày ${i + 1} tháng ${monthIndex + 1} năm ${year}${planned ? ', có lịch dự kiến' : ', chưa có lịch'}${day === today ? ', hôm nay' : ''}`}
               planned={planned}
               isSelected={day === selected}
+              personalCalendar={distinguishPast}
+              isPast={distinguishPast && day < today}
               isToday={day === today}
               gesture={drag?.gesture(i + 1)}
               dragAppearance={drag?.appearance(i + 1)}
@@ -135,6 +143,13 @@ export const scheduleCalendarStyles = StyleSheet.create({
   day: { flex: 1, backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200], borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   number: { fontFamily: fontFamily.medium, fontWeight: '500', fontSize: 14, color: colors.neutral[900] },
   planned: { backgroundColor: colors.dashboard.plannedSoft, borderColor: '#FFD8DC' }, plannedText: { color: colors.dashboard.planned, fontFamily: fontFamily.bold, fontWeight: '700' },
+  personalPlan: { borderColor: colors.personalCalendar.plannedBorder },
+  past: { backgroundColor: colors.personalCalendar.past, borderColor: colors.personalCalendar.past },
+  pastText: { color: colors.personalCalendar.pastText },
+  pastPlan: { backgroundColor: colors.personalCalendar.pastPlan, borderColor: colors.personalCalendar.pastPlanBorder },
+  pastPlanText: { color: colors.personalCalendar.pastPlanText, fontFamily: fontFamily.medium, fontWeight: '500' },
+  todayNumber: { fontFamily: fontFamily.bold, fontWeight: '700', color: colors.brand[700] },
+  selectedNumber: { textDecorationLine: 'underline' },
   today: { borderColor: colors.brand[600], borderWidth: 2 }, selected: { borderColor: colors.brand[300], borderWidth: 2 },
   dragOrigin: { opacity: 0.28, borderStyle: 'dashed' },
   pastBlocked: { opacity: 0.35, backgroundColor: colors.neutral[100], borderColor: colors.neutral[300] },

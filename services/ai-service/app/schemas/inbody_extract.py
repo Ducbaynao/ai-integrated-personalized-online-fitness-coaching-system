@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Literal
@@ -206,7 +206,7 @@ def _normalize_datetime_value(raw_text: str | None) -> tuple[str | None, str | N
         minute = int(dmy.group(5)) if dmy.group(5) is not None else 0
     try:
         # Validate the report's local wall time; extraction must not invent a timezone.
-        dt = datetime(year, month, day, hour, minute)
+        dt = datetime.combine(date(year, month, day), time(hour, minute))
     except ValueError:
         return None, "INVALID_DATE_VALUE"
     return dt.strftime("%Y-%m-%dT%H:%M"), None

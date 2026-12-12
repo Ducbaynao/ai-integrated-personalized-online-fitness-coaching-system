@@ -1,3 +1,4 @@
+import { MealPlanMealContent } from '@/features/chatbot/MealPlanDayTimeline';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -24,7 +25,7 @@ import { ExercisePicker } from '@/features/exercise/ExercisePicker';
 import { ExerciseSummary } from '@/types/exercise';
 import { TemplateDayDeleteConfirmation } from './TemplateDayDeleteConfirmation';
 import {
-  buildTemplateTimeline,
+  buildTemplateTimeline, withPlannerMealTimes, editFoodFields, editMealFoods, richPlannerMeal, type FoodEdit,
   emptyTemplatePlannerDay,
   findDuplicateTimeConflict,
   findFirstDuplicateTimeError,
@@ -107,6 +108,10 @@ function emptyNewExercise(): ExerciseFormDraft {
   return { id: '', catalogName: '', name: '', source: 'CUSTOM', time: '', sets: '', kind: 'reps', count: '', load: '', restSeconds: '' };
 }
 
+function newFood(name = ''): FoodEdit {
+  return { itemId: createCommandKey(), name, quantity: '', unit: '' };
+}
+
 function emptyNewMeal(): PlannerMeal {
   return { name: '', food: '', time: '', kcal: '' };
 }
@@ -136,6 +141,7 @@ function TemplateDayEditor({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmClearDay, setConfirmClearDay] = useState(false);
+  const [foods, setFoods] = useState<FoodEdit[]>([]);
   const [itemForm, setItemForm] = useState<FloatingItemForm | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [subView, setSubView] = useState<SubPickerView>(null);
@@ -152,10 +158,10 @@ function TemplateDayEditor({
   };
 
   const removeMealById = (itemId: string) => {
-    onChange({
+    onChange(withPlannerMealTimes({
       ...draft,
       meals: draft.meals.filter((row, index) => (row.itemId || `meal-${index}`) !== itemId),
-    });
+    }));
   };
 
   const openAddExercise = () => {
@@ -166,6 +172,7 @@ function TemplateDayEditor({
   };
 
   const openAddMeal = () => {
+    setFoods([newFood()]);
     setMenuOpen(false);
     setFormError(null);
     setSubView(null);
@@ -197,6 +204,8 @@ function TemplateDayEditor({
   };
 
   const openEditMeal = (itemId: string, meal: PlannerMeal) => {
+    const items = richPlannerMeal(draft, itemId)?.items;
+    setFoods(items?.length ? items.map(item => ({ ...editFoodFields(item), itemId: item.itemId || createCommandKey() })) : [newFood(meal.food)]);
     setMenuOpen(false);
     setFormError(null);
     setSubView(null);
@@ -314,13 +323,16 @@ function TemplateDayEditor({
       return;
     }
 
-    const mealDraft = itemForm.draft;
+    const itemId = itemForm.itemId || createCommandKey();
+    const food = foods.map(field => field.name).join(', ');
     const candidate: PlannerMeal = {
-      ...mealDraft,
-      name: mealDraft.name.trim(),
-      time: mealDraft.time.trim(),
-      kcal: mealDraft.kcal.trim(),
+      ...itemForm.draft, itemId, name: itemForm.draft.name.trim(), time: itemForm.draft.time.trim(),
+      food, kcal: itemForm.draft.food === food ? itemForm.draft.kcal : '',
     };
+    if (!foods.length || foods.some(row => !row.name.trim())) {
+      setFormError('Nhập tên món ăn.');
+      return;
+    }
     const error =
       validatePlannerMeal(candidate) ??
       findDuplicateTimeConflict(draft, candidate.time, itemForm.itemId);
@@ -328,19 +340,16 @@ function TemplateDayEditor({
       setFormError(error);
       return;
     }
-    if (itemForm.mode === 'add') {
-      const itemId = createCommandKey();
-      const order = nextPlannerOrder(draft);
-      onChange({ ...draft, meals: [...draft.meals, { ...candidate, itemId, order }] });
-    } else if (itemForm.itemId) {
-      onChange({
-        ...draft,
-        meals: draft.meals.map((row, index) =>
-          (row.itemId || `meal-${index}`) === itemForm.itemId
-            ? { ...row, ...candidate, itemId: row.itemId ?? itemForm.itemId }
-            : row
-        ),
-      });
+    const meals = itemForm.mode === 'add'
+      ? [...draft.meals, { ...candidate, order: nextPlannerOrder(draft) }]
+      : draft.meals.map((row, index) => (row.itemId || `meal-${index}`) === itemId ? { ...row, ...candidate } : row);
+    try {
+      const updated = editMealFoods({ ...draft, meals }, itemId, foods);
+      if (updated.nutritionDay && date.length === 10) updated.nutritionDay = { ...updated.nutritionDay, date };
+      onChange(withPlannerMealTimes(updated));
+    } catch {
+      setFormError('Kiểm tra tên món, số lượng và đơn vị.');
+      return;
     }
     closeItemForm();
   };
@@ -561,10 +570,13 @@ function TemplateDayEditor({
                                     </View>
                                   </View>
                                   <Text style={styles.cardTitle}>{entry.meal.name.trim() || 'Bữa ăn chưa đặt tên'}</Text>
-                                  <Text style={styles.cardMeta}>
+                                  {richPlannerMeal(draft, entry.itemId)?.items.length ? (
+                                    <MealPlanMealContent meal={richPlannerMeal(draft, entry.itemId)!}
+                                      showTitle={false} findings={draft.nutritionDay?.findings} />
+                                  ) : <Text style={styles.cardMeta}>
                                     {entry.meal.food.trim() || 'Món ăn: Chưa nhập'}
                                     {entry.meal.kcal ? ` · ${entry.meal.kcal} kcal dự kiến` : ''}
-                                  </Text>
+                                  </Text>}
                                   {cardError ? (
                                     <Text testID={`item-error-${entry.itemId}`} accessibilityRole="alert" style={styles.errorText}>
                                       {cardError}
@@ -764,21 +776,31 @@ function TemplateDayEditor({
                           onClear={() => updateMealForm({ time: '' })}
                         />
 
-                        <PlannerField
-                          label="Món ăn dự kiến"
-                          accessibilityLabel="Món ăn dự kiến trong form"
-                          value={itemForm.draft.food}
-                          multiline
-                          onChange={food => updateMealForm({ food })}
-                        />
-
-                        <PlannerField
-                          label="Kcal dự kiến"
-                          accessibilityLabel="Kcal dự kiến trong form"
-                          value={itemForm.draft.kcal}
-                          numeric
-                          onChange={kcal => updateMealForm({ kcal })}
-                        />
+                        {foods.map((field, index) => {
+                          const change = (patch: Partial<FoodEdit>) => setFoods(rows => rows.map(row =>
+                            row.itemId === field.itemId ? { ...row, ...patch } : row));
+                          return <View key={field.itemId}>
+                            <View style={styles.row}>
+                              <View style={{ flex: 1 }}>
+                                <PlannerField label="Tên món" accessibilityLabel={index ? `Tên món ${index + 1}` : 'Món ăn dự kiến trong form'}
+                                  value={field.name} onChange={name => change({ name })} />
+                              </View>
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Xóa món ${index + 1}`}
+                                style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+                                onPress={() => setFoods(rows => rows.filter(row => row.itemId !== field.itemId))}>
+                                <Text style={styles.title}>×</Text>
+                              </Pressable>
+                            </View>
+                            <View style={styles.row}>
+                              <PlannerField label="Số lượng" numeric value={field.quantity} onChange={quantity => change({ quantity })} />
+                              <PlannerField label="Đơn vị" value={field.unit} onChange={unit => change({ unit })} />
+                            </View>
+                          </View>;
+                        })}
+                        <AppButton label="+ Thêm món ăn" variant="secondary" onPress={() => {
+                          const row = newFood();
+                          setFoods(rows => [...rows, row]);
+                        }} />
                       </>
                     )}
 
@@ -790,7 +812,7 @@ function TemplateDayEditor({
 
                     <AppButton
                       testID="confirm-item-form"
-                      label={itemForm.mode === 'add' ? 'Thêm' : 'Lưu thay đổi'}
+                      label={itemForm.kind === 'meal' ? 'Lưu bữa ăn' : itemForm.mode === 'add' ? 'Thêm' : 'Lưu thay đổi'}
                       onPress={submitItemForm}
                     />
                   </ScrollView>

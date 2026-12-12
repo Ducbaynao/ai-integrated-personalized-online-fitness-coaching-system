@@ -1,6 +1,7 @@
 package com.fitnesscoaching.platform.modules.workout.application.service;
 
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
+import com.fitnesscoaching.platform.modules.nutrition.application.port.in.NutritionMealPlanReferencePort;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
@@ -51,8 +52,29 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             String loadGuidance,
             Integer restSeconds,
             String notes,
-            Map<String, String> parameterSources
+            Map<String, String> parameterSources,
+            String sessionId
     ) {
+        public Exercise(String id,
+            String name,
+            String sets,
+            String kind,
+            String count,
+            String load,
+            String time,
+            String source,
+            String itemId,
+            Integer order,
+            String catalogVariationId,
+            String variantLabel,
+            String loadUnit,
+            String loadGuidance,
+            Integer restSeconds,
+            String notes,
+            Map<String, String> parameterSources) {
+            this(id, name, sets, kind, count, load, time, source, itemId, order, catalogVariationId, variantLabel, loadUnit, loadGuidance, restSeconds, notes, parameterSources, null);
+        }
+
         @JsonCreator
         public Exercise {
             if (id == null) id = "";
@@ -81,7 +103,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                     null, null, null, null, null, null, null);
         }
     }
-    public record Meal(String name, String food, String time, String kcal, String itemId, Integer order) {
+    public record Meal(String name, String food, String time, String kcal, String itemId, Integer order,
+                       @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                       String suggestedTime) {
+        public Meal(String name, String food, String time, String kcal, String itemId, Integer order) {
+            this(name, food, time, kcal, itemId, order, null);
+        }
+
         @JsonCreator
         public Meal {
             if (name == null) name = "";
@@ -94,13 +122,78 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             this(name, food, time, kcal, "", null);
         }
     }
-    public record Day(String title, String workoutTime, List<Exercise> exercises, List<Meal> meals) {
+    public record Day(String title, String workoutTime, List<Exercise> exercises, List<Meal> meals, Map<String, Object> nutritionDay) {
+        public Day(String title, String workoutTime, List<Exercise> exercises, List<Meal> meals) {
+            this(title, workoutTime, exercises, meals, null);
+        }
         public Day {
             if (title == null) title = "";
             if (workoutTime == null) workoutTime = "";
             if (exercises == null) exercises = List.of();
             if (meals == null) meals = List.of();
+            meals = withSourceMealTimes(meals, nutritionDay);
+            nutritionDay = withRecordedMealTimes(nutritionDay, meals);
         }
+    }
+    @SuppressWarnings("unchecked")
+    private static Day resolveMealHours(Day day, boolean confirm) {
+        if (day.meals().stream().noneMatch(m -> m.time().isBlank())) return day;
+        Map<String, Map<String, Object>> rich = new HashMap<>();
+        if (day.nutritionDay() != null && day.nutritionDay().get("meals") instanceof List<?> raw) {
+            for (int i = 0; i < raw.size(); i++) {
+                var row = (Map<String, Object>) raw.get(i);
+                rich.put(String.valueOf(row.getOrDefault("mealId", "meal-" + i)), row);
+            }
+        }
+        List<Map<String, Object>> source = new ArrayList<>();
+        for (Meal meal : day.meals()) {
+            var row = new LinkedHashMap<>(rich.getOrDefault(meal.itemId(), Map.of()));
+            row.putIfAbsent("mealSlot", meal.name());
+            row.put("time", meal.time());
+            source.add(row);
+        }
+        var suggestions = com.fitnesscoaching.platform.modules.nutrition.MealTimeSuggestions.suggest(source, List.of());
+        List<Meal> resolved = new ArrayList<>();
+        for (Meal meal : day.meals()) {
+            var row = suggestions.get(resolved.size()); // same input sequence, never sorted
+            String suggestion = (String) row.get("suggestedTime");
+            resolved.add(meal.time().isBlank() ? new Meal(meal.name(), meal.food(), confirm ? suggestion : "",
+                    meal.kcal(), meal.itemId(), meal.order(), confirm ? null : suggestion) : meal);
+        }
+        return new Day(day.title(), day.workoutTime(), day.exercises(), resolved, day.nutritionDay());
+    }
+
+    private static List<Meal> withSourceMealTimes(List<Meal> meals, Map<String, Object> rich) {
+        if (rich == null || !(rich.get("meals") instanceof List<?> raw)) return meals;
+        Map<String, String> times = new HashMap<>();
+        for (int i = 0; i < raw.size(); i++) if (raw.get(i) instanceof Map<?, ?> meal) {
+            String id = meal.get("mealId") instanceof String s && !s.isBlank() ? s : "meal-" + i;
+            if (meal.get("time") instanceof String t && !t.isBlank() && time(t)) times.put(id, t);
+        }
+        return meals.stream().map(m -> m.time().isBlank() && times.containsKey(m.itemId())
+                ? new Meal(m.name(), m.food(), times.get(m.itemId()), m.kcal(), m.itemId(), m.order()) : m).toList();
+    }
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> withRecordedMealTimes(Map<String, Object> rich, List<Meal> meals) {
+        if (rich == null || !(rich.get("meals") instanceof List<?> raw)) return rich;
+        Map<String, Meal> byId = new HashMap<>();
+        for (Meal meal : meals) if (meal.itemId() != null && !meal.itemId().isBlank()) {
+            require(byId.putIfAbsent(meal.itemId(), meal) == null, "Định danh bữa ăn bị trùng.");
+        }
+        List<Map<String, Object>> updated = new ArrayList<>();
+        for (int i = 0; i < raw.size(); i++) {
+            var meal = (Map<String, Object>) raw.get(i);
+            String id = meal.get("mealId") instanceof String s && !s.isBlank() ? s : "meal-" + i;
+            Meal recorded = byId.get(id);
+            if (recorded != null && !Objects.equals(recorded.time(), meal.getOrDefault("time", ""))) {
+                var changed = new LinkedHashMap<>(meal);
+                changed.put("mealId", id);
+                changed.put("timeStatus", recorded.time().equals(changed.remove("suggestedTime")) ? "CONFIRMED" : "EDITED");
+                if (recorded.time().isBlank()) changed.remove("time"); else changed.put("time", recorded.time());
+                updated.add(changed);
+            } else updated.add(meal);
+        }
+        var result = new LinkedHashMap<>(rich); result.put("meals", updated); return result;
     }
     public record Days(Map<String, Day> days) {}
     public record Template(
@@ -113,8 +206,12 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             LocalDate startDate,
             LocalDate endExclusive,
             String timezone,
-            Map<String, Object> sourceMetadata
+            Map<String, Object> sourceMetadata,
+            String librarySource
     ) {
+        public Template(UUID id, String name, long version, Map<String, Day> days, Integer schemaVersion, String templateKind, LocalDate startDate, LocalDate endExclusive, String timezone, Map<String, Object> sourceMetadata) {
+            this(id, name, version, days, schemaVersion, templateKind, startDate, endExclusive, timezone, sourceMetadata, null);
+        }
         public Template(UUID id, String name, long version, Map<String, Day> days) {
             this(id, name, version, days, 1, "LEGACY_30_DAY", null, null, null, null);
         }
@@ -153,12 +250,17 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             UUID selectionId,
             List<String> replacedDays,
             ActiveSelection activeSelection,
-            List<Month> appliedMonths
+            List<Month> appliedMonths,
+            List<String> replacedWorkoutDays
     ) {
         @JsonCreator
         public Month {
             if (days == null) days = Map.of();
             if (replacedDays == null) replacedDays = List.of();
+        }
+        public Month(String month, long version, Map<String, Day> days, boolean replacesMonth, UUID sourceTemplateId,
+                     Long sourceTemplateVersion, UUID selectionId, List<String> replacedDays, ActiveSelection activeSelection, List<Month> appliedMonths) {
+            this(month, version, days, replacesMonth, sourceTemplateId, sourceTemplateVersion, selectionId, replacedDays, activeSelection, appliedMonths, null);
         }
         public Month(String month, long version, Map<String, Day> days, boolean replacesMonth, UUID sourceTemplateId) {
             this(month, version, days, replacesMonth, sourceTemplateId, null, null, List.of(), null, null);
@@ -195,10 +297,23 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             String commandKey,
             Long expectedSelectionVersion,
             Map<String, Long> expectedMonthVersions,
-            String scopeMode
+            String scopeMode,
+            LocalDate startDate,
+            Boolean replaceConfirmed,
+            @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+            Boolean useSuggestedTimes
     ) {
+        public Apply(long expectedVersion, long templateVersion, String month, String timezone, String commandKey,
+                     Long expectedSelectionVersion, Map<String, Long> expectedMonthVersions, String scopeMode,
+                     LocalDate startDate, Boolean replaceConfirmed) {
+            this(expectedVersion, templateVersion, month, timezone, commandKey, expectedSelectionVersion,
+                    expectedMonthVersions, scopeMode, startDate, replaceConfirmed, null);
+        }
         @JsonCreator
         public Apply {
+        }
+        public Apply(long expectedVersion, long templateVersion, String month, String timezone, String commandKey, Long expectedSelectionVersion, Map<String, Long> expectedMonthVersions, String scopeMode) {
+            this(expectedVersion, templateVersion, month, timezone, commandKey, expectedSelectionVersion, expectedMonthVersions, scopeMode, null, null);
         }
         public Apply(long expectedVersion, long templateVersion, String month, String timezone, String commandKey,
                      Long expectedSelectionVersion, Map<String, Long> expectedMonthVersions) {
@@ -221,6 +336,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     private final int datedPlannerMaxDays;
     private final boolean datedPlannerApplyEnabled;
     private final AuditService audit;
+    @Autowired private NutritionMealPlanReferencePort mealPlanReferences;
 
     public MonthlyPlannerService(JdbcTemplate jdbc, ObjectMapper mapper, CurrentUserQuery users,
             CurrentCoachingContextQuery contexts, Clock clock, WorkoutPlanPersistencePort workoutPlans,
@@ -289,11 +405,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         Map<String, Object> sourceMeta = sourceMetaJson != null
                 ? mapper.readValue(sourceMetaJson, new TypeReference<Map<String, Object>>() {})
                 : null;
+        var displayDays = new TreeMap<>(readDays(rs.getString(4)));
+        displayDays.replaceAll((key, day) -> resolveMealHours(day, false));
         return new Template(
                 rs.getObject(1, UUID.class),
                 rs.getString(2),
                 rs.getLong(3),
-                readDays(rs.getString(4)),
+                displayDays,
                 rs.getInt(5),
                 rs.getString(6),
                 startDate,
@@ -310,7 +428,9 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         Template replay = replay(actor, input.commandKey(), hash, Template.class);
         if (replay != null) return replay;
 
-        boolean isLegacyRequest = input.schemaVersion() == null && input.templateKind() == null;
+        boolean isLegacyRequest = (input.schemaVersion() == null && input.templateKind() == null)
+                || (Integer.valueOf(1).equals(input.schemaVersion()) && "LEGACY_30_DAY".equals(input.templateKind())
+                    && input.startDate() == null && input.endExclusive() == null);
         String targetKind;
         int targetSchemaVersion;
         if (isLegacyRequest) {
@@ -342,6 +462,21 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 id, actor);
         long current = existingRows.isEmpty() ? 0 : ((Number) existingRows.getFirst().get("version")).longValue();
         Map<String, Object> existingSourceMeta = null;
+        // First edit promotes the owned reference under the same UUID and version stream.
+        // Both writers hold the same student planner lock. No read or Apply materializes a template.
+        if (existingRows.isEmpty() && mealPlanReferences != null) {
+            var reference = mealPlanReferences.findOwnedReference(actor, id);
+            if (reference.isPresent()) {
+                var origin = reference.get();
+                conflict("DATED_RANGE".equals(targetKind) && origin.startDate().equals(input.startDate())
+                        && origin.endExclusive().equals(input.endExclusive()) && origin.timezone().equals(input.timezone()),
+                        "Khoảng ngày giáo án đã thay đổi.");
+                current = origin.version();
+                existingSourceMeta = Map.of("sourceReferenceId", id.toString(), "referenceVersion", current,
+                        "sourceDraftId", origin.sourceDraftId().toString(), "sourceDraftRevision", origin.sourceDraftRevision(),
+                        "provenance", origin.provenance());
+            }
+        }
         if (!existingRows.isEmpty()) {
             String existingKind = String.valueOf(existingRows.getFirst().get("template_kind"));
             if ("DATED_RANGE".equals(existingKind) && isLegacyRequest) {
@@ -359,7 +494,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         if (current == 0 && !jdbc.query("SELECT id FROM fitness.monthly_planner_templates WHERE id=?", (rs,n) -> rs.getObject(1), id).isEmpty())
             throw error(HttpStatus.NOT_FOUND, "Không tìm thấy giáo án.");
 
-        Map<String, Object> safeSourceMeta = input.sourceMetadata() != null
+        Map<String, Object> safeSourceMeta = existingSourceMeta == null && input.sourceMetadata() != null
                 ? Map.copyOf(input.sourceMetadata())
                 : existingSourceMeta;
         Template result = new Template(
@@ -375,7 +510,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 safeSourceMeta
         );
         String sourceMetaJson = safeSourceMeta != null ? json(safeSourceMeta) : null;
-        jdbc.update("""
+        int written = jdbc.update("""
             INSERT INTO fitness.monthly_planner_templates(
                 id, owner_id, name, version, days, schema_version, template_kind, start_date, end_exclusive, timezone, source_metadata
             ) VALUES (?,?,?,?,?::jsonb,?,?,?,?,?,?::jsonb)
@@ -390,10 +525,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 timezone=excluded.timezone,
                 source_metadata=excluded.source_metadata,
                 updated_at=now()
+            WHERE monthly_planner_templates.owner_id=excluded.owner_id
+              AND monthly_planner_templates.version=excluded.version-1
             """,
                 id, actor, result.name(), result.version(), json(new Days(result.days())),
                 result.schemaVersion(), result.templateKind(),
                 result.startDate(), result.endExclusive(), result.timezone(), sourceMetaJson);
+        conflict(written == 1, "Giáo án đã thay đổi.");
         receipt(actor, input.commandKey(), hash, result);
         return result;
     }
@@ -412,12 +550,12 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                                 e.id(), e.name(), e.sets(), e.kind(), e.count(),
                                 e.load(), e.time(), e.source(), e.itemId(), e.order(),
                                 e.catalogVariationId(), e.variantLabel(), e.loadUnit(),
-                                e.loadGuidance(), e.restSeconds(), e.notes(), e.parameterSources()))
+                                e.loadGuidance(), e.restSeconds(), e.notes(), e.parameterSources(), e.sessionId()))
                         .toList();
                 List<Meal> mls = snap.meals() == null ? List.of() : snap.meals().stream()
                         .map(m -> new Meal(m.name(), m.food(), m.time(), m.kcal(), m.itemId(), m.order()))
                         .toList();
-                domainDays.put(entry.getKey(), new Day(snap.title(), snap.workoutTime(), exs, mls));
+                domainDays.put(entry.getKey(), new Day(snap.title(), snap.workoutTime(), exs, snap.nutritionDay() == null ? mls : projectMeals(snap.nutritionDay()), snap.nutritionDay()));
             }
         }
         Template saved = saveTemplate(command.actorId(), command.templateId(), new SaveTemplate(
@@ -454,13 +592,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     public ActiveSelection activeSelection(UUID actor) {
         authorize(actor, true);
         var rows = jdbc.query("""
-                SELECT s.id, s.selection_version, s.template_id, t.name AS template_name,
+                SELECT s.id, s.selection_version, COALESCE(s.template_id,s.nutrition_plan_id), t.name AS template_name,
                        s.template_version, t.version AS current_template_version,
                        s.template_kind, s.applied_start_date, s.applied_end_exclusive,
                        s.applied_timezone, s.snapshot_days::text, s.applied_at
                 FROM fitness.monthly_planner_selections s
                 LEFT JOIN fitness.monthly_planner_templates t
-                  ON t.id = s.template_id AND t.owner_id = s.student_id
+                  ON t.id = COALESCE(s.template_id,s.nutrition_plan_id) AND t.owner_id = s.student_id
                 WHERE s.student_id = ? AND s.status = 'ACTIVE'
                 """, (rs, n) -> new ActiveSelectionRow(
                 rs.getObject(1, UUID.class),
@@ -480,6 +618,15 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             return ActiveSelection.none();
         }
         ActiveSelectionRow row = rows.getFirst();
+        if (row.templateName() == null && mealPlanReferences != null) {
+            var reference = mealPlanReferences.findOwnedReference(actor, row.templateId());
+            if (reference.isPresent()) {
+                var ref = reference.get();
+                row = new ActiveSelectionRow(row.id(), row.selectionVersion(), row.templateId(), ref.title(),
+                        row.templateVersion(), ref.version(), row.templateKind(), row.appliedStartDate(),
+                        row.appliedEndExclusive(), row.appliedTimezone(), row.snapshotDays(), row.appliedAt());
+            }
+        }
         boolean templateModified = row.currentTemplateVersion() == null
                 || !row.currentTemplateVersion().equals(row.templateVersion());
         boolean calendarModified = hasCalendarDiverged(actor, row);
@@ -593,21 +740,48 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     }
 
     public Month apply(UUID actor, UUID templateId, Apply input) {
+        return applyLibrary(actor, templateId, input, false);
+    }
+
+    public Month applyRange(UUID actor, UUID templateId, Apply input) {
+        require(input != null && input.startDate() != null, "Chọn ngày bắt đầu áp dụng giáo án.");
+        return applyLibrary(actor, templateId, input, false);
+    }
+
+    public Month applyNutrition(UUID actor, UUID planId, Apply input) {
+        return applyLibrary(actor, planId, input, true);
+    }
+
+    private Month applyLibrary(UUID actor, UUID templateId, Apply input, boolean nutrition) {
         authorize(actor, true); lock(actor);
         authorize(actor, true);
         requireSelfDirected(actor);
         require(input != null, "Dữ liệu áp dụng giáo án không hợp lệ.");
-        String hash = hash(List.of("APPLY", templateId, input));
+        String hash = hash(List.of(nutrition ? "APPLY_NUTRITION" : "APPLY", templateId, input));
         Month replay = replay(actor, input.commandKey(), hash, Month.class);
         if (replay != null) return replay;
 
         Template template = templates(actor, true).stream().filter(row -> row.id().equals(templateId)).findFirst()
-                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Không tìm thấy giáo án."));
+                .orElseGet(() -> {
+                    if (nutrition) return nutritionTemplate(actor, templateId);
+                    throw error(HttpStatus.NOT_FOUND, "Không tìm thấy giáo án.");
+                });
         conflict(template.version() == input.templateVersion(), "Giáo án đã thay đổi. Hãy tải lại.");
         validateReferences(template.days());
+        if (nutrition) require(input.startDate() != null, "Chọn ngày bắt đầu áp dụng thực đơn.");
+        if (input.startDate() != null) {
+            require(Boolean.TRUE.equals(input.replaceConfirmed()), "Cần xác nhận phạm vi thay thế trước khi áp dụng.");
+            require(input.expectedMonthVersions() != null && input.expectedSelectionVersion() != null,
+                    "Thiếu phiên bản lịch đã xem trước.");
+            if (!"DATED_RANGE".equals(template.templateKind())) {
+                require(Objects.equals(input.timezone(), users.findCurrentUserById(actor).orElseThrow().timezone()),
+                        "Múi giờ đã thay đổi. Hãy tải lại hồ sơ.");
+            }
+            template = shiftTemplate(template, input.startDate(), input.timezone());
+        }
 
         var priorActiveRows = jdbc.queryForList(
-                "SELECT id, selection_version, template_id, template_version FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE' FOR UPDATE",
+                "SELECT id, selection_version, COALESCE(template_id,nutrition_plan_id) AS template_id, template_version FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE' FOR UPDATE",
                 actor);
         UUID priorSelectionId = priorActiveRows.isEmpty() ? null : (UUID) priorActiveRows.getFirst().get("id");
         long currentSelectionVersion = priorActiveRows.isEmpty()
@@ -630,6 +804,71 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         }
         return applyLegacy30Day(actor, template, input, hash,
                 priorSelectionId, priorTemplateId, priorTemplateVersion, nextSelectionVersion);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Template nutritionTemplate(UUID actor, UUID id) {
+        var plan = mealPlanReferences.findOwnedReference(actor, id)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Không tìm thấy giáo án."));
+        Map<String, Day> days = new TreeMap<>();
+        for (var entry : plan.days().entrySet()) {
+            Map<String, Object> day = (Map<String, Object>) entry.getValue();
+            List<Meal> meals = projectMeals(day);
+            Map<String, Object> snapshot = new LinkedHashMap<>(day);
+            snapshot.put("referenceProvenance", plan.provenance());
+            snapshot.put("sourceReferenceId", plan.id().toString());
+            snapshot.put("sourceTimezone", plan.timezone());
+            snapshot.put("sourceDraftRevision", plan.sourceDraftRevision());
+            snapshot.put("targetReferences", plan.targetReferences());
+            snapshot.put("validationStatus", plan.validationStatus());
+            snapshot.put("fullyValidated", plan.fullyValidated());
+            snapshot.put("findings", plan.findings());
+            days.put(entry.getKey(), new Day("", "", List.of(), meals, snapshot));
+        }
+        return new Template(plan.id(), plan.title(), plan.version(), days, 2, "DATED_RANGE", plan.startDate(),
+                plan.endExclusive(), plan.timezone(), plan.provenance(), "NUTRITION");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Meal> projectMeals(Map<String,Object> day) {
+        List<Map<String, Object>> rawMeals = (List<Map<String, Object>>) day.getOrDefault("meals", List.of());
+        List<Meal> meals = new ArrayList<>();
+        for (int i = 0; i < rawMeals.size(); i++) {
+            var meal = rawMeals.get(i);
+            var items = (List<Map<String, Object>>) meal.getOrDefault("items", List.of());
+            String food = String.join(", ", items.stream().map(item -> {
+                for (String key : List.of("catalogFoodName", "foodName", "foodNameQuery")) {
+                    if (item.get(key) instanceof String text && !text.isBlank()) return text;
+                }
+                return "Món ăn";
+            }).toList());
+            var totals = meal.get("totals") instanceof Map<?, ?> m ? m : Map.of();
+            String kcal = Boolean.TRUE.equals(meal.get("totalsComplete")) && totals.get("energyKcal") != null
+                    ? totals.get("energyKcal").toString() : "";
+            // Only an explicitly stored time is authoritative. Slot fallback is presentation only.
+            String time = meal.get("time") instanceof String t && time(t) ? t : "";
+            String title = meal.get("title") instanceof String t && !t.isBlank() ? t : String.valueOf(meal.getOrDefault("mealSlot", "Bữa ăn"));
+            String mealId = meal.get("mealId") instanceof String s && !s.isBlank() ? s : "meal-" + i;
+            meals.add(new Meal(title, food, time, kcal, mealId, i));
+        }
+        return meals;
+    }
+
+    private Template shiftTemplate(Template source, LocalDate start, String timezone) {
+        boolean dated = "DATED_RANGE".equals(source.templateKind());
+        LocalDate originalStart = dated ? source.startDate() : start;
+        long span = dated ? ChronoUnit.DAYS.between(source.startDate(), source.endExclusive()) : 30;
+        require(span > 0 && span <= datedPlannerMaxDays, "Khoảng ngày giáo án không hợp lệ.");
+        require(start.getYear() >= 2000 && !start.plusDays(span).isAfter(LocalDate.of(2101, 1, 1)),
+                "Ngày bắt đầu nằm ngoài khoảng lịch được hỗ trợ.");
+        Map<String, Day> shifted = new TreeMap<>();
+        for (var entry : source.days().entrySet()) {
+            long offset = dated ? ChronoUnit.DAYS.between(originalStart, LocalDate.parse(entry.getKey())) : Integer.parseInt(entry.getKey()) - 1L;
+            require(offset >= 0 && offset < span, "Ngày nằm ngoài phạm vi giáo án.");
+            shifted.put(start.plusDays(offset).toString(), copyDay(entry.getValue()));
+        }
+        return new Template(source.id(), source.name(), source.version(), shifted, 2, "DATED_RANGE", start,
+                start.plusDays(span), source.timezone() != null ? source.timezone() : timezone, source.sourceMetadata(), source.librarySource());
     }
 
     private Month applyLegacy30Day(
@@ -711,7 +950,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         String scopeMode = input.scopeMode() == null || input.scopeMode().isBlank()
                 ? "FULL_RANGE"
                 : input.scopeMode().trim();
-        require(Set.of("FULL_RANGE", "FROM_TODAY").contains(scopeMode),
+        require((input.startDate() == null ? Set.of("FULL_RANGE", "FROM_TODAY") : Set.of("REPLACE_ALL")).contains(scopeMode),
                 "Phạm vi áp dụng giáo án không hợp lệ.");
 
         LocalDate startDate = template.startDate();
@@ -766,15 +1005,26 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                     "Lịch tháng " + datesByMonth.firstKey() + " đã thay đổi. Hãy tải lại trước khi áp dụng.");
         }
 
+        boolean scoped = input.startDate() != null;
         cancelReplacedWorkoutsInDatedRange(actor, effectiveStart, endExclusive, zone, input.commandKey());
 
         Map<String, Day> snapshotDays = new TreeMap<>();
         for (LocalDate d = effectiveStart; d.isBefore(endExclusive); d = d.plusDays(1)) {
             String iso = d.toString();
-            Day day = template.days().get(iso);
-            if (day != null && hasDayContent(day)) {
-                snapshotDays.put(iso, copyDay(day));
+            Day day = template.days().getOrDefault(iso, new Day("", "", List.of(), List.of()));
+            if (scoped && day.meals().stream().anyMatch(m -> m.time().isBlank())) {
+                require(Boolean.TRUE.equals(input.useSuggestedTimes()), "Hãy chọn giờ hoặc dùng giờ gợi ý.");
+                day = resolveMealHours(day, true);
             }
+            if (scoped && !day.meals().isEmpty()) {
+                var occupied = new java.util.HashSet<String>();
+                for (Exercise exercise : day.exercises()) occupied.add(exercise.time());
+                for (Meal meal : day.meals()) {
+                    require(meal.time().isBlank() || occupied.add(meal.time()),
+                            "Trùng giờ " + meal.time() + " ngày " + iso + ". Hãy chỉnh giờ trước khi áp dụng.");
+                }
+            }
+            if (hasDayContent(day)) snapshotDays.put(iso, copyDay(day));
         }
 
         Instant appliedAt = Instant.now(clock);
@@ -799,8 +1049,15 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                     nextDays.remove(dayKey);
                 }
             }
+            // A meal-only write cannot undo an earlier workout replacement, even on rest days.
+            var workoutDays = new java.util.LinkedHashSet<>(current.replacedWorkoutDays() == null
+                    ? current.replacedDays() : current.replacedWorkoutDays());
+            if (current.replacedWorkoutDays() == null && current.replacesMonth()) {
+                for (int i = 1; i <= Math.min(30, ym.lengthOfMonth()); i++) workoutDays.add(String.valueOf(i));
+            }
+            workoutDays.addAll(replacedDayStrings);
             Month written = writeMonth(actor, ym, current.version() + 1, nextDays,
-                    template.id(), template.version(), selectionId, replacedDayStrings, false);
+                    "NUTRITION".equals(template.librarySource()) ? null : template.id(), template.version(), selectionId, replacedDayStrings, false, List.copyOf(workoutDays));
             appliedMonths.add(written);
             affectedMonthKeys.add(ym.toString());
         }
@@ -818,7 +1075,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         Month result = new Month(
                 primary.month(), primary.version(), primary.days(), primary.replacesMonth(),
                 primary.sourceTemplateId(), primary.sourceTemplateVersion(), primary.selectionId(),
-                primary.replacedDays(), activeSelection, List.copyOf(appliedMonths));
+                primary.replacedDays(), activeSelection, List.copyOf(appliedMonths), primary.replacedWorkoutDays());
         receipt(actor, input.commandKey(), hash, result);
         return result;
     }
@@ -845,12 +1102,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         }
         jdbc.update("""
                 INSERT INTO fitness.monthly_planner_selections(
-                    id, student_id, template_id, template_version, template_kind,
+                    id, student_id, template_id, nutrition_plan_id, template_version, template_kind,
                     applied_start_date, applied_end_exclusive, applied_timezone,
                     snapshot_days, status, selection_version, actor_id, command_key, applied_at
-                ) VALUES (?,?,?,?,?,?,?,?,?::jsonb,'ACTIVE',?,?,?,?)
+                ) VALUES (?,?,?,?,?,?,?,?,?,?::jsonb,'ACTIVE',?,?,?,?)
                 """,
-                selectionId, actor, template.id(), template.version(), template.templateKind(),
+                selectionId, actor, "NUTRITION".equals(template.librarySource()) ? null : template.id(),
+                "NUTRITION".equals(template.librarySource()) ? template.id() : null, template.version(), template.templateKind(),
                 appliedStartDate, appliedEndExclusive, appliedTimezone,
                 json(new Days(snapshotDays)), nextSelectionVersion, actor, commandKey, ts);
         if (priorSelectionId != null) {
@@ -914,7 +1172,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     private Month readMonth(UUID actor, YearMonth month) {
         return jdbc.query("""
             SELECT r.version, r.days::text, r.replaces_month, r.source_template_id,
-                   r.source_template_version, r.selection_id, r.replaced_days::text
+                   r.source_template_version, r.selection_id, r.replaced_days::text, r.replaced_workout_days::text
             FROM fitness.monthly_planner_months m
             JOIN fitness.monthly_planner_revisions r ON r.id=m.revision_id
             WHERE m.student_id=? AND m.month=?
@@ -928,7 +1186,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 rs.getObject(6, UUID.class),
                 readStringList(rs.getString(7)),
                 null,
-                null
+                null,
+                rs.getString(8) == null ? null : readStringList(rs.getString(8))
         ), actor, month.atDay(1))
                 .stream().findFirst().orElse(new Month(month.toString(), 0, Map.of(), false, null));
     }
@@ -943,20 +1202,25 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             UUID selectionId,
             List<String> replacedDays,
             boolean replacesMonth) {
+        return writeMonth(actor, month, version, days, template, templateVersion, selectionId, replacedDays, replacesMonth, null);
+    }
+
+    private Month writeMonth(UUID actor, YearMonth month, long version, Map<String, Day> days, UUID template,
+            Long templateVersion, UUID selectionId, List<String> replacedDays, boolean replacesMonth, List<String> replacedWorkoutDays) {
         UUID revision = UUID.randomUUID();
         String replacedDaysJson = replacedDays != null ? json(replacedDays) : null;
         jdbc.update("""
             INSERT INTO fitness.monthly_planner_revisions(
                 id, student_id, month, version, days, source_template_id,
-                source_template_version, selection_id, replaced_days, actor_id, replaces_month
-            ) VALUES (?,?,?,?,?::jsonb,?,?,?,?::jsonb,?,?)
+                source_template_version, selection_id, replaced_days, actor_id, replaces_month, replaced_workout_days
+            ) VALUES (?,?,?,?,?::jsonb,?,?,?,?::jsonb,?,?,?::jsonb)
             """,
                 revision, actor, month.atDay(1), version, json(new Days(days)),
-                template, templateVersion, selectionId, replacedDaysJson, actor, replacesMonth);
+                template, templateVersion, selectionId, replacedDaysJson, actor, replacesMonth, replacedWorkoutDays == null ? null : json(replacedWorkoutDays));
         jdbc.update("INSERT INTO fitness.monthly_planner_months(student_id,month,revision_id) VALUES (?,?,?) ON CONFLICT(student_id,month) DO UPDATE SET revision_id=excluded.revision_id",
                 actor, month.atDay(1), revision);
         return new Month(month.toString(), version, Map.copyOf(days), replacesMonth, template,
-                templateVersion, selectionId, replacedDays != null ? List.copyOf(replacedDays) : List.of(), null, null);
+                templateVersion, selectionId, replacedDays != null ? List.copyOf(replacedDays) : List.of(), null, null, replacedWorkoutDays);
     }
 
     private boolean hasCalendarDiverged(UUID actor, ActiveSelectionRow row) {
@@ -998,12 +1262,12 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 .map(e -> new Exercise(
                         e.id(), e.name(), e.sets(), e.kind(), e.count(), e.load(), e.time(),
                         e.source(), e.itemId(), e.order(), e.catalogVariationId(), e.variantLabel(),
-                        e.loadUnit(), e.loadGuidance(), e.restSeconds(), e.notes(), e.parameterSources()))
+                        e.loadUnit(), e.loadGuidance(), e.restSeconds(), e.notes(), e.parameterSources(), e.sessionId()))
                 .toList();
         List<Meal> mls = day.meals().stream()
                 .map(m -> new Meal(m.name(), m.food(), m.time(), m.kcal(), m.itemId(), m.order()))
                 .toList();
-        return new Day(day.title(), day.workoutTime(), exs, mls);
+        return new Day(day.title(), day.workoutTime(), exs, mls, day.nutritionDay());
     }
 
     private static Day canonicalDay(Day day) {
@@ -1028,13 +1292,13 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                         e.loadGuidance(),
                         e.restSeconds(),
                         e.notes(),
-                        e.parameterSources()))
+                        e.parameterSources(), e.sessionId()))
                 .toList();
         List<Meal> mls = day.meals().stream()
                 .filter(m -> !m.food().isBlank() || !m.time().isBlank() || !m.kcal().isBlank())
                 .map(m -> new Meal(m.name().trim(), m.food().trim(), m.time().trim(), m.kcal().trim(), "", null))
                 .toList();
-        return new Day(day.title().trim(), day.workoutTime().trim(), exs, mls);
+        return new Day(day.title().trim(), day.workoutTime().trim(), exs, mls, day.nutritionDay());
     }
 
     private List<String> readStringList(String jsonValue) {
@@ -1177,10 +1441,33 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         }
     }
 
+    private static void validateFoodItems(Map<String,Object> nutritionDay) {
+        if (nutritionDay == null || !(nutritionDay.get("meals") instanceof List<?> meals)) return;
+        for (Object value : meals) {
+            if (!(value instanceof Map<?,?> meal) || !meal.containsKey("items")) continue;
+            require(meal.get("items") instanceof List<?>, "Danh sách món không hợp lệ.");
+            var ids = new java.util.HashSet<String>();
+            for (Object raw : (List<?>) meal.get("items")) {
+                require(raw instanceof Map<?,?>, "Món ăn không hợp lệ.");
+                var item = (Map<?,?>) raw;
+                // Old snapshots may lack IDs or portions. Never guess their values on read.
+                if (item.get("itemId") != null) {
+                    require(item.get("itemId") instanceof String key && !key.isBlank() && ids.add(key),
+                            "Định danh món trong bữa bị trùng hoặc không hợp lệ.");
+                }
+                if (item.get("quantity") != null) {
+                    require(item.get("quantity") instanceof Number n && Double.isFinite(n.doubleValue()) && n.doubleValue() > 0,
+                            "Số lượng món ăn phải lớn hơn 0.");
+                }
+            }
+        }
+    }
+
     private static void validateDayContent(String dayKey, Day day, boolean requireItemTimes) {
         try {
             require(day != null && text(day.title(), 160) && time(day.workoutTime()) && day.exercises() != null && day.exercises().size() <= 40
                     && day.meals() != null && day.meals().size() <= 10, "Nội dung ngày không hợp lệ.");
+            validateFoodItems(day.nutritionDay());
             Map<String, String> seenTimes = new HashMap<>();
             for (Exercise exercise : day.exercises()) {
                 require(exercise != null
@@ -1197,7 +1484,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                         && (exercise.loadGuidance() == null || text(exercise.loadGuidance(), 500))
                         && (exercise.variantLabel() == null || text(exercise.variantLabel(), 120))
                         && (exercise.notes() == null || text(exercise.notes(), 300))
-                        && (exercise.parameterSources() == null || exercise.parameterSources().size() <= 16),
+                        && (exercise.sessionId() == null || exercise.sessionId().matches("[a-zA-Z0-9_:.~-]{1,128}"))
+                                && (exercise.parameterSources() == null || exercise.parameterSources().size() <= 16),
                     "Thông số bài tập không hợp lệ.");
                 if (requireItemTimes) {
                     require(!exercise.time().isBlank(), "Chọn giờ cho bài tập \"" + exercise.name().trim() + "\".");
@@ -1308,7 +1596,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                             x.id(), x.name(), x.sets(), x.kind(), x.count(),
                             x.load(), x.time(), x.source(), x.itemId(), x.order(),
                             x.catalogVariationId(), x.variantLabel(), x.loadUnit(),
-                            x.loadGuidance(), x.restSeconds(), x.notes(), x.parameterSources()))
+                            x.loadGuidance(), x.restSeconds(), x.notes(), x.parameterSources(), x.sessionId()))
                     .toList();
             List<PlannerMealSnapshot> mls = d.meals().stream()
                     .map(m -> new PlannerMealSnapshot(m.name(), m.food(), m.time(), m.kcal(), m.itemId(), m.order()))

@@ -1,0 +1,122 @@
+[
+  {
+    "intent": "CREATE",
+    "text": "lap giao an giam can 11 ngay"
+  },
+  {
+    "intent": "CREATE",
+    "text": "len ga 3 tuan"
+  },
+  {
+    "intent": "CREATE",
+    "text": "tao lich tap 9 ngay"
+  },
+  {
+    "intent": "CREATE",
+    "text": "Tạo giáo án 12 ngày, tập ở nhà với tạ đơn"
+  },
+  {
+    "intent": "CREATE",
+    "text": "Lên thực đơn 5 ngày cho mình"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "6b/tuan"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "moi buoi 50p"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "ko co dung cu, tap o nha"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "Không phải 6 buổi mà là 4 buổi"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "Chỉ tập ở nhà, có tạ nhưng không có ghế"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "Tôi không muốn giảm cân nữa, chuyển sang tăng cơ"
+  },
+  {
+    "intent": "UPDATE",
+    "text": "Đổi buổi tập thứ ba sang 16h10"
+  },
+  {
+    "intent": "READ",
+    "text": "Mai tập 3 buổi có ổn không?"
+  },
+  {
+    "intent": "READ",
+    "text": "Tại sao chạy lúc 5 giờ sáng lại mệt"
+  },
+  {
+    "intent": "READ",
+    "text": "Ngày kia có nên tập chân?"
+  },
+  {
+    "intent": "READ",
+    "text": "Protein sau 19h có hại không?"
+  },
+  {
+    "intent": "READ",
+    "text": "Tập lúc 6 giờ khác buổi tối thế nào?"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Không phải là tôi không muốn tập"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Đừng hủy, cũng đừng xóa lịch"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Chưa chắc tôi không có tạ"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Sửa một chút thôi"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Cái lần đó ấy"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Tùy tình hình vậy"
+  },
+  {
+    "intent": "UNKNOWN",
+    "text": "Như hôm nọ ấy nhé"
+  },
+  {
+    "intent": "RESUME",
+    "text": "Làm tiếp ý vừa rồi"
+  },
+  {
+    "intent": "RESUME",
+    "text": "Quay lại giáo án giảm cân ban nãy"
+  },
+  {
+    "intent": "RESUME",
+    "text": "Tiếp tục kế hoạch thứ hai"
+  },
+  {
+    "intent": "RESUME",
+    "text": "Tiếp tục giáo án đã xóa"
+  },
+  {
+    "intent": "CANCEL",
+    "text": "Hủy yêu cầu đang tạo!"
+  },
+  {
+    "intent": "CANCEL",
+    "text": "Thôi bỏ đi!"
+  }
+]

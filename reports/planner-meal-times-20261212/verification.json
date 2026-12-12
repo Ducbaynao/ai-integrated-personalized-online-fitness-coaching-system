@@ -1,0 +1,56 @@
+{
+  "backend": {
+    "command": "./mvnw -B -Duser.timezone=UTC -Dtest=AiNutritionMealPlanSaveIntegrationTest,MonthlyPlannerIntegrationTest,MonthlyPlannerApplyEndToEndIntegrationTest,NutritionMealPlanReferenceHttpTest test",
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "database": "PG18 Testcontainers",
+    "provider": "simulated/offline",
+    "saveReadApplyReadback": "PASS in Testcontainers only"
+  },
+  "typecheck": {
+    "command": "npm run typecheck:mobile",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "npm run lint:mobile",
+    "exitCode": 0,
+    "errors": 0,
+    "existingWarnings": 31
+  },
+  "openapi": {
+    "command": "npm run validate:openapi",
+    "exitCode": 0
+  },
+  "runtime": {
+    "status": "UP_V93",
+    "pid": 51320,
+    "schema": "fitness in localhost:5433/digital_fitness",
+    "liveNewMealTimeWriteReadback": "PASS",
+    "deviceUat": "NOT RUN",
+    "details": "execution-result.md"
+  },
+  "deviceUat": "NOT RUN",
+  "gitWrite": false,
+  "mobile": {
+    "command": "npm --prefix apps/mobile test -- --runInBand",
+    "suites": 207,
+    "tests": 1983,
+    "exitCode": 0
+  },
+  "diffCheck": "PASS",
+  "liveApi": {
+    "sourceVersionBefore": 1,
+    "sourceVersionAfter": 2,
+    "timesCompared": 12,
+    "patchAndApplyRetries": "PASS without duplicate versions",
+    "crossMonthRange": "2027-02-28 through 2027-03-02",
+    "calendarVersions": {
+      "2027-02": 3,
+      "2027-03": 1
+    },
+    "protectedDomainsUnchanged": true
+  }
+}

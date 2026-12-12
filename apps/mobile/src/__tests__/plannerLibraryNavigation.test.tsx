@@ -243,7 +243,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findByProps({ testID: 'personalization-tab' })).toBeTruthy();
   });
 
-  it('creates an independent empty 1-30 template even when Cá nhân hóa has saved/drafted plans, opens day popup directly, updates red highlight on confirm and clears on empty', async () => {
+  async function startEmptyTemplateWithPersonalDraft() {
     await mount('/personalize');
 
     const day05 = `${month}-05`;
@@ -272,9 +272,58 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ label: 'Tạo giáo án' }).props.onPress();
     });
+    return day05;
+  }
+
+  const findTextInput = (label: string) => {
+    const input = tree.root
+      .findAllByType(TextInput)
+      .find((node) => node.props.accessibilityLabel === label);
+    if (!input) {
+      throw new Error(`TextInput not found for accessibilityLabel="${label}"`);
+    }
+    return input;
+  };
+  const changeTextField = (label: string, value: string) => {
+    findTextInput(label).props.onChangeText(value);
+  };
+
+  const scrollWheelTo = async (hour: number, minute: number, confirmBeforeSettling = false) => {
+    const hourScroll = tree.root.findByProps({ testID: 'time-hour-column' });
+    const minuteScroll = tree.root.findByProps({ testID: 'time-minute-column' });
+    await act(async () => {
+      hourScroll.props.onScrollBeginDrag();
+      minuteScroll.props.onScrollBeginDrag();
+      hourScroll.props.onScroll({ nativeEvent: { contentOffset: { y: 2 * 44 } } });
+      minuteScroll.props.onScroll({ nativeEvent: { contentOffset: { y: 15 * 44 } } });
+    });
+    await act(async () => {
+      hourScroll.props.onScrollEndDrag({ nativeEvent: { contentOffset: { y: hour * 44 }, velocity: { y: 1.4 } } });
+      hourScroll.props.onMomentumScrollBegin();
+      minuteScroll.props.onScrollEndDrag({ nativeEvent: { contentOffset: { y: minute * 44 }, velocity: { y: 1.2 } } });
+      minuteScroll.props.onMomentumScrollBegin();
+    });
+    await act(async () => {
+      hourScroll.props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { y: hour * 44 } } });
+    });
+    if (confirmBeforeSettling) {
+      // Pressing "Xác nhận" while minute is still coasting must wait for minute to settle before closing!
+      await act(async () => {
+        tree.root.findByProps({ testID: 'confirm-time-picker' }).props.onPress();
+      });
+      expect(tree.root.findByProps({ testID: 'template-time-overlay' })).toBeTruthy();
+    }
+    await act(async () => {
+      minuteScroll.props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { y: minute * 44 } } });
+    });
+  };
+
+
+  it('creates an independent empty 1-30 template even when Cá nhân hóa has saved/drafted plans, opens day popup directly, updates red highlight on confirm and clears on empty', async () => {
+    await startEmptyTemplateWithPersonalDraft();
     const createJson = JSON.stringify(tree.toJSON());
     expect(createJson).not.toContain('Giáo án mới');
-    expect(createJson).toContain('Kế hoạch');
+    expect(createJson).not.toContain('Kế hoạch');
     expect(createJson).not.toContain('Mẫu lịch · Ngày 1–30');
     expect(createJson).not.toContain('Kế hoạch Cá nhân hóa ngày 2');
     expect(createJson).not.toContain('Bản soạn ngày 5');
@@ -363,51 +412,9 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(StyleSheet.flatten(repsBtn.props.style).minHeight).toBeGreaterThanOrEqual(44);
     expect(StyleSheet.flatten(secBtn.props.style).minHeight).toBeGreaterThanOrEqual(44);
 
-    const findTextInput = (label: string) => {
-      const input = tree.root
-        .findAllByType(TextInput)
-        .find((node) => node.props.accessibilityLabel === label);
-      if (!input) {
-        throw new Error(`TextInput not found for accessibilityLabel="${label}"`);
-      }
-      return input;
-    };
-    const changeTextField = (label: string, value: string) => {
-      findTextInput(label).props.onChangeText(value);
-    };
     expect(findTextInput('Hiệp bài tập').props.placeholder).toBe('');
     expect(findTextInput('Số lần bài tập').props.placeholder).toBe('');
     expect(findTextInput('Tạ bài tập').props.placeholder).toBe('');
-
-    const scrollWheelTo = async (hour: number, minute: number, confirmBeforeSettling = false) => {
-      const hourScroll = tree.root.findByProps({ testID: 'time-hour-column' });
-      const minuteScroll = tree.root.findByProps({ testID: 'time-minute-column' });
-      await act(async () => {
-        hourScroll.props.onScrollBeginDrag();
-        minuteScroll.props.onScrollBeginDrag();
-        hourScroll.props.onScroll({ nativeEvent: { contentOffset: { y: 2 * 44 } } });
-        minuteScroll.props.onScroll({ nativeEvent: { contentOffset: { y: 15 * 44 } } });
-      });
-      await act(async () => {
-        hourScroll.props.onScrollEndDrag({ nativeEvent: { contentOffset: { y: hour * 44 }, velocity: { y: 1.4 } } });
-        hourScroll.props.onMomentumScrollBegin();
-        minuteScroll.props.onScrollEndDrag({ nativeEvent: { contentOffset: { y: minute * 44 }, velocity: { y: 1.2 } } });
-        minuteScroll.props.onMomentumScrollBegin();
-      });
-      await act(async () => {
-        hourScroll.props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { y: hour * 44 } } });
-      });
-      if (confirmBeforeSettling) {
-        // Pressing "Xác nhận" while minute is still coasting must wait for minute to settle before closing!
-        await act(async () => {
-          tree.root.findByProps({ testID: 'confirm-time-picker' }).props.onPress();
-        });
-        expect(tree.root.findByProps({ testID: 'template-time-overlay' })).toBeTruthy();
-      }
-      await act(async () => {
-        minuteScroll.props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { y: minute * 44 } } });
-      });
-    };
 
     // Picking catalog via "Thư viện" stays in the same Modal, canceling returns preserving form draft, renaming clears catalog ID, and X/backdrop/Back discards floating form
     await act(async () => {
@@ -552,6 +559,22 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
       tree.root.findByProps({ testID: 'form-meal-suggestion-0' }).props.onPress();
     });
     await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Xóa món 1' }).props.onPress();
+    });
+    await act(async () => {
+      const add = tree.root.findByProps({ label: '+ Thêm món ăn' });
+      add.props.onPress();
+      add.props.onPress();
+      add.props.onPress();
+    });
+    await act(async () => {
+      changeTextField('Tên món 2', 'Sữa');
+      changeTextField('Tên món 3', 'Chuối');
+      tree.root.findByProps({ accessibilityLabel: 'Xóa món 2' }).props.onPress();
+    });
+    expect(findTextInput('Tên món 2').props.value).toBe('Chuối');
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Xóa món 2' }).props.onPress();
       changeTextField('Món ăn dự kiến trong form', 'Cháo yến mạch');
     });
     await act(async () => {
@@ -799,6 +822,10 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findAllByType(PlannerDayEditor)).toHaveLength(0);
     expect(StyleSheet.flatten(getDayBox('template-day-5').props.style).backgroundColor).toBe(colors.neutral[0]);
 
+  });
+
+  it('retries an independent template save, edits it and preserves the personal calendar draft on Back', async () => {
+    const day05 = await startEmptyTemplateWithPersonalDraft();
     // Saving a new plan on day 7 with name-only exercise + selected time 07:45 keeps sets/count/load blank and only calls saveTemplate on "Lưu giáo án"
     await act(async () => {
       tree.root.findByProps({ testID: 'template-day-7' }).props.onPress();
@@ -842,7 +869,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
 
     // Retrying save succeeds -> automatically returns to Kho giáo án list (NOT Cá nhân hóa) with refreshed item visible
     const savedNewTemplate = {
-      id: 'template-new-saved',
+      id: (monthlyPlannerApi.saveTemplate as jest.Mock).mock.calls[0][0],
       name: 'Mẫu mới độc lập',
       version: 1,
       days: {
@@ -879,7 +906,8 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findByProps({ testID: 'template-row-template-one' })).toBeTruthy();
     expect(JSON.stringify(tree.toJSON())).toContain('Mẫu mới độc lập');
 
-    // Editing a saved template & saving also returns automatically to Kho giáo án list with refreshed name
+    expect(tree.root.findByProps({ testID: 'planner-save-toast' })).toBeTruthy();
+    // Editing an existing template returns to its detail.
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Mẫu mới độc lập' }).props.onPress();
     });
@@ -893,9 +921,12 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       await tree.root.findByProps({ label: 'Lưu giáo án' }).props.onPress();
     });
+    expect(tree.root.findByProps({ testID: 'template-calendar-card' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'planner-library-edit' })).toBeTruthy();
+    expect(JSON.stringify(tree.toJSON())).toContain('Mẫu mới đã sửa');
+    await act(async () => { tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress(); });
     expect(tree.root.findAllByProps({ testID: 'template-calendar-card' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'planner-library-screen' })).toBeTruthy();
-    expect(JSON.stringify(tree.toJSON())).toContain('Mẫu mới đã sửa');
 
     // Phone Back (router.back()) from Kho giáo án list returns to Cá nhân hóa with its original draft intact
     await act(async () => {
@@ -1246,7 +1277,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     const badge = tree.root.findByProps({ testID: 'template-applied-template-one' });
     expect(badge.props.accessibilityRole).toBe('text');
     expect(badge.props.onPress).toBeUndefined();
-    expect(badge.findByType(Text).props.children).toBe('Đang sử dụng');
+    expect(badge.findByType(Text).props.children).toBe('Đang sử dụng · lịch tập');
     expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(1);
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-clone' })).toHaveLength(0);
 

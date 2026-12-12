@@ -42,6 +42,8 @@ function canonicalDaySignature(day?: PlannerDayDraft): string {
     .map(meal => ({
       name: (meal.name ?? '').trim(),
       food: (meal.food ?? '').trim(),
+      items: day.nutritionDay?.meals.find(source => source.mealId === meal.itemId)?.items.map(item =>
+        [item.itemId, item.quantity, item.basis, item.portionLabel]),
       time: (meal.time ?? '').trim(),
       kcal: (meal.kcal ?? '').trim(),
     }))
@@ -248,10 +250,10 @@ function formatPlannerErrorKey(key: string): string {
   return `Ngày ${Number(key.slice(-2)) || key}`;
 }
 
-export function plannerTemplateDaysError(days: PlannerDays): string | null {
+export function plannerTemplateDaysError(days: PlannerDays, allowUntimedMeals = false): string | null {
   for (const [date, day] of Object.entries(days)) {
     if (!hasPlannerContent(day)) continue;
-    const message = validateTemplateDayDetails(normalizeTemplateDay(day)).firstMessage;
+    const message = validateTemplateDayDetails(normalizeTemplateDay(day), allowUntimedMeals).firstMessage;
     if (message) return `${formatPlannerErrorKey(date)}: ${message}`;
   }
   return null;
@@ -279,4 +281,10 @@ export function extractPlannerDraftSnapshot(
       return JSON.stringify(parts.slice(0, 5)) === scope ? [[String(parts[5]), value]] : [];
     })
   );
+}
+
+
+export function plannerReplacesWorkouts(month: PlannerMonth, day: number): boolean {
+  if (month.replacedWorkoutDays != null) return month.replacedWorkoutDays.includes(String(day));
+  return Boolean(month.replacedDays?.includes(String(day)) || (month.replacesMonth && day <= 30));
 }

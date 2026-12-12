@@ -1,0 +1,91 @@
+{
+  "runtime": {
+    "pid": 52416,
+    "port": 8080,
+    "jar": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\backend-meal-library-fix.jar",
+    "jarSha256": "fa01f13e76c3e4d60b42a3ec4cb2e0f37aeb5382c128a0ae345041d4fe9557e0",
+    "profile": "dev",
+    "flywayDisabled": true,
+    "nutritionRoute": false,
+    "rangeRoute": false,
+    "containsV92": false
+  },
+  "databaseBinding": {
+    "host": "localhost",
+    "port": 5433,
+    "database": "digital_fitness",
+    "schema": "fitness",
+    "source": "running process environment plus its JAR config"
+  },
+  "database": {
+    "database": "digital_fitness",
+    "schema": "fitness",
+    "flywayVersion": "91",
+    "failedMigrations": 0,
+    "nutritionSelectionColumn": false
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/actuator/health",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/planner/active-selection",
+      "status": 200,
+      "errorCode": null,
+      "active": true,
+      "selectionVersion": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/planner/months/2026-12",
+      "status": 200,
+      "errorCode": null,
+      "version": 13,
+      "dayCount": 29
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/planner/months/2027-01",
+      "status": 200,
+      "errorCode": null,
+      "version": 1,
+      "dayCount": 2
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/planner/nutrition/00000000-0000-0000-0000-000000000000/apply",
+      "status": 404,
+      "errorCode": "NOT_FOUND"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/planner/templates/00000000-0000-0000-0000-000000000000/apply-range",
+      "status": 404,
+      "errorCode": "NOT_FOUND"
+    }
+  ],
+  "mobile": {
+    "manifestStatus": 200,
+    "hostUri": "192.168.1.9:8081",
+    "bundleOrigin": "192.168.1.9:8081",
+    "bundleStatus": 200,
+    "bundleSha256": "8abc730c01a58a153287a89e716c1ce9396c7f6ecb93f3afed3930b3fdf64dd8",
+    "apiBaseUrls": [
+      "http://10.0.2.2:8080/api/v1",
+      "http://127.0.0.1:8080/api/v1",
+      "http://192.168.1.9:8080/api/v1"
+    ],
+    "hasNutritionApply": true,
+    "hasRangeApply": true,
+    "inlinedResolverUrls": [
+      "http://10.0.2.2:8080/api/v1",
+      "http://127.0.0.1:8080/api/v1"
+    ],
+    "effectiveAndroidApiBaseUrl": "http://192.168.1.9:8080/api/v1",
+    "baseUrlEvidence": "Metro virtual-env module assigns EXPO_PUBLIC_API_BASE_URL; Android resolver prioritizes it over emulator/loopback defaults"
+  }
+}

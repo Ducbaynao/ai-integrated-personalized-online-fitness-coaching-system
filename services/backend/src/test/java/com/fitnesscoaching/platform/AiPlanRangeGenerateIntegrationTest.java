@@ -196,6 +196,35 @@ class AiPlanRangeGenerateIntegrationTest {
     }
 
     @Test
+    void combinedNeedsMealsAfterWorkoutClarification() {
+        mockMode.set("VALID");
+        generatorCalls.set(0);
+        seedDumbbellCatalogExercise();
+        UUID student = seedStudent();
+        UUID otherStudent = seedStudent();
+
+        // 1. sendTurn missing equipment -> NEEDS_INPUT draft, 0 generator calls
+        var conv = conversationService.createConversation(student, "STUDENT", student, "WF21 Range");
+        var turn = conversationService.sendTurn(student, conv.conversationId(),
+                "Tạo giáo án 7 ngày từ ngày mai", null, "combined-turn");
+        assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
+        assertThat(turn.workflowDraftSummary()).isNotNull();
+        assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");
+        assertThat(generatorCalls.get()).isZero();
+        UUID draftId = turn.workflowDraftSummary().draftId();
+
+        // 2. Clarify with equipment + noLimitations -> calls generator once, runs WF-22 validator -> pending nutrition
+        var genResp = workflowCommandService.clarifyDraft(student, draftId,
+                new ClarifyWorkflowDraftRequest(1, "combined-gen", "PROVIDE_RANGE_PREFERENCES",
+                        Map.of("equipment", List.of("DUMBBELL"), "noLimitations", true)));
+        assertThat(genResp.status()).isEqualTo(WorkflowDraftStatus.NEEDS_INPUT);
+        assertThat(genResp.draftId()).isEqualTo(draftId);
+        assertThat(genResp.payload().get("combinedRequested")).isEqualTo(true);
+        assertThat((Map<?, ?>) genResp.payload().get("days")).hasSize(7);
+        assertThat(genResp.clarification().get("clarificationType")).isEqualTo("PROVIDE_DIETARY_PREFERENCES");
+    }
+
+    @Test
     void generatesValidatedRangeDraftViaClarifyReplayAndBlocksAcceptUntilWf24() {
         mockMode.set("VALID");
         generatorCalls.set(0);
@@ -206,7 +235,7 @@ class AiPlanRangeGenerateIntegrationTest {
         // 1. sendTurn missing equipment -> NEEDS_INPUT draft, 0 generator calls
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF21 Range");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, "wf21-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf21-turn-1");
         assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(turn.workflowDraftSummary()).isNotNull();
         assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");
@@ -284,7 +313,7 @@ class AiPlanRangeGenerateIntegrationTest {
 
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF22 NeedsInput");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, "wf22-turn-missing-dur");
+                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf22-turn-missing-dur");
         UUID draftId = turn.workflowDraftSummary().draftId();
 
         var resp = workflowCommandService.clarifyDraft(student, draftId,

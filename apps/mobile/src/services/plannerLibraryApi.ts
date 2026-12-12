@@ -1,7 +1,7 @@
 import { aiAgentApi } from './aiAgentApi';
 import { monthlyPlannerApi, PlannerTemplate } from './monthlyPlannerApi';
 import { AuthSessionBinding } from './apiClient';
-import { MealPlanReferenceDetail, MealPlanReferenceSummary, NutritionMealPlanDay } from '@/types/aiAgent';
+import { MealPlanReferenceDetail, MealPlanReferenceSummary, NutritionMealPlanDay, NutritionMealPlanFinding } from '@/types/aiAgent';
 
 /** Read adapter only: accepted nutrition snapshots retain their owning domain and identity. */
 export function nutritionLibraryPlan(plan: MealPlanReferenceSummary | MealPlanReferenceDetail): PlannerTemplate {
@@ -14,24 +14,32 @@ export function nutritionLibraryPlan(plan: MealPlanReferenceSummary | MealPlanRe
       const day = value as NutritionMealPlanDay;
       return [date, { title: '', workoutTime: '', exercises: [],
         meals: day.meals.map((meal, i) => ({ name: meal.title || meal.mealSlot, food: meal.items.map(item => item.catalogFoodName || item.foodName || item.foodNameQuery || 'Món ăn').join(', '),
-          time: '', kcal: meal.totalsComplete && meal.totals?.energyKcal != null ? String(meal.totals.energyKcal) : '', itemId: `meal-${i}` })),
-        nutritionDay: day,
+          time: meal.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(meal.time) ? meal.time : '', kcal: meal.totalsComplete && meal.totals?.energyKcal != null ? String(meal.totals.energyKcal) : '', itemId: meal.mealId || `meal-${i}` })),
+        nutritionDay: { ...day, date, validationStatus: detail.validationStatus, fullyValidated: detail.fullyValidated, findings: detail.findings.filter((f): f is Record<string, unknown> & NutritionMealPlanFinding =>
+          (!f.date || f.date === date) && typeof f.message === 'string' && typeof f.reasonCode === 'string' && typeof f.severity === 'string') },
       }];
     })) : {},
   };
 }
 
 export const plannerLibraryApi = {
+  needsDetail(plan: PlannerTemplate) {
+    return plan.librarySource === 'NUTRITION' && !plan.nutritionReference;
+  },
+  apply(id: string, body: Parameters<typeof monthlyPlannerApi.apply>[1], source?: PlannerTemplate['librarySource']) {
+    return source === 'NUTRITION' ? monthlyPlannerApi.applyNutrition(id, body) : monthlyPlannerApi.apply(id, body);
+  },
   async list(scope: AuthSessionBinding, includeNutrition: boolean, signal?: AbortSignal): Promise<PlannerTemplate[]> {
     const [templates, nutrition] = await Promise.all([
       monthlyPlannerApi.templates(scope, { includeDated: true }),
       includeNutrition ? aiAgentApi.listNutritionMealPlanReferences({ scope, signal }) : Promise.resolve([]),
     ]);
     // One collection and one renderer. Do not merge the contents of independently accepted plans.
-    return [...nutrition.map(nutritionLibraryPlan), ...templates];
+    const stored = new Set(templates.map(plan => plan.id));
+    return [...nutrition.filter(plan => !stored.has(plan.id)).map(nutritionLibraryPlan), ...templates];
   },
   async detail(plan: PlannerTemplate, scope: AuthSessionBinding): Promise<PlannerTemplate> {
-    return plan.librarySource === 'NUTRITION'
+    return plannerLibraryApi.needsDetail(plan)
       ? nutritionLibraryPlan(await aiAgentApi.getNutritionMealPlanReference(plan.id, { scope })) : plan;
   },
 };

@@ -1120,13 +1120,14 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
     }
   });
 
-  it('renders compact proposal cards for PLAN_DAY_PATCH and PLAN_RANGE_CREATE in AiAgentConversationScreen and opens modal cleanly without revoke or auto-Apply', async () => {
+  it.each([false, true])('renders compact proposal cards without revoke or auto-Apply (combined=%s)', async (combined) => {
     const apiAny = aiAgentApi as unknown as Record<string, jest.Mock>;
     apiAny.getWorkflowCapabilities = jest.fn().mockResolvedValue({
       datedPlannerEnabled: true,
       planDayPatchSaveEnabled: true,
       planRangeCreateEnabled: true,
       planRangeSaveEnabled: true,
+      nutritionMealPlanSaveEnabled: true,
       inbodyExtractEnabled: true,
       inbodyConfirmSaveEnabled: true,
       datedPlannerApplyEnabled: false,
@@ -1240,6 +1241,19 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       sourceVersions: { goalVersion: 1 },
       payload: {
         suggestedName: 'Lịch tập 7 ngày (10/12–16/12)',
+        ...(combined && {
+          combinedRequested: true,
+          nutritionPlan: {
+            validationStatus: 'UNVERIFIED',
+            days: {
+              '2026-12-12': {
+                date: '2026-12-12',
+                meals: [{ mealId: 'breakfast', mealSlot: 'BREAKFAST', title: 'Bữa sáng', time: '08:15',
+                  items: [{ itemId: 'egg', foodNameQuery: 'Trứng luộc', quantity: 2, basis: 'SERVING' }] }],
+              },
+            },
+          },
+        }),
         validationStatus: 'PASSED',
         wf22ValidationPending: false,
         days: {
@@ -1326,9 +1340,16 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
             status: 'DRAFT_READY',
           },
         },
+        ...(combined ? [{
+          turnId: 't-original', turnIndex: 2, aiRunId: 'r-original',
+          userMessage: 'Lên thực đơn 7 ngày', assistantMessage: 'Đã tạo thực đơn.',
+          clarificationQuestion: null, resultType: 'PROPOSAL', reasonCode: null, citations: [],
+          proposalDraft: null, status: 'SUCCEEDED', createdAt: '2026-12-09T10:00:30Z',
+          workflowDraftSummary: { draftId: 'draft-range-2', draftType: 'NUTRITION_MEAL_PLAN', revision: 1, status: 'NEEDS_INPUT' },
+        }] : []),
         {
           turnId: 't-range',
-          turnIndex: 2,
+          turnIndex: combined ? 3 : 2,
           aiRunId: 'r-range',
           userMessage: 'Lập giáo án 7 ngày từ ngày mai',
           assistantMessage: 'Đã tạo giáo án 7 ngày.',
@@ -1366,7 +1387,7 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-range-2' })).toBeTruthy();
       const chatText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
       expect(chatText).toContain('Bổ sung Lat pulldown (10/12/2026)');
-      expect(chatText).toContain('Giáo án 10/12/2026 (7 ngày)');
+      expect(chatText).toContain(combined ? 'Giáo án 7 ngày' : 'Giáo án 10/12/2026 (7 ngày)');
       expect(chatText).toContain('10/12/2026 – 16/12/2026 · 7 ngày');
       expect(chatText).toContain('Xem chi tiết');
       expect(chatText).toContain('Lưu giáo án');
@@ -1386,7 +1407,9 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       const dayModalText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
       expect(dayModalText).toContain('Lịch giáo án');
       expect(dayModalText).toContain('Ngày 10/12/2026');
-      expect(dayModalText).toContain('Lat pulldown · Bài ngoài thư viện · 18:00');
+      expect(dayModalText).toContain('Lat pulldown · Bài ngoài thư viện');
+      expect(dayModalText).not.toContain('Bài ngoài thư viện · 18:00');
+      expect(tree.root.findAllByType(Text).some(node => node.props.children === '18:00')).toBe(true);
       expect(dayModalText).toContain('Nghỉ 90 giây');
       expect(dayModalText).not.toContain('Bản nháp xem trước');
       expect(dayModalText).not.toContain('Chức năng áp dụng lên lịch chưa khả dụng');
@@ -1398,6 +1421,9 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
       expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-day-2' })).toBeTruthy();
 
+      for (const testID of ['inline-workflow-ready-draft-range-2', 'open-workflow-draft-draft-range-2', 'inline-save-draft-draft-range-2']) {
+        expect(tree.root.findAll(node => node.props.testID === testID && typeof node.type === 'string')).toHaveLength(1);
+      }
       // Open PLAN_RANGE_CREATE minimal popup -> inspect calendar -> close cleanly without saving
       await act(async () => {
         tree.root.findByProps({ testID: 'open-workflow-draft-draft-range-2' }).props.onPress();
@@ -1407,6 +1433,13 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
         await Promise.resolve();
       });
       expect(tree.root.findByProps({ testID: 'wf-dated-calendar' })).toBeTruthy();
+      if (combined) {
+        await act(async () => {
+          tree.root.findByProps({ testID: 'wf-dated-day-2026-12-12' }).props.onPress();
+        });
+        const detail = tree.root.findByProps({ testID: 'wf-popup-day-detail' });
+        expect(detail.findAllByType(Text).map(t => String(t.props.children)).join(' ')).toContain('Trứng luộc');
+      }
       await act(async () => {
         tree.root.findByProps({ testID: 'wf-close-preview' }).props.onPress();
       });

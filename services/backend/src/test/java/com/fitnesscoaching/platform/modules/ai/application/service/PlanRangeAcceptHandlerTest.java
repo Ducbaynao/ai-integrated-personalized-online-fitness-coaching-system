@@ -186,5 +186,26 @@ class PlanRangeAcceptHandlerTest {
         assertThat(result.get("templateKind")).isEqualTo("DATED_RANGE");
         assertThat(result.get("schemaVersion")).isEqualTo(2);
         assertThat(result.get("templateName")).isEqualTo("Giáo án 2 ngày");
+
+        var base = baseContext(2, 2, "PASSED", false, "18:00", exId, varId, catalog);
+        var combined = new AcceptContext(base.actorId(), "STUDENT", base.actorId(), "SELF_DIRECTED", null,
+                base.draftId(), 2, WorkflowType.PLAN_RANGE_CREATE, "combined", "combined:accept", base.saveMode(),
+                base.templateName(), base.payload(), base.sourceVersions(), base.references(), base.resolvedPeriod(), base.timeContext());
+        combined.payload().put("combinedRequested", true);
+        assertThatThrownBy(() -> handler.accept(combined)).isInstanceOf(AiWorkflowException.class);
+        var food = Map.of("mealId","lunch","mealSlot","LUNCH","items",List.of(Map.of("foodNameQuery","Rice","quantity",1)));
+        var day = Map.of("meals",List.of(food));
+        combined.payload().put("nutritionPlan",Map.of("validationStatus","UNVERIFIED","validatedRevision",2,
+                "mealPlanValidationPending",false,"days",Map.of("2026-12-10",day,"2026-12-11",day)));
+        org.springframework.test.util.ReflectionTestUtils.setField(handler, "nutritionHandler",
+                new NutritionMealPlanAcceptHandler(null,null,true,true));
+        handler.accept(combined);
+        var captor = org.mockito.ArgumentCaptor.forClass(MonthlyPlannerTemplateCommandPort.SaveDatedTemplateCommand.class);
+        verify(cmdPort, org.mockito.Mockito.times(2)).saveDatedTemplate(captor.capture());
+        var combinedDays = captor.getValue().days();
+        assertThat(combinedDays.get("2026-12-10").exercises()).hasSize(1);
+        assertThat(combinedDays.get("2026-12-11").exercises()).isEmpty();
+        assertThat(combinedDays.get("2026-12-11").nutritionDay()).containsEntry("meals", List.of(food))
+                .containsEntry("fullyValidated",false);
     }
 }

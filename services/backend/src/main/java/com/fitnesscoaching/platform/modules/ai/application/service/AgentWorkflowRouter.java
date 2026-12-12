@@ -33,13 +33,7 @@ public class AgentWorkflowRouter {
 
     private static final Set<WorkflowRoute> ALLOWED_FALLBACK_ROUTES = Set.of(
             WorkflowRoute.KNOWLEDGE_QUERY,
-            WorkflowRoute.EXERCISE_IDENTIFY,
-            WorkflowRoute.PLAN_DAY_PATCH,
-            WorkflowRoute.PLAN_RANGE_CREATE,
-            WorkflowRoute.INBODY_EXTRACT,
-            WorkflowRoute.NUTRITION_MEAL_PLAN,
-            WorkflowRoute.NEEDS_CLARIFICATION,
-            WorkflowRoute.UNKNOWN
+            WorkflowRoute.NEEDS_CLARIFICATION
     );
 
     private static final Set<String> ALLOWED_TOOLS = Set.of(
@@ -85,8 +79,44 @@ public class AgentWorkflowRouter {
                     + "|(?:^|[\\s,])(?:hôm\\s+nay|ngày\\s+mai|ngày\\s+kia|sáng\\s+mai|chiều\\s+mai|tối\\s+mai|mai(?!\\s+mốt)|thứ\\s+(?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ\\s+nhật|cn)\\s+(?:tôi|mình)\\s+(?:muốn\\s+|định\\s+|sẽ\\s+|cần\\s+)?tập\\b)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    private AgentResolvedPeriod proposalPeriod(String message, AgentTimeContext clock) {
+        var calendar=dateResolver.resolveCalendar(message,clock);
+        if (clock==null || calendar.status()==AgentResolvedPeriod.Status.INVALID
+                || message.toLowerCase(java.util.Locale.ROOT).contains("tháng") && calendar.clarificationReason()!=null
+                && calendar.clarificationReason().startsWith("WF_O")) return calendar;
+        return PlanTime.parse(message,clock,dateResolver).resolve(clock,null);
+    }
+
+    static boolean explicitDayPatch(String lower) {
+        return !createsPlan(lower) && PLAN_DAY_PATCH_PATTERN.matcher(lower).find()
+                && lower.matches("(?s).*\\b(?:bài|động tác|muốn tập)\\b.*")
+                && !lower.matches("(?s).*\\b(?:tuần|buổi|bữa|thực đơn|ngày thứ)\\b.*")
+                && lower.matches("(?s).*\\b(?:mai|hôm nay|ngày kia|thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật|[0-9]{1,2}/[0-9]{1,2})\\b.*");
+    }
+
+    static boolean createsPlan(String text) {
+        String normalized=text.toLowerCase(java.util.Locale.ROOT).trim();
+        return PLAN_RANGE_CREATE_PATTERN.matcher(text).find()
+                || (normalized.startsWith("tập ") && !normalized.contains("?")
+                    && normalized.matches("(?s).*\\b(?:buổi|ngày) (?:mỗi|một) tuần\\b.*")
+                    && normalized.matches("(?s).*\\b(?:trong|kéo dài)\\b.*"));
+    }
+
+    enum PlanContent { WORKOUT, MEALS, BOTH }
+
+    static PlanContent planContent(String message) {
+        String text = message.toLowerCase(java.util.Locale.ROOT);
+        boolean meals = text.matches("(?s).*(thực đơn|ăn uống|bữa ăn|chế độ ăn|meal plan|dinh dưỡng).*");
+        boolean workout = text.matches("(?s).*(lịch tập|tập luyện|bài tập|gym).*");
+        if (text.matches("(?s).*(chỉ tập(?! ở| được| tại)|không (cần )?(thực đơn|ăn uống|bữa ăn)).*")) return PlanContent.WORKOUT;
+        if (text.matches("(?s).*(chỉ (cần )?(thực đơn|ăn uống|chế độ ăn)|không (cần )?(lịch tập|tập luyện)).*")) return PlanContent.MEALS;
+        if (meals && workout) return PlanContent.BOTH;
+        if (meals) return PlanContent.MEALS;
+        return text.contains("giáo án") && !workout ? PlanContent.BOTH : PlanContent.WORKOUT;
+    }
+
     private static final Pattern PLAN_RANGE_CREATE_PATTERN = Pattern.compile(
-            "(?:lập|tạo|lên|sinh|thiết\\s+kế|đề\\s+xuất|gợi\\s+ý)\\s+(?:cho\\s+tôi\\s+)?(?:giáo\\s+án|lịch\\s+tập|lịch|kế\\s+hoạch)",
+            "(?:lập|tạo|lên|sinh|thiết\\s+kế|đề\\s+xuất|gợi\\s+ý|xin|muốn có)\\s+(?:khác )?(?:cho\\s+(?:tôi|mình)\\s+)?(?:một\\s+)?(?:giáo\\s+án|lịch\\s+tập|lịch|kế\\s+hoạch)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern NUTRITION_MEAL_PLAN_PATTERN = Pattern.compile(
@@ -188,7 +218,7 @@ public class AgentWorkflowRouter {
         String msg = rawMessage != null ? rawMessage.trim() : "";
 
         // 1. Explicit draft confirmation / cancel / reject in chat (code-only, 0 LLM calls)
-        if (!hasAttachedMedia && DRAFT_ACTION_PATTERN.matcher(msg).find()) {
+        if (!hasAttachedMedia && !PlanIntent.readOnly(msg.toLowerCase(Locale.ROOT)) && DRAFT_ACTION_PATTERN.matcher(msg).find()) {
             return routeDraftCommand(msg, openDraftIdsSupplier, t0);
         }
 
@@ -260,9 +290,19 @@ public class AgentWorkflowRouter {
                     "Bạn vui lòng gửi kèm ảnh bài tập cần nhận diện.", t0);
         }
 
+        if (!hasAttachedMedia && PlanIntent.readOnly(msg.toLowerCase(java.util.Locale.ROOT))) {
+            return codeDecision(WorkflowRoute.KNOWLEDGE_QUERY,null,ResolutionMethod.CODE,
+                    WorkflowCapabilityStatus.SUPPORTED,dateResolver.resolve(msg,timeContext),
+                    null,null,null,"NONE","Hỏi thông tin.",null,t0);
+        }
         // 4.5 Nutrition meal plan proposal (WF-26, WF-O02 L2; reuses WF-06 AgentDateResolver)
-        if (!hasAttachedMedia && NUTRITION_MEAL_PLAN_PATTERN.matcher(msg).find()) {
-            AgentResolvedPeriod period = dateResolver.resolve(msg, timeContext);
+        PlanContent content = planContent(msg);
+        boolean createPlan = createsPlan(msg);
+        boolean requestMeals = NUTRITION_MEAL_PLAN_PATTERN.matcher(msg).find()
+                || msg.toLowerCase(java.util.Locale.ROOT).contains("chỉ cần chế độ ăn");
+        if (!hasAttachedMedia && ((requestMeals && content != PlanContent.BOTH)
+                || (createPlan && content == PlanContent.MEALS))) {
+            AgentResolvedPeriod period = createPlan || requestMeals ? proposalPeriod(msg, timeContext) : dateResolver.resolve(msg, timeContext);
             if (period.status() == AgentResolvedPeriod.Status.NO_DATE_EXPRESSION && timeContext != null) {
                 period = AgentResolvedPeriod.resolved(timeContext.localToday(), timeContext.localToday().plusDays(3),
                         timeContext, msg, "DEFAULT_MEAL_THREE_DAYS_FROM_TODAY");
@@ -288,10 +328,10 @@ public class AgentWorkflowRouter {
         }
 
         // 5. Scheduling / Plan patch or range creation (reuses WF-06 AgentDateResolver, 0 LLM calls)
-        if (schedulingIntent) {
-            AgentResolvedPeriod period = dateResolver.resolve(msg, timeContext);
-            boolean isPatch = PLAN_DAY_PATCH_PATTERN.matcher(msg).find();
-            boolean isCreate = PLAN_RANGE_CREATE_PATTERN.matcher(msg).find();
+        if (schedulingIntent || createPlan || requestMeals) {
+            AgentResolvedPeriod period = createPlan || requestMeals ? proposalPeriod(msg, timeContext) : dateResolver.resolve(msg, timeContext);
+            boolean isPatch = !createPlan && PLAN_DAY_PATCH_PATTERN.matcher(msg).find();
+            boolean isCreate = createPlan || requestMeals;
             WorkflowRoute targetRoute = isPatch
                     ? WorkflowRoute.PLAN_DAY_PATCH
                     : (isCreate ? WorkflowRoute.PLAN_RANGE_CREATE : WorkflowRoute.KNOWLEDGE_QUERY);
@@ -428,19 +468,34 @@ public class AgentWorkflowRouter {
         long callStart = System.nanoTime();
         FallbackClassification raw;
         try {
-            raw = classifier.classify(msg, hasAttachedMedia, budget.remainingDeadlineMs());
+            long remaining=budget.remainingDeadlineMs();
+            var executor=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
+            try {
+                var call=executor.submit(() -> classifier.classify(msg, hasAttachedMedia, remaining));
+                try {
+                    raw=call.get(remaining,java.util.concurrent.TimeUnit.MILLISECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(interrupted);
+                } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException failure) {
+                    call.cancel(true);
+                    throw new IllegalStateException(failure);
+                }
+            } finally { executor.shutdownNow(); }
         } catch (RuntimeException ex) {
+            boolean exhausted=ex.getCause() instanceof java.util.concurrent.TimeoutException
+                    || budget.remainingDeadlineMs()<=0;
             WorkflowStepMetric errStep = new WorkflowStepMetric(
                     budget.steps().size() + 1, WorkflowStepType.LLM_ROUTER, WorkflowRoute.NEEDS_CLARIFICATION,
                     ResolutionMethod.LLM, 1, 0, 0, 0, 1, 0,
-                    null, null, null, elapsedMs(callStart), null, "FAILED", "PROVIDER_ERROR");
+                    null, null, null, elapsedMs(callStart), null, "FAILED", exhausted?"WF_BUDGET_EXCEEDED":"PROVIDER_ERROR");
             budget.recordModelUsage(1, 0, 0, 0, 1, 0, null, null, null);
             budget.addStep(errStep);
             return new WorkflowRoutingDecision(
                     WorkflowRoute.NEEDS_CLARIFICATION, null, ResolutionMethod.LLM,
                     WorkflowCapabilityStatus.NEEDS_USER_DATA, AgentResolvedPeriod.noDateExpression(),
                     null, null, null,
-                    "WF_PROVIDER_ERROR",
+                    exhausted?"WF_BUDGET_EXCEEDED":"WF_PROVIDER_ERROR",
                     "Không thể phân tích ý định lúc này; vui lòng nêu rõ yêu cầu.",
                     "Bạn vui lòng nêu rõ câu hỏi hoặc chọn tác vụ cụ thể.",
                     errStep
@@ -459,7 +514,7 @@ public class AgentWorkflowRouter {
         boolean toolsAllowed = raw == null || raw.requestedTools() == null
                 || raw.requestedTools().stream().allMatch(ALLOWED_TOOLS::contains);
 
-        if (parsedRoute == null || !toolsAllowed || (raw != null && raw.errorCode() != null)) {
+        if (parsedRoute == null || budget.remainingDeadlineMs()<=0 || !toolsAllowed || (raw != null && raw.errorCode() != null)) {
             WorkflowStepMetric rejectedStep = new WorkflowStepMetric(
                     budget.steps().size() + 1, WorkflowStepType.LLM_ROUTER, WorkflowRoute.NEEDS_CLARIFICATION,
                     ResolutionMethod.LLM, 1, 0, 0, 0, attempts, retries,
@@ -526,6 +581,20 @@ public class AgentWorkflowRouter {
         } catch (IllegalArgumentException ex) {
             return null;
         }
+    }
+
+    static WorkflowRoutingDecision resumePlan(PendingPlan plan, AgentTimeContext clock) {
+        long started=System.nanoTime();
+        if (plan.waitingFor()!=null) {
+            return codeDecision(WorkflowRoute.NEEDS_CLARIFICATION, WorkflowRoute.PLAN_RANGE_CREATE,
+                    ResolutionMethod.CLARIFICATION,WorkflowCapabilityStatus.NEEDS_USER_DATA,
+                    AgentResolvedPeriod.noDateExpression(),null,null,null,"MISSING_TARGET_DATE",
+                    plan.waitingFor(),plan.waitingFor(),started);
+        }
+        var period=new PlanTime(plan.duration(),null,plan.start(),plan.slots(),null).resolve(clock,null);
+        return codeDecision(WorkflowRoute.PLAN_RANGE_CREATE,null,ResolutionMethod.CODE,
+                WorkflowCapabilityStatus.NOT_IMPLEMENTED,period,null,null,null,
+                "WF_CONTEXT_NEEDS_INPUT","Đang chuẩn bị giáo án.",null,started);
     }
 
     private static WorkflowRoutingDecision codeDecision(

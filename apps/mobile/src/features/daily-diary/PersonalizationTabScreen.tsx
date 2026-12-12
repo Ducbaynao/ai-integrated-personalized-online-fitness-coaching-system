@@ -1,3 +1,4 @@
+import { usePlannerClock } from './usePlannerClock';
 import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -31,7 +32,7 @@ import { PlannerProposals } from './components/PlannerProposals';
 import { usePlannerSession } from './PlannerSession';
 import { useStudentTabShell } from './StudentTabShellContext';
 import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
-import { extractPlannerDraftSnapshot, plannerCalendarBuckets, plannerDaysError, plannerTemplateDaysError, hasPlannerContent } from './monthlyPlanner';
+import { extractPlannerDraftSnapshot, plannerReplacesWorkouts, plannerCalendarBuckets, plannerDaysError, plannerTemplateDaysError, hasPlannerContent } from './monthlyPlanner';
 import { monthlyPlannerErrorMessage } from './monthlyPlannerErrors';
 import { PersonalPlannerCalendar } from './components/PersonalPlannerCalendar';
 import { SavePlannerTemplateButton } from './components/SavePlannerTemplateButton';
@@ -85,7 +86,8 @@ export function PersonalizationTabScreen() {
   const saveLock = useRef(false);
   const saveIntent = useRef<Parameters<typeof monthlyPlannerApi.saveCalendars>[0] | null>(null);
   const timezone = resolveDiaryTimezone(user?.timezone);
-  const today = getTodayInTimezone(timezone);
+  const now = usePlannerClock();
+  const today = getTodayInTimezone(timezone, now);
   const [localBrowse, setLocalBrowse] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 }));
   const browse = session ? session.browse : localBrowse;
   const setBrowse = session ? session.setBrowse : setLocalBrowse;
@@ -106,14 +108,13 @@ export function PersonalizationTabScreen() {
   } });
   const schedule = self ? query : trainerSchedule;
   const buckets = useMemo(() => {
-    const legacy = buildMonthDayBuckets(browse.year, browse.month, schedule.data ?? [], [], timezone);
+    const legacy = buildMonthDayBuckets(browse.year, browse.month, schedule.data ?? [], [], timezone, true);
     if (!self || !monthly.data?.version || monthly.isError) return legacy;
     const planned = plannerCalendarBuckets(monthly.data.days, browse.year, browse.month);
     return Object.fromEntries(Object.entries(legacy).map(([date, bucket]) => {
       const day = Number(date.slice(-2));
       const replacedByAppliedRange =
-        Boolean(monthly.data!.replacedDays?.includes(String(day))) ||
-        (monthly.data!.replacesMonth && day <= 30);
+        plannerReplacesWorkouts(monthly.data!, day);
       const replaced = replacedByAppliedRange || Object.hasOwn(monthly.data!.days, String(day));
       if (!replaced) return [date, bucket];
       return [date, replacedByAppliedRange ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
@@ -187,9 +188,11 @@ export function PersonalizationTabScreen() {
       (selectedDayReplaced || Object.hasOwn(monthly.data.days, selectedDayStr)),
   );
   const legacyOccurrences = selectedDay ? buckets[selectedDay]?.plannedOccurrences ?? [] : [];
+  const includeOccurrences = !hasSavedDay || (!plannerReplacesWorkouts(monthly.data!, Number(selectedDayStr)) &&
+    legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED'));
   const selectedPreview = <>
-    {hasSavedDay ? <PlannerDaySummary day={draft} /> : null}
-    {!hasSavedDay || (!selectedDayReplaced && legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED')) ? <HomeScheduleTimeline actor={user?.id ?? ''} timezone={timezone} date={selectedDay ?? today} now={new Date()} occurrences={legacyOccurrences} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} /> : null}
+    {!includeOccurrences ? <PlannerDaySummary day={draft} /> : null}
+    {includeOccurrences ? <HomeScheduleTimeline plannedDay={hasSavedDay ? draft : undefined} actor={user?.id ?? ''} timezone={timezone} date={selectedDay ?? today} now={now} occurrences={legacyOccurrences} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} /> : null}
   </>;
   React.useEffect(() => {
     if (!shell || !selectedDay) return;
@@ -201,7 +204,7 @@ export function PersonalizationTabScreen() {
     shell.acquireSwipeLock('personalize-drag');
     return () => shell.releaseSwipeLock('personalize-drag');
   }, [shell, dragging]);
-  const calendarProps = { showLegend: false, year: browse.year, monthIndex: browse.month, today, selected: selectedDay ?? '', buckets: visibleBuckets,
+  const calendarProps = { distinguishPast: true, showLegend: false, year: browse.year, monthIndex: browse.month, today, selected: selectedDay ?? '', buckets: visibleBuckets,
     loading: schedule.isPending || (self && monthly.isPending), error: schedule.isError || (self && monthly.isError),
     onRetry: () => { void schedule.refetch(); if (self) void monthly.refetch(); }, onMonth: changeMonth,
     onSelect: (day: string) => {
@@ -248,9 +251,10 @@ export function PersonalizationTabScreen() {
         <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
       </View> : null}
     </View>
-  </ScrollView>{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{trainer ? <AppButton label="Quản lý lịch tập đã lưu" variant="secondary" onPress={manage} /> : null}</GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{trainer ? <AppButton label="Quản lý lịch tập đã lưu" variant="secondary" onPress={manage} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }
 const styles = StyleSheet.create({
+  applied: { position: 'absolute', bottom: 48, alignSelf: 'center', padding: 12, borderRadius: 16, backgroundColor: '#5323A8', color: 'white' },
   screen: { flex: 1, backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
   phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, padding: 22, gap: 16, backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0px, ${colors.dashboard.gradientMid} 100px, ${colors.neutral[50]} 220px)` },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.sm },

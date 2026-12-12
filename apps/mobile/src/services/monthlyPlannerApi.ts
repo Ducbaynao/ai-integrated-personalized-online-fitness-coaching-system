@@ -14,7 +14,7 @@ export type PlannerTemplate = {
   endExclusive?: string | null;
   timezone?: string | null;
   sourceMetadata?: Record<string, unknown> | null;
-  /** Read adapter metadata; never submitted to planner save/apply commands. */
+  /** Domain identity used to route Apply; never submitted as editable planner content. */
   librarySource?: 'NUTRITION';
   nutritionReference?: MealPlanReferenceDetail | null;
 };
@@ -50,12 +50,29 @@ export type PlannerMonth = {
   sourceTemplateVersion?: number | null;
   selectionId?: string | null;
   replacedDays?: string[];
+  /** [] means meals-only; absent/null preserves old server semantics. */
+  replacedWorkoutDays?: string[] | null;
   activeSelection?: ActivePlannerSelection | null;
   appliedMonths?: PlannerMonth[] | null;
 };
 export type PlannerCalendarChange = { month: string; expectedVersion: number; days: PlannerDays };
 const session = (scope: AuthSessionBinding = getAuthSessionBinding()) => ({ expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch });
+export type PlannerApplyCommand = {
+  expectedVersion: number;
+  templateVersion: number;
+  month: string;
+  timezone: string;
+  commandKey: string;
+  expectedSelectionVersion?: number | null;
+  expectedMonthVersions?: Record<string, number> | null;
+  scopeMode?: 'REPLACE_ALL' | 'FULL_RANGE' | 'FROM_TODAY';
+  startDate?: string;
+  replaceConfirmed?: boolean;
+  useSuggestedTimes?: boolean;
+};
 export const monthlyPlannerApi = {
+  applyNutrition: (id: string, body: PlannerApplyCommand) =>
+    request<PlannerMonth>(`/planner/nutrition/${id}/apply`, { method: 'POST', body, ...session() }),
   templates: (scope?: AuthSessionBinding, options?: { includeDated?: boolean }) =>
     request<PlannerTemplate[]>(options?.includeDated ? '/planner/templates?includeDated=true' : '/planner/templates', {
       method: 'GET',
@@ -77,7 +94,12 @@ export const monthlyPlannerApi = {
       timezone?: string | null;
       sourceMetadata?: Record<string, unknown> | null;
     },
-  ) => request<PlannerTemplate>(`/planner/templates/${id}`, { method: 'PUT', body, ...session() }),
+  ) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    return request<PlannerTemplate>(`/planner/templates/${id}`, { method: 'PUT', body, ...session(), signal: controller.signal })
+      .finally(() => clearTimeout(timeout));
+  },
   month: (month: string, scope?: AuthSessionBinding) => request<PlannerMonth>(`/planner/months/${month}`, { method: 'GET', ...session(scope) }),
   saveMonth: (month: string, body: { expectedVersion: number; days: PlannerDays; commandKey: string }) =>
     request<PlannerMonth>(`/planner/months/${month}`, { method: 'PUT', body, ...session() }),
@@ -85,15 +107,6 @@ export const monthlyPlannerApi = {
     request<{ calendars: PlannerMonth[] }>('/planner/calendars', { method: 'PUT', body, ...session() }),
   apply: (
     id: string,
-    body: {
-      expectedVersion: number;
-      templateVersion: number;
-      month: string;
-      timezone: string;
-      commandKey: string;
-      expectedSelectionVersion?: number | null;
-      expectedMonthVersions?: Record<string, number> | null;
-      scopeMode?: 'FULL_RANGE' | 'FROM_TODAY';
-    },
-  ) => request<PlannerMonth>(`/planner/templates/${id}/apply`, { method: 'POST', body, ...session() }),
+    body: PlannerApplyCommand,
+  ) => request<PlannerMonth>(`/planner/templates/${id}/${body.startDate ? 'apply-range' : 'apply'}`, { method: 'POST', body, ...session() }),
 };

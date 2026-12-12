@@ -30,7 +30,8 @@ class NutritionMealPlanReferenceHttpTest {
         when(port.findOwnedReference(otherActor, savedId)).thenReturn(Optional.empty());
         Jwt jwt = Jwt.withTokenValue("test").header("alg", "none").subject(otherActor.toString())
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
-        var mvc = MockMvcBuilders.standaloneSetup(new NutritionMealPlanReferenceController(port))
+        var mvc = MockMvcBuilders.standaloneSetup(new NutritionMealPlanReferenceController(port,
+                mock(com.fitnesscoaching.platform.modules.nutrition.NutritionReferenceMealTimeService.class)))
                 .setControllerAdvice(new GlobalExceptionHandler(Clock.systemUTC()))
                 .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
                     public boolean supportsParameter(MethodParameter parameter) { return parameter.getParameterType() == Jwt.class; }
