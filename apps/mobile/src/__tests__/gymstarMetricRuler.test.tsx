@@ -90,6 +90,19 @@ describe('body ruler UI-thread gestures and release boundary', () => {
     renderer.act(() => tree?.unmount());
   });
 
+  it.each([70, 76.6, 80, 80.1, 90])('commits the last preview at %s kg, ignoring end-event drift', target => {
+    const ruler = mountWeight(75);
+    const handlers = getGestureHandlers(tree);
+    renderer.act(() => {
+      handlers.onStart?.();
+      handlers.onUpdate?.({ translationX: (75 - target) * 16, translationY: 0 });
+    });
+    expect(ruler().props.accessibilityValue.now).toBe(target);
+    renderer.act(() => handlers.onEnd?.({ translationX: -240, translationY: 0 }, true));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith(target);
+  });
+
   it('does not write default value on tap/no-drag and commits exactly once on weight release', () => {
     mountWeight();
     const handlers = getGestureHandlers(tree);
