@@ -98,3 +98,11 @@ Bản này dùng Metro 18113, API 18112 và bản sao riêng gymstar_v52_clone. 
 - Hai vai trò dùng cùng Trang chủ, timeline có lịch hẹn, Cá nhân hóa, Kho, AI, nhật ký, số đo, tiến độ, tin nhắn và Cá nhân. PersonalScope cần hồ sơ học viên. HLV thiếu hồ sơ có thể để sau.
 - HLV mở danh sách từ Trang chủ, chọn học viên, kiểm tra quyền, lịch sử, tiến độ, số đo, dinh dưỡng, chương trình và lịch hẹn. Chương trình gồm sheet quyền, lịch đã xác nhận, đề xuất, đổi hoặc hủy lịch, tạo, chi tiết, lịch sử và gợi ý AI.
 - Kiểm tra chuyển từ học viên về dữ liệu của mình, quyền bị thu hồi, quay lại, tải thêm, sheet chọn tệp, liên kết, lịch và chỉ số, bản nháp qua polling và trạng thái nhận học viên. Chỉ thử ghi trên cặp QA 52 riêng. Không dùng dữ liệu demo để thử ghi.
+
+### QA 52 · Kết quả trên clone
+
+- PostgreSQL có đủ sáu loại mục tiêu sau V94. Hai bản có cùng tập ID của 70 tin và 4 giáo án trước khi thêm fixture. Backend chạy 36 test MonthlyPlanner và NutritionStrategy. Từng kiểm tra chỉ áp dụng cho đúng lớp đã chạy.
+- API dùng cặp QA 52 ACTIVE. Đã xác nhận đề xuất chưa áp dụng trước khi học viên chấp nhận, retry không trùng, một phiên bản sau duyệt. Lịch hẹn có nhận, từ chối, đề xuất đổi và chấp nhận đổi, đối chiếu 17 giờ Việt Nam. PNG tải lại đúng byte và retry trả cùng tin. HLV áp giáo án cá nhân, ghi một buổi ngoài lịch và một bữa, học viên không nhận các bản ghi này.
+- Browser mở hai tab demo và hai tài khoản QA. Đã kiểm chương trình và sheet liên kết ở 360×780, 390×844, 430×932, 360×540, 360×400 và 1366×768. Sau đăng nhập lại, kinh nghiệm và trạng thái nhận học viên của HLV QA được giữ, quyền huấn luyện không đổi.
+- Từ hồ sơ học viên, route chat mới bỏ qua lịch sử và thay màn khi gửi liên kết. Đã sửa bằng tra đúng kỳ trước khi mở, giữ draft trong route theo phiên và người nhận. Browser xác nhận tin cũ hiện ngay, phản hồi hai chiều, giữ draft qua gửi liên kết, đổi giáo án và gửi giáo án. Ở 360 px bốn ô chia sẻ đã nằm cùng hàng. Phát hiện thêm nút mở tệp và liên kết chìm trên nền tím bên gửi, chuyển sang thẻ sáng.
+- Chưa có bằng chứng thiết bị Expo Go thật. Không suy rộng kiểm tra giao diện từ HTTP, kích thước khung hay kết quả CI.

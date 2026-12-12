@@ -393,7 +393,12 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
         link: { type: linkPage, resourceId: item.appointmentId, parentId: null } })) : [];
   const linksTray = linkPage && !concealed && canSendNow ? (
     <GymStarSheet title="Gửi liên kết" onClose={() => setLinkPage(null)}>
-      {linkPage === 'menu' ? <>
+      {pendingLink && sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message="Thử lại để gửi cùng liên kết."
+        onRetry={() => {
+          if (!isLive() || sending.current) return;
+          sending.current = true;
+          sendLink.mutate(makeIntent(pendingLink));
+        }} /> : linkPage === 'menu' ? <>
         <ActionRow icon="summary" label="Giáo án" onPress={() => setLinkPage('WORKOUT_PLAN_VERSION')} />
         <ActionRow divider icon="workout" label="Buổi tập" onPress={() => setLinkPage('PLANNED_WORKOUT')} />
         <ActionRow divider icon="calendar" label="Lịch hẹn" onPress={() => setLinkPage('APPOINTMENT')} />
@@ -424,7 +429,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           }
         }}
         onPickDocument={() => { void chooseAttachment(); }}
-        onOpenResources={() => { if (!pendingLink) setLinkPage('menu'); }}
+        onOpenResources={() => setLinkPage('menu')}
         entry={entry}
       />
     : null;
@@ -453,11 +458,13 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <ConversationStatus title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
     {!conversationId ? <Text style={threadUi.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     {conversationId && detail.data && !detail.data.sendAllowed ? <ConversationStatus title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, message.contentKind && threadUi.contentBubble]} details={<>
+    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, !!(message.attachmentId || message.linkedResourceType) && threadUi.resourceBubble, message.contentKind && threadUi.contentBubble]} details={<>
       <Text style={threadUi.messageTime}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
       {receipt.canRead(message) ? <CoachingButton label="Đánh dấu đã đọc" secondary disabled={receipt.readPending || messages.isError || detail.isError} onPress={() => void receipt.read(message)} /> : null}
     </>}>
-      {!message.contentKind ? <Text style={[threadUi.messageBody, message.senderId === actor && { color: theme.textOnPrimary }]}>{message.body}</Text> : null}
+      {!message.contentKind && !!message.body?.trim() ? <Text style={[threadUi.messageBody,
+        message.senderId === actor && !message.attachmentId && !message.linkedResourceType && { color: theme.textOnPrimary },
+      ]}>{message.body}</Text> : null}
       {card(message)}
       {photoCaption(message)}
       {message.attachmentId && !message.contentKind ? <CoachingButton label={`Mở tệp ${message.attachmentName ?? 'đính kèm'}`}
@@ -633,7 +640,6 @@ export function NotificationsScreen() {
 }
 
 const messenger = StyleSheet.create({
-  tools: { maxHeight: 220 },
   search: { ...typography.body, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14 },
   row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.neutral[200] },
   name: { ...typography.label, color: colors.neutral[900] },

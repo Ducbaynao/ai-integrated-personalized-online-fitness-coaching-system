@@ -58,6 +58,7 @@ export const conversationUi = StyleSheet.create({
   messages: { flexGrow: 1, padding: 16, gap: 10, paddingBottom: 20 },
   bubble: { maxWidth: '85%', padding: 10, borderRadius: 19, gap: 5, alignSelf: 'flex-start', backgroundColor: colors.chat.received, borderWidth: 1, borderColor: colors.chat.receivedBorder },
   mine: { alignSelf: 'flex-end', backgroundColor: c.primary, borderWidth: 0 },
+  resourceBubble: { backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.chat.receivedBorder },
   contentBubble: { backgroundColor: 'transparent', borderWidth: 0, padding: 0 },
   messageBody: { ...typography.bodySmall, fontSize: 15, lineHeight: 21, color: c.textPrimary },
   sender: { ...typography.label, fontSize: 11, color: c.primary },
