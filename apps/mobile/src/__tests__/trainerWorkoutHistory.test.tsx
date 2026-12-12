@@ -29,6 +29,29 @@ const waitFor = async (predicate: () => boolean) => {
   expect(predicate()).toBe(true);
 };
 
+it('shows loading while cached access is checked again on detail mount', async () => {
+  const client = new QueryClient();
+  const key = ['coaching', 'workout-access', 'actor', 'rel', { authEpoch: 5, capabilityEpoch: 7 }];
+  client.setQueryData(key, { student: 'subject' });
+  (coachingApi.getRelationship as jest.Mock).mockImplementationOnce(() => new Promise(() => {}));
+  let tree!: renderer.ReactTestRenderer;
+  mockPath = '/coaching/rel/workout-history/log-34';
+  try {
+    await renderer.act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}>
+        <TrainerWorkoutHistory relationshipId="rel" executionId="log-34" />
+      </QueryClientProvider>);
+    });
+    expect(client.isFetching({ queryKey: key })).toBe(1);
+    expect(JSON.stringify(tree.toJSON())).toContain('Đang tải dữ liệu');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Chưa có quyền');
+  } finally {
+    renderer.act(() => tree.unmount());
+    client.clear();
+    mockPath = '/coaching/rel/workout-history';
+  }
+});
+
 it('uses the verified relationship, pages, and evicts the trainer cache when sharing is revoked', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const key = ['workout-executions', 'trainer'];

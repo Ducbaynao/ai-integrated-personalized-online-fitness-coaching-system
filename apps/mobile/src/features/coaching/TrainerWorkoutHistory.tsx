@@ -69,7 +69,7 @@ function AuthorizedHistory({ actor, relationshipId, executionId, measurements }:
     return () => clearTimeout(timer);
   }, [expires, checkedAt, access.dataUpdatedAt]);
   if (access.isError || !access.isFetchedAfterMount || !scope || !(expires > Math.max(checkedAt, access.dataUpdatedAt))) {
-    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending} failed={access.isError}
+    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending || (!access.isFetchedAfterMount && access.isFetching)} failed={access.isError}
       retry={() => { void access.refetch(); }} />;
   }
   if (measurements) return <MeasurementsScreen key={JSON.stringify(scope)} studentId={scope.student}
