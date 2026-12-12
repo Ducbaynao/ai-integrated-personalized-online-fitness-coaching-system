@@ -146,6 +146,26 @@ describe('body ruler UI-thread gestures and release boundary', () => {
     expect(manual).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [[40, 80, 120, 160], 80],
+    [[160], 80],
+    [[2000], 20],
+    [[-8000], 500],
+  ] as [number[], number][])('keeps the displayed tick on release after %j px', (steps, expected) => {
+    const ruler = mountWeight(90);
+    const handlers = getGestureHandlers(tree);
+    renderer.act(() => handlers.onStart?.());
+    for (const translationX of steps) {
+      renderer.act(() => handlers.onUpdate?.({ translationX, translationY: 0 }));
+    }
+    expect(ruler().props.accessibilityValue.now).toBe(expected);
+    // A release event can report the original coordinate after the last rendered frame.
+    renderer.act(() => handlers.onEnd?.({ translationX: 0, translationY: 0 }, true));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith(expected);
+    expect(ruler().props.accessibilityValue.now).toBe(expected);
+  });
+
   it('moves weight dial at 16px/kg, preserves fractions, and guards against stale background refetches during drag', () => {
     const ruler = mountWeight(70.5);
     expect(StyleSheet.flatten(ruler().props.style).height).toBe(70);

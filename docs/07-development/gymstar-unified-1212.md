@@ -72,3 +72,13 @@ V92 bổ sung mã thiếu từ danh mục chuẩn, không đổi ID, tên tùy c
 - API QA đọc lần lượt 5 học viên, xác minh mỗi trang đúng người và không trùng. Số buổi lần lượt theo thứ tự giảm dần là 35 (20 + 15), 12, 10, 8, 6. Chi tiết mẫu có 2 bài và 6 hiệp. Không dùng tài khoản này để ghi mục tiêu hoặc lịch hẹn thử.
 - Kiểm tra UI với marker `gymstar-unified-20261212-v5.1` ở 360×780, 390×844, 430×932, 360×540, 360×400 và desktop. Đối chiếu Trang chủ, hồ sơ, lịch sử, số đo, mục tiêu, chia sẻ, lịch hẹn và chat. Đăng nhập từng tab sau khi nạp lại trang. Chỉ ghi PASS khi đã thao tác trên đúng bundle. Kết quả thực tế cập nhật trong PR #226.
 - Kiểm tra bàn phím, safe area và thước cân trên thiết bị Expo Go riêng. Build bundle không xác nhận hành vi cảm ứng.
+
+### Kết quả Browser v5.1 ngày 12/12
+
+Đã đo khung hiển thị tại 360×780, 390×844, 430×932, 360×540, 360×400 và 1366×768. Kiểm tra kích thước và nội dung tại mỗi cỡ, thao tác theo luồng ở các cỡ đại diện.
+
+- Trang chủ, tìm kiếm và đổi học viên, quyền, tiến độ, số đo trống, nhật ký, lịch sử đều mở được. Ở 360×780, tải 20 lên 35 buổi, mở chi tiết và quay lại giữ 1.888 px. Mở được thời gian từng hiệp.
+- Đã sửa và kiểm lại tên người nhận ở lịch hẹn riêng và xem trước dinh dưỡng, thông báo lỗi gần nút xem trước, trạng thái chưa có hồ sơ khi chia sẻ chỉ số. Bản xem trước lịch hẹn 45 phút hiển thị đúng 09:30–10:15 giờ Việt Nam. Màn thấp cuộn tới nút gửi và hủy được.
+- Hội thoại HLV đã tạm dừng chỉ cho đọc. Tải 30 lên 60 tin, chiều cao và vị trí cuộn cùng tăng 2.700 px. Hội thoại bạn bè giữ bản nháp, mở chia sẻ lịch 23 giây, đổi giáo án và xem trước chỉ số. Không gửi dữ liệu.
+- Đã hủy và mở lại form hồ sơ. Giá trị cân giữ nguyên khi đổi kích thước. Kiểm tra kéo chậm, nhanh, giới hạn và thả lệch bằng component test vì thả thước ghi số đo ngay.
+- Chưa nghiệm thu ghi hồ sơ, gửi và phản hồi đề xuất, đổi hoặc hủy lịch qua Browser, chat hai chiều trong kỳ đang hoạt động có dữ liệu, cử chỉ trên thiết bị thật. Không thay đổi tài khoản hoặc quyền quan hệ để thử.
