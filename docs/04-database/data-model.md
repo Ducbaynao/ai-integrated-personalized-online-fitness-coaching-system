@@ -93,3 +93,19 @@ Indexes follow measured queries. Likely candidates include:
 - Attention Signals by assignee, status, priority, and detected time.
 
 Chat messages may carry an immutable plan or measurement snapshot, a photo, or a voice recording. Each has a frozen recipient set plus a current conversation access check. Binary objects remain private in object storage. PostgreSQL stores attachment references, validated duration and the selected snapshot. The sender can revoke a snapshot while the conversation retains its tombstone.
+
+
+### V92 shared planner selection source (12/12/2026)
+
+An applied planner selection references exactly one saved source: a planner template or an accepted nutrition reference. Nutrition keeps its independent immutable source; the calendar stores an applied snapshot with original nutrition/provenance and a shifted date range. There is still one active library selection per student, retained supersession history, and no implied Food Log/target/execution. See migration V92 and `database/design/domain-map.md`. V92 was subsequently applied to dev with explicit owner approval on 12/12/2026; see `reports/planner-apply-runtime-20261212/execution-result.md`.
+
+V92 adds nullable `monthly_planner_revisions.replaced_workout_days` to distinguish workout-lane replacement from meal-only calendar replacement. Null retains legacy behavior; `[]` preserves existing workout occurrences. Existing revisions are not rewritten.
+
+### V93 reference meal-time commands (applied to dev with owner approval12/12/2026)
+
+Explicit owner time-only edits persist official local HH:mm/mealId in nutrition_meal_plans.days_json and increment its version. A new nutrition_reference_time_commands table stores exact retry identity and before/after time metadata, with owner/plan erasure cascades; no meal facts are copied. Saving a source does not change prior calendar snapshots or nutrition verification. See database/design/domain-map.md and reports/planner-meal-times-20261212/handoff.md for schema impact and approved runtime execution evidence.
+
+
+### Unified planner revision behavior (12/12/2026)
+
+The first full edit of an owned nutrition reference writes a planner template under the same UUID with the next version, preserving the original snapshot and selection FK. Resolve reads to that template first. Legacy time-only writes must reject promoted IDs. Existing receipts remain scoped to their original commands. Chosen-start Apply requires REPLACE_ALL, confirmation and the preview versions for every month. It replaces both kinds of personal planned activity including blank days. Saved templates and actual activity have separate lifecycles. No additional migration follows V93 for this change.

@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { PersonalPlannerCalendar } from '@/features/daily-diary/components/PersonalPlannerCalendar';
-import { ReadOnlyScheduleCalendar } from '@/features/daily-diary/components/ReadOnlyScheduleCalendar';
+import { ReadOnlyScheduleCalendar, ScheduleDayCell } from '@/features/daily-diary/components/ReadOnlyScheduleCalendar';
 import { plannerCalendarBuckets, hasPlannerContent } from '@/features/daily-diary/monthlyPlanner';
 import type { PlannerMonth } from '@/services/monthlyPlannerApi';
 import type { PlannerDayDraft } from '@/features/daily-diary/plannerDraft';
@@ -138,4 +138,17 @@ it.each([false, true])('confirms replacing a future occupied day with a copy acr
     expect(changes[0].days['8']).toEqual(history.days['30']);
     expect(history.days['30']).toEqual(plan('Past month'));
   } else expect(commit).not.toHaveBeenCalled();
+});
+
+it('distinguishes history independently of drag, selection and year', () => {
+  const cells = () => tree.root.findAllByType(ScheduleDayCell);
+  act(() => tree.update(render(original, { distinguishPast: true, today: '2026-12-09', selected: '2026-12-08' })));
+  expect(cells()[0].props).toMatchObject({ isPast: true, planned: false });
+  expect(cells()[7].props).toMatchObject({ isPast: true, planned: true, isSelected: true });
+  expect(cells()[8].props).toMatchObject({ isPast: false, isToday: true });
+  expect(cells()[30].props).toMatchObject({ isPast: false, planned: true });
+  act(() => tree.update(render(original, { distinguishPast: true, today: '2027-01-01' })));
+  expect(cells().every(cell => cell.props.isPast)).toBe(true);
+  act(() => tree.update(render(original, { distinguishPast: true, today: '2025-12-31' })));
+  expect(cells().some(cell => cell.props.isPast)).toBe(false);
 });

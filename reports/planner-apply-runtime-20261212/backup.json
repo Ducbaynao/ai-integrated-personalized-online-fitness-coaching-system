@@ -1,0 +1,24 @@
+{
+  "database": "digital_fitness",
+  "schema": "fitness",
+  "archive": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\runtime-update-20261212\\digital_fitness-before-v92.dump",
+  "sha256": "96bdf043028cf6e73b9ebc33e984cb9016e79182273dc8ff1039e14dc33b8dc7",
+  "bytes": 2350480,
+  "createdAtUtc": "2026-12-11T21:58:16.045464+00:00",
+  "archiveListCheck": 0,
+  "restoreRehearsal": "PASS",
+  "devMigration": false,
+  "restoreExitCode": 0,
+  "cloneSqlRehearsal": "PASS",
+  "baselineMetadata": {
+    "flywayVersion": "91",
+    "nutritionReferences": 3,
+    "calendarRevisions": 26
+  },
+  "afterCloneSql": {
+    "nutritionReferences": 3,
+    "calendarRevisions": 26,
+    "nutritionSelectionColumn": true,
+    "workoutProjectionColumn": true
+  }
+}

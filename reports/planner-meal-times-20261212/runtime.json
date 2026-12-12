@@ -1,0 +1,26 @@
+{
+  "backendPid": 23828,
+  "runtimeJar": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\runtime-update-20261212\\backend-planner-apply-20261212.jar",
+  "hasMealTimeEditRoute": false,
+  "db": {
+    "host": "localhost",
+    "port": 5433,
+    "name": "digital_fitness",
+    "schema": "fitness",
+    "flywayVersion": "92"
+  },
+  "mobile": {
+    "manifestHostUri": "192.168.1.9:8081",
+    "effectiveApiBaseUrls": [
+      "http://192.168.1.9:8080/api/v1"
+    ],
+    "hasMealTimePatchPath": true
+  },
+  "existingReferenceTimeMetadata": {
+    "mealCount": 12,
+    "validStoredTimeCount": 0,
+    "missingTimeCount": 12
+  },
+  "deviceUat": "NOT RUN",
+  "readOnly": true
+}

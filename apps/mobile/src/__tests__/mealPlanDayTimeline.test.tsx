@@ -7,17 +7,17 @@ import type { NutritionMealPlanDay } from '@/types/aiAgent';
 
 it('renders chronological read-only yellow meal cards, preserves zero kcal and omits unknown kcal', async () => {
   const day = { meals: [
-    { mealSlot: 'DINNER', totalsComplete: false, totals: null,
+    { mealSlot: 'DINNER', time: '20:20', totalsComplete: false, totals: null,
       items: [{ itemId: 'fish', foodNameQuery: 'Cá hấp', quantity: 150, basis: 'GRAM' }] },
-    { mealSlot: 'BREAKFAST', totalsComplete: true, totals: { energyKcal: 0 },
+    { mealSlot: 'BREAKFAST', time: '08:15', totalsComplete: true, totals: { energyKcal: 0 },
       items: [{ itemId: 'water', foodNameQuery: 'Nước', quantity: 250, basis: 'MILLILITRE' }] },
   ] } as NutritionMealPlanDay;
   let tree!: renderer.ReactTestRenderer;
   await act(async () => { tree = renderer.create(<MealPlanDayTimeline day={day} />); });
   const text = tree.root.findAllByType(Text).map(t => t.props.children).flat().join(' ');
-  expect(text).toContain('07:00');
-  expect(text).toContain('19:30');
-  expect(text).toContain('Giờ ăn gợi ý');
+  expect(text).toContain('08:15');
+  expect(text).toContain('20:20');
+  expect(text).not.toContain('Giờ ăn gợi ý');
   expect(text).toContain('0 kcal dự kiến');
   expect(text).toContain('Cá hấp (150 g)');
   expect(tree.root.findAllByType(Pressable)).toHaveLength(0);

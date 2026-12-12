@@ -87,6 +87,12 @@ paths:
     $ref: './monthly-planner.yaml#/paths/month'
   /planner/calendars:
     $ref: './monthly-planner.yaml#/paths/calendars'
+  /planner/templates/{id}/apply-range:
+    $ref: './monthly-planner.yaml#/paths/applyRange'
+  /planner/nutrition/{id}/apply:
+    $ref: './monthly-planner.yaml#/paths/applyNutrition'
+  /nutrition/meal-plans/{planId}/meal-times:
+    $ref: './nutrition-reference-times.yaml#/paths/mealTimes'
   /planner/templates/{id}/apply:
     $ref: './monthly-planner.yaml#/paths/apply'
   /social-chat/people:
@@ -1048,6 +1054,125 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/AIForbidden' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /ai/workflows/drafts/{draftId}:
+    parameters:
+      - { name: draftId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [AI Agent]
+      operationId: getWorkflowDraft
+      summary: Read an authorized draft revision
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: revision, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Authorized draft snapshot or command receipt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiWorkflowSnapshot' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '404': { description: Draft unavailable }
+        '409': { description: Revision or source conflict }
+        '422': { description: Workflow validation rejected the operation }
+    patch:
+      tags: [AI Agent]
+      operationId: patchWorkflowDraft
+      summary: Edit the current draft revision
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedRevision, commandKey, patchType, changes]
+              properties:
+                expectedRevision: { type: integer, minimum: 1 }
+                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                patchType: { type: string }
+                changes: { type: object }
+      responses:
+        '200':
+          description: Authorized draft snapshot or command receipt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiWorkflowSnapshot' }
+        '202': { description: Command still in flight. Do not report completion. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '404': { description: Draft unavailable }
+        '409': { description: Revision or source conflict }
+        '422': { description: Workflow validation rejected the operation }
+  /ai/workflows/drafts/{draftId}/clarify:
+    parameters:
+      - { name: draftId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [AI Agent]
+      operationId: clarifyWorkflowDraft
+      summary: Submit a revision-bound draft clarify
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedRevision, commandKey, clarificationType, selection]
+              properties:
+                expectedRevision: { type: integer, minimum: 1 }
+                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                clarificationType: { type: string }
+                selection: { type: object }
+      responses:
+        '200':
+          description: Authorized draft snapshot or command receipt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiWorkflowSnapshot' }
+        '202': { description: Command still in flight. Do not report completion. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '404': { description: Draft unavailable }
+        '409': { description: Revision or source conflict }
+        '422': { description: Workflow validation rejected the operation }
+  /ai/workflows/drafts/{draftId}/decision:
+    parameters:
+      - { name: draftId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [AI Agent]
+      operationId: decideWorkflowDraft
+      summary: Submit a revision-bound draft decision
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedRevision, commandKey, action]
+              properties:
+                expectedRevision: { type: integer, minimum: 1 }
+                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                action: { type: string, enum: [ACCEPT, REJECT, CANCEL] }
+                templateName: { type: [string, 'null'] }
+                saveMode: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: Authorized draft snapshot or command receipt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiWorkflowSnapshot' }
+        '202': { description: Command still in flight. Do not report completion. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/AIForbidden' }
+        '404': { description: Draft unavailable }
+        '409': { description: Revision or source conflict }
+        '422': { description: Workflow validation rejected the operation }
   /ai/conversations:
     get:
       tags: [AI Agent]
@@ -9254,6 +9379,21 @@ components:
         title: { type: string }
         status: { type: string, enum: [ACTIVE, ARCHIVED] }
         updatedAt: { type: string, format: date-time }
+    AiWorkflowSnapshot:
+      type: object
+      required: [draftId, workflowType, revision, status]
+      properties:
+        draftId: { type: string, format: uuid }
+        workflowType: { type: string }
+        revision: { type: integer, minimum: 1 }
+        latestRevision: { type: integer, minimum: 1 }
+        operationStatus: { type: string }
+        status: { type: string }
+        payload:
+          type: [object, 'null']
+          description: Workflow-specific data. Preserve day keys, itemId, optional exercise sessionId, mealId, time, suggestedTime and verification status across edits.
+        clarification: { type: [object, 'null'] }
+        domainResult: { type: [object, 'null'] }
     AiAgentConversationTurn:
       type: object
       required: [turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion, resultType, reasonCode, citations, proposalDraft, status, createdAt]
@@ -9268,6 +9408,13 @@ components:
         reasonCode: { type: [string, 'null'] }
         citations: { type: array, items: { $ref: '#/components/schemas/KnowledgeCitation' } }
         proposalDraft: { type: [object, 'null'], description: Pending proposal reference; never an application receipt. }
+        workflowDraftSummary:
+          type: [object, 'null']
+          properties:
+            draftId: { type: string, format: uuid }
+            draftType: { type: string }
+            status: { type: string }
+            revision: { type: integer, minimum: 1 }
         status: { type: string, enum: [PENDING, SUCCEEDED, FAILED, CANCELLED] }
         createdAt: { type: string, format: date-time }
         attachedMediaId: { type: [string, 'null'], format: uuid }

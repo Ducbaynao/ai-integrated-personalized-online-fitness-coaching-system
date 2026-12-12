@@ -1,0 +1,12 @@
+{
+  "database": "digital_fitness",
+  "schema": "fitness",
+  "backup": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\runtime-update-20261212\\digital_fitness-cutover-20261212-051241.dump",
+  "backupSha256": "e7d9eff54c3427410ca398512451086f0500b600d9f2b1e363b249c04397890c",
+  "candidateSha256": "662fcb06f9d21f2477d3a49ef8731fd3c53fd1e443dff797d789a12a37cfaa24",
+  "previousPid": 52416,
+  "devMigrationAuthorized": true,
+  "candidatePid": 23828,
+  "flywayVersion": "92",
+  "status": "UP_V92"
+}

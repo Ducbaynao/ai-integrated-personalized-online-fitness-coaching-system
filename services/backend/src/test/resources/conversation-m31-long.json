@@ -1,0 +1,212 @@
+[
+  [
+    [
+      "Chuyển buổi đầu sang 17h",
+      "w1",
+      "17:00"
+    ],
+    [
+      "Chuyển nó sang 19h15",
+      "w1",
+      "19:15"
+    ],
+    [
+      "Đổi Rice ngày 3 thành gà",
+      "m3",
+      "gà"
+    ],
+    [
+      "Thêm 50g nữa",
+      "m3",
+      "quantity=150"
+    ],
+    [
+      "Chuyển buổi thứ hai sang 7h",
+      "w2",
+      "07:00"
+    ],
+    [
+      "Thêm 90g táo vào bữa sáng ngày 1",
+      "m1",
+      "táo"
+    ],
+    [
+      "Đổi bữa sáng ngày 1 sang 8h",
+      "m1",
+      "08:00"
+    ],
+    [
+      "Hoàn tác thao tác vừa rồi",
+      "m1",
+      "12:45"
+    ]
+  ],
+  [
+    [
+      "Thêm Row vào cuối buổi thứ hai",
+      "w2",
+      "Row"
+    ],
+    [
+      "Mỗi hiệp 12 lần",
+      "w2",
+      "count=12"
+    ],
+    [
+      "Nghỉ giữa hiệp 45 giây",
+      "w2",
+      "restSeconds=45"
+    ],
+    [
+      "Chuyển buổi thứ hai sang 9h",
+      "w2",
+      "09:00"
+    ],
+    [
+      "Thêm 20g hạt vào bữa sáng ngày 2",
+      "m2",
+      "hạt"
+    ],
+    [
+      "Thêm 50g nữa",
+      "m2",
+      "quantity=70"
+    ],
+    [
+      "Bỏ hạt khỏi bữa sáng ngày 2",
+      "m2",
+      "!hạt"
+    ],
+    [
+      "Chuyển buổi đầu sang ngày 5",
+      "w15",
+      "Goblet Squat"
+    ]
+  ],
+  [
+    [
+      "Chuyển buổi đầu sang ngày 5",
+      "w15",
+      "Goblet Squat"
+    ],
+    [
+      "Chuyển buổi đầu sang 6h",
+      "w2",
+      "06:00"
+    ],
+    [
+      "Chuyển nó sang 7h",
+      "w2",
+      "07:00"
+    ],
+    [
+      "Đổi Rice ngày 5 thành cá",
+      "m5",
+      "cá"
+    ],
+    [
+      "Thêm 30g nữa",
+      "m5",
+      "quantity=130"
+    ],
+    [
+      "Đổi bữa sáng ngày 5 sang 8h",
+      "m5",
+      "08:00"
+    ],
+    [
+      "Thay Goblet Squat ở buổi thứ hai bằng Row",
+      "w3",
+      "Row"
+    ],
+    [
+      "Hoàn tác thao tác vừa rồi",
+      "w3",
+      "Goblet Squat"
+    ]
+  ],
+  [
+    [
+      "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng",
+      "m1",
+      "trứng"
+    ],
+    [
+      "Thêm 80g táo vào bữa sáng ngày 1",
+      "m1",
+      "táo"
+    ],
+    [
+      "Thêm 20g nữa",
+      "m1",
+      "quantity=100"
+    ],
+    [
+      "Xóa món cuối cùng trong bữa sáng ngày 1",
+      "m1",
+      "!táo"
+    ],
+    [
+      "Chuyển buổi đầu sang 14h",
+      "w1",
+      "14:00"
+    ],
+    [
+      "Chuyển buổi đầu sang 12h45",
+      "?",
+      ""
+    ],
+    [
+      "Chuyển buổi thứ hai sang 16h",
+      "w2",
+      "16:00"
+    ],
+    [
+      "Đổi lại như cũ",
+      "w2",
+      "!16:00"
+    ]
+  ],
+  [
+    [
+      "Đừng chuyển buổi đầu sang 10h",
+      "?",
+      ""
+    ],
+    [
+      "Chuyển buổi thứ hai sang ngày 4 lúc 17h",
+      "w24",
+      "17:00"
+    ],
+    [
+      "Đổi Rice ngày 2 thành bơ",
+      "m2",
+      "bơ"
+    ],
+    [
+      "Giữ lại món cũ đi",
+      "m2",
+      "Rice"
+    ],
+    [
+      "Thêm Row vào buổi đầu",
+      "w1",
+      "Row"
+    ],
+    [
+      "Bỏ bài cuối cùng",
+      "w1",
+      "!Row"
+    ],
+    [
+      "Chuyển buổi đầu sang ngày 9",
+      "?",
+      ""
+    ],
+    [
+      "Đổi bữa sáng ngày 4 sang 9h",
+      "m4",
+      "09:00"
+    ]
+  ]
+]

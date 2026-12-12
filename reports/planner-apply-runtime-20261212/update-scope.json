@@ -1,0 +1,27 @@
+{
+  "flywayVersion": "91",
+  "selectionTableOwner": "fitness_app",
+  "calendarTableOwner": "fitness_app",
+  "proposedApiVerification": [
+    {
+      "actor_id": "331566a6-7ad9-4aa7-bf63-ad3f424c1cb0",
+      "nutrition_plan_id": "830e878e-2b4a-4c76-bcc1-ee2f0f671f61",
+      "nutrition_version": 1,
+      "nutrition_days": 3,
+      "workout_template_id": "a2e34fe4-69ab-36af-914e-aca5a78acdae",
+      "workoutTemplate": {
+        "id": "a2e34fe4-69ab-36af-914e-aca5a78acdae",
+        "version": 1,
+        "kind": "DATED_RANGE",
+        "days": 10
+      },
+      "coachingMode": "SELF_DIRECTED"
+    }
+  ],
+  "verificationWindow": {
+    "startDate": "2027-02-01",
+    "untilExclusive": "2027-02-11",
+    "existingMonthRevisions": 0,
+    "existingWorkouts": 0
+  }
+}

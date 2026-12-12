@@ -446,6 +446,12 @@ public class AiWorkflowCommandService {
     }
 
     public WorkflowCommandResponse clarifyDraft(UUID actorId, UUID draftId, ClarifyWorkflowDraftRequest request) {
+        return clarifyDraft(actorId, draftId, request, null, null);
+    }
+
+    // Only server-parsed chat slots can enter this overload. Public form keys stay allowlisted.
+    WorkflowCommandResponse clarifyDraft(UUID actorId, UUID draftId, ClarifyWorkflowDraftRequest request,
+                                         AgentTimeContext turnClock, AgentResolvedPeriod period) {
         long startNanos = System.nanoTime();
         if (actorId == null || draftId == null || request == null) {
             throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
@@ -462,7 +468,7 @@ public class AiWorkflowCommandService {
         }
         Map<String, Object> safeSelection = request.selection() != null ? request.selection() : Map.of();
         if (safeSelection.isEmpty()
-                && !"REVALIDATE_PLAN_RANGE".equals(clarificationType)
+                && turnClock == null && !"REVALIDATE_PLAN_RANGE".equals(clarificationType)
                 && !"REVALIDATE_NUTRITION_MEAL_PLAN".equals(clarificationType)) {
             throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                     "Clarification selection must not be empty.");
@@ -480,6 +486,7 @@ public class AiWorkflowCommandService {
         fpInput.put("expectedRevision", expectedRevision);
         fpInput.put("clarificationType", clarificationType);
         fpInput.put("selection", safeSelection);
+        if (period != null) fpInput.put("proposalPeriod",period.toBindingMap());
         String fingerprint = draftService.computeFingerprint(fpInput);
 
         if ("PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
@@ -494,12 +501,13 @@ public class AiWorkflowCommandService {
         }
 
         // Pre-validate & rebuild range context OUTSIDE DB transaction (avoids holding locks across WF-19 REQUIRES_NEW)
-        final Map<String, Object> validatedRangePrefs = "PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
-                ? validateRangePreferencesSelection(safeSelection)
-                : Map.of();
+        final RangeAttempt attempt = "PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
+                ? validatedSelection(actorId,draftId,expectedRevision,safeSelection,turnClock,period)
+                : new RangeAttempt(Map.of(),null,null);
+        final Map<String,Object> validatedRangePrefs = attempt.rangeInput();
         final WorkflowRangeContextModels.WorkflowRangeContextEnvelope prebuiltRangeEnvelope =
                 "PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
-                        ? prebuildRangeContextOutsideTx(actorId, draftId, validatedRangePrefs, false)
+                        ? prebuildRangeContextOutsideTx(actorId, draftId, validatedRangePrefs, false,attempt.time(),attempt.period())
                         : null;
 
         if ("PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
@@ -516,7 +524,7 @@ public class AiWorkflowCommandService {
         }
         if ("REVALIDATE_PLAN_RANGE".equals(clarificationType)) {
             WorkflowRangeContextModels.WorkflowRangeContextEnvelope revalEnvelope =
-                    prebuildRangeContextOutsideTx(actorId, draftId, Map.of(), true);
+                    prebuildRangeContextOutsideTx(actorId, draftId, Map.of(), true,null,null);
             return executePlanRangeRevalidation(
                     actorId, draftId, commandKey, expectedRevision, fingerprint, revalEnvelope, safeSelection, startNanos);
         }
@@ -920,6 +928,7 @@ public class AiWorkflowCommandService {
                         }
                         nextSourceVersions.clear();
                         nextSourceVersions.putAll(prebuiltRangeEnvelope.sourceVersions());
+                        nextResolvedPeriod = prebuiltRangeEnvelope.requestedPeriod();
                         nextPayload.put("contextReadiness", prebuiltRangeEnvelope.readiness().name());
                         nextPayload.put("contextBuiltAt", prebuiltRangeEnvelope.builtAt().toString());
                         nextPayload.put("consistencyNote", prebuiltRangeEnvelope.consistencyNote());
@@ -965,7 +974,7 @@ public class AiWorkflowCommandService {
             translateDraftExceptions(() -> {
                 draftService.insertRevisionRow(
                         draft.id(), nextRevision, null, commandKey, fingerprint,
-                        currentView.timeContext(), revResolvedPeriod, nextSourceVersions, nextPayload,
+                        attempt.time() != null ? attempt.time() : currentView.timeContext(), revResolvedPeriod, nextSourceVersions, nextPayload,
                         currentView.explanation(), nextMissing, nextClarification,
                         currentView.warnings(), currentView.references(), actorId, now
                 );
@@ -980,7 +989,7 @@ public class AiWorkflowCommandService {
                     nextStatus,
                     CommandOperationType.CLARIFY,
                     operationStatus,
-                    currentView.timeContext(),
+                    attempt.time() != null ? attempt.time() : currentView.timeContext(),
                     nextResolvedPeriod,
                     nextSourceVersions,
                     nextPayload,
@@ -2431,6 +2440,36 @@ public class AiWorkflowCommandService {
         }
     }
 
+    private record RangeAttempt(Map<String,Object> rangeInput, AgentTimeContext time, AgentResolvedPeriod period) {}
+
+    private RangeAttempt validatedSelection(UUID actor, UUID draft, int revision, Map<String,Object> input,
+                                             AgentTimeContext turn, AgentResolvedPeriod requested) {
+        boolean chat=turn!=null;
+        Map<String,Object> base = new LinkedHashMap<>();
+        Map<String,Object> extra = new LinkedHashMap<>();
+        input.forEach((key,value) -> {
+            if (chat && PlanReply.CHAT_FIELDS.contains(key)) extra.put(key,value);
+            else base.put(key,value);
+        });
+        if (!base.isEmpty() || !chat) extra.putAll(validateRangePreferencesSelection(base));
+        // A failed receipt is never replayed as a successful command. Recover only validated input
+        // from this owner's exact revision. The normal prebuild and phase 1 recheck authority.
+        var failed = jdbcTemplate.query("""
+                SELECT response_json::text FROM fitness.ai_workflow_command_receipts
+                WHERE actor_id=? AND draft_id=? AND expected_revision=? AND operation_type='CLARIFY'
+                  AND status='FAILED' AND response_json->'rangeInput' IS NOT NULL
+                ORDER BY updated_at DESC, created_at DESC LIMIT 1
+                """, (rs,n)->rs.getString(1),actor,draft,revision);
+        if (!failed.isEmpty()) {
+            translateDraftExceptions(() -> draftService.getDraft(actor,draft,null));
+            var previous=objectMapper.readValue(failed.getFirst(),RangeAttempt.class);
+            return new RangeAttempt(PlanReply.merge(previous.rangeInput(),extra),
+                    extra.isEmpty() || turn==null ? previous.time() : turn,
+                    requested==null ? previous.period() : requested);
+        }
+        return new RangeAttempt(extra,turn,requested);
+    }
+
     private Map<String, Object> validateRangePreferencesSelection(Map<String, Object> selection) {
         Map<String, Object> validated = new LinkedHashMap<>();
         for (Map.Entry<String, Object> entry : selection.entrySet()) {
@@ -2531,7 +2570,7 @@ public class AiWorkflowCommandService {
             UUID actorId,
             UUID draftId,
             Map<String, Object> validatedPrefs,
-            boolean refreshToNow
+            boolean refreshToNow, AgentTimeContext turnClock, AgentResolvedPeriod period
     ) {
         WorkflowRangeContextBuilder builder = rangeContextBuilderProvider != null
                 ? rangeContextBuilderProvider.getIfAvailable()
@@ -2551,8 +2590,8 @@ public class AiWorkflowCommandService {
                 actorRole,
                 view.subjectId(),
                 "PLAN_RANGE_CREATE",
-                refreshToNow ? refreshTimeContextToNow(view.timeContext()) : view.timeContext(),
-                view.resolvedPeriod(),
+                refreshToNow ? refreshTimeContextToNow(view.timeContext()) : turnClock != null ? turnClock : view.timeContext(),
+                period != null ? period : view.resolvedPeriod(),
                 mergedPrefs,
                 includeNutrition
         ));
@@ -2568,8 +2607,7 @@ public class AiWorkflowCommandService {
                 }
             });
         }
-        merged.putAll(newPrefs);
-        return merged;
+        return PlanReply.merge(merged,newPrefs);
     }
 
     @SuppressWarnings("unchecked")
@@ -3006,7 +3044,10 @@ public class AiWorkflowCommandService {
             }
 
             boolean passed = report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
-            WorkflowDraftStatus targetStatus = passed ? WorkflowDraftStatus.DRAFT_READY : WorkflowDraftStatus.NEEDS_INPUT;
+            boolean waitingForFood = Boolean.TRUE.equals(currentView.payload().get("combinedRequested"))
+                    && (!(currentView.payload().get("nutritionPlan") instanceof Map<?,?> menu)
+                    || !Set.of("VALIDATED","UNVERIFIED").contains(String.valueOf(menu.get("validationStatus"))));
+            WorkflowDraftStatus targetStatus = passed && !waitingForFood ? WorkflowDraftStatus.DRAFT_READY : WorkflowDraftStatus.NEEDS_INPUT;
             int nextRevision = draft.currentRevision() + 1;
 
             List<String> nextMissing = passed ? List.of() : report.findings().stream()
@@ -3023,6 +3064,17 @@ public class AiWorkflowCommandService {
             nextPayload.put("validationStatus", report.status().name());
             nextPayload.put("validationReport", report);
             nextPayload.put("validatedRevision", nextRevision);
+            // A workout-only revalidation retains the immutable meal proposal. The nutrition
+            // handler still verifies live daily targets and date coverage on ACCEPT.
+            if (nextPayload.get("nutritionPlan") instanceof Map<?,?> previousMeals
+                    && Boolean.FALSE.equals(previousMeals.get("mealPlanValidationPending"))
+                    && previousMeals.get("validatedRevision") instanceof Number prior && prior.intValue() <= expectedRevision
+                    && Set.of("VALIDATED", "UNVERIFIED").contains(String.valueOf(previousMeals.get("validationStatus")))) {
+                Map<String,Object> meals = new LinkedHashMap<>();
+                previousMeals.forEach((key,value) -> meals.put(key.toString(),value));
+                meals.put("validatedRevision",nextRevision);
+                nextPayload.put("nutritionPlan",meals);
+            }
             nextPayload.remove("referenceReview");
             if (!reviewedCodes.isEmpty() && report.checkedChecks().stream().anyMatch(c -> c.startsWith("HUMAN_REFERENCE_REVIEW:"))) nextPayload.put("referenceReview", Map.of(
                     "actorId", actorId.toString(), "reviewedRevision", expectedRevision,
@@ -3035,11 +3087,19 @@ public class AiWorkflowCommandService {
             nextClarification.put("validationStatus", report.status().name());
             if (!passed) {
                 nextClarification.put("clarificationType", "REVALIDATE_PLAN_RANGE");
+            } else if (waitingForFood) {
+                nextClarification.put("clarificationType","PROVIDE_DIETARY_PREFERENCES");
+                if (currentView.clarification() != null && currentView.clarification().get("reasonCode") != null) {
+                    nextClarification.put("reasonCode",currentView.clarification().get("reasonCode"));
+                }
             }
 
-            Map<String, Object> freshSourceVersions = envelope != null && envelope.sourceVersions() != null
+            Map<String, Object> freshSourceVersions = new LinkedHashMap<>(envelope != null && envelope.sourceVersions() != null
                     ? envelope.sourceVersions()
-                    : currentView.sourceVersions();
+                    : currentView.sourceVersions());
+            if (currentView.sourceVersions().containsKey("nutritionSources")) {
+                freshSourceVersions.put("nutritionSources", currentView.sourceVersions().get("nutritionSources"));
+            }
             AgentTimeContext freshTimeContext = envelope != null && envelope.timeContext() != null
                     ? envelope.timeContext()
                     : currentView.timeContext();
@@ -3490,7 +3550,7 @@ public class AiWorkflowCommandService {
         PlanRangeGenerationService.GenerationOutcome outcome = genService.generateAndValidate(
                 envelope,
                 extractImageConstraintsFromDraft(p1 != null ? p1.currentView() : null),
-                budget
+                budget, mergeRangePreferences(p1.currentView().payload(),validatedRangePrefs)
         );
 
         if (!"GENERATED".equals(outcome.status())) {
@@ -3498,14 +3558,41 @@ public class AiWorkflowCommandService {
             // rolls this update back and strands the command as IN_FLIGHT.
             txTemplate.executeWithoutResult(status -> jdbcTemplate.update("""
                     UPDATE fitness.ai_workflow_command_receipts
-                    SET status = 'FAILED', error_code = ?, updated_at = ?
+                    SET status = 'FAILED', error_code = ?, response_json=CAST(? AS jsonb), updated_at = ?
                     WHERE actor_id = ? AND command_key = ? AND status = 'IN_FLIGHT'
-                    """, outcome.reasonCode(), Timestamp.from(Instant.now(clock)), actorId, commandKey));
+                    """, outcome.reasonCode(), draftService.toJson(new RangeAttempt(validatedRangePrefs,envelope.timeContext(),envelope.requestedPeriod())), Timestamp.from(Instant.now(clock)), actorId, commandKey));
             HttpStatus failureStatus = "BUDGET_EXCEEDED".equals(outcome.status()) ? HttpStatus.TOO_MANY_REQUESTS
                     : (("PROVIDER_ERROR".equals(outcome.status()) || "VALIDATION_ERROR".equals(outcome.status()))
                             ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.UNPROCESSABLE_ENTITY);
             throw new AiWorkflowException(failureStatus, outcome.reasonCode(), outcome.message());
         }
+
+        // A preferences reply must not turn a combined request into a workout-only save.
+        var original = p1.currentView();
+        boolean combined = Boolean.TRUE.equals(original.payload().get("combinedRequested"));
+        boolean samePeriod = original.resolvedPeriod().startDate().equals(envelope.requestedPeriod().startDate())
+                && original.resolvedPeriod().endExclusive().equals(envelope.requestedPeriod().endExclusive());
+        boolean reuseFood = samePeriod && java.util.Collections.disjoint(validatedRangePrefs.keySet(),
+                Set.of("allergies","foodRestrictions","dietaryPreferences","noAllergiesReported"));
+        boolean needFood = combined && outcome.validationReport() != null && outcome.validationReport().passed()
+                && !(reuseFood && original.payload().get("nutritionPlan") instanceof Map<?,?> prior && prior.get("validatedRevision") instanceof Number priorRev && priorRev.intValue()==original.revision()
+                && Set.of("UNVERIFIED","VALIDATED").contains(String.valueOf(prior.get("validationStatus")))
+                && PlanGenerationGuard.completeMeals(prior.get("days"),envelope.requestedPeriod()));
+        var mealService = needFood && nutritionMealPlanServiceProvider != null ? nutritionMealPlanServiceProvider.getIfAvailable() : null;
+        var nutritionBuilder = needFood && nutritionContextBuilderProvider != null ? nutritionContextBuilderProvider.getIfAvailable() : null;
+        var foodContext = mealService != null && mealService.isEnabled() && nutritionBuilder != null
+                ? nutritionBuilder.build(new WorkflowNutritionContextModels.BuildNutritionContextRequest(actorId, original.actorRole(),
+                        original.subjectId(), envelope.timeContext(), envelope.requestedPeriod(), true,
+                        PlanReply.merge(original.sourceTurnId() == null ? Map.of() : MealPlanChatPreferences.merge(
+                                jdbcTemplate.queryForObject("SELECT user_message FROM fitness.ai_conversation_turns WHERE id=? AND conversation_id=?",
+                                        String.class,original.sourceTurnId(),original.conversationId()), Map.of()), mergeRangePreferences(original.payload(),validatedRangePrefs)))) : null;
+        var food = foodContext == null ? null : mealService.proposeAndCompute(foodContext, budget);
+        if (food != null && "BLOCKED".equals(food.status())) {
+            markInFlightReceiptFailed(actorId,commandKey,food.reasonCode());
+            throw new AiWorkflowException(HttpStatus.FORBIDDEN,food.reasonCode(),"Không thể truy cập phần dinh dưỡng.");
+        }
+        boolean missingFood = needFood && (food == null || !Set.of("VALIDATED","UNVERIFIED").contains(String.valueOf(food.validationStatus()))
+                || !PlanGenerationGuard.completeMeals(food.daysByIsoDate(),envelope.requestedPeriod()));
 
         // Phase 3 (TX): re-verify authority, revision, expiry, source drift, and persist atomically
         return txTemplate.execute(status -> {
@@ -3531,8 +3618,8 @@ public class AiWorkflowCommandService {
             var report = outcome.validationReport();
             boolean passed = report != null
                     && report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
-            WorkflowDraftStatus targetStatus = passed ? WorkflowDraftStatus.DRAFT_READY : WorkflowDraftStatus.NEEDS_INPUT;
-            String opStatus = passed ? "GENERATED_DRAFT_VALIDATED" : "GENERATED_DRAFT_NEEDS_INPUT";
+            WorkflowDraftStatus targetStatus = passed && !missingFood ? WorkflowDraftStatus.DRAFT_READY : WorkflowDraftStatus.NEEDS_INPUT;
+            String opStatus = passed && !missingFood ? "GENERATED_DRAFT_VALIDATED" : "GENERATED_DRAFT_NEEDS_INPUT";
             List<String> nextMissing = passed || report == null ? List.of() : report.findings().stream()
                     .filter(f -> f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.NEEDS_INPUT
                             || f.severity() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.FindingSeverity.UNVERIFIED)
@@ -3581,10 +3668,44 @@ public class AiWorkflowCommandService {
             if (report != null) {
                 nextPayload.put("validatedRevision", nextRevision);
             }
+            if (!reuseFood || missingFood) nextPayload.remove("nutritionPlan");
+            nextPayload.remove("partialMealDays");
+            nextPayload.remove("partialRevision");
+            if (missingFood) {
+                if (food != null && "WF_MEAL_PLAN_INCOMPLETE_RANGE".equals(food.reasonCode())
+                        && !food.daysByIsoDate().isEmpty()) {
+                    nextPayload.put("partialMealDays", food.daysByIsoDate());
+                    nextPayload.put("partialRevision", nextRevision);
+                }
+                nextClarification.put("clarificationType","PROVIDE_DIETARY_PREFERENCES");
+                nextClarification.put("reasonCode",food == null ? "WF_FEATURE_DISABLED" : food.reasonCode());
+                nextClarification.put("message","Đã giữ phần tập. Bạn có thể thử lại phần ăn.");
+                nextClarification.put("generationFailure","PARTIAL_GENERATION");
+            } else if (combined && reuseFood && food == null && currentView.payload().get("nutritionPlan") instanceof Map<?,?> previous
+                    && previous.get("validatedRevision") instanceof Number prior && prior.intValue() == currentView.revision()) {
+                Map<String,Object> retained = new LinkedHashMap<>();
+                previous.forEach((k,v) -> retained.put(k.toString(),v));
+                retained.put("validatedRevision",nextRevision);
+                nextPayload.put("nutritionPlan",retained);
+                if (currentView.sourceVersions().containsKey("nutritionSources")) {
+                    nextSourceVersions.put("nutritionSources",currentView.sourceVersions().get("nutritionSources"));
+                }
+            } else if (food != null) {
+                Map<String,Object> nutrition = new LinkedHashMap<>();
+                nutrition.put("days",food.daysByIsoDate());
+                nutrition.put("validatedRevision",nextRevision);
+                nutrition.put("validationStatus",food.validationStatus());
+                nutrition.put("mealPlanValidationPending",false);
+                nutrition.put("fullyValidated",food.fullyValidated());
+                nutrition.put("findings",food.findings());
+                nutrition.put("dietaryProfile",foodContext.dietaryProfile());
+                nextPayload.put("nutritionPlan",nutrition);
+                nextSourceVersions.put("nutritionSources",foodContext.sourceVersions());
+            }
             translateDraftExceptions(() -> {
                 draftService.insertRevisionRow(
                         draft.id(), nextRevision, null, commandKey, fingerprint,
-                        currentView.timeContext(), currentView.resolvedPeriod(), nextSourceVersions, nextPayload,
+                        envelope.timeContext(), envelope.requestedPeriod(), nextSourceVersions, nextPayload,
                         outcome.summary(), nextMissing, nextClarification,
                         currentView.warnings(), currentView.references(), actorId, now
                 );
@@ -3604,8 +3725,8 @@ public class AiWorkflowCommandService {
                     targetStatus,
                     CommandOperationType.CLARIFY,
                     opStatus,
-                    currentView.timeContext(),
-                    currentView.resolvedPeriod(),
+                    envelope.timeContext(),
+                    envelope.requestedPeriod(),
                     nextSourceVersions,
                     nextPayload,
                     outcome.summary(),

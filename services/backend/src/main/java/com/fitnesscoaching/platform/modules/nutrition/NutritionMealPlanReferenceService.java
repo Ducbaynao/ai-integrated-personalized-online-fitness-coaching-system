@@ -182,7 +182,7 @@ public class NutritionMealPlanReferenceService implements NutritionMealPlanRefer
                 readListOfMaps(rs.getString("findings_json")),
                 readMap(rs.getString("target_references_json")),
                 readMap(rs.getString("provenance_json")),
-                readMap(rs.getString("days_json")),
+                MealTimeSuggestions.forRead(readMap(rs.getString("days_json"))),
                 UUID.fromString(rs.getString("source_draft_id")),
                 rs.getInt("source_draft_revision"),
                 rs.getLong("version"),

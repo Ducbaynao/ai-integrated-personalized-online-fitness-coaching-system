@@ -278,6 +278,14 @@ public class AiWorkflowDraftService {
     }
 
     public WorkflowDraftView commitRevision(UUID actorId, CommitRevisionCommand cmd) {
+        return commitRevision(actorId, cmd, false);
+    }
+
+    WorkflowDraftView commitCombinedRevision(UUID actorId, CommitRevisionCommand cmd) {
+        return commitRevision(actorId, cmd, true);
+    }
+
+    private WorkflowDraftView commitRevision(UUID actorId, CommitRevisionCommand cmd, boolean combined) {
         if (actorId == null || cmd == null || cmd.draftId() == null || cmd.expectedRevision() < 1 || cmd.nextStatus() == null) {
             throw new AiRunValidationException("draftId, expectedRevision >= 1, and nextStatus are required.");
         }
@@ -356,6 +364,17 @@ public class AiWorkflowDraftService {
                 verifyAiRunValidForMutation(cmd.aiRunId(), actorId, draft.subjectId());
             }
 
+            if (combined) {
+                if ((draft.workflowType() != WorkflowType.NUTRITION_MEAL_PLAN && draft.workflowType() != WorkflowType.PLAN_RANGE_CREATE)
+                        || !Boolean.TRUE.equals(safePayload.get("combinedRequested"))) {
+                    throw new AiRunValidationException("Invalid combined plan transition");
+                }
+                resolveAndVerifyAuthority(actorId, draft.actorRole(), draft.subjectId(), draft.coachingPeriodId(),
+                        WorkflowType.PLAN_RANGE_CREATE, draft.conversationId(), safePayload, safeSourceVersions, safeRefs);
+                if (draft.workflowType() == WorkflowType.NUTRITION_MEAL_PLAN) {
+                    jdbcTemplate.update("UPDATE fitness.ai_workflow_drafts SET workflow_type='PLAN_RANGE_CREATE' WHERE id=?", draft.id());
+                }
+            }
             int nextRevision = draft.currentRevision() + 1;
 
             insertRevisionRow(
@@ -447,7 +466,9 @@ public class AiWorkflowDraftService {
                 : null;
         Map<String, Object> safeContext = cmd.context() != null ? cmd.context() : Map.of();
         validateNoEmbeddedImageBytes(safeContext, "context");
-        WorkflowType mappedType = mapContextWorkflowType(cmd.contextType());
+        WorkflowType mappedType = cmd.contextType()==ConversationContextType.PLAN_SOURCE
+                && PendingPlan.SCHEMA.equals(cmd.sourceSchemaVersion()) ? WorkflowType.PLAN_RANGE_CREATE
+                : mapContextWorkflowType(cmd.contextType());
         Map<String, Object> refs = cmd.mediaId() != null ? Map.of("mediaIds", List.of(cmd.mediaId().toString())) : Map.of();
 
         return txTemplate.execute(status -> {
@@ -502,7 +523,8 @@ public class AiWorkflowDraftService {
         for (ConversationContextView ctx : rows) {
             resolveAndVerifyAuthority(
                     actorId, conv.actorRole(), ctx.subjectId(), ctx.coachingPeriodId(),
-                    mapContextWorkflowType(ctx.contextType()), conv.id(), ctx.context(), Map.of(),
+                    ctx.contextType()==ConversationContextType.PLAN_SOURCE && PendingPlan.SCHEMA.equals(ctx.sourceSchemaVersion())
+                            ? WorkflowType.PLAN_RANGE_CREATE : mapContextWorkflowType(ctx.contextType()), conv.id(), ctx.context(), Map.of(),
                     ctx.mediaId() != null ? Map.of("mediaIds", List.of(ctx.mediaId().toString())) : Map.of()
             );
         }

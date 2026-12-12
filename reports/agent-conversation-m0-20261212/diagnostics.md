@@ -1,0 +1,15 @@
+# Chẩn đoán không ghi nội dung
+
+1. Dùng ai_runs.correlation_id và turn_index của turn đã được phép tra cứu. AiAgentConversationService ghi stage=ROUTE với route, method, reason, dateStatus, durationDays. Đây là lý do định tuyến, không phải kết luận cuối. Ví dụ WF_GENERATOR_NOT_IMPLEMENTED trên route có thể kết thúc bằng WF_CONTEXT_NEEDS_INPUT. Đường xử lý sớm có thể không qua router. DEBUG DRAFT_LOOKUP và DRAFT_SELECTED dùng runId, số draft mở, revision, status, có pending và số trường thiếu.
+2. Đọc output_payload theo allowlist route, resolutionMethod, reasonCode, modelCalls, toolCalls, providerAttempts, retryCount và cột input_token_count, output_token_count, latency_ms. Không dump JSON hoặc message. Dùng workflow_draft_id để tra revision, mã trường còn thiếu và clarificationType, đối chiếu expected_revision/resulting_revision trong receipt. Lỗi receipt có thể thiếu resulting_revision. Không suy ra đã mất draft.
+3. FastAPI model_adapter.py ghi stage=agent_final, correlationId, attempts và PROVIDER_REFUSAL hoặc STRUCTURED_BLOCKED. Kiểm tra thêm STOPPED/EMPTY_BLOCKED_FALLBACK_APPLIED trong trace. Không ghi câu trả lời hay prompt.
+4. Với CLARIFY xem stage=OUTPUT_VALIDATION ở Spring cùng thời gian và thread xử lý. expectedDays, actualDays (-1 khi chưa đo được), reason và mã công khai giữ nguyên. Các nhánh đã quan sát qua mock HTTP gồm AUTHORITY, DAYS_MISSING, DAYS_TYPE, DAYS_EMPTY, DAYS_COUNT_MISMATCH, DAY_TYPE, DATE_INVALID, DATE_OUTSIDE, DATE_DUPLICATE, REST_EXERCISES, TRAINING_EMPTY, EXERCISE_TYPE, PARAMETERS, UNKNOWN_CANDIDATE, UNCONFIRMED_CUSTOM và REFERENCE_MISSING. Không ghi tên bài, key, ngày nguồn hay message do provider trả. Không nhầm với lỗi vận chuyển hoặc PlanRangeDomainValidator sau materialization.
+5. Lệnh form có thể không có ai_run_id. Nếu nhiều request đồng thời không đủ để nối bằng thời gian, giữ UNKNOWN. Chưa có định danh xuyên tầng cho mọi lệnh form. Không ghi commandKey. Không đưa log này ra UI. Source mới chưa chạy trên dịch vụ dev.
+
+## Chạy lại
+
+Tại services/backend, Java 21, Docker, JVM UTC. Dùng Maven wrapper với -B -Duser.timezone=UTC test và chọn:
+
+- -Dconversation.baseline=true -Dtest=AiPlanRangeAcceptIntegrationTest#conversationBaseline riêng, Clock cố định, đọc src/test/resources/conversation-m0.json, xuất target/m0-actual.json. Chỉ dùng dữ liệu giả. Đối chiếu expected từng ca, không dùng exit code Maven chấm chất lượng hội thoại.
+- -Dtest=AiPlanRangeAcceptIntegrationTest,AgentWorkflowRouterTest,AgentDateResolverTest,PlanRangeGenerationServiceTest,WorkflowRangeContextBuilderTest,WorkflowRangeContextIntegrationTest,WorkflowNutritionContextIntegrationTest. Không bật đồng hồ fixture cho suite thường. Lần đo dùng POM tạm -f pom-m0.xml đổi thư mục build sang target/m0, PostgreSQL pgvector pg18 Testcontainers. RUN_LIVE_OPENAI_TESTS=false, OPENAI_API_KEY trống, AI_TEST_MODE=true.
+- services/ai-service, Python .venv, F01_PROVIDER, F02_PROVIDER, PLAN_RANGE_PROVIDER và NUTRITION_MEAL_PLAN_PROVIDER đều simulated, OPENAI_API_KEY trống. python -m pytest -q tests/test_agent_loop.py tests/test_plan_range_generator.py. HTTP OpenAI trong test được patch.

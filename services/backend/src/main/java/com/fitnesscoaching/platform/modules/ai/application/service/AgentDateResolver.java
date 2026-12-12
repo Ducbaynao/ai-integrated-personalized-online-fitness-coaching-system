@@ -112,6 +112,18 @@ public class AgentDateResolver {
     }
 
     public AgentResolvedPeriod resolve(String message, AgentTimeContext timeContext) {
+        var calendar=resolveCalendar(message,timeContext);
+        if (message==null || timeContext==null || calendar.status()==AgentResolvedPeriod.Status.INVALID
+                || calendar.status()==AgentResolvedPeriod.Status.RESOLVED
+                || message.toLowerCase(java.util.Locale.ROOT).contains("tháng") && calendar.clarificationReason()!=null
+                && calendar.clarificationReason().startsWith("WF_O")) return calendar;
+        var extracted=PlanTime.parse(message,timeContext,this);
+        if (extracted.question()==null && (extracted.days()!=null || extracted.start()!=null))
+            return extracted.resolve(timeContext,null);
+        return calendar;
+    }
+
+    AgentResolvedPeriod resolveCalendar(String message, AgentTimeContext timeContext) {
         if (message == null || message.isBlank()) {
             return AgentResolvedPeriod.noDateExpression();
         }
@@ -126,9 +138,9 @@ public class AgentDateResolver {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DATE", "INVALID_DATE",
                         "Ngày \"" + m.group(2) + "/" + m.group(3) + "/" + m.group(4) + "\" không tồn tại trên lịch.");
             }
-            if (n <= 0) {
+            if (n <= 0 || n > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
-                        "Số ngày phải lớn hơn 0.");
+                        "Hãy chọn từ 1 đến 90 ngày.");
             }
             return AgentResolvedPeriod.resolved(start, start.plusDays(n), timeContext, m.group(0), "N_DAYS_FROM_EXPLICIT_DATE");
         });
@@ -140,9 +152,9 @@ public class AgentDateResolver {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DATE", "INVALID_DATE",
                         "Ngày \"" + m.group(2) + "-" + m.group(3) + "-" + m.group(4) + "\" không tồn tại trên lịch.");
             }
-            if (n <= 0) {
+            if (n <= 0 || n > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
-                        "Số ngày phải lớn hơn 0.");
+                        "Hãy chọn từ 1 đến 90 ngày.");
             }
             return AgentResolvedPeriod.resolved(start, start.plusDays(n), timeContext, m.group(0), "N_DAYS_FROM_EXPLICIT_DATE");
         });
@@ -150,9 +162,9 @@ public class AgentDateResolver {
         // 2. "N ngày [kể] từ hôm nay / ngày mai / ngày kia"
         matchAndAdd(N_DAYS_FROM_RELATIVE, message, spans, m -> {
             int n = parseIntSafe(m.group(1));
-            if (n <= 0) {
+            if (n <= 0 || n > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
-                        "Số ngày phải lớn hơn 0.");
+                        "Hãy chọn từ 1 đến 90 ngày.");
             }
             if (timeContext == null) {
                 return missingTimeContext(m.group(0));
@@ -181,9 +193,9 @@ public class AgentDateResolver {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DATE", "INVALID_DATE",
                         "Ngày không tồn tại trên lịch.");
             }
-            if (months <= 0) {
+            if (months <= 0 || months > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
-                        "Số tháng phải lớn hơn 0.");
+                        "Số tháng nằm ngoài phạm vi hỗ trợ.");
             }
             YearMonth targetYm = YearMonth.from(start).plusMonths(months);
             if (start.getDayOfMonth() > targetYm.lengthOfMonth()) {
@@ -229,9 +241,9 @@ public class AgentDateResolver {
         matchAndAdd(STANDALONE_DURATION, message, spans, m -> {
             int n = parseIntSafe(m.group(1));
             String unit = m.group(2).toLowerCase(Locale.ROOT);
-            if (n <= 0) {
+            if (n <= 0 || n > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
-                        "Thời lượng phải lớn hơn 0.");
+                        "Thời lượng nằm ngoài phạm vi hỗ trợ.");
             }
             List<ClarificationOption> options = buildMonthStartOptions(n, unit, timeContext);
             return AgentResolvedPeriod.needsClarification(
@@ -243,10 +255,10 @@ public class AgentDateResolver {
             );
         });
 
-        // 5b. "N tuần" (not yet supported as compound/standalone range; never drop duration)
+        // Reserve week spans here. PlanTime resolves them with the remaining anchors.
         matchAndAdd(N_WEEKS_ANY, message, spans, m -> {
             int n = parseIntSafe(m.group(1));
-            if (n <= 0) {
+            if (n <= 0 || n > 90) {
                 return AgentResolvedPeriod.invalid(m.group(0), "INVALID_DURATION", "INVALID_DURATION",
                         "Số tuần phải lớn hơn 0.");
             }

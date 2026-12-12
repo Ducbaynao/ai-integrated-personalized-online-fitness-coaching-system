@@ -1,0 +1,6 @@
+# M2 · CV-06–08
+
+1. CV-06. Chuẩn hóa intent CREATE, UPDATE, RESUME, CANCEL, READ và UNKNOWN. Trả từng slot cùng bằng chứng, phủ định, phạm vi, độ chắc chắn và pendingQuestion. Không tự chọn đích. Tách chỉnh một buổi X8 khỏi giờ ưu tiên chung. Thêm holdout tiếng không dấu và viết tắt X13/X14, phủ định nhiều mệnh đề và câu hỏi kiến thức có ngày.
+2. CV-07. Chỉ gọi bộ phân loại giới hạn khi code không giải được. Không gửi input ngoài phạm vi quyền. Chặn ID tự sinh, xác thực schema, giữ budget và fallback hỏi lại ngắn. Dùng mock trước khi đánh giá model có phí được phê duyệt riêng. X16 cần mock nutrition enabled và hồ sơ mục tiêu thích hợp, không biến catalog trống thành dữ liệu đã xác minh.
+3. CV-08. Phân biệt yêu cầu mới với nhắc lại, xử lý chọn đích có nhiều draft và pending trước draft đồng thời. D thử hỏi squat xen giữa, simulated chưa trả lời kiến thức. Kiểm tra đổi quyền khi chọn lại, ngăn câu có từ khóa sức khỏe thay đổi nhầm draft. So X10 nguyên bản và fixture hai draft thật riêng biệt.
+4. M3. CV-09 cần chứng cứ từ log mới trước khi kết luận lỗi generator lịch sử. Bổ sung cai quản phần đã sinh khi chỉnh một ngày, lỗi sinh lặp và hủy trong lúc sinh. CV-10 xử lý X8 đúng buổi khi có lịch sinh, CV-11 đồng bộ form và lỗi hiển thị. Đo riêng C15, Device UAT, đối chiếu lịch trước/sau.

@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "actorTag": "424c1cb0",
+  "workoutSourceDaysCompared": 10,
+  "exercisesCompared": 15,
+  "exerciseParametersAndOffsetsEqual": true,
+  "startDate": "2027-02-01",
+  "endExclusive": "2027-02-11",
+  "timezonePreserved": true,
+  "monthVersion": 2,
+  "revisionCount": 2,
+  "priorMonthVersions": [
+    {
+      "month": "2026-12",
+      "version": 13,
+      "unchanged": true
+    },
+    {
+      "month": "2027-01",
+      "version": 1,
+      "unchanged": true
+    }
+  ],
+  "v92ColumnsPresent": true,
+  "deviceUat": "NOT RUN",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-02",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/active-selection",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/templates?includeDated=true",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2026-12",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-01",
+      "status": 200,
+      "errorCode": null
+    }
+  ]
+}

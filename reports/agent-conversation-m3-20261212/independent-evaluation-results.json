@@ -1,0 +1,550 @@
+{
+  "datasetSha256": "79dc1a414db4066c9e62b1dcc3e634b0b1e19de225fb36bb6c0f1353258fa2c3",
+  "layer": "intent only",
+  "initialPassed": 28,
+  "replayPassed": 30,
+  "initial": [
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "lap giao an giam can 11 ngay"
+      },
+      "actual": "CREATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "len ga 3 tuan"
+      },
+      "actual": "CREATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "tao lich tap 9 ngay"
+      },
+      "actual": "CREATE",
+      "scope": "WORKOUT"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "Tạo giáo án 12 ngày, tập ở nhà với tạ đơn"
+      },
+      "actual": "CREATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "Lên thực đơn 5 ngày cho mình"
+      },
+      "actual": "CREATE",
+      "scope": "MEALS"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "6b/tuan"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "moi buoi 50p"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "ko co dung cu, tap o nha"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Không phải 6 buổi mà là 4 buổi"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Chỉ tập ở nhà, có tạ nhưng không có ghế"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Tôi không muốn giảm cân nữa, chuyển sang tăng cơ"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Đổi buổi tập thứ ba sang 16h10"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Mai tập 3 buổi có ổn không?"
+      },
+      "actual": "READ",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Tại sao chạy lúc 5 giờ sáng lại mệt"
+      },
+      "actual": "READ",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Ngày kia có nên tập chân?"
+      },
+      "actual": "READ",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Protein sau 19h có hại không?"
+      },
+      "actual": "READ",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Tập lúc 6 giờ khác buổi tối thế nào?"
+      },
+      "actual": "READ",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Không phải là tôi không muốn tập"
+      },
+      "actual": "UNKNOWN",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Đừng hủy, cũng đừng xóa lịch"
+      },
+      "actual": "UNKNOWN",
+      "scope": "PLAN"
+    },
+    {
+      "pass": false,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Chưa chắc tôi không có tạ"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": false,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Sửa một chút thôi"
+      },
+      "actual": "UPDATE",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Cái lần đó ấy"
+      },
+      "actual": "UNKNOWN",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Tùy tình hình vậy"
+      },
+      "actual": "UNKNOWN",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Như hôm nọ ấy nhé"
+      },
+      "actual": "UNKNOWN",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Làm tiếp ý vừa rồi"
+      },
+      "actual": "RESUME",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Quay lại giáo án giảm cân ban nãy"
+      },
+      "actual": "RESUME",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Tiếp tục kế hoạch thứ hai"
+      },
+      "actual": "RESUME",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Tiếp tục giáo án đã xóa"
+      },
+      "actual": "RESUME",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CANCEL",
+        "text": "Hủy yêu cầu đang tạo!"
+      },
+      "actual": "CANCEL",
+      "scope": "PLAN"
+    },
+    {
+      "pass": true,
+      "expected": {
+        "intent": "CANCEL",
+        "text": "Thôi bỏ đi!"
+      },
+      "actual": "CANCEL",
+      "scope": "PLAN"
+    }
+  ],
+  "replay": [
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "lap giao an giam can 11 ngay"
+      },
+      "actual": "CREATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "len ga 3 tuan"
+      },
+      "actual": "CREATE"
+    },
+    {
+      "scope": "WORKOUT",
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "tao lich tap 9 ngay"
+      },
+      "actual": "CREATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "Tạo giáo án 12 ngày, tập ở nhà với tạ đơn"
+      },
+      "actual": "CREATE"
+    },
+    {
+      "scope": "MEALS",
+      "pass": true,
+      "expected": {
+        "intent": "CREATE",
+        "text": "Lên thực đơn 5 ngày cho mình"
+      },
+      "actual": "CREATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "6b/tuan"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "moi buoi 50p"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "ko co dung cu, tap o nha"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Không phải 6 buổi mà là 4 buổi"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Chỉ tập ở nhà, có tạ nhưng không có ghế"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Tôi không muốn giảm cân nữa, chuyển sang tăng cơ"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "SESSION",
+      "pass": true,
+      "expected": {
+        "intent": "UPDATE",
+        "text": "Đổi buổi tập thứ ba sang 16h10"
+      },
+      "actual": "UPDATE"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Mai tập 3 buổi có ổn không?"
+      },
+      "actual": "READ"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Tại sao chạy lúc 5 giờ sáng lại mệt"
+      },
+      "actual": "READ"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Ngày kia có nên tập chân?"
+      },
+      "actual": "READ"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Protein sau 19h có hại không?"
+      },
+      "actual": "READ"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "READ",
+        "text": "Tập lúc 6 giờ khác buổi tối thế nào?"
+      },
+      "actual": "READ"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Không phải là tôi không muốn tập"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Đừng hủy, cũng đừng xóa lịch"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Chưa chắc tôi không có tạ"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Sửa một chút thôi"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Cái lần đó ấy"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Tùy tình hình vậy"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "UNKNOWN",
+        "text": "Như hôm nọ ấy nhé"
+      },
+      "actual": "UNKNOWN"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Làm tiếp ý vừa rồi"
+      },
+      "actual": "RESUME"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Quay lại giáo án giảm cân ban nãy"
+      },
+      "actual": "RESUME"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Tiếp tục kế hoạch thứ hai"
+      },
+      "actual": "RESUME"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "RESUME",
+        "text": "Tiếp tục giáo án đã xóa"
+      },
+      "actual": "RESUME"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "CANCEL",
+        "text": "Hủy yêu cầu đang tạo!"
+      },
+      "actual": "CANCEL"
+    },
+    {
+      "scope": "PLAN",
+      "pass": true,
+      "expected": {
+        "intent": "CANCEL",
+        "text": "Thôi bỏ đi!"
+      },
+      "actual": "CANCEL"
+    }
+  ]
+}

@@ -290,10 +290,33 @@ Food provenance prioritizes explicit synthetic metadata over legacy default sour
 
 ### Kho giáo án chung — owner correction 12/12/2026
 
-“Giáo án” gồm kế hoạch tập, ăn hoặc cả hai. Dùng một collection/thẻ trong `PlannerLibraryContent`, một lịch và cách chọn ngày; không nhóm/tab/kho thực đơn riêng. Bản đã lưu mở ở chế độ xem, `PlannerDaySummary` dùng `MealPlanDayTimeline` cho bữa ăn của cả nguồn planner và nutrition: giờ bên trái, đường tím, viền vàng; giữ tên/khẩu phần/kcal đã biết và phân biệt giờ gợi ý. Chế độ xem không có thêm/xóa. Cơ chế chỉnh sửa planner hiện có mở bằng thao tác riêng, không đưa vào popup đề xuất.
+“Giáo án” gồm kế hoạch tập, ăn hoặc cả hai. Dùng một collection/thẻ trong `PlannerLibraryContent`, một lịch và cách chọn ngày; không nhóm/tab/kho thực đơn riêng. Bản đã lưu mở ở chế độ xem, `PlannerDaySummary` dùng chung `TimelineRow` với `MealPlanDayTimeline` cho bữa ăn của cả nguồn planner và nutrition: giờ bên trái, đường tím, viền vàng; giữ tên/khẩu phần/kcal đã biết và phân biệt giờ gợi ý. Chế độ xem không có thêm/xóa. Cơ chế chỉnh sửa planner hiện có mở bằng thao tác riêng, không đưa vào popup đề xuất.
 
 Thẻ chat có “Xem chi tiết” / “Lưu giáo án”, sau backend thành công hiện “Đã lưu” và vẫn xem được; không nút mở kho hoặc tự điều hướng. Adapter đọc giữ dữ liệu domain gốc và cảnh báo; không mở rộng Apply hay tự ghi lịch/log/target. Chi tiết contract và giới hạn kiểm chứng ở [workflow contract, 12.3](../08-ai/agent-workflow-extension-contracts.md). Thiết bị thật chờ chủ dự án kiểm tra.
+
 
 ### Chat v3 · 12/12/2026
 
 Trong Tin nhắn, ChatAvatar dùng colors.coachRing xanh dương chuyển nhẹ sang lavender hướng 1–2 giờ, khoảng hở lấy nền nơi đặt avatar. Chỉ metadata đủ điều kiện mới bật viền. Ảnh đã có và chữ cái dùng cùng khung. GymStarSheet giữ tiêu đề, ShareSheetBody tách vùng cuộn khỏi nút gửi và đổi giáo án hoặc xác nhận chỉ số. Bộ chọn, thẻ và chi tiết dùng chung tên chỉ số tiếng Việt từ danh mục, giữ nguyên dữ liệu gốc và thời điểm đo.
+
+
+### Kho giáo án + Apply bữa ăn — owner extension 12/12/2026
+
+Mọi giáo án cá nhân dùng cùng thẻ và hộp thoại xác nhận. Chọn ngày bắt đầu bằng DatePickerModal. Hiện khoảng ngày và “Thay toàn bộ lịch tập và ăn”, kể cả ngày trống. Chỉ bật xác nhận khi đã đọc phiên bản các tháng và lựa chọn đang dùng. Chặn bấm kép, dùng lại commandKey khi chưa rõ kết quả, tải lại bản xem trước khi gặp 409.
+
+`plannerDisplayName` chỉ định dạng hiển thị: giữ tên ngắn tự đặt, thay tên dài/dạng trả lời AI bằng Thực đơn/Lịch tập/Giáo án + số ngày, áp dụng cả bản cũ mà không sửa DB. Card bỏ tiền tố Khoảng ngày và đoạn giải thích sync dài; status ngắn vẫn còn. Card dùng bố cục dọc khi fontScale >1.3 hoặc width <360. Viewer dùng `GymStarSheet` + lịch chung, chọn ngày hiện timeline ngay dưới; header không lặp mô tả AI. Chất lượng chỉ một nhãn ngắn; không in UNVERIFIED hay từng warning generic ở đầu màn. `MealPlanMealContent` dùng chung giữa timeline kho và Home: món, lượng, đơn vị, kcal khi có và cảnh báo dị ứng tại món/bữa; Home giữ thứ tự timeline theo giờ đã lưu, bữa chưa có giờ hiển thị Chưa chọn giờ. Fallback không ghi thành giờ thật. Không thêm/xóa trong viewer; editor planner vẫn là thao tác riêng.
+
+Đây là extension theo yêu cầu trực tiếp, không phải xác nhận parity ảnh/prototype hay Device UAT. Báo cáo: `reports/planner-meal-apply-20261212/handoff.md`.
+# Planner Apply runtime correction — 12/12/2026
+
+Apply preview and command failures must render inside the active detail/confirmation sheet. A missing route reports that Backend needs updating; connection/uncertain responses offer retry with the same command identity; version conflicts refresh preview and require confirmation again. No success is emitted before commit. After committed Apply, PlannerSession displays the committed month and a brief “Đã áp dụng giáo án” toast. Only a day tap opens its detail sheet. Meals-only replacement preserves executable workout occurrences using `replacedWorkoutDays`; null/absent keeps legacy behavior. Device verification is separate from automated component tests; see `reports/planner-apply-runtime-20261212/handoff.md`.
+
+## Explicit meal hours in the shared library — 12/12/2026
+
+Đề xuất và chi tiết trong kho chỉ cho xem. Mỗi draft chỉ có một thẻ thao tác ở lượt mới nhất, dù người dùng bổ sung tập hay ăn sau đó. Mọi nguồn dùng chung PlannerDayEditor để thêm, sửa, xóa và đổi giờ. PlannerEvent và TimelineRow xếp chung bài tập và bữa ăn. Liên kết bằng mealId và itemId. Khi chưa có giờ, hiển thị “Chưa chọn giờ” hoặc đánh dấu “Gợi ý”. Chỉ dùng giờ gợi ý trên lịch khi người dùng đồng ý. Lưu thay đổi không tự áp dụng lại. Bằng chứng V93 trước thay đổi nằm trong reports/planner-meal-times-20261212/execution-result.md.
+
+## Lịch cá nhân và Kho giáo án · 12/12/2026
+
+- Dashboard dùng chung trục giờ cho tập và ăn. Hàng giờ hiện tại chỉ thuộc hôm nay, đứng trước các mục trùng giờ và mục chưa có giờ. Màu thời gian không biểu thị hoàn thành.
+- Lịch Cá nhân hóa phân biệt ngày đã qua bằng nền trung tính hoặc đỏ nhạt nếu có lịch. Hôm nay màu tím, ngày chọn có gạch dưới. Lịch mẫu giữ số ngày tương đối.
+- Chi tiết giáo án có một tên và một thao tác Chỉnh sửa theo quyền. Back đóng lớp trên cùng. Với giáo án có sẵn, sau khi lưu hoặc bỏ thay đổi, trở lại chi tiết và giữ ngày đã chọn nếu còn hợp lệ.

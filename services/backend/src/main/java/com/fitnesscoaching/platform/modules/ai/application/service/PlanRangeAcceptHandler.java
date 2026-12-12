@@ -43,6 +43,9 @@ import java.util.regex.Pattern;
 @Service
 public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private NutritionMealPlanAcceptHandler nutritionHandler;
+
     private static final Pattern ISO_DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
     private static final Pattern TIME_HH_MM = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]");
     private static final String DEFAULT_SAVE_MODE = "SAVE_AS_NEW_TEMPLATE";
@@ -148,6 +151,28 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
         }
         Map<String, PlannerDaySnapshot> domainDays = convertAndVerifyDays(rawDays, startDate, endExclusive);
         verifyValidationDigests(payload.get("validationReport"), startDate, endExclusive, rawDays);
+
+        if (Boolean.TRUE.equals(payload.get("combinedRequested"))) {
+            if (!(payload.get("nutritionPlan") instanceof Map<?,?> nutrition)) {
+                throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_VALIDATION_FAILED", "Chưa đủ phần ăn.");
+            }
+            @SuppressWarnings("unchecked")
+            var nutritionPayload = (Map<String,Object>) nutrition;
+            var meals = nutritionHandler.verifiedCombinedDays(ctx, nutritionPayload);
+            var combined = new LinkedHashMap<>(domainDays);
+            for (var entry : meals.entrySet()) {
+                var training = domainDays.getOrDefault(entry.getKey(), new PlannerDaySnapshot("", "", List.of(), List.of()));
+                @SuppressWarnings("unchecked")
+                var rich = new LinkedHashMap<>((Map<String,Object>) entry.getValue());
+                rich.put("findings", nutritionPayload.get("findings"));
+                rich.put("validationStatus", nutritionPayload.get("validationStatus"));
+                rich.put("fullyValidated", "VALIDATED".equals(nutritionPayload.get("validationStatus"))
+                        && Boolean.TRUE.equals(nutritionPayload.get("fullyValidated")));
+                combined.put(entry.getKey(), new PlannerDaySnapshot(training.title(), training.workoutTime(),
+                        training.exercises(), List.of(), rich));
+            }
+            domainDays = combined;
+        }
 
         // 5. Persist DATED_RANGE template via domain command port
         UUID targetTemplateId = UUID.nameUUIDFromBytes(
@@ -401,7 +426,7 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
                             loadGuidance,
                             restSeconds,
                             notes,
-                            parameterSources
+                            parameterSources, exMap.get("sessionId") instanceof String session ? session : null
                     ));
                 }
             } else if (!isRestDay) {

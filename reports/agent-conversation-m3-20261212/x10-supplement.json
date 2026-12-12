@@ -1,0 +1,201 @@
+[
+  {
+    "caseId": "X10",
+    "step": -1,
+    "knowledgeEvidence": false,
+    "today": "2026-12-12",
+    "resolver": "RESOLVED",
+    "rule": "PLAN_TIME",
+    "parsedStart": "2026-12-12",
+    "parsedDays": 14,
+    "index": 1,
+    "modelCalls": 0,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "question": true,
+    "linked": 1,
+    "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+    "generationRequests": 0,
+    "elapsedMs": 91,
+    "mealRequests": 0,
+    "retrievalRequests": 0,
+    "drafts": [
+      {
+        "mealDays": 0,
+        "workflow": "PLAN_RANGE_CREATE",
+        "revision": 1,
+        "status": "NEEDS_INPUT",
+        "missing": [
+          "equipment"
+        ],
+        "pending": "PROVIDE_RANGE_PREFERENCES",
+        "preferences": {
+          "temporaryGoal": "WEIGHT_LOSS",
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 45
+        },
+        "end": "2026-12-25",
+        "combined": true,
+        "preferenceSources": {
+          "equipment": "UNKNOWN",
+          "limitations": "UNKNOWN",
+          "temporaryGoal": "REQUEST_PROVIDED",
+          "preferredDaysPerWeek": "DOMAIN_PROFILE",
+          "preferredSessionMinutes": "DOMAIN_PROFILE"
+        },
+        "days": 14,
+        "start": "2026-12-12",
+        "endExclusive": "2026-12-26"
+      }
+    ]
+  },
+  {
+    "caseId": "X10",
+    "step": 0,
+    "knowledgeEvidence": false,
+    "today": "2026-12-12",
+    "resolver": "RESOLVED",
+    "rule": "N_DAYS_FROM_TOMORROW",
+    "parsedStart": "2026-12-13",
+    "parsedDays": 7,
+    "index": 2,
+    "modelCalls": 0,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "question": true,
+    "linked": 2,
+    "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+    "generationRequests": 0,
+    "elapsedMs": 97,
+    "mealRequests": 0,
+    "retrievalRequests": 0,
+    "drafts": [
+      {
+        "mealDays": 0,
+        "workflow": "PLAN_RANGE_CREATE",
+        "revision": 1,
+        "status": "NEEDS_INPUT",
+        "missing": [
+          "equipment"
+        ],
+        "pending": "PROVIDE_RANGE_PREFERENCES",
+        "preferences": {
+          "temporaryGoal": "WEIGHT_LOSS",
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 45
+        },
+        "end": "2026-12-25",
+        "combined": true,
+        "preferenceSources": {
+          "equipment": "UNKNOWN",
+          "limitations": "UNKNOWN",
+          "temporaryGoal": "REQUEST_PROVIDED",
+          "preferredDaysPerWeek": "DOMAIN_PROFILE",
+          "preferredSessionMinutes": "DOMAIN_PROFILE"
+        },
+        "days": 14,
+        "start": "2026-12-12",
+        "endExclusive": "2026-12-26"
+      },
+      {
+        "mealDays": 0,
+        "workflow": "PLAN_RANGE_CREATE",
+        "revision": 1,
+        "status": "NEEDS_INPUT",
+        "missing": [
+          "equipment"
+        ],
+        "pending": "PROVIDE_RANGE_PREFERENCES",
+        "preferences": {
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 45
+        },
+        "end": "2026-12-19",
+        "combined": null,
+        "preferenceSources": {
+          "equipment": "UNKNOWN",
+          "limitations": "UNKNOWN",
+          "preferredDaysPerWeek": "DOMAIN_PROFILE",
+          "preferredSessionMinutes": "DOMAIN_PROFILE"
+        },
+        "days": 7,
+        "start": "2026-12-13",
+        "endExclusive": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "caseId": "X10",
+    "step": 1,
+    "knowledgeEvidence": false,
+    "today": "2026-12-12",
+    "resolver": "NO_DATE_EXPRESSION",
+    "rule": "NONE",
+    "parsedStart": null,
+    "parsedDays": null,
+    "index": 3,
+    "modelCalls": 0,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+    "question": true,
+    "route": "none",
+    "generationRequests": 0,
+    "elapsedMs": 26,
+    "mealRequests": 0,
+    "retrievalRequests": 0,
+    "drafts": [
+      {
+        "mealDays": 0,
+        "workflow": "PLAN_RANGE_CREATE",
+        "revision": 1,
+        "status": "NEEDS_INPUT",
+        "missing": [
+          "equipment"
+        ],
+        "pending": "PROVIDE_RANGE_PREFERENCES",
+        "preferences": {
+          "temporaryGoal": "WEIGHT_LOSS",
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 45
+        },
+        "end": "2026-12-25",
+        "combined": true,
+        "preferenceSources": {
+          "equipment": "UNKNOWN",
+          "limitations": "UNKNOWN",
+          "temporaryGoal": "REQUEST_PROVIDED",
+          "preferredDaysPerWeek": "DOMAIN_PROFILE",
+          "preferredSessionMinutes": "DOMAIN_PROFILE"
+        },
+        "days": 14,
+        "start": "2026-12-12",
+        "endExclusive": "2026-12-26"
+      },
+      {
+        "mealDays": 0,
+        "workflow": "PLAN_RANGE_CREATE",
+        "revision": 1,
+        "status": "NEEDS_INPUT",
+        "missing": [
+          "equipment"
+        ],
+        "pending": "PROVIDE_RANGE_PREFERENCES",
+        "preferences": {
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 45
+        },
+        "end": "2026-12-19",
+        "combined": null,
+        "preferenceSources": {
+          "equipment": "UNKNOWN",
+          "limitations": "UNKNOWN",
+          "preferredDaysPerWeek": "DOMAIN_PROFILE",
+          "preferredSessionMinutes": "DOMAIN_PROFILE"
+        },
+        "days": 7,
+        "start": "2026-12-13",
+        "endExclusive": "2026-12-20"
+      }
+    ]
+  }
+]

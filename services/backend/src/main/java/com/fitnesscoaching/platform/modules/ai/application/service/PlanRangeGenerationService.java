@@ -179,6 +179,11 @@ public class PlanRangeGenerationService {
             List<ImageExerciseConstraintInput> imageConstraints,
             WorkflowOperationBudget budget
     ) {
+        return generateAndValidate(envelope,imageConstraints,budget,Map.of());
+    }
+
+    GenerationOutcome generateAndValidate(WorkflowRangeContextEnvelope envelope,
+            List<ImageExerciseConstraintInput> imageConstraints, WorkflowOperationBudget budget, Map<String,Object> slots) {
         long t0 = System.nanoTime();
         if (!planRangeGenerateEnabled) {
             return GenerationOutcome.nonGenerated("FEATURE_DISABLED", "WF_FEATURE_DISABLED",
@@ -231,7 +236,13 @@ public class PlanRangeGenerationService {
                 "inclusiveEndDate", period.inclusiveEndDate().toString(),
                 "totalDays", period.totalDays()
         ));
-        reqBody.put("modelContext", envelope.toModelContext());
+        Map<String,Object> projection = new tools.jackson.databind.ObjectMapper().convertValue(
+                envelope.toModelContext(),new tools.jackson.core.type.TypeReference<Map<String,Object>>() {});
+        for (String key : List.of("temporaryGoal","trainingLocation","preferredTime","preferredWeekdays",
+                "unavailableWeekdays","excludedEquipment","dumbbellQuantity","weightPerDumbbellKg")) {
+            if (slots.containsKey(key)) projection.put(key,slots.get(key));
+        }
+        reqBody.put("modelContext",projection);
         reqBody.put("candidates", candidatePayload);
         reqBody.put("imageConstraints", imageConstraintPayload);
         reqBody.put("budget", Map.of(
@@ -251,17 +262,23 @@ public class PlanRangeGenerationService {
                     .body(reqBody)
                     .retrieve()
                     .body(Map.class);
-        } catch (Exception ex) {
+        } catch (RuntimeException ex) {
+            String failure=PlanGenerationGuard.providerFailure(ex);
+            org.slf4j.LoggerFactory.getLogger(getClass()).warn("stage=GENERATION reason={} elapsedMs={}",failure,elapsedMs(t0));
             if (budget != null) {
                 budget.recordModelUsage(1, 0, 0, 0, 1, 0, null, null, null);
                 budget.addStep(new WorkflowStepMetric(
                         budget.steps().size() + 1, WorkflowStepType.LLM_GENERATOR, WorkflowRoute.PLAN_RANGE_CREATE,
                         ResolutionMethod.CODE, 1, 0, 0, 0, 1, 0, null, null, null,
-                        elapsedMs(t0), null, "FAILED", "WF_PROVIDER_ERROR"
+                        elapsedMs(t0), null, "FAILED", failure
                 ));
             }
             return GenerationOutcome.nonGenerated("PROVIDER_ERROR", "WF_PROVIDER_ERROR",
-                    "Không thể kết nối bộ sinh giáo án: " + ex.getMessage());
+                    switch (failure) {
+                        case "RATE_LIMITED" -> "Bộ tạo giáo án đang bận. Vui lòng thử lại sau.";
+                        case "PROVIDER_TIMEOUT" -> "Tạo giáo án quá thời gian. Bạn có thể thử lại.";
+                        default -> "Chưa thể tạo giáo án. Bạn có thể thử lại.";
+                    });
         }
 
         if (rawResp == null) {
@@ -290,6 +307,13 @@ public class PlanRangeGenerationService {
             totTok = toNullableInt(u.get("totalTokens"));
             tokensComplete = Boolean.TRUE.equals(u.get("tokensComplete"));
         }
+        String finish = String.valueOf(rawResp.get("finishReason"));
+        if (!Set.of("stop","length","content_filter","tool_calls").contains(finish)) finish = "unknown";
+        if (org.slf4j.LoggerFactory.getLogger(PlanRangeGenerationService.class).isDebugEnabled()) {
+            org.slf4j.LoggerFactory.getLogger(PlanRangeGenerationService.class).debug(
+                    "stage=provider_response scope=workout days={} finish={} retries={} responseBytes={} elapsedMs={}",
+                    period.totalDays(), finish, retries, new tools.jackson.databind.ObjectMapper().writeValueAsBytes(rawResp).length, elapsedMs(t0));
+        }
         if (budget != null) {
             budget.recordModelUsage(modelCalls, 0, 0, 0, attempts, retries, inTok, outTok, totTok);
             budget.addStep(new WorkflowStepMetric(
@@ -310,7 +334,7 @@ public class PlanRangeGenerationService {
             return new GenerationOutcome(
                     "PROVIDER_ERROR",
                     errCode != null ? errCode : "WF_PROVIDER_ERROR",
-                    str(rawResp.get("errorMessage")) != null ? str(rawResp.get("errorMessage")) : "Generator error",
+                    "Chưa tạo được giáo án. Bạn có thể thử lại.",
                     providerSource, model, promptVersion,
                     Map.of(), null, List.of(), List.of(), List.of(), List.of(), List.of(),
                     modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete, null
@@ -329,6 +353,26 @@ public class PlanRangeGenerationService {
                 promptVersion,
                 modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete
         );
+    }
+
+    CandidateTarget editCandidate(WorkflowRangeContextEnvelope envelope, String name) {
+        if (name.isBlank() || name.length()>90) return null;
+        var catalog=exerciseCatalogProvider.getIfAvailable();
+        if (catalog==null) return null;
+        var page=catalog.search(new ExerciseCatalogQuery(name,null,null,null,null,null,null,0,MAX_SEARCH_ITEMS));
+        // Never assume a unique match when additional catalog pages were not inspected.
+        if (page.totalItems() > page.items().size() || page.totalPages() > 1) return null;
+        CandidateTarget found=null;
+        for (var item:page.items()) {
+            var detail=catalog.getDetail(item.id());
+            if (!detail.name().equalsIgnoreCase(name)) continue;
+            for (var v:detail.variations()) {
+                if (!compatibleCandidate(envelope,detail,v)) continue;
+                if (found!=null) return null;
+                found=new CandidateTarget("",detail.id(),v.id(),detail.name(),v.name());
+            }
+        }
+        return found;
     }
 
     private void projectCandidates(
@@ -498,13 +542,16 @@ public class PlanRangeGenerationService {
             Integer inTok, Integer outTok, Integer totTok, boolean tokensComplete
     ) {
         if (containsForbiddenKeys(rawResp)) {
-            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+            return invalid("AUTHORITY", envelope.requestedPeriod().totalDays(), -1,
                     "Generated output contains forbidden authority/decision keys.");
         }
 
         Object rawDaysObj = rawResp.get("days");
         if (!(rawDaysObj instanceof List<?> rawDays) || rawDays.isEmpty()) {
-            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+            String reason = rawDaysObj == null ? "DAYS_MISSING"
+                    : rawDaysObj instanceof List<?> ? "DAYS_EMPTY" : "DAYS_TYPE";
+            return invalid(reason, envelope.requestedPeriod().totalDays(),
+                    rawDaysObj instanceof List<?> list ? list.size() : -1,
                     "Generated output must contain non-empty days list.");
         }
 
@@ -515,7 +562,7 @@ public class PlanRangeGenerationService {
             expectedDates.add(d);
         }
         if (rawDays.size() != expectedDates.size()) {
-            return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+            return invalid("DAYS_COUNT_MISMATCH", envelope.requestedPeriod().totalDays(), rawDays.size(),
                     "Generated days count (" + rawDays.size() + ") does not match requested range (" + expectedDates.size() + ").");
         }
 
@@ -525,7 +572,7 @@ public class PlanRangeGenerationService {
 
         for (Object dayObj : rawDays) {
             if (!(dayObj instanceof Map<?, ?> dayMap)) {
-                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                return invalid("DAY_TYPE", envelope.requestedPeriod().totalDays(), rawDays.size(),
                         "Each day entry must be an object.");
             }
             String dateStr = str(dayMap.get("date"));
@@ -536,25 +583,31 @@ public class PlanRangeGenerationService {
                 parsedDate = null;
             }
             if (parsedDate == null || !expectedDates.contains(parsedDate) || materializedDays.containsKey(dateStr)) {
-                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                String reason = parsedDate == null ? "DATE_INVALID"
+                        : !expectedDates.contains(parsedDate) ? "DATE_OUTSIDE" : "DATE_DUPLICATE";
+                return invalid(reason, envelope.requestedPeriod().totalDays(), rawDays.size(),
                         "Invalid, duplicate, or out-of-range day date: " + dateStr);
             }
 
+            if (!parsedDate.equals(start.plusDays(materializedDays.size())))
+                return invalid("DATE_ORDER",expectedDates.size(),rawDays.size(),"Thứ tự ngày không hợp lệ.");
+            if (!(dayMap.get("isRestDay") instanceof Boolean) || !(dayMap.get("exercises") instanceof List<?>))
+                return invalid("INVALID_SCHEMA",expectedDates.size(),rawDays.size(),"Thiếu dữ liệu buổi tập.");
             boolean isRestDay = Boolean.TRUE.equals(dayMap.get("isRestDay"));
             List<?> rawExercises = dayMap.get("exercises") instanceof List<?> list ? list : List.of();
             if (isRestDay && !rawExercises.isEmpty()) {
-                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                return invalid("REST_EXERCISES", envelope.requestedPeriod().totalDays(), rawDays.size(),
                         "Rest day must not contain exercises: " + dateStr);
             }
             if (!isRestDay && rawExercises.isEmpty()) {
-                return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                return invalid("TRAINING_EMPTY", envelope.requestedPeriod().totalDays(), rawDays.size(),
                         "Workout day must contain at least one exercise: " + dateStr);
             }
 
             List<Map<String, Object>> matExercises = new ArrayList<>();
             for (Object exObj : rawExercises) {
                 if (!(exObj instanceof Map<?, ?> exMap)) {
-                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    return invalid("EXERCISE_TYPE", envelope.requestedPeriod().totalDays(), rawDays.size(),
                             "Exercise entry must be an object.");
                 }
                 int sets = toInt(exMap.get("sets"), -1);
@@ -563,7 +616,7 @@ public class PlanRangeGenerationService {
                 String kind = str(exMap.get("kind")) != null ? str(exMap.get("kind")) : "REPS";
                 if (sets < 1 || sets > 20 || count < 1 || count > 3600 || rest < 0 || rest > 600
                         || (!"REPS".equals(kind) && !"DURATION".equals(kind))) {
-                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    return invalid("PARAMETERS", envelope.requestedPeriod().totalDays(), rawDays.size(),
                             "Invalid exercise sets/count/rest parameters on " + dateStr);
                 }
 
@@ -573,7 +626,7 @@ public class PlanRangeGenerationService {
                 if (candKey != null && !candKey.isBlank()) {
                     CandidateTarget target = candidateMap.get(candKey);
                     if (target == null) {
-                        return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        return invalid("UNKNOWN_CANDIDATE", envelope.requestedPeriod().totalDays(), rawDays.size(),
                                 "Unknown candidateKey returned by generator: " + candKey);
                     }
                     usedCandidateKeys.add(candKey);
@@ -586,7 +639,7 @@ public class PlanRangeGenerationService {
                     boolean confirmed = confirmedCustomNames.stream()
                             .anyMatch(c -> c.equalsIgnoreCase(customName.trim()));
                     if (!confirmed) {
-                        return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                        return invalid("UNCONFIRMED_CUSTOM", envelope.requestedPeriod().totalDays(), rawDays.size(),
                                 "Unconfirmed CUSTOM exercise returned by generator: " + customName);
                     }
                     usedCustomNamesLower.add(customName.trim().toLowerCase(Locale.ROOT));
@@ -595,16 +648,20 @@ public class PlanRangeGenerationService {
                     matEx.put("catalogVariationId", null);
                     matEx.put("displayName", customName.trim());
                 } else {
-                    return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID",
+                    return invalid("REFERENCE_MISSING", envelope.requestedPeriod().totalDays(), rawDays.size(),
                             "Exercise must reference a valid candidateKey or confirmed CUSTOM name.");
                 }
                 int seq = toInt(exMap.get("sequenceNumber"), matExercises.size() + 1);
                 matEx.put("itemId", str(exMap.get("itemId")) != null ? str(exMap.get("itemId")) : ("wf21-" + dateStr + "-" + seq));
+                // The range generator contract describes one workout per day.
+                matEx.put("sessionId","range-"+dateStr);
                 matEx.put("sequenceNumber", seq);
                 matEx.put("sets", sets);
                 matEx.put("kind", kind);
                 matEx.put("count", count);
                 matEx.put("restSeconds", rest);
+                if (exMap.get("time")!=null && !PlanGenerationGuard.validTime(exMap.get("time")))
+                    return invalid("WORKOUT_TIME_INVALID",expectedDates.size(),rawDays.size(),"Giờ tập không hợp lệ.");
                 String exTime = str(exMap.get("time"));
                 if (exTime != null && exTime.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) {
                     matEx.put("time", exTime);
@@ -634,7 +691,13 @@ public class PlanRangeGenerationService {
             materializedDays.put(dateStr, matDay);
         }
 
-        List<String> limitations = toStringList(rawResp.get("limitations"));
+        List<String> limitations = new ArrayList<>(toStringList(rawResp.get("limitations")));
+        if (envelope.trainingContinuity() != null
+                && "PROLONGED_INACTIVITY".equals(envelope.trainingContinuity().continuityState())) {
+            // Server-owned guidance belongs to the proposal and survives revision validation.
+            String guidance = "Sau thời gian gián đoạn, hãy tập làm quen lại, không dùng ngay mức tạ cũ.";
+            if (!limitations.contains(guidance)) limitations.addFirst(guidance);
+        }
         List<String> missingData = toStringList(rawResp.get("missingData"));
         List<String> assumptions = toStringList(rawResp.get("assumptions"));
         String summary = str(rawResp.get("summary"));
@@ -758,5 +821,13 @@ public class PlanRangeGenerationService {
 
     private static long elapsedMs(long startNanos) {
         return Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
+    }
+
+    private static GenerationOutcome invalid(String reason, int expected, int actual, String message) {
+        // Never log the raw message: it can include provider-supplied names or keys.
+        org.slf4j.LoggerFactory.getLogger(PlanRangeGenerationService.class).warn(
+                "stage=OUTPUT_VALIDATION reason={} expectedDays={} actualDays={} error=WF_GENERATOR_OUTPUT_INVALID",
+                reason, expected, actual);
+        return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID", message);
     }
 }

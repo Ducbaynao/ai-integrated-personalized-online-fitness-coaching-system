@@ -20,5 +20,7 @@ public class MonthlyPlannerController {
     @PutMapping("/calendars") public Calendars saveCalendars(@AuthenticationPrincipal Jwt jwt, @RequestBody SaveCalendars input) { return service.saveCalendars(actor(jwt), input); }
     @GetMapping("/active-selection") public ActiveSelection activeSelection(@AuthenticationPrincipal Jwt jwt) { return service.activeSelection(actor(jwt)); }
     @PostMapping("/templates/{id}/apply") public Month apply(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody Apply input) { return service.apply(actor(jwt),id,input); }
+    @PostMapping("/templates/{id}/apply-range") public Month applyRange(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody Apply input) { return service.applyRange(actor(jwt),id,input); }
+    @PostMapping("/nutrition/{id}/apply") public Month applyNutrition(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody Apply input) { return service.applyNutrition(actor(jwt),id,input); }
     private static UUID actor(Jwt jwt) { return UUID.fromString(jwt.getSubject()); }
 }

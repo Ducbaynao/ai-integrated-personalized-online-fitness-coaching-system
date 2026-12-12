@@ -1,0 +1,4131 @@
+{
+  "sha256": "8ebff95618c30f23119f15c1ed767b4836f743aa19c6f9c834272f67cf992a1f",
+  "runs": {
+    "first": {
+      "passed": 11,
+      "cases": [
+        {
+          "providerCalls": 1,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 19h",
+              "Chuyển nó sang 20h15"
+            ],
+            "expected": "20:15"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 1,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Dời buổi thứ hai sang 8h",
+              "Thôi chuyển nó sang 9h đi"
+            ],
+            "expected": "09:00"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 3 thành gà",
+              "Thêm 50g nữa"
+            ],
+            "expected": "150"
+          },
+          "revisionDelta": 1,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": false,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 1 thành cá",
+              "Thêm 20g nữa"
+            ],
+            "expected": "120"
+          },
+          "revisionDelta": 1,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": false,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Hoàn tác thao tác vừa rồi"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 1,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi thứ hai sang 16h",
+              "Đổi lại như cũ"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 1,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 2 thành bơ",
+              "Giữ lại món cũ đi"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 1,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": false,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Giảm bài đó xuống 2 hiệp"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 1,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào cuối buổi thứ hai"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi đầu"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi đầu bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi thứ hai bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm một bài bất kỳ vào buổi đầu"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Bench Press vào buổi thứ ba"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat bằng Row"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi thứ hai",
+              "Bỏ bài cuối cùng"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 80g táo vào bữa sáng ngày thứ ba"
+            ],
+            "expected": "táo"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 120g đậu vào bữa sáng ngày 2"
+            ],
+            "expected": "đậu"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 25g hạt vào bữa sáng ngày 1",
+              "Bỏ hạt khỏi bữa sáng ngày 1"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 50g cá vào bữa sáng ngày 3",
+              "Xóa món cuối cùng trong bữa sáng ngày 3"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi Rice ngày thứ hai thành trứng"
+            ],
+            "expected": "trứng"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thay Rice ngày thứ ba bằng bí đỏ"
+            ],
+            "expected": "bí đỏ"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng"
+            ],
+            "expected": "trứng"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Bỏ Rice khỏi bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 5"
+            ],
+            "expected": "move5"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Dời buổi thứ hai sang ngày thứ sáu"
+            ],
+            "expected": "move6"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ ba sang ngày 7"
+            ],
+            "expected": "move7"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 2"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 9"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ hai sang ngày 4 lúc 17h"
+            ],
+            "expected": "17:00"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Đừng chuyển buổi đầu sang 10h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không thêm Row vào buổi thứ hai"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Tôi không muốn bỏ bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không xóa Rice khỏi bữa sáng ngày 1"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không phải buổi đầu, chuyển buổi thứ hai sang 16h"
+            ],
+            "expected": "16:00"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Đổi bữa sáng sang 8h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thay Rice bằng cá"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển buổi đầu sang 12h45"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true
+        },
+        {
+          "providerCalls": 0,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thêm 50g nữa"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        },
+        {
+          "providerCalls": 1,
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển nó sang 10h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": false
+        }
+      ]
+    },
+    "next": {
+      "passed": 39,
+      "cases": [
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 19h",
+              "Chuyển nó sang 20h15"
+            ],
+            "expected": "20:15"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Dời buổi thứ hai sang 8h",
+              "Thôi chuyển nó sang 9h đi"
+            ],
+            "expected": "09:00"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 3 thành gà",
+              "Thêm 50g nữa"
+            ],
+            "expected": "150"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 1 thành cá",
+              "Thêm 20g nữa"
+            ],
+            "expected": "120"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Hoàn tác thao tác vừa rồi"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi thứ hai sang 16h",
+              "Đổi lại như cũ"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 2 thành bơ",
+              "Giữ lại món cũ đi"
+            ],
+            "expected": "undo"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Giảm bài đó xuống 2 hiệp"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 1,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": false,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào cuối buổi thứ hai"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi đầu"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi đầu bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi thứ hai bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm một bài bất kỳ vào buổi đầu"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Bench Press vào buổi thứ ba"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat bằng Row"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi thứ hai",
+              "Bỏ bài cuối cùng"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 80g táo vào bữa sáng ngày thứ ba"
+            ],
+            "expected": "táo"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 120g đậu vào bữa sáng ngày 2"
+            ],
+            "expected": "đậu"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 25g hạt vào bữa sáng ngày 1",
+              "Bỏ hạt khỏi bữa sáng ngày 1"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 50g cá vào bữa sáng ngày 3",
+              "Xóa món cuối cùng trong bữa sáng ngày 3"
+            ],
+            "expected": "removed"
+          },
+          "revisionDelta": 2,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi Rice ngày thứ hai thành trứng"
+            ],
+            "expected": "trứng"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thay Rice ngày thứ ba bằng bí đỏ"
+            ],
+            "expected": "bí đỏ"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng"
+            ],
+            "expected": "trứng"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": false,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Bỏ Rice khỏi bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 5"
+            ],
+            "expected": "move5"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Dời buổi thứ hai sang ngày thứ sáu"
+            ],
+            "expected": "move6"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ ba sang ngày 7"
+            ],
+            "expected": "move7"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 2"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 9"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ hai sang ngày 4 lúc 17h"
+            ],
+            "expected": "17:00"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Đừng chuyển buổi đầu sang 10h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không thêm Row vào buổi thứ hai"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Tôi không muốn bỏ bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không xóa Rice khỏi bữa sáng ngày 1"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": false,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không phải buổi đầu, chuyển buổi thứ hai sang 16h"
+            ],
+            "expected": "16:00"
+          },
+          "revisionDelta": 1,
+          "reason": "NONE",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": false,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Đổi bữa sáng sang 8h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thay Rice bằng cá"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển buổi đầu sang 12h45"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thêm 50g nữa"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        },
+        {
+          "draftCount": 1,
+          "workoutUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển nó sang 10h"
+            ],
+            "expected": "?"
+          },
+          "revisionDelta": 0,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "foodUnchanged": true,
+          "pass": true,
+          "clarification": true,
+          "providerCalls": 0
+        }
+      ]
+    },
+    "pre-release-last": {
+      "passed": 39,
+      "cases": [
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 19h",
+              "Chuyển nó sang 20h15"
+            ],
+            "expected": "20:15"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Dời buổi thứ hai sang 8h",
+              "Thôi chuyển nó sang 9h đi"
+            ],
+            "expected": "09:00"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 3 thành gà",
+              "Thêm 50g nữa"
+            ],
+            "expected": "150"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 1 thành cá",
+              "Thêm 20g nữa"
+            ],
+            "expected": "120"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Hoàn tác thao tác vừa rồi"
+            ],
+            "expected": "undo"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi thứ hai sang 16h",
+              "Đổi lại như cũ"
+            ],
+            "expected": "undo"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 2 thành bơ",
+              "Giữ lại món cũ đi"
+            ],
+            "expected": "undo"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Giảm bài đó xuống 2 hiệp"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào cuối buổi thứ hai"
+            ],
+            "expected": "Row"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi đầu"
+            ],
+            "expected": "Row"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi đầu bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi thứ hai bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm một bài bất kỳ vào buổi đầu"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Bench Press vào buổi thứ ba"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat bằng Row"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi thứ hai",
+              "Bỏ bài cuối cùng"
+            ],
+            "expected": "removed"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 80g táo vào bữa sáng ngày thứ ba"
+            ],
+            "expected": "táo"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 120g đậu vào bữa sáng ngày 2"
+            ],
+            "expected": "đậu"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 25g hạt vào bữa sáng ngày 1",
+              "Bỏ hạt khỏi bữa sáng ngày 1"
+            ],
+            "expected": "removed"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 50g cá vào bữa sáng ngày 3",
+              "Xóa món cuối cùng trong bữa sáng ngày 3"
+            ],
+            "expected": "removed"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 2,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi Rice ngày thứ hai thành trứng"
+            ],
+            "expected": "trứng"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thay Rice ngày thứ ba bằng bí đỏ"
+            ],
+            "expected": "bí đỏ"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng"
+            ],
+            "expected": "trứng"
+          },
+          "foodUnchanged": false,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Bỏ Rice khỏi bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 5"
+            ],
+            "expected": "move5"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Dời buổi thứ hai sang ngày thứ sáu"
+            ],
+            "expected": "move6"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ ba sang ngày 7"
+            ],
+            "expected": "move7"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 2"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 9"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ hai sang ngày 4 lúc 17h"
+            ],
+            "expected": "17:00"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Đừng chuyển buổi đầu sang 10h"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không thêm Row vào buổi thứ hai"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Tôi không muốn bỏ bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không xóa Rice khỏi bữa sáng ngày 1"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": false,
+          "reason": "NONE",
+          "lastUnchanged": false,
+          "pass": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không phải buổi đầu, chuyển buổi thứ hai sang 16h"
+            ],
+            "expected": "16:00"
+          },
+          "foodUnchanged": true,
+          "clarification": false,
+          "revisionDelta": 1,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Đổi bữa sáng sang 8h"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thay Rice bằng cá"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển buổi đầu sang 12h45"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thêm 50g nữa"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        },
+        {
+          "providerCalls": 0,
+          "workoutUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "lastUnchanged": true,
+          "pass": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển nó sang 10h"
+            ],
+            "expected": "?"
+          },
+          "foodUnchanged": true,
+          "clarification": true,
+          "revisionDelta": 0,
+          "draftCount": 1
+        }
+      ]
+    },
+    "last": {
+      "passed": 39,
+      "cases": [
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 19h",
+              "Chuyển nó sang 20h15"
+            ],
+            "expected": "20:15"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Dời buổi thứ hai sang 8h",
+              "Thôi chuyển nó sang 9h đi"
+            ],
+            "expected": "09:00"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 3 thành gà",
+              "Thêm 50g nữa"
+            ],
+            "expected": "150"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 1 thành cá",
+              "Thêm 20g nữa"
+            ],
+            "expected": "120"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Hoàn tác thao tác vừa rồi"
+            ],
+            "expected": "undo"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi thứ hai sang 16h",
+              "Đổi lại như cũ"
+            ],
+            "expected": "undo"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Đổi Rice ngày 2 thành bơ",
+              "Giữ lại món cũ đi"
+            ],
+            "expected": "undo"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 1,
+            "turns": [
+              "Chuyển buổi đầu sang 17h",
+              "Giảm bài đó xuống 2 hiệp"
+            ],
+            "expected": "?"
+          },
+          "pass": false,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào cuối buổi thứ hai"
+            ],
+            "expected": "Row"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi đầu"
+            ],
+            "expected": "Row"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi đầu bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat ở buổi thứ hai bằng Row"
+            ],
+            "expected": "Row"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm một bài bất kỳ vào buổi đầu"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Bench Press vào buổi thứ ba"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thay Goblet Squat bằng Row"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 2,
+            "turns": [
+              "Thêm Row vào buổi thứ hai",
+              "Bỏ bài cuối cùng"
+            ],
+            "expected": "removed"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 80g táo vào bữa sáng ngày thứ ba"
+            ],
+            "expected": "táo"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 120g đậu vào bữa sáng ngày 2"
+            ],
+            "expected": "đậu"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 25g hạt vào bữa sáng ngày 1",
+              "Bỏ hạt khỏi bữa sáng ngày 1"
+            ],
+            "expected": "removed"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 2,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thêm 50g cá vào bữa sáng ngày 3",
+              "Xóa món cuối cùng trong bữa sáng ngày 3"
+            ],
+            "expected": "removed"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi Rice ngày thứ hai thành trứng"
+            ],
+            "expected": "trứng"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Thay Rice ngày thứ ba bằng bí đỏ"
+            ],
+            "expected": "bí đỏ"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": false,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng"
+            ],
+            "expected": "trứng"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 3,
+            "turns": [
+              "Bỏ Rice khỏi bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 5"
+            ],
+            "expected": "move5"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Dời buổi thứ hai sang ngày thứ sáu"
+            ],
+            "expected": "move6"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ ba sang ngày 7"
+            ],
+            "expected": "move7"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 2"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi đầu sang ngày 9"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 4,
+            "turns": [
+              "Chuyển buổi thứ hai sang ngày 4 lúc 17h"
+            ],
+            "expected": "17:00"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Đừng chuyển buổi đầu sang 10h"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không thêm Row vào buổi thứ hai"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Tôi không muốn bỏ bữa sáng ngày 3"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không xóa Rice khỏi bữa sáng ngày 1"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 1,
+          "clarification": false,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 5,
+            "turns": [
+              "Không phải buổi đầu, chuyển buổi thứ hai sang 16h"
+            ],
+            "expected": "16:00"
+          },
+          "pass": true,
+          "lastUnchanged": false,
+          "reason": "NONE",
+          "workoutUnchanged": false,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Đổi bữa sáng sang 8h"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thay Rice bằng cá"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển buổi đầu sang 12h45"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Thêm 50g nữa"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        },
+        {
+          "revisionDelta": 0,
+          "clarification": true,
+          "foodUnchanged": true,
+          "sample": {
+            "group": 6,
+            "turns": [
+              "Chuyển nó sang 10h"
+            ],
+            "expected": "?"
+          },
+          "pass": true,
+          "lastUnchanged": true,
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "workoutUnchanged": true,
+          "providerCalls": 0,
+          "draftCount": 1
+        }
+      ]
+    }
+  },
+  "longConversations": {
+    "sha256": "6eae50bf911f925548e83b5febdaad45a39b28df3265f6c3993da1298006b76d",
+    "cases": [
+      [
+        [
+          "Chuyển buổi đầu sang 17h",
+          "w1",
+          "17:00"
+        ],
+        [
+          "Chuyển nó sang 19h15",
+          "w1",
+          "19:15"
+        ],
+        [
+          "Đổi Rice ngày 3 thành gà",
+          "m3",
+          "gà"
+        ],
+        [
+          "Thêm 50g nữa",
+          "m3",
+          "quantity=150"
+        ],
+        [
+          "Chuyển buổi thứ hai sang 7h",
+          "w2",
+          "07:00"
+        ],
+        [
+          "Thêm 90g táo vào bữa sáng ngày 1",
+          "m1",
+          "táo"
+        ],
+        [
+          "Đổi bữa sáng ngày 1 sang 8h",
+          "m1",
+          "08:00"
+        ],
+        [
+          "Hoàn tác thao tác vừa rồi",
+          "m1",
+          "12:45"
+        ]
+      ],
+      [
+        [
+          "Thêm Row vào cuối buổi thứ hai",
+          "w2",
+          "Row"
+        ],
+        [
+          "Mỗi hiệp 12 lần",
+          "w2",
+          "count=12"
+        ],
+        [
+          "Nghỉ giữa hiệp 45 giây",
+          "w2",
+          "restSeconds=45"
+        ],
+        [
+          "Chuyển buổi thứ hai sang 9h",
+          "w2",
+          "09:00"
+        ],
+        [
+          "Thêm 20g hạt vào bữa sáng ngày 2",
+          "m2",
+          "hạt"
+        ],
+        [
+          "Thêm 50g nữa",
+          "m2",
+          "quantity=70"
+        ],
+        [
+          "Bỏ hạt khỏi bữa sáng ngày 2",
+          "m2",
+          "!hạt"
+        ],
+        [
+          "Chuyển buổi đầu sang ngày 5",
+          "w15",
+          "Goblet Squat"
+        ]
+      ],
+      [
+        [
+          "Chuyển buổi đầu sang ngày 5",
+          "w15",
+          "Goblet Squat"
+        ],
+        [
+          "Chuyển buổi đầu sang 6h",
+          "w2",
+          "06:00"
+        ],
+        [
+          "Chuyển nó sang 7h",
+          "w2",
+          "07:00"
+        ],
+        [
+          "Đổi Rice ngày 5 thành cá",
+          "m5",
+          "cá"
+        ],
+        [
+          "Thêm 30g nữa",
+          "m5",
+          "quantity=130"
+        ],
+        [
+          "Đổi bữa sáng ngày 5 sang 8h",
+          "m5",
+          "08:00"
+        ],
+        [
+          "Thay Goblet Squat ở buổi thứ hai bằng Row",
+          "w3",
+          "Row"
+        ],
+        [
+          "Hoàn tác thao tác vừa rồi",
+          "w3",
+          "Goblet Squat"
+        ]
+      ],
+      [
+        [
+          "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng",
+          "m1",
+          "trứng"
+        ],
+        [
+          "Thêm 80g táo vào bữa sáng ngày 1",
+          "m1",
+          "táo"
+        ],
+        [
+          "Thêm 20g nữa",
+          "m1",
+          "quantity=100"
+        ],
+        [
+          "Xóa món cuối cùng trong bữa sáng ngày 1",
+          "m1",
+          "!táo"
+        ],
+        [
+          "Chuyển buổi đầu sang 14h",
+          "w1",
+          "14:00"
+        ],
+        [
+          "Chuyển buổi đầu sang 12h45",
+          "?",
+          ""
+        ],
+        [
+          "Chuyển buổi thứ hai sang 16h",
+          "w2",
+          "16:00"
+        ],
+        [
+          "Đổi lại như cũ",
+          "w2",
+          "!16:00"
+        ]
+      ],
+      [
+        [
+          "Đừng chuyển buổi đầu sang 10h",
+          "?",
+          ""
+        ],
+        [
+          "Chuyển buổi thứ hai sang ngày 4 lúc 17h",
+          "w24",
+          "17:00"
+        ],
+        [
+          "Đổi Rice ngày 2 thành bơ",
+          "m2",
+          "bơ"
+        ],
+        [
+          "Giữ lại món cũ đi",
+          "m2",
+          "Rice"
+        ],
+        [
+          "Thêm Row vào buổi đầu",
+          "w1",
+          "Row"
+        ],
+        [
+          "Bỏ bài cuối cùng",
+          "w1",
+          "!Row"
+        ],
+        [
+          "Chuyển buổi đầu sang ngày 9",
+          "?",
+          ""
+        ],
+        [
+          "Đổi bữa sáng ngày 4 sang 9h",
+          "m4",
+          "09:00"
+        ]
+      ]
+    ],
+    "runs": {
+      "long": {
+        "passed": 40,
+        "steps": [
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "w1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 1,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "w1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 2,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "m3"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 3,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "m3"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 4,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 5,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 6,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 7,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 1,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 8,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 1,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 2,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 3,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 4,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "m2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 5,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "m2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 6,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "m2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 7,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 2,
+            "draftCount": 1,
+            "changed": [
+              "w1",
+              "w5"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 8,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "w1",
+              "w5"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 1,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 2,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 3,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "m5"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 4,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "m5"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 5,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "m5"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 6,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "w3"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 7,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 3,
+            "draftCount": 1,
+            "changed": [
+              "w3"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 8,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 1,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 2,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 3,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "m1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 4,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "w1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 5,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [],
+            "providerCalls": 0,
+            "clarification": true,
+            "turn": 6,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 0
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 7,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 4,
+            "draftCount": 1,
+            "changed": [
+              "w2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 8,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [],
+            "providerCalls": 0,
+            "clarification": true,
+            "turn": 1,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 0
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "w2",
+              "w4"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 2,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "m2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 3,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "m2"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 4,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "w1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 5,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "w1"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 6,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [],
+            "providerCalls": 0,
+            "clarification": true,
+            "turn": 7,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 0
+          },
+          {
+            "chain": 5,
+            "draftCount": 1,
+            "changed": [
+              "m4"
+            ],
+            "providerCalls": 0,
+            "clarification": false,
+            "turn": 8,
+            "pass": true,
+            "targetValue": true,
+            "revisionDelta": 1
+          }
+        ]
+      },
+      "extended": {
+        "passed": 40,
+        "steps": [
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 1,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 2,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 3,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m3"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 4,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m3"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 5,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 6,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 7,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 1,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 8,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 1,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 2,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 3,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 4,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 5,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 6,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 7,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 2,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 8,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1",
+              "w5"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 1,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1",
+              "w5"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 2,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 3,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 4,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m5"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 5,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m5"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 6,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m5"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 7,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w3"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 3,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 8,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w3"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 1,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 2,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 3,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 4,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 5,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 0,
+            "targetValue": true,
+            "pass": true,
+            "turn": 6,
+            "clarification": true,
+            "providerCalls": 0,
+            "changed": []
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 7,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 4,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 8,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 0,
+            "targetValue": true,
+            "pass": true,
+            "turn": 1,
+            "clarification": true,
+            "providerCalls": 0,
+            "changed": []
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 2,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w2",
+              "w4"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 3,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 4,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m2"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 5,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 6,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "w1"
+            ]
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 0,
+            "targetValue": true,
+            "pass": true,
+            "turn": 7,
+            "clarification": true,
+            "providerCalls": 0,
+            "changed": []
+          },
+          {
+            "draftCount": 1,
+            "chain": 5,
+            "revisionDelta": 1,
+            "targetValue": true,
+            "pass": true,
+            "turn": 8,
+            "clarification": false,
+            "providerCalls": 0,
+            "changed": [
+              "m4"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Spring services + PostgreSQL. Simulated generation. first and long are first complete runs on distinct frozen sets. Item 8 retains original scoring."
+}
