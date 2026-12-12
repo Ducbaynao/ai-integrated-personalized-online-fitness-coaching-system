@@ -7,7 +7,34 @@ Owner QA checkout stays on main; its four untracked launcher/readme files are un
 This is a scoped B08/SOCIAL/shared-template correction, not an F06, catalog42 or coach-history extension.
 PR223 was used as reference for selected chat changes, not merged/cherry-picked.
 
-## Owner requirements and implementation
+## Follow-up after Chrome QA of 049f7900
+
+Owner trace v1 showed 30 → 0 → 30 rows in one component/document with 240 failed receipt writes. On the demo DB the thread has 60 messages, 30 per author, and zero recipient receipt rows. ChatService.acknowledge checks a visible non-sender participant and updates an existing recipient row. No matching row means 404. An ended period by itself does not prohibit a student receipt. A former coach loses read access. No rows were backfilled or permissions changed.
+
+The page now projects receiptAllowed in its existing join. Missing/false means no action. DELIVERED runs once per eligible ID per mounted session, one in flight and at least 750 ms between completion and the next start. READ remains explicit. A denied write suppresses further actions on that ID without evicting the reader. Realtime hints are coalesced over 1.5 s and polling remains at 15 s. A denied detail or message read drops the private subtree, draft and zero-retention queries. Retry opens a fresh read. Component tests cover 403/404/503 writes, full pages and actual denied reads.
+
+PostgreSQL 18 + pgvector test containers, unchanged budgets, same ChatAndAiHistoryOptimizationIntegrationTest:
+
+| SQL statements | main 17e612c4 | before fix | corrected |
+| --- | ---: | ---: | ---: |
+| SOCIAL inbox, 20 threads | 10 | 13 | 10 |
+| SOCIAL history, 30 messages | 8 | stopped at inbox assertion | 8 |
+| Coaching inbox | 17 | 20 | 20 |
+
+TrainerEligibilityService.canCoachAll adds three batched reads for account status, active role and trainer profile. SOCIAL now collects member IDs, latest text and unread counts against one bounded page. Only names are requested for message senders. The benchmark checks the continuation page of five, uniqueness and capability presence. All 38 tests in the benchmark, ChatNotification, ChatContent and ChatUpdatesSocket suites passed. The first repackage hit a Windows lock on the old JAR. Stopping the PR-only API and rebuilding resolved it.
+
+HTTP on the rebuilt API and active demo DB verified LAN and loopback readiness, both CORS origins, login with Web origin, 30+30 distinct messages with zero receiptAllowed, 15 friends including five eligible coaches and three unchanged saved templates. Both legacy previews and the dated preview match stored days. Dec 12 has no measurements. Dec 9 and Nov 26 each have three valid readings and selecting two returns two sections. No live send, receipt write, apply, seed, revoke or coaching transition. Mutating tests used isolated fixtures.
+
+### Presentation and time review
+
+- Changed TemplateSharePicker, SharedTemplateCalendar, SharedSnapshotView, PlannerLibrary and DatedRangeCalendar. One structured range ends on the inclusive day, e.g. 28/12/2026 – 03/01/2027. The title is preserved. Date-only views omit raw zones, repeated instructions and the redundant direct destination. Groups keep the destination. Nutrition IDs stay separate.
+- ChatSharePicker uses a calendar and app-local day. Queries are scoped by day, zone, session and thread. Up to 16 valid, distinct IDs can be explicitly selected. SharedMeasurements renders the frozen v2 lines with local time and recorded offset. No live measurements are fetched to reopen a snapshot.
+- Keep execution context on ChatScreens linked workouts/appointments, HomeScheduleTimeline, StudentDailyDiaryHome non-default zone, monthlyPlanner apply confirmation, coach proposals/rescheduling, workout recurrence, schedule/change proposals, nutrition entry, PushSettings and Attention confirmations. WorkoutHistoryScreen and WorkoutExecutionScreen retain explicit unknown-zone UTC via scheduleDisplay. No global formatter or DST change.
+- Separate follow-up candidates include InbodyDraftReviewSheet input (around line 856), WorkflowDraftPreviewSheet hints and calculation context (1381, 1481, 1772), and AttentionReviewScreen cycle labels (195). Preserve source validation and confirmed zones when revisiting these flows.
+
+Browser evidence is version-specific. The previous Chrome tab identified itself as v1. Home was inspected at innerWidth 390. Browser access then disconnected. The automated Metro command was blocked by approval review. Verify trace **chat-main-20261212-v2** before repeating the acceptance matrix below. No responsive or physical-device acceptance inferred from the automated checks. See the PR for the latest CI and runtime evidence.
+
+## Prior implementation and evidence at 049f7900
 
 | Requirement | Implementation / verification boundary |
 | --- | --- |
@@ -66,7 +93,9 @@ foreach ($chatQaProperty in $chatQaSettings.PSObject.Properties) {
 }
 $chatQaActive = Get-Content -LiteralPath (Join-Path $chatQaRoot 'report-demo-active.local.json') -Raw | ConvertFrom-Json
 $env:DATABASE_URL = 'jdbc:postgresql://127.0.0.1:15486/' + $chatQaActive.database
+$env:SERVER_ADDRESS = '0.0.0.0'
 $env:SERVER_PORT = '18082'
+$env:CORS_ALLOWED_ORIGINS = 'http://localhost:18083,http://127.0.0.1:18083'
 $env:SPRING_FLYWAY_ENABLED = 'false'
 & 'C:\Users\ADMIN\.jdks\ms-21.0.8\bin\java.exe' -Xms128m -Xmx512m -XX:+UseSerialGC -jar '.\services\backend\target\backend-0.0.1-SNAPSHOT.jar'
 ```
