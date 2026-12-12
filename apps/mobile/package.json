@@ -61,6 +61,9 @@
   },
   "scripts": {
     "start": "expo start",
+    "metro:status": "node scripts/metro-qa.cjs status",
+    "metro:start": "node scripts/metro-qa.cjs start",
+    "metro:stop": "node scripts/metro-qa.cjs stop",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",

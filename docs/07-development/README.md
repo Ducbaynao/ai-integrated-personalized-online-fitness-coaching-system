@@ -3,6 +3,7 @@
 This section explains how to run, understand, plan, change, and verify the monorepo.
 
 - [Development setup](setup.md)
+- [GymStar Metro QA for Web and Expo Go](metro-qa.md)
 - [Mobile Expo SDK 58 upgrade and verification — 03/12/2026](mobile-sdk-58-upgrade-20261203.md)
 - [PR #215 Mobile main adoption handoff — 03/12/2026](pr-215-mobile-main-adoption-20261203.md)
 - [Project structure](project-structure.md)

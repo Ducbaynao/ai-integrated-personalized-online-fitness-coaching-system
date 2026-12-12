@@ -1,5 +1,7 @@
 # GymStar · Tài khoản huấn luyện viên · 12/12/2026
 
+Khi tiếp tục QA, đọc [bàn giao Metro](metro-qa.md). Cặp cổng của phiên này là API 18102 và Metro 18103. Xác minh lại trước khi chạy. Dùng terminal tại `apps/mobile` và kiểm tra bằng `npm run metro:status` trước.
+
 Nhánh dựa trên 184bf98e của PR #225, main 17e612c4. Không thay đổi triển khai Cá nhân hóa, Kho hay mô hình giáo án của Dev A. Không migration, không đổi DTO.
 
 ## Phạm vi và bằng chứng
