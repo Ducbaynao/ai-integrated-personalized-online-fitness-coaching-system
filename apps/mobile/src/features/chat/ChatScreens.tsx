@@ -1,5 +1,6 @@
 import { ConversationHeader, ConversationStatus, ChatAvatar, conversationUi as threadUi } from './ConversationUi';
 import { OlderMessagesStatus } from './OlderMessagesStatus';
+import { useCoachingReceipts } from './useCoachingReceipts';
 import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
@@ -144,7 +145,6 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const [pendingLink, setPendingLink] = useState<SendChatLinkedResource | null>(null);
   const downloading = useRef(false);
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
-  const deliveredOnDevice = useRef(new Set<string>());
   const resolvedThreadRef = useRef(conversationId ?? '');
   useEffect(() => { if (conversationId) resolvedThreadRef.current = conversationId; }, [conversationId]);
   const detail = useQuery({ queryKey: key(actor, role, 'detail', conversationId),
@@ -287,29 +287,20 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       if (isLive()) setDownloadBusy(null);
     }
   };
-  const receipt = useMutation({ mutationFn: ({ id, kind, scope: receiptScope }: { id: string; kind: 'DELIVERED' | 'READ'; scope: typeof scope }) => chatApi.receipt(id, kind, receiptScope),
-    onSuccess: (_result, intent) => { if (intent.scope.shouldContinue()) return cache.invalidateQueries({ queryKey: key(actor, role, 'messages', conversationId) }); },
-  });
-  // Receipt is explicit: opening the screen does not mark messages READ.
+  const receipt = useCoachingReceipts(actor, visibleMessages, scope,
+    !!conversationId && detail.isSuccess && messages.isSuccess);
+  const deniedRead = [detail.error, messages.error].find(error =>
+    error instanceof ApiError && [403, 404].includes(error.status));
+  const concealed = !!deniedRead;
+  if (concealed && lastDeniedRead !== deniedRead) {
+    setLastDeniedRead(deniedRead); setDraft(''); setPending(null); setInfo(false);
+    setShowLinks(false); setPendingLink(null); setAttachment(null); setAttachmentError('');
+  }
   useEffect(() => {
-    if (!actor || detail.isError || messages.isError) return;
-    for (const message of visibleMessages) {
-      if (message.senderId === actor || message.deliveredAt || deliveredOnDevice.current.has(message.id)) continue;
-      deliveredOnDevice.current.add(message.id);
-      void chatApi.receipt(message.id, 'DELIVERED', scope).then(() => {
-        if (!isLive()) return;
-        void cache.invalidateQueries({ queryKey: key(actor, role, 'messages', conversationId) });
-      }).catch(error => {
-        if (!isLive()) return;
-        deliveredOnDevice.current.delete(message.id);
-        if (error instanceof ApiError && [403, 404].includes(error.status))
-          cache.removeQueries({ queryKey: ['chat', actor, role] });
-      });
-    }
-  }, [actor, role, conversationId, visibleMessages, detail.isError, messages.isError, cache, scope, isLive]);
-  const concealed = detail.isError && detail.error instanceof ApiError && [403, 404].includes(detail.error.status);
-  if (concealed && lastDeniedRead !== detail.error) { setLastDeniedRead(detail.error); setDraft(''); setPending(null); setInfo(false); setShowLinks(false); }
-  useEffect(() => { if (concealed) { draftStore?.write({ text: '', pending: null }); cache.removeQueries({ queryKey: ['chat', actor, role], predicate: query => query.queryKey[3] !== 'detail' }); } }, [concealed, actor, role, cache, draftStore]);
+    if (!concealed) return;
+    draftStore?.write({ text: '', pending: null });
+    if (detail.isError) cache.removeQueries({ queryKey: key(actor, role, 'messages', conversationId), exact: true });
+  }, [concealed, detail.isError, actor, role, conversationId, cache, draftStore]);
   const submit = (text = draft.trim()) => {
     if (!isLive() || sending.current || !targetStudent) return;
     const body = pending ?? { body: text, commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
@@ -405,7 +396,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     {conversationId && detail.data && !detail.data.sendAllowed ? <ConversationStatus title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
     {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, message.contentKind && threadUi.contentBubble]} details={<>
       <Text style={threadUi.messageTime}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
-      {message.senderId !== actor && !message.readAt ? <CoachingButton label="Đánh dấu đã đọc" secondary onPress={() => receipt.mutate({ id: message.id, kind: 'READ', scope })} /> : null}
+      {receipt.canRead(message) ? <CoachingButton label="Đánh dấu đã đọc" secondary disabled={receipt.readPending || messages.isError || detail.isError} onPress={() => void receipt.read(message)} /> : null}
     </>}>
       {!message.contentKind ? <Text style={[threadUi.messageBody, message.senderId === actor && { color: theme.textOnPrimary }]}>{message.body}</Text> : null}
       {card(message)}
@@ -446,7 +437,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       </View> : null}
       {richComposer}
     </View> : null}
-  {info && conversationId && detail.data && detailReadable ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
+  {!concealed && info && conversationId && detail.data && detailReadable ? <ConversationDetails target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {

@@ -20,6 +20,7 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
     let heartbeat: ReturnType<typeof setInterval> | null = null;
     let stale: ReturnType<typeof setTimeout> | null = null;
     let connecting = false;
+    let refresh: ReturnType<typeof setTimeout> | null = null;
     let foreground = AppState.currentState !== 'background' && AppState.currentState !== 'inactive'
       && (Platform.OS !== 'web' || typeof document === 'undefined' || document.visibilityState !== 'hidden');
     const clearPresence = () => {
@@ -62,8 +63,12 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
             stale = setTimeout(() => { if (currentLive()) setPresence({ identity, ids: [] }); }, 45000);
           }
           if (signal.type === 'SOCIAL_UPDATED') void cache.invalidateQueries({ queryKey: ['social', actor] });
-          if (signal.type === 'CHAT_UPDATED' && (!conversationId || signal.conversationId === conversationId))
-            void cache.invalidateQueries({ queryKey: ['chat', actor, role] });
+          if (signal.type === 'CHAT_UPDATED' && (!conversationId || signal.conversationId === conversationId) && !refresh) {
+            refresh = setTimeout(() => {
+              refresh = null;
+              if (currentLive()) void cache.invalidateQueries({ queryKey: ['chat', actor, role] }, { cancelRefetch: false });
+            }, 1500);
+          }
         } catch { /* An invalid hint cannot become authoritative data. */ }
       };
       socket.onclose = event => {
@@ -100,6 +105,7 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
     void connect();
     return () => {
       disposed = true;
+      if (refresh) clearTimeout(refresh);
       if (reconnect) clearTimeout(reconnect);
       clearPresence();
       appListener.remove();

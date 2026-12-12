@@ -223,9 +223,10 @@ function SocialConversationSession({ id }: { id: string }) {
   const [lastDeniedRead, setLastDeniedRead] = useState<unknown>(null);
   const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
   const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
-  const threadReadable = !!thread.data && chatReadIsUsable(thread);
-  if (!threadReadable && thread.isError && lastDeniedRead !== thread.error) { setLastDeniedRead(thread.error); setText(''); setInfo(false); }
   const messagesReadable = chatReadIsUsable(messages);
+  const threadReadable = !!thread.data && chatReadIsUsable(thread);
+  const deniedRead = !threadReadable && thread.isError ? thread.error : !messagesReadable && messages.isError ? messages.error : null;
+  if (deniedRead && lastDeniedRead !== deniedRead) { setLastDeniedRead(deniedRead); setText(''); setInfo(false); }
   const rows = useMemo(() => messagesReadable ? [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse() : [], [messages.data, messagesReadable]);
   const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
   const { onLayout, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
@@ -244,7 +245,12 @@ function SocialConversationSession({ id }: { id: string }) {
     if (live()) scrollToBottom(true);
   }, [cache, actor, live, scrollToBottom]);
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
-  useEffect(() => { if (thread.isSuccess && threadReadable && lastIncoming && live()) void api.markRead(id, live).catch(() => {}); }, [lastIncoming, id, live, thread.isSuccess, threadReadable]);
+  const lastMarked = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!thread.isSuccess || !threadReadable || !lastIncoming || !live() || lastMarked.current === lastIncoming) return;
+    lastMarked.current = lastIncoming;
+    void api.markRead(id, live).catch(() => {});
+  }, [lastIncoming, id, live, thread.isSuccess, threadReadable]);
   const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
@@ -288,12 +294,12 @@ function SocialConversationSession({ id }: { id: string }) {
       ) : null}
     </View> : <View style={s.grow} />}
     <ActionNotice action={action} />
-    {thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
+    {messagesReadable && thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
       onInsertEmoji={(value) => setText(old => old + value)}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
         onEmoji={() => undefined} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
       : thread.data ? <Text style={threadUi.emptyText}>Hiện chưa thể gửi tin. Kiểm tra kết nối bạn bè.</Text> : null}
-    {info && thread.data && threadReadable ? <ConversationDetails target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp'} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
+    {messagesReadable && info && thread.data && threadReadable ? <ConversationDetails target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : thread.data.sendAllowed ? 'Bạn bè' : 'Trò chuyện trực tiếp'} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
   </KeyboardAvoidingView></SafeAreaView>;
 }
 function Retry({ label, onPress }: { label: string; onPress: () => void }) { return <ConversationStatus title={label} onRetry={onPress} />; }

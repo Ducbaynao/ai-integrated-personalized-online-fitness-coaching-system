@@ -9602,6 +9602,9 @@ components:
         body: { type: [string, 'null'], description: Null for attachment-only messages. }
         status: { type: string, enum: [SENT, DELIVERED, READ] }
         sentAt: { type: string, format: date-time }
+        receiptAllowed:
+          type: boolean
+          description: On message pages, the viewer is a visible non-sender with an existing recipient receipt. Independent of sendAllowed. Rechecked on write. Absent or false disables receipt actions.
         deliveredAt: { type: [string, 'null'], format: date-time }
         readAt: { type: [string, 'null'], format: date-time }
         attachmentId: { type: [string, 'null'], format: uuid }

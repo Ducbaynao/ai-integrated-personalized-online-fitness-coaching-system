@@ -86,7 +86,7 @@ describe('B08 chat screens', () => {
   it('does not mark a received message READ merely by rendering it', async () => {
     (chatApi.messages as jest.Mock).mockResolvedValue({ items: [{ id: 'message-1', conversationId: 'conversation-1',
       senderId: 'trainer-1', body: 'Xin chào', status: 'SENT', sentAt: '2026-10-17T08:00:00Z',
-      deliveredAt: null, readAt: null }], page: 0, size: 30, hasMore: false });
+      receiptAllowed: true, deliveredAt: null, readAt: null }], page: 0, size: 30, hasMore: false });
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
@@ -98,6 +98,37 @@ describe('B08 chat screens', () => {
     expect((chatApi.receipt as jest.Mock).mock.calls.some(call => call[0] === 'message-1' && call[1] === 'READ')).toBe(false);
     renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
+  });
+
+  it.each([403, 404, 503])('keeps readable rows after receipt %i across refetch without replay', async status => {
+    const incoming = { id: 'received', senderId: 'trainer-1', body: 'Bản tin', receiptAllowed: true,
+      status: 'SENT', sentAt: '2026-10-17T08:00:00Z' };
+    (chatApi.messages as jest.Mock).mockResolvedValue({ items: [incoming], page: 0, hasMore: false });
+    (chatApi.receipt as jest.Mock).mockRejectedValue(new ApiError(status, 'write failed'));
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    for (let i = 0; i < 3; i++) {
+      await renderer.act(async () => { await clients[0].refetchQueries(); });
+      expect(tree.root.findByProps({ testID: 'message-bubble-received' })).toBeTruthy();
+    }
+    expect(chatApi.receipt).toHaveBeenCalledTimes(1);
+    (chatApi.messages as jest.Mock).mockRejectedValue(new ApiError(403, 'read denied'));
+    await renderer.act(async () => { await clients[0].refetchQueries(); });
+    await settle();
+    expect(tree.root.findAllByProps({ testID: 'message-bubble-received' })).toHaveLength(0);
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+  });
+
+  it.each([false, true])('gates history by receipt row and paces a full page (%s)', async receiptAllowed => {
+    (chatApi.conversation as jest.Mock).mockResolvedValue({ ...conversation, sendAllowed: false });
+    const items = Array.from({length: 30}, (_, i) => ({ id: String(i), senderId: 'trainer-1', body: 'Tin',
+      status: 'SENT', receiptAllowed, sentAt: '2026-10-17T08:00:00Z' }));
+    (chatApi.messages as jest.Mock).mockResolvedValue({ items, page: 0, hasMore: true });
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-0' }).props.onPress());
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' }).length > 0).toBe(receiptAllowed);
+    expect(chatApi.receipt).toHaveBeenCalledTimes(receiptAllowed ? 1 : 0);
   });
 
   it('shows an unavailable linked resource without a navigation action', async () => {
