@@ -46,7 +46,7 @@ export function DatedRangeCalendar({
   drag,
   testIdPrefix = 'dated-range',
   readOnly = false,
-  readOnlyHint,
+  showLegend = !readOnly,
 }: {
   startDate: string;
   endExclusive: string;
@@ -59,7 +59,7 @@ export function DatedRangeCalendar({
   drag?: DatedRangeDragBindings;
   testIdPrefix?: string;
   readOnly?: boolean;
-  readOnlyHint?: string;
+  showLegend?: boolean;
 }) {
   const rangeDates = useMemo(
     () => enumerateIsoRange(startDate, endExclusive),
@@ -211,9 +211,7 @@ export function DatedRangeCalendar({
           })}
         </View>
 
-        <Text style={scheduleCalendarStyles.note}>
-          {readOnly ? readOnlyHint || 'Chọn ngày để xem bữa ăn · Ngày xám ngoài khoảng ngày' : 'Ngày đỏ có kế hoạch · Ngày xám ngoài phạm vi giáo án'}
-        </Text>
+        {showLegend ? <Text style={scheduleCalendarStyles.note}>Ngày đỏ có kế hoạch</Text> : null}
       </View>
     </View>
   );

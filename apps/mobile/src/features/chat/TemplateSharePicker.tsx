@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { colors } from '@/design-system/tokens/colors';
+import { typography } from '@/design-system/tokens/typography';
+import { templateSubtitle } from '@/features/daily-diary/templatePeriod';
 import { useQuery } from '@tanstack/react-query';
 import { AppButton } from '@/design-system/components/AppButton';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -13,8 +17,27 @@ import { useRouter } from 'expo-router';
 import { chatReadIsUsable } from './chatReadState';
 import { SharedSnapshotView } from './SharedSnapshotView';
 
-export function TemplateSharePicker({ target, recipient, timezone, done, onSending }: {
-  target: Target; recipient: string; timezone: string; done: () => void; onSending: (value: boolean) => void;
+function TemplateRow({ template, disabled, onPress }: {
+  template: PlannerTemplate; disabled: boolean; onPress: () => void;
+}) {
+  const [focused, setFocused] = useState(false);
+  const period = templateSubtitle(template);
+  return <Pressable accessibilityRole="button" accessibilityLabel={[template.name, period].filter(Boolean).join(', ')}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} disabled={disabled} onPress={onPress}
+    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12,
+      borderRadius: 16, borderWidth: 1, borderColor: focused ? colors.brand[500] : colors.neutral[200],
+      backgroundColor: pressed || focused ? colors.brand[50] : colors.neutral[0] })}>
+    <AppIcon name="calendar" size={22} color={colors.brand[600]} />
+    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+      <Text style={{ ...typography.label, color: colors.neutral[900] }}>{template.name}</Text>
+      {period ? <Text style={{ ...typography.bodySmall, color: colors.neutral[700] }}>{period}</Text> : null}
+    </View>
+    <AppIcon name="chevron" size={18} color={colors.neutral[500]} />
+  </Pressable>;
+}
+
+export function TemplateSharePicker({ target, recipient, group, timezone, done, onSending }: {
+  target: Target; recipient: string; group?: boolean; timezone: string; done: () => void; onSending: (value: boolean) => void;
 }) {
   const { user } = useAuth();
   const router = useRouter();
@@ -87,16 +110,20 @@ export function TemplateSharePicker({ target, recipient, timezone, done, onSendi
   };
   const libraryReadable = chatReadIsUsable(query);
   return <View style={{ gap: 12 }}>
-    <Text>Người nhận · {recipient}</Text>
+    {group ? <Text style={typography.label}>Nhóm · {recipient}</Text> : null}
     {denied || !libraryReadable && preview ? <Text accessibilityRole="alert">Không còn quyền chia sẻ trong hội thoại này. Đóng và mở lại để kiểm tra quyền.</Text> : preview ? <>
       <SharedSnapshotView snapshot={preview.view.snapshot} />
       {uncertain ? <Text>Kết quả gửi chưa xác định. Giữ nguyên bản này và thử lại trước khi đóng.</Text> : null}
       <AppButton label={uncertain ? 'Thử gửi lại' : 'Gửi lịch'} disabled={busy} loading={busy} onPress={() => void send()} />
       {!uncertain ? <AppButton label="Chọn giáo án khác" variant="secondary" disabled={busy} onPress={chooseAnother} /> : null}
     </> : <>
-      <Text>Giáo án đã lưu trong Kho</Text>
-      {query.isPending || query.isFetching ? <ActivityIndicator accessibilityLabel="Đang tải kho giáo án" /> : query.isError ? <><Text accessibilityRole="alert">Chưa tải được Kho giáo án. Kiểm tra kết nối và quyền truy cập.</Text><AppButton label="Tải lại kho giáo án" onPress={() => void query.refetch()} /></> : query.data?.length ? query.data.map(template => <AppButton key={template.id} label={template.name} variant="secondary" disabled={busy} onPress={() => void choose(template)} />) : <><Text>Chưa có mẫu lịch ăn & tập đã lưu. Lịch đang áp dụng không tự động là mẫu trong Kho.</Text><AppButton label="Mở Kho giáo án" variant="secondary" onPress={() => router.push('/planner-library' as never)} /></>}
-      <Text>Giáo án dinh dưỡng riêng chưa hỗ trợ chia sẻ qua hội thoại.</Text>
+      {query.isPending || query.isFetching ? <ActivityIndicator accessibilityLabel="Đang tải kho giáo án" />
+        : query.isError ? <><Text accessibilityRole="alert">Chưa tải được Kho giáo án.</Text>
+          <AppButton label="Tải lại kho giáo án" onPress={() => void query.refetch()} /></>
+        : query.data?.length ? query.data.map(template =>
+          <TemplateRow key={template.id} template={template} disabled={busy} onPress={() => void choose(template)} />)
+        : <><Text>Chưa có giáo án trong Kho.</Text>
+          <AppButton label="Mở Kho giáo án" variant="secondary" onPress={() => router.push('/planner-library' as never)} /></>}
       {busy ? <ActivityIndicator accessibilityLabel="Đang tải giáo án" /> : null}
     </>}
     {error ? <Text accessibilityRole="alert">{error}</Text> : null}

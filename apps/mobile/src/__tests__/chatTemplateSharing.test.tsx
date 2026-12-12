@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { ChatSharePicker } from '@/features/chat/ChatSharePicker';
-import { SharedSnapshotView } from '@/features/chat/SharedSnapshotView';
+import { SharedSnapshotView, snapshotSummary } from '@/features/chat/SharedSnapshotView';
 import { contentApi, type Snapshot } from '@/services/chatContentApi';
 import { monthlyPlannerApi, type PlannerTemplate } from '@/services/monthlyPlannerApi';
 import { ApiError } from '@/services/apiClient';
@@ -13,12 +13,13 @@ const template:PlannerTemplate={id:'template',name:'Giáo án trong kho',version
 const snapshot:Snapshot={kind:'PLAN',timezone:'Asia/Ho_Chi_Minh',version:3,sections:[],template};
 const target={channel:'SOCIAL' as const,thread:'thread',live:()=>true};
 let tree:renderer.ReactTestRenderer;let cache:QueryClient;const done=jest.fn();const sending=jest.fn();
-const press=async(label:string)=>act(async()=>{tree.root.findByProps({label}).props.onPress();});
+const press=async(label:string)=>act(async()=>{const node=tree.root.findAllByProps({label})[0] ?? tree.root.find(n=>n.props.accessibilityRole==='button' && n.props.accessibilityLabel?.startsWith(label) && !!n.props.onPress);node.props.onPress();});
 beforeEach(()=>{jest.clearAllMocks();cache=new QueryClient({defaultOptions:{queries:{retry:false}}});(monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([template]);(contentApi.preview as jest.Mock).mockResolvedValue({snapshot,version:'source-token'});(contentApi.share as jest.Mock).mockResolvedValue({messageId:'saved'});});
 afterEach(()=>{act(()=>tree?.unmount());cache.clear();});
 async function mount(){await act(async()=>{tree=renderer.create(<QueryClientProvider client={cache}><ChatSharePicker target={target} recipient="Bạn tập" kind="PLAN" timezone="Asia/Ho_Chi_Minh" done={done} onSending={sending}/></QueryClientProvider>);});await act(async()=>{await new Promise(resolve=>setTimeout(resolve,5));});}
 it('selects a library template without date-range inputs and previews all 30 cells',async()=>{
  await mount();expect(monthlyPlannerApi.templates).toHaveBeenCalled();
+ expect(JSON.stringify(tree.toJSON())).not.toMatch(/Người nhận|dinh dưỡng riêng|Giáo án đã lưu trong Kho/);
  expect(tree.root.findAllByProps({accessibilityLabel:'Đến ngày'})).toHaveLength(0);
  expect(tree.root.findAllByProps({accessibilityLabel:'Ngày bắt đầu hoặc ngày đo'})).toHaveLength(0);
  await press(template.name);
@@ -53,6 +54,8 @@ it('includes dated templates and renders the exclusive year-crossing range witho
  expect(monthlyPlannerApi.templates).toHaveBeenCalledWith(expect.any(Object),{includeDated:true});
  (contentApi.preview as jest.Mock).mockResolvedValue({snapshot:{...snapshot,template:dated},version:'dated-token'});
  await press(dated.name);
+ expect(snapshotSummary({...snapshot,template:dated})).toBe('Khoảng ngày · 28/12/2026 – 03/01/2027');
+ expect(JSON.stringify(tree.toJSON())).not.toMatch(/Asia\/Ho_Chi_Minh|Chọn ngày để xem|Ngày xám|04\/01\/2027/);
  expect(JSON.stringify(tree.toJSON())).not.toContain('Chia sẻ toàn bộ 30 ngày');
  expect(tree.root.findAllByProps({testID:'shared-template-day-30'})).toHaveLength(0);
  expect(tree.root.findAllByProps({testID:'shared-template-day-2026-12-28'}).length).toBeGreaterThan(0);

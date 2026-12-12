@@ -1,3 +1,4 @@
+import { templateSubtitle } from '../templatePeriod';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,7 +28,6 @@ import { getTodayInTimezone, resolveDiaryTimezone } from '../dailyDiaryCalendar'
 import {
   enumerateIsoRange,
   formatDisplayDateVi,
-  inclusiveEndFromExclusive,
 } from '../../chatbot/planRangeDateUtils';
 import { useActivePlannerSelection } from '../monthlyPlannerQueries';
 import { useDiaryScope } from '../useDiaryScope';
@@ -793,11 +793,8 @@ export function PlannerLibraryContent({
           /> : <Text accessibilityRole="header" style={styles.detailHeading}>{detail.name}</Text>}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' ? <Text style={styles.note}>UNVERIFIED · Chưa xác minh đầy đủ. Kiểm tra dị ứng và nguồn thực phẩm trước khi sử dụng.</Text> : null}
           {detail.nutritionReference ? [...detail.nutritionReference.unverifiedChecks, ...detail.nutritionReference.findings].map((finding, index) => <Text key={index} style={styles.note}>{String(finding.message ?? finding.reasonCode ?? '')}</Text>) : null}
-          {detail.timezone ? <Text style={styles.note}>{detail.timezone}</Text> : null}
-          {isDetailDatedRange && detail.startDate && detail.endExclusive ? (
-            <Text testID="planner-dated-range-period" style={styles.note}>
-              {`Khoảng ngày: ${formatDisplayDateVi(detail.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(detail.endExclusive) ?? detail.endExclusive)} (${datedRangeDates.length} ngày)`}
-            </Text>
+          {isDetailDatedRange && templateSubtitle(detail) ? (
+            <Text testID="planner-dated-range-period" style={styles.note}>{templateSubtitle(detail)}</Text>
           ) : null}
           <Text style={styles.planHeading}>Kế hoạch</Text>
           {dragState ? <View testID="template-drag-shade" pointerEvents="none" style={styles.dragShade} /> : null}
@@ -809,6 +806,7 @@ export function PlannerLibraryContent({
               selectedDate={selectedKey}
               drag={editing ? datedDragBindings : undefined}
               readOnly={!editing}
+              showLegend={false}
               onBeforeSelectDate={() => !dragController.shouldSuppressTap()}
               onSelectDate={openDayKey}
               testIdPrefix="planner-dated"
@@ -946,10 +944,8 @@ export function PlannerLibraryContent({
                   <AppIcon name="calendar" color={palette.primary} />
                   <View style={styles.text}>
                     <Text style={styles.name}>{template.name}</Text>
-                    {isDatedRange && template.startDate && template.endExclusive ? (
-                      <Text style={styles.note}>
-                        {`Khoảng ngày: ${formatDisplayDateVi(template.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(template.endExclusive) ?? template.endExclusive)}`}
-                      </Text>
+                    {isDatedRange && templateSubtitle(template) ? (
+                      <Text style={styles.note}>{templateSubtitle(template)}</Text>
                     ) : null}
                   </View>
                 </Pressable>
