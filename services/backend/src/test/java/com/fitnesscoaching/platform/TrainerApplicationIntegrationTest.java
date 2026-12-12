@@ -781,9 +781,9 @@ class TrainerApplicationIntegrationTest {
         assertThat(appCount).isZero();
     }
 
-    @Test
-    @DisplayName("Structured coach application preserves immutable snapshot, enforces idempotency key, and rejects invalid experience/age")
-    void structuredSnapshot_immutability_idempotency_andValidation() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = { false, true })
+    void structuredSnapshot_immutability_idempotency_andValidation(boolean sameContent) throws Exception {
         UUID trainerId = createActiveUser("structured-coach@example.com");
         assignRole(trainerId, "STUDENT");
         assignRole(trainerId, "TRAINER");
@@ -820,6 +820,9 @@ class TrainerApplicationIntegrationTest {
                 frontId, trainerId, backId, trainerId, faceId, trainerId
         );
 
+        if (sameContent) {
+            jdbcTemplate.update("UPDATE fitness.media_files SET checksum_sha256='hash-front' WHERE owner_user_id=?", trainerId);
+        }
         String token = generateToken(trainerId, "structured-coach@example.com", List.of("STUDENT", "TRAINER"));
 
         // Invalid: duplicate media IDs for identity slots must be rejected

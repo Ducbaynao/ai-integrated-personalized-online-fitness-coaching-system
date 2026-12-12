@@ -97,13 +97,13 @@ function mapBackendFieldErrors(
       item.field === 'bio' ||
       item.field === 'achievements'
     ) {
-      mapped[item.field] = item.message;
+      mapped[item.field] = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'idCardFrontMediaId') {
-      mapped.idCardFront = item.message;
+      mapped.idCardFront = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'idCardBackMediaId') {
-      mapped.idCardBack = item.message;
+      mapped.idCardBack = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'faceCaptureMediaId' || item.field === 'documentMediaIds' || item.field === 'file') {
-      mapped.faceCapture = item.message;
+      mapped.faceCapture = 'Vui lòng kiểm tra lại thông tin này.';
     }
   }
   return mapped;
@@ -784,7 +784,7 @@ export function CoachApplicationPreview() {
         }
         setFormError(apiErrorMessage(err));
       } else if (err instanceof Error) {
-        setFormError(err.message || 'Không gửi được hồ sơ. Vui lòng thử lại.');
+        setFormError('Không gửi được hồ sơ. Vui lòng kiểm tra thông tin và thử lại.');
       } else {
         setFormError('Không gửi được hồ sơ. Vui lòng thử lại.');
       }
@@ -937,12 +937,12 @@ export function CoachApplicationPreview() {
                 <View testID="coach-app-status-pending" style={styles.statusPendingBox} accessibilityRole="summary">
                   <Text style={styles.statusClockIcon}>◷</Text>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.statusTitle}>Hồ sơ đang chờ duyệt</Text>
+                    <Text style={styles.statusTitle}>Chờ xét duyệt</Text>
                     <Text style={styles.statusBody}>
                       {submittedAtDisplay
                         ? `Đã gửi ${submittedAtDisplay}. `
                         : ''}
-                      Bạn sẽ tiếp tục dùng tài khoản học viên trong thời gian chờ duyệt.
+                      Đã gửi hồ sơ đăng ký huấn luyện viên.
                     </Text>
                     <Pressable
                       testID="coach-app-refresh"
