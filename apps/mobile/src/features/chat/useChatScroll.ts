@@ -1,116 +1,224 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from "react-native";
+import { emitChatDiagnostic } from './chatDiagnostics';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Platform, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView, type View, type ViewStyle } from 'react-native';
 
 const BOTTOM_THRESHOLD_PX = 48;
+const HISTORY_THRESHOLD_PX = 160;
+const manualAnchorStyle: ViewStyle & { overflowAnchor: 'none' } = { overflowAnchor: 'none' };
+type Node = Pick<React.ComponentRef<typeof View>, 'measureInWindow'> & {
+  getBoundingClientRect?: () => { top: number; width: number; height: number };
+};
+type Rect = { y: number; height: number };
+export type ChatPagination = {
+  enabled: boolean; hasMore: boolean; isFetching: boolean; isError: boolean;
+  /** false: silent cancellation/refetch completed without adding the requested page. */
+  pageKey: string; fetchOlder: () => Promise<unknown>;
+};
+function measure(node: Node | null | undefined): Promise<Rect | null> {
+  // Web must correct in the layout commit/microtask, before a timer permits paint.
+  if (Platform.OS === 'web' && node?.getBoundingClientRect) {
+    const rect = node.getBoundingClientRect();
+    return Promise.resolve(rect.width > 0 && rect.height > 0 ? { y: rect.top, height: rect.height } : null);
+  }
+  if (!node?.measureInWindow) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), 250);
+    try {
+      node.measureInWindow((_x, y, width, height) => {
+        clearTimeout(timer);
+        resolve(width > 0 && height > 0 ? { y, height } : null);
+      });
+    } catch { clearTimeout(timer); resolve(null); }
+  });
+}
 
-export function useChatScroll(orderedMessageIds: readonly string[]) {
-  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+export function useChatScroll(orderedMessageIds: readonly string[], pagination?: ChatPagination) {
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [hasNewMessages, setHasNewMessages] = useState(false);
+  const [resumeAttempt, setResumeAttempt] = useState(0);
+  const initialPin = useRef(Boolean(pagination)), userScrolled = useRef(false), inspecting = useRef(false);
+  const atBottom = useRef(true), initialized = useRef(false), alive = useRef(true);
+  const knownIds = useRef(new Set<string>()), latestId = useRef<string | null>(null);
+  const scrollY = useRef(0), contentHeight = useRef(0);
+  const nodes = useRef(new Map<string, Node>());
+  const anchor = useRef<{ id: string; y: number } | null>(null);
+  // Compatibility for the existing AI turn viewer, which does not use chat pagination.
+  const legacyAnchor = useRef<{ height: number; y: number } | null>(null);
+  const restoring = useRef(0), programmaticY = useRef<number | null>(null);
+  const fetchingOlder = useRef(false), attemptedPage = useRef<string | null>(null);
+  const queuedAtTop = useRef(false);
+  const enabled = pagination?.enabled;
+  const current = useRef({ ids: orderedMessageIds, pagination });
+  useLayoutEffect(() => { current.current = { ids: orderedMessageIds, pagination }; });
+  useEffect(() => {
+    const measurementSequence = restoring;
+    alive.current = true;
+    return () => { alive.current = false; measurementSequence.current++; };
+  }, []);
 
-  const atBottomRef = useRef(true);
-  const initializedRef = useRef(false);
-  const knownIdsRef = useRef<Set<string>>(new Set());
-  const latestIdRef = useRef<string | null>(null);
-  const contentHeightRef = useRef(0);
-  const viewportHeightRef = useRef(0);
-  const scrollYRef = useRef(0);
-  const pendingPrependAnchorRef = useRef<{
-    prevContentHeight: number;
-    prevScrollY: number;
-  } | null>(null);
+  const registerMessage = useCallback((id: string, node: Node | null) => {
+    if (node) nodes.current.set(id, node); else nodes.current.delete(id);
+  }, []);
+  const restoreAnchor = useCallback(async () => {
+    const saved = anchor.current;
+    if (!saved || !alive.current) return;
+    const serial = ++restoring.current;
+    const rect = await measure(nodes.current.get(saved.id));
+    if (!alive.current || serial !== restoring.current || anchor.current !== saved || !rect) return;
+    const delta = rect.y - saved.y;
+    if (Math.abs(delta) < 1) return;
+    const y = Math.max(0, scrollY.current + delta);
+    scrollY.current = y;
+    programmaticY.current = y;
+    emitChatDiagnostic('SCROLL_ANCHOR', { scrollY: y });
+    scrollRef.current?.scrollTo({ y, animated: false });
+  }, []);
+
+  const loadOlder = useCallback(async (retry = false) => {
+    const options = current.current.pagination;
+    if (!alive.current || !options?.enabled || !options.hasMore
+      || !retry && (options.isError || attemptedPage.current === options.pageKey)) { queuedAtTop.current = false; return; }
+    if (options.isFetching || fetchingOlder.current) return;
+    queuedAtTop.current = false;
+    fetchingOlder.current = true;
+    attemptedPage.current = options.pageKey;
+    atBottom.current = false;
+    const viewport = Platform.OS === 'web' ? await measure(scrollRef.current) : null;
+    if (viewport) {
+      const measured = await Promise.all(current.current.ids.map(async id => ({ id, rect: await measure(nodes.current.get(id)) })));
+      const first = measured.filter(row => row.rect && row.rect.y + row.rect.height > viewport.y + 1
+        && row.rect.y < viewport.y + viewport.height).sort((a, b) => a.rect!.y - b.rect!.y)[0];
+      if (first?.rect) anchor.current = { id: first.id, y: first.rect.y };
+    }
+    let resume = false;
+    try {
+      const now = current.current.pagination;
+      if (now?.isFetching) { attemptedPage.current = null; queuedAtTop.current = true; resume = true; return; }
+      if (alive.current && now?.enabled && now.pageKey === options.pageKey) {
+        const advanced = await options.fetchOlder();
+        if (advanced === false) { attemptedPage.current = null; queuedAtTop.current = true; resume = true; }
+      }
+    } catch {
+      // Query state owns the small retry affordance; never retry a failed cursor in a loop.
+    } finally {
+      fetchingOlder.current = false;
+      if (resume && alive.current) setResumeAttempt(value => value + 1);
+    }
+  }, []);
+  const retryOlder = useCallback(() => { void loadOlder(true); }, [loadOlder]);
+  const markLoadingOlder = useCallback(() => {
+    if (current.current.pagination) return;
+    legacyAnchor.current = { height: contentHeight.current, y: scrollY.current };
+    atBottom.current = false;
+  }, []);
+  useEffect(() => {
+    if (!pagination?.isFetching && queuedAtTop.current) void loadOlder();
+  }, [pagination?.isFetching, enabled, loadOlder, resumeAttempt]);
+
+  const inspectMessage = useCallback((id: string) => {
+    // Keep a pending prepend anchored, but rebase an old history anchor onto the
+    // tapped whole-width row. Its top does not move when its inner clock opens.
+    const node = nodes.current.get(id);
+    if (Platform.OS === 'web' && anchor.current && node?.getBoundingClientRect) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        anchor.current = { id, y: rect.top };
+        restoring.current++;
+      }
+    }
+    legacyAnchor.current = null;
+    initialPin.current = false;
+    inspecting.current = true;
+    atBottom.current = false;
+  }, []);
 
   const scrollToBottom = useCallback((animated = true) => {
-    atBottomRef.current = true;
+    anchor.current = null; restoring.current++;
+    legacyAnchor.current = null;
+    inspecting.current = false;
+    atBottom.current = true;
     setHasNewMessages(false);
-    scrollRef.current?.scrollToEnd?.({ animated });
+    emitChatDiagnostic('SCROLL_REQUEST', { scrollY: scrollY.current });
+    scrollRef.current?.scrollToEnd({ animated });
   }, []);
 
-  const markLoadingOlder = useCallback(() => {
-    pendingPrependAnchorRef.current = {
-      prevContentHeight: contentHeightRef.current,
-      prevScrollY: scrollYRef.current,
-    };
+  const beginUserScroll = useCallback(() => { initialPin.current = false; userScrolled.current = true; inspecting.current = false; }, []);
+  const onLayout = useCallback(() => {
+    if (!inspecting.current && (initialPin.current || atBottom.current)) scrollRef.current?.scrollToEnd({ animated: false });
   }, []);
-
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    scrollYRef.current = contentOffset.y;
-    contentHeightRef.current = contentSize.height;
-    viewportHeightRef.current = layoutMeasurement.height;
-
-    const distanceFromBottom =
-      contentSize.height - (contentOffset.y + layoutMeasurement.height);
-    const isAtBottom = distanceFromBottom <= BOTTOM_THRESHOLD_PX;
-    atBottomRef.current = isAtBottom;
-    if (isAtBottom) {
-      setHasNewMessages(false);
+    const previousY = scrollY.current, y = Math.max(0, contentOffset.y);
+    const programmed = programmaticY.current !== null && Math.abs(y - programmaticY.current) < 2;
+    programmaticY.current = null;
+    if (!programmed && anchor.current) anchor.current.y += previousY - y;
+    scrollY.current = y;
+    contentHeight.current = contentSize.height;
+    const bottom = contentSize.height - (y + layoutMeasurement.height) <= BOTTOM_THRESHOLD_PX;
+    if (bottom && contentSize.height > layoutMeasurement.height && y > 0) initialPin.current = false;
+    atBottom.current = !inspecting.current && (initialPin.current || bottom);
+    if (atBottom.current) setHasNewMessages(false);
+    if (!programmed && userScrolled.current && initialized.current && y < previousY && y <= HISTORY_THRESHOLD_PX && !fetchingOlder.current) {
+      queuedAtTop.current = true;
+      void loadOlder();
     }
-  }, []);
+  }, [loadOlder]);
 
   const onContentSizeChange = useCallback((_width: number, height: number) => {
-    const anchor = pendingPrependAnchorRef.current;
-    contentHeightRef.current = height;
-
-    if (anchor && height > anchor.prevContentHeight) {
-      pendingPrependAnchorRef.current = null;
-      const delta = height - anchor.prevContentHeight;
-      const targetY = Math.max(0, anchor.prevScrollY + delta);
-      scrollYRef.current = targetY;
-      scrollRef.current?.scrollTo?.({ y: targetY, animated: false });
+    const legacy = legacyAnchor.current;
+    if (legacy && height > legacy.height) {
+      legacyAnchor.current = null;
+      contentHeight.current = height;
+      scrollY.current = legacy.y + height - legacy.height;
+      scrollRef.current?.scrollTo({ y: scrollY.current, animated: false });
       return;
     }
-
-    if (atBottomRef.current) {
-      scrollRef.current?.scrollToEnd?.({ animated: false });
+    const changed = contentHeight.current !== height;
+    contentHeight.current = height;
+    if (anchor.current) { if (changed) void restoreAnchor(); return; }
+    if (changed && (initialPin.current || atBottom.current) && !fetchingOlder.current) {
+      emitChatDiagnostic('SCROLL_END', { scrollY: scrollY.current });
+      scrollRef.current?.scrollToEnd({ animated: false });
     }
-  }, []);
+  }, [restoreAnchor]);
+
+  useLayoutEffect(() => {
+    if (enabled === false) { anchor.current = null; restoring.current++; }
+    if (anchor.current && !orderedMessageIds.includes(anchor.current.id)) anchor.current = null;
+    if (anchor.current) void restoreAnchor();
+  }, [orderedMessageIds, enabled, restoreAnchor]);
 
   useEffect(() => {
     if (!orderedMessageIds.length) return;
-
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      knownIdsRef.current = new Set(orderedMessageIds);
-      latestIdRef.current = orderedMessageIds[orderedMessageIds.length - 1] ?? null;
-      atBottomRef.current = true;
+    if (!initialized.current) {
+      initialized.current = true;
+      knownIds.current = new Set(orderedMessageIds);
+      latestId.current = orderedMessageIds.at(-1) ?? null;
+      atBottom.current = true;
       setHasNewMessages(false);
-      scrollRef.current?.scrollToEnd?.({ animated: false });
+      emitChatDiagnostic('SCROLL_INITIAL', { scrollY: scrollY.current });
+      scrollRef.current?.scrollToEnd({ animated: false });
       return;
     }
-
-    const prevLatestId = latestIdRef.current;
-    const prevLatestIndex = prevLatestId ? orderedMessageIds.indexOf(prevLatestId) : -1;
-    let appendedNew = false;
-
-    for (let i = 0; i < orderedMessageIds.length; i++) {
-      const id = orderedMessageIds[i];
-      if (!knownIdsRef.current.has(id)) {
-        knownIdsRef.current.add(id);
-        if (prevLatestIndex === -1 || i > prevLatestIndex) {
-          appendedNew = true;
-        }
+    const previousIndex = latestId.current ? orderedMessageIds.indexOf(latestId.current) : -1;
+    let appended = false;
+    orderedMessageIds.forEach((id, index) => {
+      if (!knownIds.current.has(id)) {
+        knownIds.current.add(id);
+        if (previousIndex < 0 || index > previousIndex) appended = true;
       }
+    });
+    latestId.current = orderedMessageIds.at(-1) ?? latestId.current;
+    if (!appended) return;
+    if (atBottom.current && !fetchingOlder.current && !anchor.current) {
+      emitChatDiagnostic('SCROLL_INCOMING', { scrollY: scrollY.current });
+      scrollRef.current?.scrollToEnd({ animated: true });
     }
-
-    latestIdRef.current = orderedMessageIds[orderedMessageIds.length - 1] ?? prevLatestId;
-
-    if (!appendedNew) {
-      return;
-    }
-
-    if (atBottomRef.current) {
-      scrollRef.current?.scrollToEnd?.({ animated: true });
-    } else {
-      setHasNewMessages(true);
-    }
+    else setHasNewMessages(true);
   }, [orderedMessageIds]);
 
-  return {
-    scrollRef,
-    hasNewMessages,
-    onScroll,
-    onContentSizeChange,
-    scrollToBottom,
-    markLoadingOlder,
+  return { onLayout, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
+    historyScrollStyle: Platform.OS === 'web' ? manualAnchorStyle : undefined,
+    maintainVisibleContentPosition: Platform.OS === 'web' ? undefined : { minIndexForVisible: 1 },
   };
 }

@@ -24,6 +24,7 @@ class ChatContentIntegrationTest {
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ChatMediaInspector inspector;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ClamdAttachmentScanner scanner;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean ChatObjectStorage storage;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean com.fitnesscoaching.platform.modules.trainer.application.service.TrainerEligibilityService eligibility;
     @Autowired ChatUploadCleanup cleanup;
     @Autowired ChatContentService content;
     @Autowired SocialChatService social;
@@ -73,6 +74,88 @@ class ChatContentIntegrationTest {
         assertThatThrownBy(()->content.detail(other,channel,thread,message)).isInstanceOf(ChatFailure.class);
         content.revoke(a,channel,thread,message);
         assertThatThrownBy(()->content.detail(b,channel,thread,message)).isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(410));
+    }
+    private void qualifyCoach(UUID coach) {
+        db.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='TRAINER'",coach);
+        db.update("INSERT INTO fitness.trainer_profiles(user_id,verification_status,activity_status,is_active) VALUES (?,'VERIFIED','ACTIVE',true)",coach);
+    }
+
+    @Test void syntheticMetricsFreezeOnlySelectedRowsForFriendAndEligibleCoach() {
+        UUID owner=user(), friend=user(), coach=user();
+        qualifyCoach(coach);
+        List<UUID> readings=new ArrayList<>();
+        for(int i=0;i<17;i++) {
+            UUID id=UUID.randomUUID();
+            readings.add(id);
+            db.update("""
+                INSERT INTO fitness.measurements(id,student_id,metric_definition_id,numeric_value,unit_id,
+                    measured_at,source_id,validation_status,created_at)
+                SELECT ?,?,id,?,default_unit_id,timestamptz '2025-12-08 23:00:00+00' + ? * interval '1 minute',
+                    (SELECT id FROM fitness.measurement_sources LIMIT 1),'VALID',now()
+                FROM fitness.metric_definitions WHERE code='WEIGHT'
+                """,id,owner,70+i,i);
+        }
+        for(UUID peer:List.of(friend,coach)) {
+            connect(owner,peer);
+            UUID thread=social.open(owner,new SocialChatService.Open(peer,key())).id();
+            var tooMany=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings);
+            assertThatThrownBy(()->content.preview(owner,channel,thread,tooMany)).isInstanceOf(ChatFailure.class);
+            for(int count:List.of(1,2,16)) {
+                var selection=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings.subList(1,count+1));
+                var preview=content.preview(owner,channel,thread,selection);
+                assertThat(preview.snapshot().sections()).hasSize(count);
+                assertThat(preview.snapshot().sections().getFirst().items().getFirst()).contains("71","kg");
+                assertThat(preview.snapshot().sections().getFirst().items().getLast()).contains("09/12/2025 06:01 +07:00");
+                var command=new ChatContentService.Share(selection,preview.version(),UUID.randomUUID());
+                UUID message=content.share(owner,channel,thread,command).messageId();
+                assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+                assertThat(content.share(owner,channel,thread,command).messageId()).isEqualTo(message);
+                assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+            }
+        }
+    }
+
+    @Test void datedSnapshotKeepsExclusiveYearBoundaryTimezoneAndFrozenContent() {
+        UUID a=user(),b=user();qualifyCoach(b);connect(a,b);UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
+        UUID template=UUID.randomUUID();
+        var day=new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Day(
+            "Ngày cuối", "", List.of(), List.of(new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Meal("Bữa tối","Cá và rau","19:00","600")));
+        var saved=library.saveTemplate(a,template,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
+            "Qua năm",0,Map.of("2026-12-28",day,"2027-01-03",day),key(),2,"DATED_RANGE",LocalDate.of(2026,12,28),LocalDate.of(2027,1,4),"Asia/Ho_Chi_Minh",null));
+        var selection=new ChatSnapshotSource.Selection("PLAN",null,null,"UTC",null,null,null,template,saved.version());
+        var preview=content.preview(a,channel,thread,selection);
+        assertThat(preview.snapshot().timezone()).isEqualTo("Asia/Ho_Chi_Minh");
+        assertThat(preview.snapshot().template().endExclusive()).isEqualTo(LocalDate.of(2027,1,4));
+        assertThat(preview.snapshot().template().days()).containsOnlyKeys("2026-12-28","2027-01-03");
+        var command=new ChatContentService.Share(selection,preview.version(),UUID.randomUUID());
+        UUID message=content.share(a,channel,thread,command).messageId();
+        for(int n=0;n<2;n++)assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+        library.saveTemplate(a,template,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
+            "Sửa nguồn",saved.version(),Map.of(),key(),2,"DATED_RANGE",LocalDate.of(2026,12,28),LocalDate.of(2027,1,4),"Asia/Ho_Chi_Minh",null));
+        assertThat(content.share(a,channel,thread,command).messageId()).isEqualTo(message);
+        assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+        assertThatThrownBy(()->content.share(a,channel,thread,new ChatContentService.Share(selection,preview.version(),UUID.randomUUID())))
+            .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(409));
+        assertThatThrownBy(()->library.templateForSharing(b,template)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        content.revoke(a,channel,thread,message);
+        assertThatThrownBy(()->content.detail(b,channel,thread,message)).isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.status()).isEqualTo(410));
+    }
+    @Test void socialCoachMetadataTracksEligibilityWithoutGrantingCoachingAuthority() {
+        UUID student=user(),coach=user();connect(student,coach);
+        db.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='TRAINER'",coach);
+        db.update("INSERT INTO fitness.trainer_profiles(user_id,verification_status,activity_status,is_active) VALUES (?,'VERIFIED','ACTIVE',true)",coach);
+        UUID thread=social.open(student,new SocialChatService.Open(coach,key())).id();
+        assertThat(social.thread(student,thread).members()).anySatisfy(p->{assertThat(p.id()).isEqualTo(coach);assertThat(p.canCoach()).isTrue();});
+        assertThat(social.connections(student)).singleElement().satisfies(c->assertThat(c.person().canCoach()).isTrue());
+        org.mockito.Mockito.clearInvocations(eligibility);
+        assertThat(social.threads(student,0).items()).singleElement().satisfies(t->{assertThat(t.kind()).isEqualTo("DIRECT");assertThat(t.members()).anySatisfy(p->{assertThat(p.id()).isEqualTo(coach);assertThat(p.canCoach()).isTrue();});});
+        org.mockito.Mockito.verify(eligibility).canCoachAll(org.mockito.ArgumentMatchers.anyCollection());
+        org.mockito.Mockito.verify(eligibility,org.mockito.Mockito.never()).canCoach(org.mockito.ArgumentMatchers.any());
+        assertThat(social.thread(coach,thread).members()).anySatisfy(p->{assertThat(p.id()).isEqualTo(student);assertThat(p.canCoach()).isFalse();});
+        assertThat(db.queryForObject("SELECT count(*) FROM fitness.coaching_relationships WHERE student_id=? AND trainer_id=?",Integer.class,student,coach)).isZero();
+        db.update("UPDATE fitness.trainer_profiles SET verification_status='SUSPENDED' WHERE user_id=?",coach);
+        assertThat(social.thread(student,thread).members()).allSatisfy(p->assertThat(p.canCoach()).isFalse());
+        assertThat(social.thread(student,thread).sendAllowed()).isTrue();
     }
     @Test void filteredMetadataPagesKeepAudienceCurrentRightsAndStableCursor() {
         UUID a=user(),b=user(),c=user(),late=user(); connect(a,b);connect(a,c);

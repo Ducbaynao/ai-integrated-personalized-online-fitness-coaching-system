@@ -1,3 +1,5 @@
+import { emitChatDiagnostic, useChatDiagnosticTrace } from './chatDiagnostics';
+import { resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
@@ -45,6 +47,7 @@ function describeUploadError(error: unknown): string {
 export function ChatContentComposer({
   target,
   recipient,
+  group,
   refresh,
   entry,
   onInsertEmoji,
@@ -60,6 +63,7 @@ export function ChatContentComposer({
 }: {
   target: Target;
   recipient: string;
+  group?: boolean;
   refresh: () => void;
   entry?: React.ReactNode;
   onInsertEmoji?: (emoji: string) => void;
@@ -83,6 +87,7 @@ export function ChatContentComposer({
   const [drafts, setDrafts] = useState<MediaDraft[]>([]);
   const [uncertain, setUncertain] = useState(false);
 
+  useChatDiagnosticTrace('COMPOSER', {});
   const owned = useRef<MediaDraft[]>([]);
   const lock = useRef(false);
   const generation = useRef(0);
@@ -93,6 +98,7 @@ export function ChatContentComposer({
   };
 
   const clear = useCallback(() => {
+    emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
     generation.current++;
     stopPlayback();
     owned.current.forEach((d) => d.cleanup?.());
@@ -110,11 +116,13 @@ export function ChatContentComposer({
 
   useFocusEffect(
     useCallback(() => {
+      emitChatDiagnostic('FOCUS_START', {}, 'COMPOSER');
       const sub = AppState.addEventListener("change", (state) => {
         if (state === "background") stopPlayback();
       });
       return () => {
         sub.remove();
+        emitChatDiagnostic('FOCUS_CLEANUP', {}, 'COMPOSER');
         clear();
       };
     }, [clear]),
@@ -460,6 +468,7 @@ export function ChatContentComposer({
 
       {sheet ? (
         <GymStarSheet
+          customBody
           title={sheetTitle}
           onClose={() => {
             if (!lock.current) setSheet(null);
@@ -472,8 +481,9 @@ export function ChatContentComposer({
             kind={sheet}
             target={target}
             recipient={recipient}
+            group={group}
             timezone={
-              user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+              resolveDiaryTimezone(user?.timezone)
             }
             done={() => {
               clear();

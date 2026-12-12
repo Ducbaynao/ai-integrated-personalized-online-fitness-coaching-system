@@ -725,6 +725,30 @@ class ChatNotificationIntegrationTest {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("SENT"));
     }
 
+    @Test void historyReceiptRequiresAnExistingRecipientRowIndependentOfSendAuthority() throws Exception {
+        UUID student = student(), trainer = trainer();
+        UUID relationship = activate(student, trainer);
+        var incoming = chat.send(trainer, student, "History", UUID.randomUUID());
+        UUID thread = incoming.conversationId();
+        assertThat(chat.messages(trainer, thread, 0, 30).items().getFirst().receiptAllowed()).isFalse();
+        assertThat(chat.messages(student, thread, 0, 30).items().getFirst().receiptAllowed()).isTrue();
+        lifecycle.relationshipAction(student, relationship, "PAUSE", 1, null, UUID.randomUUID());
+        assertThat(chat.detail(student, thread).sendAllowed()).isFalse();
+        assertThat(chat.messages(student, thread, 0, 30).items().getFirst().receiptAllowed()).isTrue();
+        assertThat(chat.acknowledge(student, incoming.id(), "DELIVERED").readAt()).isNull();
+        jdbc.update("DELETE FROM fitness.message_read_receipts WHERE message_id=?", incoming.id());
+        for (String kind : java.util.List.of("READ", "DELIVERED")) {
+            mvc.perform(post("/api/v1/chat/messages/{id}/receipts", incoming.id())
+                    .with(jwt().jwt(j -> j.subject(student.toString()))).contentType("application/json")
+                    .content("{\"kind\":\"" + kind + "\"}"))
+                    .andExpect(status().isNotFound());
+        }
+        mvc.perform(get("/api/v1/chat/conversations/{id}/messages", thread)
+                .with(jwt().jwt(j -> j.subject(student.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].receiptAllowed").value(false));
+        assertThatThrownBy(() -> chat.messages(trainer, thread, 0, 30)).isInstanceOf(ChatFailure.class);
+    }
+
     @Test void pauseConcealsTrainerAndResumeCreatesNewPeriodConversation() {
         UUID student = student(), trainer = trainer();
         UUID relationship = activate(student, trainer);

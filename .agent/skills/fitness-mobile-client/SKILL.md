@@ -11,6 +11,8 @@ For Student/PT QR discovery load the [approved Dev A Phase 2 plan](../../../docs
 
 Read `digital-fitness-core` and the domain skill for the feature.
 
+For Expo screens, sheets, forms and visual QA, follow [digital-fitness-ui](../digital-fitness-ui/SKILL.md) and its Student examples for dates, calendars, measurements and sharing.
+
 Use React Native, TypeScript, Expo, Expo Router, TanStack Query, Axios, Zustand, and React Hook Form. Treat server data as authoritative server state; keep local/global state focused on UI/session concerns.
 
 ## Product behavior
@@ -41,3 +43,7 @@ Implement loading, empty, partial-data, stale, offline, permission-denied, and e
 ## Phase 2 routing
 
 For Phase 2 work, first follow [root agent instructions](../../../AGENTS.md#phase-2-execution) and the approved three-document reading order. Read the feature matrix and relevant actor screen/flow specs. INFORMATION is view-only; PROPOSAL uses authority-specific decisions; ESTIMATE uses Nutrition Confirm/Correct. Keep operation identity across retries and change it for a new intent; do not report a modified payload as applied using an old receipt.
+
+## Shared chat components
+
+Reuse ChatAvatar and the backend eligibility flag with colors.coachRing for a blue gradient with an upper-right lavender highlight on photos and initials on Web and Expo Go. Keep student avatars plain. Reuse the GymStar sheet header and a single scrolling body with a separate action footer when long content would hide actions. Verify both platforms at actual sizes. Resolve measurement labels through the Vietnamese catalog at display time, including historical display headings. Never pass internal keys or English system labels through as fallbacks.

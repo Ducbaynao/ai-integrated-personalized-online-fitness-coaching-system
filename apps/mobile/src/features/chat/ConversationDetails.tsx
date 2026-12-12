@@ -1,3 +1,4 @@
+import { ChatAvatar } from './ConversationUi';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -13,13 +14,13 @@ const categories: { kind: Kind; label: string }[] = [
   { kind: 'PHOTO', label: 'Ảnh' }, { kind: 'VOICE', label: 'Tin nhắn thoại' },
   { kind: 'PLAN', label: 'Lịch ăn & tập' }, { kind: 'METRICS', label: 'Chỉ số cơ thể' },
 ];
-export function ConversationDetails({ target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
-  target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
+export function ConversationDetails({ canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
+  canCoach?: boolean; target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
   group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
   const [category, setCategory] = useState<Kind | null>(null);
   return <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={onClose}>
-    <View style={s.identity}><View style={s.avatar}><Text style={s.initials}>{title.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase()}</Text></View>
+    <View style={s.identity}><ChatAvatar name={title} size={64} canCoach={canCoach} />
       <Text style={s.name}>{title}</Text><Text style={s.meta}>{relationship}</Text></View>
     {profile ? <AppButton label="Xem hồ sơ" variant="secondary" onPress={profile} /> : null}
     {group ? <><Text style={s.name}>{members.length} thành viên</Text>{members.map(m => <Text key={m.id} style={s.meta}>{m.displayName}{m.id === actor ? ' · Bạn' : ''}</Text>)}</> : null}
@@ -55,7 +56,7 @@ function SharedContentList({ target, actor, role, kind, members, close }: { targ
   </GymStarSheet>;
 }
 const s = StyleSheet.create({
-  identity: { alignItems: 'center', gap: 8, paddingVertical: 8 }, avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.brand[50], justifyContent: 'center', alignItems: 'center' },
-  initials: { ...typography.h3, color: colors.brand[600] }, name: { ...typography.label, color: colors.neutral[900] }, meta: { ...typography.bodySmall, color: colors.neutral[500] },
+  identity: { alignItems: 'center', gap: 8, paddingVertical: 8 },
+  name: { ...typography.label, color: colors.neutral[900] }, meta: { ...typography.bodySmall, color: colors.neutral[500] },
   row: { paddingVertical: 12, gap: 6, borderBottomWidth: 1, borderColor: colors.neutral[200], minHeight: 52 }, selection: { gap: 10 },
 });

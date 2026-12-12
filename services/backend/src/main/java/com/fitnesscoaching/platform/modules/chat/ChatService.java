@@ -56,16 +56,16 @@ public class ChatService implements ChatOwnedExportQuery {
     }
 
     public record Conversation(UUID id, UUID coachingPeriodId, UUID studentId, UUID trainerId,
-                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName) {
+                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName, boolean counterpartyCanCoach) {
         Conversation(UUID id, UUID period, UUID student, UUID trainer, Instant created, Instant updated, boolean allowed) {
-            this(id, period, student, trainer, created, updated, allowed, null);
+            this(id, period, student, trainer, created, updated, allowed, null, false);
         }
     }
     public record Message(UUID id, UUID conversationId, UUID senderId, String body, String status,
                           Instant sentAt, Instant deliveredAt, Instant readAt,
                           UUID attachmentId, String attachmentName, String attachmentContentType,
                           Long attachmentSize, String linkedResourceType, UUID linkedResourceId,
-                          UUID linkedResourceParentId, boolean linkedResourceAvailable, String contentKind, boolean revoked) {}
+                          UUID linkedResourceParentId, boolean linkedResourceAvailable, String contentKind, boolean revoked, boolean receiptAllowed) {}
     public record LinkedResource(String type, UUID resourceId, UUID parentId) {}
     public record Page<T>(List<T> items, int page, int size, boolean hasMore, String nextCursor) {
         public Page(List<T> items, int page, int size, boolean hasMore) {
@@ -243,7 +243,7 @@ public class ChatService implements ChatOwnedExportQuery {
                 raw.deliveredAt(), raw.readAt(), raw.attachmentId(), raw.attachmentName(),
                 raw.attachmentContentType(), raw.attachmentSize(), raw.linkedResourceType(),
                 available ? raw.linkedResourceId() : null,
-                available ? raw.linkedResourceParentId() : null, available, raw.contentKind(), raw.revoked());
+                available ? raw.linkedResourceParentId() : null, available, raw.contentKind(), raw.revoked(), raw.receiptAllowed());
     }
 
     private boolean linkedAvailable(UUID actor, UUID student, Conversation conversation, Message raw) {
@@ -456,7 +456,8 @@ public class ChatService implements ChatOwnedExportQuery {
                 SELECT m.id,m.conversation_id,m.sender_id,m.body,m.status::text,m.sent_at,
                        r.delivered_at,r.read_at,CASE WHEN mf.id IS NOT NULL THEN ma.id END,
                        mf.original_filename,mf.content_type,mf.size_bytes,
-                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at
+                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at,
+                       COALESCE(r.user_id=? AND m.sender_id IS DISTINCT FROM r.user_id, false) AS receipt_allowed
                 FROM fitness.messages m
                 LEFT JOIN fitness.message_read_receipts r ON r.message_id=m.id
                 LEFT JOIN fitness.message_attachments ma ON ma.message_id=m.id
@@ -466,10 +467,10 @@ public class ChatService implements ChatOwnedExportQuery {
         List<Message> rows = parsedCursor != null
                 ? jdbc.query(baseSelect + " AND (m.sent_at,m.id)<(?,?) ORDER BY m.sent_at DESC,m.id DESC LIMIT ?",
                         (rs, row) -> mapMessage(rs),
-                        conversationId, java.sql.Timestamp.from(parsedCursor.timestamp()), parsedCursor.id(), size + 1)
+                        actor, conversationId, java.sql.Timestamp.from(parsedCursor.timestamp()), parsedCursor.id(), size + 1)
                 : jdbc.query(baseSelect + " ORDER BY m.sent_at DESC,m.id DESC LIMIT ? OFFSET ?",
                         (rs, row) -> mapMessage(rs),
-                        conversationId, size + 1, (long) page * size);
+                        actor, conversationId, size + 1, (long) page * size);
 
         boolean more = rows.size() > size;
         List<Message> taken = more ? rows.subList(0, size) : rows;
@@ -536,8 +537,9 @@ public class ChatService implements ChatOwnedExportQuery {
                 && accounts.getAccountStatus(row.studentId()).orElse(null) == AccountStatus.ACTIVE
                 && accounts.getAccountStatus(row.trainerId()).orElse(null) == AccountStatus.ACTIVE
                 && students.hasProfile(row.studentId()) && trainers.canCoach(row.trainerId());
+        var peer = identities.person(actor.equals(row.studentId()) ? row.trainerId() : row.studentId());
         return new Conversation(row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                row.createdAt(), row.updatedAt(), allowed, identities.person(actor.equals(row.studentId()) ? row.trainerId() : row.studentId()).displayName());
+                row.createdAt(), row.updatedAt(), allowed, peer.displayName(), peer.canCoach());
     }
 
     private void requireParticipant(UUID actor, UUID student, UUID trainer) {
@@ -593,8 +595,8 @@ public class ChatService implements ChatOwnedExportQuery {
                 SELECT m.id,m.conversation_id,m.sender_id,m.body,m.status::text,m.sent_at,
                        r.delivered_at,r.read_at,CASE WHEN mf.id IS NOT NULL THEN ma.id END,
                        mf.original_filename,mf.content_type,mf.size_bytes,
-                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at
-                       FROM fitness.messages m
+                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at, false AS receipt_allowed
+                FROM fitness.messages m
                 LEFT JOIN fitness.message_read_receipts r ON r.message_id=m.id
                 LEFT JOIN fitness.message_attachments ma ON ma.message_id=m.id
                 LEFT JOIN fitness.media_files mf ON mf.id=ma.media_id AND mf.deleted_at IS NULL
@@ -611,7 +613,7 @@ public class ChatService implements ChatOwnedExportQuery {
                 rs.getTimestamp(8) == null ? null : rs.getTimestamp(8).toInstant(),
                 rs.getObject(9, UUID.class), rs.getString(10), rs.getString(11),
                 rs.getObject(12) == null ? null : rs.getLong(12), rs.getString(13),
-                rs.getObject(14, UUID.class), rs.getObject(15, UUID.class), rs.getString(13) != null, rs.getString(16), rs.getTimestamp(17) != null);
+                rs.getObject(14, UUID.class), rs.getObject(15, UUID.class), rs.getString(13) != null, rs.getString(16), rs.getTimestamp(17) != null, rs.getBoolean("receipt_allowed"));
     }
 
     private static void validatePage(int page, int size) {
@@ -760,7 +762,7 @@ public class ChatService implements ChatOwnedExportQuery {
             String counterpartyName = peer != null ? peer.displayName() : "Người dùng";
             enriched.add(new Conversation(
                     row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                    row.createdAt(), row.updatedAt(), allowed, counterpartyName));
+                    row.createdAt(), row.updatedAt(), allowed, counterpartyName, peer != null && peer.canCoach()));
         }
         return List.copyOf(enriched);
     }
