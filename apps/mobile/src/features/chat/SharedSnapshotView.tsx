@@ -1,3 +1,5 @@
+import { templateSubtitle } from '@/features/daily-diary/templatePeriod';
+import { SharedMeasurements } from './SharedMeasurements';
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/design-system/tokens/colors";
@@ -47,8 +49,7 @@ function dateLabel(date: string) {
 export function snapshotSummary(snapshot: Snapshot) {
   if (snapshot.template) {
     const t = snapshot.template;
-    return t.templateKind === 'DATED_RANGE' && t.startDate && t.endExclusive
-      ? `${t.name} · ${dateLabel(t.startDate)} – trước ${dateLabel(t.endExclusive)}` : `${t.name} · 30 ngày`;
+    return [t.name, templateSubtitle(t)].filter(Boolean).join(' · ');
   }
   const days = snapshotDays(snapshot);
   if (!days.length) return "";
@@ -69,6 +70,7 @@ export function SharedSnapshotView({ snapshot }: { snapshot: Snapshot }) {
   const days = snapshotDays(snapshot);
   const [selected, setSelected] = useState(days[0]?.date);
   const day = days.find((d) => d.date === selected) ?? days[0];
+  if (snapshot.kind === 'METRICS') return <SharedMeasurements snapshot={snapshot} />;
   if (snapshot.template) return <SharedTemplateCalendar key={`${snapshot.template.id}:${snapshot.template.version}`} template={snapshot.template} />;
   if (snapshot.kind !== "PLAN" || !day)
     return (

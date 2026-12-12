@@ -1,3 +1,4 @@
+import { SharedMeasurements } from './SharedMeasurements';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import {
@@ -244,6 +245,7 @@ function ContentCard({
           style={[s.card, selected && { backgroundColor: colors.brand[100] }]}
         >
           <Text style={s.title}>{kind === "PLAN" ? detail?.snapshot?.template?.name ?? title : title}</Text>
+          {detail?.snapshot && kind === "METRICS" ? <SharedMeasurements snapshot={detail.snapshot} compact /> : null}
           {detail?.snapshot && kind === "PLAN" && !detail.snapshot.template ? (
             <Text style={s.meta}>{snapshotSummary(detail.snapshot)}</Text>
           ) : null}
