@@ -117,6 +117,8 @@ describe('B08 chat screens', () => {
     await settle();
     expect(tree.root.findAllByProps({ testID: 'message-bubble-received' })).toHaveLength(0);
     expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    await settle();
+    expect(clients[0].getQueriesData({ queryKey: ['chat', 'student-1', 'STUDENT', 'messages'] })).toEqual([]);
   });
 
   it.each([false, true])('gates history by receipt row and paces a full page (%s)', async receiptAllowed => {

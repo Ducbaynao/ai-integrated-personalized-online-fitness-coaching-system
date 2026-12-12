@@ -4,6 +4,7 @@ import { chatReadIsUsable } from './chatReadState';
 import { ConversationDetails } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
 import { useChatScroll } from './useChatScroll';
+import { ApiError } from '@/types/auth';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -215,18 +216,30 @@ function SocialQr({ actor, live: parentLive, onPerson, disabled }: { actor: stri
 
 export function SocialConversationScreen({ id }: { id: string }) {
   const { user, activeCapability } = useAuth(); const binding = getAuthSessionBinding();
-  return <SocialConversationSession key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}:${id}`} id={id} />;
+  return <SocialConversationAccess key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}:${id}`} id={id} />;
 }
-function SocialConversationSession({ id }: { id: string }) {
+function SocialConversationAccess({ id }: { id: string }) {
+  const router = useRouter();
+  const [denied, setDenied] = useState(false);
+  if (!denied) return <SocialConversationSession id={id} onDenied={setDenied} />;
+  return <SafeAreaView style={s.screen}>
+    <ConversationHeader title="Trò chuyện" subtitle="" canCoach={false} online={false}
+      back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
+      details={() => undefined} detailsDisabled />
+    <Retry label="Không mở được cuộc trò chuyện" onPress={() => setDenied(false)} />
+  </SafeAreaView>;
+}
+function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (denied: boolean) => void }) {
   const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient();
   const online = useChatUpdates(actor, role) ?? []; const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false);
-  const [lastDeniedRead, setLastDeniedRead] = useState<unknown>(null);
   const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
   const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
   const messagesReadable = chatReadIsUsable(messages);
   const threadReadable = !!thread.data && chatReadIsUsable(thread);
   const deniedRead = !threadReadable && thread.isError ? thread.error : !messagesReadable && messages.isError ? messages.error : null;
-  if (deniedRead && lastDeniedRead !== deniedRead) { setLastDeniedRead(deniedRead); setText(''); setInfo(false); }
+  useEffect(() => {
+    if (deniedRead instanceof ApiError && [403, 404].includes(deniedRead.status)) onDenied(true);
+  }, [deniedRead, onDenied]);
   const rows = useMemo(() => messagesReadable ? [...new Map((messages.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()].reverse() : [], [messages.data, messagesReadable]);
   const orderedIds = useMemo(() => rows.map(row => row.id), [rows]);
   const { onLayout, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
@@ -294,7 +307,7 @@ function SocialConversationSession({ id }: { id: string }) {
       ) : null}
     </View> : <View style={s.grow} />}
     <ActionNotice action={action} />
-    {messagesReadable && thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} recipient={thread.data.title} refresh={refreshContent}
+    {messagesReadable && thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} group={thread.data.kind === 'GROUP'} recipient={thread.data.title} refresh={refreshContent}
       onInsertEmoji={(value) => setText(old => old + value)}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
         onEmoji={() => undefined} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />

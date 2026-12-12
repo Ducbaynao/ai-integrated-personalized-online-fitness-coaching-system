@@ -122,9 +122,22 @@ export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) 
 type ConversationProps = { conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
 export function ConversationScreen(props: ConversationProps) {
   const { actor, role } = useActor(); const binding = getAuthSessionBinding();
-  return <ConversationContent key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;
+  return <ConversationAccess key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;
 }
-function ConversationContent({ conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack }: ConversationProps) {
+// Unmount the private subtree on definitive read denial. Both queries have gcTime 0,
+// so a later transport failure cannot resurrect the last successful page or draft.
+function ConversationAccess(props: ConversationProps) {
+  const router = useRouter();
+  const [denied, setDenied] = useState(false);
+  if (!denied) return <ConversationContent {...props} onDenied={setDenied} />;
+  return <SafeAreaView style={styles.screen}>
+    <ConversationHeader title="Hội thoại" subtitle="" canCoach={false} online={false}
+      back={props.onBack || (() => router.canGoBack() ? router.back() : router.replace('/messages' as never))}
+      details={() => undefined} detailsDisabled />
+    <ConversationStatus title="Không thể mở hội thoại" message="Không còn quyền xem nội dung này." onRetry={() => setDenied(false)} />
+  </SafeAreaView>;
+}
+function ConversationContent({ conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
   const router = useRouter();
@@ -135,7 +148,6 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const scope = useMemo(() => ({ authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: isLive }), [binding.authEpoch, binding.capabilityEpoch, isLive]);
   const sending = useRef(false); const picking = useRef(false);
   const [draft, setDraft] = useState(() => draftStore?.read().text ?? '');
-  const [lastDeniedRead, setLastDeniedRead] = useState<unknown>(null);
   const [pending, setPending] = useState<SendChatBody | null>(() => draftStore?.read().pending ?? null);
   useEffect(() => { if (draftStore) { draftStore.write({ text: draft, pending }); } }, [draft, pending, draftStore]);
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
@@ -153,7 +165,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const detailReadable = chatReadIsUsable(detail);
   const messages = useInfiniteQuery({ queryKey: key(actor, role, 'messages', conversationId),
     gcTime: 0,
-    enabled: !!actor && !!conversationId && detailReadable,
+    enabled: !!actor && !!conversationId && detailReadable && !!detail.data,
     initialPageParam: { page: 0, cursor: null as string | null },
     queryFn: ({ pageParam }) => chatApi.messages(conversationId!, pageParam.page, pageParam.cursor),
     getNextPageParam: last => last.hasMore ? { page: last.page + 1, cursor: last.nextCursor ?? null } : undefined,
@@ -292,15 +304,12 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const deniedRead = [detail.error, messages.error].find(error =>
     error instanceof ApiError && [403, 404].includes(error.status));
   const concealed = !!deniedRead;
-  if (concealed && lastDeniedRead !== deniedRead) {
-    setLastDeniedRead(deniedRead); setDraft(''); setPending(null); setInfo(false);
-    setShowLinks(false); setPendingLink(null); setAttachment(null); setAttachmentError('');
-  }
   useEffect(() => {
     if (!concealed) return;
     draftStore?.write({ text: '', pending: null });
-    if (detail.isError) cache.removeQueries({ queryKey: key(actor, role, 'messages', conversationId), exact: true });
-  }, [concealed, detail.isError, actor, role, conversationId, cache, draftStore]);
+    if (attachment) discardPickedCopy(attachment.uri);
+    onDenied(true);
+  }, [concealed, draftStore, attachment, onDenied]);
   const submit = (text = draft.trim()) => {
     if (!isLive() || sending.current || !targetStudent) return;
     const body = pending ?? { body: text, commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
