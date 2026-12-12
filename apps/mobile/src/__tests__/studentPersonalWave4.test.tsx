@@ -191,11 +191,15 @@ describe('personal modal and retained hub', () => {
         expect(enabled).toBe(false);
         return { isPending: true, refetch: personalFetch };
       }
+      if (queryKey[0] === 'personal-trainer-profile') return {data: {bio: 'Đã lưu'}, refetch};
       return { refetch };
     });
     const root = mount();
     expect(root.findAllByProps({ testID: 'personal-goals' })).toHaveLength(0);
     expect(personalFetch).not.toHaveBeenCalled();
+    act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
+    expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
+    expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);
     act(() => root.findByProps({ testID: 'complete-personal-profile' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/(onboarding)/student');
   });

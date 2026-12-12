@@ -25,7 +25,21 @@ export function useAccountAgenda(actor: string, timezone: string, date: string, 
     queryFn: ({ signal }) => collect<Appointment>(page => appointmentApi.appointments(from, until, page), signal) });
   const pending = useQuery({ ...options, enabled: !!actor && managing, queryKey: [...root, 'pending'],
     queryFn: ({ signal }) => collect<AppointmentRequest>(page => appointmentApi.requests(page, 'PENDING'), signal) });
-  const people = useQuery({ ...options, enabled: !!actor && (managing || !!appointments.data?.length),
+  const people = useParticipants(actor, managing || !!appointments.data?.length);
+  const relations = people.isError ? [] : people.data ?? [];
+  const names = new Map(relations.map(row => [row.counterparty.userId, row.counterparty.displayName]));
+  const confirmed = (appointments.isError ? [] : appointments.data ?? []).filter(row =>
+    row.status === 'CONFIRMED' && (row.trainerId === actor || (!managing && row.studentId === actor)));
+  return { confirmed, relations, names, requests: pending.isError ? [] : pending.data ?? [],
+    error: appointments.isError || (managing && (pending.isError || people.isError)),
+    busy: appointments.isPending || (managing && (pending.isPending || people.isPending)),
+    retry: () => { void appointments.refetch(); if (managing) { void pending.refetch(); void people.refetch(); } } };
+}
+
+export function useParticipants(actor: string, enabled: boolean) {
+  const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
+  const root = ['appointments', actor, authEpoch, capabilityEpoch];
+  return useQuery({ gcTime: 0, staleTime: 0, retry: false, refetchInterval: 60000, enabled: !!actor && enabled,
     queryKey: [...root, 'participants'], queryFn: async ({ signal }) => {
       const result = [];
       for (let page = 0; !signal.aborted; page++) {
@@ -35,12 +49,4 @@ export function useAccountAgenda(actor: string, timezone: string, date: string, 
       }
       return result;
     } });
-  const relations = people.isError ? [] : people.data ?? [];
-  const names = new Map(relations.map(row => [row.counterparty.userId, row.counterparty.displayName]));
-  const confirmed = (appointments.isError ? [] : appointments.data ?? []).filter(row =>
-    row.status === 'CONFIRMED' && (row.trainerId === actor || (!managing && row.studentId === actor)));
-  return { confirmed, relations, names, requests: pending.isError ? [] : pending.data ?? [],
-    error: appointments.isError || (managing && (pending.isError || people.isError)),
-    busy: appointments.isPending || (managing && (pending.isPending || people.isPending)),
-    retry: () => { void appointments.refetch(); if (managing) { void pending.refetch(); void people.refetch(); } } };
 }

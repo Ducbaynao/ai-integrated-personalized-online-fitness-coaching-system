@@ -7,6 +7,7 @@ import {
 export interface TrainerHistoryScope {
   actor: string;
   student: string;
+  studentName?: string;
   relationship: string;
   period: string;
   grant: string;

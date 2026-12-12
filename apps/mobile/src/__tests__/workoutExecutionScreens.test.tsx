@@ -222,7 +222,7 @@ describe('B05 Workout Execution screens', () => {
       capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } }, activeCapability: 'TRAINER' });
     const tree = render(<WorkoutHistoryScreen scope={scope} />);
     expect(useWorkoutExecutionHistory).toHaveBeenCalledWith(scope.student, true, scope);
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết buổi tập' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'workout-history-' + detail.execution.executionId }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/coaching/rel-a/workout-history/' + detail.execution.executionId);
     renderer.act(() => tree.unmount());
     const page = render(<WorkoutExecutionDetailScreen scope={scope} executionId={detail.execution.executionId} />);

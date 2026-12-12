@@ -360,6 +360,8 @@ describe('R3 TZ1-write: Nutrition Strategy handlers use the same live-scope guar
     const contribute = { relationshipStatus: 'ACTIVE', items: [{ dataScope: 'NUTRITION_GOAL', state: 'ALLOWED', accessLevel: 'CONTRIBUTE' }] };
     (useSharingSummary as jest.Mock).mockReturnValue({ data: contribute });
     const tree = await mount(<NutritionStrategyScreen studentId="student-A" relationshipId="rel-1" />);
+    expect(tree.root.findAllByProps({accessibilityLabel: 'Tên mục tiêu'})).toHaveLength(0);
+    await press(tree, 'Tạo đề xuất');
     await typeText(tree, 'Tên mục tiêu', 'Cân bằng');
     await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Chọn loại mục tiêu Cân bằng' }).props.onPress(); });
     await chooseDate(tree, 'strategy-effective-from-input', '2026-12-01');

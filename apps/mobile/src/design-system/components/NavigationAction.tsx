@@ -7,8 +7,8 @@ import { layout, spacing, iconSize } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 import { AppIcon, AppIconName } from './AppIcon';
 
-export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, tile = false, isDark }: {
-  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; tile?: boolean; isDark?: boolean;
+export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, grouped = false, tile = false, isDark }: {
+  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; grouped?: boolean; tile?: boolean; isDark?: boolean;
 }) {
   const systemDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark ?? systemDark);
@@ -16,11 +16,11 @@ export function NavigationAction({ title, icon, onPress, testID, accessibilityLa
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => onPress()}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      style={({ pressed }) => [styles.action, tile && styles.tile, {
+      style={({ pressed }) => [styles.action, grouped && {borderWidth: 0, borderRadius: 0, paddingVertical: 6}, tile && styles.tile, {
         backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
         borderColor: focused ? theme.primary : theme.border,
       }]}>
-      <View style={[styles.icon, { backgroundColor: theme.brandSoft }]}>
+      <View style={[styles.icon, grouped && {width: 34, height: 34}, { backgroundColor: theme.brandSoft }]}>
         <AppIcon name={icon} color={colors.brand[700]} />
       </View>
       <View style={styles.copy}>

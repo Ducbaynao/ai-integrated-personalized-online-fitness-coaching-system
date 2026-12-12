@@ -2,7 +2,9 @@ import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import React, { useMemo } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -22,6 +24,13 @@ import {
   workoutExecutionStatusLabels,
 } from './workoutExecutionMessages';
 
+export function workoutDuration(start: string, end: string | null) {
+  if (!start || !end) return null;
+  const seconds = Math.floor((Date.parse(end) - Date.parse(start)) / 1000);
+  if (!Number.isFinite(seconds) || seconds < 0) return null;
+  return seconds < 60 ? seconds + ' giây' : Math.floor(seconds / 60) + ' phút';
+}
+
 export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } = {}) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
@@ -31,7 +40,7 @@ export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } 
     ? activeCapability === 'TRAINER' && user?.id === scope.actor && !!user.capabilities?.canCoach && studentId !== user.id
     : activeCapability === 'STUDENT' && !!user?.capabilities?.hasStudentProfile;
   const query = useWorkoutExecutionHistory(studentId, allowed, scope);
-  const items = useMemo(() => query.isError ? [] : query.data?.pages.flatMap(page => page.items) ?? [],
+  const items = useMemo(() => query.isError ? [] : Array.from(new Map(query.data?.pages.flatMap(page => page.items.map(item => [item.executionId, item] as const))).values()),
     [query.data, query.isError]);
 
   if (!allowed) {
@@ -46,13 +55,14 @@ export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } 
   return (
     <ScrollView
       testID="workout-history-screen"
-      style={[styles.screen, { backgroundColor: theme.canvas }]}
+      style={[styles.screen, scope && coachFrame, { backgroundColor: theme.canvas }]}
       contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
+      {scope ? <CoachHeading title="Lịch sử tập luyện" name={scope.studentName} back={'/coaching/' + scope.relationship} /> : <>
+      <Text accessibilityRole="header"  style={[styles.title, { color: theme.textPrimary }]}>
         Lịch sử tập luyện
       </Text>
-      <ExecutionButton label={scope ? 'Quay lại học viên' : 'Quay lại kế hoạch'} secondary
-        onPress={() => screenBack(router, scope ? `/coaching/${scope.relationship}` as never : '/personalize')} />
+      <ExecutionButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
+      </>}
       {query.isPending ? (
         <ExecutionState
           busy
@@ -75,7 +85,22 @@ export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } 
           message={scope ? 'Chưa có buổi tập trong khoảng được chia sẻ.' : 'Các buổi tập đã bắt đầu sẽ xuất hiện tại đây.'}
         />
       ) : null}
-      {items.map((item) => (
+      {items.map((item) => scope ? (
+        <Pressable key={item.executionId} testID={`workout-history-${item.executionId}`} accessibilityRole="button"
+          accessibilityLabel={`Xem chi tiết buổi tập ${formatInstantVietnam(item.performedStartedAt) ?? ''}`}
+          onPress={() => router.push(`/coaching/${scope.relationship}/workout-history/${item.executionId}` as never)}
+          style={({ pressed }) => ({ padding: 16, gap: 6, borderWidth: 1, borderRadius: 16,
+            borderColor: theme.border, backgroundColor: pressed ? theme.surfaceSubtle : theme.surface })}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={[styles.h2, { flex: 1, color: theme.textPrimary }]}>{item.snapshotMode === 'UNPLANNED' ? 'Buổi tập tự do' : 'Buổi tập theo lịch'}</Text>
+            <AppIcon name="chevron" color={theme.primary} />
+          </View>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>{[formatInstantVietnam(item.performedStartedAt),
+            workoutDuration(item.performedStartedAt, item.performedEndedAt)].filter(Boolean).join(' · ')}</Text>
+          {item.snapshotMode !== 'UNPLANNED' && item.plannedStartAt ? <Text style={{color: theme.textSecondary}}>Dự kiến {formatInstantVietnam(item.plannedStartAt)}</Text> : null}
+          <Text style={[styles.label, { color: theme.primary }]}>{workoutExecutionStatusLabels[item.status]}</Text>
+        </Pressable>
+      ) : (
         <ExecutionCard key={item.executionId} testID={`workout-history-${item.executionId}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>
             {workoutExecutionStatusLabels[item.status]}
@@ -99,9 +124,7 @@ export function WorkoutHistoryScreen({ scope }: { scope?: TrainerHistoryScope } 
           <ExecutionButton
             label="Xem chi tiết buổi tập"
             secondary
-            onPress={() => router.push((scope
-              ? `/coaching/${scope.relationship}/workout-history/${item.executionId}`
-              : `/workouts/${item.executionId}`) as never)}
+            onPress={() => router.push(`/workouts/${item.executionId}` as never)}
           />
         </ExecutionCard>
       ))}

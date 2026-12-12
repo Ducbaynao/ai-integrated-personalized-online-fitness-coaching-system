@@ -34,6 +34,8 @@ import { useRouter } from 'expo-router';
 
 interface MeasurementsScreenProps {
   studentId?: string;
+  studentName?: string;
+  relationshipId?: string;
   readOnly?: boolean;
   initialMetricCode?: string;
   metricLocked?: boolean;
@@ -56,7 +58,7 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
   );
 }
 
-function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
+function MeasurementHistory({ studentId, studentName, relationshipId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
   const normalizedInitialCode = initialMetricCode?.trim() || null;
   const isLockedMetricMode = Boolean(metricLocked && normalizedInitialCode);
   const effectiveReadOnly = readOnly || isLockedMetricMode;
@@ -267,9 +269,9 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
     : 'Nhật ký số đo';
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+    <SafeAreaView style={[styles.container, { maxWidth: 600, width: '100%', alignSelf: 'center', backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((studentId ? '/coaching' : '/profile') as never); }} />
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }} />
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>{headerTitle}</Text>
         {!effectiveReadOnly && (
           <Pressable
@@ -282,6 +284,7 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
           </Pressable>
         )}
       </View>
+      {studentName ? <Text style={{ paddingHorizontal: 16, color: themeColors.textSecondary }}>{studentName}</Text> : null}
       {/* Header & Metric filter chips */}
       {!isLockedMetricMode && (
         <View style={[styles.topBar, { borderBottomColor: themeColors.border }]}>

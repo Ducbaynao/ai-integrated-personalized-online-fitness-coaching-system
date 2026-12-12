@@ -1,3 +1,4 @@
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -69,6 +70,7 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const trainer = Boolean(studentId);
+  const [proposing, setProposing] = useState(false);
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const client = useQueryClient();
   const currentScope = `${actor}:${studentId ?? ''}:${activeCapability ?? ''}`;
@@ -347,14 +349,14 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
   if (stateQuery.isPending || (trainer && stateQuery.isFetching)) return <WorkoutState title="Đang tải chiến lược" message="Đang kiểm tra quyền hiện hành." busy />;
   if (stateQuery.isError || !stateQuery.data) return <WorkoutState title="Không thể xem chiến lược" message={concealed ? 'Quyền xem hiện không còn.' : 'Kiểm tra kết nối rồi thử lại.'}
     onRetry={concealed ? undefined : () => stateQuery.refetch()} />;
-  return <ScrollView testID={trainer ? 'trainer-nutrition-strategy' : 'student-nutrition-strategy'} style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text style={[styles.title, { color: theme.textPrimary }]}>{trainer ? 'Chiến lược dinh dưỡng học viên' : 'Mục tiêu dinh dưỡng'}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Mục tiêu khác với lượng ăn đã ghi. Ngày chưa ghi không có nghĩa là 0 kcal.</Text>
+  return <ScrollView testID={trainer ? 'trainer-nutrition-strategy' : 'student-nutrition-strategy'} style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, trainer && coachFrame]} automaticallyAdjustKeyboardInsets>
+    { trainer ? <CoachHeading title="Mục tiêu dinh dưỡng" back={'/coaching/' + relationshipId} /> :
+      <Text style={[styles.title, {color: theme.textPrimary}]}>Mục tiêu dinh dưỡng</Text> }
     {message ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.textPrimary }]}>{message}</Text> : null}
     {pending && !busy && (!['dayType', 'override', 'frozenCorrection'].includes(pending.kind) || resolvedTargetDayReady) ? <WorkoutButton label="Thử lại cùng lệnh" onPress={() => send(pending)} /> : null}
     <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{goal?.title ?? 'Chưa có mục tiêu'}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{goal ? `${goalStatusLabel[goal.status] ?? goal.status} · Phiên bản tổng ${goal.aggregateVersion}` : 'Chưa có mục tiêu đang xem.'}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{goal ? `${goalStatusLabel[goal.status] ?? goal.status} · Phiên bản tổng ${goal.aggregateVersion}` : ''}</Text>
       {goal?.versions.map((version) => <View key={version.id} style={{ marginTop: 8 }}>
         <Text style={[styles.label, { color: theme.textPrimary }]}>Bản {version.versionNumber}: {version.effectiveFrom} → {version.effectiveUntil ?? 'chưa kết thúc'}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{version.dateSemantics === 'LEGACY' ? 'Bản lịch sử; không tự diễn giải theo khoảng mới.' : `Khung giờ: ${formatTimezoneDisplay(version.timezone)}`}</Text>
@@ -374,8 +376,14 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
           body: { action: transition, expectedGoalVersion: goal.aggregateVersion, reason: reason.trim(), commandKey: createCommandKey() } })} />
         <WorkoutButton label="Quay lại" secondary onPress={() => runInScope(opScope, false, () => setTransition(null))} /></>}
     </WorkoutCard> : null}
-    {trainer && !canPropose ? <WorkoutState title="Chỉ xem" message="Cần Coaching Period và quyền NUTRITION_GOAL Đóng góp hiện hành để đề xuất." /> : null}
-    {(!trainer || canPropose) && <WorkoutCard>
+    {trainer && !canPropose ? <Text style={{color: theme.textSecondary}}>Chỉ xem</Text> : null}
+    {trainer && canPropose ? typesQuery.isError || nutrientsQuery.isError ?
+      <WorkoutState title="Không tải được danh mục" message="Vui lòng thử lại." onRetry={() => { typesQuery.refetch(); nutrientsQuery.refetch(); }} /> :
+      typesQuery.data?.length === 0 || nutrientsQuery.data?.length === 0 ?
+      <Text style={[styles.body, {color: theme.textSecondary}]}>Chưa có danh mục để tạo đề xuất.</Text> :
+      <WorkoutButton label={proposing ? 'Thu gọn đề xuất' : 'Tạo đề xuất'} disabled={busy || !typesQuery.data || !nutrientsQuery.data}
+        onPress={() => setProposing(!proposing)} /> : null}
+    {(!trainer || (canPropose && proposing && !!typesQuery.data?.length && !!nutrientsQuery.data?.length)) && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ học viên có thể chấp nhận; đề xuất chưa thay đổi chỉ tiêu ngay.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>
       <View style={styles.row}>
@@ -415,10 +423,10 @@ export function NutritionStrategyScreen({ studentId, relationshipId }: { student
         accessibilityLabel="Có hiệu lực từ ngày"
       />
       <Text style={[styles.body, { color: theme.textSecondary }]}>Ngày đầu chỉ dùng khi chưa chốt chỉ tiêu; thay đổi sau phải từ ngày kế tiếp hoặc tương lai. Hệ thống sẽ kiểm tra mốc thời gian.</Text>
-      {nutrientsQuery.data?.map((nutrient) => <View key={nutrient.id}>
-        <Text style={[styles.label, { color: theme.textPrimary }]}>{nutrientName(nutrient)} ({nutrient.unitSymbol})</Text>
-        {dayTypes.map((dayType) => <React.Fragment key={dayType}>{input(`${nutrientName(nutrient)} · ${dayTypeLabel[dayType]} (${nutrient.unitSymbol})`,
-          targetValues[`${nutrient.id}:${dayType}`] ?? '', (value) => { setTargetValues((old) => ({ ...old, [`${nutrient.id}:${dayType}`]: value })); setPreviewChange(null); }, true)}</React.Fragment>)}
+      {dayTypes.map(dayType => <View key={dayType}>
+        <Text style={[styles.h2, {color: theme.textPrimary}]}>{dayTypeLabel[dayType]}</Text>
+        {nutrientsQuery.data?.map(nutrient => <React.Fragment key={nutrient.id}>{input(`${nutrientName(nutrient)} · ${dayTypeLabel[dayType]} (${nutrient.unitSymbol})`,
+          targetValues[`${nutrient.id}:${dayType}`] ?? '', (value) => { setTargetValues(old => ({ ...old, [`${nutrient.id}:${dayType}`]: value })); setPreviewChange(null); }, true)}</React.Fragment>)}
       </View>)}
       {trainer ? input('Lý do đề xuất', reason, (value) => { setReason(value); setPreviewChange(null); }) : null}
       <WorkoutButton label="Xem trước toàn bộ mục tiêu" disabled={busy || !typesQuery.data?.length || !nutrientsQuery.data?.length} onPress={prepareChange} />

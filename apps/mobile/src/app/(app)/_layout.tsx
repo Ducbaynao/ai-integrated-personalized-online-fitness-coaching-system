@@ -121,6 +121,7 @@ export default function AppLayout() {
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
+      <Stack.Screen name="coaching/[relationshipId]/measurements" />
       <Stack.Screen name="coaching/[relationshipId]/workout-history/index" />
       <Stack.Screen name="coaching/[relationshipId]/workout-history/[executionId]" />
     </Stack></PlannerSessionProvider></ChatbotSessionProvider>

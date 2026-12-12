@@ -119,7 +119,7 @@ export function createChatDraftStore(owner: string): ChatDraftStore & { owner: s
 }
 export type ChatDraft = { text: string; pending: SendChatBody | null };
 export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
-type ConversationProps = { conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
+type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
 export function ConversationScreen(props: ConversationProps) {
   const { actor, role } = useActor(); const binding = getAuthSessionBinding();
   return <ConversationAccess key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;
@@ -137,7 +137,7 @@ function ConversationAccess(props: ConversationProps) {
     <ConversationStatus title="Không thể mở hội thoại" message="Không còn quyền xem nội dung này." onRetry={() => setDenied(false)} />
   </SafeAreaView>;
 }
-function ConversationContent({ conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
+function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
   const router = useRouter();
@@ -391,7 +391,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       canCoach={detailReadable && (detail.data?.counterpartyCanCoach === true || !conversationId && peer?.counterparty.canCoach === true)}
       online={detailReadable && !!detail.data && online.includes(detail.data.studentId === actor ? detail.data.trainerId : detail.data.studentId)}
       back={onBack || (() => router.canGoBack() ? router.back() : router.replace('/messages' as never))}
-      details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
+      backLabel={backLabel} details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
     <View style={threadUi.messagesWrap}>
     <ScrollView ref={scrollRef} onLayout={onLayout} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} maintainVisibleContentPosition={maintainVisibleContentPosition} testID={coachName ? "coach-chat-messages" : "chat-conversation"} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}

@@ -1,14 +1,13 @@
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { CoachHeading } from '@/features/coaching/CoachHeading';
+import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
-import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import moment from 'moment-timezone';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail } from '@/features/coaching/coachingQueries';
 import { coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
@@ -64,7 +63,6 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
     && relation.data.currentPeriod?.mode === 'HUMAN_COACH';
   const ready = Boolean(actor) && (!relationshipId || (trainerAuthorized && Boolean(studentId)));
   const cache = useQueryClient();
-  const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [summary, setSummary] = useState('');
   const [evidenceText, setEvidenceText] = useState('');
@@ -153,11 +151,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
 
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
     <ScrollView testID="attention-review-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="attention" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Đánh giá và tín hiệu</Text></View>
-      <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => {
-        if (router.canGoBack()) router.back();
-        else router.replace(relationshipId ? `/coaching/${relationshipId}` as never : '/coaching' as never);
-      }} />
+      <CoachHeading title="Đánh giá và tín hiệu" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
       {relationshipId && (relation.isPending || (!relation.isFetchedAfterMount && relation.isFetching))
         ? <AppCard state="loading" title="Đang kiểm tra quyền" message="Vui lòng chờ." /> : null}
       {!canView && (!relationshipId || !relation.isFetching)

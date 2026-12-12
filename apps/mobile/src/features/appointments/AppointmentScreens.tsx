@@ -1,3 +1,6 @@
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
+import { useParticipants } from './accountAgenda';
 import moment from 'moment-timezone';
 import { TrainerCalendar } from './TrainerCalendar';
 import { screenBack } from '@/features/shared/screenBack';
@@ -171,7 +174,12 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
   </ScrollView></SafeAreaView>;
 }
 
-export function AppointmentCreateScreen({ studentId, appointmentId }: { studentId: string; appointmentId?: string }) {
+export function AppointmentCreateScreen(props: { studentId: string; appointmentId?: string }) {
+  const { user, activeCapability } = useAuth();
+  return <AppointmentForm key={[user?.id, activeCapability, props.studentId, props.appointmentId].join(':')} {...props} />;
+}
+
+function AppointmentForm({ studentId, appointmentId }: { studentId: string; appointmentId?: string }) {
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const role = activeCapability ?? '';
@@ -197,7 +205,11 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
   const ends = useMemo(() => validProposalOffsets(timezone, localEnd), [timezone, localEnd]);
   const start = starts.length === 1 ? starts[0] : starts.find(item => item.offset === startUtcOffset);
   const end = ends.length === 1 ? ends[0] : ends.find(item => item.offset === endUtcOffset);
-  const valid = !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
+  const coaching = !!user?.capabilities?.canCoach && studentId !== actor && !appointmentId;
+  const participants = useParticipants(actor, coaching);
+  const recipient = coaching && !participants.isError ? participants.data?.find(row =>
+    row.status === 'ACTIVE' && row.trainerId === actor && row.studentId === studentId && row.counterparty.userId === studentId) : undefined;
+  const valid = (!coaching || !!recipient) && !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
   const reset = () => { setPreview(false); setPending(null); setStale(false); };
   const create = useMutation({ mutationFn: (body: AppointmentInterval & { commandKey: string; expectedAppointmentVersion?: number }) =>
     appointmentId ? appointmentApi.reschedule(appointmentId, { ...body, expectedAppointmentVersion: body.expectedAppointmentVersion! })
@@ -214,13 +226,16 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
       expectedAppointmentVersion: source.data?.version, commandKey: createCommandKey() };
     setPending(body); create.mutate(body);
   };
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-create" style={styles.screen} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{appointmentId ? 'Đề xuất đổi lịch hẹn' : 'Đề xuất lịch hẹn'}</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-create" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+    <CoachHeading title={appointmentId ? 'Đề xuất đổi lịch hẹn' : 'Đặt lịch hẹn'} back="/appointments" />
+    {recipient ? <View style={{flexDirection: 'row', gap: 12, alignItems: 'center'}}>
+      <ChatAvatar name={recipient.counterparty.displayName} />
+      <Text style={[styles.h2, {flex: 1, color: theme.textPrimary}]}>{recipient.counterparty.displayName}</Text>
+    </View> : coaching ? <CoachingState busy={participants.isPending} title={participants.isPending ? 'Đang tải học viên' : 'Chưa xác nhận được học viên'} message="" onRetry={() => participants.refetch()} /> : null}
     {appointmentId && source.isPending ? <CoachingState busy title="Đang tải lịch hẹn hiện tại" message="Vui lòng chờ." /> : null}
     {appointmentId && source.isError ? <CoachingState title="Không thể tải lịch hiện tại" message={message(source.error)} onRetry={() => source.refetch()} /> : null}
     {source.data ? <CoachingCard><Text style={[styles.body, { color: theme.textPrimary }]}>Lịch hiện tại: {localText(source.data)}</Text></CoachingCard> : null}
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Đối phương sẽ xác nhận giờ hẹn.</Text>
+
     <TimezoneContextPicker
       testIDPrefix="appointment-timezone"
       label="Khung giờ áp dụng"
@@ -269,11 +284,12 @@ export function AppointmentCreateScreen({ studentId, appointmentId }: { studentI
       sessionKey={`${actor}:${role}:${appointmentId ?? studentId}`}
     />
     {ends.length > 1 && ends.map(choice => <CoachingButton key={choice.offset} label={`Kết thúc UTC ${choice.offset}`} secondary={choice.offset !== endUtcOffset} onPress={() => { setEndUtcOffset(choice.offset); reset(); }} />)}
-    {!valid ? <CoachingState title="Chưa thể gửi" message="Chọn giờ bắt đầu trong tương lai và giờ kết thúc muộn hơn." /> : null}
+    {localStart && localEnd && !valid && (!coaching || recipient) ? <CoachingState title="Chưa thể gửi" message="Chọn giờ bắt đầu trong tương lai và giờ kết thúc muộn hơn." /> : null}
     {!preview ? <CoachingButton label="Xem trước yêu cầu" disabled={!valid} onPress={() => setPreview(true)} /> : <CoachingCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận trước khi gửi</Text>
+      {recipient ? <Text style={[styles.label, {color: theme.primary}]}>{recipient.counterparty.displayName}</Text> : null}
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText({ localStart, localEnd, timezone, startUtcOffset: start?.offset ?? null, endUtcOffset: end?.offset ?? null })}</Text>
-      <CoachingButton label={pending && create.isError ? 'Thử lại cùng lệnh' : 'Gửi yêu cầu'} busy={create.isPending} disabled={create.isPending || stale || (!!appointmentId && !source.data)} onPress={submit} />
+      <CoachingButton label={pending && create.isError ? 'Thử lại cùng lệnh' : 'Gửi yêu cầu'} busy={create.isPending} disabled={!valid || create.isPending || stale || (!!appointmentId && !source.data)} onPress={submit} />
       <CoachingButton label="Sửa yêu cầu" secondary onPress={reset} />
     </CoachingCard>}
     {create.isError ? <CoachingState title="Chưa gửi được" message={message(create.error)} /> : null}

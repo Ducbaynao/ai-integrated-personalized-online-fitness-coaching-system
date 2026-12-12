@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { trainerApplicationApi } from '@/services/trainerApplicationApi';
 import type { TrainerProfileResponse } from '@/types/trainer';
@@ -110,7 +111,7 @@ function PersonalEditor({
   onOpenGoals, professional, hideGoals,
 }: {
   name: string;
-  profile: StudentProfileResponse;
+  profile?: StudentProfileResponse;
   socialLinks: UserSocialLinksResponse;
   currentAvatarUri: string | null;
   hasExistingAvatar: boolean;
@@ -399,6 +400,7 @@ function PersonalEditor({
               onChangeText={value => setDraft(previous => ({ ...previous, name: value }))}
             />
 
+            {profile ? <>
             <Text style={styles.fieldLabel}>Giới tính</Text>
             <View style={styles.genderChoices}>
               {(
@@ -454,13 +456,15 @@ function PersonalEditor({
               onChangeText={value => setDraft(previous => ({ ...previous, months: value }))}
             />
 
+            </> : null}
             {professional ? <>
+              <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>
               <Text style={styles.factLabel}>Kinh nghiệm huấn luyện (năm)</Text>
               <TextInput accessibilityLabel="Số năm huấn luyện" keyboardType="number-pad" value={years} editable={!disabled} style={styles.input} onChangeText={setYears} />
               <Text style={styles.factLabel}>Giới thiệu nghề nghiệp</Text>
               <TextInput accessibilityLabel="Giới thiệu nghề nghiệp" multiline value={bio} editable={!disabled} style={styles.input} onChangeText={setBio} />
             </> : null}
-            <View style={styles.goalInfoBox}>
+            {profile ? <View style={styles.goalInfoBox}>
               {!hideGoals ? <Text style={styles.goalInfoText}>
                 Mục tiêu tập luyện được quản lý theo phiên bản và quy tắc phê duyệt riêng để bảo toàn lịch sử.
               </Text> : null}
@@ -486,7 +490,7 @@ function PersonalEditor({
                   <Text style={styles.contextLinkText}>Hồ sơ chi tiết ›</Text>
                 </Pressable>
               </View>
-            </View>
+            </View> : null}
 
             <Text style={styles.socialFormCaption}>LIÊN KẾT MẠNG XÃ HỘI · KHÔNG BẮT BUỘC</Text>
 
@@ -653,8 +657,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   });
   const needsPersonalProfile = hasTrainerProfile && !user?.capabilities?.hasStudentProfile;
   const editProfile = () => {
-    if (needsPersonalProfile) router.push('/(onboarding)/student');
-    else setEditing(true);
+    setEditing(true);
   };
   const canCrossActivateTrainer = Boolean(user?.capabilities?.hasStudentProfile) && !hasTrainerProfile;
 
@@ -865,11 +868,11 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </Pressable>
 
           <Text style={styles.name}>{name || 'Chưa cập nhật tên'}</Text>
-          <Text style={styles.gender}>
+          {!needsPersonalProfile ? <Text style={styles.gender}>
             {!profile.isError && profile.data?.gender
               ? genderLabels[profile.data.gender] ?? 'Chưa cập nhật giới tính'
               : 'Chưa cập nhật giới tính'}
-          </Text>
+          </Text> : null}
           <Text style={styles.roleLabel}>{canCoach ? 'Huấn luyện viên' : 'Học viên'}</Text>
 
           <View style={styles.socialsRow}>
@@ -902,8 +905,8 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
         </View>
 
         {needsPersonalProfile ? (
-          <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={editProfile} style={styles.goalCard}>
-            <Text style={styles.goalTitle}>Hoàn thiện hồ sơ cá nhân ›</Text>
+          <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={() => router.push('/(onboarding)/student')} style={[styles.goalCard, styles.goalHeading]}>
+            <Text style={styles.coachHeading}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={palette.primary} />
           </Pressable>
         ) : profile.isPending ? (
           <View style={styles.loadingState}>
@@ -940,7 +943,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
         ) : null}
 
-        {!needsPersonalProfile && !canCoach ? <Pressable
+        {!needsPersonalProfile && !hasTrainerProfile ? <Pressable
           testID="personal-goals"
           accessibilityRole="button"
           accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu tập luyện. Chạm để quản lý mục tiêu và phiên bản.'}
@@ -972,14 +975,19 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
         {!needsPersonalProfile ? <BodyMap onGestureLockChange={setRulerScrollLocked} /> : null}
 
-        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={styles.goalCard}>
-          <Text style={styles.goalTitle}>Thông tin huấn luyện</Text>
-          {application.data?.specialties ? <Text style={styles.factValue}>{application.data.specialties}</Text> : null}
-          {trainerProfileQuery.data.yearsExperience != null ? <Text style={styles.factValue}>{trainerProfileQuery.data.yearsExperience} năm huấn luyện</Text> : null}
-          {trainerProfileQuery.data.bio ? <Text style={styles.factValue}>{trainerProfileQuery.data.bio}</Text> : null}
-          {application.data?.certificateTitle ? <Text style={styles.factValue}>{application.data.certificateTitle}</Text> : null}
-          <View style={styles.goalHeading}><Text style={styles.goalTitle}>Nhận học viên mới</Text>
-            <Switch accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
+        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={[styles.goalCard, {gap: 12}]}>
+          <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>
+          {[
+            ['Chuyên môn', application.data?.specialties],
+            ['Kinh nghiệm', trainerProfileQuery.data.yearsExperience != null ? trainerProfileQuery.data.yearsExperience + ' năm' : null],
+            ['Giới thiệu', trainerProfileQuery.data.bio],
+            ['Chứng chỉ', application.data?.certificateTitle],
+          ].map(([label, value]) => value ? <View key={label} style={{gap: 4}}>
+            <Text style={styles.coachLabel}>{label}</Text>
+            <Text style={styles.coachBody}>{value}</Text>
+          </View> : null)}
+          <View style={styles.goalHeading}><Text style={styles.coachLabel}>Nhận học viên mới</Text>
+            <Switch trackColor={{true: palette.primary, false: palette.border}} accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
               value={trainerProfileQuery.data.acceptingStudents} onValueChange={async acceptingStudents => {
                 if (switchBusy || !stillHere()) return;
                 setSwitchBusy(true); setSwitchError(false);
@@ -996,7 +1004,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           <Pressable
             testID={canCrossActivateTrainer ? 'personal-activate-trainer' : 'personal-trainer-application'}
             accessibilityRole="button"
-            accessibilityLabel={`${trainerCopy.title}. ${trainerCopy.caption}`}
+            accessibilityLabel={`${canCoach ? 'Trạng thái huấn luyện' : trainerCopy.title}. ${trainerCopy.caption}`}
             onPress={() => {
               const verificationStatus = trainerProfileQuery.data?.verificationStatus;
               const openTrainerManage =
@@ -1022,22 +1030,22 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
               <Text style={styles.coachEntrySparkle}>✧</Text>
             </View>
             <View style={styles.coachEntryText}>
-              <Text style={styles.coachEntryTitle}>{trainerCopy.title}</Text>
+              <Text style={styles.coachEntryTitle}>{canCoach ? 'Trạng thái huấn luyện' : trainerCopy.title}</Text>
               <Text style={styles.coachEntryCaption}>{trainerCopy.caption}</Text>
             </View>
-            <Text style={styles.coachEntryArrow} accessible={false} aria-hidden>›</Text>
+            <AppIcon name="chevron" color={palette.primary} />
           </Pressable>
         ) : null}
 
         <StudentLogoutAction isDark={false} />
       </ScrollView>
 
-      {!needsPersonalProfile && editing && profile.data && user ? (
+      {editing && (needsPersonalProfile || profile.data) && user ? (
         <PersonalEditor
-          hideGoals={canCoach}
+          hideGoals={hasTrainerProfile}
           professional={canCoach ? trainerProfileQuery.data : undefined}
           name={name}
-          profile={profile.data}
+          profile={needsPersonalProfile ? undefined : profile.data}
           socialLinks={socialData}
           currentAvatarUri={avatarUri}
           hasExistingAvatar={Boolean(avatarMediaId)}
@@ -1053,7 +1061,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           }}
           onSaved={async () => {
             await Promise.all([
-              profile.refetch({ throwOnError: true }),
+              ...(needsPersonalProfile ? [] : [profile.refetch({ throwOnError: true })]),
               socialLinksQuery.refetch(),
               ...(canCoach ? [refetchTrainer({ throwOnError: true })] : []),
               refreshUser(),
@@ -1226,6 +1234,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.primary,
   },
+  coachHeading: { ...typography.label, fontSize: 16, fontWeight: '600', color: palette.textPrimary },
+  coachLabel: { ...typography.label, fontSize: 14, fontWeight: '500', color: palette.textPrimary },
+  coachBody: { ...typography.bodySmall, fontSize: 14, lineHeight: 21, fontWeight: '400', textAlign: 'left', color: palette.textSecondary },
   facts: {
     flexDirection: 'row',
     gap: 12,

@@ -1,4 +1,4 @@
-import { screenBack } from '@/features/shared/screenBack';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -37,10 +37,8 @@ export function TrainerChangeProposalsScreen({ relationshipId }: { relationshipI
   if (!authority.canView || denied || authority.relationshipQuery.isError || authority.sharingQuery.isError)
     return <WorkoutState testID="change-proposals-denied" title="Không thể xem đề xuất" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực." onRetry={authority.retry} />;
 
-  return <ScrollView testID="trainer-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất đổi hoặc hủy lịch</Text>
-    <WorkoutButton label="Quay lại học viên" secondary onPress={() => screenBack(router, '/personalize')} />
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ đề xuất bạn đã tạo cho {authority.relationship?.counterparty.displayName || 'học viên này'}. Học viên là người chấp nhận hoặc từ chối.</Text>
+  return <ScrollView testID="trainer-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Thay đổi lịch tập" name={authority.relationship?.counterparty.displayName} back={"/coaching/" + relationshipId} />
     {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập từ lịch để đề xuất" secondary onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất đổi lịch" contentContainerStyle={styles.row}>
       {filters.map((filter) => <WorkoutButton key={filter.label} label={filter.label} secondary={status !== filter.status} onPress={() => setStatus(filter.status)} />)}

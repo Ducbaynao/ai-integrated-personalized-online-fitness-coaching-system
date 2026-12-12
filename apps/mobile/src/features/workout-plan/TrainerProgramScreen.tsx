@@ -1,4 +1,4 @@
-import { screenBack } from '@/features/shared/screenBack';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
 import { ScrollView, Text } from 'react-native';
@@ -51,8 +51,8 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
   if (sharingQuery.isError) return <CoachingState title="Chưa thể kiểm tra quyền" message={workoutPlanErrorMessage(sharingQuery.error)} onRetry={() => sharingQuery.refetch()} />;
   if (!['ACTIVE', 'PAUSED'].includes(relationship.status)) return <CoachingState title="Quan hệ không còn hiện tại" message="Dữ liệu kế hoạch đã được xóa khỏi bộ nhớ đệm của Huấn luyện viên." />;
 
-  return <ScrollView testID="trainer-program-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chương trình của {relationship.counterparty.displayName}</Text>
+  return <ScrollView testID="trainer-program-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Chương trình tập luyện" name={relationship.counterparty.displayName} back={"/coaching/" + relationshipId} />
     <CoachingCard testID="program-authority-card">
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Quyền chương trình</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch hiện tại: {canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Không được chia sẻ'}</Text>
@@ -76,7 +76,6 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
     {canManage && relationship.status === 'ACTIVE' ? <CoachingButton testID="trainer-ai-proposal-button" label="Đề xuất giáo án 1 tuần (AI)" secondary onPress={() => setIsAiProposalVisible(true)} /> : null}
     {canManage && relationship.status === 'ACTIVE' ? <CoachingButton testID="create-plan-button" label="Tạo kế hoạch mới" onPress={() => router.push(`/coaching/${relationshipId}/workout-plans/new` as never)} /> : null}
     {plansQuery.hasNextPage ? <CoachingButton label={plansQuery.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm kế hoạch'} busy={plansQuery.isFetchingNextPage} disabled={plansQuery.isFetchingNextPage} secondary onPress={() => plansQuery.fetchNextPage()} /> : null}
-    <CoachingButton label="Quay lại quan hệ" secondary onPress={() => screenBack(router, '/personalize')} />
       <AiWorkoutProposalModal
       visible={isAiProposalVisible}
       studentId={studentId}

@@ -1,3 +1,4 @@
+import { useProfileReminder } from '@/features/student/useProfileReminder';
 import { useAccountAgenda } from '@/features/appointments/accountAgenda';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -30,7 +31,7 @@ export function homeDateLabel(day: string, today: string) {
 export function StudentDailyDiaryHome() {
   const { user, activeCapability, refreshUser } = useAuth();
   const router = useRouter();
-  const [later, setLater] = useState(false);
+  const {later, defer} = useProfileReminder(user?.id);
   useFocusEffect(useCallback(() => {
     if (user?.capabilities?.hasTrainerProfile && refreshUser) void refreshUser().catch(() => undefined);
   }, [refreshUser, user?.capabilities?.hasTrainerProfile]));
@@ -136,10 +137,10 @@ export function StudentDailyDiaryHome() {
           onPress={() => router.push('/coaching' as never)} style={styles.arrow}><AppIcon name="coaching" size={24} color={colors.brand[600]} /></Pressable> : null}
         </View>
         {!canReadOwnDiary && user?.capabilities?.hasTrainerProfile && !later ? <View style={{ padding: 16, gap: 8, backgroundColor: colors.neutral[50], borderRadius: 20 }}>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/(onboarding)/student')}><Text style={styles.date}>Hoàn thiện hồ sơ cá nhân ›</Text></Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setLater(true)}><Text style={styles.timezone}>Để sau</Text></Pressable>
+          <Pressable accessibilityRole="button" style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}} onPress={() => router.push('/(onboarding)/student')}><Text style={styles.date}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={colors.brand[600]} /></Pressable>
+          <Pressable accessibilityRole="button" onPress={defer}><Text style={styles.timezone}>Để sau</Text></Pressable>
         </View> : null}
-        <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} />
+        {canReadOwnDiary || !user?.capabilities?.hasTrainerProfile ? <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} /> : null}
         <View style={styles.section}>
           <View style={styles.dateNav}>
             <Pressable testID="home-prev-day" accessibilityRole="button" accessibilityLabel="Ngày trước" onPress={() => chooseDay(moment(selectedDay).subtract(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>

@@ -1,5 +1,7 @@
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { TextInput, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import moment from 'moment-timezone';
@@ -12,6 +14,7 @@ import { screenBack } from '@/features/shared/screenBack';
 export function TrainerCalendar({ actor, timezone, studentId }: { actor: string; timezone: string; studentId?: string }) {
   const router = useRouter();
   const [date, choose] = useState(() => moment().tz(timezone).format('YYYY-MM-DD'));
+  const [search, setSearch] = useState('');
   const [picker, showPicker] = useState(false);
   const [pending, showPending] = useState(false);
   const month = moment.tz(date, timezone).startOf('month');
@@ -30,11 +33,22 @@ export function TrainerCalendar({ actor, timezone, studentId }: { actor: string;
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <AppButton label="Quay lại" variant="ghost" onPress={() => screenBack(router, '/coaching')} />
         <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: c.textPrimary }}>Lịch hẹn</Text>
-        <AppButton label="Tạo" icon="plus" variant="ghost" onPress={() => showPicker(!picker)} />
+        <AppButton label="Tạo" icon="plus" variant="ghost" onPress={() => {setSearch(""); showPicker(true);}} />
       </View>
-      {picker && students.map(r => <NavigationAction key={r.id} icon="profile" title={r.counterparty.displayName}
-        accessibilityLabel={'Đặt lịch với ' + r.counterparty.displayName} onPress={() => router.push(('/appointments/new?studentId=' + r.studentId) as never)} />)}
-      {picker && !students.length && !agenda.busy ? <Text>Chưa có học viên đủ điều kiện.</Text> : null}
+      {picker ? <GymStarSheet title="Chọn học viên" onClose={() => showPicker(false)}>
+        <TextInput accessibilityLabel="Tìm học viên" placeholder="Tìm theo tên" value={search} onChangeText={setSearch}
+          style={{backgroundColor: c.surfaceSubtle, borderRadius: 16, padding: 14, color: c.textPrimary}} />
+        {agenda.error ? <AppButton label="Thử lại" onPress={agenda.retry} /> : agenda.busy ? <Text>Đang tải…</Text> :
+          !students.length ? <Text>Chưa có học viên đủ điều kiện.</Text> : <>
+          {students.filter(r => r.counterparty.displayName.toLowerCase().includes(search.trim().toLowerCase())).map(r =>
+            <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={'Đặt lịch với ' + r.counterparty.displayName}
+              style={{flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56}}
+              onPress={() => { showPicker(false); router.push(('/appointments/new?studentId=' + r.studentId) as never); }}>
+              <ChatAvatar name={r.counterparty.displayName} /><Text style={{flex: 1, color: c.textPrimary}}>{r.counterparty.displayName}</Text>
+            </Pressable>)}
+          {!students.some(r => r.counterparty.displayName.toLowerCase().includes(search.trim().toLowerCase())) ? <Text>Không tìm thấy học viên.</Text> : null}
+        </>}
+      </GymStarSheet> : null}
       <View style={{ flexDirection: 'row' }}>
         {['Đã xác nhận', 'Chờ phản hồi'].map((name, i) => <Pressable key={name} accessibilityRole="button"
           accessibilityState={{ selected: pending === !!i }} onPress={() => showPending(!!i)}
@@ -55,7 +69,7 @@ export function TrainerCalendar({ actor, timezone, studentId }: { actor: string;
             if (day < 1) return <View key={index} style={{ width: '14.28%' }} />;
             const key = month.clone().date(day).format('YYYY-MM-DD');
             return <Pressable key={index} accessibilityRole="button" accessibilityState={{ selected: key === date }}
-              accessibilityLabel={day + (marked.has(key) ? ', có lịch' : '')} onPress={() => choose(key)}
+              accessibilityLabel={month.clone().date(day).format('DD/MM/YYYY') + (marked.has(key) ? ', có lịch' : '')} onPress={() => choose(key)}
               style={{ width: '14.28%', height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: key === date ? c.primary : c.surface }}>
               <Text style={{ color: key === date ? 'white' : c.textPrimary }}>{day}</Text>
               {marked.has(key) && <View style={{ backgroundColor: key === date ? 'white' : c.primary, width: 5, height: 5, borderRadius: 3 }} />}

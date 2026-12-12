@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -136,12 +137,13 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text></View>
-    <AppButton icon="back" label="Quay lại học viên" variant="ghost" onPress={() => screenBack(router, '/personalize')} />
+    <AppButton icon="back" label="Quay lại học viên" variant="ghost" onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)} />
     <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch dự kiến của {relationship?.counterparty.displayName || 'học viên này'}. Chỉ xem; Huấn luyện viên không thể bắt đầu, bỏ qua hoặc xem nhật ký tập từ đây.</Text>
     <AppCard>
-      <Text style={[styles.h2, { color: theme.textPrimary }]}>Cửa sổ 30 ngày</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Từ {formatTrainerScheduleTime(range.from, 'UTC')} đến trước {formatTrainerScheduleTime(range.until, 'UTC')}</Text>
+      <Text style={[styles.h2, {color: theme.textPrimary}]}>{relationship?.counterparty.displayName}</Text>
+      <Text style={[styles.body, {color: theme.textSecondary}]}>
+        {moment(range.from).tz(user?.timezone || 'Asia/Ho_Chi_Minh').format('DD/MM/YYYY HH:mm')} đến trước {moment(range.until).tz(user?.timezone || 'Asia/Ho_Chi_Minh').format('DD/MM/YYYY HH:mm')}
+      </Text>
       <View style={styles.row}>
         <AppButton icon="back" testID="trainer-calendar-previous" label="30 ngày trước" variant="secondary" onPress={() => setOffset((value) => value - 1)} />
         <AppButton icon="arrow" testID="trainer-calendar-next" label="30 ngày sau" variant="secondary" onPress={() => setOffset((value) => value + 1)} />
@@ -149,7 +151,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
     </AppCard>
     {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem cửa sổ 30 ngày khác. Đề xuất đang chờ không phải lịch đã xác nhận." /> : null}
+    {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title="Chưa có buổi tập trong khoảng này" /> : null}
     {!query.isError && !refreshing && !query.isPending ? <>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Có {total} buổi trong cửa sổ này.</Text>
       {items.map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}

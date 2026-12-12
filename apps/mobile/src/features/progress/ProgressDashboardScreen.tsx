@@ -47,17 +47,21 @@ import {
 
 interface ProgressDashboardScreenProps {
   studentId?: string;
+  relationshipId?: string;
+  studentName?: string;
+  canViewPhotos?: boolean;
+  canUploadPhoto?: boolean;
   readOnly?: boolean;
 }
 
 export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
-  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.studentId ?? 'me'}:${props.readOnly ?? false}`;
+  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.studentId ?? 'me'}:${props.readOnly ?? false}:${props.canUploadPhoto}:${props.canViewPhotos}`;
   return <ProgressDashboardContent key={key} {...props} />;
 }
 
-function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashboardScreenProps) {
+function ProgressDashboardContent({ studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -91,10 +95,10 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
         studentId,
         scope,
       }),
-      measurementApi.listProgressPhotos({
+      canViewPhotos ? measurementApi.listProgressPhotos({
         studentId,
         size: 20,
-      }),
+      }) : Promise.resolve({content: []}),
     ])
       .then(([sum, photoPage]) => {
         if (!active || !isCurrentContext()) return;
@@ -115,7 +119,7 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
     return () => {
       active = false;
     };
-  }, [studentId, scope, isCurrentContext]);
+  }, [studentId, scope, isCurrentContext, canViewPhotos]);
 
   useEffect(() => {
     return loadData();
@@ -127,6 +131,7 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
   };
 
   const handleUploadPhoto = async (params: UploadProgressPhotoParams) => {
+    if ((readOnly && !canUploadPhoto) || !isCurrentContext()) return;
     setIsUploadingPhoto(true);
     try {
       await measurementApi.uploadProgressPhoto({
@@ -186,8 +191,9 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
       </View>
+      {studentName ? <Text style={[typography.body, {paddingHorizontal: 16, color: themeColors.textSecondary}]}>{studentName}</Text> : null}
       {/* Scope Selector Bar */}
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
@@ -284,8 +290,9 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
             testID="measurement-progress-card"
             style={{ marginBottom: spacing.md }}>
             <View style={styles.cardHeader}>
-              <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể và thay đổi</Text>
-              <AppButton testID="nav-to-measurements-btn" onPress={() => router.push('/(app)/measurements' as any)} label="Chi tiết số đo" icon="measurement" variant="secondary" />
+              <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể</Text>
+            </View><View>
+              <AppButton testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} label="Chi tiết số đo" icon="measurement" variant="secondary" />
             </View>
 
             {measurementNotice || !summary.measurement.metricDeltas ? (
@@ -396,12 +403,12 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
           </AppCard>
 
           {/* Progress Photos Gallery */}
-          <AppCard
+          {canViewPhotos ? <AppCard
             testID="photos-gallery-card"
             style={{ marginBottom: spacing.md }}>
             <View style={styles.cardHeader}>
               <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Hình ảnh tiến độ</Text>
-              {!readOnly && (
+              {(!readOnly || canUploadPhoto) && (
                 <AppButton testID="upload-photo-btn" onPress={() => setIsUploadModalOpen(true)} label="Thêm ảnh" icon="plus" variant="secondary" />
               )}
             </View>
@@ -439,14 +446,14 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
                 ))}
               </ScrollView>
             )}
-          </AppCard>
+          </AppCard> : null}
 
           {/* AI Progress Summary banner (Optional F04 integration) */}
           <AppCard style={[styles.aiNoticeCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
             <Text style={[styles.aiNoticeText, { color: themeColors.textSecondary }]}>
               Số liệu trên do hệ thống tính từ dữ liệu đã ghi nhận. AI không thay đổi số liệu gốc.
             </Text>
-            <AppButton testID="btn-open-ai-summary" onPress={() => router.push('/(app)/progress-summary' as any)} label="Xem tóm tắt phân tích bằng AI" icon="summary" variant="secondary" />
+            <AppButton testID="btn-open-ai-summary" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/progress-summary' : '/(app)/progress-summary') as never)} label="Tóm tắt tiến độ AI" icon="summary" variant="secondary" />
           </AppCard>
         </ScrollView>
       ) : null}
@@ -464,7 +471,7 @@ function ProgressDashboardContent({ studentId, readOnly = false }: ProgressDashb
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: { maxWidth: 600, width: '100%', alignSelf: 'center',
     flex: 1,
   },
   scopeBar: {
@@ -542,7 +549,7 @@ const styles = StyleSheet.create({
   },
   emptySubText: {
     ...typography.body,
-    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
+    fontFamily: fontFamily.regular, fontWeight: '400',
   },
   deltasTable: {
     marginTop: spacing.xs,
@@ -612,7 +619,7 @@ const styles = StyleSheet.create({
   continuityRationale: {
     ...typography.bodySmall,
     marginTop: spacing.xs,
-    fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
+    fontFamily: fontFamily.regular, fontWeight: '400',
   },
   photosScroll: {
     flexDirection: 'row',

@@ -48,3 +48,11 @@ HLV gửi đề xuất 15 giờ Việt Nam ngày 31/12/2026. Retry giữ cùng y
 `GET /api/v1/coaching/relationships/me` nhận thêm `studentName` tùy chọn, tìm chuỗi con không phân biệt hoa thường trong tên hiển thị của học viên mà HLV còn được phép xem. SQL lọc trước LIMIT/OFFSET, giữ tóm tắt theo lô. Mobile đợi 300 ms và tách khóa theo người tìm và từ khóa.
 
 HTTP thực tế với 26 quan hệ thử tìm thấy người ở trang hai ngay trong trang đầu kết quả. Ký tự % và _ được tìm theo nghĩa đen. 25 kết quả cùng từ khóa phân thành 20 và 5. HLV khác không thấy kết quả, HLV đình chỉ nhận 403. Chưa nghiệm thu trực quan các màn mới trên Web hoặc thiết bị thật.
+
+## V5 · Không gian huấn luyện trên Mobile
+
+- Tiến độ mở số đo qua `/coaching/[relationshipId]/measurements`. Màn này xác minh quan hệ, kỳ và BODY_METRICS trước khi đọc theo studentId. Chỉ xem. Tải ảnh lên cần PROGRESS_PHOTOS ở mức Đóng góp hoặc Quản lý. Tóm tắt AI đi theo cùng quan hệ.
+- Khi mở chi tiết, danh sách buổi tập vẫn theo dõi quyền của đúng học viên. Rời tuyến lịch sử, đưa app về nền hoặc mất quyền sẽ bỏ dữ liệu. Test component giữ cùng ScrollView và 35 bản ghi sau khi quay lại, chỉ gọi hai trang. Cần kiểm tra vị trí thực trên Web và thiết bị.
+- Tên người nhận đi cùng form và bước xác nhận lịch hẹn. Chọn học viên trong sheet. Nhật ký tự tải theo ngày và múi giờ của mục tiêu nếu có. Danh mục loại mục tiêu trên bản sao QA đang trống, nên không thể tạo đề xuất. Migration V16 tạo bảng, không cung cấp dữ liệu danh mục. Không tự thêm loại.
+- Tài khoản HLV có thể chỉnh sửa thông tin nghề nghiệp khi chưa có hồ sơ học viên. Để sau có hiệu lực trong phiên của tài khoản. Màn trạng thái tách xác minh, quyền và nhận học viên.
+- QA đọc trên bản sao xác nhận 5 học viên đang hoạt động có 71 buổi, 426 hiệp và chưa có số đo. Không tác động quan hệ hay gửi yêu cầu cho tài khoản demo. Chưa nghiệm thu các màn đăng nhập trên Browser và Expo Go thật. Lối vào quản lý học viên còn lại trên Cá nhân hóa thuộc Dev A.

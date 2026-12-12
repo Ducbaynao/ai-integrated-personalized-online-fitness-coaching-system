@@ -1,3 +1,5 @@
+import { useProfileReminder } from './useProfileReminder';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -45,6 +47,7 @@ const DURATION_PRESETS = [30, 45, 60, 90];
 export function StudentOnboardingScreen() {
   const router = useRouter();
   const { user, refreshUser, logout } = useAuth();
+  const {defer} = useProfileReminder(user?.id);
   const trainerOnly = user?.capabilities?.hasTrainerProfile && !user.capabilities.hasStudentProfile;
   const isDark = useColorScheme() === 'dark';
 
@@ -179,11 +182,11 @@ export function StudentOnboardingScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, trainerOnly && coachFrame]}
         keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
           {/* Header */}
-          <View style={styles.header}>
+          {trainerOnly ? <CoachHeading title="Hoàn thiện hồ sơ" back="/profile" /> : <View style={styles.header}>
             <Text style={[styles.greeting, { color: textColor }]}>
               Chào mừng{user?.displayName ? `, ${user.displayName}` : ''}!
             </Text>
@@ -193,7 +196,7 @@ export function StudentOnboardingScreen() {
             <Text style={[styles.subtitle, { color: subtextColor }]}>
               Cung cấp thông tin thể chất ban đầu để cá nhân hóa quá trình tập luyện.
             </Text>
-          </View>
+          </View>}
 
           {/* Error Banner */}
           {errorMessage && (
@@ -214,7 +217,7 @@ export function StudentOnboardingScreen() {
                   testID="dob-input"
                   clearTestID="dob-clear-button"
                   label="Ngày sinh"
-                  helperText="Chạm để chọn ngày sinh theo lịch (tùy chọn)"
+                  helperText={trainerOnly ? undefined : 'Chạm để chọn ngày sinh theo lịch (tùy chọn)'}
                   placeholder="Chọn ngày sinh"
                   accessibilityLabel="Ngày sinh"
                   accessibilityHint="Mở lịch để chọn ngày sinh của bạn"
@@ -494,7 +497,7 @@ export function StudentOnboardingScreen() {
                 backgroundColor: pressed ? themeColors.surfaceSubtle : 'transparent',
               },
             ]}
-            onPress={() => trainerOnly ? router.replace('/(app)/(tabs)') : submitProfile(true)}
+            onPress={() => { if (trainerOnly) { defer(); router.replace('/(app)/(tabs)'); } else void submitProfile(true); }}
             disabled={isSubmitting}>
             <Text style={[styles.secondaryButtonText, { color: textColor }]}>
               {trainerOnly ? 'Để sau' : 'Tiếp tục mà chưa nhập thông tin'}

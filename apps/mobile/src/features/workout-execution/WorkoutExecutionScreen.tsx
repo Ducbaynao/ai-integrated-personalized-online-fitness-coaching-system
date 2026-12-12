@@ -1,3 +1,5 @@
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
+import { workoutDuration } from './WorkoutHistoryScreen';
 import { screenBack } from '@/features/shared/screenBack';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
@@ -74,7 +76,12 @@ function displayExercise(exercise: WorkoutExerciseExecution): string {
   const presentation =
     exercise.actualVariationPresentation ?? exercise.prescribedVariationPresentation;
   if (!presentation) return 'Bài tập không còn khả dụng';
-  return [presentation.exerciseName, presentation.variationName].filter(Boolean).join(' · ');
+  const label = (value: typeof presentation) =>
+    Array.from(new Set([value.exerciseName?.trim(), value.variationName?.trim()].filter(Boolean))).join(' · ');
+  const actual = label(presentation);
+  return exercise.prescribedVariationId && exercise.actualVariationId && exercise.prescribedVariationId !== exercise.actualVariationId
+    ? actual + (exercise.prescribedVariationPresentation ? ' (thay cho ' + label(exercise.prescribedVariationPresentation) + ')' : ' (bài thay thế)')
+    : actual;
 }
 
 interface ResolvedUnit {
@@ -324,7 +331,7 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
   );
 }
 
-function SetResult({ set }: { set: WorkoutSetExecution }) {
+function SetResult({ set, compact }: { set: WorkoutSetExecution; compact?: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const recorded = (value: number | string | null, suffix = '') =>
     value === null || value === '' ? 'Chưa ghi' : `${value}${suffix}`;
@@ -340,6 +347,14 @@ function SetResult({ set }: { set: WorkoutSetExecution }) {
     `Ghi chú hiệp: ${recorded(set.note)}`,
   ];
   return (
+    compact ? <View testID={`workout-set-${set.clientSetId}`} style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: theme.border, gap: 4 }}>
+      <Text style={[styles.label, {color: theme.textPrimary}]}>Hiệp {set.setNumber} · {workoutSetTypeLabels[set.setType]} · {workoutSetStatusLabels[set.completionStatus]}</Text>
+      <Text style={[styles.body, {color: theme.textSecondary}]}>{rows.filter((_, index) => {
+        const value = [set.repetitions, set.loadValue, set.durationSeconds, set.distanceValue, set.rpe, set.rir, set.tempo, set.restAfterSeconds, set.note][index];
+        return value != null && value !== '';
+      }).join('  ·  ')}</Text>
+      {set.completedAt ? <Text style={{color: theme.textSecondary}}>{formatInstantVietnam(set.completedAt)}</Text> : null}
+    </View> :
     <View testID={`workout-set-${set.clientSetId}`} style={[local.setCard, { borderColor: theme.border, backgroundColor: theme.surfaceSubtle }]}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>
         Hiệp {set.setNumber} · {workoutSetTypeLabels[set.setType]}
@@ -754,18 +769,23 @@ function WorkoutExecutionContent({
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView
       testID="workout-execution-screen"
       style={[styles.screen, { backgroundColor: theme.canvas }]}
-      contentContainerStyle={[styles.content, local.content]}
+      contentContainerStyle={[styles.content, local.content, trainerScope && coachFrame]}
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled">
-      <View style={local.heading}><AppIcon name="workout" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>
+      {trainerScope ? <CoachHeading title="Chi tiết buổi tập" name={trainerScope.studentName} back={'/coaching/' + trainerScope.relationship + '/workout-history'} /> : <>
+      <View style={local.heading}><AppIcon name="workout"  color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>
         {inProgress ? 'Buổi tập đang diễn ra' : 'Kết quả buổi tập'}
       </Text></View>
       <View style={styles.row}>
-        <AppButton label="Quay lại" onPress={() => screenBack(router, trainerScope
-          ? `/coaching/${trainerScope.relationship}/workout-history` as never : '/personalize')} variant="secondary" icon="back" />
+        <AppButton label="Quay lại" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
         {!trainerScope ? <AppButton label="Lịch sử tập luyện" onPress={() => router.push('/workouts/history' as never)} variant="secondary" icon="history" /> : null}
       </View>
+      </>}
       <AppCard testID="workout-execution-summary">
+        {trainerScope ? <Text style={[styles.label, {color: theme.primary}]}>{[
+          workoutDuration(detail.execution.performedStartedAt, detail.execution.performedEndedAt),
+          detail.exercises.length + ' bài', detail.exercises.reduce((sum, ex) => sum + ex.sets.length, 0) + ' hiệp',
+        ].filter(Boolean).join(' · ')}</Text> : null}
         <Text style={[styles.h2, { color: theme.textPrimary }]}>
           {workoutExecutionStatusLabels[detail.execution.status]}
         </Text>
@@ -773,7 +793,7 @@ function WorkoutExecutionContent({
           Bắt đầu thực tế: {detail.execution.performedStartedAt ? (formatInstantVietnam(detail.execution.performedStartedAt) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
         </Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>
-          Thời gian dự kiến: {detail.execution.snapshotMode === 'UNPLANNED' ? 'Buổi tập tự do' : detail.execution.plannedStartAt ? (formatRecordedScheduleTime(detail.execution.plannedStartAt, null) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
+          {trainerScope && detail.execution.snapshotMode === 'UNPLANNED' ? '' : 'Thời gian dự kiến: '}{detail.execution.snapshotMode === 'UNPLANNED' ? 'Buổi tập tự do' : detail.execution.plannedStartAt ? (formatRecordedScheduleTime(detail.execution.plannedStartAt, null) ?? 'Chưa rõ thời điểm') : 'Chưa có dữ liệu'}
         </Text>
         {detail.execution.supervisionRequirement ? (
           <Text style={[styles.body, { color: theme.textSecondary }]}>
@@ -791,8 +811,8 @@ function WorkoutExecutionContent({
         {detail.execution.sessionNote ? (
           <Text style={[styles.body, { color: theme.textPrimary }]}>{detail.execution.sessionNote}</Text>
         ) : null}
-        {!inProgress ? <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi tập đã kết thúc. Chỉ có thể xem các hiệp đã ghi.</Text> : null}
-        {inProgress && !writable ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bạn chỉ có quyền xem buổi tập này.</Text> : null}
+        {!trainerScope && !inProgress ? <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi tập đã kết thúc. Chỉ có thể xem các hiệp đã ghi.</Text> : null}
+        {!trainerScope && inProgress && !writable ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bạn chỉ có quyền xem buổi tập này.</Text> : null}
         {inProgress ? <ElapsedTime startedAt={detail.execution.performedStartedAt} /> : null}
         {detail.execution.performedEndedAt ? (
           <Text style={[styles.body, { color: theme.textSecondary }]}>
@@ -813,7 +833,7 @@ function WorkoutExecutionContent({
             <View style={local.heading}><AppIcon name="exercise" color={theme.primary} /><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>
               {index + 1}. {displayExercise(exercise)}
             </Text></View>
-            <Text style={[styles.body, { color: theme.textSecondary }]}>{targetText(exercise)}</Text>
+            {!trainerScope || targetText(exercise) !== 'Không có chỉ tiêu định lượng' ? <Text style={[styles.body, { color: theme.textSecondary }]}>{targetText(exercise)}</Text> : null}
             {exercise.instructions ? <Text style={[styles.body, { color: theme.textPrimary }]}>{exercise.instructions}</Text> : null}
             {exercise.substitutionReason ? <Text style={[styles.body, { color: theme.warningText }]}>Lý do thay bài: {exercise.substitutionReason}</Text> : null}
             {[...exercise.sets, ...added].map((set) => writable ? (
@@ -834,7 +854,7 @@ function WorkoutExecutionContent({
                   });
                 } : undefined}
               />
-            ) : <SetResult key={set.clientSetId} set={set} />)}
+            ) : <SetResult compact={!!trainerScope} key={set.clientSetId} set={set} />)}
             {writable ? (
               <View style={styles.row}>
                 <AppButton label="Thêm hiệp" disabled={busy} onPress={() => addSet(exercise)} variant="secondary" icon="plus" />
@@ -892,7 +912,7 @@ function WorkoutExecutionContent({
               ].filter(Boolean)}
             />
           ) : (
-            <ScrollView contentContainerStyle={[styles.content, local.content]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+            <ScrollView contentContainerStyle={[styles.content, local.content, trainerScope && coachFrame]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
               <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chọn biến thể</Text>
               <Text style={[styles.body, { color: theme.textSecondary }]}>{selectedExercise.name}</Text>
               <LabeledInput label="Lý do thay bài (không bắt buộc)" disabled={busy} value={substitutionReason} onChangeText={(value) => { setSubstitutionReason(value); }} multiline />

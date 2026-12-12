@@ -25,14 +25,14 @@ export function ChatAvatar({ name, source, size = 46, online = false, canCoach =
   </View>;
 }
 
-export function ConversationHeader({ title, subtitle, canCoach = false, online = false, back, details, detailsDisabled }: {
-  title: string; subtitle: string; canCoach?: boolean; online?: boolean; back: () => void; details: () => void; detailsDisabled?: boolean;
+export function ConversationHeader({ title, subtitle, canCoach = false, online = false, back, backLabel, details, detailsDisabled }: {
+  title: string; subtitle: string; canCoach?: boolean; online?: boolean; back: () => void; backLabel?: string; details: () => void; detailsDisabled?: boolean;
 }) {
   return <View testID="conversation-header" style={conversationUi.threadHead}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Quay lại tin nhắn" style={conversationUi.icon} onPress={back}><AppIcon name="back" color={c.primary} /></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={backLabel ?? 'Quay lại tin nhắn'} style={conversationUi.icon} onPress={back}><AppIcon name="back" color={c.primary} /></Pressable>
     <ChatAvatar name={title} size={38} online={online} canCoach={canCoach} />
     <View style={conversationUi.threadName}><Text numberOfLines={1} accessibilityLabel={canCoach ? `Huấn luyện viên ${title}` : title} style={conversationUi.threadTitle}>{title}</Text><Text style={conversationUi.threadSubtitle}>{subtitle}</Text></View>
-    <Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={conversationUi.icon} disabled={detailsDisabled} onPress={details}><AppIcon name="info" color={c.primary} /></Pressable>
+    {!detailsDisabled ? <Pressable accessibilityRole="button" accessibilityLabel="Chi tiết cuộc trò chuyện" style={conversationUi.icon} disabled={detailsDisabled} onPress={details}><AppIcon name="info" color={c.primary} /></Pressable> : <View style={conversationUi.icon} />}
   </View>;
 }
 
