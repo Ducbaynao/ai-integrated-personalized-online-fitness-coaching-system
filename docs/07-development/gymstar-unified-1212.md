@@ -82,3 +82,19 @@ V92 bổ sung mã thiếu từ danh mục chuẩn, không đổi ID, tên tùy c
 - Hội thoại HLV đã tạm dừng chỉ cho đọc. Tải 30 lên 60 tin, chiều cao và vị trí cuộn cùng tăng 2.700 px. Hội thoại bạn bè giữ bản nháp, mở chia sẻ lịch 23 giây, đổi giáo án và xem trước chỉ số. Không gửi dữ liệu.
 - Đã hủy và mở lại form hồ sơ. Giá trị cân giữ nguyên khi đổi kích thước. Kiểm tra kéo chậm, nhanh, giới hạn và thả lệch bằng component test vì thả thước ghi số đo ngay.
 - Chưa nghiệm thu ghi hồ sơ, gửi và phản hồi đề xuất, đổi hoặc hủy lịch qua Browser, chat hai chiều trong kỳ đang hoạt động có dữ liệu, cử chỉ trên thiết bị thật. Không thay đổi tài khoản hoặc quyền quan hệ để thử.
+
+## V5.2 · 13/12/2026
+
+Bản này dùng Metro 18113, API 18112 và bản sao riêng gymstar_v52_clone. Giữ nguyên dịch vụ 18102 và DB cũ. Trước khi chạy cần phân biệt V92 chính thức của main (planner_nutrition_selection) với V92 thử nghiệm (nutrition_goal_type_reference). V93 bổ sung giờ bữa ăn. V94 bổ sung sáu mã mục tiêu còn thiếu, không cập nhật cấu hình Admin. Không áp dụng quy trình clone cho DB theo main.
+
+### Đường nâng cấp đã thử riêng cho snapshot v5.1
+
+1. Dùng pg_dump -Fc, sao lưu ngoài container và pg_restore -e vào DB clone mới. Dừng nếu lịch sử có lỗi, thiếu mốc, có phiên bản khác sau V91 hoặc nội dung V92 không khớp V94. Không chạy backend mới trên bản gốc.
+2. Chỉ trên clone chưa có kết nối ứng dụng, trong một giao dịch kiểm tra tên DB, 94 hàng lịch sử, rank cuối 93, script thử nghiệm và checksum -2099934683. Lưu nguyên bảng flyway_schema_history vào schema qa52_archive. Tạo bảng cùng tên trong fitness bằng LIKE INCLUDING ALL rồi chép đủ 93 hàng trước rank 93. Giữ cả sáu hàng danh mục. Không sửa checksum hay tắt validation.
+3. Khởi động Spring Boot với Flyway mặc định. Kiểm tra V92, V93, V94 thành công. Đối chiếu sáu mã, 35/12/10/8/6 buổi và 426 hiệp. Trước khi thêm dữ liệu QA, so sánh tập ID giáo án và tin nhắn cũ. Nếu bất kỳ bước nào sai, giữ bản gốc ở 18102 và ngừng sử dụng clone.
+
+### Phạm vi kiểm tra
+
+- Hai vai trò dùng cùng Trang chủ, timeline có lịch hẹn, Cá nhân hóa, Kho, AI, nhật ký, số đo, tiến độ, tin nhắn và Cá nhân. PersonalScope cần hồ sơ học viên. HLV thiếu hồ sơ có thể để sau.
+- HLV mở danh sách từ Trang chủ, chọn học viên, kiểm tra quyền, lịch sử, tiến độ, số đo, dinh dưỡng, chương trình và lịch hẹn. Chương trình gồm sheet quyền, lịch đã xác nhận, đề xuất, đổi hoặc hủy lịch, tạo, chi tiết, lịch sử và gợi ý AI.
+- Kiểm tra chuyển từ học viên về dữ liệu của mình, quyền bị thu hồi, quay lại, tải thêm, sheet chọn tệp, liên kết, lịch và chỉ số, bản nháp qua polling và trạng thái nhận học viên. Chỉ thử ghi trên cặp QA 52 riêng. Không dùng dữ liệu demo để thử ghi.

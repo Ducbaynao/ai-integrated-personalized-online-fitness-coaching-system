@@ -991,8 +991,11 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
             <Text style={styles.coachLabel}>{label}</Text>
             <Text style={styles.coachBody}>{value}</Text>
           </View> : null)}
-          <View style={styles.goalHeading}><Text style={styles.coachLabel}>Nhận học viên mới</Text>
-            <Switch trackColor={{true: palette.primary, false: palette.border}} accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
+          <View style={styles.goalHeading}><Text style={[styles.coachLabel, { flex: 1 }]}>Nhận học viên mới</Text>
+            <Switch thumbColor={colors.neutral[0]} ios_backgroundColor={palette.border}
+              {...(Platform.OS === 'web' ? { activeThumbColor: colors.neutral[0], activeTrackColor: palette.primary } : {})}
+              style={{ opacity: switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible ? 0.45 : 1 }}
+              trackColor={{true: palette.primary, false: palette.border}} accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
               value={trainerProfileQuery.data.acceptingStudents} onValueChange={async acceptingStudents => {
                 if (switchBusy || !stillHere()) return;
                 setSwitchBusy(true); setSwitchError(false);

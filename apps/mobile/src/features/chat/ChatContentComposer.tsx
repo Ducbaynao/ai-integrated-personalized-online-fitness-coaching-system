@@ -55,8 +55,6 @@ export function ChatContentComposer({
   onThreadResolved,
   onPickDocument,
   onOpenResources,
-  resourcesOpen = false,
-  extraTrayContent,
   legacyTools,
   disabled = false,
   plusAccessibilityLabel = "Đính kèm và chia sẻ",
@@ -71,8 +69,6 @@ export function ChatContentComposer({
   onThreadResolved?: (threadId: string) => void;
   onPickDocument?: () => void;
   onOpenResources?: () => void;
-  resourcesOpen?: boolean;
-  extraTrayContent?: React.ReactNode;
   legacyTools?: () => void;
   disabled?: boolean;
   plusAccessibilityLabel?: string;
@@ -405,21 +401,21 @@ export function ChatContentComposer({
               <TrayTile
                 testID="plus-tile-document"
                 icon="summary"
-                label="Chọn tệp"
+                label="Gửi tệp"
                 accessibilityLabel="Chọn JPEG, PNG hoặc PDF"
                 disabled={busy || disabled}
-                onPress={onPickDocument}
+                onPress={() => { setPanel(null); onPickDocument(); }}
               />
             ) : null}
             {onOpenResources || legacyTools ? (
               <TrayTile
                 testID="plus-tile-resources"
-                icon="workout"
-                label={resourcesOpen ? "Đóng tài nguyên" : "Tài nguyên"}
-                accessibilityLabel="Chia sẻ tài nguyên"
+                icon="link"
+                label="Gửi liên kết"
+                accessibilityLabel="Gửi liên kết"
                 disabled={busy || disabled}
                 onPress={() => {
-                  if (onOpenResources) onOpenResources();
+                  if (onOpenResources) { setPanel(null); onOpenResources(); }
                   else {
                     setPanel(null);
                     legacyTools?.();
@@ -428,7 +424,6 @@ export function ChatContentComposer({
               />
             ) : null}
           </View>
-          {extraTrayContent}
         </View>
       ) : null}
 

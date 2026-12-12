@@ -126,7 +126,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
     return () => { active = false; };
   }, [denied, deniedScope, scope]);
 
-  if (activeCapability !== 'TRAINER') return <AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Hãy chuyển sang hồ sơ huấn luyện viên để xem lịch." />;
+  if (activeCapability !== 'TRAINER') return <AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." />;
   if (relationshipQuery.isPending || sharingQuery.isPending || (!verified && deniedScope !== scope && canView))
     return <AppCard state="loading" title="Đang kiểm tra quyền xem lịch" message="Vui lòng chờ." />;
   if (!verified || denied || relationshipQuery.isError || sharingQuery.isError)

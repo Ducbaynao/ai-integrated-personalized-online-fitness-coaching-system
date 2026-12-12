@@ -15,7 +15,7 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChatInboxScreen, ChatLinkedResourceScreen, ConversationScreen, NotificationsScreen } from '@/features/chat/ChatScreens';
-import { CoachingButton } from '@/features/coaching/components/CoachingUi';
+import { ActionRow } from '@/features/coaching/components/ActionRow';
 import { AttentionReviewScreen } from '@/features/attention/AttentionReviewScreen';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail } from '@/features/coaching/coachingQueries';
@@ -263,27 +263,39 @@ describe('Chat and notifications are independent of the device timezone', () => 
       && typeof node.props.onPress === 'function')[0].props.onPress());
     await settle();
   }
-  const linkLabels = (tree: renderer.ReactTestRenderer) => tree.root
-    .findAll((n) => n.type === CoachingButton && typeof n.props.label === 'string' && /^Gửi lịch/.test(n.props.label))
+  const visibleLabels = (tree: renderer.ReactTestRenderer) => tree.root
+    .findAll((n) => n.type === ActionRow && typeof n.props.label === 'string' && /^Gửi lịch/.test(n.props.label))
     .map((n) => n.props.label as string);
+
+  async function linkLabels(tree: renderer.ReactTestRenderer) {
+    const choose = async (label: string) => {
+      renderer.act(() => tree.root.findAllByType(ActionRow).find(row => row.props.label === label)!.props.onPress());
+      await settle();
+    };
+    await choose('Buổi tập');
+    const workouts = visibleLabels(tree);
+    await choose('Chọn loại khác');
+    await choose('Lịch hẹn');
+    return [...workouts, ...visibleLabels(tree)];
+  }
 
   it('share list keeps each record\'s own timezone (with DST offset) on every device', async () => {
     const winterStart = '2026-12-15T15:00:00Z';
     const summerStart = '2026-07-15T15:00:00Z';
     (workoutScheduleApi.list as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 3, totalPages: 1, items: [
-      { occurrenceId: 'w-ny-winter', plannedStartAt: winterStart, timezone: 'America/New_York' },
-      { occurrenceId: 'w-ny-summer', plannedStartAt: summerStart, timezone: 'America/New_York' },
-      { occurrenceId: 'w-legacy', plannedStartAt: BOUNDARY, timezone: null },
+      { studentId: 'student-1', occurrenceId: 'w-ny-winter', plannedStartAt: winterStart, timezone: 'America/New_York' },
+      { studentId: 'student-1', occurrenceId: 'w-ny-summer', plannedStartAt: summerStart, timezone: 'America/New_York' },
+      { studentId: 'student-1', occurrenceId: 'w-legacy', plannedStartAt: BOUNDARY, timezone: null },
     ] });
     (appointmentApi.appointments as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 1, items: [
-      { appointmentId: 'a-hcm', studentId: 'student-1', startAt: BOUNDARY, timezone: 'Asia/Ho_Chi_Minh' },
+      { appointmentId: 'a-hcm', coachingPeriodId: 'period-2', studentId: 'student-1', startAt: BOUNDARY, timezone: 'Asia/Ho_Chi_Minh' },
     ] });
     const rendered: Record<string, string> = {};
     for (const zone of DEVICE_ZONES) {
       setDeviceTimezone(zone);
       const tree = render(<ConversationScreen conversationId="conversation-1" />);
       await openLinks(tree);
-      rendered[zone] = JSON.stringify(linkLabels(tree));
+      rendered[zone] = JSON.stringify(await linkLabels(tree));
       unmountAll();
     }
     const labels = JSON.parse(expectIdenticalAcrossDevices(rendered)) as string[];
@@ -298,15 +310,15 @@ describe('Chat and notifications are independent of the device timezone', () => 
 
   it('share list shows unknown instead of crashing or guessing for an invalid record time', async () => {
     (workoutScheduleApi.list as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 2, totalPages: 1, items: [
-      { occurrenceId: 'w-1', plannedStartAt: 'garbage', timezone: 'Asia/Ho_Chi_Minh' },
-      { occurrenceId: 'w-2', plannedStartAt: '2026-12-15T15:00:00', timezone: 'Asia/Ho_Chi_Minh' },
+      { studentId: 'student-1', occurrenceId: 'w-1', plannedStartAt: 'garbage', timezone: 'Asia/Ho_Chi_Minh' },
+      { studentId: 'student-1', occurrenceId: 'w-2', plannedStartAt: '2026-12-15T15:00:00', timezone: 'Asia/Ho_Chi_Minh' },
     ] });
     (appointmentApi.appointments as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 1, items: [
-      { appointmentId: 'a-1', studentId: 'student-1', startAt: null, timezone: 'Asia/Ho_Chi_Minh' },
+      { appointmentId: 'a-1', coachingPeriodId: 'period-2', studentId: 'student-1', startAt: null, timezone: 'Asia/Ho_Chi_Minh' },
     ] });
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await openLinks(tree);
-    expect(linkLabels(tree)).toEqual([
+    expect(await linkLabels(tree)).toEqual([
       `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch hẹn: ${UNKNOWN}`,
     ]);
   });

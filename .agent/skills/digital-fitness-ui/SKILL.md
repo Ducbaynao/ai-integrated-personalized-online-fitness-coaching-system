@@ -58,3 +58,7 @@ The canonical reference records the current system UI font, light palette, one-r
 ## GymStar · 2026-12-12
 
 Use the five shared GymStar tabs for all mobile accounts. The only primary student-management entry is the Home group icon. Keep professional fields in Personal and omit personal goals for eligible coaches. Maintain the blue–lavender ring.
+
+## GymStar · 13/12/2026 · Trải nghiệm cá nhân
+
+Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân của HLV. Ưu tiên cùng component, token và điều hướng. Chức năng huấn luyện mở rộng theo quyền, tách người thao tác và học viên trong truy vấn và lệnh ghi. Tránh duy trì hai giao diện cá nhân song song. Khi sửa thành phần dùng chung, đối chiếu hai tài khoản có dữ liệu ở cùng kích thước, cả màn con, sheet, thao tác, tải lại và quay về. Ghi riêng bằng chứng Browser và thiết bị. CI xanh chưa xác nhận giao diện. Không lấy SuperFit cũ ghi đè GymStar.

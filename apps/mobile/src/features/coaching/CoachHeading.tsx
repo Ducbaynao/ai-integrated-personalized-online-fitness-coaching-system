@@ -9,7 +9,7 @@ import { screenBack } from '@/features/shared/screenBack';
 
 export const coachFrame = { width: '100%', maxWidth: 600, alignSelf: 'center' } as const;
 
-export function CoachHeading({ title, name, back = '/coaching' }: { title: string; name?: string; back?: string }) {
+export function CoachHeading({ title, name, action, back = '/coaching' }: { title: string; name?: string; action?: React.ReactNode; back?: string }) {
   const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   return <View>
@@ -19,6 +19,7 @@ export function CoachHeading({ title, name, back = '/coaching' }: { title: strin
         <AppIcon name="back" color={theme.primary} />
       </Pressable>
       <Text accessibilityRole="header" style={[typography.h2, { flex: 1, color: theme.textPrimary }]}>{title}</Text>
+      {action}
     </View>
     {name ? <Text style={[typography.body, { color: theme.textSecondary, marginVertical: 6 }]}>{name}</Text> : null}
   </View>;

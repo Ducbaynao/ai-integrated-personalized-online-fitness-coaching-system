@@ -110,7 +110,7 @@ export function TrainerWorkoutPlanDetailScreen({ studentId, planId, relationship
   const openCommand = (target: WorkoutPlanStatus | 'ACTIVATE') => { commandKey.current = createCommandKey(); setPendingTarget(target); };
   const closeCommand = () => { if (!mutation.isPending) { setPendingTarget(null); commandKey.current = null; } };
 
-  if (activeCapability !== 'TRAINER') return <AppCard title="Chỉ dành cho Huấn luyện viên" message="Hãy chuyển sang hồ sơ Huấn luyện viên để mở kế hoạch." state="info" />;
+  if (activeCapability !== 'TRAINER') return <AppCard title="Chỉ dành cho Huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." state="info" />;
   if (sharingQuery.isPending) return <AppCard title="Đang kiểm tra quyền" message="Vui lòng chờ trong giây lát." state="loading" />;
   if (sharingQuery.isError) return <AppCard title="Không thể xác minh quyền" message={workoutPlanErrorMessage(sharingQuery.error)} onRetry={() => sharingQuery.refetch()} state="error" />;
   if (!canReadAny) return <AppCard testID="plan-detail-denied" title="Không có quyền xem kế hoạch" message="Cần quyền Xem cho kế hoạch hiện tại hoặc lịch sử kế hoạch." state="info" />;
@@ -122,14 +122,14 @@ export function TrainerWorkoutPlanDetailScreen({ studentId, planId, relationship
     <AppCard>
       <Text style={[styles.label, { color: theme.textPrimary }]}>{workoutStatusLabels[plan.status]} · {workoutOwnerLabels[plan.decisionOwnerType]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{plan.description || 'Không có mô tả'}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản aggregate {plan.aggregateVersion} · {plan.readContext === 'HISTORICAL' ? 'Lịch sử' : 'Hiện tại'}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{plan.readContext === 'HISTORICAL' ? 'Lịch sử' : 'Hiện tại'}</Text>
       {plan.readContext === 'HISTORICAL' || plan.status === 'ARCHIVED' ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Bản ghi này chỉ để xem và không thể chỉnh sửa.</Text> : null}
     </AppCard>
     {canManage && plan.status === 'DRAFT' ? <View style={styles.row}><AppButton testID="edit-draft-button" label="Chỉnh sửa bản nháp" onPress={() => router.push(`/students/${studentId}/workout-plans/${planId}/builder?relationshipId=${relationshipId}&mode=draft` as never)} icon="edit" variant="secondary" /><AppButton testID="activate-plan-button" label="Kích hoạt" onPress={() => openCommand('ACTIVATE')} icon="check" /></View> : null}
-    {canManage && ['ACTIVE', 'PAUSED'].includes(plan.status) && detailQuery.data.currentVersion ? <AppButton testID="publish-version-button" label="Tạo phiên bản chiến lược mới" onPress={() => router.push(`/students/${studentId}/workout-plans/${planId}/builder?relationshipId=${relationshipId}&mode=publish&versionId=${detailQuery.data.currentVersion?.id}` as never)} icon="history" variant="secondary" /> : null}
+    {canManage && ['ACTIVE', 'PAUSED'].includes(plan.status) && detailQuery.data.currentVersion ? <AppButton testID="publish-version-button" label="Tạo phiên bản mới" onPress={() => router.push(`/students/${studentId}/workout-plans/${planId}/builder?relationshipId=${relationshipId}&mode=publish&versionId=${detailQuery.data.currentVersion?.id}` as never)} icon="history" variant="secondary" /> : null}
     {canManage && detailQuery.data.currentVersion ? <AppButton testID="trainer-ai-adjustment-button" label="Đề xuất điều chỉnh bài tập (AI)" onPress={() => setIsAdjustmentModalVisible(true)} variant="secondary" icon="knowledge" /> : null}
     {canManage ? <View style={styles.row}>{transitions[plan.status].map((target) => <AppButton key={target} label={actionLabels[target] ?? workoutStatusLabels[target]} onPress={() => openCommand(target)} variant="secondary" tone={target === 'ARCHIVED' ? 'danger' : 'brand'} />)}</View> : null}
-    {!canManage && plan.readContext === 'CURRENT' ? <AppCard testID="plan-read-only" title="Chỉ xem" message="CONTRIBUTE không phải quyền tác giả. Cần quyền Quản lý và quyền quyết định hiện tại để sửa kế hoạch." state="info" /> : null}
+    {!canManage && plan.readContext === 'CURRENT' ? <AppCard testID="plan-read-only" title="Chỉ xem" message="Bạn chưa có quyền chỉnh sửa kế hoạch này." state="info" /> : null}
     {mutation.isError ? <AppCard testID="plan-command-error" title="Chưa thể cập nhật kế hoạch" message={workoutPlanErrorMessage(mutation.error)} state="error" /> : null}
 
     {canViewHistory ? <AppCard testID="plan-version-history">
