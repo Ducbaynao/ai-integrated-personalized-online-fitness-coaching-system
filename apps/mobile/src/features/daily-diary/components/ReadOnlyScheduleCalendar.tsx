@@ -81,8 +81,9 @@ export function ScheduleDayCell({
   );
 }
 
-export function ReadOnlyScheduleCalendar({ year, monthIndex, distinguishPast = false, today, selected, buckets, loading, error, onRetry, onMonth, onSelect, showLegend = true, drag }: {
+export function ReadOnlyScheduleCalendar({ year, monthIndex, distinguishPast = false, today, selected, buckets, meetingDays, loading, error, onRetry, onMonth, onSelect, showLegend = true, drag }: {
   distinguishPast?: boolean; year: number; monthIndex: number; today: string; selected: string;
+  meetingDays?: ReadonlySet<string>;
   buckets: Record<string, CalendarDayBucket>; loading: boolean; error: boolean;
   onRetry: () => void; onMonth: (delta: number) => void; onSelect: (day: string) => void;
   showLegend?: boolean;
@@ -107,14 +108,15 @@ export function ReadOnlyScheduleCalendar({ year, monthIndex, distinguishPast = f
         {Array.from({ length: offset }, (_, i) => <View key={`empty-${i}`} style={styles.slot} />)}
         {Array.from({ length: count }, (_, i) => {
           const day = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+          const meeting = meetingDays?.has(day);
           const planned = Boolean(buckets[day]?.hasPlanned);
           return (
             <ScheduleDayCell
               key={day}
               dayNumber={i + 1}
               testID={`schedule-day-${day}`}
-              accessibilityLabel={`Ngày ${i + 1} tháng ${monthIndex + 1} năm ${year}${planned ? ', có lịch dự kiến' : ', chưa có lịch'}${day === today ? ', hôm nay' : ''}`}
-              planned={planned}
+              accessibilityLabel={`Ngày ${i + 1} tháng ${monthIndex + 1} năm ${year}${planned ? ', có lịch dự kiến' : meeting ? '' : ', chưa có lịch'}${meeting ? ', có lịch hẹn' : ''}${day === today ? ', hôm nay' : ''}`}
+              planned={planned || !!meeting}
               isSelected={day === selected}
               personalCalendar={distinguishPast}
               isPast={distinguishPast && day < today}

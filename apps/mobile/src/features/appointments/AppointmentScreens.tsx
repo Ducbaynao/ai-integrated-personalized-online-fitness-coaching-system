@@ -3,7 +3,7 @@ import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { useParticipants } from './accountAgenda';
 import moment from 'moment-timezone';
 import { TrainerCalendar } from './TrainerCalendar';
-import { screenBack } from '@/features/shared/screenBack';
+import { ActionRow } from '@/features/coaching/components/ActionRow';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -129,9 +129,8 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
   useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
   const requestRows = (requests.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
   const appointmentRows = (appointments.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Lịch hẹn huấn luyện</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Lịch hẹn huấn luyện" back="/messages" />
     {studentId ? <CoachingButton label="Đề xuất lịch hẹn" onPress={() => router.push(`/appointments/new?studentId=${studentId}` as never)} /> : null}
     <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ bên còn lại có thể chấp nhận hoặc từ chối yêu cầu. Lịch hẹn không tự tạo hay đổi lịch tập.</Text>
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Yêu cầu</Text>
@@ -303,7 +302,6 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const role = activeCapability ?? '';
-  const router = useRouter();
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [confirm, setConfirm] = useState<'ACCEPT' | 'REJECT' | null>(null);
@@ -331,9 +329,8 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
       expectedAppointmentVersion: item.kind === 'RESCHEDULE' ? appointment.data!.version : undefined, commandKey: createCommandKey() };
     pending.current = body; decide.mutate(body);
   };
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-request" style={styles.screen} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Yêu cầu lịch hẹn</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-request" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Yêu cầu lịch hẹn" back="/messages" />
     {query.isPending ? <CoachingState busy title="Đang tải yêu cầu" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem yêu cầu" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>
@@ -394,15 +391,14 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
     const body = pending.current ?? { expectedAppointmentVersion: item.version, reason: reason.trim(), commandKey: createCommandKey() };
     pending.current = body; cancel.mutate(body);
   };
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-detail" style={styles.screen} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết lịch hẹn</Text>
-    <CoachingButton label="Quay lại" secondary onPress={() => screenBack(router, '/messages')} />
+  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-detail" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Chi tiết lịch hẹn" back="/messages" />
     {query.isPending ? <CoachingState busy title="Đang tải lịch hẹn" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem lịch hẹn" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
-      <CoachingButton secondary label={expanded ? 'Ẩn lịch sử' : 'Lịch sử lịch hẹn'} onPress={() => setExpanded(!expanded)} />
+      <ActionRow icon="history" divider label={expanded ? 'Ẩn lịch sử' : 'Lịch sử lịch hẹn'} onPress={() => setExpanded(!expanded)} />
       {expanded && (history.isError ? <CoachingButton label="Thử lại" onPress={() => void history.refetch()} />
         : history.isPending ? <Text>Đang tải…</Text> : history.data.pages.flatMap(page => page.items).map(event => {
           const names: Record<string,string> = { APPOINTMENT_CONFIRMED: 'Xác nhận', APPOINTMENT_CANCELLED: 'Hủy lịch',
@@ -442,9 +438,9 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
         </View>
       ) : null}
       {item.status === 'CONFIRMED' && guidanceNow > 0 && Date.parse(item.startAt) > guidanceNow ? <>
-        <CoachingButton label="Đề xuất đổi lịch hẹn" secondary onPress={() => router.push(`/appointments/${appointmentId}/reschedule` as never)} />
-        {!confirmCancel ? <CoachingButton label="Hủy lịch hẹn" danger onPress={() => setConfirmCancel(true)} /> : <View>
-          <Text style={[styles.body, { color: theme.textPrimary }]}>Hủy lịch hẹn không tự hủy lịch tập liên kết; máy chủ sẽ chặn nếu buổi tập cần huấn luyện viên còn phụ thuộc.</Text>
+        <ActionRow icon="edit" divider label="Đề xuất đổi lịch hẹn" onPress={() => router.push(`/appointments/${appointmentId}/reschedule` as never)} />
+        {!confirmCancel ? <CoachingButton label="Hủy lịch hẹn" danger onPress={() => setConfirmCancel(true)} /> : <View style={{ gap: 12 }}>
+          <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch tập liên kết vẫn được giữ. Nếu buổi tập cần HLV, hãy đổi lịch tập trước.</Text>
           <TextInput accessibilityLabel="Lý do hủy lịch hẹn" value={reason} onChangeText={value => { setReason(value); pending.current = null; }} multiline maxLength={1000} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
           <CoachingButton label={cancel.isError ? 'Thử gửi lại' : 'Xác nhận hủy'} danger busy={cancel.isPending} disabled={cancel.isPending || !reason.trim()} onPress={submitCancel} />
           <CoachingButton label="Giữ lịch hẹn" secondary onPress={() => { pending.current = null; setConfirmCancel(false); }} />

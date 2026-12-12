@@ -1,3 +1,4 @@
+import { ReadOnlyScheduleCalendar } from '@/features/daily-diary/components/ReadOnlyScheduleCalendar';
 import React from 'react';
 import { Modal } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
@@ -36,6 +37,17 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ data: undefined, isPending: false, isError: false, refetch: jest.fn() });
   });
   afterEach(() => { if (tree) act(() => tree.unmount()); });
+  it('distinguishes confirmed appointments from planned workouts in the month picker', () => {
+    const day = '2026-12-23';
+    act(() => {
+      tree = renderer.create(<ReadOnlyScheduleCalendar year={2026} monthIndex={11} today="2026-12-13"
+        selected={day} buckets={{}} meetingDays={new Set([day])} loading={false} error={false}
+        onRetry={jest.fn()} onMonth={jest.fn()} onSelect={jest.fn()} />);
+    });
+    expect(tree.root.findByProps({ testID: 'schedule-day-' + day }).props.accessibilityLabel)
+      .toBe('Ngày 23 tháng 12 năm 2026, có lịch hẹn');
+  });
+
   it('offers one management entry and leaves self measurements disabled for a legacy coach', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
       user: { id: 'coach', capabilities: { hasTrainerProfile: true, canCoach: true, hasStudentProfile: false } } });

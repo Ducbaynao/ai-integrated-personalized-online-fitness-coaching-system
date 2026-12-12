@@ -106,3 +106,6 @@ Bản này dùng Metro 18113, API 18112 và bản sao riêng gymstar_v52_clone. 
 - Browser mở hai tab demo và hai tài khoản QA. Đã kiểm chương trình và sheet liên kết ở 360×780, 390×844, 430×932, 360×540, 360×400 và 1366×768. Sau đăng nhập lại, kinh nghiệm và trạng thái nhận học viên của HLV QA được giữ, quyền huấn luyện không đổi.
 - Từ hồ sơ học viên, route chat mới bỏ qua lịch sử và thay màn khi gửi liên kết. Đã sửa bằng tra đúng kỳ trước khi mở, giữ draft trong route theo phiên và người nhận. Browser xác nhận tin cũ hiện ngay, phản hồi hai chiều, giữ draft qua gửi liên kết, đổi giáo án và gửi giáo án. Ở 360 px bốn ô chia sẻ đã nằm cùng hàng. Phát hiện thêm nút mở tệp và liên kết chìm trên nền tím bên gửi, chuyển sang thẻ sáng.
 - Chưa có bằng chứng thiết bị Expo Go thật. Không suy rộng kiểm tra giao diện từ HTTP, kích thước khung hay kết quả CI.
+
+- Kiểm lại hai phía trong Browser. Thẻ tệp và liên kết đọc được. Học viên mở giáo án thấy 07:30 và 17:00. Thu hồi hai số đo trả HTTP 410, giao diện ẩn dữ liệu. Chia sẻ lại chỉ cân nặng hiện đúng 80 kg. Kéo thước 80 → 81,5 → 80 kg và đối chiếu bản ghi sau khi thả.
+- Ngày 23 có hẹn lúc 17:00 nhưng lịch tháng báo chưa có lịch. Đã bổ sung nhãn lịch hẹn theo múi giờ, giữ quyền chọn ngày khi lịch hẹn lỗi. Dùng chung tiêu đề điều hướng cho danh sách, yêu cầu và chi tiết lịch hẹn.
