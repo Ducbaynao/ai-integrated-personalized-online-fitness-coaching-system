@@ -41,7 +41,13 @@ function render(element: React.ReactElement) {
   return tree;
 }
 async function settle() {
-  await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+  // The page now starts only after the detail read. Flush both observer
+  // notifications, including when a slow renderer commits the detail late.
+  for (let cycle = 0; cycle < 50; cycle++) {
+    await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+    if (!trees.at(-1)?.toJSON() || !trees.at(-1)?.root.findAllByProps({ title: 'Đang tải hội thoại' }).length) return;
+  }
+  throw new Error('Conversation did not finish the initial detail and messages reads');
 }
 const conversation = {
   id: 'conversation-1', coachingPeriodId: 'period-2', studentId: 'student-1', trainerId: 'trainer-1',
@@ -119,6 +125,43 @@ describe('B08 chat screens', () => {
     expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
     await settle();
     expect(clients[0].getQueriesData({ queryKey: ['chat', 'student-1', 'STUDENT', 'messages'] })).toEqual([]);
+  });
+
+  it('keeps both historical pages through eight polling intervals without any receipt writes', async () => {
+    jest.useFakeTimers();
+    try {
+      (chatApi.conversation as jest.Mock).mockResolvedValue({ ...conversation, sendAllowed: false, counterpartyName: 'Huấn luyện viên' });
+      (chatApi.messages as jest.Mock).mockImplementation((_id, page) => Promise.resolve({
+        page, size: 30, hasMore: page === 0, nextCursor: page === 0 ? 'older' : null,
+        items: Array.from({ length: 30 }, (_, i) => ({
+          id: String(60 - page * 30 - i), senderId: i % 2 ? 'trainer-1' : 'student-1',
+          body: 'Tin', status: 'SENT', receiptAllowed: false, sentAt: '2026-10-17T08:00:00Z',
+        })),
+      }));
+      const tree = render(<ConversationScreen conversationId="conversation-1" />);
+      const advance = async (ms: number) => renderer.act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+      await advance(50); await advance(50);
+      const bubble = (id: number) => tree.root.findByProps({ testID: 'message-bubble-' + id });
+      expect(bubble(60)).toBeTruthy();
+      const scroll = tree.root.findByProps({ testID: 'chat-conversation' });
+      const event = (y: number) => ({ nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 390, height: 1500 }, layoutMeasurement: { width: 390, height: 600 } } });
+      renderer.act(() => { scroll.props.onScrollBeginDrag(); scroll.props.onScroll(event(500)); scroll.props.onScroll(event(90)); });
+      await advance(400); await advance(50);
+      renderer.act(() => bubble(1).props.onPress());
+      for (let i = 0; i < 8; i++) {
+        await advance(15000);
+        expect(bubble(1).props.accessibilityState.expanded).toBe(true);
+        expect(bubble(60)).toBeTruthy();
+        expect(tree.root.findAllByProps({ title: 'Đang tải hội thoại' })).toHaveLength(0);
+      }
+      expect(chatApi.messages).toHaveBeenCalledTimes(18);
+      expect(chatApi.conversation).toHaveBeenCalledTimes(9);
+      expect(chatApi.receipt).not.toHaveBeenCalled();
+    } finally {
+      renderer.act(() => trees.pop()?.unmount());
+      clients.pop()?.clear();
+      jest.useRealTimers();
+    }
   });
 
   it.each([false, true])('gates history by receipt row and paces a full page (%s)', async receiptAllowed => {
