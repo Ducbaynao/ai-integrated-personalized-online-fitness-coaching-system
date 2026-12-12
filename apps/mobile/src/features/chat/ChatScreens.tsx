@@ -121,6 +121,50 @@ export function createChatDraftStore(owner: string): ChatDraftStore & { owner: s
 export type ChatDraft = { text: string; pending: SendChatBody | null };
 export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
 type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
+// Keep the draft local to this route even when the first share creates a thread.
+export function PeriodConversation({ studentId, periodId, backLabel }: {
+  studentId: string; periodId?: string; backLabel?: string;
+}) {
+  const { actor, role } = useActor();
+  const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
+  const owner = JSON.stringify([actor, role, authEpoch, capabilityEpoch, studentId, periodId]);
+  return <PeriodThread key={owner} {...{ owner, actor, role, studentId, periodId, backLabel }} />;
+}
+
+function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
+  owner: string; actor: string; role: string; studentId: string; periodId?: string; backLabel?: string;
+}) {
+  const router = useRouter();
+  const [draftStore] = useState(() => createChatDraftStore(owner));
+  const [created, setCreated] = useState<string>();
+  const live = useDiaryScope(owner);
+  const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
+  const lookup = useQuery({
+    queryKey: ['period-thread', owner], gcTime: 0, staleTime: Infinity,
+    enabled: !!periodId && !created,
+    queryFn: async () => {
+      let cursor: string | null = null;
+      for (let page = 0; ; page++) {
+        if (!live()) throw new Error('Phiên hội thoại đã thay đổi.');
+        const result = await chatApi.conversations(page, { authEpoch, capabilityEpoch, shouldContinue: live }, cursor);
+        const match = result.items.find(item => item.studentId === studentId && item.coachingPeriodId === periodId
+          && (role === 'TRAINER' ? item.trainerId === actor : item.studentId === actor));
+        if (match) return match.id;
+        if (!result.hasMore) return null;
+        cursor = result.nextCursor ?? null;
+      }
+    },
+  });
+  if (periodId && !created && (lookup.isPending || lookup.isError)) return <SafeAreaView style={styles.screen}>
+    <ConversationHeader title="Hội thoại" subtitle="Huấn luyện" canCoach={false} back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
+      detailsDisabled details={() => undefined} />
+    {lookup.isPending ? <ConversationStatus busy title="Đang tải hội thoại" />
+      : <ConversationStatus title="Chưa tải được hội thoại" onRetry={() => void lookup.refetch()} />}
+  </SafeAreaView>;
+  return <ConversationScreen backLabel={backLabel} studentId={studentId} expectedCoachingPeriodId={periodId}
+    conversationId={created ?? lookup.data ?? undefined} draftStore={draftStore} onConversationCreated={setCreated} />;
+}
+
 export function ConversationScreen(props: ConversationProps) {
   const { actor, role } = useActor(); const binding = getAuthSessionBinding();
   return <ConversationAccess key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;

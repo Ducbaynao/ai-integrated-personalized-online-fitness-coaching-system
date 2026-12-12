@@ -608,11 +608,13 @@ const s = StyleSheet.create({
   tileGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    paddingHorizontal: 12,
-    gap: 12,
+    paddingHorizontal: 8,
+    gap: 4,
   },
   tile: {
-    width: 78,
+    flexGrow: 1,
+    flexBasis: 72,
+    maxWidth: 100,
     minHeight: 80,
     alignItems: "center",
     gap: 6,
