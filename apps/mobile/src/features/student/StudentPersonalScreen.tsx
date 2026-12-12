@@ -651,18 +651,23 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
       return { specialties, certificateTitle };
     },
   });
+  const needsPersonalProfile = hasTrainerProfile && !user?.capabilities?.hasStudentProfile;
+  const editProfile = () => {
+    if (needsPersonalProfile) router.push('/(onboarding)/student');
+    else setEditing(true);
+  };
   const canCrossActivateTrainer = Boolean(user?.capabilities?.hasStudentProfile) && !hasTrainerProfile;
 
   const profile = useQuery({
     queryKey: ['personal-profile', user?.id],
     queryFn: () => studentProfileApi.getMyStudentProfile(),
-    enabled: !!user?.id,
+    enabled: !!user?.id && !needsPersonalProfile,
     retry: shouldRetryQuery,
   });
   const goal = useQuery({
     queryKey: ['personal-current-goal', user?.id],
     queryFn: () => fitnessGoalApi.getCurrentGoal(),
-    enabled: !!user?.id && !canCoach,
+    enabled: !!user?.id && !needsPersonalProfile && !canCoach,
     retry: shouldRetryQuery,
   });
   const socialLinksQuery = useQuery({
@@ -685,14 +690,16 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
   useFocusEffect(
     useCallback(() => {
-      void refetchProfile();
-      if (!canCoach) void refetchGoal();
+      if (!needsPersonalProfile) {
+        void refetchProfile();
+        if (!canCoach) void refetchGoal();
+      }
       void refetchSocial();
       if (hasTrainerProfile) {
         void refetchTrainer();
       }
       setAvatarTick(t => t + 1);
-    }, [canCoach, refetchProfile, refetchGoal, refetchSocial, refetchTrainer, hasTrainerProfile]),
+    }, [needsPersonalProfile, canCoach, refetchProfile, refetchGoal, refetchSocial, refetchTrainer, hasTrainerProfile]),
   );
 
   useEffect(() => {
@@ -815,12 +822,12 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
             testID="personal-edit"
             accessibilityRole="button"
             accessibilityLabel="Chỉnh sửa hồ sơ"
-            disabled={!profile.data || profile.isError}
-            onPress={() => setEditing(true)}
+            disabled={!needsPersonalProfile && (!profile.data || profile.isError)}
+            onPress={editProfile}
             style={({ pressed }) => [
               styles.editButton,
               pressed && { backgroundColor: '#F4F1FF' },
-              (!profile.data || profile.isError) && { opacity: 0.5 },
+              !needsPersonalProfile && (!profile.data || profile.isError) && { opacity: 0.5 },
             ]}
           >
             <EditPencilIcon color={palette.primary} size={17} />
@@ -845,12 +852,12 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={canCoach ? 'Ảnh đại diện huấn luyện viên. Chạm để chỉnh sửa hồ sơ.' : 'Ảnh đại diện học viên. Chạm để chỉnh sửa hồ sơ.'}
-            disabled={!profile.data || profile.isError}
-            onPress={() => setEditing(true)}
+            disabled={!needsPersonalProfile && (!profile.data || profile.isError)}
+            onPress={editProfile}
             style={[styles.avatar, canCoach && { borderWidth: 0 }]}
           >
             {avatarUri ? (
-              <Image source={{ uri: avatarUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel="Ảnh đại diện học viên" />
+              <Image source={{ uri: avatarUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel={canCoach ? "Ảnh đại diện huấn luyện viên" : "Ảnh đại diện học viên"} />
             ) : (
               <Text style={styles.initials}>{personalInitials(name)}</Text>
             )}
@@ -894,7 +901,11 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           ) : null}
         </View>
 
-        {profile.isPending ? (
+        {needsPersonalProfile ? (
+          <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={editProfile} style={styles.goalCard}>
+            <Text style={styles.goalTitle}>Hoàn thiện hồ sơ cá nhân ›</Text>
+          </Pressable>
+        ) : profile.isPending ? (
           <View style={styles.loadingState}>
             <ActivityIndicator accessibilityLabel="Đang tải hồ sơ" color={palette.primary} />
           </View>
@@ -929,7 +940,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
         ) : null}
 
-        {!canCoach ? <Pressable
+        {!needsPersonalProfile && !canCoach ? <Pressable
           testID="personal-goals"
           accessibilityRole="button"
           accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu tập luyện. Chạm để quản lý mục tiêu và phiên bản.'}
@@ -959,7 +970,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           )}
         </Pressable> : null}
 
-        <BodyMap onGestureLockChange={setRulerScrollLocked} />
+        {!needsPersonalProfile ? <BodyMap onGestureLockChange={setRulerScrollLocked} /> : null}
 
         {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={styles.goalCard}>
           <Text style={styles.goalTitle}>Thông tin huấn luyện</Text>
@@ -1021,7 +1032,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
         <StudentLogoutAction isDark={false} />
       </ScrollView>
 
-      {editing && profile.data && user ? (
+      {!needsPersonalProfile && editing && profile.data && user ? (
         <PersonalEditor
           hideGoals={canCoach}
           professional={canCoach ? trainerProfileQuery.data : undefined}

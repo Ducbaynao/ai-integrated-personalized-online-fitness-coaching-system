@@ -91,6 +91,25 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
+  it('groups paused students with history and searches loaded pages without mixing roles', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { ...student, id: 'trainer-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } },
+      activeCapability: 'TRAINER',
+    });
+    const paused = { ...relationship, id: 'paused', counterparty: { displayName: 'Bình' }, status: 'PAUSED' };
+    const otherRole = { ...paused, id: 'other', studentId: 'trainer-1', trainerId: 'someone' };
+    (useRelationships as jest.Mock).mockReturnValue({ data: { pages: [{ items: [relationship] }, { items: [paused, otherRole] }] } });
+    const tree = renderWithQueryClient(<CoachingHubScreen />);
+    expect(tree.root.findAllByProps({ testID: 'relationship-paused' })).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({ testID: 'hub-HISTORY' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'relationship-paused' })).toBeTruthy();
+    renderer.act(() => tree.root.findByProps({ testID: 'hub-ACTIVE' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Tìm học viên' }).props.onChangeText('bÌnh'));
+    expect(tree.root.findByProps({ testID: 'relationship-paused' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ testID: 'relationship-other' })).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+  });
+
   it('keeps existing Trainer relationships visible but blocks invitation entry when canCoach is false', () => {
     (useAuth as jest.Mock).mockReturnValue({
       user: { ...student, id: 'trainer-1', capabilities: { hasStudentProfile: false, hasTrainerProfile: true, canCoach: false } },

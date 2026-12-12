@@ -180,6 +180,26 @@ describe('personal modal and retained hub', () => {
     uploadSpy.mockRestore();
   });
 
+  it('offers activation without fetching a missing personal profile or exposing goals', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'trainer-a', displayName: 'An', capabilities: { hasStudentProfile: false, hasTrainerProfile: true, canCoach: true } },
+      refreshUser, logout,
+    });
+    const personalFetch = jest.fn();
+    (useQuery as jest.Mock).mockImplementation(({ queryKey, enabled }) => {
+      if (['personal-profile', 'personal-current-goal'].includes(queryKey[0])) {
+        expect(enabled).toBe(false);
+        return { isPending: true, refetch: personalFetch };
+      }
+      return { refetch };
+    });
+    const root = mount();
+    expect(root.findAllByProps({ testID: 'personal-goals' })).toHaveLength(0);
+    expect(personalFetch).not.toHaveBeenCalled();
+    act(() => root.findByProps({ testID: 'complete-personal-profile' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/(onboarding)/student');
+  });
+
   it('reflects real trainer application status on the coach card below BodyMap', () => {
     (useAuth as jest.Mock).mockReturnValue({
       user: {

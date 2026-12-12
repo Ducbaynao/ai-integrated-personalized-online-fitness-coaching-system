@@ -2,7 +2,9 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { Pressable, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -98,43 +100,46 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
   });
   const openAction = (action: PendingAction) => { if (!live() || submitting.current) return; frozen.current = null; setHasFrozen(false); commandKey.current = createCommandKey(); setPendingAction(action); };
   const closeAction = () => { if (!mutation.isPending) { setPendingAction(null); setReason(''); commandKey.current = null; frozen.current = null; setHasFrozen(false); } };
-  if (query.isPending) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /></View></SafeAreaView>;
-  if (query.isError || !relationship) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="relationship-detail-error" title="Không thể mở quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /></View></SafeAreaView>;
+  const navigation = <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ padding: 11 }}
+      onPress={() => router.canGoBack?.() ? router.back() : router.replace('/coaching' as never)}>
+      <AppIcon name="back" size={22} color={theme.primary} />
+    </Pressable>
+    <Text accessibilityRole="header" style={[styles.h2, { flex: 1, color: theme.textPrimary }]}>
+      {activeCapability === 'TRAINER' ? 'Thông tin học viên' : 'Huấn luyện cá nhân'}
+    </Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Trang chủ" style={{ padding: 11 }} onPress={() => router.replace('/(app)/(tabs)')}>
+      <AppIcon name="home" size={22} color={theme.primary} />
+    </Pressable>
+  </View>;
+  if (query.isPending) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}>{navigation}<AppCard state="loading" title="Đang tải quan hệ" message="Vui lòng chờ trong giây lát." /></View></SafeAreaView>;
+  if (query.isError || !relationship) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}>{navigation}<AppCard state="error" testID="relationship-detail-error" title="Không thể mở quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /></View></SafeAreaView>;
   const requiresReason = pendingAction?.kind === 'relationship' && pendingAction.action === 'end';
   const submitDisabled = mutation.isPending || (requiresReason && !reason.trim());
   const history = historyQuery.isError ? [] : historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="relationship-detail-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={styles.row}>
-      <AppButton label="‹" accessibilityLabel="Quay lại" variant="ghost" onPress={() => router.canGoBack() ? router.back() : router.replace('/coaching' as never)} />
-      <AppButton label="Trang chủ" variant="ghost" onPress={() => router.replace('/(app)/(tabs)')} />
+    {navigation}
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <ChatAvatar name={relationship.counterparty.displayName} size={76} canCoach={relationship.counterparty.canCoach} />
+      <Text style={[styles.title, { color: theme.textPrimary, textAlign: 'center' }]}>{relationship.counterparty.displayName}</Text>
+      <Text style={[styles.label, { color: theme.primary }]}>{coachingStatusLabels[relationship.status]}</Text>
+      {query.data?.currentPeriod ? <Text testID="current-coaching-period" style={[styles.body, { color: theme.textSecondary }]}>
+        {formatInstantVietnam(query.data.currentPeriod.startedAt) ?? 'Chưa rõ thời điểm'}
+        {query.data.currentPeriod.endedAt ? ' – ' + (formatInstantVietnam(query.data.currentPeriod.endedAt) ?? 'Chưa rõ thời điểm') : ''}
+      </Text> : <Text style={[styles.body, { color: theme.textSecondary }]}>{formatInstantVietnam(relationship.requestedAt)}</Text>}
     </View>
-    <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>{relationship.counterparty.displayName}</Text>
-    <AppCard title="Trạng thái quan hệ" icon="coaching">
-      <Text accessibilityRole="text" style={[styles.label, { color: theme.textPrimary }]}>{coachingStatusLabels[relationship.status]}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Gửi lúc: {formatInstantVietnam(relationship.requestedAt) ?? 'Chưa rõ thời điểm'}</Text>
-    </AppCard>
-    {query.data?.currentPeriod ? <AppCard testID="current-coaching-period" title="Kỳ huấn luyện hiện tại" icon="calendar">
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{query.data.currentPeriod.mode === 'HUMAN_COACH' ? 'Có huấn luyện viên' : 'Tự tập'}</Text>
-      <Text style={[styles.body, { color: theme.textPrimary }]}>Bắt đầu: {formatInstantVietnam(query.data.currentPeriod.startedAt) ?? 'Chưa rõ thời điểm'}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc: {query.data.currentPeriod.endedAt ? formatInstantVietnam(query.data.currentPeriod.endedAt) ?? 'Chưa rõ thời điểm' : 'Chưa có thời điểm kết thúc'}</Text>
-    </AppCard> : null}
     {query.data?.resume?.status === 'PENDING' ? <AppCard testID="pending-resume-card" title="Yêu cầu tiếp tục đang chờ" icon="pause"><Text style={[styles.body, { color: theme.textSecondary }]}>{query.data.resume.requestedBy === user?.id ? 'Bạn đã gửi yêu cầu.' : 'Đối phương đang chờ quyết định của bạn.'}</Text></AppCard> : null}
     {mutation.isError ? <AppCard state="error" testID="lifecycle-error" title="Chưa thể cập nhật quan hệ" message={coachingErrorMessage(mutation.error)} /> : null}
-    <View style={styles.row}>
-      {actionPolicy?.relationship.map((action) => <AppButton key={action} icon={actionIcons[action]} label={labels[action]} variant={action === 'accept' ? 'primary' : 'secondary'} tone={action === 'end' || action === 'reject' ? 'danger' : 'brand'} disabled={mutation.isPending} onPress={() => openAction({ kind: 'relationship', action })} />)}
-      {actionPolicy?.resume.map((action) => <AppButton key={`resume-${action}`} icon={actionIcons[action]} label={`${labels[action]} tiếp tục`} variant={action === 'accept' ? 'primary' : 'secondary'} tone={action === 'reject' ? 'danger' : 'brand'} disabled={mutation.isPending} onPress={() => openAction({ kind: 'resume', action })} />)}
-      {actionPolicy?.canRequestResume ? <AppButton icon="play" label={labels['request-resume']} disabled={mutation.isPending} onPress={() => openAction({ kind: 'request-resume' })} /> : null}
-    </View>
     <Text accessibilityRole="header" aria-level={2} style={[styles.h2, { color: theme.textPrimary }]}>Trao đổi và dữ liệu</Text>
-    <NavigationAction testID="open-sharing-button" title="Xem quyền chia sẻ dữ liệu" accessibilityLabel="Xem quyền chia sẻ dữ liệu" icon="shield" onPress={() => router.push(`/coaching/${relationship.id}/sharing` as never)} />
+    <NavigationAction testID="open-sharing-button" title="Quyền chia sẻ dữ liệu" accessibilityLabel="Xem quyền chia sẻ dữ liệu" icon="shield" onPress={() => router.push(`/coaching/${relationship.id}/sharing` as never)} />
     {user?.capabilities?.canCoach && relationship.trainerId === user.id && query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
       ? <NavigationAction title="Đặt lịch hẹn" accessibilityLabel="Đặt lịch hẹn" icon="calendar"
           onPress={() => router.push(`/appointments/new?studentId=${relationship.studentId}` as never)} /> : null}
     {query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
-      ? <NavigationAction testID="open-chat-button" title="Nhắn tin trong kỳ huấn luyện" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
+      ? <NavigationAction testID="open-chat-button" title="Nhắn tin" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
           onPress={() => router.push(`/chat/new?studentId=${relationship.studentId}&periodId=${query.data?.currentPeriod?.id}` as never)} /> : null}
     {query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
-      ? <NavigationAction testID="open-appointments-button" title="Lịch hẹn huấn luyện" accessibilityLabel="Lịch hẹn huấn luyện" icon="calendar"
+      ? <NavigationAction testID="open-appointments-button" title="Lịch hẹn" accessibilityLabel="Lịch hẹn huấn luyện" icon="calendar"
           onPress={() => router.push(`/appointments?studentId=${relationship.studentId}` as never)} /> : null}
     {user?.capabilities?.canCoach && relationship.trainerId === user.id && relationship.status === 'ACTIVE' ? <>
       <NavigationAction title="Lịch tập" accessibilityLabel="Lịch tập học viên" icon="calendar"
@@ -145,15 +150,15 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
         onPress={() => router.push(`/coaching/${relationship.id}/change-proposals` as never)} />
     </> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id ?
-      <NavigationAction testID="open-student-nutrition-button" title="Xem nhật ký dinh dưỡng học viên" accessibilityLabel="Xem nhật ký dinh dưỡng học viên" icon="nutrition"
+      <NavigationAction testID="open-student-nutrition-button" title="Nhật ký dinh dưỡng" accessibilityLabel="Xem nhật ký dinh dưỡng học viên" icon="nutrition"
         onPress={() => router.push(`/coaching/${relationship.id}/nutrition` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ?
-      <NavigationAction testID="open-student-goal-button" title="Mục tiêu thể chất học viên" accessibilityLabel="Mục tiêu thể chất học viên" icon="goal"
+      <NavigationAction testID="open-student-goal-button" title="Mục tiêu tập luyện" accessibilityLabel="Mục tiêu thể chất học viên" icon="goal"
         onPress={() => router.push(`/coaching/${relationship.id}/goal` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ?
-      <NavigationAction testID="open-student-nutrition-strategy-button" title="Mục tiêu dinh dưỡng học viên" accessibilityLabel="Mục tiêu dinh dưỡng học viên" icon="nutrition"
+      <NavigationAction testID="open-student-nutrition-strategy-button" title="Mục tiêu dinh dưỡng" accessibilityLabel="Mục tiêu dinh dưỡng học viên" icon="nutrition"
         onPress={() => router.push(`/coaching/${relationship.id}/nutrition-strategy` as never)} /> : null}
-    {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? <NavigationAction testID="open-program-button" title="Mở chương trình tập luyện" accessibilityLabel="Mở chương trình tập luyện" icon="workout" onPress={() => router.push(`/coaching/${relationship.id}/program` as never)} /> : null}
+    {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? <NavigationAction testID="open-program-button" title="Chương trình tập luyện" accessibilityLabel="Mở chương trình tập luyện" icon="workout" onPress={() => router.push(`/coaching/${relationship.id}/program` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? <NavigationAction testID="open-recurring-proposals" title="Đề xuất lịch tập lặp" accessibilityLabel="Đề xuất lịch tập lặp" icon="calendar" onPress={() => router.push(`/coaching/${relationship.id}/planned-workout-series` as never)} /> : null}
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE'
       && query.data?.currentPeriod?.mode === 'HUMAN_COACH'
@@ -162,7 +167,7 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? (
       <NavigationAction
         testID="open-student-progress-button"
-        title="Tiến độ và số đo học viên" accessibilityLabel="Tiến độ và số đo học viên" icon="measurement"
+        title="Tiến độ và số đo" accessibilityLabel="Tiến độ và số đo học viên" icon="measurement"
 
         onPress={() => router.push(`/coaching/${relationship.id}/progress` as never)}
       />
@@ -170,7 +175,7 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? (
       <NavigationAction
         testID="open-student-progress-summary-button"
-        title="Tóm tắt tiến độ học viên (AI)" accessibilityLabel="Tóm tắt tiến độ học viên (AI)" icon="summary"
+        title="Tóm tắt tiến độ AI" accessibilityLabel="Tóm tắt tiến độ học viên (AI)" icon="summary"
 
         onPress={() => router.push(`/coaching/${relationship.id}/progress-summary` as never)}
       />
@@ -178,11 +183,16 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     {activeCapability === 'TRAINER' && relationship.trainerId === user?.id && relationship.status === 'ACTIVE' ? (
       <NavigationAction
         testID="open-student-ai-knowledge-button"
-        title="Tra cứu kiến thức cá nhân hóa (AI)" accessibilityLabel="Tra cứu kiến thức cá nhân hóa (AI)" icon="knowledge"
+        title="Kiến thức cá nhân hóa AI" accessibilityLabel="Tra cứu kiến thức cá nhân hóa (AI)" icon="knowledge"
 
         onPress={() => router.push(`/coaching/${relationship.id}/ai-knowledge` as never)}
       />
     ) : null}
+    <View style={styles.row}>
+      {actionPolicy?.relationship.map((action) => <AppButton key={action} icon={actionIcons[action]} label={labels[action]} variant={action === 'accept' ? 'primary' : 'secondary'} tone={action === 'end' || action === 'reject' ? 'danger' : 'brand'} disabled={mutation.isPending} onPress={() => openAction({ kind: 'relationship', action })} />)}
+      {actionPolicy?.resume.map((action) => <AppButton key={`resume-${action}`} icon={actionIcons[action]} label={`${labels[action]} tiếp tục`} variant={action === 'accept' ? 'primary' : 'secondary'} tone={action === 'reject' ? 'danger' : 'brand'} disabled={mutation.isPending} onPress={() => openAction({ kind: 'resume', action })} />)}
+      {actionPolicy?.canRequestResume ? <AppButton icon="play" label={labels['request-resume']} disabled={mutation.isPending} onPress={() => openAction({ kind: 'request-resume' })} /> : null}
+    </View>
     <AppCard testID="relationship-history" title="Lịch sử quan hệ" icon="history">
       {historyQuery.isPending ? <AppCard state="loading" title="Đang tải lịch sử" message="Vui lòng chờ trong giây lát." /> : null}
       {historyQuery.isError ? <AppCard state="error" title="Chưa thể tải lịch sử" message={coachingErrorMessage(historyQuery.error)} onRetry={() => historyQuery.refetch()} /> : null}
