@@ -98,15 +98,16 @@ public class AppointmentService implements com.fitnesscoaching.platform.modules.
         validatePage(page, size);
         if (status != null && !List.of("PENDING", "ACCEPTED", "REJECTED").contains(status)) throw invalid();
         boolean student = roles.hasActiveRole(actor, "STUDENT");
+        boolean trainer = roles.hasActiveRole(actor, "TRAINER") && trainers.canCoach(actor);
         if (student) requireStudent(actor);
         else requireTrainer(actor);
         List<UUID> candidates = jdbc.query("SELECT id FROM fitness.appointment_requests_v2 WHERE "
-                        + (student ? "student_id=?" : "trainer_id=?")
-                        + " ORDER BY created_at DESC,id DESC", (rs, row) -> rs.getObject(1, UUID.class), actor);
+                        + "((? AND student_id=?) OR (? AND trainer_id=?))"
+                        + " ORDER BY created_at DESC,id DESC", (rs, row) -> rs.getObject(1, UUID.class), student, actor, trainer, actor);
         List<RequestView> visible = new ArrayList<>();
         for (UUID id : candidates) {
             RequestView item = loadRequest(id, false);
-            if (!student && !currentTrainerPeriod(actor, item.studentId(), item.coachingPeriodId())) continue;
+            if (!actor.equals(item.studentId()) && !currentTrainerPeriod(actor, item.studentId(), item.coachingPeriodId())) continue;
             if (status == null || status.equals(item.status())) visible.add(item);
         }
         return slice(visible, page, size);
@@ -117,16 +118,17 @@ public class AppointmentService implements com.fitnesscoaching.platform.modules.
         validatePage(page, size);
         if (from == null || until == null || !from.isBefore(until)) throw invalid();
         boolean student = roles.hasActiveRole(actor, "STUDENT");
+        boolean trainer = roles.hasActiveRole(actor, "TRAINER") && trainers.canCoach(actor);
         if (student) requireStudent(actor);
         else requireTrainer(actor);
         List<UUID> candidates = jdbc.query("SELECT id FROM fitness.appointments WHERE "
-                        + (student ? "student_id=?" : "trainer_id=?")
+                        + "((? AND student_id=?) OR (? AND trainer_id=?))"
                         + " AND start_at>=? AND start_at<? ORDER BY start_at ASC,id ASC",
-                (rs, row) -> rs.getObject(1, UUID.class), actor, Timestamp.from(from), Timestamp.from(until));
+                (rs, row) -> rs.getObject(1, UUID.class), student, actor, trainer, actor, Timestamp.from(from), Timestamp.from(until));
         List<AppointmentView> visible = new ArrayList<>();
         for (UUID id : candidates) {
             AppointmentView item = loadAppointment(id);
-            if (student || (item.coachingPeriodId() != null
+            if (actor.equals(item.studentId()) || (item.coachingPeriodId() != null
                     && currentTrainerPeriod(actor, item.studentId(), item.coachingPeriodId()))) visible.add(item);
         }
         return slice(visible, page, size);
@@ -378,6 +380,7 @@ public class AppointmentService implements com.fitnesscoaching.platform.modules.
         String hash = hash("REQUEST_CREATE", command.studentId(), command.plannedWorkoutId(), command.interval());
         CommandResult replay = receipt(command.actorId(), command.commandKey(), "REQUEST_CREATE", hash);
         if (replay != null) return replay.asReplay();
+        if (!interval.startAt().isAfter(databaseNow())) throw new AppointmentFailure("APPOINTMENT_START_PASSED", 409);
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO fitness.appointment_requests_v2

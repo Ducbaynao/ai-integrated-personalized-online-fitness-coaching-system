@@ -1,3 +1,4 @@
+import { ActionRow } from '@/features/coaching/components/ActionRow';
 import { ConversationHeader, ConversationStatus, ChatAvatar, conversationUi as threadUi } from './ConversationUi';
 import { OlderMessagesStatus } from './OlderMessagesStatus';
 import { useCoachingReceipts } from './useCoachingReceipts';
@@ -119,7 +120,51 @@ export function createChatDraftStore(owner: string): ChatDraftStore & { owner: s
 }
 export type ChatDraft = { text: string; pending: SendChatBody | null };
 export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
-type ConversationProps = { conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
+type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
+// Keep the draft local to this route even when the first share creates a thread.
+export function PeriodConversation({ studentId, periodId, backLabel }: {
+  studentId: string; periodId?: string; backLabel?: string;
+}) {
+  const { actor, role } = useActor();
+  const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
+  const owner = JSON.stringify([actor, role, authEpoch, capabilityEpoch, studentId, periodId]);
+  return <PeriodThread key={owner} {...{ owner, actor, role, studentId, periodId, backLabel }} />;
+}
+
+function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
+  owner: string; actor: string; role: string; studentId: string; periodId?: string; backLabel?: string;
+}) {
+  const router = useRouter();
+  const [draftStore] = useState(() => createChatDraftStore(owner));
+  const [created, setCreated] = useState<string>();
+  const live = useDiaryScope(owner);
+  const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
+  const lookup = useQuery({
+    queryKey: ['period-thread', owner], gcTime: 0, staleTime: Infinity,
+    enabled: !!periodId && !created,
+    queryFn: async () => {
+      let cursor: string | null = null;
+      for (let page = 0; ; page++) {
+        if (!live()) throw new Error('Phiên hội thoại đã thay đổi.');
+        const result = await chatApi.conversations(page, { authEpoch, capabilityEpoch, shouldContinue: live }, cursor);
+        const match = result.items.find(item => item.studentId === studentId && item.coachingPeriodId === periodId
+          && (role === 'TRAINER' ? item.trainerId === actor : item.studentId === actor));
+        if (match) return match.id;
+        if (!result.hasMore) return null;
+        cursor = result.nextCursor ?? null;
+      }
+    },
+  });
+  if (periodId && !created && (lookup.isPending || lookup.isError)) return <SafeAreaView style={styles.screen}>
+    <ConversationHeader title="Hội thoại" subtitle="Huấn luyện" canCoach={false} back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
+      detailsDisabled details={() => undefined} />
+    {lookup.isPending ? <ConversationStatus busy title="Đang tải hội thoại" />
+      : <ConversationStatus title="Chưa tải được hội thoại" onRetry={() => void lookup.refetch()} />}
+  </SafeAreaView>;
+  return <ConversationScreen backLabel={backLabel} studentId={studentId} expectedCoachingPeriodId={periodId}
+    conversationId={created ?? lookup.data ?? undefined} draftStore={draftStore} onConversationCreated={setCreated} />;
+}
+
 export function ConversationScreen(props: ConversationProps) {
   const { actor, role } = useActor(); const binding = getAuthSessionBinding();
   return <ConversationAccess key={[actor, role, binding.authEpoch, binding.capabilityEpoch, props.conversationId, props.studentId, props.expectedCoachingPeriodId].join(':')} {...props} />;
@@ -137,7 +182,7 @@ function ConversationAccess(props: ConversationProps) {
     <ConversationStatus title="Không thể mở hội thoại" message="Không còn quyền xem nội dung này." onRetry={() => setDenied(false)} />
   </SafeAreaView>;
 }
-function ConversationContent({ conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
+function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
   const router = useRouter();
@@ -153,7 +198,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
   const [attachmentError, setAttachmentError] = useState('');
   const [info, setInfo] = useState(false);
-  const [showLinks, setShowLinks] = useState(false);
+  const [linkPage, setLinkPage] = useState<'menu' | ChatLinkedResource['type'] | null>(null);
   const [pendingLink, setPendingLink] = useState<SendChatLinkedResource | null>(null);
   const downloading = useRef(false);
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
@@ -198,14 +243,16 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     until.setDate(until.getDate() + 30);
     return { from: from.toISOString(), until: until.toISOString() };
   }, []);
-  const plans = useQuery({ queryKey: key(actor, role, 'link-plans', targetStudent),
-    enabled: showLinks && !!targetStudent, queryFn: () => workoutPlanApi.list(0, 20, targetStudent) });
-  const workouts = useQuery({ queryKey: key(actor, role, 'link-workouts', targetStudent),
-    enabled: showLinks && !!targetStudent, queryFn: () => role === 'TRAINER'
+  const period = expectedCoachingPeriodId ?? detail.data?.coachingPeriodId;
+  const linkKey = (name: string) => [...key(actor, role, name, targetStudent), period, conversationId, scope.authEpoch, scope.capabilityEpoch];
+  const plans = useQuery({ queryKey: linkKey('link-plans'),
+    enabled: linkPage === 'WORKOUT_PLAN_VERSION' && !!targetStudent, queryFn: () => workoutPlanApi.list(0, 20, targetStudent) });
+  const workouts = useQuery({ queryKey: linkKey('link-workouts'),
+    enabled: linkPage === 'PLANNED_WORKOUT' && !!targetStudent, queryFn: () => role === 'TRAINER'
       ? workoutScheduleApi.listForTrainer(targetStudent!, linkWindow.from, linkWindow.until)
       : workoutScheduleApi.list(linkWindow.from, linkWindow.until) });
-  const appointments = useQuery({ queryKey: key(actor, role, 'link-appointments', targetStudent),
-    enabled: showLinks && !!targetStudent, queryFn: () => appointmentApi.appointments(linkWindow.from, linkWindow.until) });
+  const appointments = useQuery({ queryKey: linkKey('link-appointments'),
+    enabled: linkPage === 'APPOINTMENT' && !!targetStudent, queryFn: () => appointmentApi.appointments(linkWindow.from, linkWindow.until) });
   type Intent<T> = { body: T; target: string; period?: string; scope: typeof scope; live: () => boolean };
   const makeIntent = <T,>(body: T): Intent<T> => ({ body, target: targetStudent!, period: expectedCoachingPeriodId ?? detail.data?.coachingPeriodId, scope, live: isLive });
   const sent = async (result: ChatMessage, intent: Intent<unknown>) => {
@@ -215,11 +262,10 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     scrollToBottom(true);
     if (!conversationId) { if (onConversationCreated) onConversationCreated(result.conversationId); else router.replace(`/chat/${result.conversationId}` as never); }
   };
-  const period = expectedCoachingPeriodId ?? detail.data?.coachingPeriodId;
   const blocked = (error: unknown) => error instanceof ApiError && [403, 404, 409].includes(error.status);
   const sendLink = useMutation({ mutationFn: (intent: Intent<SendChatLinkedResource>) => chatApi.sendLinked(intent.target, intent.body, intent.scope),
-    onSuccess: async (result, intent) => { if (!intent.live()) return; setPendingLink(null); setShowLinks(false); await sent(result, intent); },
-    onError: (error, intent) => { if (!intent.live()) return; if (blocked(error)) { setPendingLink(null); setShowLinks(false); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
+    onSuccess: async (result, intent) => { if (!intent.live()) return; setPendingLink(null); setLinkPage(null); await sent(result, intent); },
+    onError: (error, intent) => { if (!intent.live()) return; setLinkPage(null); if (blocked(error)) { setPendingLink(null); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
     onSettled: (_data, _error, intent) => { if (intent.live()) sending.current = false; },
   });
   const chooseLink = (link: ChatLinkedResource) => {
@@ -332,31 +378,42 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
   }, [targetStudent, period, scope]);
   const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
     retry={!!pending && send.isError} onEmoji={() => undefined} onSend={() => submit(draft.trim() || '👍')} />;
-  const linksTray = showLinks ? (
-    <ScrollView style={messenger.tools} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.label, { color: theme.textPrimary }]}>Chỉ chọn tài nguyên hai bên được xem trong kỳ huấn luyện hiện hành.</Text>
-      {plans.isPending || workouts.isPending || appointments.isPending
-        ? <CoachingState busy title="Đang tải tài nguyên" message="Vui lòng chờ." /> : null}
-      {plans.isError || workouts.isError || appointments.isError
-        ? <CoachingState title="Không thể tải tài nguyên" message="Kiểm tra quyền và thử lại."
-          onRetry={() => { void plans.refetch(); void workouts.refetch(); void appointments.refetch(); }} /> : null}
-      {!plans.isError && plans.data?.items.filter(plan => plan.currentVersionId && plan.currentVersionLockedAt).map(plan =>
-        <CoachingButton key={plan.id} label={`Gửi phiên bản kế hoạch: ${plan.name}`} secondary
-          disabled={sendLink.isPending} onPress={() => chooseLink({ type: 'WORKOUT_PLAN_VERSION',
-            resourceId: plan.currentVersionId!, parentId: plan.id })} />)}
-      {!workouts.isError && workouts.data?.items.map(workout =>
-        <CoachingButton key={workout.occurrenceId} label={`Gửi lịch tập: ${formatRecordedScheduleTime(workout.plannedStartAt, workout.timezone) ?? UNKNOWN_TIME_LABEL}`}
-          secondary disabled={sendLink.isPending} onPress={() => chooseLink({ type: 'PLANNED_WORKOUT',
-            resourceId: workout.occurrenceId, parentId: null })} />)}
-      {!appointments.isError && appointments.data?.items.filter(item => item.studentId === targetStudent).map(item =>
-        <CoachingButton key={item.appointmentId} label={`Gửi lịch hẹn: ${formatRecordedScheduleTime(item.startAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`}
-          secondary disabled={sendLink.isPending} onPress={() => chooseLink({ type: 'APPOINTMENT',
-            resourceId: item.appointmentId, parentId: null })} />)}
-      {plans.data?.items.length === 0 && workouts.data?.items.length === 0 && appointments.data?.items.length === 0
-        ? <CoachingState title="Chưa có tài nguyên" message="Không tìm thấy tài nguyên trong phạm vi đang xem." /> : null}
-    </ScrollView>
-  ) : null;
   const canSendNow = conversationId ? !!detail.data?.sendAllowed : !!targetStudent;
+  const source = linkPage === 'APPOINTMENT' ? appointments : linkPage === 'PLANNED_WORKOUT' ? workouts : plans;
+  const choices: { icon: 'summary' | 'workout' | 'calendar'; label: string; link: ChatLinkedResource }[] =
+    linkPage === 'WORKOUT_PLAN_VERSION' ? (plans.data?.items ?? [])
+      .filter(plan => plan.currentVersionId && plan.currentVersionLockedAt && plan.studentId === targetStudent && (!plan.coachingPeriodId || plan.coachingPeriodId === period))
+      .map(plan => ({ icon: 'summary', label: plan.name, link: { type: linkPage, resourceId: plan.currentVersionId!, parentId: plan.id } }))
+    : linkPage === 'PLANNED_WORKOUT' ? (workouts.data?.items ?? []).filter(item => item.studentId === targetStudent)
+      .map(item => ({ icon: 'workout', label: `Gửi lịch tập: ${formatRecordedScheduleTime(item.plannedStartAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
+        link: { type: linkPage, resourceId: item.occurrenceId, parentId: null } }))
+    : linkPage === 'APPOINTMENT' ? (appointments.data?.items ?? [])
+      .filter(item => item.studentId === targetStudent && item.coachingPeriodId === period)
+      .map(item => ({ icon: 'calendar', label: `Gửi lịch hẹn: ${formatRecordedScheduleTime(item.startAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
+        link: { type: linkPage, resourceId: item.appointmentId, parentId: null } })) : [];
+  const linksTray = linkPage && !concealed && canSendNow ? (
+    <GymStarSheet title="Gửi liên kết" onClose={() => setLinkPage(null)}>
+      {pendingLink && sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message="Thử lại để gửi cùng liên kết."
+        onRetry={() => {
+          if (!isLive() || sending.current) return;
+          sending.current = true;
+          sendLink.mutate(makeIntent(pendingLink));
+        }} /> : linkPage === 'menu' ? <>
+        <ActionRow icon="summary" label="Giáo án" onPress={() => setLinkPage('WORKOUT_PLAN_VERSION')} />
+        <ActionRow divider icon="workout" label="Buổi tập" onPress={() => setLinkPage('PLANNED_WORKOUT')} />
+        <ActionRow divider icon="calendar" label="Lịch hẹn" onPress={() => setLinkPage('APPOINTMENT')} />
+      </> : <>
+        <ActionRow icon="back" label="Chọn loại khác" onPress={() => setLinkPage('menu')} />
+        {source.isPending ? <Text style={{ color: theme.textSecondary }}>Đang tải…</Text>
+          : source.isError ? source.error instanceof ApiError && source.error.status === 403
+            ? <Text accessibilityRole="alert" style={{ color: theme.textSecondary }}>Bạn chưa có quyền xem nội dung này.</Text>
+            : <CoachingState title="Không thể tải nội dung" message="Kiểm tra kết nối và thử lại." onRetry={() => void source.refetch()} />
+          : !choices.length ? <Text style={{ color: theme.textSecondary }}>Chưa có nội dung để chia sẻ.</Text>
+          : choices.map(({ icon, label, link }) => <ActionRow key={link.resourceId} divider icon={icon} label={label}
+            disabled={sendLink.isPending} onPress={() => chooseLink(link)} />)}
+      </>}
+    </GymStarSheet>
+  ) : null;
   const richComposer = canSendNow
     ? <ChatContentComposer
         disabled={!!pending || send.isPending}
@@ -372,9 +429,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
           }
         }}
         onPickDocument={() => { void chooseAttachment(); }}
-        onOpenResources={() => setShowLinks(value => !value)}
-        resourcesOpen={showLinks}
-        extraTrayContent={linksTray}
+        onOpenResources={() => setLinkPage('menu')}
         entry={entry}
       />
     : null;
@@ -391,7 +446,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       canCoach={detailReadable && (detail.data?.counterpartyCanCoach === true || !conversationId && peer?.counterparty.canCoach === true)}
       online={detailReadable && !!detail.data && online.includes(detail.data.studentId === actor ? detail.data.trainerId : detail.data.studentId)}
       back={onBack || (() => router.canGoBack() ? router.back() : router.replace('/messages' as never))}
-      details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
+      backLabel={backLabel} details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
     <View style={threadUi.messagesWrap}>
     <ScrollView ref={scrollRef} onLayout={onLayout} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} maintainVisibleContentPosition={maintainVisibleContentPosition} testID={coachName ? "coach-chat-messages" : "chat-conversation"} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}
@@ -403,11 +458,13 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <ConversationStatus title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
     {!conversationId ? <Text style={threadUi.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
     {conversationId && detail.data && !detail.data.sendAllowed ? <ConversationStatus title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, message.contentKind && threadUi.contentBubble]} details={<>
+    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, !!(message.attachmentId || message.linkedResourceType) && threadUi.resourceBubble, message.contentKind && threadUi.contentBubble]} details={<>
       <Text style={threadUi.messageTime}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
       {receipt.canRead(message) ? <CoachingButton label="Đánh dấu đã đọc" secondary disabled={receipt.readPending || messages.isError || detail.isError} onPress={() => void receipt.read(message)} /> : null}
     </>}>
-      {!message.contentKind ? <Text style={[threadUi.messageBody, message.senderId === actor && { color: theme.textOnPrimary }]}>{message.body}</Text> : null}
+      {!message.contentKind && !!message.body?.trim() ? <Text style={[threadUi.messageBody,
+        message.senderId === actor && !message.attachmentId && !message.linkedResourceType && { color: theme.textOnPrimary },
+      ]}>{message.body}</Text> : null}
       {card(message)}
       {photoCaption(message)}
       {message.attachmentId && !message.contentKind ? <CoachingButton label={`Mở tệp ${message.attachmentName ?? 'đính kèm'}`}
@@ -438,7 +495,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
     </View>{!concealed && detailReadable && (!conversationId || detail.data?.sendAllowed) ? <View style={{ backgroundColor: colors.neutral[0] }}>
       {pending && send.isError ? <View style={{ paddingHorizontal: 8, paddingTop: 6 }}><CoachingButton label="Sửa tin nhắn" secondary onPress={() => setPending(null)} /></View> : null}
       {attachment ? <View style={{ paddingHorizontal: 10, paddingVertical: 8, gap: 6, borderTopWidth: 1, borderColor: colors.neutral[200] }}>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>{attachment.name} · {Math.ceil(attachment.size / 1024)} KiB</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]} numberOfLines={2} ellipsizeMode="middle">{attachment.name} · {Math.ceil(attachment.size / 1024)} KiB</Text>
         <CoachingButton label={sendFile.isError ? 'Thử gửi lại tệp' : 'Gửi tệp đính kèm'}
           busy={sendFile.isPending} disabled={sendFile.isPending}
           onPress={() => { if (isLive() && !sending.current) { sending.current = true; sendFile.mutate(makeIntent(attachment)); } }} />
@@ -446,6 +503,7 @@ function ConversationContent({ conversationId, studentId, expectedCoachingPeriod
       </View> : null}
       {richComposer}
     </View> : null}
+  {linksTray}
   {!concealed && info && conversationId && detail.data && detailReadable ? <ConversationDetails canCoach={detail.data.counterpartyCanCoach === true} target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
 }
 
@@ -582,7 +640,6 @@ export function NotificationsScreen() {
 }
 
 const messenger = StyleSheet.create({
-  tools: { maxHeight: 220 },
   search: { ...typography.body, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14 },
   row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.neutral[200] },
   name: { ...typography.label, color: colors.neutral[900] },

@@ -90,6 +90,19 @@ describe('body ruler UI-thread gestures and release boundary', () => {
     renderer.act(() => tree?.unmount());
   });
 
+  it.each([70, 76.6, 80, 80.1, 90])('commits the last preview at %s kg, ignoring end-event drift', target => {
+    const ruler = mountWeight(75);
+    const handlers = getGestureHandlers(tree);
+    renderer.act(() => {
+      handlers.onStart?.();
+      handlers.onUpdate?.({ translationX: (75 - target) * 16, translationY: 0 });
+    });
+    expect(ruler().props.accessibilityValue.now).toBe(target);
+    renderer.act(() => handlers.onEnd?.({ translationX: -240, translationY: 0 }, true));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith(target);
+  });
+
   it('does not write default value on tap/no-drag and commits exactly once on weight release', () => {
     mountWeight();
     const handlers = getGestureHandlers(tree);
@@ -131,6 +144,26 @@ describe('body ruler UI-thread gestures and release boundary', () => {
     const readout = tree.root.findByProps({ accessibilityLabel: 'Nhập chính xác Cân nặng' });
     renderer.act(() => readout.props.onPress());
     expect(manual).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [[40, 80, 120, 160], 80],
+    [[160], 80],
+    [[2000], 20],
+    [[-8000], 500],
+  ] as [number[], number][])('keeps the displayed tick on release after %j px', (steps, expected) => {
+    const ruler = mountWeight(90);
+    const handlers = getGestureHandlers(tree);
+    renderer.act(() => handlers.onStart?.());
+    for (const translationX of steps) {
+      renderer.act(() => handlers.onUpdate?.({ translationX, translationY: 0 }));
+    }
+    expect(ruler().props.accessibilityValue.now).toBe(expected);
+    // A release event can report the original coordinate after the last rendered frame.
+    renderer.act(() => handlers.onEnd?.({ translationX: 0, translationY: 0 }, true));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith(expected);
+    expect(ruler().props.accessibilityValue.now).toBe(expected);
   });
 
   it('moves weight dial at 16px/kg, preserves fractions, and guards against stale background refetches during drag', () => {

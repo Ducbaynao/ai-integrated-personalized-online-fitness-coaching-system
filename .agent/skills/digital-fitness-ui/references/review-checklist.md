@@ -59,3 +59,7 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 - [ ] Inspect actual list and header sizes on Web and Expo Go. Check continuous blue ring, lavender only at upper right, no rainbow or seams, photo gap, initials and no coach ring for students. Verify backend eligibility across direct, coaching and read-only states.
 - [ ] Exercise short and long sheets, low viewport and safe area. Reach the final item with actions visible, without nested scrolling. Confirm changing plan or date, retry and background refresh.
 - [ ] Compare Vietnamese metric names in picker, preview, card and recipient detail with the shared catalog. Check accessible labels, unknown keys and recorded units/time. Record missing device evidence separately.
+
+- [ ] One shared Home and Personal experience. Only Home has the student-management shortcut.
+- [ ] Verify actor/subject separation, approval and suspension, and independent acceptance of new students.
+- [ ] Compare the needle, preview, commit and stored weight. Check both timelines after appointment decisions.

@@ -301,6 +301,7 @@ class NutritionStrategyIntegrationTest {
                 SharingDecision.ALLOW, DataAccessLevel.CONTRIBUTE, Instant.parse("2026-01-01T00:00:00Z"),
                 null, null, null, UUID.randomUUID());
         Proposal proposal = strategy.propose(trainer, student, change, "Adjust strategy");
+        assertThat(strategy.propose(trainer, student, change, "Adjust strategy").id()).isEqualTo(proposal.id());
         assertThat(proposal.status()).isEqualTo("PENDING");
         assertThat(strategy.proposalsForTrainer(trainer, student)).hasSize(1);
         sharing.revoke(student, active.relationship().id(), grant.id(), grant.version(),
@@ -335,6 +336,7 @@ class NutritionStrategyIntegrationTest {
                 draft.baseVersionId(), draft.title(), draft.goalTypeId(), draft.timezone(),
                 draft.effectiveFrom(), draft.targets(), false, draft.commandKey());
         Proposal proposal = strategy.propose(trainer, student, change, "Adjust strategy");
+        assertThat(strategy.propose(trainer, student, change, "Adjust strategy").id()).isEqualTo(proposal.id());
         assertThat(strategy.mine(student).goal().versions()).hasSize(1);
         Proposal accepted = strategy.decide(student, proposal.id(),
                 new DecisionInput("ACCEPT", proposal.proposalVersion(), "accept-" + student));
@@ -454,11 +456,28 @@ class NutritionStrategyIntegrationTest {
         return List.of(new TargetSpec(energy(), kcal(), "DEFAULT", new BigDecimal(energy)),
                 new TargetSpec(protein(), gram(), "DEFAULT", new BigDecimal(protein)));
     }
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void migratedGoalTypesAreAvailableWithoutSeedAndRespectLocalConfiguration() throws Exception {
+        String migration = new org.springframework.core.io.ClassPathResource(
+                "db/migration/V94__nutrition_goal_type_reference.sql").getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(jdbc.queryForList("SELECT code FROM fitness.nutrition_goal_types", String.class))
+                .containsExactlyInAnyOrder("GENERAL_HEALTH", "CALORIC_DEFICIT", "CALORIC_SURPLUS",
+                        "MAINTENANCE", "PERFORMANCE_SUPPORT", "SUPPORT_MUSCLE_GAIN");
+        jdbc.update("UPDATE fitness.nutrition_goal_types SET name='Local' WHERE code='GENERAL_HEALTH'");
+        jdbc.update("UPDATE fitness.nutrition_goal_types SET is_active=false WHERE code='MAINTENANCE'");
+        jdbc.execute(migration);
+        jdbc.execute(migration);
+        UUID student = student();
+        mvc.perform(get("/api/v1/nutrition/strategy/goal-types")
+                        .with(jwt().jwt(j -> j.subject(student.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[?(@.code=='GENERAL_HEALTH')].name").value(org.hamcrest.Matchers.hasItem("Local")))
+                .andExpect(jsonPath("$[?(@.code=='MAINTENANCE')]").isEmpty());
+    }
+
     private int goalType() {
-        jdbc.update("""
-                INSERT INTO fitness.nutrition_goal_types(code,name)
-                VALUES ('GENERAL_HEALTH','General Health') ON CONFLICT(code) DO NOTHING
-                """);
         return jdbc.queryForObject("SELECT id FROM fitness.nutrition_goal_types WHERE code='GENERAL_HEALTH'",
                 Integer.class);
     }

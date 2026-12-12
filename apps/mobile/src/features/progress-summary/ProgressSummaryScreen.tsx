@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -475,7 +476,7 @@ export function ProgressSummaryScreen({
             accessibilityLabel="Quay lại"
             onPress={handleBack}
             style={styles.backButton}>
-            <Text style={[styles.backButtonText, { color: theme.primary }]}>← Quay lại</Text>
+            <AppIcon name="back" color={theme.primary} />
           </Pressable>
           <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
             {isTrainer ? 'Tiến độ học viên (AI)' : 'Tóm tắt tiến độ (AI)'}
@@ -483,7 +484,7 @@ export function ProgressSummaryScreen({
           <View style={styles.headerSpacer} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView contentContainerStyle={[styles.scrollContent, {maxWidth: 600, width: '100%', alignSelf: 'center'}]}>
           {/* Scope & Date Window Card */}
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>

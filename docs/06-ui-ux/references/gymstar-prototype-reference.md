@@ -107,3 +107,13 @@ Implementation và test source không phải Browser/native acceptance. Native v
 Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
 Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
 Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.
+
+## GymStar · Unified account decision · 2026-12-12
+
+The trainer dashboard is superseded by Trang chủ, Cá nhân hóa, ChatGiHiHi, Tin nhắn and Cá nhân. A single Home group icon opens Học viên của tôi. Professional status and editing belong with personal information. An eligible coach has no personal goal card. Keep the blue–lavender coach ring. A deferred personal profile cannot block authorized coaching. Self data belongs to the actor. Student data requires a current relationship, period and scope.
+
+Admin assesses document content manually. Three valid independent uploads may share a checksum. Verification, coaching authority and accepting new students are separate. Confirmed appointments appear for both participants, independent of workout lifecycle. A weight drag has a single preview and release value at the needle. See the [implementation and QA record](../../07-development/gymstar-unified-1212.md) for limitations.
+
+## GymStar · 13/12/2026 · Trải nghiệm cá nhân
+
+Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân của HLV. Ưu tiên cùng component, token và điều hướng. Chức năng huấn luyện mở rộng theo quyền, tách người thao tác và học viên trong truy vấn và lệnh ghi. Tránh duy trì hai giao diện cá nhân song song. Khi sửa thành phần dùng chung, đối chiếu hai tài khoản có dữ liệu ở cùng kích thước, cả màn con, sheet, thao tác, tải lại và quay về. Ghi riêng bằng chứng Browser và thiết bị. CI xanh chưa xác nhận giao diện. Không lấy SuperFit cũ ghi đè GymStar.

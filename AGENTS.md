@@ -35,6 +35,7 @@
 - For Student Mobile, Trainer Mobile, Admin Web, navigation, UX flows, design tokens, shared UI components, accessibility, or Figma-to-code work, also read `.agent/skills/digital-fitness-ui/SKILL.md` and the references it routes to.
 - For current visual source, follow the UI skill to [GymStar prototype reference](docs/06-ui-ux/references/gymstar-prototype-reference.md). It records owner decisions, source/imports and partial coverage; SuperFit/Figma is historical or supplementary. Business contracts/core invariants still control data and authority.
 - Follow `apps/mobile/AGENTS.md` before changing Expo code.
+- For a GymStar Web / Expo Go QA session, use the target worktree's `apps/mobile` as the terminal working directory. Run `npm run metro:status` first. Follow the [Metro handoff](docs/07-development/metro-qa.md) for setup, start and stop. Keep each command in a separate terminal invocation. Preserve existing sessions and never kill processes by port alone.
 - Add component-specific `AGENTS.md` files only when the component needs additional rules.
 
 

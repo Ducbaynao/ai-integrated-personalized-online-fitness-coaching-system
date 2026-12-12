@@ -20,7 +20,7 @@ public interface CoachingStore {
                                boolean trainerCapability, int limit, int offset);
     List<Relationship> relationships(UUID actorId, boolean studentCapability,
                                      boolean trainerCapability, boolean trainerEligible,
-                                     int limit, int offset);
+                                     int limit, int offset, String studentName);
     Relationship create(UUID studentId, UUID trainerId, UUID initiator, Instant at);
     Relationship transition(Relationship relationship, String next, UUID actor, String reason, Instant at);
     List<History> history(UUID relationshipId, int limit, int offset);

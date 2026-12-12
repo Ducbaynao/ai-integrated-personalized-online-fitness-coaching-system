@@ -159,6 +159,23 @@ describe('MeasurementsScreen', () => {
 
     const emptyBox = tree.root.findByProps({ testID: 'measurements-empty' });
     expect(emptyBox).toBeDefined();
+    expect(JSON.stringify(tree.toJSON())).toContain('cơ thể của bạn');
+  });
+
+  it('keeps empty and revoked student measurements separate from personal data', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [] }).mockRejectedValueOnce({ status: 403 });
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<MeasurementsScreen relationshipId="r" studentId="one" readOnly />); });
+    await settle();
+    expect(JSON.stringify(tree.toJSON())).toContain('Học viên chưa cập nhật số đo.');
+    renderer.act(() => tree.update(<MeasurementsScreen relationshipId="s" studentId="two" readOnly />));
+    await settle();
+    expect(JSON.stringify(tree.toJSON())).toContain('không còn quyền');
+    renderer.act(() => tree.update(<MeasurementsScreen relationshipId="s" readOnly />));
+    expect(JSON.stringify(tree.toJSON())).toContain('Không xác định được học viên');
+    expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(2);
+    renderer.act(() => tree.unmount());
   });
 
   it('renders error state and handles retry', async () => {

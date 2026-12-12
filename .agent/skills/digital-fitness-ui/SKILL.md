@@ -54,3 +54,11 @@ The canonical reference records the current system UI font, light palette, one-r
 - Use the shared chat avatar. Only eligible coach metadata enables a continuous blue (#3184F5) ring with a localized lavender (#A9AAF1) highlight at 1–2 o’clock via colors.coachRing. Leave a small surface gap around photos and initials. Never use hard color blocks or give student accounts a coach ring.
 - For long previews and forms, keep the header and primary actions visible where appropriate. Let one body scroll between them. Reuse existing sheet controls and allow short sheets to fit content.
 - Use existing Vietnamese catalog labels for live values and frozen snapshots. Keep internal English labels, keys and enums out of visible text and accessibility names. Preserve user content, standard symbols, precision and timestamps.
+
+## GymStar · 2026-12-12
+
+Use the five shared GymStar tabs for all mobile accounts. The only primary student-management entry is the Home group icon. Keep professional fields in Personal and omit personal goals for eligible coaches. Maintain the blue–lavender ring.
+
+## GymStar · 13/12/2026 · Trải nghiệm cá nhân
+
+Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân của HLV. Ưu tiên cùng component, token và điều hướng. Chức năng huấn luyện mở rộng theo quyền, tách người thao tác và học viên trong truy vấn và lệnh ghi. Tránh duy trì hai giao diện cá nhân song song. Khi sửa thành phần dùng chung, đối chiếu hai tài khoản có dữ liệu ở cùng kích thước, cả màn con, sheet, thao tác, tải lại và quay về. Ghi riêng bằng chứng Browser và thiết bị. CI xanh chưa xác nhận giao diện. Không lấy SuperFit cũ ghi đè GymStar.

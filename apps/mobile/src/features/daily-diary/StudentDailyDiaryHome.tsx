@@ -1,8 +1,10 @@
+import { useProfileReminder } from '@/features/student/useProfileReminder';
+import { useAccountAgenda } from '@/features/appointments/accountAgenda';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -28,7 +30,12 @@ export function homeDateLabel(day: string, today: string) {
 }
 
 export function StudentDailyDiaryHome() {
-  const { user, activeCapability } = useAuth();
+  const { user, activeCapability, refreshUser } = useAuth();
+  const router = useRouter();
+  const {later, defer} = useProfileReminder(user?.id);
+  useFocusEffect(useCallback(() => {
+    if (user?.capabilities?.hasTrainerProfile && refreshUser) void refreshUser().catch(() => undefined);
+  }, [refreshUser, user?.capabilities?.hasTrainerProfile]));
   const client = useQueryClient();
   const shell = useStudentTabShell();
   // Sharing the shell never grants Student authority to a Trainer.
@@ -59,6 +66,10 @@ export function StudentDailyDiaryHome() {
     return () => shell.releaseSwipeLock('home-v310-sheet');
   }, [shell, sheet]);
   const open = (kind: 'calendar' | 'weight' | 'energy') => {
+    if (!canReadOwnDiary && kind !== 'calendar' && user?.capabilities?.hasTrainerProfile) {
+      router.push('/(onboarding)/student');
+      return;
+    }
     origin.current = kind;
     if (kind === 'calendar') setBrowse({ year: Number(selectedDay.slice(0, 4)), month: Number(selectedDay.slice(5, 7)) - 1 });
     setSheet(kind);
@@ -101,10 +112,15 @@ export function StudentDailyDiaryHome() {
   );
   const hasMonthPlan = canReadOwnDiary && !monthly.isError && monthly.data &&
     (isReplacedSelectedDay || Object.hasOwn(monthly.data.days, monthDayStr));
-  const timeline = <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
+  const calendarDate = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}-01`;
+  const agenda = useAccountAgenda(user?.id ?? '', timezone, sheet === 'calendar' ? calendarDate : selectedDay);
+  const meetingDays = new Set(agenda.confirmed.map(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD')));
+  const meetings = agenda.confirmed.filter(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD') === selectedDay)
+    .map(row => ({ ...row, name: agenda.names.get(row.studentId === user?.id ? row.trainerId ?? '' : row.studentId) || (row.studentId === user?.id ? 'Huấn luyện viên' : 'Học viên') }));
+  const timeline = <HomeScheduleTimeline meetings={meetings} onMeeting={id => router.push(('/appointments/' + id) as never)} key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
     plannedDay={hasMonthPlan ? plannerDayOrEmpty(monthly.data!.days, monthDay) : undefined}
     occurrences={hasMonthPlan && plannerReplacesWorkouts(monthly.data!, monthDay) ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
-    loading={schedule.isPending || (canReadOwnDiary && monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
+    loading={canReadOwnDiary && (schedule.isPending || monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
   // Disabled queries are not loading forever on Trainer-only accounts.
   const unavailable = { data: undefined, isPending: false, isError: false, refetch: () => {} };
 
@@ -112,8 +128,16 @@ export function StudentDailyDiaryHome() {
     <ScrollView testID="student-daily-diary-home" style={styles.scrollCanvas} contentContainerStyle={styles.scroll}>
       <View style={styles.phone}>
         <View pointerEvents="none" style={styles.gradient} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text testID="home-greeting" accessibilityRole="header" style={styles.brand}>GymStar</Text>
-        <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} />
+        {user?.capabilities?.canCoach ? <Pressable accessibilityRole="button" accessibilityLabel="Học viên của tôi"
+          onPress={() => router.push('/coaching' as never)} style={styles.arrow}><AppIcon name="coaching" size={24} color={colors.brand[600]} /></Pressable> : null}
+        </View>
+        {!canReadOwnDiary && user?.capabilities?.hasTrainerProfile && !later ? <View style={{ padding: 16, gap: 8, backgroundColor: colors.neutral[50], borderRadius: 20 }}>
+          <Pressable accessibilityRole="button" style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}} onPress={() => router.push('/(onboarding)/student')}><Text style={styles.date}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={colors.brand[600]} /></Pressable>
+          <Pressable accessibilityRole="button" onPress={defer}><Text style={styles.timezone}>Để sau</Text></Pressable>
+        </View> : null}
+        {canReadOwnDiary || !user?.capabilities?.hasTrainerProfile ? <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} /> : null}
         <View style={styles.section}>
           <View style={styles.dateNav}>
             <Pressable testID="home-prev-day" accessibilityRole="button" accessibilityLabel="Ngày trước" onPress={() => chooseDay(moment(selectedDay).subtract(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>
@@ -121,12 +145,16 @@ export function StudentDailyDiaryHome() {
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
           {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
+          {agenda.error ? <Pressable accessibilityRole="button" onPress={agenda.retry}><Text style={styles.date}>Thử tải lại lịch hẹn</Text></Pressable> : null}
           {timeline}
         </View>
       </View>
     </ScrollView>
     {sheet ? <GymStarSheet title={sheet === 'calendar' ? 'Chọn ngày' : sheet === 'weight' ? 'Cân nặng' : 'Năng lượng đã ghi'} onClose={close}>
-      {sheet === 'calendar' ? <ReadOnlyScheduleCalendar showLegend={false} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { void calendar.refetch(); void calendarMonth.refetch(); }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+      {sheet === 'calendar' ? <>
+        {agenda.error ? <Pressable accessibilityRole="button" onPress={agenda.retry}><Text style={styles.date}>Thử tải lại lịch hẹn</Text></Pressable> : null}
+        <ReadOnlyScheduleCalendar showLegend={false} meetingDays={meetingDays} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { if (canReadOwnDiary) { void calendar.refetch(); void calendarMonth.refetch(); } }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+      </>
         : <HomeMetricDetail kind={sheet} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} />}
     </GymStarSheet> : null}
     {!shell?.hostedInTabs ? <StudentBottomNav activeTab="home" /> : null}

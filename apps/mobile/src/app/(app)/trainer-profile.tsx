@@ -16,5 +16,5 @@ export default function TrainerProfileRoute() {
     return <Redirect href="/(app)/(tabs)" />;
   }
 
-  return <TrainerProfileScreen />;
+  return <TrainerProfileScreen statusOnly />;
 }

@@ -455,7 +455,7 @@ public class TrainerApplicationService implements
             );
         }
 
-        Set<String> distinctHashes = new HashSet<>();
+        // Distinct uploads are required. Admin reviews document contents, including identical bytes.
         for (TrainerApplicationPort.OwnedVerificationMediaMetadata rec : records) {
             if (!"CLEAN".equals(rec.scanStatus())) {
                 throw new ApplicationValidationException(
@@ -467,12 +467,6 @@ public class TrainerApplicationService implements
                 throw new ApplicationValidationException(
                         "Identity verification images must be JPG or PNG",
                         List.of(new FieldErrorDto("idCardFrontMediaId", "INVALID_CONTENT_TYPE", "Identity verification images must be JPG or PNG"))
-                );
-            }
-            if (rec.checksumSha256() != null && !distinctHashes.add(rec.checksumSha256())) {
-                throw new ApplicationValidationException(
-                        "ID card front, back, and face capture cannot use identical image bytes",
-                        List.of(new FieldErrorDto("faceCaptureMediaId", "DUPLICATE_IMAGE_CONTENT", "ID card front, back, and face capture must be distinct photos"))
                 );
             }
         }

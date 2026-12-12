@@ -2,7 +2,7 @@ import React from 'react';
 import { TextInput } from 'react-native';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ChatInboxScreen, ChatLinkedResourceScreen, ConversationScreen, NotificationsScreen } from '@/features/chat/ChatScreens';
+import { ChatInboxScreen, ChatLinkedResourceScreen, ConversationScreen, PeriodConversation, NotificationsScreen } from '@/features/chat/ChatScreens';
 import { useAuth } from '@/features/auth/AuthContext';
 import { chatApi } from '@/services/chatApi';
 import { ApiError } from '@/types/auth';
@@ -67,6 +67,19 @@ describe('B08 chat screens', () => {
   afterEach(() => {
     renderer.act(() => { trees.splice(0).forEach(tree => tree.unmount()); });
     clients.splice(0).forEach(client => client.clear());
+  });
+
+  it('resolves the exact trainer and period before showing the composer from a student profile', async () => {
+    (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-1' }, activeCapability: 'TRAINER' });
+    (chatApi.conversations as jest.Mock).mockResolvedValueOnce({
+      items: [{ ...conversation, id: 'wrong', coachingPeriodId: 'period-1' },
+        { ...conversation, id: 'other', trainerId: 'trainer-2' }], page: 0, hasMore: true, nextCursor: 'next',
+    });
+    render(<PeriodConversation studentId="student-1" periodId="period-2" />);
+    await settle();
+    expect(chatApi.conversations).toHaveBeenLastCalledWith(1, expect.any(Object), 'next');
+    expect(chatApi.conversation).toHaveBeenCalledWith('conversation-1');
+    expect(chatApi.send).not.toHaveBeenCalled();
   });
 
   it('lists period conversations and navigates by actual conversation identity', async () => {

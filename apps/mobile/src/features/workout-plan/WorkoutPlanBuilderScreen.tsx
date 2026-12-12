@@ -95,7 +95,7 @@ function TrainerWorkoutPlanBuilder({ mode, relationshipId, studentId, planId = '
     }
   }, [authorityError, client, router, studentId]);
 
-  if (activeCapability !== 'TRAINER') return <AppCard title="Chỉ dành cho Huấn luyện viên" message="Hãy chuyển sang hồ sơ Huấn luyện viên để chỉnh sửa kế hoạch." state="info" />;
+  if (activeCapability !== 'TRAINER') return <AppCard title="Chỉ dành cho Huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." state="info" />;
   if (relationshipQuery.isPending || sharingQuery.isPending || (mode !== 'create' && (planQuery.isPending || versionQuery.isPending))) return <AppCard title="Đang tải trình chỉnh sửa" message="Vui lòng chờ trong giây lát." state="loading" />;
   if (relationshipQuery.isError || sharingQuery.isError || (mode !== 'create' && (planQuery.isError || versionQuery.isError))) return <AppCard title="Không thể mở trình chỉnh sửa" message={workoutPlanErrorMessage(authorityError)} onRetry={() => { relationshipQuery.refetch(); sharingQuery.refetch(); if (mode !== 'create') { planQuery.refetch(); versionQuery.refetch(); } }} state="error" />;
 
@@ -188,7 +188,7 @@ function WorkoutPlanEditor({ mode, actor, studentId, relationshipId, plan, versi
   };
 
   return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="workout-plan-builder-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="workout" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>{mode === 'create' ? actor === 'TRAINER' ? 'Tạo kế hoạch cho Học viên' : 'Tạo kế hoạch tự tập' : mode === 'draft' ? 'Chỉnh sửa bản nháp' : 'Tạo phiên bản chiến lược mới'}</Text></View>
+    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="workout" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>{mode === 'create' ? actor === 'TRAINER' ? 'Tạo kế hoạch cho Học viên' : 'Tạo kế hoạch tự tập' : mode === 'draft' ? 'Chỉnh sửa bản nháp' : 'Tạo phiên bản mới'}</Text></View>
     {mode === 'publish' ? <AppCard title="Thay đổi chiến lược" message="Các buổi tập đã được tạo trước đó sẽ không tự động bị thay đổi. Phiên bản cũ vẫn là lịch sử bất biến." state="info" /> : null}
     {context ? <WorkoutPlanContextNotice context={context} hasDraft /> : null}
     <AppCard title="Thông tin kế hoạch" icon="workout"><Field inputTestID={actor === 'TRAINER' ? 'plan-name-input' : undefined} label="Tên kế hoạch" value={name} maxLength={200} onChange={(value) => { dirty(); setName(value); }} /><Field label="Mô tả kế hoạch" value={description} multiline onChange={(value) => { dirty(); setDescription(value); }} />{mode === 'publish' ? <><Field label="Lý do thay đổi" value={reason} maxLength={100} onChange={(value) => { dirty(); setReason(value); }} /><Field label="Tóm tắt thay đổi" value={summary} multiline onChange={(value) => { dirty(); setSummary(value); }} /></> : null}</AppCard>

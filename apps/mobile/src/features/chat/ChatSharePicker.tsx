@@ -19,6 +19,7 @@ import { measurementReading, ReadingRow } from './SharedMeasurements';
 import { TemplateSharePicker } from './TemplateSharePicker';
 
 type Props = {
+  hasStudentProfile?: boolean;
   target: Target; recipient: string; group?: boolean; kind: 'PLAN' | 'METRICS';
   timezone: string; done: () => void; onSending: (value: boolean) => void;
 };
@@ -26,6 +27,9 @@ type Props = {
 export function ChatSharePicker(props: Props) {
   const binding = getAuthSessionBinding();
   const key = [binding.authEpoch, binding.capabilityEpoch, props.target.channel, props.target.thread, props.timezone].join(':');
+  if (props.kind === 'METRICS' && props.hasStudentProfile === false) {
+    return <ShareSheetBody><Text style={s.note}>Hoàn thiện hồ sơ cá nhân để ghi và chia sẻ số đo của bạn.</Text></ShareSheetBody>;
+  }
   return props.kind === 'PLAN' ? <TemplateSharePicker key={key} {...props} /> : <MeasurementSharePicker key={key} {...props} />;
 }
 

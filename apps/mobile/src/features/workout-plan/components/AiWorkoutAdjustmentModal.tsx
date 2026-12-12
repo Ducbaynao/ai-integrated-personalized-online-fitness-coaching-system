@@ -687,7 +687,7 @@ export function AiWorkoutAdjustmentModal({
       if (!varId) {
         errors.editReplacementVariationId = 'Vui lòng chọn hoặc nhập biến thể bài tập thay thế.';
       } else if (!UUID_REGEX.test(varId)) {
-        errors.editReplacementVariationId = 'Mã biến thể bài tập (UUID) không hợp lệ.';
+        errors.editReplacementVariationId = 'Mã biến thể bài tập không hợp lệ.';
       }
       const beforeVarId = (firstChange.before as SubstitutionBefore)?.exerciseVariationId;
       if (beforeVarId && varId.toLowerCase() === beforeVarId.toLowerCase()) {
@@ -1405,7 +1405,7 @@ export function AiWorkoutAdjustmentModal({
                   <TextInput
                     testID="adjustment-lookup-input"
                     accessibilityLabel="Mã đề xuất"
-                    placeholder="Nhập mã đề xuất (UUID)..."
+                    placeholder="Nhập mã đề xuất..."
                     value={lookupId}
                     onChangeText={setLookupId}
                     style={[styles.input, { flex: 1, borderColor: theme.border, color: theme.textPrimary }]}
@@ -1988,7 +1988,7 @@ export function AiWorkoutAdjustmentModal({
 
                       {/* Direct inputs for variation ID, name and category */}
                       <Text style={[styles.label, { color: theme.textPrimary, marginTop: spacing.sm }]}>
-                        Mã biến thể bài tập (UUID)
+                        Mã biến thể bài tập
                       </Text>
                       <TextInput
                         testID="adjustment-edit-replacement-id-input"

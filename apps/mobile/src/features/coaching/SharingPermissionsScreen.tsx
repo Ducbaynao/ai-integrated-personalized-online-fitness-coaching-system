@@ -1,3 +1,4 @@
+import { CoachHeading } from './CoachHeading';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -107,6 +108,7 @@ function PermissionRow({ item, relationshipId, editable }: { item: PermissionSum
 
 export function SharingPermissionsScreen({ relationshipId }: { relationshipId: string }) {
   const { user, activeCapability } = useAuth();
+  const [open, setOpen] = React.useState<string | null>(null);
   const relationshipQuery = useRelationshipDetail(relationshipId);
   const query = useSharingSummary(relationshipId);
   const theme = getSemanticColors(useColorScheme() === 'dark');
@@ -114,13 +116,28 @@ export function SharingPermissionsScreen({ relationshipId }: { relationshipId: s
   if (query.isError || relationshipQuery.isError || !relationshipQuery.data?.relationship) return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><View style={styles.content}><AppCard state="error" testID="sharing-error" title="Không thể xem quyền chia sẻ" message={coachingErrorMessage(query.error ?? relationshipQuery.error)} onRetry={() => { query.refetch(); relationshipQuery.refetch(); }} /></View></SafeAreaView>;
   const editable = activeCapability === 'STUDENT' && Boolean(user) && canEditSharing(relationshipQuery.data.relationship, user!.id);
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="sharing-permissions-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>Quyền chia sẻ dữ liệu</Text>
-    <AppCard title={relationshipQuery.data.relationship.counterparty.displayName} icon="profile">
-    <Text style={[styles.label, { color: theme.textPrimary }]}>Quan hệ: {coachingStatusLabels[query.data.relationshipStatus]}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>{editable ? 'Bạn quyết định từng phạm vi dữ liệu được chia sẻ.' : 'Trạng thái chỉ đọc do hệ thống xác định.'}</Text>
-    <Text style={[styles.body, { color: theme.textPrimary }]}>Đã chia sẻ không đồng nghĩa đã có dữ liệu. Quyền truy cập còn phụ thuộc quan hệ, kỳ huấn luyện và thời hạn hiện hành.</Text>
-    </AppCard>
-    {query.data.items.map((item) => <PermissionRow key={item.dataScope} item={item} relationshipId={relationshipId} editable={editable} />)}
+    <CoachHeading title="Quyền chia sẻ" name={relationshipQuery.data.relationship.counterparty.displayName} back={'/coaching/' + relationshipId} />
+    <Text style={[styles.label, {color: theme.textSecondary}]}>{coachingStatusLabels[query.data.relationshipStatus]}</Text>
+    {editable ? query.data.items.map(item => <PermissionRow key={item.dataScope} item={item} relationshipId={relationshipId} editable />) : <>
+      {query.data.relationshipStatus !== 'ACTIVE' ? <Text style={{color: theme.textSecondary}}>Các quyền đã cấp hiện không có hiệu lực.</Text> : null}
+      <AppCard>{query.data.items.map(item => {
+        const active = query.data.relationshipStatus === 'ACTIVE' && item.state === 'ALLOWED' && item.accessLevel;
+        return <Pressable key={item.dataScope} testID={`permission-${item.dataScope}`} accessibilityRole="button"
+          accessibilityState={{expanded: open === item.dataScope}} onPress={() => setOpen(open === item.dataScope ? null : item.dataScope)}
+          style={{minHeight: 48, justifyContent: 'center', gap: 6}}>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+            <Text style={[styles.label, {flex: 1, color: theme.textPrimary}]}>{dataScopeLabels[item.dataScope]}</Text>
+            <Text style={{color: active ? theme.primary : theme.textSecondary, backgroundColor: theme.surfaceSubtle, padding: 6, borderRadius: 10}}>
+              {active ? accessLevelLabels[active] : item.state === 'ALLOWED' ? 'Tạm ngưng' : permissionStateLabels[item.state]}
+            </Text>
+          </View>
+          {open === item.dataScope ? <Text style={[styles.body, {color: theme.textSecondary}]}>
+            {[item.accessLevel && 'Mức đã cấp · ' + accessLevelLabels[item.accessLevel], item.historyFrom && 'Từ ' + formatInstantVietnam(item.historyFrom),
+              item.historyUntil && 'Đến ' + formatInstantVietnam(item.historyUntil), item.validUntil && 'Hết hạn ' + formatInstantVietnam(item.validUntil)].filter(Boolean).join('\n') || permissionStateLabels[item.state]}
+          </Text> : null}
+        </Pressable>;
+      })}</AppCard>
+    </>}
   </ScrollView></SafeAreaView>;
 }
 

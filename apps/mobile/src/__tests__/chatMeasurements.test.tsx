@@ -24,8 +24,8 @@ const snapshot = { kind: 'METRICS' as const, timezone, sections: [
 let tree: renderer.ReactTestRenderer;
 let cache: QueryClient;
 const wait = async () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-const renderPicker = async () => {
-  act(() => { tree = renderer.create(<QueryClientProvider client={cache}><ChatSharePicker kind="METRICS"
+const renderPicker = async (hasStudentProfile = true) => {
+  act(() => { tree = renderer.create(<QueryClientProvider client={cache}><ChatSharePicker kind="METRICS" hasStudentProfile={hasStudentProfile}
     target={target} recipient="Bạn tập" timezone={timezone} done={jest.fn()} onSending={jest.fn()} /></QueryClientProvider>); });
   await wait();
 };
@@ -145,4 +145,11 @@ it('keeps actions outside long lists and caps explicit selections at 16', async 
   await press('Xem trước (16)');
   expect(tree.root.findByProps({testID:'share-actions'}).findByProps({label:'Xác nhận chia sẻ'})).toBeDefined();
   expect(contentApi.share).not.toHaveBeenCalled();
+});
+
+it('does not query personal measurements without a student profile', async () => {
+  await renderPicker(false);
+  expect(output()).toContain('Hoàn thiện hồ sơ cá nhân');
+  expect(list).not.toHaveBeenCalled();
+  expect(output()).not.toContain('Thử lại');
 });

@@ -34,6 +34,8 @@ import { useRouter } from 'expo-router';
 
 interface MeasurementsScreenProps {
   studentId?: string;
+  studentName?: string;
+  relationshipId?: string;
   readOnly?: boolean;
   initialMetricCode?: string;
   metricLocked?: boolean;
@@ -48,6 +50,7 @@ function formatLockedJournalTitle(code: string, displayName?: string): string {
 
 export function MeasurementsScreen(props: MeasurementsScreenProps) {
   const binding = getAuthSessionBinding();
+  if (props.relationshipId && !props.studentId) return <Text>Không xác định được học viên.</Text>;
   return (
     <MeasurementHistory
       key={`${props.studentId ?? 'self'}:${props.readOnly}:${props.initialMetricCode ?? 'all'}:${props.metricLocked ? 'locked' : 'free'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
@@ -56,10 +59,11 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
   );
 }
 
-function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
+function MeasurementHistory({ studentId, studentName, relationshipId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
   const normalizedInitialCode = initialMetricCode?.trim() || null;
   const isLockedMetricMode = Boolean(metricLocked && normalizedInitialCode);
-  const effectiveReadOnly = readOnly || isLockedMetricMode;
+  const viewingStudent = Boolean(relationshipId || (studentId && readOnly));
+  const effectiveReadOnly = !!relationshipId || readOnly || isLockedMetricMode;
   const router = useRouter();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -118,7 +122,7 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
           return;
         }
         if (page > 0) { setMoreError(true); return; }
-        setErrorMessage(err?.status === 403 ? 'Bạn chưa có quyền xem số đo này.' : 'Không thể tải dữ liệu số đo. Vui lòng thử lại.');
+        setErrorMessage('Không thể tải dữ liệu số đo. Vui lòng thử lại.');
       })
       .finally(() => {
         if (!current()) return;
@@ -267,9 +271,9 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
     : 'Nhật ký số đo';
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.canvas }]}>
+    <SafeAreaView style={[styles.container, { maxWidth: 600, width: '100%', alignSelf: 'center', backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((studentId ? '/coaching' : '/profile') as never); }} />
+        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }} />
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>{headerTitle}</Text>
         {!effectiveReadOnly && (
           <Pressable
@@ -282,6 +286,7 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
           </Pressable>
         )}
       </View>
+      {studentName ? <Text style={{ paddingHorizontal: 16, color: themeColors.textSecondary }}>{studentName}</Text> : null}
       {/* Header & Metric filter chips */}
       {!isLockedMetricMode && (
         <View style={[styles.topBar, { borderBottomColor: themeColors.border }]}>
@@ -355,9 +360,9 @@ function MeasurementHistory({ studentId, readOnly = false, initialMetricCode, me
       ) : measurements.length === 0 ? (
         <View testID="measurements-empty" style={styles.centerContainer}>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>
-            {isLockedMetricMode ? 'Chưa có nhật ký số đo này' : 'Chưa có dữ liệu số đo'}
+            {isLockedMetricMode ? 'Chưa có nhật ký số đo này' : viewingStudent ? 'Học viên chưa cập nhật số đo.' : 'Chưa có dữ liệu số đo'}
           </Text>
-          {!isLockedMetricMode ? (
+          {!isLockedMetricMode && !viewingStudent ? (
             <Text style={[styles.centerText, { color: themeColors.textSecondary }]}>
               Hãy ghi nhận số đo đầu tiên để theo dõi tiến độ cơ thể của bạn.
             </Text>

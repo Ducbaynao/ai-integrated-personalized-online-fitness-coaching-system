@@ -1,3 +1,4 @@
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -48,7 +49,7 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
   useEffect(() => {
     if ((!allowed || denied) && studentId) client.removeQueries({ queryKey: recurrenceKeys.trainer(trainerId, studentId) });
   }, [allowed, client, denied, studentId, trainerId]);
-  return <RecurrenceList allowed={allowed && !denied} title="Đề xuất lịch lặp" items={query.data?.pages.flatMap(page => page.items) ?? []}
+  return <RecurrenceList relationshipId={relationshipId} allowed={allowed && !denied} title="Đề xuất lịch lặp" items={query.data?.pages.flatMap(page => page.items) ?? []}
     pending={relationshipQuery.isPending || sharingQuery.isPending || query.isPending}
     error={relationshipQuery.error || sharingQuery.error || query.error}
     hasNext={!!query.hasNextPage} loadingMore={query.isFetchingNextPage}
@@ -59,18 +60,20 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
     status={status} setStatus={setStatus} />;
 }
 
-function RecurrenceList({ allowed, title, items, pending, error, hasNext, loadingMore, refetch, loadMore, open, create,
-  status, setStatus }: { allowed: boolean; title: string; items: RecurrenceSeries[]; pending: boolean; error: unknown;
+function RecurrenceList({ relationshipId, allowed, title, items, pending, error, hasNext, loadingMore, refetch, loadMore, open, create,
+  status, setStatus }: { relationshipId?: string; allowed: boolean; title: string; items: RecurrenceSeries[]; pending: boolean; error: unknown;
     hasNext: boolean; loadingMore: boolean; refetch: () => void; loadMore: () => void; open: (value: RecurrenceSeries) => void;
     create?: () => void; status?: RecurrenceStatus; setStatus?: (value: RecurrenceStatus | undefined) => void }) {
   const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const visible = useMemo(() => items.filter(item => !status || item.status === status), [items, status]);
-  return <ScrollView testID="recurrence-list-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
+  return <ScrollView testID="recurrence-list-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, relationshipId && coachFrame]}>
+    {relationshipId ? <CoachHeading title={title} back={"/coaching/" + relationshipId}/> : <>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
     <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
+    </>}
     {!allowed ? <WorkoutState title="Không thể xem lịch lặp" message="Quyền xem học viên hoặc kế hoạch không còn hiệu lực." /> : <>
-      {create ? <WorkoutButton testID="recurrence-new-proposal" label="Đề xuất series mới" onPress={create} /> : null}
+      {create ? <WorkoutButton testID="recurrence-new-proposal" label="Đề xuất lịch lặp mới" onPress={create} /> : null}
       {setStatus ? <View style={styles.row}>{([undefined, 'PENDING', 'ACTIVE', 'PAUSED_SOURCE', 'STOPPED', 'REJECTED', 'WITHDRAWN'] as const)
         .map(value => <WorkoutButton key={value ?? 'ALL'} label={value ? recurrenceStatus[value] : 'Tất cả'} secondary={status !== value} onPress={() => setStatus(value)} />)}</View> : null}
       {pending ? <WorkoutState busy title="Đang tải series" message="Vui lòng chờ." /> : null}

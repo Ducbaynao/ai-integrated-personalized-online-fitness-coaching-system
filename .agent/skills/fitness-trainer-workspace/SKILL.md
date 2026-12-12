@@ -32,3 +32,7 @@ Support per-Student weekly, biweekly, or monthly review cadence. Generate review
 - AI recommendations are review inputs, not automatic actions.
 
 Design screens and APIs around a Trainer handling many Students: compact summaries, stable filters, traceable evidence, batched low-risk actions only where authority is unambiguous, and no bulk acceptance of high-impact AI/Goal decisions.
+
+## GymStar · 2026-12-12
+
+Open Học viên của tôi from Home only. Keep QR, invitation, pause and history paths. Use scoped student details and the existing bilateral appointment workflow. No separate trainer home dashboard.

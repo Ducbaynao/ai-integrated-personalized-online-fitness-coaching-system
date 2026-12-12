@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useSharingSummary } from '@/features/coaching/coachingQueries';
 import { createCommandKey } from '@/services/coachingApi';
 import { nutritionApi } from '@/features/nutrition/nutritionApi';
+import { goalTypeLabel } from '@/localization/nutritionLabels';
 import { NutritionStrategyScreen } from '@/features/nutrition/NutritionStrategyScreen';
 import { ApiError } from '@/types/auth';
 
@@ -69,6 +70,39 @@ describe('B07 nutrition strategy Mobile', () => {
     (nutritionApi.decideStrategy as jest.Mock).mockResolvedValue({});
   });
 
+  it('localizes reference names without overriding customized labels', () => {
+    expect(goalTypeLabel({ code: 'GENERAL_HEALTH', name: 'General Health' })).toBe('Sức khỏe tổng thể');
+    expect(goalTypeLabel({ code: 'GENERAL_HEALTH', name: 'Riêng' })).toBe('Riêng');
+  });
+
+  it('clears a proposal between students and requires live contribution rights', () => {
+    (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer' }, activeCapability: 'TRAINER' });
+    (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipStatus: 'ACTIVE', items: [
+      { dataScope: 'NUTRITION_GOAL', state: 'ALLOWED', accessLevel: 'CONTRIBUTE' },
+    ] } });
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen studentId="one" studentName="Học viên A" relationshipId="r" />); });
+    renderer.act(() => press(tree, 'Tạo đề xuất'));
+    renderer.act(() => press(tree, 'Xem trước toàn bộ mục tiêu'));
+    expect(JSON.stringify(tree.toJSON())).toContain('Chọn loại mục tiêu, tên');
+    expect(JSON.stringify(tree.toJSON())).toContain('Học viên A');
+    type(tree, 'Tên mục tiêu', 'Bản nháp riêng');
+    renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
+    renderer.act(() => press(tree, 'Tạo đề xuất'));
+    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Bản nháp riêng|Học viên A|NUTRITION_GOAL/);
+    (useSharingSummary as jest.Mock).mockReturnValue({ isError: true });
+    renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Tên mục tiêu');
+    expect(JSON.stringify(tree.toJSON())).toContain('Không tải được quyền chia sẻ');
+    (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipStatus: 'ACTIVE', items: [
+      { dataScope: 'NUTRITION_GOAL', state: 'REVOKED' },
+    ] } });
+    renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
+    expect(JSON.stringify(tree.toJSON())).toContain('Quyền xem không còn hiệu lực');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Cân bằng');
+    renderer.act(() => tree.unmount());
+  });
+
   it('previews a Student target from catalog IDs and preserves body/key on uncertain retry', async () => {
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen />); });
@@ -82,7 +116,7 @@ describe('B07 nutrition strategy Mobile', () => {
     expect(nutritionApi.changeStrategy).toHaveBeenCalledWith(expect.objectContaining({ confirmed: true,
       goalTypeId: 12, timezone: 'Asia/Ho_Chi_Minh', commandKey: 'stable-key',
       targets: [{ nutrientId: 41, unitId: 93, dayType: 'DEFAULT', targetAmount: 1800 }] }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
-    await renderer.act(async () => { press(tree, 'Thử lại cùng lệnh'); });
+    await renderer.act(async () => { press(tree, 'Thử gửi lại'); });
     expect((nutritionApi.changeStrategy as jest.Mock).mock.calls[1].slice(0, -1)).toEqual((nutritionApi.changeStrategy as jest.Mock).mock.calls[0].slice(0, -1));
     renderer.act(() => tree.unmount());
   }, 15000);
@@ -128,7 +162,7 @@ describe('B07 nutrition strategy Mobile', () => {
     expect(nutritionApi.decideStrategy).toHaveBeenCalledWith('proposal-id', {
       decision: 'ACCEPT', expectedProposalVersion: 2, commandKey: 'stable-key',
     }, expect.objectContaining({ shouldContinue: expect.any(Function) }));
-    expect(tree.root.findAll((node) => node.props.label === 'Thử lại cùng lệnh')).toHaveLength(0);
+    expect(tree.root.findAll((node) => node.props.label === 'Thử gửi lại')).toHaveLength(0);
     expect(refresh).toHaveBeenCalled();
     renderer.act(() => tree.unmount());
   });
@@ -153,7 +187,7 @@ describe('B07 nutrition strategy Mobile', () => {
     renderer.act(() => press(tree, 'Xem ngày theo múi giờ đã chọn'));
     expect(JSON.stringify(tree.toJSON())).toContain('gốc');
     expect(JSON.stringify(tree.toJSON())).toContain('2000');
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Sửa chỉ tiêu chất dinh dưỡng 41' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Sửa chỉ tiêu Energy' }).props.onPress());
     type(tree, 'Chỉ tiêu sau điều chỉnh', '1700');
     type(tree, 'Lý do điều chỉnh', 'Đánh giá lại');
     renderer.act(() => press(tree, 'Xem lại điều chỉnh chỉ tiêu đã chốt'));
@@ -161,7 +195,7 @@ describe('B07 nutrition strategy Mobile', () => {
     expect(nutritionApi.correctFrozenTarget).toHaveBeenCalledWith('2026-10-16',
       expect.objectContaining({ nutrientId: 41, targetAmount: 1700, expectedVersion: 1,
         reason: 'Đánh giá lại', commandKey: 'stable-key' }), expect.objectContaining({ shouldContinue: expect.any(Function) }));
-    await renderer.act(async () => { press(tree, 'Thử lại cùng lệnh'); });
+    await renderer.act(async () => { press(tree, 'Thử gửi lại'); });
     expect((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[1].slice(0, -1))
       .toEqual((nutritionApi.correctFrozenTarget as jest.Mock).mock.calls[0].slice(0, -1));
     renderer.act(() => tree.unmount());

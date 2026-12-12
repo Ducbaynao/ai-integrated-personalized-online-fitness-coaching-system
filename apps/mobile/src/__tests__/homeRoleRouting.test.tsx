@@ -15,6 +15,6 @@ it.each(['STUDENT', 'TRAINER'])('opens the %s home for the authenticated workspa
   });
   let tree!: renderer.ReactTestRenderer;
   act(() => { tree = renderer.create(<AppHomeRoute />); });
-  expect(tree.toJSON()).toBe(capability === 'TRAINER' ? 'Trainer Home' : 'Student Home');
+  expect(tree.toJSON()).toBe('Student Home');
   act(() => tree.unmount());
 });

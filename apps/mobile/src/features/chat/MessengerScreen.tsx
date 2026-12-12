@@ -53,6 +53,9 @@ function MessengerSession() {
   const router = useRouter(); const cache = useQueryClient();
   const online = useChatUpdates(actor, role) ?? [];
   const [search, setSearch] = useState('');
+  const canCoach = useAuth().user?.capabilities?.canCoach === true;
+  const [selection, select] = useState('Tất cả');
+  const category = canCoach ? selection : 'Tất cả';
   const [panel, setPanel] = useState<'menu' | 'choose' | 'group' | 'qr' | 'friends' | null>(null);
   const [groupTitle, setGroupTitle] = useState(''); const [selected, setSelected] = useState<string[]>([]);
   const [lookup, setLookup] = useState(''); const [lookupQuery, setLookupQuery] = useState('');
@@ -82,19 +85,22 @@ function MessengerSession() {
   const request = (person: SocialPerson) => { const body = { userId: person.id, commandKey: createCommandKey() }; action.run(() => api.request(body, live), refresh); };
   const createGroup = () => { const body = { title: groupTitle.trim(), memberIds: [...selected], commandKey: createCommandKey() }; action.run(() => api.group(body, live), async result => { await refresh(); if (live()) { setPanel(null); setSelected([]); setGroupTitle(''); router.push(`/social-chat/${result.id}` as never); } }); };
   const filter = normalizeSearch(search);
-  const socialMatches = rows.filter(row => normalizeSearch(row.title).includes(filter)
+  const friendIds = new Set(accepted.map(connection => connection.person.id));
+  const socialMatches = category === 'Học viên' ? [] : rows
+    .filter(row => category === 'Tất cả' || (row.kind === 'DIRECT' && row.members.some(person => friendIds.has(person.id))))
+    .filter(row => normalizeSearch(row.title).includes(filter)
     || row.members.some(person => person.id !== actor && normalizeSearch(person.displayName).includes(filter)));
   const coachingRows = chatReadIsUsable(coachingThreads) ? [...new Map((coachingThreads.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()] : [];
-  const coachingMatches = coachingRows.filter(row => normalizeSearch(row.counterpartyName || 'Hội thoại huấn luyện').includes(filter));
+  const coachingMatches = coachingRows.filter(row => category === 'Tất cả' || (category === 'Học viên' && row.trainerId === actor)).filter(row => normalizeSearch(row.counterpartyName || 'Hội thoại huấn luyện').includes(filter));
   const currentCoach = !coach.isError && coach.data?.relationship?.status === 'ACTIVE' && coach.data.currentPeriod?.mode === 'HUMAN_COACH'
     && coach.data.currentPeriod.trainerId === coach.data.relationship.trainerId ? coach.data.relationship.counterparty : null;
   const contacts = friends.isError ? [] : accepted.map(row => row.person);
   const directContacts = new Set(rows.filter(row => row.kind === 'DIRECT').flatMap(row => row.members.filter(person => person.id !== actor).map(person => person.id)));
-  const contactMatches = contacts.filter(person => !directContacts.has(person.id) && normalizeSearch(person.displayName).includes(filter));
-  const showCoachCard = !!currentCoach && !coachingRows.some(row => row.coachingPeriodId === coach.data?.currentPeriod?.id)
+  const contactMatches = category === 'Học viên' ? [] : contacts.filter(person => !directContacts.has(person.id) && normalizeSearch(person.displayName).includes(filter));
+  const showCoachCard = category === 'Tất cả' && !!currentCoach && !coachingRows.some(row => row.coachingPeriodId === coach.data?.currentPeriod?.id)
     && normalizeSearch(currentCoach.displayName).includes(filter);
   const threadOnline = (members: SocialPerson[]) => members.some(person => person.id !== actor && online.includes(person.id));
-  const coachPerson = currentCoach && { id: currentCoach.userId, displayName: currentCoach.displayName };
+  const coachPerson = category === 'Tất cả' && currentCoach && { id: currentCoach.userId, displayName: currentCoach.displayName };
   const allContacts = coachPerson && !contacts.some(person => person.id === coachPerson.id) ? [...contacts, coachPerson] : contacts;
   const pickerLabel = (person: SocialPerson) => {
     const matches = allContacts.filter(other => normalizeSearch(other.displayName) === normalizeSearch(person.displayName));
@@ -107,7 +113,14 @@ function MessengerSession() {
   const complete = threads.isSuccess && coachingThreads.isSuccess && !threads.hasNextPage && !coachingThreads.hasNextPage;
   return <SafeAreaView edges={['top']} style={s.screen}><ScrollView contentContainerStyle={s.inbox} keyboardShouldPersistTaps="handled">
     <View style={s.head}><View style={s.headRow}><Text accessibilityRole="header" style={s.title}>Tin nhắn</Text><View style={s.headActions}><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR kết bạn" disabled={action.locked} onPress={() => setPanel('qr')} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable><Pressable testID="messenger-create-group" accessibilityRole="button" accessibilityLabel="Tạo nhóm chat" disabled={action.locked} onPress={() => setPanel('group')} style={s.icon}><AppIcon name="plus" size={25} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
-    {allContacts.length ? <ScrollView testID="messenger-avatar-strip" horizontal contentContainerStyle={s.people} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    {canCoach ? <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16 }}>
+      {['Tất cả', 'Học viên', 'Bạn bè'].map(name => <Pressable key={name} accessibilityRole="button"
+        accessibilityLabel={name} accessibilityState={{ selected: category === name }} onPress={() => select(name)}
+        style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: category === name ? c.primary : c.canvas }}>
+        <Text style={{ color: category === name ? 'white' : c.textPrimary }}>{name}</Text>
+      </Pressable>)}
+    </View> : null}
+    {category !== 'Học viên' && allContacts.length ? <ScrollView testID="messenger-avatar-strip" horizontal contentContainerStyle={s.people} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       {coachPerson && normalizeSearch(coachPerson.displayName).includes(filter) ? <Pressable testID="messenger-coach-avatar" accessibilityRole="button" accessibilityLabel={`Huấn luyện viên ${pickerLabel(coachPerson)}`} disabled={action.locked} style={s.person} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar size={70} name={coachPerson.displayName} canCoach={currentCoach?.canCoach === true} online={online.includes(coachPerson.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{coachPerson.displayName.trim().split(/\s+/).at(-1)}</Text><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>HLV</Text></Pressable> : null}
       {contacts.map(person => normalizeSearch(person.displayName).includes(filter) ? <Pressable testID={`messenger-avatar-${person.id}`} accessibilityRole="button" accessibilityLabel={`Mở trò chuyện với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={s.person}><Avatar size={70} name={person.displayName} canCoach={person.canCoach === true} online={online.includes(person.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{person.displayName.trim().split(/\s+/).at(-1)}</Text></Pressable> : null)}
     </ScrollView> : null}
@@ -116,10 +129,10 @@ function MessengerSession() {
       {contactMatches.map(person => <Pressable testID={`messenger-contact-${person.id}`} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={[s.row, s.inboxCard]}><Avatar name={person.displayName} canCoach={person.canCoach === true} online={online.includes(person.id)} /><View style={s.grow}><Text style={s.name}>{pickerLabel(person)}</Text><Text style={s.preview}>Bắt đầu trò chuyện</Text></View></Pressable>)}
       {threads.isPending ? <ActivityIndicator color={c.primary} /> : threads.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void threads.refetch()} /> : null}
       {socialMatches.map(row => <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Mở ${row.title}`} onPress={() => router.push(`/social-chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={row.title} canCoach={row.kind === 'DIRECT' && row.members.some(person => person.id !== actor && person.canCoach === true)} online={row.kind === 'DIRECT' && threadOnline(row.members)} /><View style={s.grow}><Text style={s.name}>{row.title}</Text><Text style={s.preview} numberOfLines={1}>{row.lastMessage || (row.kind === 'GROUP' ? `${row.members.length} thành viên` : 'Bắt đầu trò chuyện')}</Text></View>{row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}</Pressable>)}
-      {coachingMatches.map(row => { const name = row.counterpartyName || 'Hội thoại huấn luyện'; return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${name}`} onPress={() => router.push(`/chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={name} canCoach={row.counterpartyCanCoach === true} online={online.includes(role === 'STUDENT' ? row.trainerId : row.studentId)} /><View style={s.grow}><Text style={s.name}>{name}</Text><Text style={s.preview}>{currentCoach && coach.data?.currentPeriod?.id === row.coachingPeriodId ? 'Huấn luyện viên' : row.sendAllowed ? 'Trò chuyện huấn luyện' : 'Lịch sử · Chỉ đọc'}</Text></View></Pressable>; })}
-      {!filter && complete && !rows.length && !coachingRows.length && !contacts.length && !showCoachCard ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Chọn người trò chuyện hoặc quét QR để kết nối.</Text><AppButton label="Chọn người trò chuyện" variant="secondary" onPress={() => setPanel('choose')} /></View> : null}
+      {coachingMatches.map(row => { const name = row.counterpartyName || 'Hội thoại huấn luyện'; return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Nhắn tin với ${name}`} onPress={() => router.push(`/chat/${row.id}` as never)} style={[s.row, s.inboxCard]}><Avatar name={name} canCoach={row.counterpartyCanCoach === true} online={online.includes(actor === row.studentId ? row.trainerId : row.studentId)} /><View style={s.grow}><Text style={s.name}>{name}</Text><Text style={s.preview}>{currentCoach && coach.data?.currentPeriod?.id === row.coachingPeriodId ? 'Huấn luyện viên' : row.sendAllowed ? 'Trò chuyện huấn luyện' : 'Lịch sử · Chỉ đọc'}</Text></View></Pressable>; })}
+      {category === 'Tất cả' && !filter && complete && !rows.length && !coachingRows.length && !contacts.length && !showCoachCard ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Chọn người trò chuyện hoặc quét QR để kết nối.</Text><AppButton label="Chọn người trò chuyện" variant="secondary" onPress={() => setPanel('choose')} /></View> : null}
       {coachingThreads.isPending ? <ActivityIndicator color={c.primary} /> : coachingThreads.isError ? <Retry label="Chưa tải được hội thoại huấn luyện" onPress={() => void coachingThreads.refetch()} /> : null}
-      {filter && complete && !socialMatches.length && !coachingMatches.length && !contactMatches.length && !showCoachCard ? <Text accessibilityLiveRegion="polite" style={s.preview}>Không tìm thấy người phù hợp.</Text> : null}
+      {(!!filter || category !== 'Tất cả') && complete && !socialMatches.length && !coachingMatches.length && !contactMatches.length && !showCoachCard ? <Text accessibilityLiveRegion="polite" style={s.preview}>{filter ? 'Không tìm thấy người phù hợp.' : category === 'Học viên' ? 'Chưa có hội thoại với học viên.' : 'Chưa có cuộc trò chuyện với bạn bè.'}</Text> : null}
       {threads.hasNextPage || coachingThreads.hasNextPage ? <AppButton label={filter ? "Tìm trong trang tiếp theo" : "Tải thêm"} variant="ghost" loading={threads.isFetchingNextPage || coachingThreads.isFetchingNextPage} onPress={() => {
         if (threads.hasNextPage && !threads.isFetching) void threads.fetchNextPage();
         if (coachingThreads.hasNextPage && !coachingThreads.isFetching) void coachingThreads.fetchNextPage();

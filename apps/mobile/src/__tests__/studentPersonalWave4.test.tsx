@@ -180,6 +180,30 @@ describe('personal modal and retained hub', () => {
     uploadSpy.mockRestore();
   });
 
+  it('offers activation without fetching a missing personal profile or exposing goals', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { id: 'trainer-a', displayName: 'An', capabilities: { hasStudentProfile: false, hasTrainerProfile: true, canCoach: true } },
+      refreshUser, logout,
+    });
+    const personalFetch = jest.fn();
+    (useQuery as jest.Mock).mockImplementation(({ queryKey, enabled }) => {
+      if (['personal-profile', 'personal-current-goal'].includes(queryKey[0])) {
+        expect(enabled).toBe(false);
+        return { isPending: true, refetch: personalFetch };
+      }
+      if (queryKey[0] === 'personal-trainer-profile') return {data: {bio: 'Đã lưu'}, refetch};
+      return { refetch };
+    });
+    const root = mount();
+    expect(root.findAllByProps({ testID: 'personal-goals' })).toHaveLength(0);
+    expect(personalFetch).not.toHaveBeenCalled();
+    act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
+    expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
+    expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);
+    act(() => root.findByProps({ testID: 'complete-personal-profile' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/(onboarding)/student');
+  });
+
   it('reflects real trainer application status on the coach card below BodyMap', () => {
     (useAuth as jest.Mock).mockReturnValue({
       user: {
@@ -199,7 +223,7 @@ describe('personal modal and retained hub', () => {
     });
     const root = mount();
     const card = root.findByProps({ testID: 'personal-trainer-application' });
-    expect(card.props.accessibilityLabel).toContain('Đang chờ admin xét duyệt');
+    expect(card.props.accessibilityLabel).toContain('Chờ xét duyệt');
     act(() => card.props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/coach-application');
 

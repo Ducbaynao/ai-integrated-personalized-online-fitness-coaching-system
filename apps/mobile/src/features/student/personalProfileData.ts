@@ -21,7 +21,8 @@ export interface PersonalSaveIntent {
   studentDone: boolean;
 }
 
-export function personalDraft(name: string, profile: StudentProfileResponse): PersonalDraft {
+export function personalDraft(name: string, profile: StudentProfileResponse | undefined): PersonalDraft {
+  if (!profile) return {name, dob: '', months: '', gender: null};
   return { name, dob: profile.dateOfBirth ?? '', months: profile.trainingExperienceMonths?.toString() ?? '', gender: profile.gender ?? null };
 }
 
@@ -38,7 +39,11 @@ export function validatePersonalDraft(draft: PersonalDraft): string | null {
   return null;
 }
 
-export function createPersonalSaveIntent(draft: PersonalDraft, name: string, profile: StudentProfileResponse): PersonalSaveIntent {
+export function createPersonalSaveIntent(draft: PersonalDraft, name: string, profile: StudentProfileResponse | undefined): PersonalSaveIntent {
+  if (!profile) {
+    const nextName = draft.name.trim() !== name ? draft.name.trim() : undefined;
+    return {name: nextName, nameDone: !nextName, studentDone: true};
+  }
   const student: UpdateStudentProfileRequest = {};
   const dob = draft.dob.trim() || null;
   const months = draft.months.trim() ? Number(draft.months) : null;
