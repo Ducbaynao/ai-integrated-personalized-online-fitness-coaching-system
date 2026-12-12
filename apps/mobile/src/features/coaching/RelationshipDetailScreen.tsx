@@ -104,13 +104,13 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
   const submitDisabled = mutation.isPending || (requiresReason && !reason.trim());
   const history = historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="relationship-detail-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
+    <View style={styles.row}>
+      <AppButton label="‹" accessibilityLabel="Quay lại" variant="ghost" onPress={() => router.canGoBack() ? router.back() : router.replace('/coaching' as never)} />
+      <AppButton label="Trang chủ" variant="ghost" onPress={() => router.replace('/(app)/(tabs)')} />
+    </View>
     <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>{relationship.counterparty.displayName}</Text>
     <AppCard title="Trạng thái quan hệ" icon="coaching">
       <Text accessibilityRole="text" style={[styles.label, { color: theme.textPrimary }]}>{coachingStatusLabels[relationship.status]}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {relationship.version}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Chế độ hiện tại: {query.data?.currentPeriod ? (query.data.currentPeriod.mode === 'HUMAN_COACH' ? 'Có huấn luyện viên' : 'Tự tập') : 'Không có kỳ hiệu lực được phép xem'}</Text>
-      <Text style={[styles.body, { color: theme.textPrimary }]}>Người gửi: {relationship.requestedBy === user?.id ? 'Bạn' : relationship.counterparty.displayName}</Text>
-      <Text style={[styles.body, { color: theme.textPrimary }]}>Người nhận: {relationship.requestedBy === user?.id ? relationship.counterparty.displayName : 'Bạn'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Gửi lúc: {formatInstantVietnam(relationship.requestedAt) ?? 'Chưa rõ thời điểm'}</Text>
     </AppCard>
     {query.data?.currentPeriod ? <AppCard testID="current-coaching-period" title="Kỳ huấn luyện hiện tại" icon="calendar">
@@ -127,6 +127,9 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     </View>
     <Text accessibilityRole="header" aria-level={2} style={[styles.h2, { color: theme.textPrimary }]}>Trao đổi và dữ liệu</Text>
     <NavigationAction testID="open-sharing-button" title="Xem quyền chia sẻ dữ liệu" accessibilityLabel="Xem quyền chia sẻ dữ liệu" icon="shield" onPress={() => router.push(`/coaching/${relationship.id}/sharing` as never)} />
+    {user?.capabilities?.canCoach && relationship.trainerId === user.id && query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
+      ? <NavigationAction title="Đặt lịch hẹn" accessibilityLabel="Đặt lịch hẹn" icon="calendar"
+          onPress={() => router.push(`/appointments/new?studentId=${relationship.studentId}` as never)} /> : null}
     {query.data?.currentPeriod?.mode === 'HUMAN_COACH' && relationship.status === 'ACTIVE'
       ? <NavigationAction testID="open-chat-button" title="Nhắn tin trong kỳ huấn luyện" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
           onPress={() => router.push(`/chat/new?studentId=${relationship.studentId}&periodId=${query.data?.currentPeriod?.id}` as never)} /> : null}

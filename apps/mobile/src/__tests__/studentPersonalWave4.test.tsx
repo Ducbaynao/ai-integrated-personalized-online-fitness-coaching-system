@@ -199,7 +199,7 @@ describe('personal modal and retained hub', () => {
     });
     const root = mount();
     const card = root.findByProps({ testID: 'personal-trainer-application' });
-    expect(card.props.accessibilityLabel).toContain('Đang chờ admin xét duyệt');
+    expect(card.props.accessibilityLabel).toContain('Chờ xét duyệt');
     act(() => card.props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/coach-application');
 

@@ -9,6 +9,7 @@ import { HomeScheduleTimeline, timelineClockPosition } from '@/features/daily-di
 import { useMonthlyPlannerMonth } from '@/features/daily-diary/monthlyPlannerQueries';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 
+jest.mock('@/features/appointments/accountAgenda', () => ({ useAccountAgenda: () => ({ confirmed: [], names: new Map() }) }));
 const mockPush = jest.fn();
 const mockVersionQueries = jest.fn((_options?: unknown) => [] as any[]);
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: jest.fn() }), useFocusEffect: () => {} }));

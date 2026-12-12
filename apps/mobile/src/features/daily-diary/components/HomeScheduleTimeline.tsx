@@ -22,7 +22,9 @@ export function timelineClockPosition(minute: number, anchors: { minute: number;
   return Math.min(end, last.y + (end - last.y) * (minute - last.minute) / Math.max(1, 1440 - last.minute));
 }
 
-export function HomeScheduleTimeline({ occurrences, plannedDay, actor, timezone, date, now, loading, error, enabled, onRetry }: {
+export function HomeScheduleTimeline({ meetings = [], onMeeting, occurrences, plannedDay, actor, timezone, date, now, loading, error, enabled, onRetry }: {
+  meetings?: (import('@/services/appointmentApi').Appointment & { name: string })[];
+  onMeeting?: (id: string) => void;
   plannedDay?: PlannerDayDraft;
   occurrences: PlannedWorkoutOccurrence[]; actor: string; timezone: string; date: string; now: Date;
   loading: boolean; error: boolean; enabled: boolean; onRetry: () => void;
@@ -34,12 +36,16 @@ export function HomeScheduleTimeline({ occurrences, plannedDay, actor, timezone,
     queryFn: () => workoutPlanApi.version(o.planSummary!.planId, o.planSummary!.planVersionId),
     enabled: enabled && !error && Boolean(o.planSummary), staleTime: 30_000,
   })) });
-  type AgendaRow = { key: string; minute: number | null; time: string; item?: TemplateTimelineEntry; occurrence?: PlannedWorkoutOccurrence; versionIndex?: number };
+  type AgendaRow = { meeting?: (typeof meetings)[number]; key: string; minute: number | null; time: string; item?: TemplateTimelineEntry; occurrence?: PlannedWorkoutOccurrence; versionIndex?: number };
   const agenda: AgendaRow[] = [
     ...(plannedDay ? buildTemplateTimeline(plannedDay).map((item, index) => {
       const time = item.time || (item.kind === 'exercise' ? plannedDay.workoutTime : '');
       return { key: `planner-${item.kind}-${item.itemId}-${index}`, time, minute: /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) : null, item };
     }) : []),
+    ...meetings.map(meeting => {
+      const at = moment(meeting.startAt).tz(timezone);
+      return { key: meeting.appointmentId, meeting, time: at.format('HH:mm'), minute: at.hours() * 60 + at.minutes() };
+    }),
     ...rows.map((o, versionIndex) => {
       const time = moment(o.plannedStartAt).tz(o.timezone || 'UTC');
       return { key: o.occurrenceId, time: time.isValid() ? time.format('HH:mm') : '', minute: time.isValid() && o.timezone === timezone ? time.hours() * 60 + time.minutes() : null, occurrence: o, versionIndex };
@@ -59,7 +65,7 @@ export function HomeScheduleTimeline({ occurrences, plannedDay, actor, timezone,
   return <View testID="home-schedule-timeline" style={styles.agenda}>
     <View style={styles.heading}><Text accessibilityRole="header" style={styles.headingText}>Lịch ăn & tập</Text></View>
     <View style={styles.content}>
-      {!enabled ? <Text style={styles.empty}>Chưa có hồ sơ học viên để xem lịch cá nhân. Quyền huấn luyện vẫn được giữ theo tài khoản.</Text>
+      {!enabled && !meetings.length ? <Text style={styles.empty}>Chưa có hồ sơ học viên để xem lịch cá nhân. Quyền huấn luyện vẫn được giữ theo tài khoản.</Text>
         : loading ? <View style={styles.empty}><ActivityIndicator accessibilityLabel="Đang tải lịch dự kiến" color={colors.brand[600]} /></View>
           : error ? <View style={styles.empty}><Text accessibilityRole="alert" style={styles.note}>Không thể tải lịch dự kiến.</Text><Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.link}>Thử lại</Text></Pressable></View>
             : <>
@@ -67,6 +73,14 @@ export function HomeScheduleTimeline({ occurrences, plannedDay, actor, timezone,
                 <View onLayout={e => setHeight(e.nativeEvent.layout.height)}>
                   {trackReady ? <View testID="home-time-track" pointerEvents="none" style={[styles.track, { top: start, height: Math.max(0, height - start) }]}><View style={[styles.fill, { height: Math.max(0, pos - start) }]} /></View> : null}
                   {agenda.map(row => {
+                    if (row.meeting) return <Pressable key={row.key} accessibilityRole="button" onPress={() => onMeeting?.(row.key)}
+                      onLayout={e => { const y = e.nativeEvent.layout.y; setPositions(prev => prev[row.key] === y ? prev : { ...prev, [row.key]: y }); }} style={styles.row}>
+                      <View style={styles.timeColumn}><Text style={styles.time}>{row.time}</Text></View>
+                      <View style={styles.plan}><View style={styles.cardHeading}>
+                        <Text style={[styles.planTitle, { flex: 1 }]}>Hẹn tập · {row.meeting.name}</Text>
+                        <AppIcon name="calendar" size={16} color={colors.brand[600]} />
+                      </View>{row.meeting.plannedWorkoutId ? <Text style={styles.meta}>Gắn với buổi tập</Text> : null}</View>
+                    </Pressable>;
                     if (row.item) return <View key={row.key} testID={`home-planned-${row.key}`} onLayout={e => { const y = e.nativeEvent.layout.y; setPositions(prev => prev[row.key] === y ? prev : { ...prev, [row.key]: y }); }} style={styles.row}>
                       <View style={styles.timeColumn}><Text style={styles.time}>{row.time || 'Chưa đặt giờ'}</Text></View>
                       <View style={[styles.plan, row.item.kind === 'meal' && styles.mealPlan]}>

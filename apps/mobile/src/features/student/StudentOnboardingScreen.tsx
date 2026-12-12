@@ -45,6 +45,7 @@ const DURATION_PRESETS = [30, 45, 60, 90];
 export function StudentOnboardingScreen() {
   const router = useRouter();
   const { user, refreshUser, logout } = useAuth();
+  const trainerOnly = user?.capabilities?.hasTrainerProfile && !user.capabilities.hasStudentProfile;
   const isDark = useColorScheme() === 'dark';
 
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -187,7 +188,7 @@ export function StudentOnboardingScreen() {
               Chào mừng{user?.displayName ? `, ${user.displayName}` : ''}!
             </Text>
             <Text style={[styles.title, { color: textColor }]}>
-              Hoàn thiện hồ sơ Học viên
+              {trainerOnly ? 'Hoàn thiện hồ sơ cá nhân' : 'Hoàn thiện hồ sơ Học viên'}
             </Text>
             <Text style={[styles.subtitle, { color: subtextColor }]}>
               Cung cấp thông tin thể chất ban đầu để cá nhân hóa quá trình tập luyện.
@@ -276,6 +277,7 @@ export function StudentOnboardingScreen() {
             </View>
           </View>
 
+          {!trainerOnly ? <>
           {/* 3. Training Experience Level */}
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: textColor }]}>Trình độ tập luyện</Text>
@@ -453,6 +455,7 @@ export function StudentOnboardingScreen() {
             )}
           </View>
 
+          </> : null}
           {/* Submit Button */}
           <Pressable
             testID="submit-button"
@@ -491,10 +494,10 @@ export function StudentOnboardingScreen() {
                 backgroundColor: pressed ? themeColors.surfaceSubtle : 'transparent',
               },
             ]}
-            onPress={() => submitProfile(true)}
+            onPress={() => trainerOnly ? router.replace('/(app)/(tabs)') : submitProfile(true)}
             disabled={isSubmitting}>
             <Text style={[styles.secondaryButtonText, { color: textColor }]}>
-              Tiếp tục mà chưa nhập thông tin
+              {trainerOnly ? 'Để sau' : 'Tiếp tục mà chưa nhập thông tin'}
             </Text>
           </Pressable>
 

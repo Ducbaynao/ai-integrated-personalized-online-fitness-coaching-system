@@ -1,7 +1,11 @@
+import { CoachRing } from '@/features/chat/CoachRing';
+import { trainerApplicationApi } from '@/services/trainerApplicationApi';
+import type { TrainerProfileResponse } from '@/types/trainer';
 import { genderLabels } from '@/localization/displayLabels';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Switch,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -79,6 +83,7 @@ interface CombinedSaveOperation {
   socialDone: boolean;
   avatarAction: AvatarDraft;
   avatarDone: boolean;
+  professionalDone: boolean;
 }
 
 function inferAvatarMime(uri: string, fileName?: string | null, mimeType?: string | null): string {
@@ -102,7 +107,7 @@ function PersonalEditor({
   onClose,
   onSaved,
   onOpenDetails,
-  onOpenGoals,
+  onOpenGoals, professional, hideGoals,
 }: {
   name: string;
   profile: StudentProfileResponse;
@@ -114,8 +119,12 @@ function PersonalEditor({
   onSaved: () => Promise<void>;
   onOpenDetails: () => void;
   onOpenGoals: () => void;
+  professional?: TrainerProfileResponse;
+  hideGoals: boolean;
 }) {
   const { refreshUser } = useAuth();
+  const [bio, setBio] = useState(professional?.bio ?? '');
+  const [years, setYears] = useState(professional?.yearsExperience?.toString() ?? '');
   const [draft, setDraft] = useState(() => personalDraft(name, profile));
   const [socialDraft, setSocialDraft] = useState<SocialLinksDraft>(() => ({
     zaloUrl: socialLinks.zaloUrl ?? '',
@@ -209,6 +218,10 @@ function PersonalEditor({
 
   const save = async () => {
     if (lock.current || pickingAvatar || !isLive()) return;
+    if (professional && years && !/^\d{1,2}$/.test(years)) {
+      setError('Kiểm tra lại số năm huấn luyện.');
+      return;
+    }
     const invalidProfile = validatePersonalDraft(draft);
     if (invalidProfile) {
       setError(invalidProfile);
@@ -242,6 +255,7 @@ function PersonalEditor({
           : undefined,
         socialDone: !socialChanged,
         avatarAction: avatarDraft,
+        professionalDone: !professional || (bio.trim() === (professional.bio ?? '') && years === (professional.yearsExperience?.toString() ?? '')),
         avatarDone: avatarDraft.kind === 'unchanged',
       };
       operationRef.current = op;
@@ -271,6 +285,13 @@ function PersonalEditor({
         op.avatarDone = true;
       }
 
+      if (!op.professionalDone && professional) {
+        await trainerProfileApi.updateMyTrainerProfile({
+          bio: bio.trim() || null, yearsExperience: years ? Number(years) : null,
+        });
+        if (!isLive()) return;
+        op.professionalDone = true;
+      }
       await refreshUser();
       if (!isLive()) return;
       await onSaved();
@@ -280,14 +301,14 @@ function PersonalEditor({
       if (op.profileIntent.nameDone && op.profileIntent.name) {
         setBaselineName(op.profileIntent.name);
       }
-      const allDone = op.profileIntent.nameDone && op.profileIntent.studentDone && op.socialDone && op.avatarDone;
+      const allDone = op.profileIntent.nameDone && op.profileIntent.studentDone && op.socialDone && op.avatarDone && op.professionalDone;
       const definitive = isDefinitiveProfileFailure(failure) && !allDone;
       if (definitive) {
         operationRef.current = null;
       }
       setUncertain(!definitive);
       if (definitive) {
-        const msg = failure instanceof ApiError && failure.message ? failure.message : null;
+        const msg = !op.professionalDone && op.avatarDone && op.socialDone && op.profileIntent.studentDone ? 'Chưa lưu được thông tin huấn luyện. Phần cá nhân đã lưu được giữ nguyên.' : null;
         setError(msg || 'Không lưu được hồ sơ. Kiểm tra thông tin và thử lại. Phần đã lưu thành công vẫn được giữ.');
       } else if (allDone) {
         setError('Đã lưu trên máy chủ nhưng chưa tải lại được. Thử lại để cập nhật hiển thị.');
@@ -433,12 +454,18 @@ function PersonalEditor({
               onChangeText={value => setDraft(previous => ({ ...previous, months: value }))}
             />
 
+            {professional ? <>
+              <Text style={styles.factLabel}>Kinh nghiệm huấn luyện (năm)</Text>
+              <TextInput accessibilityLabel="Số năm huấn luyện" keyboardType="number-pad" value={years} editable={!disabled} style={styles.input} onChangeText={setYears} />
+              <Text style={styles.factLabel}>Giới thiệu nghề nghiệp</Text>
+              <TextInput accessibilityLabel="Giới thiệu nghề nghiệp" multiline value={bio} editable={!disabled} style={styles.input} onChangeText={setBio} />
+            </> : null}
             <View style={styles.goalInfoBox}>
-              <Text style={styles.goalInfoText}>
+              {!hideGoals ? <Text style={styles.goalInfoText}>
                 Mục tiêu tập luyện được quản lý theo phiên bản và quy tắc phê duyệt riêng để bảo toàn lịch sử.
-              </Text>
+              </Text> : null}
               <View style={styles.contextualLinks}>
-                <Pressable
+                {!hideGoals ? <Pressable
                   testID="personal-editor-goals"
                   accessibilityRole="button"
                   accessibilityLabel="Mở quản lý mục tiêu và phiên bản"
@@ -447,7 +474,7 @@ function PersonalEditor({
                   style={styles.contextLink}
                 >
                   <Text style={styles.contextLinkText}>Quản lý mục tiêu ›</Text>
-                </Pressable>
+                </Pressable> : null}
                 <Pressable
                   testID="personal-details"
                   accessibilityRole="button"
@@ -560,24 +587,24 @@ function trainerEntryCopy(
   if (!hasTrainerProfile) {
     return {
       title: 'Trở thành huấn luyện viên',
-      caption: 'Gửi hồ sơ cá nhân để admin xét duyệt',
+      caption: 'Đăng ký và gửi hồ sơ',
     };
   }
   switch (verificationStatus) {
     case 'PENDING':
       return {
         title: 'Hồ sơ đăng ký HLV',
-        caption: 'Đang chờ admin xét duyệt · Xem hồ sơ',
+        caption: 'Chờ xét duyệt',
       };
     case 'REJECTED':
       return {
         title: 'Hồ sơ đăng ký HLV',
-        caption: 'Cần bổ sung và nộp lại · Xem hồ sơ',
+        caption: 'Cần bổ sung hồ sơ',
       };
     case 'NOT_SUBMITTED':
       return {
         title: 'Hồ sơ đăng ký HLV',
-        caption: 'Chưa nộp đơn xác minh · Tiếp tục hoàn thiện',
+        caption: 'Hoàn thiện hồ sơ',
       };
     case 'VERIFIED':
       return {
@@ -614,6 +641,16 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
   const hasTrainerProfile = Boolean(user?.capabilities?.hasTrainerProfile);
   const canCoach = Boolean(user?.capabilities?.canCoach);
+  const [switchBusy, setSwitchBusy] = useState(false);
+  const [switchError, setSwitchError] = useState(false);
+  const stillHere = useDiaryScope('accepting:' + user?.id);
+  const application = useQuery({
+    queryKey: ['professional-summary', user?.id], enabled: canCoach, retry: false, gcTime: 0,
+    queryFn: async () => {
+      const { specialties, certificateTitle } = await trainerApplicationApi.getCurrentApplication();
+      return { specialties, certificateTitle };
+    },
+  });
   const canCrossActivateTrainer = Boolean(user?.capabilities?.hasStudentProfile) && !hasTrainerProfile;
 
   const profile = useQuery({
@@ -625,7 +662,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   const goal = useQuery({
     queryKey: ['personal-current-goal', user?.id],
     queryFn: () => fitnessGoalApi.getCurrentGoal(),
-    enabled: !!user?.id,
+    enabled: !!user?.id && !canCoach,
     retry: shouldRetryQuery,
   });
   const socialLinksQuery = useQuery({
@@ -649,13 +686,13 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   useFocusEffect(
     useCallback(() => {
       void refetchProfile();
-      void refetchGoal();
+      if (!canCoach) void refetchGoal();
       void refetchSocial();
       if (hasTrainerProfile) {
         void refetchTrainer();
       }
       setAvatarTick(t => t + 1);
-    }, [refetchProfile, refetchGoal, refetchSocial, refetchTrainer, hasTrainerProfile]),
+    }, [canCoach, refetchProfile, refetchGoal, refetchSocial, refetchTrainer, hasTrainerProfile]),
   );
 
   useEffect(() => {
@@ -807,16 +844,17 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Ảnh đại diện học viên. Chạm để chỉnh sửa hồ sơ."
+            accessibilityLabel={canCoach ? 'Ảnh đại diện huấn luyện viên. Chạm để chỉnh sửa hồ sơ.' : 'Ảnh đại diện học viên. Chạm để chỉnh sửa hồ sơ.'}
             disabled={!profile.data || profile.isError}
             onPress={() => setEditing(true)}
-            style={styles.avatar}
+            style={[styles.avatar, canCoach && { borderWidth: 0 }]}
           >
             {avatarUri ? (
               <Image source={{ uri: avatarUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel="Ảnh đại diện học viên" />
             ) : (
               <Text style={styles.initials}>{personalInitials(name)}</Text>
             )}
+            {canCoach ? <CoachRing size={98} /> : null}
           </Pressable>
 
           <Text style={styles.name}>{name || 'Chưa cập nhật tên'}</Text>
@@ -825,7 +863,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
               ? genderLabels[profile.data.gender] ?? 'Chưa cập nhật giới tính'
               : 'Chưa cập nhật giới tính'}
           </Text>
-          <Text style={styles.roleLabel}>Học viên</Text>
+          <Text style={styles.roleLabel}>{canCoach ? 'Huấn luyện viên' : 'Học viên'}</Text>
 
           <View style={styles.socialsRow}>
             {socialItems.map(({ platform, url }) => {
@@ -891,11 +929,11 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
         ) : null}
 
-        <Pressable
+        {!canCoach ? <Pressable
           testID="personal-goals"
           accessibilityRole="button"
-          accessibilityLabel="Mục tiêu tập luyện. Chạm để quản lý mục tiêu và phiên bản."
-          onPress={() => router.push('/goals' as never)}
+          accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu tập luyện. Chạm để quản lý mục tiêu và phiên bản.'}
+          onPress={() => goal.isError && !missingGoal ? void goal.refetch() : router.push('/goals' as never)}
           style={({ pressed }) => [styles.goalCard, pressed && { borderColor: '#D6CBEF' }]}
         >
           <View style={styles.goalHeading}>
@@ -910,14 +948,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           ) : goal.isError && !missingGoal ? (
             <View accessibilityRole="alert" style={styles.goalErrorRow}>
               <Text style={styles.errorText}>Chưa tải được mục tiêu.</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Thử lại mục tiêu"
-                onPress={() => { void goal.refetch(); }}
-                style={styles.retryButton}
-              >
-                <Text style={styles.retryButtonText}>Thử lại mục tiêu</Text>
-              </Pressable>
+              <Text style={styles.retryButtonText}>Thử lại mục tiêu</Text>
             </View>
           ) : (
             <Text style={styles.goalBody}>
@@ -926,10 +957,30 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
                 : 'Chưa có mục tiêu. Chạm để thêm mục tiêu của bạn.'}
             </Text>
           )}
-        </Pressable>
+        </Pressable> : null}
 
         <BodyMap onGestureLockChange={setRulerScrollLocked} />
 
+        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={styles.goalCard}>
+          <Text style={styles.goalTitle}>Thông tin huấn luyện</Text>
+          {application.data?.specialties ? <Text style={styles.factValue}>{application.data.specialties}</Text> : null}
+          {trainerProfileQuery.data.yearsExperience != null ? <Text style={styles.factValue}>{trainerProfileQuery.data.yearsExperience} năm huấn luyện</Text> : null}
+          {trainerProfileQuery.data.bio ? <Text style={styles.factValue}>{trainerProfileQuery.data.bio}</Text> : null}
+          {application.data?.certificateTitle ? <Text style={styles.factValue}>{application.data.certificateTitle}</Text> : null}
+          <View style={styles.goalHeading}><Text style={styles.goalTitle}>Nhận học viên mới</Text>
+            <Switch accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
+              value={trainerProfileQuery.data.acceptingStudents} onValueChange={async acceptingStudents => {
+                if (switchBusy || !stillHere()) return;
+                setSwitchBusy(true); setSwitchError(false);
+                try {
+                  await trainerProfileApi.updateMyTrainerProfile({ acceptingStudents });
+                  if (stillHere()) await refetchTrainer({ throwOnError: true });
+                } catch { if (stillHere()) setSwitchError(true); }
+                finally { if (stillHere()) setSwitchBusy(false); }
+              }} />
+          </View>
+          {switchError ? <Text accessibilityRole="alert" style={styles.errorText}>Chưa cập nhật được. Vui lòng thử lại.</Text> : null}
+        </View> : null}
         {canCrossActivateTrainer || hasTrainerProfile ? (
           <Pressable
             testID={canCrossActivateTrainer ? 'personal-activate-trainer' : 'personal-trainer-application'}
@@ -972,6 +1023,8 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
       {editing && profile.data && user ? (
         <PersonalEditor
+          hideGoals={canCoach}
+          professional={canCoach ? trainerProfileQuery.data : undefined}
           name={name}
           profile={profile.data}
           socialLinks={socialData}
@@ -991,6 +1044,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
             await Promise.all([
               profile.refetch({ throwOnError: true }),
               socialLinksQuery.refetch(),
+              ...(canCoach ? [refetchTrainer({ throwOnError: true })] : []),
               refreshUser(),
             ]);
             setAvatarTick(t => t + 1);

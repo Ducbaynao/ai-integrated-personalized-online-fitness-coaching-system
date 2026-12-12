@@ -3,7 +3,7 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
 import { PlannerSessionProvider } from '@/features/daily-diary/PlannerSession';
 import { Redirect, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
-import { useAuth } from '@/features/auth/AuthContext';
+import { useAuth, PersonalScope } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
 import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
 import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
@@ -40,6 +40,12 @@ export default function AppLayout() {
     <ChatbotSessionProvider key={sessionKey}>
     <PlannerSessionProvider key={sessionKey}>
     <Stack
+      screenLayout={({ route, children }) => {
+        const personal = ['(tabs)', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
+          'workout-plans', 'workout-change-proposals', 'workout-schedule-proposals', 'planned-workout-series',
+          'attention', 'profile', 'exercises'].includes(route.name.split('/')[0]);
+        return personal ? <PersonalScope>{children}</PersonalScope> : <>{children}</>;
+      }}
       screenOptions={{
         headerShown: false,
       }}>

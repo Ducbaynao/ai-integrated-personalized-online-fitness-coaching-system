@@ -318,7 +318,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved) {
+      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved ||
+          userRef.current?.capabilities?.hasStudentProfile !== currentUser.capabilities?.hasStudentProfile ||
+          userRef.current?.capabilities?.canCoach !== currentUser.capabilities?.canCoach) {
         capabilityEpochRef.current += 1;
         invalidateCapabilitySession?.();
         clearQueryCache();
@@ -391,6 +393,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+// Personal routes use the actor's own profile. Never persist a role switch or substitute a student ID.
+export function PersonalScope({ children }: { children: React.ReactNode }) {
+  const auth = useAuth();
+  if (auth.activeCapability !== 'TRAINER' || !auth.user?.capabilities?.hasStudentProfile) return <>{children}</>;
+  return <AuthContext.Provider value={{ ...auth, activeCapability: 'STUDENT' }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {
