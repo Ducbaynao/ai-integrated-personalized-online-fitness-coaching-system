@@ -383,7 +383,7 @@ describe('R3 TZ1-write: Nutrition Strategy handlers use the same live-scope guar
     const tree = await mount(<NutritionStrategyScreen />);
     await loadStrategyDay(tree, '2026-11-01');
     await press(tree, 'Chọn ngày nghỉ');
-    await press(tree, 'Thử lại cùng lệnh');
+    await press(tree, 'Thử gửi lại');
     expect(mocked.chooseDayType).toHaveBeenCalledTimes(2);
     expect(mocked.chooseDayType.mock.calls[1].slice(0, 2)).toEqual(mocked.chooseDayType.mock.calls[0].slice(0, 2));
   });
