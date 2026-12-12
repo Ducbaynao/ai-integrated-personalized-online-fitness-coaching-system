@@ -124,6 +124,7 @@ function PersonalEditor({
   hideGoals: boolean;
 }) {
   const { refreshUser } = useAuth();
+  const [bioHeight, setBioHeight] = useState(120);
   const [bio, setBio] = useState(professional?.bio ?? '');
   const [years, setYears] = useState(professional?.yearsExperience?.toString() ?? '');
   const [draft, setDraft] = useState(() => personalDraft(name, profile));
@@ -334,7 +335,8 @@ function PersonalEditor({
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+      <SafeAreaView style={styles.backdrop}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalLayout}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Đóng chỉnh sửa hồ sơ" onPress={close} />
         <View accessibilityViewIsModal style={styles.modal} testID="personal-editor">
           <View style={styles.modalHeader}>
@@ -458,11 +460,13 @@ function PersonalEditor({
 
             </> : null}
             {professional ? <>
-              <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>
-              <Text style={styles.factLabel}>Kinh nghiệm huấn luyện (năm)</Text>
+              <Text accessibilityRole="header" style={[styles.coachHeading, { marginTop: 24 }]}>Thông tin huấn luyện</Text>
+              <Text style={styles.fieldLabel}>Kinh nghiệm huấn luyện (năm)</Text>
               <TextInput accessibilityLabel="Số năm huấn luyện" keyboardType="number-pad" value={years} editable={!disabled} style={styles.input} onChangeText={setYears} />
-              <Text style={styles.factLabel}>Giới thiệu nghề nghiệp</Text>
-              <TextInput accessibilityLabel="Giới thiệu nghề nghiệp" multiline value={bio} editable={!disabled} style={styles.input} onChangeText={setBio} />
+              <Text style={styles.fieldLabel}>Giới thiệu nghề nghiệp</Text>
+              <TextInput accessibilityLabel="Giới thiệu nghề nghiệp" multiline scrollEnabled={false} textAlignVertical="top"
+                value={bio} editable={!disabled} style={[styles.input, styles.bioInput, { height: bioHeight }]}
+                onContentSizeChange={({ nativeEvent }) => setBioHeight(Math.max(120, Math.ceil(nativeEvent.contentSize.height) + (Platform.OS === 'web' ? 2 : 0)))} onChangeText={setBio} />
             </> : null}
             {profile ? <View style={styles.goalInfoBox}>
               {!hideGoals ? <Text style={styles.goalInfoText}>
@@ -578,6 +582,7 @@ function PersonalEditor({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      </SafeAreaView>
     </Modal>
   );
 }
@@ -1364,6 +1369,9 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(37, 32, 56, 0.5)',
+  },
+  modalLayout: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 12,
@@ -1491,6 +1499,7 @@ const styles = StyleSheet.create({
     marginTop: 13,
     marginBottom: 5,
   },
+  bioInput: { minHeight: 120, textAlign: 'left', fontWeight: '400' },
   input: {
     ...typography.body,
     minHeight: 48,

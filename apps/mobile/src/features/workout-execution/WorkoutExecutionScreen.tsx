@@ -333,13 +333,14 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
 
 function SetResult({ set, compact }: { set: WorkoutSetExecution; compact?: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [showTime, setShowTime] = useState(false);
   const recorded = (value: number | string | null, suffix = '') =>
     value === null || value === '' ? 'Chưa ghi' : `${value}${suffix}`;
   const rows = [
     `Số lần: ${recorded(set.repetitions)}`,
-    `Mức tải: ${set.loadValue === null ? 'Chưa ghi' : measurementText(set.loadValue, set.loadUnitId, set.loadUnit)}`,
+    `Mức tải: ${set.loadValue == null ? 'Chưa ghi' : measurementText(set.loadValue, set.loadUnitId, set.loadUnit)}`,
     `Thời lượng: ${recorded(set.durationSeconds, ' giây')}`,
-    `Quãng đường: ${set.distanceValue === null ? 'Chưa ghi' : measurementText(set.distanceValue, set.distanceUnitId, set.distanceUnit)}`,
+    `Quãng đường: ${set.distanceValue == null ? 'Chưa ghi' : measurementText(set.distanceValue, set.distanceUnitId, set.distanceUnit)}`,
     `RPE: ${recorded(set.rpe)}`,
     `RIR: ${recorded(set.rir)}`,
     `Nhịp thực hiện: ${recorded(set.tempo)}`,
@@ -348,12 +349,15 @@ function SetResult({ set, compact }: { set: WorkoutSetExecution; compact?: boole
   ];
   return (
     compact ? <View testID={`workout-set-${set.clientSetId}`} style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: theme.border, gap: 4 }}>
-      <Text style={[styles.label, {color: theme.textPrimary}]}>Hiệp {set.setNumber} · {workoutSetTypeLabels[set.setType]} · {workoutSetStatusLabels[set.completionStatus]}</Text>
+      <Pressable disabled={!set.completedAt} accessibilityRole={set.completedAt ? 'button' : undefined}
+        accessibilityState={{ expanded: showTime }} onPress={() => setShowTime(value => !value)}>
+        <Text style={[styles.label, {color: theme.textPrimary}]}>Hiệp {set.setNumber} · {workoutSetTypeLabels[set.setType]} · {workoutSetStatusLabels[set.completionStatus]}{set.completedAt ? showTime ? ' ⌃' : ' ⌄' : ''}</Text>
       <Text style={[styles.body, {color: theme.textSecondary}]}>{rows.filter((_, index) => {
         const value = [set.repetitions, set.loadValue, set.durationSeconds, set.distanceValue, set.rpe, set.rir, set.tempo, set.restAfterSeconds, set.note][index];
         return value != null && value !== '';
       }).join('  ·  ')}</Text>
-      {set.completedAt ? <Text style={{color: theme.textSecondary}}>{formatInstantVietnam(set.completedAt)}</Text> : null}
+      {showTime && set.completedAt ? <Text style={[styles.body, {color: theme.textSecondary}]}>Hoàn thành lúc {formatInstantVietnam(set.completedAt)}</Text> : null}
+      </Pressable>
     </View> :
     <View testID={`workout-set-${set.clientSetId}`} style={[local.setCard, { borderColor: theme.border, backgroundColor: theme.surfaceSubtle }]}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>

@@ -380,6 +380,7 @@ public class AppointmentService implements com.fitnesscoaching.platform.modules.
         String hash = hash("REQUEST_CREATE", command.studentId(), command.plannedWorkoutId(), command.interval());
         CommandResult replay = receipt(command.actorId(), command.commandKey(), "REQUEST_CREATE", hash);
         if (replay != null) return replay.asReplay();
+        if (!interval.startAt().isAfter(databaseNow())) throw new AppointmentFailure("APPOINTMENT_START_PASSED", 409);
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO fitness.appointment_requests_v2

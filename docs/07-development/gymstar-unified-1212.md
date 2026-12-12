@@ -56,3 +56,19 @@ HTTP thực tế với 26 quan hệ thử tìm thấy người ở trang hai nga
 - Tên người nhận đi cùng form và bước xác nhận lịch hẹn. Chọn học viên trong sheet. Nhật ký tự tải theo ngày và múi giờ của mục tiêu nếu có. Danh mục loại mục tiêu trên bản sao QA đang trống, nên không thể tạo đề xuất. Migration V16 tạo bảng, không cung cấp dữ liệu danh mục. Không tự thêm loại.
 - Tài khoản HLV có thể chỉnh sửa thông tin nghề nghiệp khi chưa có hồ sơ học viên. Để sau có hiệu lực trong phiên của tài khoản. Màn trạng thái tách xác minh, quyền và nhận học viên.
 - QA đọc trên bản sao xác nhận 5 học viên đang hoạt động có 71 buổi, 426 hiệp và chưa có số đo. Không tác động quan hệ hay gửi yêu cầu cho tài khoản demo. Chưa nghiệm thu các màn đăng nhập trên Browser và Expo Go thật. Lối vào quản lý học viên còn lại trên Cá nhân hóa thuộc Dev A.
+
+## V5.1 · Danh mục dinh dưỡng và kiểm tra lịch hẹn
+
+### Khởi tạo và dữ liệu
+
+V16 tạo bảng loại mục tiêu. Sáu mã chuẩn chỉ có trong dev_seed.sql, trong khi các fixture kiểm thử từng tự thêm GENERAL_HEALTH. DB QA khởi tạo bằng Flyway đến V91 có 0 loại, 4 chất dinh dưỡng. Cả hai vai trò đọc được API với cùng số lượng. Năm quan hệ đang hoạt động đều có quyền đề xuất.
+
+V92 bổ sung mã thiếu từ danh mục chuẩn, không đổi ID, tên tùy chỉnh hay trạng thái tắt. Không chạy lại dev_seed.sql. Trong QA, chạy riêng SQL của V92 hai lần thêm lần lượt 6 và 0 hàng, sau đó để Flyway quản lý phiên bản khi khởi động backend. GET /api/v1/nutrition/strategy/goal-types trả 6 loại cho cả hai tài khoản. Client dịch nhãn gốc theo mã và tên, giữ nguyên lựa chọn và đơn vị do API trả.
+
+### Kiểm tra hồi quy
+
+- NutritionStrategyIntegrationTest dùng PostgreSQL tạm, không cần seed loại mục tiêu. Kiểm tra dữ liệu khi tạo mới, giữ tên và trạng thái khi chạy lại, đề xuất, gửi lại, chấp nhận, từ chối và thu hồi quyền. Đề xuất chờ không thay đổi mục tiêu đã áp dụng.
+- AppointmentHttpIntegrationTest dùng cặp tài khoản riêng trong Testcontainers. Kiểm tra giờ quá khứ, giờ Việt Nam, gửi lại, xác nhận, đổi, hủy và đọc lại từ hai phía. Chặn thời gian đã qua sau khi kiểm tra yêu cầu gửi lại và trước khi ghi yêu cầu mới.
+- API QA đọc lần lượt 5 học viên, xác minh mỗi trang đúng người và không trùng. Số buổi lần lượt theo thứ tự giảm dần là 35 (20 + 15), 12, 10, 8, 6. Chi tiết mẫu có 2 bài và 6 hiệp. Không dùng tài khoản này để ghi mục tiêu hoặc lịch hẹn thử.
+- Kiểm tra UI với marker `gymstar-unified-20261212-v5.1` ở 360×780, 390×844, 430×932, 360×540, 360×400 và desktop. Đối chiếu Trang chủ, hồ sơ, lịch sử, số đo, mục tiêu, chia sẻ, lịch hẹn và chat. Đăng nhập từng tab sau khi nạp lại trang. Chỉ ghi PASS khi đã thao tác trên đúng bundle. Kết quả thực tế cập nhật trong PR #226.
+- Kiểm tra bàn phím, safe area và thước cân trên thiết bị Expo Go riêng. Build bundle không xác nhận hành vi cảm ứng.

@@ -321,6 +321,32 @@ class AppointmentHttpIntegrationTest {
                 });
     }
 
+    @Test void trainerInvitationSurvivesRetryRescheduleAndCancellationForBothParticipants() {
+        Fixture f = fixture();
+        LocalDate past = futureDate().minusDays(30);
+        assertThatThrownBy(() -> appointments.request(new RequestCommand(f.trainer(), f.student(), null,
+                new LocalInterval(past.atTime(9, 0), past.atTime(10, 0), "Asia/Ho_Chi_Minh", "+07:00", "+07:00"),
+                UUID.randomUUID()))).isInstanceOf(AppointmentFailure.class);
+        var invite = new RequestCommand(f.trainer(), f.student(), null,
+                new LocalInterval(futureDate().atTime(9, 0), futureDate().atTime(10, 0),
+                        "Asia/Ho_Chi_Minh", "+07:00", "+07:00"), UUID.randomUUID());
+        var request = appointments.request(invite).request();
+        assertThat(appointments.request(invite).request().requestId()).isEqualTo(request.requestId());
+        var first = appointments.decide(new DecisionCommand(f.student(), request.requestId(),
+                "ACCEPT", 0, UUID.randomUUID())).appointment();
+        assertThat(first.startAt()).isEqualTo(futureDate().atTime(2, 0).toInstant(ZoneOffset.UTC));
+        var move = appointments.requestReschedule(new AppointmentService.RescheduleCommand(
+                f.trainer(), first.appointmentId(), first.version(), interval(13, 14), "QA", UUID.randomUUID()));
+        var next = appointments.decideReschedule(new AppointmentService.RescheduleDecisionCommand(
+                f.student(), move.request().requestId(), "ACCEPT", 0, first.version(), UUID.randomUUID())).appointment();
+        assertThat(next.startAt()).isAfter(first.startAt());
+        appointments.cancel(new AppointmentService.CancelCommand(f.trainer(), next.appointmentId(),
+                next.version(), "QA", UUID.randomUUID()));
+        for (UUID actor : java.util.List.of(f.student(), f.trainer())) {
+            assertThat(appointments.appointmentDetail(actor, first.appointmentId()).status()).isEqualTo("CANCELLED");
+        }
+    }
+
     private LocalInterval interval(int start, int end) {
         LocalDate day = futureDate();
         return new LocalInterval(day.atTime(start, 0), day.atTime(end, 0), "Etc/UTC", "+00:00", "+00:00");

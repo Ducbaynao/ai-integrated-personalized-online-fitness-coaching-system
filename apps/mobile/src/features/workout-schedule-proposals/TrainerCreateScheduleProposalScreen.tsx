@@ -112,7 +112,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
       if (!isInSessionWeek(anchor, session.weekNumber, entry.localStart)) return `Ngày bắt đầu của ${session.name} phải nằm trong tuần ${session.weekNumber} tính từ thứ Hai đã chọn.`;
       const starts = validProposalOffsets(timezone, entry.localStart);
       const ends = validProposalOffsets(timezone, entry.localEnd);
-      if (!starts.length || !ends.length) return `Giờ của ${session.name} không tồn tại trong múi giờ đã chọn hoặc chưa đúng định dạng YYYY-MM-DDTHH:mm.`;
+      if (!starts.length || !ends.length) return `Giờ của ${session.name} không hợp lệ. Hãy chọn lại ngày và giờ.`;
       const start = starts.find((choice) => choice.offset === entry.startOffset);
       const end = ends.find((choice) => choice.offset === entry.endOffset);
       if (!start || !end) return `Chọn tường minh UTC offset hợp lệ cho cả bắt đầu và kết thúc của ${session.name}.`;

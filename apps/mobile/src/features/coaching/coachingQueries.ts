@@ -82,7 +82,11 @@ export const useRelationshipDetail = (id: string, requireFreshRead = false) => u
   refetchOnMount: requireFreshRead ? 'always' : undefined,
 });
 export const useRelationshipHistory = (id: string) => useInfiniteQuery(relationshipHistoryOptions(id));
-export const useSharingSummary = (id: string) => useQuery(sharingSummaryOptions(id));
+export const useSharingSummary = (id: string, watch = false) => useQuery({
+  ...sharingSummaryOptions(id),
+  refetchInterval: watch ? 10_000 : false,
+  refetchOnMount: watch ? 'always' : undefined,
+});
 
 export function myCoachingQrOptions(userId: string | undefined, role: CoachingQrRole, shouldContinue?: () => boolean) {
   return queryOptions({

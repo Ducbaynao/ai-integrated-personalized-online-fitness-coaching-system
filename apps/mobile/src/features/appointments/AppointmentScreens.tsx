@@ -29,8 +29,9 @@ const root = (actor: string, role: string) => ['appointments', actor, role];
 const isConcealed = (error: unknown) => error instanceof ApiError && [403, 404].includes(error.status);
 const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
 const message = (error: unknown) => isConcealed(error) ? 'Bạn không còn quyền xem dữ liệu này.'
+  : error instanceof ApiError && error.errorResponse?.errorCode === 'APPOINTMENT_START_PASSED' ? 'Giờ hẹn đã qua. Hãy chọn giờ khác.'
   : isConflict(error) ? 'Dữ liệu đã thay đổi. Hãy xem lại trước khi quyết định.'
-    : 'Không thể kết nối. Hãy thử lại; lệnh cũ vẫn được giữ nguyên nếu chưa biết kết quả.';
+    : 'Không thể kết nối. Vui lòng thử lại.';
 const label = (status: string) => ({ PENDING: 'Chờ quyết định', ACCEPTED: 'Đã chấp nhận', REJECTED: 'Đã từ chối',
   CONFIRMED: 'Đã xác nhận', CANCELLED: 'Đã hủy', COMPLETED: 'Đã hoàn tất', ABSENT: 'Vắng mặt', RESCHEDULED: 'Đã đổi lịch' })[status] ?? 'Chưa xác định';
 const localText = (interval: { localStart: string | null; localEnd: string | null; timezone: string;
@@ -209,9 +210,10 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
   const participants = useParticipants(actor, coaching);
   const recipient = coaching && !participants.isError ? participants.data?.find(row =>
     row.status === 'ACTIVE' && row.trainerId === actor && row.studentId === studentId && row.counterparty.userId === studentId) : undefined;
-  const valid = (!coaching || !!recipient) && !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
+  const valid = (!appointmentId || (!!source.data && !source.isError)) && (!coaching || !!recipient) && !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
   const reset = () => { setPreview(false); setPending(null); setStale(false); };
-  const create = useMutation({ mutationFn: (body: AppointmentInterval & { commandKey: string; expectedAppointmentVersion?: number }) =>
+  const submitting = useRef(false);
+  const create = useMutation({ onSettled: () => { submitting.current = false; }, mutationFn: (body: AppointmentInterval & { commandKey: string; expectedAppointmentVersion?: number }) =>
     appointmentId ? appointmentApi.reschedule(appointmentId, { ...body, expectedAppointmentVersion: body.expectedAppointmentVersion! })
       : appointmentApi.create(studentId, body),
     onSuccess: async result => { setPending(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); router.replace(`/appointments/requests/${result.request.requestId}` as never); },
@@ -220,10 +222,11 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
       else if (isConcealed(error)) { setPending(null); setPreview(false); cache.removeQueries({ queryKey: ['appointments', actor] }); }
     },
   });
-  const submit = () => { if (!preview || !valid || create.isPending || stale) return;
+  const submit = () => { if (submitting.current || !preview || !valid || create.isPending || stale || start.instant <= Date.now()) return;
     if (appointmentId && !source.data) return;
     const body = pending ?? { localStart, localEnd, timezone, startUtcOffset: start.offset, endUtcOffset: end.offset,
       expectedAppointmentVersion: source.data?.version, commandKey: createCommandKey() };
+    submitting.current = true;
     setPending(body); create.mutate(body);
   };
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-create" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
@@ -234,7 +237,7 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
     </View> : coaching ? <CoachingState busy={participants.isPending} title={participants.isPending ? 'Đang tải học viên' : 'Chưa xác nhận được học viên'} message="" onRetry={() => participants.refetch()} /> : null}
     {appointmentId && source.isPending ? <CoachingState busy title="Đang tải lịch hẹn hiện tại" message="Vui lòng chờ." /> : null}
     {appointmentId && source.isError ? <CoachingState title="Không thể tải lịch hiện tại" message={message(source.error)} onRetry={() => source.refetch()} /> : null}
-    {source.data ? <CoachingCard><Text style={[styles.body, { color: theme.textPrimary }]}>Lịch hiện tại: {localText(source.data)}</Text></CoachingCard> : null}
+    {source.data && !source.isError ? <CoachingCard><Text style={[styles.body, { color: theme.textPrimary }]}>Lịch hiện tại: {localText(source.data)}</Text></CoachingCard> : null}
 
     <TimezoneContextPicker
       testIDPrefix="appointment-timezone"
@@ -289,7 +292,7 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận trước khi gửi</Text>
       {recipient ? <Text style={[styles.label, {color: theme.primary}]}>{recipient.counterparty.displayName}</Text> : null}
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText({ localStart, localEnd, timezone, startUtcOffset: start?.offset ?? null, endUtcOffset: end?.offset ?? null })}</Text>
-      <CoachingButton label={pending && create.isError ? 'Thử lại cùng lệnh' : 'Gửi yêu cầu'} busy={create.isPending} disabled={!valid || create.isPending || stale || (!!appointmentId && !source.data)} onPress={submit} />
+      <CoachingButton label={pending && create.isError ? 'Thử gửi lại' : 'Gửi yêu cầu'} busy={create.isPending} disabled={!valid || create.isPending || stale || (!!appointmentId && !source.data)} onPress={submit} />
       <CoachingButton label="Sửa yêu cầu" secondary onPress={reset} />
     </CoachingCard>}
     {create.isError ? <CoachingState title="Chưa gửi được" message={message(create.error)} /> : null}
@@ -413,7 +416,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
       {item.plannedWorkoutId ? (
         <View style={{ gap: spacing.xs, marginVertical: spacing.sm }}>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Lịch hẹn này có liên kết với một buổi tập theo lịch ({item.plannedWorkoutId}). Sau khi đổi lịch hẹn thành công, cần tạo và xem xét đề xuất dời lịch AI (F05) mới cho buổi tập.
+            Đổi lịch hẹn không tự dời buổi tập. Hãy xem lại lịch tập và đề xuất giờ mới nếu cần.
           </Text>
           {item.trainerId === actor ? (
             <CoachingButton
@@ -443,7 +446,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
         {!confirmCancel ? <CoachingButton label="Hủy lịch hẹn" danger onPress={() => setConfirmCancel(true)} /> : <View>
           <Text style={[styles.body, { color: theme.textPrimary }]}>Hủy lịch hẹn không tự hủy lịch tập liên kết; máy chủ sẽ chặn nếu buổi tập cần huấn luyện viên còn phụ thuộc.</Text>
           <TextInput accessibilityLabel="Lý do hủy lịch hẹn" value={reason} onChangeText={value => { setReason(value); pending.current = null; }} multiline maxLength={1000} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-          <CoachingButton label={cancel.isError ? 'Thử lại cùng lệnh' : 'Xác nhận hủy'} danger busy={cancel.isPending} disabled={cancel.isPending || !reason.trim()} onPress={submitCancel} />
+          <CoachingButton label={cancel.isError ? 'Thử gửi lại' : 'Xác nhận hủy'} danger busy={cancel.isPending} disabled={cancel.isPending || !reason.trim()} onPress={submitCancel} />
           <CoachingButton label="Giữ lịch hẹn" secondary onPress={() => { pending.current = null; setConfirmCancel(false); }} />
         </View>}
       </> : null}

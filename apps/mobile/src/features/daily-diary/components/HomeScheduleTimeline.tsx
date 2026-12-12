@@ -63,13 +63,12 @@ export function HomeScheduleTimeline({ meetings = [], onMeeting, occurrences, pl
   const today = current.format('YYYY-MM-DD');
   const pos = date < today ? height : date > today ? start : timelineClockPosition(current.hours() * 60 + current.minutes() + current.seconds() / 60, anchors, height);
   return <View testID="home-schedule-timeline" style={styles.agenda}>
-    <View style={styles.heading}><Text accessibilityRole="header" style={styles.headingText}>Lịch ăn & tập</Text></View>
+    <View style={styles.heading}><Text accessibilityRole="header" style={styles.headingText}>{enabled ? 'Lịch ăn & tập' : 'Lịch hẹn'}</Text></View>
     <View style={styles.content}>
-      {!enabled && !meetings.length ? <Text style={styles.empty}>Chưa có hồ sơ học viên để xem lịch cá nhân. Quyền huấn luyện vẫn được giữ theo tài khoản.</Text>
-        : loading ? <View style={styles.empty}><ActivityIndicator accessibilityLabel="Đang tải lịch dự kiến" color={colors.brand[600]} /></View>
+      {loading ? <View style={styles.empty}><ActivityIndicator accessibilityLabel="Đang tải lịch dự kiến" color={colors.brand[600]} /></View>
           : error ? <View style={styles.empty}><Text accessibilityRole="alert" style={styles.note}>Không thể tải lịch dự kiến.</Text><Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.link}>Thử lại</Text></Pressable></View>
             : <>
-              {agenda.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Chưa có lịch ăn & tập</Text></View> :
+              {agenda.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>{enabled ? 'Chưa có lịch ăn & tập' : 'Chưa có lịch hẹn'}</Text></View> :
                 <View onLayout={e => setHeight(e.nativeEvent.layout.height)}>
                   {trackReady ? <View testID="home-time-track" pointerEvents="none" style={[styles.track, { top: start, height: Math.max(0, height - start) }]}><View style={[styles.fill, { height: Math.max(0, pos - start) }]} /></View> : null}
                   {agenda.map(row => {

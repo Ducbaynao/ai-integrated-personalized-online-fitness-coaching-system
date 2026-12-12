@@ -92,7 +92,8 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     expect((useSevenDayWeight as jest.Mock).mock.calls.at(-1)[3]).toBe(false);
     expect((useSevenDayEnergy as jest.Mock).mock.calls.at(-1)[3]).toBe(false);
     expect((useDiaryMonthSchedule as jest.Mock).mock.calls.every(c => c[4] === false)).toBe(true);
-    expect(text(tree)).toContain('Chưa có hồ sơ học viên để xem lịch cá nhân');
+    expect(text(tree)).not.toContain('Chưa có hồ sơ học viên');
+    expect(text(tree)).toContain('Chưa có lịch hẹn');
     act(() => tree.unmount());
     act(() => { tree = renderer.create(<StudentBottomNav activeTab="home" />); });
     expect(STUDENT_NAV_ITEMS.map(i => i.key)).toEqual(['home', 'personalize', 'chatbot', 'messages', 'profile']);

@@ -50,6 +50,7 @@ function formatLockedJournalTitle(code: string, displayName?: string): string {
 
 export function MeasurementsScreen(props: MeasurementsScreenProps) {
   const binding = getAuthSessionBinding();
+  if (props.relationshipId && !props.studentId) return <Text>Không xác định được học viên.</Text>;
   return (
     <MeasurementHistory
       key={`${props.studentId ?? 'self'}:${props.readOnly}:${props.initialMetricCode ?? 'all'}:${props.metricLocked ? 'locked' : 'free'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
@@ -61,7 +62,8 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
 function MeasurementHistory({ studentId, studentName, relationshipId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
   const normalizedInitialCode = initialMetricCode?.trim() || null;
   const isLockedMetricMode = Boolean(metricLocked && normalizedInitialCode);
-  const effectiveReadOnly = readOnly || isLockedMetricMode;
+  const viewingStudent = Boolean(relationshipId || (studentId && readOnly));
+  const effectiveReadOnly = !!relationshipId || readOnly || isLockedMetricMode;
   const router = useRouter();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -120,7 +122,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           return;
         }
         if (page > 0) { setMoreError(true); return; }
-        setErrorMessage(err?.status === 403 ? 'Bạn chưa có quyền xem số đo này.' : 'Không thể tải dữ liệu số đo. Vui lòng thử lại.');
+        setErrorMessage('Không thể tải dữ liệu số đo. Vui lòng thử lại.');
       })
       .finally(() => {
         if (!current()) return;
@@ -358,9 +360,9 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
       ) : measurements.length === 0 ? (
         <View testID="measurements-empty" style={styles.centerContainer}>
           <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>
-            {isLockedMetricMode ? 'Chưa có nhật ký số đo này' : 'Chưa có dữ liệu số đo'}
+            {isLockedMetricMode ? 'Chưa có nhật ký số đo này' : viewingStudent ? 'Học viên chưa cập nhật số đo.' : 'Chưa có dữ liệu số đo'}
           </Text>
-          {!isLockedMetricMode ? (
+          {!isLockedMetricMode && !viewingStudent ? (
             <Text style={[styles.centerText, { color: themeColors.textSecondary }]}>
               Hãy ghi nhận số đo đầu tiên để theo dõi tiến độ cơ thể của bạn.
             </Text>
