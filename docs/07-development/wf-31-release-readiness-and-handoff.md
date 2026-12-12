@@ -1,6 +1,8 @@
 # WF-31: Rà soát Toàn Roadmap, Release Gates, Cost Control & Bàn giao Cuối
 
-**Ngày cập nhật:** 09/12/2026 (UTC+7)  
+**Đối chiếu ngày 12/12/2026.** [Tiến độ hiện hành](agent-workflow-extension-progress.md) và [AT-31](agent-workflow-extension-acceptance.md) thay thế thông tin chờ Apply, kho riêng và chưa UAT trong bản rà soát ngày 09/12 bên dưới. Đã có kho chung, chọn ngày bắt đầu, thay toàn bộ lịch dự kiến cá nhân trong khoảng xác nhận và [kiểm chứng lưu trên Backend dev V93](../../reports/planner-save-20261212/execution-result.md). Chủ dự án xác nhận luồng giáo án hoạt động. Còn đánh giá model, kiểm thử thiết bị theo từng ca, đo chi phí và kiểm chứng rollback.
+
+**Bản rà soát gốc ngày 09/12/2026 (UTC+7)**
 **Trạng thái `WF-31`:** `IN_PROGRESS` (đã hoàn tất rà soát kỹ thuật, phân loại roadmap, rà quyền/ranh giới domain, runbook vận hành, phương án kiểm soát chi phí và gói quyết định `WF-27b`; **không** đóng `DONE` toàn bộ khi các release gate live/UAT/sản phẩm vẫn đang mở).
 
 > [!IMPORTANT]

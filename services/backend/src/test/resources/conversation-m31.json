@@ -1,0 +1,293 @@
+[
+  {
+    "group": 1,
+    "turns": [
+      "Chuyển buổi đầu sang 19h",
+      "Chuyển nó sang 20h15"
+    ],
+    "expected": "20:15"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Dời buổi thứ hai sang 8h",
+      "Thôi chuyển nó sang 9h đi"
+    ],
+    "expected": "09:00"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Đổi Rice ngày 3 thành gà",
+      "Thêm 50g nữa"
+    ],
+    "expected": "150"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Đổi Rice ngày 1 thành cá",
+      "Thêm 20g nữa"
+    ],
+    "expected": "120"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Chuyển buổi đầu sang 17h",
+      "Hoàn tác thao tác vừa rồi"
+    ],
+    "expected": "undo"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Chuyển buổi thứ hai sang 16h",
+      "Đổi lại như cũ"
+    ],
+    "expected": "undo"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Đổi Rice ngày 2 thành bơ",
+      "Giữ lại món cũ đi"
+    ],
+    "expected": "undo"
+  },
+  {
+    "group": 1,
+    "turns": [
+      "Chuyển buổi đầu sang 17h",
+      "Giảm bài đó xuống 2 hiệp"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thêm Row vào cuối buổi thứ hai"
+    ],
+    "expected": "Row"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thêm Row vào buổi đầu"
+    ],
+    "expected": "Row"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thay Goblet Squat ở buổi đầu bằng Row"
+    ],
+    "expected": "Row"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thay Goblet Squat ở buổi thứ hai bằng Row"
+    ],
+    "expected": "Row"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thêm một bài bất kỳ vào buổi đầu"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thêm Bench Press vào buổi thứ ba"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thay Goblet Squat bằng Row"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 2,
+    "turns": [
+      "Thêm Row vào buổi thứ hai",
+      "Bỏ bài cuối cùng"
+    ],
+    "expected": "removed"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Thêm 80g táo vào bữa sáng ngày thứ ba"
+    ],
+    "expected": "táo"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Thêm 120g đậu vào bữa sáng ngày 2"
+    ],
+    "expected": "đậu"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Thêm 25g hạt vào bữa sáng ngày 1",
+      "Bỏ hạt khỏi bữa sáng ngày 1"
+    ],
+    "expected": "removed"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Thêm 50g cá vào bữa sáng ngày 3",
+      "Xóa món cuối cùng trong bữa sáng ngày 3"
+    ],
+    "expected": "removed"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Đổi Rice ngày thứ hai thành trứng"
+    ],
+    "expected": "trứng"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Thay Rice ngày thứ ba bằng bí đỏ"
+    ],
+    "expected": "bí đỏ"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Đổi bữa sáng ngày 1 thành 40g bánh mì và 60g trứng"
+    ],
+    "expected": "trứng"
+  },
+  {
+    "group": 3,
+    "turns": [
+      "Bỏ Rice khỏi bữa sáng ngày 3"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Chuyển buổi đầu sang ngày 5"
+    ],
+    "expected": "move5"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Dời buổi thứ hai sang ngày thứ sáu"
+    ],
+    "expected": "move6"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Chuyển buổi thứ ba sang ngày 7"
+    ],
+    "expected": "move7"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Chuyển buổi đầu sang ngày 2"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Chuyển buổi đầu sang ngày 9"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 4,
+    "turns": [
+      "Chuyển buổi thứ hai sang ngày 4 lúc 17h"
+    ],
+    "expected": "17:00"
+  },
+  {
+    "group": 5,
+    "turns": [
+      "Đừng chuyển buổi đầu sang 10h"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 5,
+    "turns": [
+      "Không thêm Row vào buổi thứ hai"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 5,
+    "turns": [
+      "Tôi không muốn bỏ bữa sáng ngày 3"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 5,
+    "turns": [
+      "Không xóa Rice khỏi bữa sáng ngày 1"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 5,
+    "turns": [
+      "Không phải buổi đầu, chuyển buổi thứ hai sang 16h"
+    ],
+    "expected": "16:00"
+  },
+  {
+    "group": 6,
+    "turns": [
+      "Đổi bữa sáng sang 8h"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 6,
+    "turns": [
+      "Thay Rice bằng cá"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 6,
+    "turns": [
+      "Chuyển buổi đầu sang 12h45"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 6,
+    "turns": [
+      "Thêm 50g nữa"
+    ],
+    "expected": "?"
+  },
+  {
+    "group": 6,
+    "turns": [
+      "Chuyển nó sang 10h"
+    ],
+    "expected": "?"
+  }
+]

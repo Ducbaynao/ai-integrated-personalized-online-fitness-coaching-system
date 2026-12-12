@@ -70,6 +70,22 @@ def _valid_days_payload(num_days: int = 7) -> list[dict]:
     ]
 
 
+def test_combined_period_includes_meals_even_on_rest_days():
+    for length in (7, 28):
+        req = NutritionMealPlanProposeRequest(
+            requestedPeriod=NutritionRequestedPeriodInput(
+                startDate="2026-12-01", endExclusive=f"2026-12-{length+1:02d}",
+                inclusiveEndDate=f"2026-12-{length:02d}", totalDays=length,
+            ),
+            modelContext={"coachingMode": "SELF_DIRECTED", "restDays": ["2026-12-03"]},
+            foodCandidates=[],
+        )
+        result = SimulatedMealPlanProposer().propose(req)
+        assert len(result.days) == length
+        assert all(day.meals for day in result.days)
+        assert result.usage.providerAttempts == 0
+
+
 def test_simulated_meal_plan_covers_cross_month_31_days_and_requires_candidates():
     proposer = SimulatedMealPlanProposer()
     req = NutritionMealPlanProposeRequest(

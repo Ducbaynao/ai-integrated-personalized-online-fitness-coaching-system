@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,9 +27,17 @@ import java.util.UUID;
 public class NutritionMealPlanReferenceController {
 
     private final NutritionMealPlanReferencePort referencePort;
+    private final NutritionReferenceMealTimeService mealTimes;
 
-    public NutritionMealPlanReferenceController(NutritionMealPlanReferencePort referencePort) {
+    public NutritionMealPlanReferenceController(NutritionMealPlanReferencePort referencePort, NutritionReferenceMealTimeService mealTimes) {
         this.referencePort = referencePort;
+        this.mealTimes = mealTimes;
+    }
+
+    @PatchMapping("/{planId}/meal-times")
+    public MealPlanReferenceDetail editMealTimes(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID planId,
+            @RequestBody NutritionReferenceMealTimeService.Edit input) {
+        return mealTimes.edit(actor(jwt), planId, input);
     }
 
     @GetMapping
@@ -47,7 +57,13 @@ public class NutritionMealPlanReferenceController {
     // Keep this endpoint's intentional 404/401 out of the global generic 500 handler.
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> handleReferenceStatus(ResponseStatusException ex) {
-        String code = ex.getStatusCode().value() == 404 ? "NUTRITION_MEAL_PLAN_NOT_FOUND" : "UNAUTHORIZED";
+        String code = switch (ex.getStatusCode().value()) {
+            case 404 -> "NUTRITION_MEAL_PLAN_NOT_FOUND";
+            case 409 -> "NUTRITION_MEAL_PLAN_CONFLICT";
+            case 400 -> "NUTRITION_MEAL_PLAN_INVALID";
+            case 403 -> "FORBIDDEN";
+            default -> "UNAUTHORIZED";
+        };
         return ResponseEntity.status(ex.getStatusCode()).body(ErrorResponse.of(
                 code, ex.getReason(), Instant.now(), RequestIdHolder.get()));
     }

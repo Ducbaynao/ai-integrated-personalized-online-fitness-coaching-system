@@ -409,7 +409,7 @@ public class PlanDayPatchAcceptHandler implements WorkflowAcceptHandler {
                             str(exMap.get("loadGuidance")),
                             parseOptionalRestSeconds(exMap.get("restSeconds")),
                             str(exMap.get("notes")),
-                            parseOptionalParameterSources(exMap.get("parameterSources"))
+                            parseOptionalParameterSources(exMap.get("parameterSources")), exMap.get("sessionId") instanceof String session ? session : null
                     ));
                 }
             }

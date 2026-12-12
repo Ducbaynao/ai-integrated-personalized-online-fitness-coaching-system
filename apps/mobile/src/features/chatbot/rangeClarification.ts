@@ -2,6 +2,13 @@ import type { WorkflowDraftView } from '@/types/aiAgent';
 
 export function rangeCommandError(code?: string): string | null {
   switch (code) {
+    case 'WF_GENERATOR_OUTPUT_INVALID':
+      return 'Giáo án chưa đủ dữ liệu hợp lệ. Hãy thử lại.';
+    case 'WF_BUDGET_EXCEEDED':
+    case 'WF_PROVIDER_TIMEOUT':
+      return 'Đã hết thời gian tạo giáo án. Hãy thử lại.';
+    case 'WF_PROVIDER_ERROR':
+      return 'Dịch vụ tạo giáo án đang bận. Hãy thử lại sau.';
     case 'WF22_MISSING_REQUIRED_EQUIPMENT':
     case 'WF22_MISSING_ALTERNATIVE_EQUIPMENT':
     case 'WF22_BODYWEIGHT_NOT_ALLOWED':

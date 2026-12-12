@@ -1,0 +1,12 @@
+{
+  "operation": "validate/info only; no migrate/repair",
+  "pendingOrInvalid": [
+    {
+      "version": "92",
+      "state": "PENDING"
+    }
+  ],
+  "validationErrors": [],
+  "validationSuccessful": true,
+  "exitCode": 0
+}

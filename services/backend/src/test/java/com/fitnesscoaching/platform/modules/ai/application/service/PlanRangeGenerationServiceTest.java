@@ -58,11 +58,13 @@ class PlanRangeGenerationServiceTest {
         return bf.getBeanProvider(clazz);
     }
 
-    private static WorkflowRangeContextEnvelope sampleEnvelope(ReadinessStatus readiness) {
+    private int length = 7;
+
+    private WorkflowRangeContextEnvelope sampleEnvelope(ReadinessStatus readiness) {
         Instant now = Instant.parse("2026-12-08T10:00:00Z");
         AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", LocalDate.of(2026, 12, 8), "MONDAY", now);
         AgentResolvedPeriod period = AgentResolvedPeriod.resolved(
-                LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 16), tc, "7 ngày", "EXPLICIT_DAYS");
+                LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 9).plusDays(length), tc, length+" ngày", "EXPLICIT_DAYS");
         return new WorkflowRangeContextEnvelope(
                 UUID.randomUUID(), "STUDENT", UUID.randomUUID(), null, "SELF_DIRECTED", null, true,
                 "PLAN_RANGE_CREATE", tc, period, readiness,
@@ -84,6 +86,31 @@ class PlanRangeGenerationServiceTest {
         );
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints={7,14,28})
+    void classifiesTransportErrorsAndRejectsWrongCoverage(int daysCount) {
+        length=daysCount;
+        assertThat(PlanGenerationGuard.providerFailure(new java.net.SocketTimeoutException())).isEqualTo("PROVIDER_TIMEOUT");
+        assertThat(PlanGenerationGuard.providerFailure(new org.springframework.web.client.HttpClientErrorException(
+                org.springframework.http.HttpStatus.TOO_MANY_REQUESTS))).isEqualTo("RATE_LIMITED");
+        var period=sampleEnvelope(ReadinessStatus.READY).requestedPeriod();
+        Map<String,Object> days=new java.util.LinkedHashMap<>();
+        period.startDate().datesUntil(period.endExclusive()).forEach(date->days.put(date.toString(),
+                Map.of("date",date.toString(),"meals",List.of(Map.of("items",List.of(Map.of("itemId","a")))))));
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isTrue();
+        String first=period.startDate().toString();
+        var original=days.remove(first);
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isFalse();
+        days.put(first,Map.of("date",first,"meals",List.of(Map.of("items",List.of()))));
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isFalse();
+        days.put(first,original);
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isTrue();
+        days.put(first,Map.of("date",first,"meals",List.of(Map.of("time","25:10","items",List.of(Map.of("itemId","a"))))));
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isFalse();
+        days.put(period.endExclusive().toString(),days.remove(first));
+        assertThat(PlanGenerationGuard.completeMeals(days,period)).isFalse();
+    }
+
     @Test
     void disabledFlagAndIncompleteContextNeverCallProvider() {
         ExerciseCatalogUseCase catalog = mock(ExerciseCatalogUseCase.class);
@@ -102,8 +129,10 @@ class PlanRangeGenerationServiceTest {
         assertThat(res2.providerAttempts()).isZero();
     }
 
-    @Test
-    void projectsCandidatesWithoutUuidsMaterializesCatalogAndRejectsInvalidOrForbiddenOutputs() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints={7,14,28})
+    void projectsCandidatesWithoutUuidsMaterializesCatalogAndRejectsInvalidOrForbiddenOutputs(int daysCount) throws Exception {
+        length=daysCount;
         UUID exId = UUID.randomUUID();
         UUID varId = UUID.randomUUID();
         ExerciseCatalogUseCase catalog = mock(ExerciseCatalogUseCase.class);
@@ -136,16 +165,32 @@ class PlanRangeGenerationServiceTest {
             calls.incrementAndGet();
             capturedRequestBody.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             Map<String, Object> resp;
-            if ("VALID".equals(mode.get())) {
+            if ("VALID".equals(mode.get()) || mode.get().startsWith("BAD_")) {
                 List<Map<String, Object>> days = new java.util.ArrayList<>();
-                for (int i = 0; i < 7; i++) {
+                for (int i = 0; i < length; i++) {
                     String iso = LocalDate.of(2026, 12, 9).plusDays(i).toString();
-                    boolean rest = i >= 3;
+                    boolean rest = i % 7 >= 3;
                     List<Map<String, Object>> exs = rest ? List.of() : List.of(
                             Map.of("sequenceNumber", 1, "candidateKey", "cand-1", "sets", 3, "kind", "REPS", "count", 10, "restSeconds", 60),
                             Map.of("sequenceNumber", 2, "customDisplayName", "Custom Band Pull", "sets", 3, "kind", "REPS", "count", 12, "restSeconds", 45)
                     );
                     days.add(Map.of("date", iso, "isRestDay", rest, "exercises", exs));
+                }
+                switch (mode.get()) {
+                    case "BAD_ORDER" -> java.util.Collections.swap(days,0,1);
+                    case "BAD_TIME" -> days.set(0,Map.of("date","2026-12-09","isRestDay",false,"exercises",List.of(
+                            Map.of("sequenceNumber",1,"candidateKey","cand-1","sets",3,"kind","REPS","count",10,
+                                    "restSeconds",60,"time","25:61"))));
+                    case "BAD_EMPTY" -> days.clear();
+                    case "BAD_COUNT" -> days.removeLast();
+                    case "BAD_DUPLICATE" -> days.set(1, days.getFirst());
+                    case "BAD_OUTSIDE" -> days.set(0, Map.of("date","2027-02-01"));
+                    case "BAD_DATE" -> days.set(0, Map.of());
+                    case "BAD_TRAINING" -> days.set(0, Map.of("date","2026-12-09"));
+                    case "BAD_REST" -> days.set(0, Map.of("date","2026-12-09","isRestDay",true,"exercises",List.of(1)));
+                    case "BAD_TYPE" -> days.set(0, Map.of("date","2026-12-09","exercises",List.of(1)));
+                    case "BAD_PARAMS" -> days.set(0, Map.of("date","2026-12-09","exercises",List.of(Map.of())));
+                    case "BAD_REF" -> days.set(0, Map.of("date","2026-12-09","exercises",List.of(Map.of("sets",1,"count",1))));
                 }
                 resp = Map.ofEntries(
                         Map.entry("status", "GENERATED"),
@@ -153,7 +198,7 @@ class PlanRangeGenerationServiceTest {
                         Map.entry("model", "sim-v1"),
                         Map.entry("promptVersion", "wf21-v1"),
                         Map.entry("days", days),
-                        Map.entry("summary", "7-day plan"),
+                        Map.entry("summary", length+"-day plan"),
                         Map.entry("reasoning", List.of("RPE 7")),
                         Map.entry("usedData", List.of("period")),
                         Map.entry("missingData", List.of()),
@@ -163,7 +208,7 @@ class PlanRangeGenerationServiceTest {
                 );
             } else if ("UNKNOWN_CANDIDATE".equals(mode.get())) {
                 List<Map<String, Object>> days = new java.util.ArrayList<>();
-                for (int i = 0; i < 7; i++) {
+                for (int i = 0; i < length; i++) {
                     String iso = LocalDate.of(2026, 12, 9).plusDays(i).toString();
                     days.add(Map.of("date", iso, "isRestDay", false, "exercises", List.of(
                             Map.of("sequenceNumber", 1, "candidateKey", "cand-999", "sets", 3, "kind", "REPS", "count", 10, "restSeconds", 60)
@@ -175,6 +220,9 @@ class PlanRangeGenerationServiceTest {
                 resp = Map.of("status", "GENERATED", "providerSource", "OPENAI", "accepted", true, "days", List.of(), "summary", "Forbidden",
                         "usage", Map.of("modelCalls", 1, "providerAttempts", 1, "retryCount", 0, "tokensComplete", true));
             }
+            if ("BAD_MISSING".equals(mode.get())) resp = Map.of("status","GENERATED");
+            if ("BAD_DAY".equals(mode.get())) resp = Map.of("status","GENERATED","days",java.util.Collections.nCopies(length,1));
+            if ("BAD_LIST".equals(mode.get())) resp = Map.of("status","GENERATED","days","invalid");
             byte[] bytes = new ObjectMapper().writeValueAsBytes(resp);
             ex.getResponseHeaders().add("Content-Type", "application/json");
             ex.sendResponseHeaders(200, bytes.length);
@@ -195,7 +243,7 @@ class PlanRangeGenerationServiceTest {
                     budget
             );
             assertThat(ok.status()).isEqualTo("GENERATED");
-            assertThat(ok.daysByIsoDate()).hasSize(7);
+            assertThat(ok.daysByIsoDate()).hasSize(length);
             assertThat(capturedRequestBody.get()).doesNotContain(exId.toString());
             assertThat(capturedRequestBody.get()).doesNotContain(varId.toString());
             assertThat(capturedRequestBody.get()).contains("cand-1");
@@ -213,6 +261,16 @@ class PlanRangeGenerationServiceTest {
             var badForbidden = service.generateAndValidate(sampleEnvelope(ReadinessStatus.READY), List.of(),
                     new WorkflowOperationBudget(5, 1, 8, 1, 10_000L, System.nanoTime()));
             assertThat(badForbidden.status()).isEqualTo("VALIDATION_FAILED");
+
+            for (String fault : List.of("MISSING","EMPTY","COUNT","DUPLICATE","OUTSIDE","DATE",
+                    "ORDER","TIME","TRAINING","REST","TYPE","PARAMS","REF","CUSTOM","DAY","LIST")) {
+                mode.set("BAD_" + fault);
+                var outcome = service.generateAndValidate(sampleEnvelope(ReadinessStatus.READY),
+                        fault.equals("CUSTOM") ? List.of() : List.of(new ImageExerciseConstraintInput(
+                                "Custom Band Pull", "CUSTOM", null, null, true)),
+                        new WorkflowOperationBudget(5, 1, 8, 1, 10_000L, System.nanoTime()));
+                assertThat(outcome.reasonCode()).as(fault).isEqualTo("WF_GENERATOR_OUTPUT_INVALID");
+            }
 
             // Low configured completion token cap (600) is sent verbatim without raising to 2500
             mode.set("VALID");
@@ -235,5 +293,37 @@ class PlanRangeGenerationServiceTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test void rowCandidatesMustBeUniqueAndFullyEnumerated() {
+        var catalog=mock(ExerciseCatalogUseCase.class);
+        var service=new PlanRangeGenerationService(providerOf(catalog),
+                new AiServiceProperties(true,"simulated","http://127.0.0.1:9","k",1000,1000),true);
+        var ctx=sampleEnvelope(ReadinessStatus.READY);
+        var first=UUID.randomUUID();
+        var second=UUID.randomUUID();
+        var type=new CatalogOption("STRENGTH","Strength");
+        java.util.function.Function<UUID,ExerciseCatalogItem> row=id->new ExerciseCatalogItem(
+                id,"row","Row",type,"Row","BEGINNER","PULL",false,List.of(),List.of(),List.of(),1,false);
+        java.util.function.Function<String,ExerciseVariation> variation=equipment->new ExerciseVariation(
+                UUID.randomUUID(),"row","Row",null,null,"BEGINNER",true,List.of(),
+                List.of(new ExerciseEquipment(equipment,equipment,"REQUIRED")),List.of());
+        java.util.function.BiFunction<UUID,List<ExerciseVariation>,ExerciseCatalogDetail> detail=(id,vars)->
+                new ExerciseCatalogDetail(id,"row","Row",type,"Row","Row","BEGINNER","PULL",false,vars,List.of(),List.of(),false);
+        var db=variation.apply("DUMBBELL");
+        when(catalog.getDetail(first)).thenReturn(detail.apply(first,List.of(db)));
+        when(catalog.getDetail(second)).thenReturn(detail.apply(second,List.of(variation.apply("KETTLEBELL"))));
+        var rows=List.of(row.apply(first),row.apply(second));
+        when(catalog.search(any())).thenReturn(new ExerciseCatalogPage(rows,0,15,2,1));
+        assertThat(service.editCandidate(ctx,"Row").catalogExerciseId()).isEqualTo(first);
+        when(catalog.getDetail(second)).thenReturn(detail.apply(second,List.of(variation.apply("DUMBBELL"))));
+        assertThat(service.editCandidate(ctx,"Row")).isNull();
+        when(catalog.search(any())).thenReturn(new ExerciseCatalogPage(rows.reversed(),0,15,2,1));
+        assertThat(service.editCandidate(ctx,"Row")).isNull();
+        when(catalog.search(any())).thenReturn(new ExerciseCatalogPage(List.of(rows.getFirst()),0,1,2,2));
+        assertThat(service.editCandidate(ctx,"Row")).isNull();
+        when(catalog.search(any())).thenReturn(new ExerciseCatalogPage(List.of(rows.getFirst()),0,1,1,1));
+        when(catalog.getDetail(first)).thenReturn(detail.apply(first,List.of(db,variation.apply("DUMBBELL"))));
+        assertThat(service.editCandidate(ctx,"Row")).isNull();
     }
 }

@@ -180,13 +180,13 @@ class AiNutritionMealPlanIntegrationTest {
         try {
             var conv = conversationService.createConversation(studentId, "STUDENT", studentId, "Empty catalog UAT");
             var turn = conversationService.sendTurn(studentId, conv.conversationId(),
-                    "Đề xuất thực đơn 3 ngày từ hôm nay. Tôi không có dị ứng.", null, "custom-meal-turn");
+                    "Đề xuất thực đơn 3 ngày từ hôm nay. Ăn trưa 12:45. Tôi không có dị ứng.", null, "custom-meal-turn");
             assertThat(turn.workflowDraftSummary()).isNotNull();
             UUID draftId = turn.workflowDraftSummary().draftId();
             var draft = draftService.getDraft(studentId, draftId, null);
             assertThat(draft.payload().get("validationStatus")).isEqualTo("UNVERIFIED");
             assertThat(draft.payload().get("totalsComplete")).isEqualTo(false);
-            assertThat(String.valueOf(draft.payload().get("days"))).contains("CUSTOM_REFERENCE");
+            assertThat(String.valueOf(draft.payload().get("days"))).contains("CUSTOM_REFERENCE", "suggestedTime=12:45", "timeStatus=SUGGESTED");
             assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.nutrition_meal_plans WHERE owner_id=?", Long.class, studentId)).isZero();
             var checked = workflowCommandService.clarifyDraft(studentId, draftId,
                     new ClarifyWorkflowDraftRequest(draft.revision(), "custom-meal-revalidate", "REVALIDATE_NUTRITION_MEAL_PLAN", Map.of()));
@@ -198,7 +198,7 @@ class AiNutritionMealPlanIntegrationTest {
             assertThat(row.get("totals_complete")).isEqualTo(false);
             assertThat(row.get("fully_validated")).isEqualTo(false);
             assertThat(row.get("validation_status")).isEqualTo("UNVERIFIED");
-            assertThat(String.valueOf(row.get("days"))).contains("CUSTOM_REFERENCE", "computedNutrients\": null");
+            assertThat(String.valueOf(row.get("days"))).contains("12:45", "SUGGESTED", "CUSTOM_REFERENCE", "computedNutrients\": null");
             assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.food_log_items f JOIN fitness.meals m ON m.id=f.meal_id WHERE m.student_id=?", Long.class, studentId)).isZero();
         } finally {
             for (UUID id : published) jdbcTemplate.update("UPDATE fitness.nutrition_catalog_foods SET status='PUBLISHED' WHERE id=?", id);

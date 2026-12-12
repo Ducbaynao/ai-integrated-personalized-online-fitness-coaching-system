@@ -1,0 +1,114 @@
+{
+  "actorTag": "424c1cb0",
+  "sourceId": "830e878e-2b4a-4c76-bcc1-ee2f0f671f61",
+  "startDate": "2027-02-28",
+  "endExclusive": "2027-03-03",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/nutrition/meal-plans/830e878e-2b4a-4c76-bcc1-ee2f0f671f61",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-02",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-03",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/nutrition/meal-plans/830e878e-2b4a-4c76-bcc1-ee2f0f671f61/meal-times",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/nutrition/meal-plans/830e878e-2b4a-4c76-bcc1-ee2f0f671f61",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/nutrition/meal-plans/830e878e-2b4a-4c76-bcc1-ee2f0f671f61/meal-times",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-02",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-03",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/active-selection",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "path": "/planner/nutrition/830e878e-2b4a-4c76-bcc1-ee2f0f671f61/apply",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-02",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-03",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "POST",
+      "path": "/planner/nutrition/830e878e-2b4a-4c76-bcc1-ee2f0f671f61/apply",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-02",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "method": "GET",
+      "path": "/planner/months/2027-03",
+      "status": 200,
+      "errorCode": null
+    }
+  ],
+  "deviceUat": "NOT RUN",
+  "status": "LIVE_TIME_READBACK_PASS",
+  "sourceVersionBefore": 1,
+  "sourceVersionAfter": 2,
+  "timesCompared": 12,
+  "sourceFactsUnchanged": true,
+  "sourceSaveDidNotApply": true,
+  "patchRetryNoExtraVersion": true,
+  "applyRetryNoExtraRevision": true,
+  "workoutLaneUnchanged": true,
+  "otherCalendarDaysUnchanged": true,
+  "protectedDomainsUnchanged": true,
+  "calendarVersions": {
+    "2027-02": 3,
+    "2027-03": 1
+  }
+}

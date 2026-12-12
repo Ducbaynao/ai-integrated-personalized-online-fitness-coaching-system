@@ -30,8 +30,29 @@ public interface MonthlyPlannerReadPort {
             String loadGuidance,
             Integer restSeconds,
             String notes,
-            Map<String, String> parameterSources
+            Map<String, String> parameterSources,
+            String sessionId
     ) {
+        public PlannerExerciseSnapshot(String id,
+            String name,
+            String sets,
+            String kind,
+            String count,
+            String load,
+            String time,
+            String source,
+            String itemId,
+            Integer order,
+            String catalogVariationId,
+            String variantLabel,
+            String loadUnit,
+            String loadGuidance,
+            Integer restSeconds,
+            String notes,
+            Map<String, String> parameterSources) {
+            this(id, name, sets, kind, count, load, time, source, itemId, order, catalogVariationId, variantLabel, loadUnit, loadGuidance, restSeconds, notes, parameterSources, null);
+        }
+
         public PlannerExerciseSnapshot(
                 String id,
                 String name,
@@ -62,8 +83,14 @@ public interface MonthlyPlannerReadPort {
             String title,
             String workoutTime,
             List<PlannerExerciseSnapshot> exercises,
-            List<PlannerMealSnapshot> meals
-    ) {}
+            List<PlannerMealSnapshot> meals,
+            Map<String,Object> nutritionDay
+    ) {
+        public PlannerDaySnapshot(String title, String workoutTime, List<PlannerExerciseSnapshot> exercises,
+                List<PlannerMealSnapshot> meals) {
+            this(title, workoutTime, exercises, meals, null);
+        }
+    }
 
     record PlannerTemplateSnapshot(
             UUID id,

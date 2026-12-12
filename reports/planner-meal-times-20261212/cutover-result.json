@@ -1,0 +1,12 @@
+{
+  "database": "digital_fitness",
+  "schema": "fitness",
+  "backup": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\services\\backend\\target\\meal-time-update-20261212\\digital_fitness-cutover-20261212-055036.dump",
+  "backupSha256": "5ee9c05209cb431c0e53cc93b17b2a5d28eee355488208a1035e9a437c1ede18",
+  "candidateSha256": "b260aa9ef31376d0f9abd1fed18d1523dd56a6b6cc31283ec9a7ca3c1f71fd25",
+  "previousPid": 23828,
+  "devMigrationAuthorized": true,
+  "candidatePid": 51320,
+  "flywayVersion": "93",
+  "status": "UP_V93"
+}

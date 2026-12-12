@@ -1,4 +1,4 @@
-import React, { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
 import {
   ActivityIndicator,
@@ -58,6 +58,9 @@ import {
   chatbotError,
   questionIssue,
   safeSourceUrl,
+  supersededPlanTurns,
+  currentDraft,
+  processingMessage,
   turnPresentation,
 } from '@/features/chatbot/chatbotPresentation';
 import { useDiaryScope } from './useDiaryScope';
@@ -242,14 +245,17 @@ function ChatbotContent() {
   const [workflowCapabilities, setWorkflowCapabilities] = useState<WorkflowCapabilitiesView | null>(null);
   const [draftsById, setDraftsById] = useState<Record<string, WorkflowDraftView>>({});
   const [settledDraftIds, setSettledDraftIds] = useState<Record<string, boolean>>({});
+  const [draftRetry, setDraftRetry] = useState(0);
   const fetchedDraftIdsRef = useRef<Set<string>>(new Set());
 
   const handleInlineDraftUpdated = useCallback((updated: WorkflowDraftView) => {
-    setDraftsById((prev) => ({ ...prev, [updated.draftId]: updated }));
+    if (!live()) return;
+    setDraftsById((prev) => (prev[updated.draftId]?.revision ?? 0) > updated.revision
+      ? prev : { ...prev, [updated.draftId]: updated });
     setState((current) => ({
       ...current,
       turns: current.turns.map((t) =>
-        t.turn?.workflowDraftSummary?.draftId === updated.draftId
+        t.turn?.workflowDraftSummary?.draftId === updated.draftId && t.turn.workflowDraftSummary.revision <= updated.revision
           ? {
               ...t,
               turn: {
@@ -265,42 +271,46 @@ function ChatbotContent() {
           : t,
       ),
     }));
-  }, [setState]);
+  }, [setState, live]);
 
+  const superseded = useMemo(() => supersededPlanTurns(state.turns.map(item => item.turn)), [state.turns]);
   useEffect(() => {
     if (typeof aiAgentApi.getWorkflowDraft !== 'function') return;
-    const toFetch: string[] = [];
+    const requestedKeys = fetchedDraftIdsRef.current;
+    const toFetch = new Map<string, string>();
     for (const item of state.turns) {
       const summary = item.turn?.workflowDraftSummary;
-      if (!summary) continue;
+      if (!summary || !item.turn || superseded.has(item.turn)) continue;
       const existing = draftsById[summary.draftId];
-      const stale = !existing || existing.revision !== summary.revision || existing.status !== summary.status;
-      if (stale && !fetchedDraftIdsRef.current.has(`${summary.draftId}:${summary.revision}:${summary.status}`)) {
-        fetchedDraftIdsRef.current.add(`${summary.draftId}:${summary.revision}:${summary.status}`);
-        toFetch.push(summary.draftId);
+      const stale = !currentDraft(existing, summary);
+      if (stale && !requestedKeys.has(`${summary.draftId}:${summary.revision}:${summary.status}`)) {
+        requestedKeys.add(`${summary.draftId}:${summary.revision}:${summary.status}`);
+        toFetch.set(summary.draftId, `${summary.draftId}:${summary.revision}:${summary.status}`);
       }
     }
-    if (toFetch.length === 0) return;
+    if (toFetch.size === 0) return;
     let active = true;
-    for (const id of toFetch) {
+    for (const [id, requestKey] of toFetch) {
       void aiAgentApi
         .getWorkflowDraft(id)
         .then((view) => {
           if (active && live()) {
-            setDraftsById((prev) => ({ ...prev, [id]: view }));
+            setDraftsById((prev) => (prev[id]?.revision ?? 0) > view.revision ? prev : { ...prev, [id]: view });
           }
         })
         .catch(() => undefined)
         .finally(() => {
+          toFetch.delete(id);
           if (active && live()) {
-            setSettledDraftIds((prev) => ({ ...prev, [id]: true }));
+            setSettledDraftIds((prev) => ({ ...prev, [requestKey]: true }));
           }
         });
     }
     return () => {
       active = false;
+      for (const key of toFetch.values()) requestedKeys.delete(key);
     };
-  }, [state.turns, draftsById, live]);
+  }, [state.turns, draftsById, live, superseded, draftRetry]);
 
   useEffect(() => {
     let active = true;
@@ -364,7 +374,12 @@ function ChatbotContent() {
     };
   }, []);
 
-  useFocusEffect(useCallback(() => () => stop(), [stop]));
+  useFocusEffect(useCallback(() => {
+    fetchedDraftIdsRef.current.clear();
+    setSettledDraftIds({});
+    setDraftsById({});
+    return () => stop();
+  }, [stop]));
   const releaseSwipeLock = tabShell?.releaseSwipeLock;
   useFocusEffect(useCallback(() => () => releaseSwipeLock?.('chatbot-input'), [releaseSwipeLock]));
 
@@ -1237,7 +1252,9 @@ function ChatbotContent() {
                   <View style={styles.assistant}>
                     <ActivityIndicator color={palette.primary} />
                     <Text accessibilityLiveRegion="polite" style={styles.note}>
-                      Đang chờ kết quả...
+                      {processingMessage(turn.question, state.turns.some(item =>
+                        item.turn?.workflowDraftSummary?.status === 'NEEDS_INPUT' ||
+                        item.turn?.workflowDraftSummary?.status === 'DRAFT_READY'))}
                     </Text>
                   </View>
                 ) : turn.error ? (
@@ -1271,27 +1288,45 @@ function ChatbotContent() {
                   </View>
                 ) : turn.turn ? (
                   (() => {
-                    const presentation = turnPresentation(turn.turn, turn.turn.workflowDraftSummary
-                      ? draftsById[turn.turn.workflowDraftSummary.draftId] : null);
+                    const summary = turn.turn.workflowDraftSummary;
+                    const view = summary && !superseded.has(turn.turn)
+                      ? currentDraft(draftsById[summary.draftId], summary) : null;
+                    const presentation = turnPresentation(turn.turn, view);
                     const citations = presentation.information ? (turn.turn.citations ?? []) : [];
                     return (
                       <View style={styles.assistant}>
-                        <Text style={styles.note}>{presentation.provenance}</Text>
-                        <Text style={styles.label}>{presentation.title}</Text>
+                        {presentation.title !== presentation.provenance ? (
+                          <Text style={styles.label}>{presentation.title}</Text>
+                        ) : null}
                         <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
                           {presentation.body}
                         </Text>
-                        {turn.turn?.workflowDraftSummary ? (() => {
+                        {turn.turn?.workflowDraftSummary && !superseded.has(turn.turn) ? (() => {
                           const wfDraft = turn.turn.workflowDraftSummary;
+                          const requestKey = `${wfDraft.draftId}:${wfDraft.revision}:${wfDraft.status}`;
+                          if (!waiting && !view && settledDraftIds[requestKey]) {
+                            return (
+                              <Pressable
+                                accessibilityRole="button"
+                                testID="retry-workflow-draft"
+                                onPress={() => {
+                                  fetchedDraftIdsRef.current.delete(requestKey);
+                                  setDraftRetry(value => value + 1);
+                                  setSettledDraftIds(prev => ({ ...prev, [requestKey]: false }));
+                                }}
+                              >
+                                <Text style={styles.message}>Chưa tải được đề xuất. Bấm để thử lại.</Text>
+                              </Pressable>
+                            );
+                          }
                           return (
                             <InlineWorkflowCard
-                              draft={draftsById[wfDraft.draftId] ?? null}
+                              key={wfDraft.draftId + ':' + wfDraft.revision}
+                              draft={waiting ? null : view}
                               summary={wfDraft}
                               capabilities={workflowCapabilities}
                               loadingDraft={
-                                typeof aiAgentApi.getWorkflowDraft === 'function' &&
-                                !draftsById[wfDraft.draftId] &&
-                                !settledDraftIds[wfDraft.draftId]
+                                waiting || (typeof aiAgentApi.getWorkflowDraft === 'function' && !view && !settledDraftIds[requestKey])
                               }
                               onDraftUpdated={handleInlineDraftUpdated}
                               onOpenDetails={(draftId, draftType) =>
@@ -1347,8 +1382,9 @@ function ChatbotContent() {
                     const presentation = answerPresentation(result);
                     return (
                       <View style={styles.assistant}>
-                        <Text style={styles.note}>{presentation.provenance}</Text>
-                        <Text style={styles.label}>{presentation.title}</Text>
+                        {presentation.title !== presentation.provenance ? (
+                          <Text style={styles.label}>{presentation.title}</Text>
+                        ) : null}
                         <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
                           {presentation.body}
                         </Text>
@@ -1875,7 +1911,7 @@ function ChatbotContent() {
           setState((current) => ({
             ...current,
             turns: current.turns.map((t) =>
-              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn.workflowDraftSummary.revision <= summary.revision
                 ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
                 : t,
             ),
@@ -1884,7 +1920,7 @@ function ChatbotContent() {
             void aiAgentApi
               .getWorkflowDraft(summary.draftId)
               .then((view) => {
-                if (live()) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+                if (live()) handleInlineDraftUpdated(view);
               })
               .catch(() => undefined);
           }
@@ -1901,7 +1937,7 @@ function ChatbotContent() {
           setState((current) => ({
             ...current,
             turns: current.turns.map((t) =>
-              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn.workflowDraftSummary.revision <= summary.revision
                 ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
                 : t,
             ),
@@ -1910,7 +1946,7 @@ function ChatbotContent() {
             void aiAgentApi
               .getWorkflowDraft(summary.draftId)
               .then((view) => {
-                if (live()) setDraftsById((prev) => ({ ...prev, [summary.draftId]: view }));
+                if (live()) handleInlineDraftUpdated(view);
               })
               .catch(() => undefined);
           }

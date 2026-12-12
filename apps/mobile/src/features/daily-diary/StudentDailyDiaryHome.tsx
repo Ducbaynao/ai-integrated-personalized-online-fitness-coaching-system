@@ -1,3 +1,4 @@
+import { usePlannerClock } from './usePlannerClock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,7 +20,7 @@ import { ReadOnlyScheduleCalendar } from './components/ReadOnlyScheduleCalendar'
 import { HomeMetricCards, HomeMetricDetail } from './components/HomeMetricCards';
 import { HomeScheduleTimeline } from './components/HomeScheduleTimeline';
 import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
-import { plannerCalendarBuckets, plannerDayOrEmpty } from './monthlyPlanner';
+import { plannerCalendarBuckets, plannerDayOrEmpty, plannerReplacesWorkouts } from './monthlyPlanner';
 
 export function homeDateLabel(day: string, today: string) {
   const label = day === today ? 'Hôm nay' : day === moment(today).subtract(1, 'day').format('YYYY-MM-DD') ? 'Hôm qua' : null;
@@ -33,7 +34,7 @@ export function StudentDailyDiaryHome() {
   // Sharing the shell never grants Student authority to a Trainer.
   const canReadOwnDiary = activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile);
   const timezone = resolveDiaryTimezone(user?.timezone);
-  const [now, setNow] = useState(() => new Date());
+  const now = usePlannerClock();
   const today = getTodayInTimezone(timezone, now);
   const [day, setDay] = useState(today);
   const [followToday, setFollowToday] = useState(true);
@@ -45,11 +46,6 @@ export function StudentDailyDiaryHome() {
   const origin = useRef<'calendar' | 'weight' | 'energy' | null>(null);
   const metricOpener = useRef<React.ComponentRef<typeof View>>(null);
 
-  useFocusEffect(useCallback(() => {
-    setNow(new Date());
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, [setNow]));
   useFocusEffect(useCallback(() => {
     if (canReadOwnDiary) {
       void client.invalidateQueries({ queryKey: dailyDiaryQueryKeys.all, predicate: q => q.queryKey.includes(user?.id ?? '') });
@@ -81,16 +77,15 @@ export function StudentDailyDiaryHome() {
   const calendar = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, canReadOwnDiary && sheet === 'calendar');
   const weight = useSevenDayWeight(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
   const energy = useSevenDayEnergy(user?.id ?? '', selectedDay, timezone, canReadOwnDiary);
-  const buckets = useMemo(() => buildMonthDayBuckets(year, month, schedule.data ?? [], [], timezone), [year, month, schedule.data, timezone]);
+  const buckets = useMemo(() => buildMonthDayBuckets(year, month, schedule.data ?? [], [], timezone, true), [year, month, schedule.data, timezone]);
   const calendarBuckets = useMemo(() => {
-    const legacy = buildMonthDayBuckets(browse.year, browse.month, calendar.data ?? [], [], timezone);
+    const legacy = buildMonthDayBuckets(browse.year, browse.month, calendar.data ?? [], [], timezone, true);
     if (!calendarMonth.data || calendarMonth.isError) return legacy;
     const planned = plannerCalendarBuckets(calendarMonth.data.days, browse.year, browse.month);
     return Object.fromEntries(Object.entries(legacy).map(([date, bucket]) => {
       const day = Number(date.slice(-2));
       const replacedByApplied =
-        Boolean(calendarMonth.data!.replacedDays?.includes(String(day))) ||
-        (calendarMonth.data!.replacesMonth && day <= 30);
+        plannerReplacesWorkouts(calendarMonth.data!, day);
       const replaced = replacedByApplied || Object.hasOwn(calendarMonth.data!.days, String(day));
       if (!replaced) return [date, bucket];
       return [date, replacedByApplied ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
@@ -108,7 +103,7 @@ export function StudentDailyDiaryHome() {
     (isReplacedSelectedDay || Object.hasOwn(monthly.data.days, monthDayStr));
   const timeline = <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
     plannedDay={hasMonthPlan ? plannerDayOrEmpty(monthly.data!.days, monthDay) : undefined}
-    occurrences={hasMonthPlan && isReplacedSelectedDay ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
+    occurrences={hasMonthPlan && plannerReplacesWorkouts(monthly.data!, monthDay) ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
     loading={schedule.isPending || (canReadOwnDiary && monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
   // Disabled queries are not loading forever on Trainer-only accounts.
   const unavailable = { data: undefined, isPending: false, isError: false, refetch: () => {} };

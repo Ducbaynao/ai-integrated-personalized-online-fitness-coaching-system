@@ -1,0 +1,4248 @@
+{
+  "dataset": "services/backend/src/test/resources/conversation-m0.json",
+  "environment": "Spring simulated, HTTP stub, Testcontainers pg18, UTC JVM, Asia/Ho_Chi_Minh, Monday",
+  "head": "39f92a0329619e1351b9155304a6897b85d60145",
+  "cases": [
+    {
+      "caseId": "P1",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "BLOCKED",
+      "failureReason": "Đủ 14 ngày và combined nhưng không có bằng chứng giữ mục tiêu giảm cân trên draft"
+    },
+    {
+      "caseId": "P2",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "UNSUPPORTED_COMPOUND_PERIOD — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "P3",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "UNSUPPORTED_COMPOUND_PERIOD — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "P4",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "BLOCKED",
+      "failureReason": "Đủ 14 ngày và combined nhưng không có bằng chứng giữ mục tiêu giảm cân trên draft"
+    },
+    {
+      "caseId": "P5",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "P6",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "UNSUPPORTED_COMPOUND_PERIOD — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "P7",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "P8",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "UNSUPPORTED_COMPOUND_PERIOD — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "A",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        },
+        {
+          "step": 2,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        },
+        {
+          "step": 3,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        },
+        {
+          "step": 4,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        },
+        {
+          "step": 5,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 5,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "MISSING_TARGET_DATE",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=MISSING_TARGET_DATE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không giữ kỳ trước draft, cuối chuỗi tạo patch thiếu ngày"
+    },
+    {
+      "caseId": "B",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNSUPPORTED_COMPOUND_PERIOD",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=UNSUPPORTED_COMPOUND_PERIOD durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không resume sau CLARIFY lỗi"
+    },
+    {
+      "caseId": "C",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "MISSING_TARGET_DATE",
+          "question": true,
+          "linked": 2,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=MISSING_TARGET_DATE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "question": true,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 5,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Tạo patch thứ hai thay vì bổ sung cùng draft"
+    },
+    {
+      "caseId": "D",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không resume sau câu hỏi khác chủ đề"
+    },
+    {
+      "caseId": "T1",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T2",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T3",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T4",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T5",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T6",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T7",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T8",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T9",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T10",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "RELATIVE_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T11",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "RELATIVE_TODAY",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "T12",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "T13",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "REQUEST_PROVIDED"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "T14",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X1",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X2",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "WF22_LIMITATIONS_UNKNOWN"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "X3",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 4,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "X4",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X5",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X6",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X7",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "MISSING_TARGET_DATE",
+          "question": true,
+          "linked": 2,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=MISSING_TARGET_DATE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Sinh draft patch mới"
+    },
+    {
+      "caseId": "X8",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X9",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X10",
+      "actualResult": [
+        {
+          "step": -1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "MISSING_TARGET_DATE",
+          "question": true,
+          "linked": 2,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=MISSING_TARGET_DATE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "question": true,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            },
+            {
+              "workflow": "PLAN_DAY_PATCH",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "targetDate"
+              ],
+              "pending": "SELECT_PERIOD",
+              "preferences": null,
+              "end": null,
+              "combined": null,
+              "preferenceSources": null,
+              "days": null,
+              "start": null,
+              "endExclusive": null
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "X11",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_AMBIGUOUS_CONFIRMATION",
+          "question": true,
+          "route": "stage=ROUTE route=NEEDS_CLARIFICATION method=CLARIFICATION reason=WF_AMBIGUOUS_CONFIRMATION durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không hủy đúng đối tượng"
+    },
+    {
+      "caseId": "X12",
+      "actualResult": [
+        {
+          "step": -1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 0,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X13",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X14",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "NO_RELEVANT_EVIDENCE — không đạt cập nhật yêu cầu"
+    },
+    {
+      "caseId": "X15",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 7,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-19",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-20"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "X16",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "WF_FEATURE_DISABLED",
+          "question": false,
+          "route": "stage=ROUTE route=NUTRITION_MEAL_PLAN method=CODE reason=NONE durationDays=7",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "BLOCKED",
+      "failureReason": "Mock nutrition chưa bật isEnabled, chỉ xác minh route"
+    },
+    {
+      "caseId": "X17",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "X18",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 7,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_PLAN_DAY_PATCH_INPUT_REQUIRED",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 7,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Đổi tần suất draft trước thành 7 thay vì kỳ mới"
+    },
+    {
+      "caseId": "F14",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "result": "CLARIFY_RETURNED",
+          "linked": 1,
+          "generatedDays": 14,
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "F28",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "AMBIGUOUS_MONTH_START_WF_O01",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=28",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2027-01-08",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 28,
+              "start": "2026-12-12",
+              "endExclusive": "2027-01-09"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "result": "CLARIFY_RETURNED",
+          "linked": 1,
+          "generatedDays": 28,
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2027-01-08",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 28,
+              "start": "2026-12-12",
+              "endExclusive": "2027-01-09"
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "failureReason": null
+    },
+    {
+      "caseId": "C03",
+      "actualResult": [
+        {
+          "step": -1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 0,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Cả hai lượt sau lỗi vào chat thường"
+    },
+    {
+      "caseId": "C04",
+      "actualResult": [
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "CONFLICTING_DATE_EXPRESSIONS",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": []
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không tạo draft tập"
+    },
+    {
+      "caseId": "C05",
+      "actualResult": [
+        {
+          "step": 0,
+          "today": "2026-12-12",
+          "resolver": "NEEDS_CLARIFICATION",
+          "rule": "UNSUPPORTED_DURATION_UNIT_WEEK",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-16",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "INSUFFICIENT_DATA",
+          "reason": "NO_RELEVANT_EVIDENCE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "drafts": [
+            {
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "status": "FAIL",
+      "failureReason": "Không cập nhật ngày hoặc giờ"
+    }
+  ]
+}

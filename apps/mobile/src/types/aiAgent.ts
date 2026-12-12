@@ -126,6 +126,7 @@ export interface PlanExerciseItem {
   source: 'CATALOG' | 'CUSTOM' | string;
   itemId: string;
   order: number;
+  sessionId?: string | null;
   parameterSources?: Record<string, string>;
 }
 
@@ -190,6 +191,7 @@ export interface ClarificationOption {
 }
 
 export interface WorkflowClarification {
+  reasonCode?: string | null;
   clarificationType?:
     | 'SELECT_EXERCISE_MATCH'
     | 'SELECT_SOURCE_TEMPLATE'
@@ -307,7 +309,7 @@ export interface NutritionMealPlanItem {
   catalogFdcId?: number | null;
   catalogFoodName?: string | null;
   catalogRevisionNumber?: number | null;
-  quantity: number;
+  quantity: number | null;
   basis: 'GRAM' | 'SERVING' | 'MILLILITRE' | string;
   portionLabel?: string | null;
   availablePortions?: NutritionFoodPortionOption[];
@@ -325,6 +327,12 @@ export interface NutritionMealPlanItem {
 }
 
 export interface NutritionMealPlanMeal {
+  suggestedTime?: string;
+  timeStatus?: 'EDITED' | 'CONFIRMED' | 'SUGGESTED';
+  /** Stable within its source day. Legacy snapshots use meal-{original index}. */
+  mealId?: string;
+  /** An explicitly recorded schedule time; suggested slot defaults are not persisted. */
+  time?: string;
   mealSlot: string;
   title?: string | null;
   totalsComplete: boolean;
@@ -370,6 +378,7 @@ export interface NutritionMealPlanTargetComparison {
 }
 
 export interface NutritionMealPlanDay {
+  findings?: NutritionMealPlanFinding[];
   date: string;
   dayType?: string | null;
   dayTypeSource?: string | null;

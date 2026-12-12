@@ -1,0 +1,5 @@
+# Tương thích và vận hành
+
+Không cần V94. Không backfill. Adapter lọc trùng theo ID, ưu tiên planner. Khi lưu lần đầu với ID thực đơn, Backend đọc bản thuộc chủ, kiểm expectedVersion, ngày và timezone, ghi template V+1. V93 không còn được ghi khi có template. Selection cũ tra version qua COALESCE, giữ FK nguồn lịch sử. Không đổi tháng cho đến Apply. Đã kiểm tra 3 thực đơn + 4 mẫu dated có metadata AI + 2 mẫu 30 ngày. Đây là dữ liệu đại diện trên Testcontainers, không phải thống kê người dùng thật.
+
+Trước khi cập nhật cần xác nhận DB đích, schema fitness ở V93, kiểm tra xung đột UUID giữa hai bảng và đếm theo owner. Sao lưu PostgreSQL dạng custom, xác minh danh mục restore và giữ JAR/bundle cũ. Thử khôi phục trên bản sao riêng. Cập nhật Mobile và Backend đồng bộ trong cửa sổ tạm ngừng ghi. Rollback trước khi có ghi mới bằng cặp phiên bản cũ. Nếu đã chuyển thực đơn, giữ khóa ghi và đối chiếu snapshot cùng receipt trước khi khôi phục. Client cũ có thể hiển thị hai bản và tiếp tục sửa V93. Không restore đè hoặc sửa Flyway history.

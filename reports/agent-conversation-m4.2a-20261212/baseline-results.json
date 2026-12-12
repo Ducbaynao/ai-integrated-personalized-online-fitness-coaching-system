@@ -1,0 +1,5554 @@
+{
+  "sha256": "2dd03465ca7834e688da124164d8e67a5108bb33f9a55dbda8e07dab4b3467fa",
+  "environment": "Offline Spring PostgreSQL 18 HTTP stub + mock retrieval and meal service",
+  "totals": {
+    "generationRequests": 13,
+    "mealRequests": 5,
+    "retrievalRequests": 1,
+    "elapsedMs": 13190,
+    "turns": 95,
+    "questions": 88,
+    "semanticCalls": 0
+  },
+  "cases": [
+    {
+      "caseId": "P1",
+      "m0": "BLOCKED",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P1",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 123,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P2",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P2",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 122,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P3",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P3",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 126,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P4",
+      "m0": "BLOCKED",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P4",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 135,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P5",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P5",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 126,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P6",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P6",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 117,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P7",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P7",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 104,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "P8",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "P8",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 129,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "A",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "A",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 133,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "A",
+          "step": 2,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 165,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        },
+        {
+          "caseId": "A",
+          "step": 3,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 150,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 3,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        },
+        {
+          "caseId": "A",
+          "step": 4,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 209,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 4,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "WF22_LIMITATIONS_UNKNOWN"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "dumbbellQuantity": 2,
+                "trainingLocation": "HOME",
+                "weightPerDumbbellKg": 5,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "dumbbellQuantity": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "weightPerDumbbellKg": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        },
+        {
+          "caseId": "A",
+          "step": 5,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 5,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 209,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 5,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "WF22_LIMITATIONS_UNKNOWN"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "dumbbellQuantity": 2,
+                "trainingLocation": "HOME",
+                "weightPerDumbbellKg": 5,
+                "preferredDaysPerWeek": 4,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "dumbbellQuantity": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "weightPerDumbbellKg": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "B",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 107,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "B",
+          "step": 2,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 137,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "B",
+          "step": 3,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "PROPOSAL_DRAFT",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 416,
+          "mealRequests": 1,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "B",
+          "step": 4,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 50,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "B",
+          "step": 5,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "PROPOSAL_DRAFT",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 268,
+          "mealRequests": 1,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 3,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "C",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "C",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 7,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+          "generationRequests": 0,
+          "elapsedMs": 151,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        },
+        {
+          "caseId": "C",
+          "step": 2,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 92,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        },
+        {
+          "caseId": "C",
+          "step": 3,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 203,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 3,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "foodRestrictions": [
+                  "hải sản",
+                  "seafood"
+                ],
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "foodRestrictions": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        },
+        {
+          "caseId": "C",
+          "step": 4,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 190,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 4,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredTime": "18:00",
+                "foodRestrictions": [
+                  "hải sản",
+                  "seafood"
+                ],
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredTime": "REQUEST_PROVIDED",
+                "foodRestrictions": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        },
+        {
+          "caseId": "C",
+          "step": 5,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 5,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 44,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 4,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredTime": "18:00",
+                "foodRestrictions": [
+                  "hải sản",
+                  "seafood"
+                ],
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-18",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredTime": "REQUEST_PROVIDED",
+                "foodRestrictions": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "D",
+      "m0": "FAIL",
+      "m1": "BLOCKED",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "D",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 124,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "D",
+          "step": 2,
+          "knowledgeEvidence": true,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INFORMATION",
+          "reason": "NONE",
+          "question": false,
+          "route": "stage=ROUTE route=KNOWLEDGE_QUERY method=CODE reason=NONE durationDays=null",
+          "generationRequests": 0,
+          "elapsedMs": 37,
+          "mealRequests": 0,
+          "retrievalRequests": 1,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "D",
+          "step": 3,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 50,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "D",
+          "step": 4,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 4,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 166,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T1",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T1",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 124,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T1",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 186,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T2",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T2",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 158,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T2",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 196,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T3",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T3",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 100,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T3",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 141,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T4",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T4",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 105,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T4",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 146,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T5",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T5",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 122,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T5",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 146,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-26",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T6",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T6",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T6",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 128,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T7",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T7",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 104,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T7",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 157,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T8",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T8",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 123,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T8",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-14",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 145,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-27",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-14",
+              "endExclusive": "2026-12-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T9",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T9",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 105,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T9",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 41,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T10",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T10",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 105,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T10",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "RELATIVE_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 159,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-26",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T11",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T11",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 128,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T11",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "RELATIVE_TODAY",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 162,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T12",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T12",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 112,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T12",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 150,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T13",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T13",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 50
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T13",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 140,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 2,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "REQUEST_PROVIDED"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "T14",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "T14",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 108,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "T14",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 170,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredTime": "18:00",
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredTime": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X1",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X1",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 147,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X1",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 145,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X2",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X2",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 131,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X2",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 194,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "WF22_LIMITATIONS_UNKNOWN"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X3",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X3",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 116,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X3",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 160,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 4,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X4",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X4",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 123,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X4",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 149,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X5",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X5",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 120,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X5",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 170,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "allergies": [
+                  "tôm",
+                  "shrimp"
+                ],
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "allergies": "REQUEST_PROVIDED",
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X6",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X6",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X6",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 10,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 163,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-21",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 10,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-22"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X7",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X7",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 124,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X7",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 45,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X8",
+      "m0": "FAIL",
+      "m1": "FAIL",
+      "m2": "FAIL",
+      "status": "FAIL",
+      "failureReason": "No generated session in original fixture. Separate generated draft verified.",
+      "actualResult": [
+        {
+          "caseId": "X8",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 104,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X8",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_AMBIGUOUS_DRAFT_TARGET",
+          "question": true,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 38,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X9",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X9",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 96,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X9",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 38,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X10",
+      "m0": "PASS",
+      "m1": "BLOCKED",
+      "m2": "BLOCKED",
+      "status": "BLOCKED",
+      "failureReason": "Setup has only one draft",
+      "actualResult": [
+        {
+          "caseId": "X10",
+          "step": -1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X10",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 40,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X10",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 141,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 4,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X11",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X11",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 108,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X11",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "INFORMATION",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 64,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "CANCELLED",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X12",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X12",
+          "step": -1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 121,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X12",
+          "step": 0,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 119,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X12",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "PROPOSAL_DRAFT",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 259,
+          "mealRequests": 1,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X13",
+      "m0": "FAIL",
+      "m1": "FAIL",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X13",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X14",
+      "m0": "FAIL",
+      "m1": "FAIL",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X14",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 102,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X15",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X15",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 7,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+          "generationRequests": 0,
+          "elapsedMs": 108,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-19",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X16",
+      "m0": "BLOCKED",
+      "m1": "BLOCKED",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X16",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 7,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "UNVERIFIED",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=NUTRITION_MEAL_PLAN method=CODE reason=NONE durationDays=7",
+          "generationRequests": 0,
+          "elapsedMs": 117,
+          "mealRequests": 1,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 7,
+              "workflow": "NUTRITION_MEAL_PLAN",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "nutritionHistory",
+                "allergies",
+                "bodyMetrics"
+              ],
+              "pending": "INSUFFICIENT_VERIFICATION_EVIDENCE",
+              "preferences": null,
+              "end": "2026-12-18",
+              "combined": null,
+              "preferenceSources": null,
+              "days": 7,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X17",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X17",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 116,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "X18",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "X18",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 105,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "X18",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "N_DAYS_FROM_TOMORROW",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 7,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 2,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=7",
+          "generationRequests": 0,
+          "elapsedMs": 103,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            },
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-19",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 7,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "F14",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "F14",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 111,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "F14",
+          "step": 2,
+          "result": "CLARIFY_RETURNED",
+          "linked": 1,
+          "generatedDays": 14,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 143,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "bodyweightOnly": false,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "F28",
+      "m0": "PASS",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "F28",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 28,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=28",
+          "generationRequests": 0,
+          "elapsedMs": 95,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2027-01-08",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 28,
+              "start": "2026-12-12",
+              "endExclusive": "2027-01-09"
+            }
+          ]
+        },
+        {
+          "caseId": "F28",
+          "step": 2,
+          "result": "CLARIFY_RETURNED",
+          "linked": 1,
+          "generatedDays": 28,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 136,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 28,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "bodyweightOnly": false,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2027-01-08",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 28,
+              "start": "2026-12-12",
+              "endExclusive": "2027-01-09"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "C03",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "C03",
+          "step": -1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 104,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "C03",
+          "step": 0,
+          "reason": "WF_GENERATOR_OUTPUT_INVALID",
+          "result": "FAILED",
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 137,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "C03",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "PROPOSAL_DRAFT",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 246,
+          "mealRequests": 1,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "trainingLocation": "HOME",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "C03",
+          "step": 2,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "PROPOSAL_DRAFT",
+          "reason": "NONE",
+          "question": false,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 1,
+          "elapsedMs": 181,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 14,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 3,
+              "status": "DRAFT_READY",
+              "missing": [],
+              "pending": null,
+              "preferences": {
+                "equipment": [
+                  "DUMBBELL"
+                ],
+                "noLimitations": true,
+                "temporaryGoal": "WEIGHT_LOSS",
+                "bodyweightOnly": false,
+                "allowBodyweight": true,
+                "dumbbellQuantity": 2,
+                "trainingLocation": "HOME",
+                "weightPerDumbbellKg": 5,
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "REQUEST_PROVIDED",
+                "limitations": "UNKNOWN",
+                "noLimitations": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "bodyweightOnly": "REQUEST_PROVIDED",
+                "allowBodyweight": "REQUEST_PROVIDED",
+                "dumbbellQuantity": "REQUEST_PROVIDED",
+                "trainingLocation": "REQUEST_PROVIDED",
+                "weightPerDumbbellKg": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "C04",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "C04",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-13",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 115,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-26",
+              "combined": null,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredDaysPerWeek": "REQUEST_PROVIDED",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-13",
+              "endExclusive": "2026-12-27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "C05",
+      "m0": "FAIL",
+      "m1": "PASS",
+      "m2": "PASS",
+      "status": "PASS",
+      "failureReason": null,
+      "actualResult": [
+        {
+          "caseId": "C05",
+          "step": 0,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "PLAN_TIME",
+          "parsedStart": "2026-12-12",
+          "parsedDays": 14,
+          "index": 1,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "stage=ROUTE route=PLAN_RANGE_CREATE method=CODE reason=WF_GENERATOR_NOT_IMPLEMENTED durationDays=14",
+          "generationRequests": 0,
+          "elapsedMs": 110,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 1,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-25",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-12",
+              "endExclusive": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "caseId": "C05",
+          "step": 1,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "RESOLVED",
+          "rule": "WEEKDAY_NEXT_WEEK",
+          "parsedStart": "2026-12-16",
+          "parsedDays": 1,
+          "index": 2,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 209,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 2,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-29",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-16",
+              "endExclusive": "2026-12-30"
+            }
+          ]
+        },
+        {
+          "caseId": "C05",
+          "step": 2,
+          "knowledgeEvidence": false,
+          "today": "2026-12-12",
+          "resolver": "NO_DATE_EXPRESSION",
+          "rule": "NONE",
+          "parsedStart": null,
+          "parsedDays": null,
+          "index": 3,
+          "modelCalls": 0,
+          "result": "CLARIFICATION_REQUIRED",
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "question": true,
+          "linked": 1,
+          "route": "none",
+          "generationRequests": 0,
+          "elapsedMs": 178,
+          "mealRequests": 0,
+          "retrievalRequests": 0,
+          "drafts": [
+            {
+              "mealDays": 0,
+              "workflow": "PLAN_RANGE_CREATE",
+              "revision": 3,
+              "status": "NEEDS_INPUT",
+              "missing": [
+                "equipment"
+              ],
+              "pending": "PROVIDE_RANGE_PREFERENCES",
+              "preferences": {
+                "preferredTime": "18:00",
+                "temporaryGoal": "WEIGHT_LOSS",
+                "preferredDaysPerWeek": 3,
+                "preferredSessionMinutes": 45
+              },
+              "end": "2026-12-29",
+              "combined": true,
+              "preferenceSources": {
+                "equipment": "UNKNOWN",
+                "limitations": "UNKNOWN",
+                "preferredTime": "REQUEST_PROVIDED",
+                "temporaryGoal": "REQUEST_PROVIDED",
+                "preferredDaysPerWeek": "DOMAIN_PROFILE",
+                "preferredSessionMinutes": "DOMAIN_PROFILE"
+              },
+              "days": 14,
+              "start": "2026-12-16",
+              "endExclusive": "2026-12-30"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

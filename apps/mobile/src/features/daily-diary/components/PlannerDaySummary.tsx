@@ -1,12 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { formatTemplateExerciseMeta, type PlannerDayDraft } from '../plannerDraft';
+import { formatTemplateExerciseMeta, readOnlyTimeline, richPlannerMeal, type TemplateTimelineEntry, type PlannerDayDraft } from '../plannerDraft';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 import { spacing } from '@/design-system/tokens/spacing';
-import { radius } from '@/design-system/tokens/radius';
 import { hasPlannerContent } from '../monthlyPlanner';
-import { MealPlanDayTimeline } from '@/features/chatbot/MealPlanDayTimeline';
+import { MealPlanMealContent, TimelineRow } from '@/features/chatbot/MealPlanDayTimeline';
 
 export function PlannerDaySummary({
   day,
@@ -22,36 +21,37 @@ export function PlannerDaySummary({
       </Text>
     );
   }
-  return (
-    <View style={styles.form}>
-      {day.title ? <Text style={styles.title}>{day.title}</Text> : null}
-      {day.workoutTime ? <Text style={styles.note}>{`Giờ tập · ${day.workoutTime}`}</Text> : null}
-      {day.exercises.map((exercise, index) => {
-        const isCustom = (exercise.source ?? (exercise.id ? 'CATALOG' : 'CUSTOM')) === 'CUSTOM';
-        const header = `${exercise.name}${
-          exercise.variantLabel ? ` (${exercise.variantLabel})` : ''
-        }${isCustom ? ' · Bài ngoài thư viện' : ''}${exercise.time ? ` · ${exercise.time}` : ''}`;
-        return (
-          <View key={exercise.itemId || `${exercise.source ?? 'CATALOG'}-${exercise.id || 'custom'}-${index}`} style={styles.card}>
-            <Text style={styles.title}>{header}</Text>
-            <Text style={styles.note}>{formatTemplateExerciseMeta(exercise)}</Text>
-            {exercise.notes ? <Text style={styles.note}>{exercise.notes}</Text> : null}
-          </View>
-        );
-      })}
-      {day.nutritionDay ? <MealPlanDayTimeline day={day.nutritionDay} /> : day.meals.some(meal => meal.food || meal.time || meal.kcal) ? (
-        <MealPlanDayTimeline day={{ meals: day.meals.filter(meal => meal.food || meal.time || meal.kcal).map(meal => ({
-          mealSlot: '', title: meal.name, time: meal.time || undefined,
-          totalsComplete: meal.kcal !== '' && Number.isFinite(Number(meal.kcal)),
-          totals: meal.kcal !== '' && Number.isFinite(Number(meal.kcal)) ? { energyKcal: Number(meal.kcal) } : null,
-          items: [{ itemId: meal.itemId || '', foodNameQuery: meal.food || 'Chưa có món ăn', quantity: null, basis: '' }],
-        })) }} />
-      ) : null}
+  const entries = readOnlyTimeline(day);
+  return <View style={styles.form}>
+    {day.title && day.title.length <= 64 ? <Text numberOfLines={2} style={styles.title}>{day.title}</Text> : null}
+    <View testID={day.meals.length ? 'wf-meal-day-timeline' : 'planner-day-timeline'}>
+      {entries.map((item, index) => <PlannerEvent key={item.kind + item.itemId} day={day} item={item} last={index === entries.length - 1} />)}
     </View>
-  );
+  </View>;
+}
+
+export function PlannerEvent({ day, item, last }: { day: PlannerDayDraft; item: TemplateTimelineEntry; last: boolean }) {
+  if (item.kind === 'exercise') {
+    const exercise = item.exercise;
+    const custom = (exercise.source ?? (exercise.id ? 'CATALOG' : 'CUSTOM')) === 'CUSTOM';
+    const header = exercise.name + (exercise.variantLabel ? ` (${exercise.variantLabel})` : '') + (custom ? ' · Bài ngoài thư viện' : '');
+    return <TimelineRow workout time={item.time} last={last} testID={`planner-exercise-${item.itemId}`}>
+      <Text style={styles.title}>{header}</Text>
+      <Text style={styles.note}>{formatTemplateExerciseMeta(exercise)}</Text>
+      {exercise.notes ? <Text style={styles.note}>{exercise.notes}</Text> : null}
+    </TimelineRow>;
+  }
+  const rich = richPlannerMeal(day, item.itemId);
+  return <TimelineRow time={item.time} suggested={!item.meal.time && !!item.time} last={last}
+    testID={`wf-meal-timeline-row-${day.meals.indexOf(item.meal)}`}>
+    {rich ? <MealPlanMealContent meal={rich} findings={day.nutritionDay?.findings} /> : <>
+      <Text style={styles.title}>{item.meal.name}</Text>
+      <Text style={styles.note}>{item.meal.food || 'Chưa có món ăn'}</Text>
+      {item.meal.kcal ? <Text style={styles.note}>{item.meal.kcal} kcal dự kiến</Text> : null}
+    </>}
+  </TimelineRow>;
 }
 const styles = StyleSheet.create({
   form: { gap: spacing.md, padding: spacing.sm }, title: { ...typography.h3, color: palette.textPrimary },
-  card: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.brandSoft },
   note: { ...typography.bodySmall, color: palette.textSecondary },
 });

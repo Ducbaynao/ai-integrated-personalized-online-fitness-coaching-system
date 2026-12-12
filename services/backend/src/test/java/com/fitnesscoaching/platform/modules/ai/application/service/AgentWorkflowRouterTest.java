@@ -27,6 +27,26 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class AgentWorkflowRouterTest {
+    @org.junit.jupiter.api.Test
+    void resolvesPlanContentBeforeRouting() {
+        var router = new AgentWorkflowRouter(new AgentDateResolver(), mock(WorkflowIntentFallbackClassifier.class),true,true,true);
+        for (String duration : List.of("7 ngày","4 tuần")) {
+            var result = router.route("Tạo giáo án tăng cơ trong " + duration, false, fixedTimeContext(), defaultBudget(), List::of);
+            assertEquals(WorkflowRoute.PLAN_RANGE_CREATE, result.route());
+            assertEquals(duration.equals("7 ngày") ? 7 : 28, result.resolvedPeriod().totalDays());
+        }
+        for (String request : java.util.List.of("Lên cho tôi giáo án giảm cân trong 7 ngày", "Tạo giáo án tăng cơ trong 4 tuần",
+                "Tạo lịch tập và ăn uống cho tôi trong 10 ngày")) {
+            org.junit.jupiter.api.Assertions.assertEquals(AgentWorkflowRouter.PlanContent.BOTH, AgentWorkflowRouter.planContent(request));
+        }
+        for (String request : java.util.List.of("Lên lịch tập gym 5 ngày", "Tạo giáo án chỉ tập luyện, không cần thực đơn")) {
+            org.junit.jupiter.api.Assertions.assertEquals(AgentWorkflowRouter.PlanContent.WORKOUT, AgentWorkflowRouter.planContent(request));
+        }
+        for (String request : java.util.List.of("Lên thực đơn giảm cân 3 ngày", "Tôi chỉ cần chế độ ăn")) {
+            org.junit.jupiter.api.Assertions.assertEquals(AgentWorkflowRouter.PlanContent.MEALS, AgentWorkflowRouter.planContent(request));
+        }
+    }
+
 
     private static AgentTimeContext fixedTimeContext() {
         Instant now = Instant.parse("2026-12-07T10:00:00Z");
@@ -284,5 +304,43 @@ class AgentWorkflowRouterTest {
         assertEquals(WorkflowRoute.KNOWLEDGE_QUERY, question.route());
 
         verifyNoInteractions(fallback);
+    }
+    @Test void structuredFallbackCannotAuthorizeActions() {
+        String valid="""
+                {"intent":"READ","scope":"PLAN","domain":"BOTH","slots":[],"confidence":0.95,
+                 "evidence":"giúp","negated":false,"correction":false,"requiresClarification":false}
+                """;
+        for (var json:List.of(valid,"{",valid+valid,valid.replace("PLAN","BAD"),valid.replace("READ","CREATE"),
+                valid.replace("0.95","0.4"),valid.replace("giúp","khác"),valid.replace("[]","[999]"),
+                valid.replace("false","true"),valid.replace("{","{\"draftId\":1,"))) {
+            StructuredIntentClassifier classifier=(text,remaining)->json;
+            var router=new AgentWorkflowRouter(new AgentDateResolver(),classifier,true);
+            var budget=defaultBudget();
+            assertEquals(json.equals(valid)?WorkflowRoute.KNOWLEDGE_QUERY:WorkflowRoute.NEEDS_CLARIFICATION,
+                    router.route("làm giúp tôi",false,fixedTimeContext(),budget,List::of).route());
+            assertEquals(1,budget.usedModelCalls());
+        }
+        for (String phrase : List.of("giúp mình gỡ rối chút nhé", "mình cần bạn giúp một tay")) {
+            var calls = new java.util.concurrent.atomic.AtomicInteger();
+            StructuredIntentClassifier controlled = (text, remaining) -> {
+                calls.incrementAndGet();
+                return valid;
+            };
+            var router = new AgentWorkflowRouter(new AgentDateResolver(), controlled, true);
+            assertEquals(WorkflowRoute.KNOWLEDGE_QUERY, router.route(phrase, false,
+                    fixedTimeContext(), defaultBudget(), List::of).route());
+            assertEquals(1, calls.get());
+        }
+        StructuredIntentClassifier slow=(text,remaining)->{
+            try { new java.util.concurrent.CountDownLatch(1).await(); }
+            catch (InterruptedException stopped) { Thread.currentThread().interrupt(); }
+            return valid;
+        };
+        var deadline=new WorkflowOperationBudget(2,1,1,1,150L,System.nanoTime());
+        assertEquals("WF_BUDGET_EXCEEDED",new AgentWorkflowRouter(new AgentDateResolver(),slow,true)
+                .route("làm giúp tôi",false,fixedTimeContext(),deadline,List::of).reasonCode());
+        StructuredIntentClassifier down=(text,remaining)->{throw new IllegalStateException();};
+        assertEquals("WF_PROVIDER_ERROR",new AgentWorkflowRouter(new AgentDateResolver(),down,true)
+                .route("làm giúp tôi",false,fixedTimeContext(),defaultBudget(),List::of).reasonCode());
     }
 }

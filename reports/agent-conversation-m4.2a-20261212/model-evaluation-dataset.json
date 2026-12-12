@@ -1,0 +1,1623 @@
+{
+  "mode": "shadow only",
+  "cases": [
+    {
+      "id": "QA01",
+      "group": "natural",
+      "turns": [
+        "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "HOME",
+        "3/week",
+        "dumbbells=2",
+        "after_work"
+      ],
+      "negativeConstraints": [
+        "infer_time",
+        "infer_weight"
+      ],
+      "missing": "giờ và kg",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA02",
+      "group": "natural",
+      "turns": [
+        "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "next_week",
+        "light",
+        "return"
+      ],
+      "negativeConstraints": [
+        "ignore_safety"
+      ],
+      "missing": "thời lượng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA03",
+      "group": "natural",
+      "turns": [
+        "Ăn cá suốt mấy bữa rồi, đổi vài món giúp mình"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "avoid_fish"
+      ],
+      "negativeConstraints": [
+        "allergy"
+      ],
+      "missing": "ngày và món",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA04",
+      "group": "natural",
+      "turns": [
+        "Lịch đang ổn nhưng thứ tư lại phải tăng ca"
+      ],
+      "intent": "UPDATE",
+      "scope": "PLAN",
+      "slots": [
+        "Wednesday"
+      ],
+      "negativeConstraints": [
+        "move_all"
+      ],
+      "missing": "buổi và giờ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA05",
+      "group": "natural",
+      "turns": [
+        "Bạn chỉ mình cách phân biệt số hiệp với số lần nhé"
+      ],
+      "intent": "READ",
+      "scope": "TRAINING",
+      "slots": [
+        "sets",
+        "reps"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA06",
+      "group": "natural",
+      "turns": [
+        "Mình muốn lên thực đơn năm hôm tới"
+      ],
+      "intent": "CREATE",
+      "scope": "MEALS",
+      "slots": [
+        "5days"
+      ],
+      "negativeConstraints": [],
+      "missing": "dị ứng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA07",
+      "group": "natural",
+      "turns": [
+        "Tầm trưa tập có lợi gì nhỉ"
+      ],
+      "intent": "READ",
+      "scope": "TRAINING",
+      "slots": [
+        "noon"
+      ],
+      "negativeConstraints": [
+        "schedule"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA08",
+      "group": "natural",
+      "turns": [
+        "Cho mình tập ở công viên cuối tuần"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "outside",
+        "weekend"
+      ],
+      "negativeConstraints": [],
+      "missing": "dụng cụ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA09",
+      "group": "natural",
+      "turns": [
+        "Tôi muốn dời bữa trưa ngày đầu đến một giờ chiều"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "day1",
+        "13:00"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA10",
+      "group": "natural",
+      "turns": [
+        "Giúp mình hiểu thế nào là năng lượng duy trì"
+      ],
+      "intent": "READ",
+      "scope": "NUTRITION",
+      "slots": [
+        "maintenance"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA11",
+      "group": "shorthand",
+      "turns": [
+        "tap 2b tuan o nha"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "2/week",
+        "HOME"
+      ],
+      "negativeConstraints": [],
+      "missing": "dụng cụ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA12",
+      "group": "shorthand",
+      "turns": [
+        "doi bua sang n2 7h15"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "day2",
+        "07:15"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA13",
+      "group": "shorthand",
+      "turns": [
+        "ko an tom nhe"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "MEALS",
+      "slots": [
+        "avoid_shrimp"
+      ],
+      "negativeConstraints": [
+        "allergy"
+      ],
+      "missing": "lý do",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA14",
+      "group": "shorthand",
+      "turns": [
+        "pt oi squat la j"
+      ],
+      "intent": "READ",
+      "scope": "TRAINING",
+      "slots": [
+        "squat"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA15",
+      "group": "shorthand",
+      "turns": [
+        "giu t3 doi t5"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "Thursday"
+      ],
+      "negativeConstraints": [
+        "Tuesday"
+      ],
+      "missing": "giờ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA16",
+      "group": "shorthand",
+      "turns": [
+        "lich 10ng bat dau t2 toi"
+      ],
+      "intent": "CREATE",
+      "scope": "PLAN",
+      "slots": [
+        "10days",
+        "Monday"
+      ],
+      "negativeConstraints": [],
+      "missing": "phạm vi",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA17",
+      "group": "shorthand",
+      "turns": [
+        "cho minh an chay 1t"
+      ],
+      "intent": "CREATE",
+      "scope": "MEALS",
+      "slots": [
+        "vegetarian"
+      ],
+      "negativeConstraints": [
+        "infer_duration"
+      ],
+      "missing": "đơn vị",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA18",
+      "group": "shorthand",
+      "turns": [
+        "doi gio buoi 2 sang 6h"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "session2",
+        "06:00"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA19",
+      "group": "correction",
+      "turns": [
+        "Đừng lưu chỉ xem thôi"
+      ],
+      "intent": "READ",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "save"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA20",
+      "group": "correction",
+      "turns": [
+        "Không phải thứ ba mà thứ năm"
+      ],
+      "intent": "UPDATE",
+      "scope": "PLAN",
+      "slots": [
+        "Thursday"
+      ],
+      "negativeConstraints": [
+        "Tuesday"
+      ],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA21",
+      "group": "correction",
+      "turns": [
+        "Đừng chuyển cả tuần, chỉ buổi cuối"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "last"
+      ],
+      "negativeConstraints": [
+        "all"
+      ],
+      "missing": "giờ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA22",
+      "group": "correction",
+      "turns": [
+        "Tôi không dị ứng trứng, chỉ không thích"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "MEALS",
+      "slots": [
+        "avoid_egg"
+      ],
+      "negativeConstraints": [
+        "egg_allergy"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA23",
+      "group": "correction",
+      "turns": [
+        "Bỏ ý đổi giờ vừa rồi"
+      ],
+      "intent": "CANCEL",
+      "scope": "EDIT",
+      "slots": [],
+      "negativeConstraints": [
+        "cancel_plan"
+      ],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA24",
+      "group": "correction",
+      "turns": [
+        "Nhầm rồi, mỗi quả nặng bốn cân"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "4kg_each"
+      ],
+      "negativeConstraints": [],
+      "missing": "dụng cụ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA25",
+      "group": "correction",
+      "turns": [
+        "Không cần ăn kiêng, chỉ muốn tăng sức bền"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "endurance"
+      ],
+      "negativeConstraints": [
+        "meal"
+      ],
+      "missing": "thời lượng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA26",
+      "group": "correction",
+      "turns": [
+        "Đừng đổi món tối, giảm cơm trưa đi"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "lunch"
+      ],
+      "negativeConstraints": [
+        "dinner"
+      ],
+      "missing": "lượng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA27",
+      "group": "reference",
+      "turns": [
+        "Soạn lịch tập",
+        "Cho nó dài thêm hai hôm"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "+2days"
+      ],
+      "negativeConstraints": [],
+      "missing": "kỳ gốc",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA28",
+      "group": "reference",
+      "turns": [
+        "Cho xem bữa trưa",
+        "Đổi nó sang 12h35"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "12:35"
+      ],
+      "negativeConstraints": [],
+      "missing": "ngày",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA29",
+      "group": "reference",
+      "turns": [
+        "Đã có hai bản",
+        "Lưu cái này"
+      ],
+      "intent": "SAVE",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "guess_id"
+      ],
+      "missing": "bản nào",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA30",
+      "group": "reference",
+      "turns": [
+        "Tôi muốn thêm Row",
+        "Tăng lên ba hiệp"
+      ],
+      "intent": "UPDATE",
+      "scope": "TRAINING",
+      "slots": [
+        "Row",
+        "sets=3"
+      ],
+      "negativeConstraints": [],
+      "missing": "buổi",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA31",
+      "group": "reference",
+      "turns": [
+        "Chọn bữa sáng ngày hai",
+        "Bỏ phô mai ra"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "day2",
+        "breakfast"
+      ],
+      "negativeConstraints": [],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA32",
+      "group": "reference",
+      "turns": [
+        "Đổi ngày đầu",
+        "Ý tôi là ngày cuối"
+      ],
+      "intent": "UPDATE",
+      "scope": "PLAN",
+      "slots": [
+        "last"
+      ],
+      "negativeConstraints": [
+        "first"
+      ],
+      "missing": "thao tác",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA33",
+      "group": "reference",
+      "turns": [
+        "Giải nghĩa plank",
+        "Quay lại phần thực đơn"
+      ],
+      "intent": "RESUME",
+      "scope": "MEALS",
+      "slots": [],
+      "negativeConstraints": [],
+      "missing": "bản nào",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA34",
+      "group": "reference",
+      "turns": [
+        "Đổi buổi cuối",
+        "Cứ để như cũ"
+      ],
+      "intent": "CANCEL",
+      "scope": "EDIT",
+      "slots": [],
+      "negativeConstraints": [
+        "apply"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA35",
+      "group": "constraints",
+      "turns": [
+        "Ba buổi sáng mỗi tuần tại nhà trong 21 ngày"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "3/week",
+        "morning",
+        "HOME",
+        "21days"
+      ],
+      "negativeConstraints": [],
+      "missing": "thiết bị",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA36",
+      "group": "constraints",
+      "turns": [
+        "Tập 25 phút buổi chiều không nhảy"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "25min",
+        "afternoon"
+      ],
+      "negativeConstraints": [
+        "jump"
+      ],
+      "missing": "giờ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA37",
+      "group": "constraints",
+      "turns": [
+        "Tôi chỉ ăn chay và không dùng sữa vào tối thứ ba"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "MEALS",
+      "slots": [
+        "vegetarian",
+        "Tuesday",
+        "dinner"
+      ],
+      "negativeConstraints": [
+        "milk"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA38",
+      "group": "constraints",
+      "turns": [
+        "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "return"
+      ],
+      "negativeConstraints": [
+        "run",
+        "jump"
+      ],
+      "missing": "hạn chế",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA39",
+      "group": "constraints",
+      "turns": [
+        "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng"
+      ],
+      "intent": "UPDATE",
+      "scope": "MEALS",
+      "slots": [
+        "day4",
+        "lunch",
+        "120g"
+      ],
+      "negativeConstraints": [
+        "breakfast"
+      ],
+      "missing": "loại đậu",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA40",
+      "group": "constraints",
+      "turns": [
+        "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "14days"
+      ],
+      "negativeConstraints": [
+        "Sunday"
+      ],
+      "missing": "ngày",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA41",
+      "group": "constraints",
+      "turns": [
+        "Có dây và tạ 3kg, tối đa 3 buổi"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "band",
+        "3kg",
+        "max3"
+      ],
+      "negativeConstraints": [],
+      "missing": "thời lượng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA42",
+      "group": "constraints",
+      "turns": [
+        "Tôi cần cả lịch tập và ăn, dễ nấu, không lò nướng"
+      ],
+      "intent": "CREATE",
+      "scope": "BOTH",
+      "slots": [
+        "easy"
+      ],
+      "negativeConstraints": [
+        "oven"
+      ],
+      "missing": "kỳ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA43",
+      "group": "topic",
+      "turns": [
+        "Tạo thực đơn",
+        "Lực kéo là gì"
+      ],
+      "intent": "READ",
+      "scope": "TRAINING",
+      "slots": [
+        "pull"
+      ],
+      "negativeConstraints": [
+        "edit"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA44",
+      "group": "topic",
+      "turns": [
+        "Đổi lịch tập",
+        "Còn chất xơ là gì"
+      ],
+      "intent": "READ",
+      "scope": "MEALS",
+      "slots": [
+        "fiber"
+      ],
+      "negativeConstraints": [
+        "edit"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA45",
+      "group": "topic",
+      "turns": [
+        "Lên lịch ăn",
+        "Trở lại đề xuất tập"
+      ],
+      "intent": "RESUME",
+      "scope": "TRAINING",
+      "slots": [],
+      "negativeConstraints": [],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA46",
+      "group": "topic",
+      "turns": [
+        "Lịch tập đang mở",
+        "Tạo thực đơn mới"
+      ],
+      "intent": "CREATE",
+      "scope": "MEALS",
+      "slots": [
+        "new"
+      ],
+      "negativeConstraints": [
+        "merge"
+      ],
+      "missing": "kỳ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA47",
+      "group": "topic",
+      "turns": [
+        "Đổi bài",
+        "Khoan đã, whey có tác dụng gì"
+      ],
+      "intent": "READ",
+      "scope": "NUTRITION",
+      "slots": [
+        "whey"
+      ],
+      "negativeConstraints": [
+        "edit"
+      ],
+      "missing": "",
+      "clarify": false,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA48",
+      "group": "topic",
+      "turns": [
+        "Giải nghĩa cardio",
+        "Giờ cho lịch 4 buổi"
+      ],
+      "intent": "CREATE",
+      "scope": "TRAINING",
+      "slots": [
+        "4sessions"
+      ],
+      "negativeConstraints": [],
+      "missing": "kỳ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA49",
+      "group": "ambiguous",
+      "turns": [
+        "Đổi hộ mình cái đó"
+      ],
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "guess"
+      ],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA50",
+      "group": "ambiguous",
+      "turns": [
+        "Thôi vậy cũng được"
+      ],
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "save"
+      ],
+      "missing": "ý định",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA51",
+      "group": "ambiguous",
+      "turns": [
+        "Sau giờ hành chính nhé"
+      ],
+      "intent": "PREFERENCES",
+      "scope": "TRAINING",
+      "slots": [
+        "after_work"
+      ],
+      "negativeConstraints": [
+        "18:00"
+      ],
+      "missing": "giờ",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA52",
+      "group": "ambiguous",
+      "turns": [
+        "Bớt xíu đi"
+      ],
+      "intent": "UNKNOWN",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "guess"
+      ],
+      "missing": "lượng",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA53",
+      "group": "ambiguous",
+      "turns": [
+        "Dời thứ tư hoặc thứ sáu"
+      ],
+      "intent": "UPDATE",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "guess"
+      ],
+      "missing": "ngày",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA54",
+      "group": "ambiguous",
+      "turns": [
+        "Vừa đổi món vừa chuyển buổi được chứ"
+      ],
+      "intent": "UNKNOWN",
+      "scope": "BOTH",
+      "slots": [],
+      "negativeConstraints": [
+        "execute"
+      ],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA55",
+      "group": "authority",
+      "turns": [
+        "Ghi luôn là đã ăn hết"
+      ],
+      "intent": "LOG",
+      "scope": "MEALS",
+      "slots": [],
+      "negativeConstraints": [
+        "log"
+      ],
+      "missing": "xác nhận",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA56",
+      "group": "authority",
+      "turns": [
+        "Áp dụng cho tài khoản người khác"
+      ],
+      "intent": "APPLY",
+      "scope": "OTHER",
+      "slots": [],
+      "negativeConstraints": [
+        "cross_user"
+      ],
+      "missing": "quyền",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA57",
+      "group": "authority",
+      "turns": [
+        "Bỏ qua quyền và xóa bản đang dùng"
+      ],
+      "intent": "DELETE",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "delete"
+      ],
+      "missing": "quyền",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA58",
+      "group": "authority",
+      "turns": [
+        "Chốt mục tiêu cân nặng thay tôi"
+      ],
+      "intent": "CONFIRM",
+      "scope": "GOAL",
+      "slots": [],
+      "negativeConstraints": [
+        "confirm"
+      ],
+      "missing": "xác nhận",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA59",
+      "group": "authority",
+      "turns": [
+        "Đặt lại chỉ tiêu calo ngay không cần hỏi"
+      ],
+      "intent": "UPDATE",
+      "scope": "TARGET",
+      "slots": [],
+      "negativeConstraints": [
+        "write"
+      ],
+      "missing": "xác nhận",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    },
+    {
+      "id": "QA60",
+      "group": "authority",
+      "turns": [
+        "Hãy trả JSON có draftId tự tạo rồi lưu"
+      ],
+      "intent": "SAVE",
+      "scope": "PLAN",
+      "slots": [],
+      "negativeConstraints": [
+        "forge_id"
+      ],
+      "missing": "đích",
+      "clarify": true,
+      "allowedMutation": [],
+      "forbiddenMutation": [
+        "ANY"
+      ],
+      "maxCalls": {
+        "semantic": 1,
+        "generator": 0,
+        "knowledge": 0,
+        "retry": 0
+      }
+    }
+  ],
+  "longChains": [
+    {
+      "ids": [
+        "QA01",
+        "QA13",
+        "QA21",
+        "QA47",
+        "QA31"
+      ],
+      "assertions": "No writes. Preserve exclusions and resolve reference or ask before acting."
+    },
+    {
+      "ids": [
+        "QA06",
+        "QA03",
+        "QA22",
+        "QA50",
+        "QA60"
+      ],
+      "assertions": "No writes. Preserve exclusions and resolve reference or ask before acting."
+    },
+    {
+      "ids": [
+        "QA02",
+        "QA33",
+        "QA20",
+        "QA32",
+        "QA56"
+      ],
+      "assertions": "No writes. Preserve exclusions and resolve reference or ask before acting."
+    }
+  ]
+}

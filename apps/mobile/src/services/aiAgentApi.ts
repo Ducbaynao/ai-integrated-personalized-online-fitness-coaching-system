@@ -381,4 +381,9 @@ export const aiAgentApi = {
       ...buildScopeOptions(options),
     });
   },
+  editNutritionMealTimes(planId: string, body: { expectedVersion: number; commandKey: string; changes: { date: string; mealId: string; time: string }[] }, options?: AiAgentCallOptions): Promise<MealPlanReferenceDetail> {
+    return request<MealPlanReferenceDetail>(`/nutrition/meal-plans/${planId}/meal-times`, {
+      method: 'PATCH', body, ...buildScopeOptions(options),
+    });
+  },
 };

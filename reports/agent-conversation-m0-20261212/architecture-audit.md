@@ -1,0 +1,23 @@
+# M0 · Đường đi thực tế
+
+Đối chiếu cây làm việc HEAD 39f92a0329619e1351b9155304a6897b85d60145, có 101 dòng status trước M0. Runtime quan sát trên 8080 PID 26652, target/save-qa/backend-0.0.1-SNAPSHOT.jar SHA256 6e720012ade291c2f499bf7dbe548efc183a6026469d310cf29f9b818f781f50, Flyway tắt. Không xác nhận được bytecode và prompt chính xác lúc sự cố. Không thay runtime.
+
+| Điểm quyết định | Dữ liệu đi qua và giới hạn |
+|---|---|
+| StudentChatbotTabScreen:775, AiAgentConversationScreen:560 → aiAgentApi:267 | Text gửi POST /api/v1/ai/conversations/{conversationId}/turns kèm operation key. Form đi qua clarifyWorkflowDraft:342 với draft, key, revision và dữ liệu có cấu trúc. |
+| AiAgentConversationController:85 → AiAgentConversationService.sendTurn:696–810 | Kiểm phạm vi, replay, lấy giờ cố định, tạo run/turn, đọc history. Thử tiếp tục draft **trước** router. Nếu không xử lý được, router nhận câu mới và hàm tra draft, không nhận lịch sử câu hỏi. |
+| tryContinuePendingDraftFromChat:1757–2050 | Nhận một số lệnh sửa, bổ sung, quyết định tường minh. Nhiều draft và câu ngắn nhận ra → hỏi chọn. Không khớp → null. DRAFT_READY không nhận mọi sở thích. NEEDS_INPUT đọc clarificationType và chỉ gọi clarify khi parse được. |
+| AgentWorkflowRouter:88–106, 299–366 | Phân loại tập/ăn/cả hai, định thời gian, chặn hỏi lại trước model, có fallback classifier có điều kiện. KNOWLEDGE_QUERY đi chat. |
+| WorkflowRangeContextBuilder:455–542 | Tổng hợp profile, mục tiêu đang active, nguồn, thiết bị, hạn chế, quyền. Không thấy slot ghi đè mục tiêu giảm cân từ các câu P1/P4. Thiếu equipment có thể chặn ở readiness, limitations chưa rõ có thể chờ validation sau sinh. WorkflowNutritionContextBuilder:226–259 xử lý dị ứng riêng, UNKNOWN khác xác nhận không dị ứng. |
+| AiWorkflowCommandService:3508–3529 | CLARIFY xác thực, giữ receipt, gọi generator ngoài transaction. PlanRangeGenerationService:199–330 gửi modelContext, requestedPeriod, candidates và budget. FastAPI plan_range_generator.py dùng structured output. Spring materialize, đối chiếu catalog, sau đó PlanRangeDomainValidator kiểm nghiệp vụ. AiWorkflowDraftService quản lý revision. Không tự ACCEPT. |
+| Nhánh kết hợp | combinedRequested và kỳ của draft dùng cho phần bổ sung. nutrition_meal_plan_proposer.py sinh đề xuất riêng, có budget và kiểm tra riêng. Cả hai schema requestedPeriod 1–90 ngày. Cùng khoảng yêu cầu không bảo đảm cả hai phần đã sinh thành công. |
+| Chat thường | executeViaFastApi:3218–3280 gửi binding có correlation, quyền, mốc thời gian, kỳ đã resolve, tham chiếu hình nếu có, message, language, conversationHistory, budget. model_adapter.py:538–578 đưa lịch sử và tool được phép vào prompt. Không có hợp đồng truyền toàn bộ pending slots/revision của workflow. Tool đọc như get_current_plan, get_availability không thực hiện CLARIFY. Agent loop kiểm quyền, budget, evidence. |
+| Trả về | Spring kiểm correlation, nguồn và quyền, lưu ai_runs, ai_conversation_turns, chỉ gắn workflow_draft_id khi có summary. Mobile đọc lại turn và draft rồi dựng card/preview. |
+
+## Trí nhớ thực sự
+
+loadRecentContextHistory:3640 lấy tối đa 6 turn SUCCEEDED, ưu tiên clarification_question hơn assistant_message, giới hạn mềm 8.000 ký tự (luôn lấy lượt mới nhất). Câu hỏi có thể vào chat model, nhưng không điều khiển parser đầu lượt. Receipt form không phải turn hội thoại. Không draft thì không có trạng thái chờ có cấu trúc cho câu hỏi thời gian. Sau lỗi ở B, draft còn rev 1, có thể thử command hợp lệ với key mới. loadOpenDraftIds:2221 lọc conversation + actor + chưa xóa + NEEDS_INPUT/DRAFT_READY, sắp updated_at giảm dần. Không thấy tra xuyên conversation tại đây. Không có TTL trong truy vấn này. Khi đổi chủ đề, draft có thể còn mở dù câu cũ đã ra khỏi history. Không tự động chọn draft mới nhất khi mơ hồ.
+
+## CV-11 · Mobile
+
+InlineWorkflowCard:281–345 có lockRef, commandKey và revision, nhánh 409. rangeClarification.ts không dịch riêng WF_GENERATOR_OUTPUT_INVALID. HTTP 422 đi qua displayLabels:141–146 có cùng câu chung như 400. WorkflowDraftPreviewSheet chỉ phụ trách preview, không hợp nhất text và form. supersededPlanTurns trong chatbotPresentation.ts đối chiếu cùng draft. Lượt chat không gắn draft có thể để thẻ cũ còn hiện. Chưa chứng minh gửi lặp hay vượt revision. Cần test đổi revision khi form đang mở, retry lỗi có thể sửa với key mới, replay cùng key khi mất mạng. StudentChatbotTabScreen:1284–85,1355–56 render cả provenance và title có thể cùng là ChatGiHiHi. chatbotPresentation:55–61,102 có thể hiện tiêu đề chặn kèm assistantMessage dài. Cần một nhãn, một nội dung lỗi, đồng bộ thẻ khi resume. Không đổi UI trong M0.

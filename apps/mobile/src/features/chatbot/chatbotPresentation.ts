@@ -3,6 +3,38 @@ import { AiConversationTurn, WorkflowDraftView } from '@/types/aiAgent';
 import { rangeDraftMessage } from './rangeClarification';
 import { F01KnowledgeQueryResponse } from '@/types/aiKnowledge';
 import { AiKnowledgeValidationError, countCodePoints } from '@/services/aiKnowledgeApi';
+// Plan follow-ups reuse one draft. History keeps every message, but only the
+// latest revision can render controls or request the current draft.
+export function supersededPlanTurns(turns: readonly (AiConversationTurn | null | undefined)[]) {
+  const latest = new Map<string, AiConversationTurn>();
+  const superseded = new Set<AiConversationTurn>();
+  for (const turn of turns) {
+    const summary = turn?.workflowDraftSummary;
+    if (!turn || !summary || !['PLAN_RANGE_CREATE', 'PLAN_DAY_PATCH', 'NUTRITION_MEAL_PLAN'].includes(summary.draftType)) continue;
+    const previous = latest.get(summary.draftId);
+    if (previous && (previous.workflowDraftSummary?.revision ?? 0) > summary.revision) {
+      superseded.add(turn);
+    } else {
+      if (previous) superseded.add(previous);
+      latest.set(summary.draftId, turn);
+    }
+  }
+  return superseded;
+}
+
+export function processingMessage(question: string, editing: boolean) {
+  if (/thử lại|retry/i.test(question)) return 'Đang thử lại…';
+  if (/(tạo|lập|lên).*(giáo án|lịch tập|thực đơn|giao an)/i.test(question)) return 'Đang tạo giáo án…';
+  return editing ? 'Đang cập nhật…' : 'Đang chờ kết quả...';
+}
+
+export function currentDraft(view: WorkflowDraftView | undefined, summary: NonNullable<AiConversationTurn['workflowDraftSummary']>) {
+  if (!view || view.draftId !== summary.draftId || view.revision < summary.revision ||
+    view.revision < (view.latestRevision ?? view.revision) ||
+    (view.revision === summary.revision && view.status !== summary.status)) return null;
+  return view;
+}
+
 export function questionIssue(question: string): string | null {
   const size = countCodePoints(question.trim());
   return size < 5 ? 'Hãy nhập câu hỏi từ 5 ký tự.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
@@ -34,7 +66,10 @@ export function answerPresentation(result: F01KnowledgeQueryResponse) {
 }
 export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraftView | null) {
   const provenance = 'ChatGiHiHi';
-  if (draft?.workflowType === 'PLAN_RANGE_CREATE' &&
+  if (turn.status === 'SUCCEEDED' && turn.assistantMessage?.startsWith('Đã cập nhật đề xuất')) {
+    return { title: provenance, body: turn.assistantMessage, provenance, information: true, failed: false };
+  }
+  if (turn.status === 'SUCCEEDED' && draft?.workflowType === 'PLAN_RANGE_CREATE' &&
     (draft.status === 'DRAFT_READY' || draft.status === 'SAVED_TO_LIBRARY' ||
       (draft.status === 'NEEDS_INPUT' &&
         (draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' ||
@@ -68,6 +103,10 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
         information: false,
         failed: true,
       };
+    }
+    if (turn.reasonCode === 'WF_GENERATOR_OUTPUT_INVALID' || turn.reasonCode === 'WF_BUDGET_EXCEEDED') {
+      return { title: 'Chưa thể tạo giáo án', body: 'Bạn có thể thử lại với thông tin đã nhập.',
+        provenance, information: false, failed: true };
     }
     const body = turn.reasonCode === 'TIMEOUT' || turn.reasonCode === 'WF_PROVIDER_TIMEOUT'
       ? 'Hết thời gian xử lý yêu cầu. Bạn có thể thử gửi lại bằng lượt mới.'

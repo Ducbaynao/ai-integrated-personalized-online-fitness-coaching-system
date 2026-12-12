@@ -65,7 +65,7 @@ final class MealPlanChatPreferences {
             result.put("noAllergiesReported", true);
         }
         // Remove the negative declaration before looking for positive allergy statements.
-        String positiveText = NONE.matcher(s).replaceAll("");
+        String positiveText = NONE.matcher(s).replaceAll("").replaceAll("(?:nhưng|,|và) *(?=không (?:bị )?dị ứng )",";");
         var declared = ALLERGY.matcher(positiveText);
         while (declared.find()) {
             if (positiveText.substring(0, declared.start()).matches("(?s).*(?:không|chưa|ko)\\s+(?:có\\s+)?(?:bị\\s+)?$")) continue;
