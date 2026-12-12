@@ -48,3 +48,9 @@ Compare Student screens and shared Mobile components with the closest current pa
 Only SELF_DIRECTED and HUMAN_COACH are coaching modes; AI Assistance has no business authority. Student owns Goal/strategic Nutrition decisions; Trainer authority requires the valid relationship/scope. Preserve history, planned/actual separation, unknown rather than zero and confirmed authorized transitions. Admin is Platform Authority, not Coaching Authority.
 
 The canonical reference records the current system UI font, light palette, one-row composer and read-only Home-style shared snapshot requirements. PDF font assets are separate. Do not treat permission-driven disabled, missing data or real error/busy states as defects merely because a mock differs. Raise an exact contract/authority conflict when one exists; do not ask again for settled visual decisions.
+
+### Messaging surfaces
+
+- Use the shared chat avatar. Only eligible coach metadata enables a continuous blue (#3184F5) ring with a localized lavender (#A9AAF1) highlight at 1–2 o’clock via colors.coachRing. Leave a small surface gap around photos and initials. Never use hard color blocks or give student accounts a coach ring.
+- For long previews and forms, keep the header and primary actions visible where appropriate. Let one body scroll between them. Reuse existing sheet controls and allow short sheets to fit content.
+- Use existing Vietnamese catalog labels for live values and frozen snapshots. Keep internal English labels, keys and enums out of visible text and accessibility names. Preserve user content, standard symbols, precision and timestamps.

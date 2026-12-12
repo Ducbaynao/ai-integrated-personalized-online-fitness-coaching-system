@@ -2,7 +2,7 @@ export const colors = {
   // Mechanical weight dial from GymStar prototype 3.10 (decoration, not alert semantics).
   weightDial: { border: '#dfd9e5', top: '#e5e0e9', highlight: '#f9f7fb', base: '#ece7f1', tick: '#b8adbf', major: '#8e8099', number: '#897b95', needle: '#d3768a', needleTip: '#cf6c82' },
   chat: { received: '#F4EFFC', receivedBorder: '#E7DCF2', avatar: '#E9DFF9' },
-  coachRing: { top: '#FFCF64', right: '#FF85BD', bottom: '#A7E287', left: '#72D8D5' },
+  coachRing: { blue: '#3184F5', sky: '#508EF7', soft: '#6692FA', mist: '#94A2F8', lavender: '#A9AAF1' },
   brand: {
     50: '#F4F1FF',
     100: '#E9E0FF',

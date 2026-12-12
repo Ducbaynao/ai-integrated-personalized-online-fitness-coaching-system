@@ -293,3 +293,7 @@ Food provenance prioritizes explicit synthetic metadata over legacy default sour
 “Giáo án” gồm kế hoạch tập, ăn hoặc cả hai. Dùng một collection/thẻ trong `PlannerLibraryContent`, một lịch và cách chọn ngày; không nhóm/tab/kho thực đơn riêng. Bản đã lưu mở ở chế độ xem, `PlannerDaySummary` dùng `MealPlanDayTimeline` cho bữa ăn của cả nguồn planner và nutrition: giờ bên trái, đường tím, viền vàng; giữ tên/khẩu phần/kcal đã biết và phân biệt giờ gợi ý. Chế độ xem không có thêm/xóa. Cơ chế chỉnh sửa planner hiện có mở bằng thao tác riêng, không đưa vào popup đề xuất.
 
 Thẻ chat có “Xem chi tiết” / “Lưu giáo án”, sau backend thành công hiện “Đã lưu” và vẫn xem được; không nút mở kho hoặc tự điều hướng. Adapter đọc giữ dữ liệu domain gốc và cảnh báo; không mở rộng Apply hay tự ghi lịch/log/target. Chi tiết contract và giới hạn kiểm chứng ở [workflow contract, 12.3](../08-ai/agent-workflow-extension-contracts.md). Thiết bị thật chờ chủ dự án kiểm tra.
+
+### Chat v3 · 12/12/2026
+
+Trong Tin nhắn, ChatAvatar dùng colors.coachRing xanh dương chuyển nhẹ sang lavender hướng 1–2 giờ, khoảng hở lấy nền nơi đặt avatar. Chỉ metadata đủ điều kiện mới bật viền. Ảnh đã có và chữ cái dùng cùng khung. GymStarSheet giữ tiêu đề, ShareSheetBody tách vùng cuộn khỏi nút gửi và đổi giáo án hoặc xác nhận chỉ số. Bộ chọn, thẻ và chi tiết dùng chung tên chỉ số tiếng Việt từ danh mục, giữ nguyên dữ liệu gốc và thời điểm đo.

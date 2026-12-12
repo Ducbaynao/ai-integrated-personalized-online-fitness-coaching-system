@@ -1,11 +1,11 @@
 import React, { useId } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { typography } from '@/design-system/tokens/typography';
-import { participantInitials } from './chatParticipants';
+import { ChatAvatar } from './ConversationUi';
 
 /** Native and web share the prototype's purple wash. No web-only backgroundImage. */
 export function MessengerBackground() {
@@ -24,9 +24,7 @@ export function MessengerBackground() {
 }
 
 export function MessengerAvatar({ name, coach = false, small = false }: { name: string; coach?: boolean; small?: boolean }) {
-  return <View accessible={false} style={[inboxUi.avatarRing, small && inboxUi.smallAvatar, coach && inboxUi.coachRing]}>
-    <View style={inboxUi.avatarFace}><Text style={inboxUi.initials}>{participantInitials(name)}</Text></View>
-  </View>;
+  return <ChatAvatar name={name} size={small ? 44 : 58} canCoach={coach} />;
 }
 
 export const inboxUi = StyleSheet.create({
@@ -43,11 +41,6 @@ export const inboxUi = StyleSheet.create({
   peopleScroll: { flexGrow: 0, flexShrink: 0 },
   person: { width: layout.featureIconContainer, alignItems: 'center', gap: spacing.sm },
   personName: { ...typography.caption, color: colors.neutral[700], textAlign: 'center' },
-  avatarRing: { width: 58, height: 58, borderRadius: radius.full, borderWidth: 3, borderColor: colors.neutral[50], padding: spacing.xxs },
-  smallAvatar: { width: 44, height: 44 },
-  coachRing: { borderTopColor: colors.coachRing.top, borderRightColor: colors.coachRing.right, borderBottomColor: colors.coachRing.bottom, borderLeftColor: colors.coachRing.left },
-  avatarFace: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.brand[100] },
-  initials: { ...typography.label, color: colors.brand[700] },
   list: { paddingHorizontal: spacing.md, gap: spacing.sm },
   row: { minHeight: 84, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.brand[100], borderRadius: radius.lg, backgroundColor: colors.neutral[0] },
   rowCopy: { flex: 1, minWidth: 0, gap: spacing.xs },

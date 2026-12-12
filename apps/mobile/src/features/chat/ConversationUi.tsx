@@ -1,19 +1,26 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors, lightSemanticColors as c } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 import { participantInitials } from './chatParticipants';
-import { inboxUi } from './MessengerUi';
+import { CoachRing } from './CoachRing';
 
 /** Presentation only. canCoach never implies friendship or coaching authority. */
-export function ChatAvatar({ name, size = 46, online = false, canCoach = false }: {
-  name: string; size?: number; online?: boolean; canCoach?: boolean;
+export function ChatAvatar({ name, source, size = 46, online = false, canCoach = false }: {
+  name: string; source?: ImageSourcePropType; size?: number; online?: boolean; canCoach?: boolean;
 }) {
-  return <View testID="chat-avatar" accessible={false} style={[u.avatar, { width: size, height: size, borderRadius: size / 2 }, canCoach && [u.ring, inboxUi.coachRing]]}>
-    <Text style={[u.initials, size >= 64 && { fontSize: 24 }]}>{participantInitials(name)}</Text>
-    {canCoach ? <View testID="chat-coach-ring" accessible={false} /> : null}
+  const [failed, setFailed] = React.useState<ImageSourcePropType>();
+  const inset = canCoach ? Math.max(2.5, size / 18) : 0;
+  const diameter = size - 2 * inset;
+  return <View testID="chat-avatar" accessible={false} style={{ width: size, height: size, padding: inset }}>
+    {canCoach ? <CoachRing size={size} /> : null}
+    <View style={[u.avatar, { width: diameter, height: diameter, borderRadius: diameter / 2 }]}>
+      {source && source !== failed
+        ? <Image source={source} onError={() => setFailed(source)} style={{ width: diameter, height: diameter, borderRadius: diameter / 2 }} />
+        : <Text style={[u.initials, size >= 64 && { fontSize: 24 }]}>{participantInitials(name)}</Text>}
+    </View>
     {online ? <View testID="messenger-online" accessible accessibilityLabel="Đang hoạt động" style={[u.onlineDot, size >= 64 && u.onlineLarge]} /> : null}
   </View>;
 }
@@ -62,7 +69,6 @@ export const conversationUi = StyleSheet.create({
 const u = StyleSheet.create({
   avatar: { backgroundColor: colors.chat.avatar, alignItems: 'center', justifyContent: 'center' },
   initials: { ...typography.h3, fontSize: 17, color: c.primary },
-  ring: { borderWidth: 3 },
   onlineDot: { position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: colors.success[600], borderWidth: 2, borderColor: colors.neutral[0] },
   onlineLarge: { width: 18, height: 18, borderRadius: 9, right: 2, bottom: 2 },
 });

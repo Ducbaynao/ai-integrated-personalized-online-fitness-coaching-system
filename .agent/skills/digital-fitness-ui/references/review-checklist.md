@@ -53,3 +53,9 @@ Use the [canonical GymStar reference](../../../../docs/06-ui-ux/references/gymst
 Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
 Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
 Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.
+
+### Messaging review
+
+- [ ] Inspect actual list and header sizes on Web and Expo Go. Check continuous blue ring, lavender only at upper right, no rainbow or seams, photo gap, initials and no coach ring for students. Verify backend eligibility across direct, coaching and read-only states.
+- [ ] Exercise short and long sheets, low viewport and safe area. Reach the final item with actions visible, without nested scrolling. Confirm changing plan or date, retry and background refresh.
+- [ ] Compare Vietnamese metric names in picker, preview, card and recipient detail with the shared catalog. Check accessible labels, unknown keys and recorded units/time. Record missing device evidence separately.

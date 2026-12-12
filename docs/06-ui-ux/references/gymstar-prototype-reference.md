@@ -3,7 +3,7 @@
 ### Điều chỉnh chat trực tiếp của owner — 12/12/2026
 
 - Chat bạn bè trên main hiện hành là chuẩn header/bubble/composer cho cả coaching, gồm route mới, lịch sử và modal. Quan hệ, channel và quyền gửi vẫn theo backend.
-- Viền cầu vồng dùng eligibility HLV hiện hành từ metadata backend tối thiểu/batch; SOCIAL không mất nhận diện HLV và không nhận coaching authority vì viền.
+- Viền xanh dương sáng lavender ở góc trên phải trên ảnh và chữ cái dùng eligibility HLV hiện hành từ metadata backend tối thiểu/batch; SOCIAL không mất nhận diện HLV và không nhận coaching authority vì viền.
 - Mở thread ở tin mới nhất sau layout; cuộn lên tự tải lịch sử, giữ vị trí đọc; loading/retry nhỏ ở đầu, bỏ “Tải tin cũ”. Refetch/tin mới không đóng sheet hoặc mất draft/focus/selection.
 - Chạm tin bật/tắt HH:mm giữa vùng hội thoại, phía trên tin, mở khoảng trống nhẹ và nền đậm hơn. Không dòng “Ngày giờ” hay nút đồng hồ lặp. Media mở/phát theo thao tác riêng; giữ cách kiểm giờ bằng bàn phím/accessibility. Tôn trọng reduced motion; không cuộn để tạo hiệu ứng.
 - Separator ngày theo timezone ứng dụng và HH:mm khi cùng ngày cách >=2giờ (ngưỡng triển khai ban đầu); không lặp mốc giống nhau sát nhau, tính cả ranh giới phân trang. Timestamp/receipt phải là dữ kiện server.

@@ -1,3 +1,4 @@
+import { CoachRing } from '@/features/chat/CoachRing';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { AppButton } from '@/design-system/components/AppButton';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
@@ -731,7 +732,12 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
         </View>
 
         <View style={[styles.sectionCard, { backgroundColor: themeColors.brandSoft, borderColor: themeColors.border, alignItems: 'center', gap: 12 }]}>
-          <View style={{ width: 98, height: 98, borderRadius: 49, borderWidth: 4, borderColor: themeColors.surface, ...(canCoach ? { borderTopColor: colors.coachRing.top, borderRightColor: colors.coachRing.right, borderBottomColor: colors.coachRing.bottom, borderLeftColor: colors.coachRing.left } : {}), backgroundColor: themeColors.aiSurface, alignItems: 'center', justifyContent: 'center' }}><Text style={[typography.h1, { color: themeColors.primary }]}>{personalInitials(user?.displayName ?? '')}</Text></View>
+          <View style={{ width: 98, height: 98, alignItems: 'center', justifyContent: 'center' }}>
+            {canCoach ? <CoachRing size={98} /> : null}
+            <View style={{ width: canCoach ? 88 : 90, height: canCoach ? 88 : 90, borderRadius: 45, backgroundColor: themeColors.aiSurface, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={[typography.h1, { color: themeColors.primary }]}>{personalInitials(user?.displayName ?? '')}</Text>
+            </View>
+          </View>
           <Text style={[typography.h2, { color: themeColors.textPrimary, textAlign: 'center' }]}>{user?.displayName || 'Chưa cập nhật tên'}</Text>
           <Text style={[typography.label, { color: themeColors.primary }]}>{canCoach ? 'Huấn luyện viên đủ điều kiện' : 'Hồ sơ huấn luyện viên'}</Text>
           <Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>{profile?.yearsExperience == null ? 'Chưa có kinh nghiệm PT' : `${profile.yearsExperience} năm kinh nghiệm PT`}</Text>
