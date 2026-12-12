@@ -2390,8 +2390,13 @@ paths:
       description: >-
         Students receive their own pending, active, paused, and terminal history. Trainers receive
         only currently visible pending, active, or paused relationships; former-Trainer terminal
-        relationships remain concealed.
+        relationships remain concealed. A nonblank studentName limits the results to the eligible
+        trainer's visible students by literal, case-insensitive display name before pagination.
       parameters:
+        - name: studentName
+          in: query
+          required: false
+          schema: { type: string, maxLength: 120 }
         - { $ref: '#/components/parameters/CoachingPage' }
         - { $ref: '#/components/parameters/CoachingSize' }
       responses:

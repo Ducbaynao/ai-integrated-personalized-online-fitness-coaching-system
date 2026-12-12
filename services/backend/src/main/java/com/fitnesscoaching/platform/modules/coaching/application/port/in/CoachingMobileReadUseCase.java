@@ -12,5 +12,5 @@ public interface CoachingMobileReadUseCase {
 
     UserDisplaySummary lookupStudent(UUID actorId, String email);
 
-    List<Relationship> relationships(UUID actorId, int page, int size);
+    List<Relationship> relationships(UUID actorId, int page, int size, String studentName);
 }
