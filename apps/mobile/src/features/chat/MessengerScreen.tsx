@@ -142,11 +142,25 @@ function MessengerSession() {
     </View>
     {!panel && action.error ? <ActionNotice action={action} /> : null}
   </ScrollView>
-    {panel ? <GymStarSheet footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'menu' ? 'Kết nối' : panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : panel === 'friends' ? 'Bạn bè' : 'Chọn người trò chuyện'} onClose={() => { if (!action.locked) setPanel(null); }}>
+    {panel ? <GymStarSheet footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2 || selected.some(id => !accepted.some(row => row.person.id === id))} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'menu' ? 'Kết nối' : panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : panel === 'friends' ? 'Bạn bè' : 'Chọn người trò chuyện'} onClose={() => { if (!action.locked) setPanel(null); }}>
       {panel === 'menu' ? <><AppButton label="Quét QR" icon="qr" onPress={() => setPanel('qr')} /><AppButton label="Tạo nhóm chat" icon="coaching" variant="secondary" onPress={() => { setMemberSearch(''); setPanel('group'); }} /><AppButton label="Chọn người trò chuyện" icon="chat" variant="secondary" onPress={() => setPanel('choose')} /><AppButton label="Bạn bè và lời mời" variant="ghost" onPress={() => setPanel('friends')} /></> : null}
       {panel === 'qr' ? <SocialQr actor={actor} live={live} onPerson={person => request(person)} disabled={action.locked} /> : null}
       {panel === 'group' ? <><TextInput accessibilityLabel="Tên nhóm chat" placeholder="Tên nhóm" value={groupTitle} onChangeText={setGroupTitle} maxLength={100} editable={!action.locked} style={s.input} /><Text style={s.preview}>Chọn ít nhất 2 người bạn.</Text>
-        <TextInput accessibilityLabel="Tìm thành viên" placeholder="Tìm bạn bè" value={memberSearch} onChangeText={setMemberSearch} style={s.input} />
+        <View style={{flexDirection:'row',alignItems:'center'}}>
+          <TextInput accessibilityLabel="Tìm thành viên" placeholder="Tìm bạn bè" value={memberSearch} onChangeText={setMemberSearch} style={[s.input,{flex:1}]} />
+          {memberSearch ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm thành viên" style={{padding:14,minWidth:44,minHeight:44}} onPress={() => setMemberSearch('')}><Text style={s.name}>×</Text></Pressable> : null}
+        </View>
+        {selected.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:8}}>
+          {selected.map(id => {
+            const person = accepted.find(row => row.person.id === id)?.person;
+            const name = person ? pickerLabel(person) : 'Thành viên không còn khả dụng';
+            return <Pressable key={id} accessibilityRole="button" accessibilityLabel={'Bỏ chọn ' + name}
+              disabled={action.locked} onPress={() => toggleMember(id)}
+              style={{minHeight:44,paddingHorizontal:12,borderRadius:16,justifyContent:'center',backgroundColor:c.surface}}>
+              <Text style={{color:c.primary}}>{name} ×</Text>
+            </Pressable>;
+          })}
+        </ScrollView> : null}
         {accepted.filter(({ person }) => normalizeSearch(pickerLabel(person)).includes(normalizeSearch(memberSearch))).map(({person}) => {
         const display = pickerLabel(person);
         const checked = selected.includes(person.id);

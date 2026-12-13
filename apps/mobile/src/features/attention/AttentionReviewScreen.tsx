@@ -157,7 +157,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
 
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
     <ScrollView testID="attention-review-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-      <CoachHeading title="Đánh giá và tín hiệu" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
+      <CoachHeading name={trainerAuthorized ? relation.data?.relationship?.counterparty?.displayName : undefined} title="Đánh giá và tín hiệu" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
       {relationshipId && (relation.isPending || (!relation.isFetchedAfterMount && relation.isFetching))
         ? <AppCard state="loading" title="Đang kiểm tra quyền" message="Vui lòng chờ." /> : null}
       {!canView && (!relationshipId || !relation.isFetching)
@@ -192,7 +192,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
           ? <AppCard state="empty" title="Chưa có nhiệm vụ đánh giá" message="Nhiệm vụ cần kỳ huấn luyện con người và múi giờ đã được học viên xác nhận." /> : null}
         {reviewRows.map(task => <AppCard key={task.id} testID={`review-${task.id}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{labelStatus[task.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')} · hạn {task.dueDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(task.timezone)}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')} · hạn {task.dueDate.split('-').reverse().join('/')}{task.timezone === timezone.data?.timezone ? '' : ' · ' + formatTimezoneDisplay(task.timezone)}</Text>
           {task.summary ? <Text style={[styles.body, { color: theme.textPrimary }]}>Tóm tắt: {task.summary}</Text> : null}
           {task.evidenceRefs.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bằng chứng buổi tập: {task.evidenceRefs.length} mục</Text> : null}
           {task.missingData.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Dữ liệu thiếu/không xác định: {task.missingData.join('; ')}</Text> : null}

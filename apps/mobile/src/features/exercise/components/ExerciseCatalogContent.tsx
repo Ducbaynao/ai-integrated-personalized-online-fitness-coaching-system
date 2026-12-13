@@ -1,3 +1,4 @@
+import { MuscleStrip } from './MuscleStrip';
 import { movementLabel } from '../filterLabels';
 import React, { ReactElement, ReactNode, useMemo, useState } from 'react';
 import {
@@ -192,6 +193,7 @@ export function ExerciseCatalogContent({
         onRemoveChip={removeChip}
         colors={colors}
       />
+      <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
       {chips.length ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}} onPress={() => setFilters({})}><Text style={{color:colors.primary}}>Xóa lọc ({chips.length})</Text></Pressable> : null}
       {!accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
       {catalog.isRefetchError && exercises.length > 0 && !catalog.isFetchNextPageError && !accessError && (
@@ -357,7 +359,7 @@ export function ExerciseCatalogContent({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   listContent: { paddingHorizontal: layout.mobileScreenPadding, paddingBottom: spacing.xxl },
-  headerContent: { paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.lg },
+  headerContent: { paddingVertical: spacing.sm, gap: spacing.sm },
   standaloneHeader: { paddingHorizontal: layout.mobileScreenPadding },
   titleRow: { gap: spacing.xs },
   inlineHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -370,7 +372,7 @@ const styles = StyleSheet.create({
   inlineTitle: { ...typography.h2, flex: 1 },
   backButton: { minHeight: layout.minimumTouchTarget, alignSelf: 'flex-start', justifyContent: 'center' },
   backText: { ...typography.label },
-  title: { ...typography.h1 },
+  title: { ...typography.h2 },
   subtitle: { ...typography.bodySmall },
   separator: { height: spacing.md },
   warning: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

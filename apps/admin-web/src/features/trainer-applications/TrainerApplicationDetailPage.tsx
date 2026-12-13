@@ -380,7 +380,7 @@ function TrainerApplicationDetail() {
         {application.statusHistory == null ? <p className="text-muted">Máy chủ chưa cung cấp lịch sử xét duyệt. Không thể suy ra lịch sử từ trạng thái hiện tại.</p> : application.statusHistory.length === 0 ? <p className="text-muted">Chưa có chuyển trạng thái được ghi nhận.</p> : <ol className="review-timeline">{application.statusHistory.map(item => <li key={item.id}>
           <strong>{item.fromStatus ? enumLabel(item.fromStatus) : 'Chưa ghi nhận trạng thái trước'} → {enumLabel(item.toStatus)}</strong>
           <p>{formatAdminDate(item.changedAt)} · {item.changedByName || (item.changedBy ? 'Chưa có tên người thực hiện' : 'Chưa có thông tin người thực hiện')}</p>
-          <p className="pre-wrap-text">{item.reason || 'Không có ghi chú.'}</p>
+          <p className="pre-wrap-text">{auditNote(item.reason)}</p>
         </li>)}</ol>}
       </section>
       <TechnicalDetails items={[
@@ -481,4 +481,16 @@ function TrainerApplicationDetail() {
       </ConfirmationDialog>
     </div>
   )
+}
+
+const actionLabels = new Map([
+  ['Application submitted by trainer', 'HLV đã gửi hồ sơ'],
+  ['Application approved by admin', 'Quản trị viên đã duyệt hồ sơ'],
+  ['Application rejected by admin', 'Quản trị viên đã từ chối hồ sơ'],
+  ['Application resubmitted by trainer', 'HLV đã gửi lại hồ sơ'],
+  ['Additional information requested by admin', 'Quản trị viên yêu cầu bổ sung thông tin'],
+]);
+
+function auditNote(reason?: string | null) {
+  return reason ? actionLabels.get(reason) ?? reason : 'Không có ghi chú.';
 }

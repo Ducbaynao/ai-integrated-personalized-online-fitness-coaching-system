@@ -23,10 +23,11 @@ it.each(['SOCIAL','COACHING'] as const)('%s uses metadata pages and removes revo
   await press('Tải thêm nội dung');await act(async()=>{await new Promise(r=>setTimeout(r,20));});
   expect(contentApi.items).toHaveBeenLastCalledWith(expect.objectContaining({thread:'only-this-thread'}),'PHOTO','next-page');
   expect(contentApi.bytes).not.toHaveBeenCalled();expect(contentApi.detail).not.toHaveBeenCalled();
-  expect(tree.root.findAll(n=>n.props?.accessibilityLabel==='Mở nội dung two').length).toBeGreaterThan(0);
+  expect(tree.root.findAll(n=>n.props?.testID==='shared-content-two').length).toBeGreaterThan(0);
+  expect(tree.root.findAll(n=>n.props?.accessibilityLabel==='Mở nội dung two')).toHaveLength(0);
   (contentApi.items as jest.Mock).mockResolvedValue({items:[],nextCursor:null});
   await act(async () => {await client.invalidateQueries({queryKey:channel === 'SOCIAL' ? ['social','a'] : ['chat','a','STUDENT']});await new Promise(r=>setTimeout(r,20));});
-  expect(tree.root.findAll(n=>n.props?.accessibilityLabel==='Mở nội dung two')).toHaveLength(0);
+  expect(tree.root.findAll(n=>n.props?.testID==='shared-content-two')).toHaveLength(0);
   expect(JSON.stringify(tree.toJSON())).toContain('Chưa có nội dung khả dụng.');
 
 });

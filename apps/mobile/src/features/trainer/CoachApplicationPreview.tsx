@@ -1004,9 +1004,6 @@ export function CoachApplicationPreview() {
               {step === 1 ? (
                 <View testID="coach-app-step-1" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>01</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Thông tin cá nhân</Text>
                   </View>
 
@@ -1171,9 +1168,6 @@ export function CoachApplicationPreview() {
               {step === 2 ? (
                 <View testID="coach-app-step-2" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>02</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Kinh nghiệm & chuyên môn</Text>
                   </View>
 
@@ -1287,9 +1281,6 @@ export function CoachApplicationPreview() {
               {step === 3 ? (
                 <View testID="coach-app-step-3" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>03</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Xác minh danh tính</Text>
                   </View>
 

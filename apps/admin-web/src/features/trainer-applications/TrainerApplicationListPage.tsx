@@ -103,6 +103,8 @@ export function TrainerApplicationListPage() {
                   <tr key={app.id}>
                     <td>
                       <strong>{app.fullName ?? app.trainerName ?? 'Chưa có tên người nộp'}</strong>
+                      {app.fullName && app.trainerName && app.fullName !== app.trainerName &&
+                        <div>Tài khoản · {app.trainerName}</div>}
                     </td>
                     <td>
                       <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>
@@ -129,7 +131,7 @@ export function TrainerApplicationListPage() {
                       <Link
                         to={`/trainer-applications/${app.id}`}
                         className="button-link"
-                        aria-label={`Xem chi tiết hồ sơ ${app.trainerName || 'chưa có tên'}`}
+                        aria-label={`Xem chi tiết hồ sơ ${app.fullName || app.trainerName || 'chưa có tên'}`}
                       >
                         Chi tiết
                       </Link>

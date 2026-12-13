@@ -195,7 +195,7 @@ export function DateInputField({
             ]}>
             {hasValue ? formattedDisplay : placeholder}
           </Text>
-          <Text style={[styles.badgeText, { color: theme.primary }]}>Chọn lịch</Text>
+          <Text style={[styles.badgeText, { color: theme.primary }]}>›</Text>
         </Pressable>
 
         {allowClear && hasValue && !disabled ? (

@@ -1,10 +1,11 @@
-import { movementLabel, uniqueOptions } from './filterLabels';
+import { MuscleStrip } from './components/MuscleStrip';
+import { movementLabel } from './filterLabels';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import { AppButton } from '@/design-system/components/AppButton';
+
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
@@ -40,7 +41,6 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const items = useMemo(() => [...new Map((catalog.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.id, item])).values()], [catalog.data]);
   const total = catalog.data?.pages[0]?.totalItems;
   const blocked = catalog.isError && isExerciseAccessError(catalog.error);
-  const dimensions = [['muscleGroupCodes','Nhóm cơ',metadata.data?.muscleGroups],['equipmentCodes','Thiết bị',metadata.data?.equipment]] as const;
   const chips = Object.entries(filters).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
     const names = [...(metadata.data?.muscleGroups ?? []),...(metadata.data?.equipment ?? []),...(metadata.data?.categories ?? []),...(metadata.data?.tags ?? [])];
     const label = key === 'movementPatterns' ? movementLabel(value) : names.find(row => row.code === value)?.name ?? ({BEGINNER:'Cơ bản',INTERMEDIATE:'Trung cấp',ADVANCED:'Nâng cao'} as Record<string,string>)[value] ?? 'Khác';
@@ -49,30 +49,19 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const error = catalog.isError ? getExerciseCatalogErrorCopy(catalog.error) : null;
   const action = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}><Text style={styles.link}>{label}</Text></Pressable>;
   const header = <View style={styles.header}>
-    {onBack ? <AppButton label="Quay lại" icon="back" variant="ghost" onPress={onBack} /> : null}
-    <Text style={styles.eyebrow}>KHÁM PHÁ CHUYỂN ĐỘNG</Text>
-    <Text accessibilityRole="header" style={styles.title}>Thư viện</Text>
-    <Text style={styles.muted}>Tìm bài tập phù hợp với bạn.</Text>
+    <View style={{flexDirection:'row',alignItems:'center',minHeight:44}}>
+      {onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={onBack} style={{width:44,height:44,justifyContent:'center'}}><AppIcon name="back" color={palette.primary} /></Pressable> : null}
+      <Text accessibilityRole="header" style={styles.title}>Thư viện bài tập</Text>
+    </View>
     <View style={styles.searchRow}>
       <View style={styles.searchBox}>
         <TextInput ref={searchInput} testID="library-search" accessibilityLabel="Tìm bài tập" placeholder="Tìm tên bài tập…" value={input} maxLength={120} onChangeText={setInput} onSubmitEditing={() => setQuery(input.trim())} returnKeyType="search" style={styles.input} />
         {input ? <Pressable testID="library-clear" accessibilityRole="button" accessibilityLabel="Xóa từ khóa" style={styles.clear} onPress={() => { setInput(''); setQuery(''); searchInput.current?.focus(); }}><AppIcon name="close" color={palette.textSecondary} size={19} /></Pressable> : null}
       </View>
-      <Pressable testID="library-submit" accessibilityRole="button" accessibilityLabel="Tìm kiếm" onPress={() => setQuery(input.trim())} style={styles.searchButton}><AppIcon name="search" color={colors.neutral[0]} /></Pressable>
+      {action('Bộ lọc khác', () => setFilterOpen(true))}
     </View>
-    <View style={styles.filterHeading}><Text style={styles.sectionTitle}>Bộ lọc ({chips.length})</Text>{action('Bộ lọc khác', () => setFilterOpen(true))}</View>
-    {dimensions.map(([key,title,options]) => options?.length ? <View key={key}>
-      <Text style={styles.muted}>{title}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
-        {[{code:'',name:'Tất cả'},...uniqueOptions(options)].map(group => {
-          const selected = filters[key] ?? [];
-          const active = group.code ? selected.includes(group.code) : selected.length === 0;
-          return <Pressable key={group.code} testID={(key === 'muscleGroupCodes' ? 'library-muscle-' : 'library-equipment-') + group.code}
-            accessibilityRole="button" accessibilityState={{selected:active}} onPress={() => setFilters(previous => ({...previous,[key]:group.code ? [group.code] : []}))}
-            style={[styles.chip, active && styles.activeChip]}><Text style={[styles.chipText,active && styles.activeText]}>{group.name}</Text></Pressable>;
-        })}
-      </ScrollView>
-    </View> : null)}
+
+    <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
     {chips.length ? <ScrollView horizontal contentContainerStyle={{gap:8}}>
       {chips.map(({key,label,value,values}) => <Pressable key={key+value} accessibilityRole="button" accessibilityLabel={'Bỏ lọc '+label} style={styles.chip}
         onPress={() => setFilters(previous => ({...previous,[key]:values.filter(item => item!==value)}))}><Text style={styles.chipText}>{label} ×</Text></Pressable>)}
@@ -99,8 +88,8 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.canvas }, content: { paddingHorizontal: layout.mobileScreenPadding },
-  header: { gap: spacing.md, paddingTop: spacing.xl, paddingBottom: spacing.lg },
-  eyebrow: { ...typography.caption, color: palette.textSecondary, letterSpacing: 1.6 }, title: { ...typography.h1, fontSize: 32, color: palette.textPrimary },
+  header: { gap: 8, paddingVertical: 8 },
+  eyebrow: { ...typography.caption, color: palette.textSecondary, letterSpacing: 1.6 }, title: { ...typography.h2, flex: 1, color: palette.textPrimary },
   muted: { ...typography.bodySmall, color: palette.textSecondary }, searchRow: { flexDirection: 'row', gap: 10 },
   searchBox: { flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: 14, backgroundColor: palette.surface },
   input: { ...typography.body, flex: 1, minWidth: 0, height: 50, paddingLeft: 14, color: palette.textPrimary }, clear: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },

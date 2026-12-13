@@ -111,7 +111,7 @@ function SummarySlotCard({
         </View>
       ) : (
         <Text style={styles.slotHint}>
-          Chụp trực tiếp bằng camera (JPG/PNG · tối đa 10 MB · không dùng thư viện)
+          Ảnh chụp trực tiếp · tối đa 10 MB
         </Text>
       )}
 
@@ -173,7 +173,7 @@ export function CoachIdentityVerificationSection({
   return (
     <View style={styles.container}>
       <View testID="coach-app-privacy-notice" style={styles.privacyNotice}>
-        <Text style={styles.privacyTitle}>Thông báo thu thập & bảo mật tài liệu</Text>
+        <Text style={styles.privacyTitle}>Quyền riêng tư</Text>
         <Text style={styles.privacyBody}>
           Ảnh hai mặt căn cước và ảnh khuôn mặt chỉ dùng để quản trị viên xét duyệt hồ sơ HLV, được lưu trữ riêng tư và xóa khi bạn yêu cầu xóa tài khoản hoặc dữ liệu theo chính sách nền tảng.
         </Text>
@@ -182,12 +182,12 @@ export function CoachIdentityVerificationSection({
       {editable ? (
         <View testID="coach-app-guided-banner" style={styles.guidedBanner}>
           <Text style={styles.guidedBannerTitle}>
-            {allReady ? 'Đã đủ bộ ảnh chụp trong phiên' : 'Quy trình chụp định danh trực tiếp'}
+            {allReady ? 'Đã đủ bộ ảnh chụp trong phiên' : 'Xác minh danh tính'}
           </Text>
           <Text style={styles.guidedBannerSub}>
             {allReady
-              ? 'Hệ thống đã lưu riêng tư 3 ảnh phục vụ hồ sơ. Đây là bước ghi nhận ảnh chờ quản trị viên xét duyệt, chưa phải xác minh danh tính tự động.'
-              : 'Thực hiện lần lượt: Hướng dẫn → Chụp mặt trước → Chụp mặt sau → Chụp khuôn mặt trực tiếp bằng camera.'}
+              ? 'Ba ảnh đã được lưu riêng tư để quản trị viên xét duyệt.'
+              : 'Chụp hai mặt căn cước, sau đó chụp khuôn mặt.'}
           </Text>
           <Pressable
             testID="coach-app-start-identity-flow"

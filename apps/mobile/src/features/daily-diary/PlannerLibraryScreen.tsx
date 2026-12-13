@@ -86,7 +86,7 @@ export function PlannerLibraryScreen() {
         >
           <AppIcon name="back" size={iconSize.medium} color={palette.textPrimary} />
         </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>Kho giáo án</Text>
+        <Text accessibilityRole="header" style={styles.title}>{controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : 'Kho giáo án'}</Text>
         {dragging ? <View testID="planner-library-header-shade" pointerEvents="none" style={styles.headerShade} /> : null}
       </View>
       <ScrollView

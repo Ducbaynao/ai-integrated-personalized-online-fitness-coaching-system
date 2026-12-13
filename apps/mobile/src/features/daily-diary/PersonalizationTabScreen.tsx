@@ -1,3 +1,5 @@
+import { useSharingSummary } from '@/features/coaching/coachingQueries';
+import { useCurrentWorkoutPlan, useWorkoutPlans } from '@/features/workout-plan/workoutPlanQueries';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useMemo, useRef, useState } from 'react';
@@ -86,7 +88,7 @@ export function PersonalizationTabScreen() {
     if (session.subject !== subject) session.setSubject(subject);
     if (target && !session.relationshipId) session.setRelationshipId(target);
   }, [session, subject, target]);
-  const owner = JSON.stringify([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch, subject]);
+  const owner = JSON.stringify([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch, subject, target]);
   const live = useDiaryScope(owner);
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -234,7 +236,7 @@ export function PersonalizationTabScreen() {
       {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={self || recipient ? 'Chọn người sử dụng lịch, ' + person : person} disabled={dragging || flying || saving || pendingSave}
         onPress={() => { search(''); pick(true); }} style={[styles.person,{width:'94%',maxWidth:layout.prototypeContentMaxWidth,alignSelf:'center',marginVertical:6}]}>
         <ChatAvatar name={self ? user?.displayName || person : person} size={38} canCoach={self && !!user?.capabilities?.canCoach} />
-        <Text style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>
+        <Text numberOfLines={1} style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>
       </Pressable> : null}
     <ScrollView testID="personalization-tab"  scrollEnabled={!dragging && !flying} contentContainerStyle={styles.scroll}>
     <View ref={containerRef} collapsable={false} style={styles.phone}>
@@ -286,7 +288,7 @@ export function PersonalizationTabScreen() {
         <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
       </View> : null}
     </View>
-  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <AppButton label="Quản lý lịch tập đã lưu" variant="secondary" onPress={manage} /> : null}</GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }
 const styles = StyleSheet.create({
   person: { minHeight: 50, backgroundColor: colors.neutral[0], borderRadius:16, paddingHorizontal:12, paddingVertical:8, flexDirection:'row', alignItems:'center',gap:10 },
@@ -302,3 +304,33 @@ const styles = StyleSheet.create({
   libraryButton: { width: layout.minimumTouchTarget, height: layout.minimumTouchTarget, borderRadius: radius.md, backgroundColor: colors.neutral[0], alignItems: 'center', justifyContent: 'center' },
   calendar: { marginHorizontal: -10, backgroundColor: colors.neutral[0], padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.neutral[200] }, note: { ...typography.bodySmall, color: colors.neutral[900] },
 });
+
+function StudentDayActions({ relationshipId, studentId, onClose }: {
+  relationshipId: string; studentId: string; onClose: () => void;
+}) {
+  const router = useRouter();
+  const sharing = useSharingSummary(relationshipId, true);
+  const grant = sharing.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
+  const readable = !sharing.isError && grant?.state === 'ALLOWED';
+  const manage = readable && grant.accessLevel === 'MANAGE';
+  const current = useCurrentWorkoutPlan(studentId, readable, studentId);
+  const missing = current.error instanceof ApiError && current.error.status === 404
+    && current.error.errorResponse?.errorCode === 'WORKOUT_PLAN_NOT_FOUND';
+  const plans = useWorkoutPlans(studentId, manage && missing, studentId);
+  const empty = manage && missing && plans.isSuccess && !plans.hasNextPage
+    && plans.data.pages.every(page => page.items.length === 0);
+  const plan = current.data?.plan;
+  const propose = readable && (manage || grant.accessLevel === 'CONTRIBUTE') && current.isSuccess
+    && plan?.studentId === studentId && plan.status === 'ACTIVE' && !!plan.currentVersionLockedAt
+    && plan.currentVersionEffectiveFrom != null;
+  const go = (path: string) => {
+    onClose();
+    router.push((`/coaching/${relationshipId}/` + path) as never);
+  };
+  if (!readable) return sharing.isError ? <AppButton label="Kiểm tra lại quyền" onPress={() => void sharing.refetch()} /> : null;
+  return <>
+    {empty ? <AppButton label="Tạo kế hoạch" onPress={() => go('workout-plans/new')} /> : null}
+    {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new')} /> : null}
+    <AppButton label="Xem chương trình tập" variant="secondary" onPress={() => go('program')} />
+  </>;
+}

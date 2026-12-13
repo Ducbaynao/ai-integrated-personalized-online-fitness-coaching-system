@@ -1,3 +1,4 @@
+import { PlanAvailability } from './PlanAvailability';
 import { formatTrainerScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
@@ -12,7 +13,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { appointmentApi } from '@/services/appointmentApi';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
-import { useWorkoutPlans, useCurrentWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
+import { useCurrentWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { DateInputField } from '@/components/ui/DateInputField';
@@ -33,22 +34,7 @@ import { workoutScheduleProposalQueryKeys } from './workoutScheduleProposalQueri
 type Entry = { session: WorkoutSession; localStart: string; localEnd: string; startOffset: string; endOffset: string; appointmentId?: string };
 type Pending = { body: CreateWorkoutScheduleProposalRequest; studentId: string };
 
-function PlanAvailability({ student, relationshipId, manage }: {student:string; relationshipId:string; manage:boolean}) {
-  const plans = useWorkoutPlans(student, true, student);
-  const router = useRouter();
-  const rows = plans.data?.pages.flatMap(page => page.items).filter(row => row.studentId === student) ?? [];
-  const draft = rows.find(row => row.status === 'DRAFT');
-  const paused = rows.find(row => row.status === 'PAUSED');
-  if (plans.isPending) return <WorkoutState busy title="Đang kiểm tra kế hoạch" message="" />;
-  if (plans.isError) return <WorkoutState title="Không thể tải kế hoạch" message={plans.error instanceof ApiError && [403,404].includes(plans.error.status) ? 'Hãy kiểm tra lại quan hệ và quyền xem kế hoạch.' : 'Kiểm tra kết nối và thử lại.'} onRetry={() => void plans.refetch()} />;
-  const empty = !rows.length && !plans.hasNextPage;
-  return <WorkoutCard>
-    <WorkoutState title={empty ? 'Chưa có kế hoạch tập luyện' : draft ? 'Kế hoạch chưa phát hành' : paused ? 'Kế hoạch đang tạm dừng' : 'Chưa có kế hoạch còn hiệu lực'}
-      message={empty ? 'Tạo kế hoạch trước khi xếp lịch cho học viên.' : 'Cần một phiên bản đang áp dụng để xếp lịch.'} />
-    {empty && manage ? <WorkoutButton label="＋ Tạo kế hoạch" onPress={() => router.push(('/coaching/' + relationshipId + '/workout-plans/new') as never)} />
-      : <WorkoutButton label="Xem chương trình tập" onPress={() => router.replace(('/coaching/' + relationshipId + '/program') as never)} />}
-  </WorkoutCard>;
-}
+
 
 function withOffsets(entry: Entry, timezone: string): Entry {
   const resolve = (local: string, choice: string) => {
@@ -64,12 +50,12 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const relationshipQuery = useRelationshipDetail(relationshipId);
-  const sharingQuery = useSharingSummary(relationshipId);
+  const sharingQuery = useSharingSummary(relationshipId, true);
   const relationship = relationshipQuery.data?.relationship;
   const studentId = relationship?.studentId ?? '';
   const trainerId = user?.id ?? '';
   const grant = sharingQuery.data?.items.find((item) => item.dataScope === 'WORKOUT_PLAN');
-  const allowed = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
+  const allowed = !relationshipQuery.isError && !sharingQuery.isError && activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const [concealed, setConcealed] = useState(false);
   const planQuery = useCurrentWorkoutPlan(studentId, allowed && !concealed, studentId);
@@ -237,6 +223,9 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
   if (missing) return frame(<PlanAvailability student={studentId} relationshipId={relationshipId} manage={grant?.accessLevel === 'MANAGE'} />);
   if (planQuery.isError || versionQuery.isError) return frame(<WorkoutState title="Không thể tải kế hoạch" message={proposalErrorMessage(planQuery.error ?? versionQuery.error)} onRetry={() => { void planQuery.refetch(); if (versionId) void versionQuery.refetch(); }} />);
   if (planQuery.isPending || (plan?.status === 'ACTIVE' && versionId && versionQuery.isPending)) return frame(<WorkoutState busy title="Đang tải kế hoạch" message="" />);
+  if (sourceReady && !sessions.some(item => ['SELF_ALLOWED','COACH_PREFERRED','COACH_REQUIRED'].includes(item.supervisionRequirement))) {
+    return frame(<WorkoutState title="Chưa có buổi phù hợp" message="Hãy thêm buổi tập vào kế hoạch trước khi xếp lịch." />);
+  }
   if (!sourceReady) return frame(<WorkoutState title={plan?.status === 'PAUSED' ? 'Kế hoạch đang tạm dừng' : plan?.status === 'DRAFT' || !plan?.currentVersionLockedAt ? 'Kế hoạch chưa phát hành' : 'Chưa có phiên bản phù hợp'} message="Cần một phiên bản đang áp dụng để xếp lịch." />);
   return <ScrollView testID="trainer-create-proposal" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
     {heading}{identity}
@@ -268,12 +257,11 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
         />
       </WorkoutCard>
       <WorkoutCard>
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Tuần bắt đầu</Text>
         <DateInputField
           testID="week-anchor"
-          label="Ngày thứ Hai bắt đầu"
-          helperText="Tuần của mỗi buổi được tính từ ngày Thứ Hai này."
-          placeholder="Chọn Thứ Hai bắt đầu"
+          label="Tuần bắt đầu"
+
+          placeholder="Chọn thứ Hai"
           value={anchor}
           mondayOnly
           onChange={(value) => { setAnchor(value); resetReview(); }}
@@ -291,9 +279,9 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
           && new Date(candidate.startAt).getTime() <= selectedStart.instant
           && new Date(candidate.endAt).getTime() >= selectedEnd.instant);
         return <WorkoutCard key={session.id} testID={`source-session-${session.id}`}>
-          <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · Tuần {session.weekNumber}, ngày {session.dayNumber}, thứ tự {session.sequenceNumber}</Text>
+          <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · {session.dayNumber === 7 ? 'Chủ nhật' : 'Thứ ' + (session.dayNumber + 1)} · Tuần {session.weekNumber}</Text>
           {session.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {session.focus}</Text> : null}
-          {!eligible ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Thiếu metadata giám sát hợp lệ; không thể chọn.</Text> : null}
+          {!eligible ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Chưa xác định được hình thức tập.</Text> : null}
           <WorkoutButton testID={`select-session-${session.id}`} label={selected ? 'Bỏ buổi này' : 'Chọn buổi này'} secondary={!selected} disabled={!eligible} onPress={() => selectSession(session)} />
           {selected ? <>
             <Text style={[styles.body, { color: theme.textSecondary }]}>Chọn ngày và giờ cho buổi tập.</Text>
@@ -326,7 +314,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
             })}
             {session.supervisionRequirement === 'COACH_REQUIRED' ? <View>
               <Text style={[styles.label, { color: theme.textPrimary }]}>Lịch hẹn đã xác nhận cho buổi có huấn luyện viên</Text>
-              <Text style={[styles.body, { color: theme.textSecondary }]}>Chọn lịch hẹn cùng Học viên, Huấn luyện viên và Coaching Period, bao trọn buổi tập. Máy chủ sẽ kiểm lại ID, phiên bản và khoảng thời gian khi Học viên chấp nhận.</Text>
+              <Text style={[styles.body, { color: theme.textSecondary }]}>Chọn lịch hẹn bao trọn buổi tập với học viên này.</Text>
               {appointmentQuery.isPending ? <WorkoutState busy title="Đang tải lịch hẹn" message="Vui lòng chờ." /> : null}
               {appointmentQuery.isError ? <WorkoutState title="Không thể tải lịch hẹn" message={proposalErrorMessage(appointmentQuery.error)} onRetry={() => appointmentQuery.refetch()} /> : null}
               {!appointmentQuery.isPending && !appointmentQuery.isError && !matchingAppointments.length
@@ -344,13 +332,14 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
           </> : null}
         </WorkoutCard>;
       })}
-      <WorkoutButton testID="review-proposal" label="Xem trước toàn bộ đề xuất" disabled={Boolean(validation) || mutation.isPending} onPress={review} />
-      {validation && (anchor || entries.length) ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>{validation}</Text> : null}
+      <WorkoutButton testID="review-proposal" label="Xem trước đề xuất" disabled={Boolean(validation) || mutation.isPending} onPress={review} />
+      {validation && anchor && entries.length > 0 && entries.every(item => item.localStart && item.localEnd) ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>{validation}</Text> : null}
       {preview && !validation ? <WorkoutCard testID="proposal-preview">{identity}
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận tạo đề xuất</Text>
+        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận · {entries.length} buổi</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {plan?.name} · Phiên bản {version?.versionNumber} · Khung giờ đề xuất: {formatTimezoneDisplay(timezone)} · Tuần bắt đầu: {anchor.split('-').reverse().join('/')}</Text>
         {entries.map((entry) => <Text key={entry.session.id} style={[styles.body, { color: theme.textPrimary }]}>{entry.session.name}: {moment.utc(entry.localStart).format('DD/MM/YYYY · HH:mm')} – {moment.utc(entry.localEnd).format(entry.localStart.slice(0,10) === entry.localEnd.slice(0,10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · {moment.parseZone(entry.localEnd+entry.endOffset).diff(moment.parseZone(entry.localStart+entry.startOffset),'minutes')} phút{entry.appointmentId ? ' · Có lịch hẹn đã xác nhận được chọn' : ''}</Text>)}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên sẽ xem múi giờ, thời gian từng buổi rồi chấp nhận hoặc từ chối toàn bộ. Không buổi nào được tạo khi chỉ gửi đề xuất.</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên cần xác nhận để thêm lịch.</Text>
+        <WorkoutButton secondary label="Chỉnh sửa" disabled={mutation.isPending} onPress={resetReview} />
         <WorkoutButton testID="confirm-create-proposal" label="Gửi đề xuất cho học viên" busy={mutation.isPending} disabled={mutation.isPending || stale} onPress={create} />
       </WorkoutCard> : null}
       {stale ? <WorkoutState title="Dữ liệu đã thay đổi" message="Đã tải lại kế hoạch. Hãy kiểm tra thời gian, xem trước và xác nhận lại; lệnh cũ sẽ không được gửi lại." onRetry={() => { setStale(false); setError(''); }} /> : null}

@@ -1204,7 +1204,7 @@ export function PlannerLibrary({ onClose, onApplied }: {
   if (controller.editorProps) return <PlannerDayEditor {...controller.editorProps} />;
   return (
     <GymStarSheet
-      title={controller.detail && !controller.editing ? plannerDisplayName(controller.detail) : 'Kho giáo án'}
+      title={controller.detail && !controller.editing ? plannerDisplayName(controller.detail) : controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : 'Kho giáo án'}
       headerAction={controller.detail && !controller.editing ? <EditAction controller={controller} /> : undefined}
       onClose={close}
       scrollEnabled={!dragging}

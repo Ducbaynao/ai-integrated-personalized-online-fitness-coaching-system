@@ -48,6 +48,7 @@ function pickDate(tree: renderer.ReactTestRenderer, testID: string, isoDate: str
   renderer.act(() => tree.root.findByProps({ testID: 'date-picker-confirm-button' }).props.onPress());
 }
 function chooseRadio(tree: renderer.ReactTestRenderer, text: string) {
+  renderer.act(() => tree.root.findByProps({testID:'choose-goal-type'}).props.onPress());
   const control = tree.root.findAll((node) => node.props.accessibilityRole === 'radio'
     && node.props.accessibilityLabel === `Chọn loại mục tiêu ${text}`)[0];
   expect(control).toBeTruthy(); renderer.act(() => control.props.onPress());
@@ -62,7 +63,7 @@ describe('B07 nutrition strategy Mobile', () => {
     (useQuery as jest.Mock).mockImplementation(({ queryKey }: { queryKey: string[] }) => ({
       data: queryKey.includes('frozen-corrections') ? [] : queryKey.includes('types') ? catalog : queryKey.includes('nutrients') ? nutrients
         : queryKey.includes('day') ? undefined : { goal: null, proposals: [proposal] },
-      isPending: false, isError: false, error: null, refetch: jest.fn(),
+      isPending: false, isSuccess: true, isError: false, error: null, refetch: jest.fn(),
     }));
     (createCommandKey as jest.Mock).mockReturnValue('stable-key');
     (nutritionApi.changeStrategy as jest.Mock).mockResolvedValue({});
@@ -129,7 +130,7 @@ describe('B07 nutrition strategy Mobile', () => {
     (useQuery as jest.Mock).mockImplementation(({ queryKey }: { queryKey: string[] }) => ({
       data: queryKey.includes('frozen-corrections') ? [] : queryKey.includes('types') ? catalog : queryKey.includes('nutrients') ? systemNutrients
         : queryKey.includes('day') ? undefined : { goal: null, proposals: [proposal] },
-      isPending: false, isError: false, error: null, refetch: jest.fn(),
+      isPending: false, isSuccess: true, isError: false, error: null, refetch: jest.fn(),
     }));
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen />); });
@@ -177,7 +178,7 @@ describe('B07 nutrition strategy Mobile', () => {
       data: queryKey.includes('frozen-corrections') ? [] : queryKey.includes('types') ? catalog
         : queryKey.includes('nutrients') ? nutrients
           : queryKey.includes('day') ? frozenDay : { goal: null, proposals: [] },
-      isPending: false, isError: false, error: null, refetch: jest.fn(),
+      isPending: false, isSuccess: true, isError: false, error: null, refetch: jest.fn(),
     }));
     (nutritionApi.correctFrozenTarget as jest.Mock).mockRejectedValueOnce(new Error('uncertain network'))
       .mockResolvedValueOnce(frozenDay);

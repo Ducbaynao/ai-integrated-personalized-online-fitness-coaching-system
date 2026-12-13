@@ -307,7 +307,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
               : 'Bài tập chưa có nội dung hướng dẫn'
           }
           style={[styles.media, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-          <AppIcon name="workout" size={28} color={colors.textSecondary} />
+          <AppIcon name="workout" size={18} color={colors.textSecondary} />
           <Text style={[styles.mediaTitle, { color: colors.textPrimary }]}>
             {detail.mediaAvailable ? 'Có nội dung hướng dẫn' : 'Chưa có nội dung hướng dẫn'}
           </Text>
@@ -418,10 +418,10 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                       Độ khó: {EXERCISE_DIFFICULTY_LABELS[variation.difficulty]}
                     </Text>
                   )}
-                  {variation.description && (
+                  {variation.description && variation.description !== detail.description && (
                     <Text style={[styles.body, { color: colors.textSecondary }]}>{variation.description}</Text>
                   )}
-                  {variation.instructions && (
+                  {variation.instructions && variation.instructions !== detail.instructions && (
                     <Text style={[styles.body, { color: colors.textSecondary }]}>
                       Hướng dẫn: {variation.instructions}
                     </Text>
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   media: {
-    minHeight: 184,
+    minHeight: 44, flexDirection: "row",
     borderWidth: 1,
     borderRadius: radius.xl,
     alignItems: 'center',

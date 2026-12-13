@@ -411,7 +411,7 @@ export function ChatContentComposer({
               <TrayTile
                 testID="plus-tile-resources"
                 icon="link"
-                label="Gửi liên kết"
+                label="Liên kết huấn luyện"
                 accessibilityLabel="Gửi liên kết"
                 disabled={busy || disabled}
                 onPress={() => {

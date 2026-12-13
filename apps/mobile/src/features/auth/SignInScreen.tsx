@@ -31,8 +31,9 @@ export function SignInScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  const submitting = React.useRef(false);
   const handleSignIn = async () => {
-    if (isSubmitting) return;
+    if (submitting.current) return;
 
     // Client validation
     const errors: Record<string, string> = {};
@@ -49,6 +50,7 @@ export function SignInScreen() {
 
     setFieldErrors({});
     setErrorMessage(null);
+    submitting.current = true;
     setIsSubmitting(true);
 
     try {
@@ -68,6 +70,7 @@ export function SignInScreen() {
         setErrorMessage('Đã xảy ra lỗi ngoài dự kiến. Vui lòng thử lại.');
       }
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };
@@ -237,6 +240,7 @@ const styles = StyleSheet.create({
     padding: layout.mobileScreenPadding,
   },
   card: {
+    maxWidth: 468, width: '100%', alignSelf: 'center',
     borderRadius: radius.lg,
     padding: spacing.xl,
     borderWidth: 1,

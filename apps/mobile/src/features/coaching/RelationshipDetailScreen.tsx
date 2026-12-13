@@ -167,7 +167,7 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
       <Text accessibilityRole="header" style={[styles.h2, {color: theme.textPrimary}]}>Kế hoạch huấn luyện</Text>
       <View style={{borderRadius: 18, overflow: "hidden", backgroundColor: theme.surface}}>
         <NavigationAction grouped testID="open-program-button" title="Chương trình tập luyện" accessibilityLabel="Mở chương trình tập luyện" icon="workout" onPress={() => router.push(`/coaching/${relationship.id}/program` as never)} />
-        <NavigationAction grouped testID="open-student-goal-button" title="Mục tiêu tập luyện" accessibilityLabel="Mục tiêu thể chất học viên" icon="goal"
+        <NavigationAction grouped testID="open-student-goal-button" title="Mục tiêu thể chất" accessibilityLabel="Mục tiêu thể chất học viên" icon="goal"
         onPress={() => router.push(`/coaching/${relationship.id}/goal` as never)} />
         <NavigationAction grouped testID="open-student-nutrition-strategy-button" title="Mục tiêu dinh dưỡng" accessibilityLabel="Mục tiêu dinh dưỡng học viên" icon="nutrition"
         onPress={() => router.push(`/coaching/${relationship.id}/nutrition-strategy` as never)} />

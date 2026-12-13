@@ -408,7 +408,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           : source.isError ? source.error instanceof ApiError && source.error.status === 403
             ? <Text accessibilityRole="alert" style={{ color: theme.textSecondary }}>Bạn chưa có quyền xem nội dung này.</Text>
             : <CoachingState title="Không thể tải nội dung" message="Kiểm tra kết nối và thử lại." onRetry={() => void source.refetch()} />
-          : !choices.length ? <Text style={{ color: theme.textSecondary }}>Chưa có nội dung để chia sẻ.</Text>
+          : !choices.length ? <Text style={{ color: theme.textSecondary }}>{linkPage === 'APPOINTMENT' ? 'Chưa có lịch hẹn để chia sẻ.' : linkPage === 'PLANNED_WORKOUT' ? 'Chưa có buổi tập để chia sẻ.' : 'Chưa có giáo án để chia sẻ.'}</Text>
           : choices.map(({ icon, label, link }) => <ActionRow key={link.resourceId} divider icon={icon} label={label}
             disabled={sendLink.isPending} onPress={() => chooseLink(link)} />)}
       </>}

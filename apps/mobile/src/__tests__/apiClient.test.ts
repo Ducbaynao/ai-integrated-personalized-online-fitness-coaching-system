@@ -15,6 +15,24 @@ describe('apiClient and authApi', () => {
     globalThis.fetch = fetchMock;
   });
 
+  it('aborts a stalled login and ignores the late token pair', async () => {
+    jest.useFakeTimers();
+    try {
+      let finish!: (response: unknown) => void;
+      fetchMock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+      const pending = authApi.login({email:'qa@example.test', password:'fixture', deviceName:'Web'});
+      const failed = expect(pending).rejects.toMatchObject({status:0});
+      await jest.advanceTimersByTimeAsync(15000);
+      await failed;
+      expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+      finish({ok:true,status:200,json:async () => ({accessToken:'late', refreshToken:'late'})});
+      await jest.advanceTimersByTimeAsync(1);
+      expect(await tokenStorage.getTokens()).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   afterAll(() => {
     globalThis.fetch = originalFetch;
   });

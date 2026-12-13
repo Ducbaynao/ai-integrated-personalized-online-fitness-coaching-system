@@ -470,7 +470,7 @@ function PersonalEditor({
             </> : null}
             {profile ? <View style={styles.goalInfoBox}>
               {!hideGoals ? <Text style={styles.goalInfoText}>
-                Mục tiêu tập luyện được quản lý theo phiên bản và quy tắc phê duyệt riêng để bảo toàn lịch sử.
+                Mục tiêu thể chất được quản lý theo phiên bản và quy tắc phê duyệt riêng để bảo toàn lịch sử.
               </Text> : null}
               <View style={styles.contextualLinks}>
                 {!hideGoals ? <Pressable
@@ -951,7 +951,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
         {!needsPersonalProfile && !hasTrainerProfile ? <Pressable
           testID="personal-goals"
           accessibilityRole="button"
-          accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu tập luyện. Chạm để quản lý mục tiêu và phiên bản.'}
+          accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu thể chất. Chạm để quản lý mục tiêu và phiên bản.'}
           onPress={() => goal.isError && !missingGoal ? void goal.refetch() : router.push('/goals' as never)}
           style={({ pressed }) => [styles.goalCard, pressed && { borderColor: '#D6CBEF' }]}
         >
@@ -959,7 +959,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
             <View style={styles.goalSymbol} accessible={false} aria-hidden>
               <Text style={styles.goalSymbolText}>◎</Text>
             </View>
-            <Text style={styles.goalTitle}>Mục tiêu tập luyện</Text>
+            <Text style={styles.goalTitle}>Mục tiêu thể chất</Text>
             <Text style={styles.goalChevron} accessible={false} aria-hidden>›</Text>
           </View>
           {goal.isPending ? (

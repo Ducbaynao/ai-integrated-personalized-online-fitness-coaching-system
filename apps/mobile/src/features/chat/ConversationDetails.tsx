@@ -55,9 +55,9 @@ function SharedContentList({ target, actor, role, kind, members, close }: { targ
     {query.isPending ? <ActivityIndicator color={colors.brand[500]} /> : null}
     {query.isError ? <><Text accessibilityRole="alert" style={s.meta}>Chưa tải được nội dung. Kiểm tra kết nối và quyền truy cập.</Text><AppButton label="Thử tải lại danh sách" onPress={() => { setSelected(null); void query.refetch(); }} /></> : null}
     {query.isSuccess && !items.length ? <Text style={s.meta}>Chưa có nội dung khả dụng.</Text> : null}
-    {items.map(i => <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`Mở nội dung ${i.id}`} onPress={() => setSelected(i.id)} style={s.row}>
-      <Text style={s.name}>{categories.find(c => c.kind === kind)!.label}</Text>
-      <Text style={s.meta}>{i.sender === actor ? 'Bạn' : members.find(m => m.id === i.sender)?.displayName || 'Người gửi'} · {new Date(i.sharedAt).toLocaleString('vi-VN')}</Text>
+    {items.map(i => <Pressable key={i.id} accessibilityRole="button" testID={`shared-content-${i.id}`} onPress={() => setSelected(i.id)} style={s.row}>
+      <Text style={s.name}>{kind === 'PLAN' && i.templateName ? i.templateName : categories.find(c => c.kind === kind)!.label}</Text>
+      <Text style={s.meta}>{i.sender === actor ? 'Bạn' : members.find(m => m.id === i.sender)?.displayName || 'Người gửi'} · {new Date(i.sharedAt).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</Text>
       {i.durationMs != null ? <Text style={s.meta}>{Math.ceil(i.durationMs / 1000)} giây</Text> : null}
     </Pressable>)}
     {!query.isError && query.hasNextPage ? <AppButton label="Tải thêm nội dung" variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}

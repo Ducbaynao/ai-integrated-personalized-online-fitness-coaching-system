@@ -23,7 +23,7 @@ export function recurrencePreview(anchor: string, timezone: string, entries: Rec
     const start = moment(entry.firstLocalStart, 'YYYY-MM-DDTHH:mm', true);
     const end = moment(entry.firstLocalEnd, 'YYYY-MM-DDTHH:mm', true);
     if (!start.isValid() || !end.isValid() || !start.isBefore(end) || start.format('YYYY-MM-DD') !== expectedDate) {
-      return { error: `Kiểm tra ngày/giờ của ${session.name}: bắt đầu phải đúng tọa độ tuần/ngày và kết thúc phải sau bắt đầu.`, warnings };
+      return { error: `Kiểm tra ngày/giờ của ${session.name}: chọn đúng ngày tập và giờ kết thúc sau giờ bắt đầu.`, warnings };
     }
     const startOffsets = validProposalOffsets(timezone, entry.firstLocalStart);
     const endOffsets = validProposalOffsets(timezone, entry.firstLocalEnd);

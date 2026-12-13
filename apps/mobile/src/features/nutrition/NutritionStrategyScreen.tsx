@@ -1,3 +1,4 @@
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -79,6 +80,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
   const [session, setSession] = useState<symbol>(() => Symbol('nutrition-strategy-session'));
   const [kind, setKind] = useState<'NEW_GOAL' | 'CHANGE_TARGET'>('NEW_GOAL');
   const [title, setTitle] = useState('');
+  const [typePicker,setTypePicker] = useState(false);
   const [goalTypeId, setGoalTypeId] = useState<number | null>(null);
   const [manualStrategyTimezone, setManualStrategyTimezone] = useState<string | null>(null);
   const [strategyTzExpanded, setStrategyTzExpanded] = useState(false);
@@ -453,9 +455,14 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       {typesQuery.isPending || nutrientsQuery.isPending ? <WorkoutState title="Đang tải danh mục" message="Vui lòng chờ." busy /> : null}
       {typesQuery.isError || nutrientsQuery.isError ? <WorkoutState title="Không tải được danh mục" message="Không thể chọn mục khi danh mục chưa có." onRetry={() => { typesQuery.refetch(); nutrientsQuery.refetch(); }} /> : null}
       {typesQuery.data?.length === 0 ? <WorkoutState title="Danh mục trống" message="Chưa có loại mục tiêu hợp lệ; không thể gửi dữ liệu tự đoán." /> : null}
+          {typesQuery.data?.length ? <WorkoutButton testID="choose-goal-type" secondary
+            label={typesQuery.data.find(item => item.id === goalTypeId) ? goalTypeLabel(typesQuery.data.find(item => item.id === goalTypeId)!) : 'Chọn loại mục tiêu'}
+            onPress={() => setTypePicker(true)} /> : null}
+          {typePicker && typesQuery.isSuccess ? <GymStarSheet title="Loại mục tiêu" onClose={() => setTypePicker(false)}>
       {typesQuery.data?.map((type) => <Pressable key={type.id} accessibilityRole="radio" accessibilityLabel={`Chọn loại mục tiêu ${goalTypeLabel(type)}`} accessibilityState={{ checked: goalTypeId === type.id }}
-        onPress={() => runInScope(opScope, false, () => { setGoalTypeId(type.id); setPreviewChange(null); })} style={{ minHeight: 44, justifyContent: 'center' }}>
+        onPress={() => runInScope(opScope, false, () => { setTypePicker(false); setGoalTypeId(type.id); setPreviewChange(null); })} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{goalTypeId === type.id ? '◉' : '○'} {goalTypeLabel(type)}</Text></Pressable>)}
+          </GymStarSheet> : null}
       <TimezoneContextPicker
         testIDPrefix="strategy-timezone"
         label="Khung giờ áp dụng"

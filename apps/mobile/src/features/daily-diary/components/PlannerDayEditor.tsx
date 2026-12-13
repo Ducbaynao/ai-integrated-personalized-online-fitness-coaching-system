@@ -52,7 +52,7 @@ export function PlannerField({
   numeric = false,
   multiline = false,
   labelStyle,
-  placeholder = 'Chưa nhập',
+  placeholder = '',
   accessibilityLabel,
   editable = true,
 }: {
@@ -141,6 +141,8 @@ function TemplateDayEditor({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmClearDay, setConfirmClearDay] = useState(false);
+  const formScroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const revealFood = React.useRef(false);
   const [foods, setFoods] = useState<FoodEdit[]>([]);
   const [itemForm, setItemForm] = useState<FloatingItemForm | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -644,7 +646,12 @@ function TemplateDayEditor({
                     </Pressable>
                   </View>
 
-                  <ScrollView contentContainerStyle={styles.floatingBody} keyboardShouldPersistTaps="handled">
+                  <ScrollView ref={formScroll} onContentSizeChange={() => {
+                    if (revealFood.current) {
+                      revealFood.current = false;
+                      formScroll.current?.scrollToEnd({animated:false});
+                    }
+                  }} contentContainerStyle={styles.floatingBody} keyboardShouldPersistTaps="handled">
                     {itemForm.kind === 'exercise' ? (
                       <>
                         <View style={styles.nameWithLibraryRow}>
@@ -764,7 +771,7 @@ function TemplateDayEditor({
                           accessibilityLabel="Tên bữa ăn trong form"
                           value={itemForm.draft.name}
                           onChange={name => updateMealForm({ name })}
-                          placeholder="Ví dụ: Bữa sáng hoặc Bữa phụ"
+                          placeholder="Ví dụ: Bữa sáng"
                         />
 
                         <PlannerTimeTrigger
@@ -779,7 +786,7 @@ function TemplateDayEditor({
                         {foods.map((field, index) => {
                           const change = (patch: Partial<FoodEdit>) => setFoods(rows => rows.map(row =>
                             row.itemId === field.itemId ? { ...row, ...patch } : row));
-                          return <View key={field.itemId}>
+                          return <View key={field.itemId} style={{borderWidth:1,borderColor:palette.border,borderRadius:radius.md,padding:12,gap:8}}>
                             <View style={styles.row}>
                               <View style={{ flex: 1 }}>
                                 <PlannerField label="Tên món" accessibilityLabel={index ? `Tên món ${index + 1}` : 'Món ăn dự kiến trong form'}
@@ -799,6 +806,7 @@ function TemplateDayEditor({
                         })}
                         <AppButton label="+ Thêm món ăn" variant="secondary" onPress={() => {
                           const row = newFood();
+                          revealFood.current = true;
                           setFoods(rows => [...rows, row]);
                         }} />
                       </>
@@ -810,12 +818,13 @@ function TemplateDayEditor({
                       </Text>
                     ) : null}
 
-                    <AppButton
+                    </ScrollView>
+                <View style={{paddingHorizontal:16,paddingVertical:8}}><AppButton
                       testID="confirm-item-form"
                       label={itemForm.kind === 'meal' ? 'Lưu bữa ăn' : itemForm.mode === 'add' ? 'Thêm' : 'Lưu thay đổi'}
                       onPress={submitItemForm}
                     />
-                  </ScrollView>
+                  </View>
                 </View>
               </SafeAreaView>
             </KeyboardAvoidingView>
@@ -1064,7 +1073,7 @@ export const plannerStyles = StyleSheet.create({
   cardMeta: { ...typography.bodySmall, color: palette.textSecondary },
   expandedBody: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: palette.border, gap: spacing.sm },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  suggestionChip: { minHeight: layout.minimumTouchTarget, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.borderStrong, backgroundColor: palette.canvas, alignItems: 'center', justifyContent: 'center' },
+  suggestionChip: { flexBasis: '47%', flexGrow: 1, minHeight: layout.minimumTouchTarget, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.borderStrong, backgroundColor: palette.canvas, alignItems: 'center', justifyContent: 'center' },
   suggestionActive: { backgroundColor: palette.brandSoft, borderColor: palette.primary },
   suggestionText: { ...typography.bodySmall, color: palette.textPrimary },
   suggestionTextActive: { color: palette.primary, fontFamily: fontFamily.bold, fontWeight: '700' },

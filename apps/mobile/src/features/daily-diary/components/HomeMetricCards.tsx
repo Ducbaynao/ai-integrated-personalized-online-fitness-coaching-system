@@ -10,13 +10,13 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 export type MetricQuery<T> = { data?: T; isPending: boolean; isError: boolean; refetch: () => unknown };
 export const metricNumber = (value: number, fraction = 0) => value.toLocaleString('vi-VN', { maximumFractionDigits: fraction, minimumFractionDigits: fraction });
 
-export function MetricPlot({ values, kind, expanded = false, intro = 1 }: { values: (number | null)[]; kind: 'weight' | 'energy'; expanded?: boolean; intro?: number }) {
+export function MetricPlot({ values, kind, expanded = false, selectedIndex, intro = 1 }: { values: (number | null)[]; kind: 'weight' | 'energy'; expanded?: boolean; selectedIndex?: number; intro?: number }) {
   const [width, setWidth] = useState(0);
   const height = expanded ? 180 : 58;
   const known = values.filter((v): v is number => v !== null);
   const floor = kind === 'weight' && known.length ? Math.min(...known) - 0.25 : 0;
   const max = Math.max(floor + (kind === 'weight' ? 0.5 : 1), ...known);
-  const x = (i: number) => 6 + (i / Math.max(1, values.length - 1)) * Math.max(0, width - 12);
+  const x = (i: number) => expanded ? width * (i + 0.5) / values.length : 6 + (i / Math.max(1, values.length - 1)) * Math.max(0, width - 12);
   const y = (v: number) => 8 + ((v - floor) / (max - floor)) * (height - 20);
   return <View testID={`home-${kind}-plot`} accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden onLayout={e => setWidth(e.nativeEvent.layout.width)} style={{ height, position: 'relative', marginTop: 12 }}>
     <View style={[StyleSheet.absoluteFill, { width: width * intro, overflow: 'hidden' }]}>
@@ -32,10 +32,10 @@ export function MetricPlot({ values, kind, expanded = false, intro = 1 }: { valu
             {Array.from({ length: 12 }, (_, j) => <View key={j} style={{ position: 'absolute', left: start.x + dx * j / 12, bottom: 0, height: start.y + dy * ((j + 0.5) / 12), width: dx / 12 + 0.5, backgroundColor: colors.dashboard.weight, opacity: 0.12 }} />)}
             <View style={{ position: 'absolute', left: (start.x + end.x - length) / 2, bottom: (start.y + end.y) / 2, width: length, height: 2, backgroundColor: colors.dashboard.weight, transform: [{ rotate: `${-Math.atan2(dy, dx)}rad` }] }} />
           </> : null}
-          <View style={{ position: 'absolute', left: end.x - 3, bottom: end.y - 2, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dashboard.weight }} />
+          <View style={{ position: 'absolute', left: end.x - 3, bottom: end.y - 2, width: 6, height: 6, borderRadius: 3, transform: [{scale: selectedIndex === i ? 2 : 1}], backgroundColor: colors.dashboard.weight }} />
         </React.Fragment>;
       }) : <View style={{ width, height, flexDirection: 'row', alignItems: 'flex-end', gap: expanded ? 12 : 8, paddingHorizontal: 4 }}>
-        {values.map((v, i) => <View key={i} style={{ flex: 1, height: v === null ? 0 : Math.max(2, y(v) * intro), backgroundColor: colors.dashboard.energy, borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />)}
+        {values.map((v, i) => <View key={i} style={{ flex: 1, height: v === null ? 0 : Math.max(2, y(v) * intro), opacity: expanded && selectedIndex !== i ? 0.45 : 1, backgroundColor: colors.dashboard.energy, borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />)}
       </View>}
     </View>
   </View>;
@@ -72,13 +72,13 @@ export function HomeMetricCards({ weight, energy, onOpen, weightRef, energyRef }
 export function HomeMetricDetail({ kind, weight, energy }: { kind: 'weight' | 'energy'; weight: MetricQuery<WeightSevenDaySummary>; energy: MetricQuery<SevenDayEnergySummary> }) {
   const query = kind === 'weight' ? weight : energy;
   const points = kind === 'weight' ? weight.data?.points.map(p => ({ date: p.dateKey, value: p.value, partial: false })) ?? []
-    : energy.data?.days.map(p => ({ date: p.dateKey, value: p.intakeKcal, partial: p.intakePartial })) ?? [];
+    : energy.data?.days.map(p => ({ date: p.dateKey, value: p.intakeKcal, partial: p.intakeCompleteness !== 'NOT_LOGGED' && p.intakePartial })) ?? [];
   const [selectedDate, setSelectedDate] = useState('');
   const selected = points.find(p => p.date === selectedDate) ?? points[points.length - 1];
-  const current = kind === 'weight' ? weight.data?.latestValue : energy.data?.todayIntakeKcal;
+  const current = selected?.value;
   return <MetricState query={query}>
-    <Text style={[styles.expandedValue, { color: kind === 'weight' ? colors.dashboard.weight : colors.dashboard.energyText }]}>{current == null ? 'Chưa có dữ liệu' : `${metricNumber(current, kind === 'weight' ? 1 : 0)} ${kind === 'weight' ? 'kg' : 'kcal'}${kind === 'energy' && energy.data?.todayIntakePartial ? '+' : ''}`}</Text>
-    <MetricPlot kind={kind} expanded values={points.map(p => p.value)} />
+    <Text testID="selected-metric-value" style={[styles.expandedValue, { color: kind === 'weight' ? colors.dashboard.weight : colors.dashboard.energyText }]}>{current == null ? (selected?.partial ? 'Chưa đủ dữ liệu' : 'Chưa ghi nhận') : `${metricNumber(current, kind === 'weight' ? 1 : 0)} ${kind === 'weight' ? 'kg' : 'kcal'}${kind === 'energy' && selected?.partial ? '+' : ''}`}</Text>
+    <MetricPlot kind={kind} expanded selectedIndex={points.indexOf(selected)} values={points.map(p => p.value)} />
     <View style={styles.axis}>{points.map(p => {
       const active = selected?.date === p.date;
       return <Pressable key={p.date} accessibilityRole="button" accessibilityLabel={formatIsoDateShort(p.date)}
@@ -92,7 +92,7 @@ export function HomeMetricDetail({ kind, weight, energy }: { kind: 'weight' | 'e
       {formatIsoDateShort(selected.date)} · {selected.value == null ? (selected.partial ? 'Chưa đủ dữ liệu' : 'Chưa ghi nhận') :
         metricNumber(selected.value, kind === 'weight' ? 1 : 0) + (kind === 'weight' ? ' kg' : ' kcal') + (selected.partial ? '+ · Chưa đầy đủ' : '')}
     </Text> : null}
-    {kind === 'energy' && points.some(p => p.partial) ? <Text style={styles.note}>Tổng tạm tính từ nhật ký, không phải kcal của kế hoạch.</Text> : null}
+    {kind === 'energy' && selected?.partial ? <Text style={styles.note}>Tổng tạm tính từ nhật ký, không phải kcal của kế hoạch.</Text> : null}
     {kind === 'energy' && energy.data?.todayIntakeState === 'TIMEZONE_CONFLICT' ? <Text accessibilityRole="alert" style={styles.note}>Nhật ký ngày này đang dùng múi giờ khác.</Text> : null}
   </MetricState>;
 }

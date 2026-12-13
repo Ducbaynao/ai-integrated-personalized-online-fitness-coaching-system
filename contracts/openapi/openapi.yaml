@@ -467,6 +467,7 @@ paths:
                         sender: {type: string, format: uuid}
                         sharedAt: {type: string, format: date-time}
                         durationMs: {type: [integer, 'null'], minimum: 0}
+                        templateName: {type: [string, 'null'], description: Name frozen at sharing time for PLAN snapshots when available.}
         '400': {description: Invalid kind or cursor}
         '401': {description: Authentication required}
         '403': {description: Conversation access denied}

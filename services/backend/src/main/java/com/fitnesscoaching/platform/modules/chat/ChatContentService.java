@@ -139,7 +139,7 @@ class ChatContentService {
         if(rows.isEmpty()) throw denied();
         return rows.getFirst();
     }
-    record ContentItem(UUID id,String kind,String sender,String sharedAt,Integer durationMs) {}
+    record ContentItem(UUID id,String kind,String sender,String sharedAt,Integer durationMs,String templateName) {}
     record ContentPage(List<ContentItem> items,String nextCursor) {}
     @Transactional(readOnly=true)
     public ContentPage items(UUID actor,Channel channel,UUID thread,String kind,String cursor) {
@@ -157,7 +157,8 @@ class ChatContentService {
             } catch(IllegalArgumentException|java.time.DateTimeException invalid) {throw new ChatFailure("CHAT_CONTENT_CURSOR_INVALID",400);}
         }
         var rows=db.query("""
-            SELECT m.id,m.content_kind,m.sender_id,m.sent_at,p.duration_ms
+            SELECT m.id,m.content_kind,m.sender_id,m.sent_at,p.duration_ms,
+                   CASE WHEN m.content_kind='PLAN' THEN p.snapshot #>> '{template,name}' END AS template_name
             FROM fitness.messages m JOIN fitness.chat_message_contents p ON p.message_id=m.id
             WHERE m.conversation_id=? AND m.content_kind=? AND m.deleted_at IS NULL AND m.content_revoked_at IS NULL
             AND (m.sender_id=? OR EXISTS(SELECT 1 FROM fitness.chat_content_audience a WHERE a.message_id=m.id AND a.user_id=?))
@@ -168,7 +169,7 @@ class ChatContentService {
                 WHERE ma.message_id=m.id AND mf.scan_status='CLEAN' AND mf.deleted_at IS NULL AND mf.visibility='PRIVATE'))
             """+before+" ORDER BY m.sent_at DESC,m.id DESC LIMIT 21",
             (r,n)->new ContentItem(r.getObject("id",UUID.class),r.getString("content_kind"),r.getString("sender_id"),
-                r.getTimestamp("sent_at").toInstant().toString(),r.getObject("duration_ms",Integer.class)),args.toArray());
+                r.getTimestamp("sent_at").toInstant().toString(),r.getObject("duration_ms",Integer.class),r.getString("template_name")),args.toArray());
         var page=rows.stream().limit(20).toList();
         String next=rows.size()>20?channel+"|"+thread+"|"+kind+"|"+page.getLast().sharedAt()+"|"+page.getLast().id():null;
         return new ContentPage(page,next);
