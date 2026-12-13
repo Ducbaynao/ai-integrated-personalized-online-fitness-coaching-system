@@ -25,6 +25,21 @@ import { TimezoneContextPicker } from '@/components/ui/TimezoneContextPicker';
 import { formatTimezoneDisplay, resolveExistingRecordTimezone, resolveNewRecordDefaultTimezone } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
 
+function AppointmentPerson({ item }: { item: { studentId: string; trainerId: string | null } }) {
+  const { user } = useAuth();
+  const relationships = useRelationships();
+  const theme = getSemanticColors(useColorScheme() === 'dark');
+  const coach = user?.id === item.studentId;
+  const other = coach ? item.trainerId : item.studentId;
+  const person = relationships.data?.pages.flatMap(page => page.items).find(row =>
+    row.studentId === item.studentId && row.trainerId === item.trainerId && row.counterparty.userId === other)?.counterparty;
+  const name = person?.displayName || (coach ? 'Huấn luyện viên' : 'Học viên');
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <ChatAvatar name={name} size={36} canCoach={coach} />
+    <Text style={[styles.label, { flex: 1, color: theme.textPrimary }]}>{name}</Text>
+  </View>;
+}
+
 const root = (actor: string, role: string) => ['appointments', actor, role];
 const isConcealed = (error: unknown) => error instanceof ApiError && [403, 404].includes(error.status);
 const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
@@ -138,6 +153,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
     {requests.isError ? <CoachingState title="Không thể tải yêu cầu" message={message(requests.error)} onRetry={() => requests.refetch()} /> : null}
     {!requests.isPending && !requests.isError && !requestRows.length ? <CoachingState title="Chưa có yêu cầu" message="Lịch hẹn được tạo khi bên còn lại chấp nhận." /> : null}
     {!denied && requestRows.map(item => <CoachingCard key={item.requestId}>
+      <AppointmentPerson item={item} />
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{item.kind === 'CREATE' ? 'Hẹn mới' : 'Đề xuất đổi lịch'} · {label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item.interval)}</Text>
       <ActionRow icon="calendar" label="Xem yêu cầu" divider onPress={() => router.push(`/appointments/requests/${item.requestId}` as never)} />
@@ -166,6 +182,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
     {appointments.isError ? <CoachingState title="Không thể tải lịch hẹn" message={message(appointments.error)} onRetry={() => appointments.refetch()} /> : null}
     {!appointments.isPending && !appointments.isError && !appointmentRows.length ? <CoachingState title="Không có lịch trong khoảng đã chọn" message="Bạn có thể đổi khoảng thời gian để xem lại." /> : null}
     {!denied && appointmentRows.map(item => <CoachingCard key={item.appointmentId}>
+      <AppointmentPerson item={item} />
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
       <ActionRow icon="calendar" label="Xem lịch hẹn" divider onPress={() => router.push(`/appointments/${item.appointmentId}` as never)} />
@@ -304,10 +321,11 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
   const role = activeCapability ?? '';
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  const [confirm, setConfirm] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  const [decision, setConfirm] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  const [reviewed, setReviewed] = useState('');
   const pending = useRef<{ decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; expectedAppointmentVersion?: number; commandKey: string } | null>(null);
   const query = useQuery({ queryKey: [...root(actor, role), 'request', requestId], enabled: !!actor,
-    gcTime: 0, refetchInterval: current => current.state.data?.status === 'PENDING' && !current.state.error ? 15000 : false,
+    gcTime: 0,
     queryFn: () => appointmentApi.requestDetail(requestId) });
   const appointment = useQuery({ queryKey: [...root(actor, role), 'detail', query.data?.appointmentId],
     gcTime: 0, enabled: !!actor && query.data?.kind === 'RESCHEDULE' && !!query.data.appointmentId,
@@ -325,7 +343,14 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
     },
   });
   const item = query.data;
-  const submit = () => { if (!confirm || !item || decide.isPending || (item.kind === 'RESCHEDULE' && !appointment.data)) return;
+  const revision = JSON.stringify([requestId, item?.version, appointment.data?.version]);
+  const confirm = reviewed === revision ? decision : null;
+  const review = (value: 'ACCEPT' | 'REJECT') => {
+    pending.current = null;
+    setReviewed(revision);
+    setConfirm(value);
+  };
+  const submit = () => { if (!confirm || item?.status !== 'PENDING' || query.isFetching || query.isError || decide.isPending || (item.kind === 'RESCHEDULE' && !appointment.data)) return;
     const body = pending.current ?? { decision: confirm, expectedRequestVersion: item.version,
       expectedAppointmentVersion: item.kind === 'RESCHEDULE' ? appointment.data!.version : undefined, commandKey: createCommandKey() };
     pending.current = body; decide.mutate(body);
@@ -335,14 +360,15 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
     {query.isPending ? <CoachingState busy title="Đang tải yêu cầu" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem yêu cầu" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>
+      <AppointmentPerson item={item} />
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{item.kind === 'CREATE' ? 'Hẹn mới' : 'Đổi lịch hẹn'} · {label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất: {localText(item.interval)}</Text>
       {item.kind === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textSecondary }]}>Hiện tại: {appointment.isPending ? 'Đang tải…' : appointment.data ? localText(appointment.data) : 'Chưa thể tải lịch hiện tại'}</Text> : null}
     </CoachingCard> : null}
-    {item?.status === 'PENDING' && item.requestedBy !== actor && !denied ? <View>
-      {!confirm ? <><CoachingButton label="Chấp nhận" onPress={() => setConfirm('ACCEPT')} /><CoachingButton label="Từ chối" secondary onPress={() => setConfirm('REJECT')} /></> : <CoachingCard>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận' : 'từ chối'} yêu cầu này?</Text>
-        <CoachingButton label="Xác nhận quyết định" busy={decide.isPending} disabled={decide.isPending || (item.kind === 'RESCHEDULE' && !appointment.data)} onPress={submit} />
+    {item?.status === 'PENDING' && !query.isError && item.requestedBy !== actor && !denied ? <View>
+      {!confirm ? <><CoachingButton label="Chấp nhận" onPress={() => review('ACCEPT')} /><CoachingButton label="Từ chối" secondary onPress={() => review('REJECT')} /></> : <CoachingCard>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>{confirm === 'ACCEPT' ? 'Đồng ý lịch hẹn này?' : 'Từ chối lịch hẹn này?'}</Text>
+        <CoachingButton label="Xác nhận quyết định" busy={decide.isPending} disabled={query.isFetching || appointment.isFetching || decide.isPending || (item.kind === 'RESCHEDULE' && !appointment.data)} onPress={submit} />
         <CoachingButton label="Xem lại" secondary onPress={() => { pending.current = null; setConfirm(null); }} />
       </CoachingCard>}
     </View> : null}
@@ -359,7 +385,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const guidanceNow = useGuidanceNow();
   const [reason, setReason] = useState('');
-  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelRevision, setConfirmCancel] = useState<string | null>(null);
   const pending = useRef<{ expectedAppointmentVersion: number; reason: string; commandKey: string } | null>(null);
   const query = useQuery({ queryKey: [...root(actor, role), 'detail', appointmentId], enabled: !!actor,
     gcTime: 0, queryFn: () => appointmentApi.detail(appointmentId) });
@@ -373,10 +399,10 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
   const denied = isConcealed(query.error) || isConcealed(history.error);
   useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
   const cancel = useMutation({ mutationFn: (body: NonNullable<typeof pending.current>) => appointmentApi.cancel(appointmentId, body),
-    onSuccess: async () => { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
+    onSuccess: async () => { pending.current = null; setConfirmCancel(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
     onError: async error => {
-      if (isConflict(error)) { pending.current = null; setConfirmCancel(false); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
-      else if (isConcealed(error)) { pending.current = null; setConfirmCancel(false); cache.removeQueries({ queryKey: ['appointments', actor] }); }
+      if (isConflict(error)) { pending.current = null; setConfirmCancel(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
+      else if (isConcealed(error)) { pending.current = null; setConfirmCancel(null); cache.removeQueries({ queryKey: ['appointments', actor] }); }
     },
   });
   const item = query.data;
@@ -387,7 +413,9 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
       )
     : undefined;
 
-  const submitCancel = () => { if (!item || !reason.trim() || cancel.isPending) return;
+  const revision = JSON.stringify([appointmentId, item?.version]);
+  const confirmCancel = cancelRevision === revision;
+  const submitCancel = () => { if (!confirmCancel || item?.status !== 'CONFIRMED' || query.isError || query.isFetching || !reason.trim() || cancel.isPending) return;
     const body = pending.current ?? { expectedAppointmentVersion: item.version, reason: reason.trim(), commandKey: createCommandKey() };
     pending.current = body; cancel.mutate(body);
   };
@@ -396,6 +424,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
     {query.isPending ? <CoachingState busy title="Đang tải lịch hẹn" message="Vui lòng chờ." /> : null}
     {query.isError ? <CoachingState title="Không thể xem lịch hẹn" message={message(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !denied ? <CoachingCard>
+      <AppointmentPerson item={item} />
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{label(item.status)}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{localText(item)}</Text>
       <ActionRow icon="history" divider label={expanded ? 'Ẩn lịch sử' : 'Lịch sử lịch hẹn'} onPress={() => setExpanded(!expanded)} />
@@ -404,7 +433,7 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
           const names: Record<string,string> = { APPOINTMENT_CONFIRMED: 'Xác nhận', APPOINTMENT_CANCELLED: 'Hủy lịch',
             RESCHEDULE_REQUESTED: 'Đề xuất đổi giờ', APPOINTMENT_RESCHEDULED: 'Đổi giờ', RESCHEDULE_REJECTED: 'Từ chối đổi giờ' };
           return <Text key={event.eventId} style={{ color: theme.textSecondary }}>
-            {moment(event.occurredAt).tz(item.timezone).format('DD/MM/YYYY HH:mm')} · {names[event.eventType] ?? 'Cập nhật lịch'}
+            {moment(event.occurredAt).tz(item.timezone).format('HH:mm · DD/MM/YYYY')} · {names[event.eventType] ?? 'Cập nhật lịch'}
           </Text>;
         }))}
       {expanded && history.hasNextPage ? <CoachingButton label="Xem thêm" busy={history.isFetchingNextPage} onPress={() => void history.fetchNextPage()} /> : null}
@@ -437,13 +466,13 @@ export function AppointmentDetailScreen({ appointmentId }: { appointmentId: stri
           )}
         </View>
       ) : null}
-      {item.status === 'CONFIRMED' && guidanceNow > 0 && Date.parse(item.startAt) > guidanceNow ? <>
+      {item.status === 'CONFIRMED' && !query.isError && guidanceNow > 0 && Date.parse(item.startAt) > guidanceNow ? <>
         <ActionRow icon="edit" divider label="Đề xuất đổi lịch hẹn" onPress={() => router.push(`/appointments/${appointmentId}/reschedule` as never)} />
-        {!confirmCancel ? <CoachingButton label="Hủy lịch hẹn" danger onPress={() => setConfirmCancel(true)} /> : <View style={{ gap: 12 }}>
+        {!confirmCancel ? <CoachingButton label="Hủy lịch hẹn" danger onPress={() => { pending.current = null; setConfirmCancel(revision); }} /> : <View style={{ gap: 12 }}>
           <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch tập liên kết vẫn được giữ. Nếu buổi tập cần HLV, hãy đổi lịch tập trước.</Text>
           <TextInput accessibilityLabel="Lý do hủy lịch hẹn" value={reason} onChangeText={value => { setReason(value); pending.current = null; }} multiline maxLength={1000} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-          <CoachingButton label={cancel.isError ? 'Thử gửi lại' : 'Xác nhận hủy'} danger busy={cancel.isPending} disabled={cancel.isPending || !reason.trim()} onPress={submitCancel} />
-          <CoachingButton label="Giữ lịch hẹn" secondary onPress={() => { pending.current = null; setConfirmCancel(false); }} />
+          <CoachingButton label={cancel.isError ? 'Thử gửi lại' : 'Xác nhận hủy'} danger busy={cancel.isPending} disabled={query.isFetching || cancel.isPending || !reason.trim()} onPress={submitCancel} />
+          <CoachingButton label="Giữ lịch hẹn" secondary onPress={() => { pending.current = null; setConfirmCancel(null); }} />
         </View>}
       </> : null}
     </CoachingCard> : null}

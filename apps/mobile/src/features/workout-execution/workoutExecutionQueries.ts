@@ -10,8 +10,8 @@ export interface TrainerHistoryScope {
   studentName?: string;
   relationship: string;
   period: string;
-  grant: string;
-  version: number;
+  grant: string | null;
+  version: number | null;
   from: string;
   until: string | null;
   authEpoch: number;

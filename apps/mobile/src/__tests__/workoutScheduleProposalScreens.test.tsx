@@ -90,8 +90,8 @@ describe('Student schedule proposal screens', () => {
     detail({ ...proposal, status: 'WITHDRAWN', withdrawnAt: '2026-10-11T02:00:00Z' });
     const { tree } = render(<StudentScheduleProposalDetailScreen proposalId="proposal-1" />);
     const output = JSON.stringify(tree.toJSON());
-    expect(output).toContain('2026-10-12 08:00:00');
-    expect(output).toContain('UTC+07:00');
+    expect(output).toContain('12/10/2026 · 08:00');
+    expect(output).not.toContain('UTC+07:00');
     expect(output).toContain('Ngày thân trên');
     expect(output).not.toContain('session-1');
     expect(tree.root.findAllByProps({ testID: 'proposal-accept' })).toHaveLength(0);
@@ -118,7 +118,7 @@ describe('Student schedule proposal screens', () => {
     renderer.act(() => tree.root.findByProps({ testID: 'proposal-accept' }).props.onPress());
     expect(workoutScheduleProposalApi.decide).not.toHaveBeenCalled();
     expect(JSON.stringify(tree.toJSON())).toContain('Giờ Việt Nam');
-    expect(JSON.stringify(tree.toJSON())).toContain('UTC+07:00');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('UTC+07:00');
     expect(JSON.stringify(tree.toJSON())).toContain('không buổi nào được tạo');
     await renderer.act(async () => {
       const confirm = tree.root.findByProps({ testID: 'proposal-confirm-decision' });

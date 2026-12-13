@@ -24,7 +24,7 @@ export function CoachRescheduleModal({ studentId, items, destinationDay, onClose
   const query = useQuery({ queryKey: ['coach-wave5', studentId, 'move', id], enabled: !!id, queryFn: () => workoutScheduleApi.detail(id), staleTime: 0 });
   const item = query.data; const base = item ? destinationOnDay(item, day) : null;
   const destination = base ? { ...base, startUtcOffset: base.startUtcOffset || offsets.startUtcOffset, endUtcOffset: base.endUtcOffset || offsets.endUtcOffset } : null;
-  const issue = destination ? validateScheduleDestination(destination) : 'Chọn ngày mới theo dạng YYYY-MM-DD. Lịch nguồn phải có đủ giờ và múi giờ.';
+  const issue = destination ? validateScheduleDestination(destination) : 'Chọn ngày tập mới. Kiểm tra lại giờ tập nếu lịch cũ thiếu thông tin.';
   const clear = () => { setRetryIntent(null); setError(''); setOffsets({ startUtcOffset: '', endUtcOffset: '' }); };
   const submit = async () => {
     if (!live() || lock.current || !item || item.studentId !== studentId || !item.availableActions.includes('RESCHEDULE') || !destination || issue || query.isFetching || review) return;

@@ -174,6 +174,32 @@ class CoachingMobileReadContractsIntegrationTest {
     }
 
     @Test
+    void defaultReadHasPeriodBoundsWithoutInventingGrantIdentity() throws Exception {
+        UUID student = person("STUDENT", "Default Student", "default.student@example.com");
+        UUID trainer = person("TRAINER", "Default Trainer", "default.trainer@example.com");
+        Outcome active = accepted(student, trainer);
+        UUID id = active.relationship().id();
+        var summary = sharing.summary(trainer, id);
+        for (DataScope scope : java.util.List.of(DataScope.WORKOUT_HISTORY, DataScope.BODY_METRICS)) {
+            var read = item(summary, scope);
+            assertThat(read.state().name()).isEqualTo("ALLOWED");
+            assertThat(read.accessLevel()).isEqualTo(DataAccessLevel.VIEW);
+            assertThat(read.permissionId()).isNull();
+            assertThat(read.version()).isNull();
+            assertThat(read.historyFrom()).isEqualTo(active.currentPeriod().startedAt());
+            assertThat(read.validFrom()).isEqualTo(read.historyFrom());
+        }
+        assertThat(item(summary, DataScope.PROGRESS_PHOTOS).state().name()).isEqualTo("NOT_CONFIGURED");
+        mvc.perform(get("/api/v1/coaching/relationships/{relationshipId}/sharing-permissions/summary", id)
+                        .with(jwtFor(trainer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.relationshipStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.items[?(@.dataScope == 'WORKOUT_HISTORY' && @.accessLevel == 'VIEW')]").isNotEmpty())
+                .andExpect(jsonPath("$.items[?(@.dataScope == 'BODY_METRICS' && @.state == 'ALLOWED')]").isNotEmpty());
+        assertThat(sharing.list(student, id, 0, 10)).isEmpty();
+    }
+
+    @Test
     void permissionSummaryClassifiesLevelsRevocationExpiryAndMissingScopes() throws Exception {
         UUID student = person("STUDENT", "Permission Student", "permission.student@example.com");
         UUID trainer = person("TRAINER", "Permission Trainer", "permission.trainer@example.com");

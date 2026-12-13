@@ -28,7 +28,13 @@ async function readAccess(actor: string, id: string, metrics = false): Promise<(
   const grant = summary.items.find(item => item.dataScope === (metrics ? 'BODY_METRICS' : 'WORKOUT_HISTORY'));
   if (summary.relationshipId !== id || summary.relationshipStatus !== 'ACTIVE' ||
       grant?.state !== 'ALLOWED' || grant.decision !== 'ALLOW' || !grant.historyFrom ||
-      !grant.permissionId || grant.version === null || !grant.accessLevel) return null;
+      !grant.accessLevel || !Number.isFinite(Date.parse(grant.historyFrom))) return null;
+  // The server returns no grant identity for a period-bound default read.
+  const implicit = grant.permissionId == null && grant.version == null &&
+    grant.accessLevel === 'VIEW' && grant.validFrom === grant.historyFrom &&
+    Date.parse(grant.historyFrom) === Date.parse(period.startedAt) &&
+    !grant.historyUntil && !grant.validUntil;
+  if (!implicit && (!grant.permissionId || grant.version == null)) return null;
   return { ...binding, actor, studentName: row.counterparty?.displayName, student: row.studentId, relationship: id, period: period.id,
     grant: grant.permissionId, version: grant.version, from: grant.historyFrom,
     until: grant.historyUntil, validUntil: grant.validUntil };

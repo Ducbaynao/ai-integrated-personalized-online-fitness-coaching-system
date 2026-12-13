@@ -1,3 +1,4 @@
+import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -22,6 +23,7 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import { PhotoViewType, UploadProgressPhotoParams } from '@/types/measurement';
 
 interface UploadProgressPhotoModalProps {
+  studentName?: string;
   visible: boolean;
   isSubmitting: boolean;
   isDark: boolean;
@@ -30,6 +32,7 @@ interface UploadProgressPhotoModalProps {
 }
 
 export function UploadProgressPhotoModal({
+  studentName,
   visible,
   isSubmitting,
   isDark,
@@ -144,9 +147,13 @@ export function UploadProgressPhotoModal({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!isSubmitting && !busy.current && !isPicking) onClose(); }}>
       <KeyboardSafeOverlay style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
-          <Text style={[styles.title, { color: themeColors.textPrimary }]}>Tải ảnh tiến độ</Text>
+          <Text style={[styles.title, { color: themeColors.textPrimary }]}>Thêm ảnh tiến độ</Text>
 
           <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+            {studentName ? <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16}}>
+              <ChatAvatar name={studentName} size={40} />
+              <Text style={[styles.label, {flex: 1, color: themeColors.textPrimary}]}>{studentName}{'\n'}Học viên</Text>
+            </View> : null}
             <Text style={[styles.label, { color: themeColors.textSecondary }]}>Góc chụp:</Text>
             <View style={styles.viewTypeGrid}>
               {viewTypeOptions.map(opt => {
@@ -225,7 +232,7 @@ export function UploadProgressPhotoModal({
 
             <View style={[styles.securityNotice, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
               <Text style={[styles.noticeText, { color: themeColors.textSecondary }]}>
-                Ảnh được kiểm tra an toàn và lưu trong kho riêng tư. Chỉ bạn và HLV được cấp quyền mới có thể xem.
+                {studentName ? 'Ảnh và thông tin sẽ được lưu vào hồ sơ học viên này.' : 'Ảnh được kiểm tra và lưu riêng tư trong hồ sơ của bạn.'}
               </Text>
             </View>
 

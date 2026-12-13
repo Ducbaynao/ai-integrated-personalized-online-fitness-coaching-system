@@ -57,7 +57,7 @@ interface ProgressDashboardScreenProps {
 export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
-  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.studentId ?? 'me'}:${props.readOnly ?? false}:${props.canUploadPhoto}:${props.canViewPhotos}`;
+  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.relationshipId ?? 'self'}:${props.studentId ?? 'me'}:${props.readOnly ?? false}:${props.canUploadPhoto}:${props.canViewPhotos}`;
   return <ProgressDashboardContent key={key} {...props} />;
 }
 
@@ -131,12 +131,12 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
   };
 
   const handleUploadPhoto = async (params: UploadProgressPhotoParams) => {
-    if ((readOnly && !canUploadPhoto) || !isCurrentContext()) return;
+    if ((readOnly && (!canUploadPhoto || !studentId || !relationshipId)) || !isCurrentContext()) return;
     setIsUploadingPhoto(true);
     try {
       await measurementApi.uploadProgressPhoto({
         ...params,
-        studentId: studentId || params.studentId,
+        studentId,
       }, isCurrentContext);
       if (isCurrentContext()) loadData();
     } finally {
@@ -455,7 +455,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
         </ScrollView>
       ) : null}
 
-      {isUploadModalOpen && <UploadProgressPhotoModal
+      {isUploadModalOpen && <UploadProgressPhotoModal studentName={readOnly ? studentName : undefined}
         key={contextKey}
         visible={isUploadModalOpen}
         isSubmitting={isUploadingPhoto}

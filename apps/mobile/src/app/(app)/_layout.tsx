@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCoachingRefresh } from '@/features/shared/useCoachingRefresh';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
 import { PlannerSessionProvider } from '@/features/daily-diary/PlannerSession';
@@ -12,6 +13,7 @@ export default function AppLayout() {
   const { status, user, isLoading, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   const pathname = usePathname();
+  useCoachingRefresh(pathname, status === 'AUTHENTICATED' ? user?.id : undefined);
   const params = useGlobalSearchParams<{ c?: string; v?: string; targetRole?: string }>();
 
   if (isLoading) {

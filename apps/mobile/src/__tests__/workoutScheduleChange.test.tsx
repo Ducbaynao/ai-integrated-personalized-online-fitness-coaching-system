@@ -81,7 +81,7 @@ describe('Student direct schedule change', () => {
 
   it('checks DST gaps and repeated-hour offsets without guessing', () => {
     expect(validateScheduleDestination({ timezone: 'America/New_York', localStart: '2027-03-14T02:30', localEnd: '2027-03-14T04:00', startUtcOffset: '-05:00', endUtcOffset: '-04:00' })).toContain('không tồn tại');
-    expect(validateScheduleDestination({ timezone: 'America/New_York', localStart: '2026-11-01T01:30', localEnd: '2026-11-01T02:30', startUtcOffset: '', endUtcOffset: '-05:00' })).toContain('offset');
+    expect(validateScheduleDestination({ timezone: 'America/New_York', localStart: '2026-11-01T01:30', localEnd: '2026-11-01T02:30', startUtcOffset: '', endUtcOffset: '-05:00' })).toContain('hai lần');
   });
 
   it('sends real version and explicit destination, then navigates to server replacement', async () => {
@@ -104,8 +104,7 @@ describe('Student direct schedule change', () => {
     pickDate(tree.root, 'schedule-local-end-date-trigger', '2026-10-21');
     renderer.act(() => tree.root.findByProps({ testID: 'schedule-local-end-time' }).props.onChangeText('19:00'));
     const offsetButtons = tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' }).filter((node) => typeof node.props.onPress === 'function');
-    renderer.act(() => offsetButtons[0].props.onPress());
-    renderer.act(() => offsetButtons[1].props.onPress());
+    expect(offsetButtons).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ testID: 'schedule-review-reschedule' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'schedule-reschedule-preview' })).toBeTruthy();
     await renderer.act(async () => { tree.root.findByProps({ testID: 'schedule-confirm-reschedule' }).props.onPress(); await Promise.resolve(); });

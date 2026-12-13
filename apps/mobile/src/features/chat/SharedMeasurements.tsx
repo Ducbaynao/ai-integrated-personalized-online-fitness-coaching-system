@@ -21,13 +21,14 @@ export function measurementReading(row: Measurement, timezone: string): Reading 
 }
 
 // METRICS v2 stores display lines, not live measurement IDs. Preserve the recorded
-// local time and offset even if the viewer later changes their timezone.
+// local time even if the viewer later changes their timezone.
 function frozenReading(section: Snapshot['sections'][number]): Reading {
   const [raw = '', stamp = ''] = section.items;
   const match = /^(.*?) · ([^·]+)$/.exec(raw);
   const value = match?.[1] ?? raw;
   const numeric = /^-?\d+(,\d+)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
-  const [time] = stamp.split(' · ');
+  const [recorded] = stamp.split(' · ');
+  const time = recorded.trim().replace(/^(\d{2}\/\d{2}\/\d{4}) (\d{2}:\d{2})(?::\d{2})? (?:UTC)?(?:[+-]\d{2}:\d{2}|Z)$/, '$2 · $1');
   return { name: sharedMetricLabel(undefined, section.heading), unit: match?.[2] ?? '', time,
     value: Number.isFinite(numeric) ? localized.format(numeric) : !value || value === 'Chưa có giá trị' ? '—' : value };
 }
