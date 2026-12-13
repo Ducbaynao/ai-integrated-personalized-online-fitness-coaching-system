@@ -28,7 +28,7 @@ export function validateScheduleDestination(input: WorkoutScheduleChangeDestinat
   if (!start || !end) return 'Giờ này xuất hiện hai lần. Chọn lần bạn muốn tập.';
   if (end.instant <= start.instant) return 'Giờ kết thúc phải sau giờ bắt đầu.';
   const now = Date.now();
-  if (start.instant <= now || start.instant > now + 90 * 86_400_000) return 'Giờ bắt đầu mới phải ở tương lai và trong 90 ngày tới. Máy chủ sẽ kiểm tra lại.';
+  if (start.instant <= now || start.instant > now + 90 * 86_400_000) return 'Giờ bắt đầu mới phải ở tương lai và trong 90 ngày tới.';
   return null;
 }
 

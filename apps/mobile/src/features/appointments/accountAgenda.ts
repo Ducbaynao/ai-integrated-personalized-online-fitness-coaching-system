@@ -14,7 +14,7 @@ async function collect<T>(load: (page: number) => Promise<AppointmentPage<T>>, s
   return rows;
 }
 
-export function useAccountAgenda(actor: string, timezone: string, date: string, managing = false) {
+export function useAccountAgenda(actor: string, timezone: string, date: string, managing = false, showStudentRequests = false) {
   const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
   const first = moment.tz(date, timezone).startOf('month');
   const from = first.toISOString();
@@ -23,17 +23,17 @@ export function useAccountAgenda(actor: string, timezone: string, date: string, 
   const options = { enabled: !!actor, staleTime: 15000, gcTime: 60000, refetchInterval: 60000, retry: false };
   const appointments = useQuery({ ...options, queryKey: [...root, 'month', from, until],
     queryFn: ({ signal }) => collect<Appointment>(page => appointmentApi.appointments(from, until, page), signal) });
-  const pending = useQuery({ ...options, enabled: !!actor && managing, queryKey: [...root, 'pending'],
+  const pending = useQuery({ ...options, enabled: !!actor && (managing || showStudentRequests), queryKey: [...root, 'pending'],
     queryFn: ({ signal }) => collect<AppointmentRequest>(page => appointmentApi.requests(page, 'PENDING'), signal) });
-  const people = useParticipants(actor, managing || !!appointments.data?.length);
+  const people = useParticipants(actor, managing || showStudentRequests || !!appointments.data?.length);
   const relations = people.isError ? [] : people.data ?? [];
   const names = new Map(relations.map(row => [row.counterparty.userId, row.counterparty.displayName]));
   const confirmed = (appointments.isError ? [] : appointments.data ?? []).filter(row =>
     row.status === 'CONFIRMED' && (row.trainerId === actor || (!managing && row.studentId === actor)));
   return { confirmed, relations, names, requests: pending.isError ? [] : pending.data ?? [],
-    error: appointments.isError || (managing && (pending.isError || people.isError)),
-    busy: appointments.isPending || (managing && (pending.isPending || people.isPending)),
-    retry: () => { void appointments.refetch(); if (managing) { void pending.refetch(); void people.refetch(); } } };
+    error: appointments.isError || ((managing || showStudentRequests) && (pending.isError || people.isError)),
+    busy: appointments.isPending || ((managing || showStudentRequests) && (pending.isPending || people.isPending)),
+    retry: () => { void appointments.refetch(); if (managing || showStudentRequests) { void pending.refetch(); void people.refetch(); } } };
 }
 
 export function useParticipants(actor: string, enabled: boolean) {

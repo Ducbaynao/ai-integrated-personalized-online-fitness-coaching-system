@@ -75,7 +75,7 @@ function AuthorizedHistory({ actor, relationshipId, executionId, measurements }:
     return () => clearTimeout(timer);
   }, [expires, checkedAt, access.dataUpdatedAt]);
   if (access.isError || !access.isFetchedAfterMount || !scope || !(expires > Math.max(checkedAt, access.dataUpdatedAt))) {
-    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending || (!access.isFetchedAfterMount && access.isFetching)} failed={access.isError}
+    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending || (!access.isFetchedAfterMount && access.isFetching)} failed={access.isError && ![403, 404].includes(Number((access.error as {status?: number})?.status))}
       retry={() => { void access.refetch(); }} />;
   }
   if (measurements) return <MeasurementsScreen key={JSON.stringify(scope)} studentId={scope.student}
@@ -91,6 +91,6 @@ function AccessState({ id, busy, failed, retry, metrics }: { metrics?: boolean; 
     {busy ? <AppCard state="loading" title="Đang tải dữ liệu" /> :
       <AppCard state={failed ? 'error' : 'info'} title={failed ? 'Chưa tải được dữ liệu' : metrics ? 'Chưa có quyền xem số đo' : 'Chưa có quyền xem lịch sử'}
         message={failed ? 'Hãy kiểm tra kết nối và thử lại.' : undefined}
-        onRetry={retry} />}
+        onRetry={failed ? retry : undefined} />}
   </View></SafeAreaView>;
 }

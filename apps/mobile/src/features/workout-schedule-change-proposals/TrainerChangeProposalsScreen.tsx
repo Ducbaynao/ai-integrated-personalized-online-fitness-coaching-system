@@ -1,3 +1,4 @@
+import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -50,7 +51,7 @@ export function TrainerChangeProposalsScreen({ relationshipId }: { relationshipI
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourceSessionName?.trim() || 'Buổi tập theo lịch'}</Text>
       <Text style={[styles.label, { color: theme.textPrimary }]}>{changeTypeLabels[proposal.changeType]} · {changeProposalStatusLabels[proposal.status]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ cũ: {formatChangeTime(proposal.oldPlannedStartAt, proposal.oldTimezone)}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch ban đầu · {scheduleSummary(proposal.oldPlannedStartAt, proposal.oldPlannedEndAt, proposal.oldTimezone)}</Text>
       <WorkoutButton testID={`open-change-proposal-${proposal.proposalId}`} label="Xem chi tiết đề xuất" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals/${proposal.proposalId}` as never)} />
     </WorkoutCard>) : null}
     {query.hasNextPage ? <WorkoutButton testID="change-proposals-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm đề xuất'} secondary busy={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}

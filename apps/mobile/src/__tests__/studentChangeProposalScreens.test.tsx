@@ -99,7 +99,8 @@ describe('Student change proposal screens', () => {
     const invalidate = jest.spyOn(client, 'invalidateQueries');
     const json = JSON.stringify(tree.toJSON());
     expect(json).toContain('Chưa có tên kế hoạch');
-    expect(json).toContain('Chưa xác định trong bản ghi cũ');
+    expect(json).toContain('Chưa xác định múi giờ · 20/10/2026 11:00 UTC');
+    expect(json).toContain('21/10/2026 · 09:00 – 10:00');
     expect(json).toContain('Giờ Miền Đông Hoa Kỳ (New York)');
     expect(json).not.toContain('America/New_York');
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());

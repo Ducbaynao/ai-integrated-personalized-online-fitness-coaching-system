@@ -1,3 +1,6 @@
+import { SchedulePerson } from '../workout-recurrence/SchedulePerson';
+import { localRange, scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text } from 'react-native';
@@ -40,6 +43,7 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
     onSuccess: async (result) => {
       setConfirming(false); setRetryBody(null); setNeedsReview(false); setError('');
       client.setQueryData(workoutScheduleChangeProposalQueryKeys.detail(authority.trainerId, authority.studentId, proposalId), result.proposal);
+      void invalidatePlanner(client);
       await client.invalidateQueries({ queryKey: workoutScheduleChangeProposalQueryKeys.trainer(authority.trainerId, authority.studentId) });
       AccessibilityInfo.announceForAccessibility('Đã rút đề xuất đổi hoặc hủy lịch.');
     },
@@ -49,6 +53,7 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
       if (status === 403 || status === 404) { setRetryBody(null); setConfirming(false); authority.deny(); }
       else if (status === 409) {
         setRetryBody(null); setConfirming(false); setNeedsReview(true);
+        void invalidatePlanner(client);
         await client.invalidateQueries({ queryKey: workoutScheduleChangeProposalQueryKeys.trainer(authority.trainerId, authority.studentId) });
         await query.refetch();
       } else if (status !== 0 && (status === undefined || status < 500)) setRetryBody(null);
@@ -69,21 +74,21 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
     return <WorkoutState testID="change-proposal-detail-denied" title="Không thể xem đề xuất" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực." onRetry={authority.retry} />;
 
   return <ScrollView testID="trainer-change-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết đề xuất thay đổi lịch</Text>
-    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => screenBack(router, '/personalize')} />
+    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đổi hoặc hủy lịch tập</Text>
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError && !denied ? <WorkoutState testID="change-proposal-detail-error" title="Không thể tải đề xuất" message={changeProposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {proposal && !query.isError ? <>
       <WorkoutCard>
+        <SchedulePerson coach={false} name={authority.relationshipQuery.data?.relationship?.counterparty?.displayName} />
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourceSessionName?.trim() || 'Buổi tập theo lịch'}</Text>
         <Text style={[styles.label, { color: theme.textPrimary }]}>{changeTypeLabels[proposal.changeType]} · {changeProposalStatusLabels[proposal.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch nguồn: {proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ cũ: {formatChangeTime(proposal.oldPlannedStartAt, proposal.oldTimezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc cũ: {proposal.oldPlannedEndAt ? formatChangeTime(proposal.oldPlannedEndAt, proposal.oldTimezone) : 'Chưa rõ trong bản ghi cũ'}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Giáo án: {proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch ban đầu · {scheduleSummary(proposal.oldPlannedStartAt, proposal.oldPlannedEndAt, proposal.oldTimezone)}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất lúc: {formatChangeTime(proposal.proposedAt, proposal.oldTimezone)}</Text>
         {proposal.reason ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do huấn luyện viên nêu: {proposal.reason}</Text> : null}
         {proposal.appointmentId ? <>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất gắn với một lịch hẹn đã xác nhận. Khi Học viên chấp nhận, máy chủ kiểm tra lại đúng lịch hẹn và phiên bản đã ghi nhận.</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Có lịch hẹn liên kết</Text>
           <WorkoutButton testID="trainer-change-open-appointment" label="Xem lịch hẹn liên kết" secondary onPress={() => router.push(`/appointments/${proposal.appointmentId}` as never)} />
           <Text style={[styles.body, { color: theme.textSecondary }]}>Đổi lịch phải nằm trọn trong cùng lịch hẹn; hủy buổi tập không hủy lịch hẹn.</Text>
         </> : null}
@@ -92,12 +97,9 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
       </WorkoutCard>
       {proposal.changeType === 'RESCHEDULE' && proposal.destination ? <WorkoutCard>
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Giờ mới được đề xuất</Text>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Bắt đầu: {proposal.destination.localStart} UTC{proposal.destination.startUtcOffset}</Text>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Kết thúc: {proposal.destination.localEnd} UTC{proposal.destination.endUtcOffset}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Khung giờ áp dụng: {formatTimezoneDisplay(proposal.destination.timezone)}</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch đề xuất · {localRange(proposal.destination.localStart, proposal.destination.localEnd)}{proposal.destination.timezone !== proposal.oldTimezone ? ' · ' + formatTimezoneDisplay(proposal.destination.timezone) : ''}</Text>
       </WorkoutCard> : null}
       {proposal.status === 'PENDING' ? <WorkoutCard>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất chưa đổi occurrence. Chỉ Học viên có thể chấp nhận hoặc từ chối.</Text>
         {authority.canContribute && !needsReview ? (!confirming
           ? <WorkoutButton testID="change-proposal-withdraw" label="Rút đề xuất đang chờ" danger onPress={() => { setConfirming(true); setError(''); }} />
           : <>

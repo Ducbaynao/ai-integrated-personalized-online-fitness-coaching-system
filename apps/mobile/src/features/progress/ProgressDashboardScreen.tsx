@@ -292,7 +292,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
             <View style={styles.cardHeader}>
               <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể</Text>
             </View><View>
-              <AppButton testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} label="Chi tiết số đo" icon="measurement" variant="secondary" />
+              {(!relationshipId || summary.measurement.availability !== 'RESTRICTED') ? <AppButton testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} label="Chi tiết số đo" icon="measurement" variant="secondary" /> : null}
             </View>
 
             {measurementNotice || !summary.measurement.metricDeltas ? (

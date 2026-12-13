@@ -87,9 +87,9 @@ describe('Trainer read-only Planned Workout calendar', () => {
     const { tree } = await render();
     const output = JSON.stringify(tree.toJSON());
     expect(output.indexOf('occurrence-legacy')).toBeLessThan(output.indexOf('occurrence-new'));
-    expect(output).toContain('Chưa có tên kế hoạch trong bản ghi cũ');
-    expect(output).toContain('múi giờ của bản ghi cũ chưa xác định');
-    expect(output).toContain('Giờ Việt Nam');
+    expect(output).toContain('12/10/2026 03:00 UTC');
+    expect(output).toContain('Chưa xác định múi giờ');
+    expect(output).toContain('13/10/2026 · 10:00 – 11:00 · 60 phút');
     expect(output).toContain('10:00');
     expect(output).toContain('11:00');
     expect(output).not.toContain('2026-10-13 10:00');

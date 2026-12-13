@@ -125,6 +125,7 @@ function TemplateDayEditor({
   onClose,
   saving = false,
   saveError,
+  confirmed,
   onSave,
   onDelete,
 }: {
@@ -136,6 +137,7 @@ function TemplateDayEditor({
   onClose: () => void;
   saving?: boolean;
   saveError?: string | null;
+  confirmed?: React.ReactNode;
   onSave?: () => void;
   onDelete?: () => void;
 }) {
@@ -478,7 +480,8 @@ function TemplateDayEditor({
                   </Text>
                 ) : null}
 
-                {timeline.length === 0 ? (
+                {confirmed}
+                {timeline.length === 0 && confirmed ? null : timeline.length === 0 ? (
                   <Text testID="template-timeline-empty" style={styles.emptyNote}>Chưa có hoạt động nào trong ngày này.</Text>
                 ) : (
                   <View testID="template-timeline" style={styles.timeline}>
@@ -927,8 +930,9 @@ function TemplateDayEditor({
   );
 }
 
-export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false }: {
+export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false, confirmed }: {
   date: string; dayTitleLabel?: string; deleteDayLabel?: string; draft: PlannerDayDraft; onChange: (draft: PlannerDayDraft) => void; onClose: () => void; onLibrary: () => void; onManage: () => void;
+  confirmed?: React.ReactNode;
   onSave?: () => void; saving?: boolean; saveError?: string | null; template?: boolean;
   timeline?: boolean; onDelete?: () => void;
 }) {
@@ -948,6 +952,7 @@ export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, o
         onClose={onClose}
         saving={saving}
         saveError={saveError}
+        confirmed={confirmed}
         onSave={timeline ? onSave : undefined}
         onDelete={onDelete}
       />

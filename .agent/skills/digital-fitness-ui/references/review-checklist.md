@@ -87,3 +87,8 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 - [ ] Từ kho cá nhân sang chat, kiểm tra lại người nhận, tài nguyên, bản nháp và xác nhận gửi.
 - [ ] Kiểm tra màn thấp khi thiếu ảnh, mở lọc, mở bàn phím, soạn và xem trước. Không lẫn lịch sử.
 - [ ] Ghi riêng bằng chứng Browser từng viewport, thiết bị thật và kiểm thử tự động.
+
+## GymStar v5.9
+- Giữ màn đối phương mở khi thử mỗi quyết định. Đo đến khi badge, chi tiết và hành động cùng đúng. Kiểm tra cả sau lỗi mạng.
+- Mở một ngày có lịch, so nội dung với dấu trên tháng. Chi tiết không bị sheet che. Back giữ ngày và bản nháp. Không thêm buổi đã xác nhận vào dữ liệu chỉnh sửa.
+- Kiểm tra kích thước thực tế từng tab, không suy từ cấu hình viewport của tab khác.

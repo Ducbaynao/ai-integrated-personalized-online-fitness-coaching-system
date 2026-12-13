@@ -1,3 +1,4 @@
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { PlanAvailability } from './PlanAvailability';
 import { formatTrainerScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import moment from 'moment-timezone';
@@ -199,6 +200,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDa
     mutationFn: (command: Pending) => workoutScheduleProposalApi.create(command.studentId, command.body),
     onSuccess: async (result) => {
       setPending(null); setPreview(false);
+      void invalidatePlanner(client);
       await client.invalidateQueries({ queryKey: workoutScheduleProposalQueryKeys.trainer(trainerId, studentId) });
       AccessibilityInfo.announceForAccessibility('Đã tạo đề xuất. Học viên sẽ quyết định toàn bộ lịch.');
       router.replace(`/coaching/${relationshipId}/schedule-proposals/${result.proposal.proposalId}` as never);

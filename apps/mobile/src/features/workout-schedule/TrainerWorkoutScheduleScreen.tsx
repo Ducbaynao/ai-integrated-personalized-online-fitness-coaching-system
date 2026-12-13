@@ -1,3 +1,4 @@
+import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
 import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
@@ -17,7 +18,7 @@ import { getSemanticColors } from '@/design-system/tokens/colors';
 import { ApiError } from '@/types/auth';
 import { rescheduleQueryKeys } from '@/features/ai-workout-reschedule/rescheduleQueries';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
-import { formatTrainerScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
+import { plannedWorkoutStatusLabels } from './scheduleDisplay';
 import { useTrainerWorkoutSchedule, workoutScheduleQueryKeys } from './workoutScheduleQueries';
 
 export function trainerMonth(anchor: number, offset: number, zone: string) {
@@ -31,10 +32,8 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: 
   return <AppCard testID={`trainer-calendar-occurrence-${item.occurrenceId}`}>
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'}</Text>
     <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu dự kiến: {formatTrainerScheduleTime(item.plannedStartAt, item.timezone)}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc dự kiến: {item.plannedEndAt ? formatTrainerScheduleTime(item.plannedEndAt, item.timezone) : 'Chưa xác định trong bản ghi cũ'}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {item.planSummary?.planName?.trim() || 'Chưa có tên kế hoạch trong bản ghi cũ'}{item.planSummary ? ` · Phiên bản ${item.planSummary.planVersionNumber}` : ''}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi: {item.sessionSummary ? `Tuần ${item.sessionSummary.weekNumber}, ngày ${item.sessionSummary.dayNumber}, thứ tự ${item.sessionSummary.sequenceNumber}` : 'Chưa có tóm tắt buổi tập trong bản ghi cũ'}</Text>
+    <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
+    <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName}</Text>
     {item.sessionSummary?.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sessionSummary.focus}</Text> : null}
     {item.status === 'SCHEDULED' ? <View style={styles.row}>
 
@@ -89,7 +88,8 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
   const verified = verifiedScope === scope && canView && deniedScope !== scope;
   const query = useTrainerWorkoutSchedule(trainerId, studentId, range.from, range.until, verified);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const loaded = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = pickChange ? loaded.filter(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) : loaded;
   const total = query.data?.pages[0]?.totalItems ?? 0;
 
   const clearCalendar = useCallback((subjectId: string) => {
@@ -151,7 +151,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     return state(<AppCard state="error" testID="trainer-calendar-denied" title="Không thể xem lịch tập" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực. Không hiển thị dữ liệu lịch đã lưu trước đó."
       onRetry={() => { setDeniedScope(''); void verifyAuthority(() => true); }} />);
 
-  const refreshing = query.isFetching && !query.isFetchingNextPage;
+  const refreshing = query.isFetching && !query.data;
 
   const month = moment(range.from).tz(zone);
   const scheduled = new Set(query.isError || refreshing ? [] : items.map(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD')));
@@ -191,7 +191,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" /> : null}
     {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
+    {!query.isPending && !query.isError && !refreshing && items.length === 0 && !query.hasNextPage ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
     {pickChange && canContribute && query.isSuccess && !refreshing && !query.hasNextPage &&
       !items.some(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) ? <>
       {items.length ? <AppCard state="empty" title="Không còn buổi sắp tới để thay đổi trong tháng này" /> : null}
@@ -199,7 +199,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       <AppButton label="Đề xuất lịch tập" onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new') as never)} />
     </> : null}
     {!query.isError && !refreshing && !query.isPending ? <>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{total ? total + ' buổi trong tháng' : ''}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{pickChange ? items.length + ' buổi có thể thay đổi' + (query.hasNextPage ? ' đã tải' : '') : total ? total + ' buổi trong tháng' : ''}</Text>
       {day && !items.some(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day) ?
         <Text style={[styles.body,{color:theme.textSecondary}]}>{query.hasNextPage ? 'Tải thêm để tìm buổi trong ngày.' : 'Chưa có buổi trong khoảng đã chọn.'}</Text> : null}
       {items.filter(item => !day || moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day).map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}

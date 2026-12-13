@@ -1,10 +1,11 @@
+import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
+import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
-import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { ApiError } from '@/types/auth';
 import type { PlannedWorkoutOccurrence, SkipPlannedWorkoutResponse } from '@/types/workoutSchedule';
 import type { WorkoutExecutionDetail } from '@/types/workoutExecution';
-import { calendarWindow, formatScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
+import { calendarWindow, plannedWorkoutStatusLabels } from './scheduleDisplay';
 export { calendarWindow, formatScheduleTime } from './scheduleDisplay';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -116,20 +117,31 @@ export function StudentWorkoutScheduleScreen() {
   if (!allowed) return <AppCard state="info" icon="shield" title="Chỉ dành cho Học viên" message="Hãy chuyển sang hồ sơ Học viên để xem lịch tập của bạn." />;
 
   return <ScrollView testID="student-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập dự kiến</Text></View>
-    <AppButton icon="back" label="Quay lại kế hoạch" variant="ghost" onPress={() => screenBack(router, '/personalize')} />
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-<NavigationAction testID="open-student-change-proposals" onPress={() => router.push('/workout-change-proposals' as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" tile />
-    <NavigationAction testID="open-student-recurrence" onPress={() => router.push('/planned-workout-series' as never)} title="Xem lịch tập lặp và kết quả từng kỳ" accessibilityLabel="Xem lịch tập lặp và kết quả từng kỳ" icon="history" tile />
-</View>
-    <AppCard>
-      <Text style={[styles.h2, { color: theme.textPrimary }]}>Cửa sổ 30 ngày</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{formatScheduleTime(range.from, null, user?.timezone)} → {formatScheduleTime(range.until, null, user?.timezone)}</Text>
-      <View style={styles.row}>
-        <AppButton icon="back" label="30 ngày trước" variant="secondary" onPress={() => { setOffset(offset - 1); setActionError(null); }} />
-        <AppButton icon="arrow" label="30 ngày sau" variant="secondary" onPress={() => { setOffset(offset + 1); setActionError(null); }} />
-      </View>
-    </AppCard>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{padding: 12}} onPress={() => screenBack(router, '/personalize')}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập dự kiến</Text>
+    </View>
+    <View style={{flexDirection:'row', alignItems:'center', justifyContent:'space-between'}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="30 ngày trước" style={{padding:12}} onPress={() => { setOffset(offset - 1); setActionError(null); }}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text style={[styles.body, { color: theme.textPrimary, flex:1, textAlign:'center' }]}>
+        {moment(range.from).tz(user?.timezone || 'UTC').format('DD/MM/YYYY')} – {moment(range.until).tz(user?.timezone || 'UTC').subtract(1,'millisecond').format('DD/MM/YYYY')}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="30 ngày sau" style={{padding:12}} onPress={() => { setOffset(offset + 1); setActionError(null); }}>
+        <AppIcon name="arrow" color={theme.primary} />
+      </Pressable>
+    </View>
+    <View style={{ flexDirection:'row', gap:spacing.md, flexWrap:'wrap' }}>
+      <Pressable accessibilityRole="button" testID="open-student-change-proposals" style={{paddingVertical:12}} onPress={() => router.push('/workout-change-proposals' as never)}>
+        <Text style={{color:theme.primary}}>Đề xuất đổi, hủy</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" testID="open-student-recurrence" style={{paddingVertical:12}} onPress={() => router.push('/planned-workout-series' as never)}>
+        <Text style={{color:theme.primary}}>Lịch tập định kỳ</Text>
+      </Pressable>
+    </View>
     {query.isPending ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <AppCard state="error" testID="schedule-error" title="Không thể tải lịch tập" message={scheduleErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {!query.isPending && !query.isError && items.length === 0 ? <AppCard state="empty" testID="schedule-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem khoảng thời gian khác hoặc quay lại kế hoạch tập luyện." /> : null}
@@ -137,9 +149,8 @@ export function StudentWorkoutScheduleScreen() {
     {items.map((item) => <AppCard key={item.occurrenceId} testID={`schedule-occurrence-${item.occurrenceId}`}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name || 'Buổi tập theo lịch'}</Text>
       <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Dự kiến: {formatScheduleTime(item.plannedStartAt, item.timezone, user?.timezone)}</Text>
-      {item.plannedEndAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc dự kiến: {formatScheduleTime(item.plannedEndAt, item.timezone, user?.timezone)}</Text> : null}
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName || 'Không có tên kế hoạch trong bản ghi cũ'}{item.sessionSummary ? ` · Tuần ${item.sessionSummary.weekNumber}, ngày ${item.sessionSummary.dayNumber}` : ' · Không có tóm tắt buổi tập'}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName}</Text>
       <View style={styles.row}>
         <AppButton icon="calendar" testID={`schedule-detail-${item.occurrenceId}`} label="Xem chi tiết lịch tập" variant="secondary" onPress={() => router.push(`/workouts/schedule/${item.occurrenceId}` as never)} />
         {item.availableActions.includes('START') ? <AppButton icon="play" testID={`schedule-start-${item.occurrenceId}`} label="Bắt đầu tập" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'START')} /> : null}

@@ -167,7 +167,7 @@ export function StudentConfirmBatchScreen({ planId }: { planId: string }) {
 
   return <ScrollView testID="student-confirm-batch-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Tự lên lịch tập</Text>
-    <WorkoutButton label="Quay lại kế hoạch" secondary onPress={() => screenBack(router, '/personalize')} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {!sourceReady ? <WorkoutState title="Chưa có kế hoạch phù hợp" message="Chỉ kế hoạch đang hoạt động với phiên bản đã xuất bản và đang hiệu lực mới có thể xác nhận lịch. Không dùng bản nháp hoặc phiên bản lịch sử." /> : null}
     {sourceReady && plan ? <>
       <WorkoutCard><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{plan.name}</Text>

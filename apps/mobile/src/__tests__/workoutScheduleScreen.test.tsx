@@ -57,8 +57,8 @@ describe('Student Planned Workout calendar', () => {
   it('renders legacy nullable summaries and only backend-provided actions', () => {
     schedule([{ ...occurrence, availableActions: [] }]);
     const { tree } = render();
-    expect(JSON.stringify(tree.toJSON())).toContain('Không có tên kế hoạch trong bản ghi cũ');
-    expect(JSON.stringify(tree.toJSON())).toContain('múi giờ hồ sơ');
+    expect(JSON.stringify(tree.toJSON())).toContain('12/10/2026 03:00 UTC');
+    expect(JSON.stringify(tree.toJSON())).toContain('Chưa xác định múi giờ');
     expect(tree.root.findAllByProps({ testID: 'schedule-start-occurrence-1' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'schedule-skip-occurrence-1' })).toHaveLength(0);
     renderer.act(() => tree.unmount());

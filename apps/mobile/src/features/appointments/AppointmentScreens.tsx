@@ -336,7 +336,20 @@ export function AppointmentRequestScreen({ requestId }: { requestId: string }) {
     query.data?.kind === 'RESCHEDULE'
       ? appointmentApi.decideReschedule(requestId, { ...body, expectedAppointmentVersion: body.expectedAppointmentVersion! })
       : appointmentApi.decide(requestId, body),
-    onSuccess: async () => { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); },
+    onSuccess: async result => {
+      pending.current = null;
+      setConfirm(null);
+      const key = [...root(actor, role), 'request', requestId];
+      if (result.request.requestId === requestId && result.request.status !== 'PENDING' &&
+          [result.request.studentId, result.request.trainerId].includes(actor)) {
+        cache.setQueriesData<import('@/services/appointmentApi').AppointmentRequest>(
+          { queryKey: key, exact: true }, old => old?.status === 'PENDING' ? result.request : old);
+        cache.setQueriesData<import('@/services/appointmentApi').AppointmentRequest[]>(
+          { queryKey: ['appointments', actor], predicate: q => q.queryKey.at(-1) === 'pending' },
+          rows => rows?.filter(row => row.requestId !== requestId));
+      }
+      await cache.invalidateQueries({ queryKey: ['appointments', actor] });
+    },
     onError: async error => {
       if (isConflict(error)) { pending.current = null; setConfirm(null); await cache.invalidateQueries({ queryKey: ['appointments', actor] }); }
       else if (isConcealed(error)) { pending.current = null; setConfirm(null); cache.removeQueries({ queryKey: ['appointments', actor] }); }

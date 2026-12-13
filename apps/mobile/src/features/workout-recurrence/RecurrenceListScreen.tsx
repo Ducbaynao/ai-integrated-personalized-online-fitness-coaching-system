@@ -1,3 +1,4 @@
+import { weeklySlot } from '../workout-schedule/scheduleSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -80,9 +81,9 @@ function RecurrenceList({ relationshipId, allowed, title, items, pending, error,
       {error ? <WorkoutState title="Không thể tải lịch lặp" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={refetch} /> : null}
       {!pending && !error && visible.length === 0 ? <WorkoutState testID="recurrence-empty" title="Chưa có lịch lặp" message="Khi có lịch lặp hoặc đề xuất, dữ liệu sẽ xuất hiện ở đây." /> : null}
       {!error && visible.map(item => <WorkoutCard key={item.seriesId} testID={`recurrence-${item.seriesId}`}>
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[item.status]}</Text>
+        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.status === 'PENDING' ? (relationshipId ? 'Chờ học viên xác nhận' : 'Chờ bạn xác nhận') : recurrenceStatus[item.status]}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(item.timezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.length} buổi được chọn · chu kỳ {item.planWeeks} tuần · phiên bản nguồn {item.sourcePlanVersionNumber}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.map(slot => weeklySlot(slot.firstLocalStart, slot.firstLocalEnd)).join('\n')} · {item.planWeeks === 1 ? 'Hằng tuần' : 'Mỗi ' + item.planWeeks + ' tuần'}</Text>
         <WorkoutButton label="Xem lịch và từng buổi" onPress={() => open(item)} />
       </WorkoutCard>)}
       {hasNext ? <WorkoutButton label={loadingMore ? 'Đang tải thêm' : 'Tải thêm'} disabled={loadingMore} busy={loadingMore} secondary onPress={loadMore} /> : null}

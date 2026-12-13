@@ -1,3 +1,4 @@
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -134,6 +135,8 @@ function RecurrenceCreateForm({ selectedDate, recipient, planName, studentId, pl
       ? workoutRecurrenceApi.propose(studentId, body) : workoutRecurrenceApi.confirm(body),
     onSuccess: async result => {
       setPending(null); setError(''); setReview(false);
+      void invalidatePlanner(client);
+      void client.invalidateQueries({ queryKey: ['planned-workouts'] });
       await client.invalidateQueries({ queryKey: relationshipId
         ? recurrenceKeys.trainer(user?.id ?? '', studentId) : recurrenceKeys.student(studentId) });
       router.replace((relationshipId

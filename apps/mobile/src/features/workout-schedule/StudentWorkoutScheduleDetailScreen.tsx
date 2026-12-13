@@ -1,3 +1,4 @@
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
 import { sessionTime, zonedSession } from '../shared/sessionTime';
 import { screenBack } from '@/features/shared/screenBack';
@@ -128,6 +129,7 @@ export function StudentWorkoutScheduleDetailScreen({
     client.removeQueries({ queryKey: rescheduleQueryKeys.scope(studentId, 'STUDENT', studentId) });
   };
   const refresh = async () => {
+    void invalidatePlanner(client);
     await client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.student(studentId) });
     await query.refetch();
   };
@@ -137,6 +139,7 @@ export function StudentWorkoutScheduleDetailScreen({
       : workoutScheduleApi.cancel(command.occurrenceId, command.body),
     onSuccess: async (result) => {
       setRetryCommand(null); setMode('VIEW'); setPreview(false); setError(''); setNeedsReview(false);
+      void invalidatePlanner(client);
       await client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.student(studentId) });
       if (result.changeType === 'RESCHEDULE') {
         if (result.replacementOccurrenceId) {
@@ -190,7 +193,7 @@ export function StudentWorkoutScheduleDetailScreen({
   if (!allowed) return <AppCard title="Chỉ dành cho Học viên" message="Hãy chuyển sang hồ sơ Học viên để xem lịch tập." state="info" />;
   return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="student-schedule-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Chi tiết buổi tập</Text></View>
-    <AppButton label="Quay lại lịch tập" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
+    <AppButton label="Quay lại" onPress={() => screenBack(router, '/personalize')} variant="secondary" icon="back" />
     {query.isPending ? <AppCard title="Đang tải buổi tập" message="Vui lòng chờ." state="loading" /> : null}
     {query.isError && !permissionLost ? <AppCard testID="schedule-detail-error" title="Không thể tải buổi tập" message={scheduleChangeErrorMessage(query.error)} onRetry={() => query.refetch()} state="error" /> : null}
     {permissionLost ? <AppCard testID="schedule-detail-concealed" title="Không còn quyền xem" message="Buổi tập không còn khả dụng. Hãy quay lại lịch và tải dữ liệu mới." state="info" /> : null}
@@ -306,6 +309,7 @@ export function StudentWorkoutScheduleDetailScreen({
         onAdjustmentApplied={async () => {
           setIsAdjustmentModalVisible(false);
           setActiveRecommendationId(undefined);
+          void invalidatePlanner(client);
           await client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.student(studentId) });
           if (planId) {
             await client.invalidateQueries({ queryKey: workoutPlanQueryKeys.detail(studentId, planId) });

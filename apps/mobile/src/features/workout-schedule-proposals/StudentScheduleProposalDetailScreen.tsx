@@ -1,3 +1,4 @@
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { sessionTime } from '../shared/sessionTime';
 import { ChatAvatar } from '../chat/ConversationUi';
 import { screenBack } from '@/features/shared/screenBack';
@@ -41,6 +42,7 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
 
   const refresh = async () => {
     await Promise.all([
+      invalidatePlanner(client),
       client.invalidateQueries({ queryKey: workoutScheduleProposalQueryKeys.student(studentId) }),
       client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.student(studentId) }),
     ]);
@@ -97,7 +99,7 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
 
   return <ScrollView testID="student-schedule-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Đề xuất lịch tập</Text>
-    <WorkoutButton label="Quay lại danh sách" secondary onPress={() => screenBack(router, '/personalize')} />
+    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <WorkoutState testID="proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {permissionLost ? <WorkoutState testID="proposal-permission-lost" title="Không còn quyền xem đề xuất" message="Đề xuất không còn khả dụng. Hãy quay lại danh sách để tải dữ liệu mới." /> : null}

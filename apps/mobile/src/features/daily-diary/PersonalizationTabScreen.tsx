@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { useSharingSummary } from '@/features/coaching/coachingQueries';
 import { useCurrentWorkoutPlan, useWorkoutPlans } from '@/features/workout-plan/workoutPlanQueries';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
@@ -53,6 +54,7 @@ export function PersonalizationTabScreen() {
   const [localRelationshipId, setLocalRelationshipId] = useState<string | null>(null);
   const [localEditing, setLocalEditing] = useState(false);
   const [localDrafts, setLocalDrafts] = useState<Record<string, PlannerDayDraft>>({});
+  const [viewingSession, setViewingSession] = useState(false);
   const [localSelectedDay, setLocalSelectedDay] = useState<string | null>(null);
   const { user, activeCapability } = useAuth();
   const [picking, pick] = useState(false);
@@ -109,11 +111,12 @@ export function PersonalizationTabScreen() {
   const monthKey = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}`;
   const monthly = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
   useFocusEffect(React.useCallback(() => {
+    setViewingSession(false);
     if (self && user?.id) {
       void client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
       void client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
     }
-  }, [self, user?.id, client]));
+  }, [self, user?.id, client, setViewingSession]));
   const query = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, self);
   const bounds = getMonthQueryBounds(browse.year, browse.month, timezone);
   const trainerSchedule = useQuery({ queryKey: ['planner-trainer-month', owner, browse.year, browse.month, timezone], gcTime: 0, enabled: trainer && !!recipient, queryFn: async ({ signal }) => {
@@ -132,7 +135,7 @@ export function PersonalizationTabScreen() {
         plannerReplacesWorkouts(monthly.data!, day);
       const replaced = replacedByAppliedRange || Object.hasOwn(monthly.data!.days, String(day));
       if (!replaced) return [date, bucket];
-      return [date, replacedByAppliedRange ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
+      return [date, replacedByAppliedRange && !bucket.plannedOccurrences.length ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
         : { ...bucket, hasPlanned: bucket.hasPlanned || Boolean(planned[date]) }];
     }));
   }, [browse, schedule.data, timezone, self, monthly.data, monthly.isError]);
@@ -203,6 +206,17 @@ export function PersonalizationTabScreen() {
       (selectedDayReplaced || Object.hasOwn(monthly.data.days, selectedDayStr)),
   );
   const legacyOccurrences = selectedDay ? buckets[selectedDay]?.plannedOccurrences ?? [] : [];
+  const confirmed = self && legacyOccurrences.length ? <View style={{gap: 8}}>
+    <Text>Buổi tập đã xác nhận</Text>
+    {legacyOccurrences.map(item => {
+      const start = moment(item.plannedStartAt).tz(timezone);
+      const end = item.plannedEndAt ? moment(item.plannedEndAt).tz(timezone) : null;
+      const hours = end ? start.format('HH:mm') + ' – ' + end.format(start.isSame(end, 'day') ? 'HH:mm' : 'DD/MM HH:mm') + ' · ' + end.diff(start, 'minutes') + ' phút' : start.format('HH:mm');
+      return <AppButton key={item.occurrenceId} variant="secondary" icon="calendar"
+        label={(item.sessionSummary?.name || item.planSummary?.planName || 'Buổi tập') + ' · ' + hours}
+        onPress={() => { setViewingSession(true); router.push(('/workouts/schedule/' + item.occurrenceId) as never); }} />;
+    })}
+  </View> : undefined;
   const includeOccurrences = !hasSavedDay || (!plannerReplacesWorkouts(monthly.data!, Number(selectedDayStr)) &&
     legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED'));
   const selectedPreview = <>
@@ -288,7 +302,7 @@ export function PersonalizationTabScreen() {
         <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
       </View> : null}
     </View>
-  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions selectedDate={selectedDay} key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{!viewingSession && selectedDay && subject ? editing ? <PlannerDayEditor timeline confirmed={confirmed} key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions selectedDate={selectedDay} key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }
 const styles = StyleSheet.create({
   person: { minHeight: 50, backgroundColor: colors.neutral[0], borderRadius:16, paddingHorizontal:12, paddingVertical:8, flexDirection:'row', alignItems:'center',gap:10 },

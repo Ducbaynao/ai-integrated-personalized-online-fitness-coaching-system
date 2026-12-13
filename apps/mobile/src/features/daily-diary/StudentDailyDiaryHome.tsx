@@ -113,7 +113,9 @@ export function StudentDailyDiaryHome() {
   const hasMonthPlan = canReadOwnDiary && !monthly.isError && monthly.data &&
     (isReplacedSelectedDay || Object.hasOwn(monthly.data.days, monthDayStr));
   const calendarDate = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}-01`;
-  const agenda = useAccountAgenda(user?.id ?? '', timezone, sheet === 'calendar' ? calendarDate : selectedDay);
+  const agenda = useAccountAgenda(user?.id ?? '', timezone, sheet === 'calendar' ? calendarDate : selectedDay, false, true);
+  const coach = agenda.relations?.find(row => row.studentId === user?.id && row.status === 'ACTIVE');
+  const invitations = agenda.requests?.filter(row => row.studentId === user?.id && row.requestedBy !== user?.id).length ?? 0;
   const meetingDays = new Set(agenda.confirmed.map(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD')));
   const meetings = agenda.confirmed.filter(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD') === selectedDay)
     .map(row => ({ ...row, name: agenda.names.get(row.studentId === user?.id ? row.trainerId ?? '' : row.studentId) || (row.studentId === user?.id ? 'Huấn luyện viên' : 'Học viên') }));
@@ -145,6 +147,12 @@ export function StudentDailyDiaryHome() {
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
           {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
+          {coach || invitations > 0 ? <Pressable accessibilityRole="button" onPress={() => router.push('/appointments' as never)}
+            style={{flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44}}>
+            <AppIcon name="calendar" color={colors.brand[600]} />
+            <Text style={[styles.date, {flex: 1}]}>Lịch hẹn{invitations ? ' · ' + invitations + ' chờ bạn' : ''}</Text>
+            <AppIcon name="chevron" color={colors.brand[600]} />
+          </Pressable> : null}
           {agenda.error ? <Pressable accessibilityRole="button" onPress={agenda.retry}><Text style={styles.date}>Thử tải lại lịch hẹn</Text></Pressable> : null}
           {timeline}
         </View>
