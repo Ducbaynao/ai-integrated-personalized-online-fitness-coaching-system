@@ -121,3 +121,9 @@ Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân củ
 ## GymStar v5.3 · Lịch cá nhân và huấn luyện
 
 Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.
+
+## Ngữ cảnh và màn thấp (v5.6)
+
+Từ hồ sơ học viên, giữ tên người nhận ở bước xác nhận. Khi quan hệ không còn hợp lệ, chặn thao tác và giải thích ngắn gọn. Danh sách dành cho tìm kiếm và chọn, màn tạo chỉ hiển thị trường cần nhập, màn xem trước tóm tắt thay đổi trước khi gửi. Tránh lặp trạng thái và mã hệ thống.
+
+Ở màn thấp, nội dung dài phải cuộn được tới thao tác chính. Giữ chỉ số đang chọn trong tầm nhìn và cho phép xóa bộ lọc ngay từ trạng thái trống. Xác minh trên giao diện thật cả khi lỗi mạng hoặc thiếu quyền.

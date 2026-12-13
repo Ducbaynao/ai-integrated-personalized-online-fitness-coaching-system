@@ -39,6 +39,8 @@ export function SignInScreen() {
     const errors: Record<string, string> = {};
     if (!email.trim()) {
       errors.email = 'Vui lòng nhập email.';
+    } else if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) {
+      errors.email = 'Email cần có dạng ten@example.com.';
     }
     if (!password) {
       errors.password = 'Vui lòng nhập mật khẩu.';

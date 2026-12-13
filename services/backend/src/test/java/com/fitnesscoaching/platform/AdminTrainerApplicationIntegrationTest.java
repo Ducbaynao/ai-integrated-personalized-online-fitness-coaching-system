@@ -410,6 +410,29 @@ class AdminTrainerApplicationIntegrationTest {
     }
 
     @Test
+    void structuredApplicationWithoutDocumentsCannotBeApproved() throws Exception {
+        UUID adminId = createActiveUser("admin@example.com");
+        assignRole(adminId, "ADMIN");
+
+        UUID trainerId = createActiveUser("trainer-approve@example.com");
+        assignRole(trainerId, "TRAINER");
+        createTrainerProfile(trainerId, "coach-approve", TrainerVerificationStatus.PENDING);
+        UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now().minus(1, ChronoUnit.HOURS));
+
+        jdbcTemplate.update("UPDATE fitness.trainer_applications SET full_name = 'QA' WHERE id = ?", appId);
+        mockMvc.perform(post("/api/v1/admin/trainer-applications/" + appId + "/decisions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"APPROVE\"}")
+                        .with(adminJwt(adminId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode", is("VALIDATION_FAILED")));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM fitness.trainer_applications WHERE id = ?", String.class, appId)).isEqualTo("PENDING");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT verification_status FROM fitness.trainer_profiles WHERE user_id = ?", String.class, trainerId)).isEqualTo("PENDING");
+    }
+
+    @Test
     @DisplayName("7. Approve PENDING thành công (application VERIFIED, reviewedAt/By, rejectionReason null, profile VERIFIED, verifiedAt/By, history, audit)")
     void decide_approve_success() throws Exception {
         UUID adminId = createActiveUser("admin@example.com");

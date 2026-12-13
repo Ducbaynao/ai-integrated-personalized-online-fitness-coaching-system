@@ -27,6 +27,10 @@ import { ApiError } from '@/types/auth';
 import { CreateGoalProposalModal } from '../goal/components/CreateGoalProposalModal';
 
 export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: string }) {
+  return <StudentGoalForm key={relationshipId} relationshipId={relationshipId} />;
+}
+
+function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
   const router = useRouter();
@@ -155,6 +159,9 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
           </Pressable>
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>Mục tiêu thể chất</Text>
         </View>
+        {relationship?.counterparty?.displayName ? (
+          <Text style={[styles.cardBody, { color: theme.textSecondary }]}>{relationship.counterparty.displayName}</Text>
+        ) : null}
 
         {/* Error / Empty Card */}
         {error === 'Học viên chưa có mục tiêu thể chất đang hoạt động.' ?

@@ -33,7 +33,17 @@ export function TrainerCalendar({ actor, timezone, studentId }: { actor: string;
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <AppButton label="Quay lại" variant="ghost" onPress={() => screenBack(router, '/coaching')} />
         <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: c.textPrimary }}>Lịch hẹn</Text>
-        <AppButton label="Tạo" icon="plus" variant="ghost" onPress={() => {setSearch(""); showPicker(true);}} />
+        <AppButton label="Tạo" icon="plus" variant="ghost" disabled={Boolean(studentId) && (agenda.busy || Boolean(agenda.error) || students.length !== 1)}
+          onPress={() => {
+            if (studentId) {
+              if (!agenda.busy && !agenda.error && students.length === 1) {
+                router.push(('/appointments/new?studentId=' + encodeURIComponent(students[0].studentId)) as never);
+              }
+              return;
+            }
+            setSearch('');
+            showPicker(true);
+          }} />
       </View>
       {studentId && students[0] ? <Text style={{ color: c.textSecondary }}>{students[0].counterparty.displayName}</Text> : null}
       {picker ? <GymStarSheet title="Chọn học viên" onClose={() => showPicker(false)}>

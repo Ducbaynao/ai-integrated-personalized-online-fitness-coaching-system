@@ -9,7 +9,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { useCurrentWorkoutPlan, useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
-import { suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
+import { moveSessionDate, suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { DateInputField } from '@/components/ui/DateInputField';
 import { LocalDateTimeInputField } from '@/components/ui/LocalDateTimeInputField';
@@ -113,7 +113,7 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
     if (!['SELF_ALLOWED', 'COACH_PREFERRED'].includes(session.supervisionRequirement)) return;
     setEntries(current => current.some(entry => entry.session.id === session.id)
       ? current.filter(entry => entry.session.id !== session.id)
-      : [...current, { session, firstLocalStart: '', firstLocalEnd: '' }]);
+      : [...current, { session, firstLocalStart: suggestedSessionDate(anchor, session) ?? '', firstLocalEnd: '' }]);
     reset();
   };
   const update = (id: string, field: 'firstLocalStart' | 'firstLocalEnd', value: string) => {
@@ -180,7 +180,21 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
           placeholder="Chọn thứ Hai"
           value={anchor}
           mondayOnly
-          onChange={value => { setAnchor(value); reset(); }}
+          onChange={value => {
+            setEntries(current => current.map(entry => {
+              const date = suggestedSessionDate(value, entry.session);
+              if (!date) return entry;
+              const moved = moveSessionDate(date, entry.firstLocalStart, entry.firstLocalEnd);
+              if (moved.start === entry.firstLocalStart) return entry;
+              return {
+                ...entry,
+                firstLocalStart: moved.start,
+                firstLocalEnd: moved.end,
+              };
+            }));
+            setAnchor(value);
+            reset();
+          }}
           sessionKey={`${planId}:${versionId}:${relationshipId ?? ''}`}
           accessibilityLabel="Thứ Hai bắt đầu lịch lặp"
         />
@@ -217,7 +231,7 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
               onPress={() => update(session.id, 'firstLocalEnd', moment.utc(entry.firstLocalStart).add(minutes, 'minutes').format('YYYY-MM-DDTHH:mm'))} />)}
           </View> : null}
           <LocalDateTimeInputField showPicker
-            label="Kết thúc"
+            label="Kết thúc (bắt buộc)"
             value={entry.firstLocalEnd}
             onChange={value => update(session.id, 'firstLocalEnd', value)}
             dateTestID={`series-end-${session.id}-date`}

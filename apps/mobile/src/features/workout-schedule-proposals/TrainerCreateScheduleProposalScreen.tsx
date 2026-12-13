@@ -28,6 +28,7 @@ import { scheduleItemErrorMessage } from '@/localization/scheduleItemErrors';
 import type { WorkoutSession } from '@/types/workoutPlan';
 import type { CreateWorkoutScheduleProposalRequest } from '@/types/workoutScheduleProposal';
 import { proposalErrorMessage } from './proposalPresentation';
+import { moveSessionDate, suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import { isInSessionWeek, isMonday, validProposalOffsets } from './proposalTime';
 import { workoutScheduleProposalQueryKeys } from './workoutScheduleProposalQueries';
 
@@ -131,7 +132,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
     if (!['SELF_ALLOWED', 'COACH_PREFERRED', 'COACH_REQUIRED'].includes(session.supervisionRequirement)) return;
     setEntries((current) => current.some((entry) => entry.session.id === session.id)
       ? current.filter((entry) => entry.session.id !== session.id)
-      : [...current, { session, localStart: '', localEnd: '', startOffset: '', endOffset: '' }]);
+      : [...current, { session, localStart: suggestedSessionDate(anchor, session) ?? '', localEnd: '', startOffset: '', endOffset: '' }]);
     resetReview();
   };
 
@@ -264,7 +265,24 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
           placeholder="Chọn thứ Hai"
           value={anchor}
           mondayOnly
-          onChange={(value) => { setAnchor(value); resetReview(); }}
+          onChange={(value) => {
+            if (value === anchor) return;
+            setEntries(current => current.map(entry => {
+              const date = suggestedSessionDate(value, entry.session);
+              if (!date) return entry;
+              const moved = moveSessionDate(date, entry.localStart, entry.localEnd);
+              if (moved.start === entry.localStart) return entry;
+              return entry;
+              return withOffsets({
+                ...entry,
+                localStart: moved.start,
+                localEnd: moved.end,
+                startOffset: '', endOffset: '', appointmentId: undefined,
+              }, timezone);
+            }));
+            setAnchor(value);
+            resetReview();
+          }}
           sessionKey={relationshipId}
           accessibilityLabel="Ngày thứ Hai bắt đầu"
         />
@@ -291,14 +309,14 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
               const chosen = part === 'Start' ? selected.startOffset : selected.endOffset;
               return <View key={part}>
                 <LocalDateTimeInputField
-                  label={part === 'Start' ? 'Bắt đầu' : 'Kết thúc'}
+                  label={part === 'Start' ? 'Bắt đầu' : 'Kết thúc (bắt buộc)'}
                   value={local}
                   onChange={(value) => updateEntry(session.id, part === 'Start' ? { localStart: value, startOffset: '' } : { localEnd: value, endOffset: '' })}
                   dateTestID={`${part.toLowerCase()}-${session.id}-date`}
                   timeTestID={`${part.toLowerCase()}-${session.id}-time`}
                   dateAccessibilityLabel={`Ngày ${part === 'Start' ? 'bắt đầu' : 'kết thúc'} của ${session.name}`}
                   timeAccessibilityLabel={`Giờ ${part === 'Start' ? 'bắt đầu' : 'kết thúc'} địa phương của ${session.name} (HH:mm)`}
-                  initialBrowseDate={anchor || undefined}
+                  initialBrowseDate={suggestedSessionDate(anchor, session) || anchor || undefined}
                   sessionKey={relationshipId}
                 />
                 {local.slice(0,10).length === 10 ? <WorkoutButton secondary label={part === 'Start' ? 'Chọn giờ bắt đầu' : 'Chọn giờ kết thúc'} onPress={() => setClock({id:session.id,start:part==='Start',local})} /> : null}
@@ -306,7 +324,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
                   const end = moment(selectedStart.instant).tz(timezone).add(minutes,'minutes');
                   updateEntry(session.id,{localEnd:end.format('YYYY-MM-DDTHH:mm'),endOffset:end.format('Z')});
                 }} />)}</View> : null}
-                {local && options.length === 0 ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Giờ không tồn tại trong múi giờ này hoặc sai định dạng.</Text> : null}
+                {local.length >= 16 && options.length === 0 ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Giờ không tồn tại trong múi giờ này hoặc sai định dạng.</Text> : null}
                 {options.length > 1 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ này xuất hiện hai lần. Hãy chọn thời điểm phù hợp.</Text> : null}
                 <View style={styles.row}>{options.length > 1 && options.map((option) => <WorkoutButton key={option.offset} label={`UTC${option.offset}`} secondary={chosen !== option.offset}
                   onPress={() => updateEntry(session.id, part === 'Start' ? { startOffset: option.offset } : { endOffset: option.offset })} />)}</View>

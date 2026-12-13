@@ -74,3 +74,7 @@ Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quy�
 - Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
 
 Trong hội thoại Web, kiểm tra Home và PageUp trước mọi thao tác chuột. Dùng cùng cơ chế chống tải trùng và neo tin nhắn. Với lịch tháng, truy vấn từ đầu tháng đến trước đầu tháng sau trong múi giờ hiển thị.
+
+## Kiểm tra giao diện v5.6
+
+Mỗi trạng thái và thông tin phụ chỉ xuất hiện một lần trong cùng ngữ cảnh. Dùng nhãn tiếng Việt cho mã kỹ thuật, có nhãn dự phòng. Khi đi từ hồ sơ học viên, giữ đúng người và kiểm tra lại quyền. Chỉ mở bộ chọn ở luồng chung. Tách danh sách, tạo mới và xem trước. Khi đổi học viên, bỏ dữ liệu nháp gắn với người trước.

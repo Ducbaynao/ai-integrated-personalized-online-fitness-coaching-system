@@ -98,6 +98,19 @@ class AdminTrainerVerificationServiceUnitTest {
         when(userPermissionQuery.hasActivePermission(adminId, "TRAINER_VERIFY")).thenReturn(true);
     }
 
+    @Test
+    void structuredApplicationWithoutDocumentsCannotBeApproved() {
+        mockActiveAdmin(ADMIN_ID);
+        var pending = org.mockito.Mockito.mock(TrainerApplication.class);
+        when(pending.status()).thenReturn(TrainerVerificationStatus.PENDING);
+        when(pending.fullName()).thenReturn("Synthetic");
+        when(trainerApplicationPort.findByIdForUpdate(APP_ID)).thenReturn(Optional.of(pending));
+        org.junit.jupiter.api.Assertions.assertThrows(ApplicationValidationException.class,
+                () -> service.decideApplication(new DecideTrainerApplicationCommand(
+                        ADMIN_ID, APP_ID, "APPROVE", null, null)));
+        org.mockito.Mockito.verifyNoInteractions(auditService);
+    }
+
     private TrainerApplication createPendingApp() {
         return new TrainerApplication(
                 APP_ID,

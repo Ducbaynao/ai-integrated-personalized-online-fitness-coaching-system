@@ -419,7 +419,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       <Text style={[styles.body, {color: theme.textSecondary}]}>Chưa có danh mục để tạo đề xuất.</Text> :
       <WorkoutButton label={proposing ? 'Thu gọn đề xuất' : 'Tạo đề xuất'} disabled={busy || !typesQuery.data || !nutrientsQuery.data}
         onPress={() => setProposing(!proposing)} /> : null}
-    <WorkoutCard>
+    {!inlineFeedback && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất đã gửi' : 'Đề xuất từ huấn luyện viên'}</Text>
       {stateQuery.data.proposals.length === 0 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Chưa có đề xuất.</Text> : null}
       {stateQuery.data.proposals.map((proposal) => <WorkoutCard key={proposal.id}>
@@ -441,7 +441,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
           body: { decision: decision.action, expectedProposalVersion: decision.proposal.proposalVersion, commandKey: createCommandKey() } })} />
         <WorkoutButton label="Quay lại" secondary onPress={() => runInScope(opScope, false, () => setDecision(null))} />
       </WorkoutCard> : null}
-    </WorkoutCard>
+    </WorkoutCard>}
     {(!trainer || inlineFeedback) && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ tiêu chỉ thay đổi khi học viên chấp nhận.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>

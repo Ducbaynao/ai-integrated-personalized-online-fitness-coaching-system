@@ -51,6 +51,31 @@ public class AdminTrainerVerificationService implements
     private final UserRoleQuery userRoleQuery;
     private final UserPermissionQuery userPermissionQuery;
     private final AuditService auditService;
+    // Legacy submissions have no structured snapshot or identity slots.
+    private void requireReadableIdentity(TrainerApplication app) {
+        var required = List.of("ID_CARD_FRONT", "ID_CARD_BACK", "FACE_CAPTURE");
+        var identity = app.documents().stream()
+                .filter(doc -> doc.documentType() != null && required.contains(doc.documentType())).toList();
+        if (app.fullName() == null && identity.isEmpty()) return;
+        if (identity.size() != required.size()
+                || identity.stream().map(doc -> doc.id()).distinct().count() != required.size()
+                || !identity.stream().map(doc -> doc.documentType()).toList().containsAll(required)) {
+            throw new ApplicationValidationException("Incomplete identity documents");
+        }
+        for (var doc : identity) {
+            if (!"CLEAN".equals(doc.scanStatus()) || doc.sizeBytes() <= 0
+                    || !("image/jpeg".equals(doc.contentType()) || "image/png".equals(doc.contentType()))) {
+                throw new ApplicationValidationException("Identity document unavailable");
+            }
+            byte[] bytes = documentStorageService.loadFile("verification-docs/" + app.trainerId()
+                    + "/" + doc.id() + "/" + doc.originalFilename());
+            if (bytes == null || bytes.length != doc.sizeBytes()) {
+                throw new ApplicationValidationException("Identity document incomplete");
+            }
+            documentStorageService.validateAndReadIdentityImageDimensions(bytes);
+        }
+    }
+
     private final TrainerDocumentStorageService documentStorageService;
     private final Clock clock;
 
@@ -189,6 +214,7 @@ public class AdminTrainerVerificationService implements
         String auditAction;
 
         if (decision.equals("APPROVE")) {
+            requireReadableIdentity(app);
             newStatus = TrainerVerificationStatus.VERIFIED;
             finalRejectionReason = null;
             verifiedAt = now;

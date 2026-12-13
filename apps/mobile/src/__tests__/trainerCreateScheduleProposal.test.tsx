@@ -1,3 +1,4 @@
+import { moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import moment from 'moment-timezone';
@@ -191,4 +192,11 @@ describe('Trainer proposal create', () => {
     expect((useCurrentWorkoutPlan as jest.Mock).mock.results.some((result) => result.value.refetch.mock.calls.length > 0)).toBe(true);
     renderer.act(() => tree.unmount());
   });
+});
+
+it('preserves partial time and only moves a same-day finish with the session', () => {
+  const day = '2027-01-11';
+  expect(moveSessionDate(day, 'T18:30', '')).toEqual({ start: day + 'T18:30', end: '' });
+  expect(moveSessionDate(day, '2027-01-04T18:30', '2027-01-04T19:00').end).toBe(day + 'T19:00');
+  expect(moveSessionDate(day, '2027-01-04T23:30', '2027-01-05T00:30').end).toBe('2027-01-05T00:30');
 });

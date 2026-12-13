@@ -71,3 +71,11 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 - Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
 
 - [ ] 360×400 còn thấy kết quả đầu tiên. Một nút quay lại và một nút xác nhận. Kiểm tra ba ảnh riêng biệt trước khi gửi hồ sơ, chuyển học viên khi đang nhập lý do và ranh giới tháng nhuận.
+
+## Kiểm tra trên bản đang chạy
+
+- [ ] Xác minh đúng phiên bản. Ghi riêng kết quả Browser và Expo Go, kể cả màn chưa chạy.
+- [ ] Ở 360×400 và 360×540, cuộn tới trường cuối và nút lưu khi bàn phím mở.
+- [ ] Chỉ số đang chọn dễ tìm. Khi đổi bộ lọc vẫn giữ lựa chọn, có thể xóa lọc khi không có kết quả.
+- [ ] Thử dữ liệu trống, lỗi tải, thiếu quyền, đổi học viên và quay lại. Không lộ enum hoặc lặp metadata.
+- [ ] Kiểm tra danh sách, tạo mới và xem trước ở 360, 390, 430 và desktop.

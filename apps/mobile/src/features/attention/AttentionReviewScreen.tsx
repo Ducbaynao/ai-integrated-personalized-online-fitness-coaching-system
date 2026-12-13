@@ -34,6 +34,12 @@ const signalTitle: Record<AttentionSignal['rule'], string> = {
   REVIEW_OVERDUE_V1: 'Đánh giá huấn luyện quá hạn',
   RETURN_AFTER_100_DAYS_V1: 'Trở lại tập luyện sau 100 ngày',
 };
+const eventLabels: Record<string, string> = {
+  DETECTED: 'Phát hiện tín hiệu', SEVERITY_CHANGED: 'Thay đổi mức độ',
+  ACK: 'Đã ghi nhận', RESOLVE: 'Đã xử lý', DISMISS: 'Đã bỏ qua',
+};
+const severityLabel = (level: string) => level === 'MEDIUM' ? 'Trung bình' : level === 'LOW' ? 'Thấp' : level === 'HIGH' ? 'Cao' : 'Chưa xác định';
+
 const signalStatus: Record<AttentionSignal['status'], string> = {
   OPEN: 'Cần xem xét', ACKNOWLEDGED: 'Đã ghi nhận', RESOLVED: 'Đã xử lý', DISMISSED: 'Đã bỏ qua',
 };
@@ -284,7 +290,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
           ? <AppCard state="empty" title="Chưa có tín hiệu" message="Nếu thiếu buổi tập hoàn tất trước đó hoặc múi giờ đã xác nhận, kết quả 100 ngày là chưa xác định, không phải cảnh báo." /> : null}
         {signalRows.map(signal => <AppCard key={signal.id} testID={`attention-${signal.id}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{signalTitle[signal.rule]}</Text>
-          <Text style={[styles.label, { color: theme.textPrimary }]}>{signal.severity === 'MEDIUM' ? 'Ưu tiên vừa' : 'Ưu tiên thấp'} · {signalStatus[signal.status]}</Text>
+          <Text style={[styles.label, { color: theme.textPrimary }]}>Mức độ {severityLabel(signal.severity)} · {signalStatus[signal.status]}</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Phát hiện {formatInstantVietnam(signal.detectedAt) ?? UNKNOWN_TIME_LABEL}</Text>
           {signal.plannedStartAt && signal.plannedEndAt
             ? <Text style={[styles.body, { color: theme.textSecondary }]}>Khoảng dự kiến: {localDate(signal.plannedStartAt, 'Etc/UTC')} – {localDate(signal.plannedEndAt, 'Etc/UTC')}</Text> : null}
@@ -299,7 +305,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
             {history.isPending ? <AppCard state="loading" title="Đang tải lịch sử" message="Vui lòng chờ." /> : null}
             {history.isError ? <AppCard state="error" title="Không thể tải lịch sử" message={message(history.error)} onRetry={() => history.refetch()} /> : null}
             {history.data?.map((event, index) => <Text key={`${event.occurredAt}-${index}`} style={[styles.body, { color: theme.textSecondary }]}>
-              {event.eventType} · {formatInstantVietnam(event.occurredAt) ?? UNKNOWN_TIME_LABEL} · {event.resultingSeverity}
+              {eventLabels[event.eventType] ?? 'Cập nhật tín hiệu'} · {formatInstantVietnam(event.occurredAt) ?? UNKNOWN_TIME_LABEL} · {severityLabel(event.resultingSeverity)}
               {event.reason ? ` · ${event.reason}` : ''}
             </Text>)}
           </View> : null}
