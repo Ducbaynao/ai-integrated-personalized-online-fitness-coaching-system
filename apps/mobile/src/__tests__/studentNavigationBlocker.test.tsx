@@ -11,6 +11,7 @@ import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryH
 import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
 import ChatInboxRoute from '@/app/(app)/chat';
 
+jest.mock('@/features/appointments/accountAgenda', () => ({ useAccountAgenda: () => ({ confirmed: [], names: new Map() }) }));
 jest.unmock('expo-router');
 jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({ useMonthlyPlannerMonth: () => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() }) }));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {

@@ -1,5 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { PlannerTimeSelector } from '@/features/daily-diary/components/PlannerTimePicker';
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
@@ -20,6 +22,7 @@ export interface LocalDateTimeInputFieldProps {
   sessionKey?: string | number;
   dateTestID?: string;
   timeTestID?: string;
+  showPicker?: boolean;
   dateAccessibilityLabel?: string;
   timeAccessibilityLabel?: string;
 }
@@ -36,12 +39,15 @@ export function LocalDateTimeInputField({
   sessionKey = 0,
   dateTestID,
   timeTestID,
+  showPicker = false,
   dateAccessibilityLabel,
   timeAccessibilityLabel,
 }: LocalDateTimeInputFieldProps) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [picking, setPicking] = React.useState<string | null>(null);
   const { date, time } = splitLocalDateTime(value);
 
+  const source = JSON.stringify([sessionKey, value]);
   const handleDateChange = (nextDate: string) => {
     onChange(joinLocalDateTime(nextDate, time));
   };
@@ -91,8 +97,20 @@ export function LocalDateTimeInputField({
               },
             ]}
           />
+          {showPicker && date && !disabled ? <Pressable accessibilityRole="button"
+            accessibilityLabel={'Chọn giờ · ' + (timeAccessibilityLabel ?? label ?? 'Giờ địa phương')}
+            style={{minHeight:44, justifyContent:'center', alignItems:'center'}}
+            onPress={() => setPicking(source)}>
+            <Text style={[styles.label, {color:theme.primary}]}>Chọn giờ</Text>
+          </Pressable> : null}
         </View>
       </View>
+      {showPicker && picking === source && !disabled ? <GymStarSheet title={label || 'Chọn giờ'} onClose={() => setPicking(null)}>
+        <PlannerTimeSelector initialValue={time} onCommit={() => {}} onDone={next => {
+          setPicking(null);
+          handleTimeChange(next);
+        }} />
+      </GymStarSheet> : null}
     </View>
   );
 }

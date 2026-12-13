@@ -186,9 +186,7 @@ export function classifyIdentityError(
 ): ClassifiedIdentityError {
   if (phase === 'capture') {
     const detail =
-      err instanceof Error && err.message
-        ? err.message
-        : 'Không chụp được ảnh từ camera trên thiết bị. Vui lòng thử lại.';
+      'Không chụp được ảnh từ camera trên thiết bị. Vui lòng thử lại.';
     return {
       kind: 'CAPTURE_FAILED',
       headline: 'Không chụp được ảnh',
@@ -283,7 +281,7 @@ export function classifyIdentityError(
     return {
       kind: 'QUALITY_INVALID',
       headline: 'Ảnh chưa đạt yêu cầu chất lượng',
-      detail: err.message,
+      detail: 'Không tải được ảnh. Vui lòng thử lại.',
     };
   }
 

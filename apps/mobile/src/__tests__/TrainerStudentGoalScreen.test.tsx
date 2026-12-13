@@ -151,7 +151,8 @@ describe('TrainerStudentGoalScreen', () => {
     });
     const root = tree.root;
 
-    expect(root.findByProps({ testID: 'trainer-goal-error-card' })).toBeDefined();
+    expect(root.findAllByProps({ testID: 'trainer-goal-error-card' })).toHaveLength(0);
+    expect(root.findAll(node => node.children.includes('Học viên chưa có mục tiêu thể chất đang hoạt động.')).length).toBeGreaterThan(0);
     expect(root.findAllByProps({ testID: 'propose-goal-change-button' }).length).toBe(0);
   });
 

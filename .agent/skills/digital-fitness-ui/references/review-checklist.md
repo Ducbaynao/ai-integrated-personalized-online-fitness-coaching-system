@@ -59,3 +59,15 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 - [ ] Inspect actual list and header sizes on Web and Expo Go. Check continuous blue ring, lavender only at upper right, no rainbow or seams, photo gap, initials and no coach ring for students. Verify backend eligibility across direct, coaching and read-only states.
 - [ ] Exercise short and long sheets, low viewport and safe area. Reach the final item with actions visible, without nested scrolling. Confirm changing plan or date, retry and background refresh.
 - [ ] Compare Vietnamese metric names in picker, preview, card and recipient detail with the shared catalog. Check accessible labels, unknown keys and recorded units/time. Record missing device evidence separately.
+
+- [ ] One shared Home and Personal experience. Only Home has the student-management shortcut.
+- [ ] Verify actor/subject separation, approval and suspension, and independent acceptance of new students.
+- [ ] Compare the needle, preview, commit and stored weight. Check both timelines after appointment decisions.
+
+## GymStar v5.4
+
+- Dùng trang chủ, Cá nhân hóa, Tin nhắn và Học viên của tôi làm mẫu. Header căn trái, mũi tên có nhãn truy cập, vùng chạm ít nhất 44 × 44. Một hành động chính, nội dung cuộn độc lập với nút lưu.
+- Đối chiếu giá trị lớn, ngày, điểm được chọn và độ đầy đủ. Không thay số liệu thiếu bằng 0 hay số ngày khác. Kiểm tra dấu phẩy thập phân, tên người nhận và tên bản chụp khi chia sẻ.
+- Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
+
+- [ ] 360×400 còn thấy kết quả đầu tiên. Một nút quay lại và một nút xác nhận. Kiểm tra ba ảnh riêng biệt trước khi gửi hồ sơ, chuyển học viên khi đang nhập lý do và ranh giới tháng nhuận.

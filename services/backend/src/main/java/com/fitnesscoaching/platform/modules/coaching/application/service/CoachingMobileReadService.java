@@ -77,7 +77,7 @@ public class CoachingMobileReadService implements CoachingMobileReadUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Relationship> relationships(UUID actorId, int page, int size) {
+    public List<Relationship> relationships(UUID actorId, int page, int size, String studentName) {
         verifyAccount(actorId);
         boolean studentCapability = roles.hasActiveRole(actorId, "STUDENT") && students.hasProfile(actorId);
         boolean trainerCapability = roles.hasActiveRole(actorId, "TRAINER");
@@ -85,8 +85,11 @@ public class CoachingMobileReadService implements CoachingMobileReadUseCase {
         if (!studentCapability && !trainerCapability) {
             throw failure(HttpStatus.FORBIDDEN, "ACCESS_DENIED");
         }
-        return store.relationships(actorId, studentCapability, trainerCapability, trainerEligible,
-                size, page * size);
+        String search = studentName == null ? null : studentName.strip();
+        if (search != null && search.isEmpty()) search = null;
+        if (search != null) verifyTrainer(actorId);
+        return store.relationships(actorId, studentCapability && search == null, trainerCapability, trainerEligible,
+                size, page * size, search);
     }
 
     private void verifyAccount(UUID actorId) {

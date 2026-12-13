@@ -247,12 +247,12 @@ describe('R4-1 readiness lost while the token read is pending (real nutritionApi
     await flush();
     expect(writes('/day-type')).toHaveLength(0);
     expect(snapshot(tree)).not.toContain('chưa được gửi');
-    expect(snapshot(tree)).toContain('Chưa xác định được kết quả của lệnh');
+    expect(snapshot(tree)).toContain('Chưa xác nhận được kết quả');
 
     targetDayStatus = 200;
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['nutrition-strategy', 'student-A', 'day'] }); });
     await flush();
-    await press(tree, 'Thử lại cùng lệnh');
+    await press(tree, 'Thử gửi lại');
     expect(writes('/day-type')).toHaveLength(1);
     expect(writes('/day-type')[0].body).toEqual(expect.objectContaining({ dayType: 'REST_DAY', commandKey: 'r4-stable-key' }));
   });
@@ -402,8 +402,8 @@ describe('R5 AbortError never proves the intent was not sent (real nutritionApi 
     await press(tree, 'Chọn ngày nghỉ');
     expect(writes('/day-type')).toHaveLength(1);
     expect(snapshot(tree)).not.toContain('chưa được gửi');
-    expect(snapshot(tree)).toContain('Chưa xác định được kết quả của lệnh');
-    await press(tree, 'Thử lại cùng lệnh');
+    expect(snapshot(tree)).toContain('Chưa xác nhận được kết quả');
+    await press(tree, 'Thử gửi lại');
     expect(writes('/day-type')).toHaveLength(2);
     expect(writes('/day-type')[1].body).toEqual(writes('/day-type')[0].body);
   });
@@ -414,11 +414,11 @@ describe('R5 AbortError never proves the intent was not sent (real nutritionApi 
     transportLostAfterReceiving();
     await press(tree, 'Chọn ngày nghỉ');
     expect(writes('/day-type')).toHaveLength(1);
-    expect(snapshot(tree)).toContain('Chưa rõ lệnh');
+    expect(snapshot(tree)).toContain('Chưa xác nhận được kết quả');
 
     tokenGate = deferred<string>();
     const gate = tokenGate;
-    await press(tree, 'Thử lại cùng lệnh');
+    await press(tree, 'Thử gửi lại');
     tokenGate = null;
     targetDayStatus = 409;
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['nutrition-strategy', 'student-A', 'day'] }); });
@@ -427,12 +427,12 @@ describe('R5 AbortError never proves the intent was not sent (real nutritionApi 
     await flush();
     expect(writes('/day-type')).toHaveLength(1);
     expect(snapshot(tree)).not.toContain('chưa được gửi');
-    expect(snapshot(tree)).toContain('Chưa xác định được kết quả của lệnh');
+    expect(snapshot(tree)).toContain('Chưa xác nhận được kết quả');
 
     targetDayStatus = 200;
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['nutrition-strategy', 'student-A', 'day'] }); });
     await flush();
-    await press(tree, 'Thử lại cùng lệnh');
+    await press(tree, 'Thử gửi lại');
     expect(writes('/day-type')).toHaveLength(2);
     expect(writes('/day-type')[1].body).toEqual(writes('/day-type')[0].body);
   });

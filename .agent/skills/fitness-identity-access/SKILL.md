@@ -37,3 +37,7 @@ Represent consent with at least `data_type`, `access_level`, `relationship_id`, 
 Distinguish `ACTIVE`, `SUSPENDED`, `DISABLED`, `LOCKED`, `PENDING_DELETION`, and `DELETED`. Use retention, anonymization, and audit-aware deletion rather than unconditional hard delete.
 
 For every endpoint or use case, state the actor, required role/permission, capability state, resource relationship, consent scope, and denial behavior. Add tests for cross-account, cross-Trainer, expired/revoked consent, suspended Trainer, and pre-coaching access.
+
+## GymStar · 2026-12-12
+
+Admin manually reviews three independently uploaded identity slots. Equal checksums alone must not block submission. Retain media ownership, scan, purpose, session, type and distinct ID checks.

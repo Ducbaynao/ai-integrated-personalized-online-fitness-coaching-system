@@ -50,9 +50,10 @@ function renderIds(ids: string[]) {
   });
 }
 
-function fireScroll(y: number, contentHeight: number, viewportHeight = 500) {
+function fireScroll(y: number, contentHeight: number, viewportHeight = 500, key?: string) {
   act(() => {
-    latestHook.beginUserScroll();
+    if (key) latestHook.onHistoryKeyDown({ key });
+    else latestHook.beginUserScroll();
     latestHook.onScroll({
       nativeEvent: {
         contentOffset: { x: 0, y },
@@ -157,6 +158,17 @@ it("does not treat status updates or refetching the same message IDs as new mess
   renderIds(["m1", "m2", "m3"]);
   expect(latestHook.hasNewMessages).toBe(false);
   expect(scrollToEndMock).not.toHaveBeenCalled();
+});
+
+it.each(['Home', 'PageUp', 'ArrowUp'])('loads only once on keyboard scroll via %s', async key => {
+  const fetchOlder = jest.fn(() => new Promise(() => {}));
+  pagination = { enabled: true, hasMore: true, isFetching: false, isError: false, pageKey: 'keyboard', fetchOlder };
+  renderIds(['m10', 'm11']);
+  fireScroll(900, 1400, 500, 'Tab');
+  fireScroll(0, 1400, 500, key);
+  fireScroll(0, 1400, 500, key);
+  await act(async () => { await Promise.resolve(); });
+  expect(fetchOlder).toHaveBeenCalledTimes(1);
 });
 
 it('automatically requests older messages near the top and deduplicates scroll events', async () => {

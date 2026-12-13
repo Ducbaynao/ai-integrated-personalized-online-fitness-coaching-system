@@ -1,5 +1,9 @@
 package com.fitnesscoaching.platform;
 
+import com.fitnesscoaching.platform.common.exception.TrainerCapabilityUnavailableException;
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingMobileReadUseCase;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionQueryUseCase;
+import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecutionFailure;
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.coaching.application.CoachingFailure;
@@ -66,6 +70,8 @@ class CoachingSharingIntegrationTest {
     @Autowired CoachingLifecycleUseCase lifecycle;
     @Autowired CoachingSharingUseCase sharing;
     @Autowired CoachingAuthorityQuery authority;
+    @Autowired WorkoutExecutionQueryUseCase executions;
+    @Autowired CoachingMobileReadUseCase directory;
     @Autowired JdbcTemplate jdbc;
     @Autowired PlatformTransactionManager transactions;
     @MockitoSpyBean AuditService audit;
@@ -267,6 +273,63 @@ class CoachingSharingIntegrationTest {
             UUID trainer, UUID student, Instant occurredAt) {
         return authority.evaluateHistorical(new HistoricalAuthorityRequest(
                 trainer, student, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW, occurredAt));
+    }
+
+    @Test
+    void studentNameIsLiteralAndAppliedBeforePagingWithoutOtherTrainers() {
+        UUID trainer = person("TRAINER"), other = person("TRAINER");
+        UUID target = person("STUDENT");
+        accepted(target, trainer);
+        UUID foreign = person("STUDENT");
+        accepted(foreign, other);
+        jdbc.update("UPDATE fitness.users SET display_name='An %_ QA' WHERE id IN (?,?)", target, foreign);
+        for (int i = 0; i < 21; i++) accepted(person("STUDENT"), trainer);
+        assertThat(directory.relationships(trainer, 0, 20, null)).hasSize(20)
+                .noneMatch(row -> row.studentId().equals(target));
+        assertThat(directory.relationships(trainer, 0, 20, "  an %_  ")).singleElement()
+                .satisfies(row -> assertThat(row.studentId()).isEqualTo(target));
+        assertThat(directory.relationships(trainer, 1, 20, "test")).hasSize(1);
+        assertThatThrownBy(() -> directory.relationships(target, 0, 20, "test"))
+                .isInstanceOf(TrainerCapabilityUnavailableException.class);
+    }
+
+    @Test
+    void authorizedExecutionQueriesHoldLocksAndRecheckAfterRevocation() throws Exception {
+        UUID student = person("STUDENT"), trainer = person("TRAINER");
+        UUID relationship = accepted(student, trainer).relationship().id();
+        UUID execution = UUID.randomUUID();
+        Instant start = Instant.now().minus(3, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
+        jdbc.update("""
+                INSERT INTO fitness.workout_session_logs
+                (id, student_id, performed_start_at, performed_end_at, status, logged_by, snapshot_mode)
+                VALUES (?, ?, ?, ?, 'COMPLETED', ?, 'LEGACY_REFERENCE_ONLY')
+                """, execution, student, java.sql.Timestamp.from(start), java.sql.Timestamp.from(start.plusSeconds(120)), student);
+        assertThat(executions.history(student, student, 0, 30).totalItems()).isOne();
+        assertThat(executions.history(trainer, student, 0, 30).items()).isEmpty();
+        var grant = sharing.grantOrReplace(student, relationship, DataScope.WORKOUT_HISTORY,
+                SharingDecision.ALLOW, DataAccessLevel.VIEW, start, start.plusSeconds(600), null, null, UUID.randomUUID());
+        assertThat(executions.history(trainer, student, 0, 30).totalItems()).isOne();
+        assertThat(executions.detail(trainer, execution).studentId()).isEqualTo(student);
+
+        // Hold the writer's lock until a separate reader is waiting. Its next statement must see the revoke.
+        try (var pool = Executors.newSingleThreadExecutor()) {
+            var waiting = new TransactionTemplate(transactions).execute(status -> {
+                sharing.revoke(student, relationship, grant.id(), grant.version(), "revoked", UUID.randomUUID());
+                var reader = pool.submit(() -> executions.history(trainer, student, 0, 30));
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                while (!Boolean.TRUE.equals(jdbc.queryForObject("""
+                        SELECT EXISTS(SELECT 1 FROM pg_locks
+                        WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))
+                        """, Boolean.class))) {
+                    if (System.nanoTime() >= deadline) throw new AssertionError("Reader did not wait for revoke");
+                    java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
+                }
+                return reader;
+            });
+            assertThat(waiting.get(5, TimeUnit.SECONDS).items()).isEmpty();
+        }
+        assertThatThrownBy(() -> executions.detail(trainer, execution))
+                .isInstanceOf(WorkoutExecutionFailure.class);
     }
 
     private Outcome accepted(UUID student, UUID trainer) {

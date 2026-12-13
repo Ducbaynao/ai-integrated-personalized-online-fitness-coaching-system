@@ -115,7 +115,7 @@ export type Snapshot = {
     | null;
 };
 export type Preview = { snapshot: Snapshot; version: string };
-export type ContentItem = { id: string; kind: Kind; sender: string; sharedAt: string; durationMs: number | null };
+export type ContentItem = { id: string; kind: Kind; sender: string; sharedAt: string; durationMs: number | null; templateName?: string | null };
 export type Detail = {
   kind: Kind;
   sharedAt: string;

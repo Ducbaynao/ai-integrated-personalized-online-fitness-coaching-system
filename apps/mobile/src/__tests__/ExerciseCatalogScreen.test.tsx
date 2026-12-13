@@ -241,6 +241,7 @@ describe('ExerciseCatalogScreen', () => {
   it('applies and removes filter chips with accessible controls', () => {
     const tree = renderScreen();
     renderer.act(() => tree.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'exercise-filter-button' }).props.accessibilityState).toEqual({ expanded: true });
     expect(tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.accessibilityState).toEqual({ checked: false, disabled: false });
     renderer.act(() => tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress());
@@ -256,6 +257,7 @@ describe('ExerciseCatalogScreen', () => {
   it('clears draft filters before applying them', () => {
     const tree = renderScreen();
     renderer.act(() => tree.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'clear-exercise-filters' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());

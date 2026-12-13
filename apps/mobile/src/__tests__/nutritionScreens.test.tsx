@@ -172,6 +172,7 @@ describe('B07 nutrition screens', () => {
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => { tree = renderer.create(<TrainerNutritionScreen studentId="student-1" />); });
     pickDate(tree, 'trainer-nutrition-day-input-trigger', '2026-10-13');
+    renderer.act(() => press(tree, 'Đổi múi giờ'));
     expect(JSON.stringify(tree.toJSON())).toContain('Giờ Việt Nam');
     renderer.act(() => press(tree, 'Xem ngày'));
     expect(JSON.stringify(tree.toJSON())).not.toContain('Oats');

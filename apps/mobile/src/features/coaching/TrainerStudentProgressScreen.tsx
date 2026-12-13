@@ -1,22 +1,31 @@
+import { useAuth } from '@/features/auth/AuthContext';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { ProgressDashboardScreen } from '@/features/progress/ProgressDashboardScreen';
-import { useRelationshipDetail } from './coachingQueries';
+import { useQuery } from '@tanstack/react-query';
+import { CoachHeading } from './CoachHeading';
+import { sharingSummaryOptions, useRelationshipDetail } from './coachingQueries';
 
 interface TrainerStudentProgressScreenProps {
   relationshipId: string;
 }
 
 export function TrainerStudentProgressScreen({ relationshipId }: TrainerStudentProgressScreenProps) {
+  const {user, activeCapability} = useAuth();
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
   const relationshipQuery = useRelationshipDetail(relationshipId);
   const relationship = relationshipQuery.data?.relationship ?? null;
   const studentId = relationship?.studentId ?? null;
 
+  const sharing = useQuery({...sharingSummaryOptions(relationshipId), refetchInterval: 10000, retry: false});
+  const grants = !sharing.isError && sharing.data?.relationshipId === relationshipId &&
+    sharing.data.relationshipStatus === 'ACTIVE' ? sharing.data.items : [];
+  const photo = grants.find(item => item.dataScope === 'PROGRESS_PHOTOS' && item.state === 'ALLOWED');
+  const canUpload = photo?.accessLevel === 'MANAGE' || photo?.accessLevel === 'CONTRIBUTE';
   if (relationshipQuery.isLoading) {
     return (
       <View style={[styles.center, { backgroundColor: theme.canvas }]}>
@@ -26,9 +35,12 @@ export function TrainerStudentProgressScreen({ relationshipId }: TrainerStudentP
     );
   }
 
-  if (relationshipQuery.isError || !relationship || !studentId) {
+  if (relationshipQuery.isError || !relationship || !studentId || relationship.id !== relationshipId ||
+      relationship.trainerId !== user?.id || activeCapability !== 'TRAINER' || !user?.capabilities?.canCoach ||
+      relationship.status !== 'ACTIVE' || studentId === user.id) {
     return (
       <View style={[styles.center, { backgroundColor: theme.canvas }]}>
+        <CoachHeading title="Tiến độ" back={"/coaching/" + relationshipId} />
         <Text style={[styles.errorText, { color: theme.dangerText }]}>
           Không tìm thấy thông tin mối quan hệ huấn luyện
         </Text>
@@ -36,7 +48,7 @@ export function TrainerStudentProgressScreen({ relationshipId }: TrainerStudentP
     );
   }
 
-  return <ProgressDashboardScreen studentId={studentId} readOnly={false} />;
+  return <ProgressDashboardScreen studentId={studentId} readOnly canViewPhotos={!!photo} canUploadPhoto={canUpload} relationshipId={relationshipId} studentName={relationship.counterparty.displayName} />;
 }
 
 const styles = StyleSheet.create({

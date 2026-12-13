@@ -1,6 +1,5 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { Text } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationships } from '@/features/coaching/coachingQueries';
@@ -95,7 +94,7 @@ it('reuses the exact body and key after an uncertain network result', async () =
 it('drops the old decision after 409 and refetches rather than automatically accepting', async () => {
   (appointmentApi.decide as jest.Mock).mockRejectedValueOnce(new ApiError(409, 'stale'));
   (appointmentApi.requestDetail as jest.Mock).mockResolvedValueOnce(request)
-    .mockResolvedValueOnce({ ...request, version: 5 });
+    .mockResolvedValueOnce({ ...request, version: 5, status: 'ACCEPTED' });
   await renderRequest();
   await press('Chấp nhận');
   await press('Xác nhận quyết định');
@@ -103,8 +102,9 @@ it('drops the old decision after 409 and refetches rather than automatically acc
   expect(appointmentApi.requestDetail).toHaveBeenCalledTimes(2);
   expect(client.getQueryData(['appointments', 'student-1', 'STUDENT', 'request', 'request-1']))
     .toEqual(expect.objectContaining({ version: 5 }));
-  await waitForScreen(() => expect(tree.root.findAllByType(Text)
-    .some(node => React.Children.toArray(node.props.children).join('') === 'Phiên bản yêu cầu 5')).toBe(true));
+  await waitForScreen(() => expect(JSON.stringify(tree.toJSON())).toContain('Đã chấp nhận'));
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Phiên bản yêu cầu');
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Chấp nhận' })).toHaveLength(0);
   expect(tree.root.findAllByProps({ accessibilityLabel: 'Xác nhận quyết định' })).toHaveLength(0);
   expect(appointmentApi.decide).toHaveBeenCalledTimes(1);
 });

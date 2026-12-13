@@ -36,3 +36,7 @@ Calculate normalized signals before AI use: current valid value, rolling trend, 
 Separate raw readings from trends and current-Goal progress from lifetime progress. One point is not a trend. Do not infer muscle/fat change from weight alone.
 
 Produce traceable Coaching Attention Signals with type, Student, severity/priority, detection time, status, and evidence. Deterministic alerts such as missed workout, overdue check-in, inactivity, and conflict are not AI recommendations.
+
+## GymStar · 2026-12-12
+
+Translate weight ticks once. Preview, fixed needle, release and persisted tenths must agree. Do not write on update or cancellation. Recheck rollback and keyboard entry.

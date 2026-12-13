@@ -34,3 +34,7 @@ Model chat as Conversation, members, Message, Attachment, and Read Receipt. Use 
 Build Notification as its own subsystem with in-app and push channels, later email. Events include coaching requests, schedules, reschedules, assigned plans, completed workouts, messages, AI recommendations, and nutrition-analysis completion. Honor per-user preferences by notification type; distinguish transactional/security messages from optional marketing.
 
 Never expose previous Trainer conversations to a new Trainer merely because workout-history consent exists.
+
+## GymStar · 2026-12-12
+
+List both participant contexts for dual accounts with current trainer-period checks. Only confirmed appointments belong on both Home timelines. Appointment and workout lifecycles remain independent.

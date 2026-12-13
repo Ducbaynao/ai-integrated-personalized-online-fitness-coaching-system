@@ -1,14 +1,14 @@
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { workoutExecutionApi } from '@/services/workoutExecutionApi';
+import { CoachHeading } from '@/features/coaching/CoachHeading';
+import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
-import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import moment from 'moment-timezone';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail } from '@/features/coaching/coachingQueries';
 import { coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
@@ -64,11 +64,17 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
     && relation.data.currentPeriod?.mode === 'HUMAN_COACH';
   const ready = Boolean(actor) && (!relationshipId || (trainerAuthorized && Boolean(studentId)));
   const cache = useQueryClient();
-  const router = useRouter();
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [reviewId, openReview] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const workoutHistory = useInfiniteQuery({queryKey:[...scope,relationshipId,'evidence'],gcTime:0,retry:false,
+    enabled:ready && trainer && !!studentId && !!reviewId && choosing,initialPageParam:0,
+    queryFn:({pageParam,signal}) => workoutExecutionApi.history(pageParam,20,studentId,signal),
+    getNextPageParam:page => page.page+1 < page.totalPages ? page.page+1 : undefined});
   const [summary, setSummary] = useState('');
   const [evidenceText, setEvidenceText] = useState('');
   const [missingText, setMissingText] = useState('');
+  const [search, setSearch] = useState('');
   const [reason, setReason] = useState('');
   const [selectedSignal, setSelectedSignal] = useState<string | null>(null);
   const [deniedReturnScope, setDeniedReturnScope] = useState<string | null>(null);
@@ -80,6 +86,14 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
   const [pending, setPending] = useState<Pending | null>(null);
   if (trackedScopeId !== scopeId) {
     setTrackedScopeId(scopeId);
+    setSelectedSignal(null);
+    setChoosing(false);
+    setSearch('');
+    openReview(null);
+    setSummary('');
+    setReason('');
+    setEvidenceText('');
+    setMissingText('');
     setSelectedReviewZone(resolveNewRecordDefaultTimezone());
     setPickerExpanded(false);
     setPending(null);
@@ -153,11 +167,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
 
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
     <ScrollView testID="attention-review-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="attention" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Đánh giá và tín hiệu</Text></View>
-      <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => {
-        if (router.canGoBack()) router.back();
-        else router.replace(relationshipId ? `/coaching/${relationshipId}` as never : '/coaching' as never);
-      }} />
+      <CoachHeading name={trainerAuthorized ? relation.data?.relationship?.counterparty?.displayName : undefined} title="Đánh giá và tín hiệu" back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
       {relationshipId && (relation.isPending || (!relation.isFetchedAfterMount && relation.isFetching))
         ? <AppCard state="loading" title="Đang kiểm tra quyền" message="Vui lòng chờ." /> : null}
       {!canView && (!relationshipId || !relation.isFetching)
@@ -192,21 +202,43 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
           ? <AppCard state="empty" title="Chưa có nhiệm vụ đánh giá" message="Nhiệm vụ cần kỳ huấn luyện con người và múi giờ đã được học viên xác nhận." /> : null}
         {reviewRows.map(task => <AppCard key={task.id} testID={`review-${task.id}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{labelStatus[task.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate} · hạn {task.dueDate} · {formatTimezoneDisplay(task.timezone)}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')} · hạn {task.dueDate.split('-').reverse().join('/')}{task.timezone === (timezone.data?.timezone ?? user?.timezone) ? '' : ' · ' + formatTimezoneDisplay(task.timezone)}</Text>
           {task.summary ? <Text style={[styles.body, { color: theme.textPrimary }]}>Tóm tắt: {task.summary}</Text> : null}
           {task.evidenceRefs.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bằng chứng buổi tập: {task.evidenceRefs.length} mục</Text> : null}
           {task.missingData.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Dữ liệu thiếu/không xác định: {task.missingData.join('; ')}</Text> : null}
           {!trainer && task.status === 'COMPLETED' && !task.studentAcknowledgedAt
             ? <AppButton label="Xác nhận đã xem" disabled={mutation.isPending}
                 onPress={() => run({ kind: 'ackReview', id: task.id, version: task.version, key: createCommandKey() })} /> : null}
-          {trainer && task.status === 'OPEN' ? <View>
+          {trainer && task.status === 'OPEN' ? <AppButton variant="ghost" label={reviewId===task.id?'Thu gọn':'Đánh giá chu kỳ'} disabled={mutation.isPending} onPress={() => {
+            openReview(reviewId===task.id?null:task.id); setSummary(''); setMissingText(''); setEvidenceText('');
+          }} /> : null}
+          {trainer && task.status === 'OPEN' && reviewId===task.id ? <View>
             <Text style={[styles.label, { color: theme.textPrimary }]}>Tóm tắt đánh giá</Text>
             <TextInput accessibilityLabel="Tóm tắt đánh giá" value={summary} onChangeText={setSummary}
               multiline maxLength={4000} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-            <Text style={[styles.label, { color: theme.textPrimary }]}>ID buổi tập làm bằng chứng (phân tách dấu phẩy, tùy chọn)</Text>
-            <TextInput accessibilityLabel="ID buổi tập làm bằng chứng" value={evidenceText} onChangeText={setEvidenceText}
-              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Dữ liệu thiếu/không xác định (phân tách dấu phẩy)</Text>
+            <AppButton variant="secondary" label={`Chọn buổi tập · ${evidenceText.split(',').filter(Boolean).length} đã chọn`}
+              onPress={() => { setSearch(''); setChoosing(true); }} />
+            {choosing ? <Modal visible transparent animationType="none" onRequestClose={() => setChoosing(false)}>
+              <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.32)' }}>
+                <SafeAreaView edges={['bottom']} style={{ maxHeight: '90%', padding: 16, gap: 8, backgroundColor: theme.canvas, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
+                  <Text style={[styles.h2, { color: theme.textPrimary }]}>Buổi tập làm bằng chứng</Text>
+                  <TextInput accessibilityLabel="Tìm theo ngày" placeholder="Tìm theo ngày" value={search} onChangeText={setSearch}
+                    style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
+                  <ScrollView keyboardShouldPersistTaps="handled">
+            {workoutHistory.isError ? <Text>Chưa thể xem lịch sử tập luyện.</Text> : workoutHistory.data?.pages.flatMap(page => page.items).filter(item => item.studentId===studentId && item.performedEndedAt && (!search.trim() || formatInstantVietnam(item.performedStartedAt)?.includes(search.trim()))).map(item => {
+              const selected = evidenceText.split(',').filter(Boolean);
+              const checked = selected.includes(item.executionId);
+              const minutes = Math.round((Date.parse(item.performedEndedAt!)-Date.parse(item.performedStartedAt))/60000);
+              return <AppButton key={item.executionId} variant="ghost" label={`${checked?'☑':'☐'} ${item.plannedWorkoutId?'Buổi theo lịch':'Buổi tự do'} · ${formatInstantVietnam(item.performedStartedAt)} · ${minutes} phút`}
+                onPress={() => setEvidenceText((checked ? selected.filter(id=>id!==item.executionId) : [...selected,item.executionId]).join(','))} />;
+            })}
+            {workoutHistory.hasNextPage ? <AppButton label="Tải thêm buổi" disabled={workoutHistory.isFetchingNextPage} onPress={() => void workoutHistory.fetchNextPage()} /> : null}
+                  </ScrollView>
+                  <AppButton label={`Xong · ${evidenceText.split(',').filter(Boolean).length} buổi`} onPress={() => setChoosing(false)} />
+                </SafeAreaView>
+              </View>
+            </Modal> : null}
+            <Text style={[styles.label, { color: theme.textPrimary }]}>Dữ liệu còn thiếu (tùy chọn)</Text>
             <TextInput accessibilityLabel="Dữ liệu thiếu hoặc không xác định" value={missingText} onChangeText={setMissingText}
               style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
             <AppButton label="Hoàn tất đánh giá" disabled={mutation.isPending || !summary.trim()
@@ -252,7 +284,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
           ? <AppCard state="empty" title="Chưa có tín hiệu" message="Nếu thiếu buổi tập hoàn tất trước đó hoặc múi giờ đã xác nhận, kết quả 100 ngày là chưa xác định, không phải cảnh báo." /> : null}
         {signalRows.map(signal => <AppCard key={signal.id} testID={`attention-${signal.id}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{signalTitle[signal.rule]}</Text>
-          <Text style={[styles.label, { color: theme.textPrimary }]}>Quy tắc hệ thống · {signal.severity === 'MEDIUM' ? 'Ưu tiên vừa' : 'Ưu tiên thấp'} · {signalStatus[signal.status]}</Text>
+          <Text style={[styles.label, { color: theme.textPrimary }]}>{signal.severity === 'MEDIUM' ? 'Ưu tiên vừa' : 'Ưu tiên thấp'} · {signalStatus[signal.status]}</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Phát hiện {formatInstantVietnam(signal.detectedAt) ?? UNKNOWN_TIME_LABEL}</Text>
           {signal.plannedStartAt && signal.plannedEndAt
             ? <Text style={[styles.body, { color: theme.textSecondary }]}>Khoảng dự kiến: {localDate(signal.plannedStartAt, 'Etc/UTC')} – {localDate(signal.plannedEndAt, 'Etc/UTC')}</Text> : null}
@@ -262,7 +294,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
             {' · '}{signal.returnEvidence.calendarDays} ngày lịch · {formatTimezoneDisplay(signal.returnEvidence.timezone)}.
             Đây là tín hiệu để xem lại, không tự đổi kế hoạch tập.
           </Text> : null}
-          <AppButton label="Xem lịch sử xử lý" variant="secondary" onPress={() => setSelectedSignal(signal.id)} />
+          <AppButton label={selectedSignal === signal.id ? "Thu gọn" : "Xem lịch sử xử lý"} variant="ghost" onPress={() => { setReason(''); setSelectedSignal(selectedSignal === signal.id ? null : signal.id); }} />
           {selectedSignal === signal.id ? <View>
             {history.isPending ? <AppCard state="loading" title="Đang tải lịch sử" message="Vui lòng chờ." /> : null}
             {history.isError ? <AppCard state="error" title="Không thể tải lịch sử" message={message(history.error)} onRetry={() => history.refetch()} /> : null}
@@ -271,7 +303,7 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
               {event.reason ? ` · ${event.reason}` : ''}
             </Text>)}
           </View> : null}
-          {trainer && !['RESOLVED', 'DISMISSED'].includes(signal.status) ? <View>
+          {trainer && selectedSignal === signal.id && !['RESOLVED', 'DISMISSED'].includes(signal.status) ? <View>
             <Text style={[styles.label, { color: theme.textPrimary }]}>Lý do xử lý/bỏ qua</Text>
             <TextInput accessibilityLabel="Lý do xử lý tín hiệu" value={reason} onChangeText={setReason}
               maxLength={2000} multiline style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />

@@ -1,3 +1,5 @@
+import { MuscleStrip } from './MuscleStrip';
+import { movementLabel } from '../filterLabels';
 import React, { ReactElement, ReactNode, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -41,7 +43,7 @@ function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilt
   if (key === 'difficulties') {
     return EXERCISE_DIFFICULTY_LABELS[code as keyof typeof EXERCISE_DIFFICULTY_LABELS] ?? code;
   }
-  if (key === 'movementPatterns') return code;
+  if (key === 'movementPatterns') return movementLabel(code);
   const metadataKey = {
     categoryCodes: 'categories',
     muscleGroupCodes: 'muscleGroups',
@@ -187,10 +189,15 @@ export function ExerciseCatalogContent({
         onChangeText={setSearch}
         onOpenFilters={() => setFilterModalVisible(true)}
         filtersExpanded={filterModalVisible}
-        chips={chips}
+        chips={chips.filter(chip => !chip.key.startsWith('muscleGroupCodes:'))}
         onRemoveChip={removeChip}
         colors={colors}
       />
+      <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {chips.length ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}} onPress={() => setFilters({})}><Text style={{color:colors.primary}}>Xóa lọc ({chips.length})</Text></Pressable> : null}
+      {!accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
+      </View>
       {catalog.isRefetchError && exercises.length > 0 && !catalog.isFetchNextPageError && !accessError && (
         <View
           testID="exercise-background-error"
@@ -214,7 +221,7 @@ export function ExerciseCatalogContent({
   const filterModal = filterModalVisible ? (
     <ExerciseFilterModal
       visible={filterModalVisible}
-      filters={filters}
+      search={debouncedSearch} filters={filters}
       metadata={metadata.data}
       isLoading={metadata.isPending}
       isError={metadata.isError}
@@ -354,7 +361,7 @@ export function ExerciseCatalogContent({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   listContent: { paddingHorizontal: layout.mobileScreenPadding, paddingBottom: spacing.xxl },
-  headerContent: { paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.lg },
+  headerContent: { paddingVertical: spacing.sm, gap: spacing.sm },
   standaloneHeader: { paddingHorizontal: layout.mobileScreenPadding },
   titleRow: { gap: spacing.xs },
   inlineHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -367,7 +374,7 @@ const styles = StyleSheet.create({
   inlineTitle: { ...typography.h2, flex: 1 },
   backButton: { minHeight: layout.minimumTouchTarget, alignSelf: 'flex-start', justifyContent: 'center' },
   backText: { ...typography.label },
-  title: { ...typography.h1 },
+  title: { ...typography.h2 },
   subtitle: { ...typography.bodySmall },
   separator: { height: spacing.md },
   warning: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

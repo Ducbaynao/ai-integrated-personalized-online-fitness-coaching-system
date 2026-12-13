@@ -226,8 +226,7 @@ describe('Trainer change proposal screens', () => {
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-end-time' }).props.onChangeText('19:00'));
     const offsets = tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })
       .filter((node) => typeof node.props.onPress === 'function');
-    renderer.act(() => offsets[0].props.onPress());
-    renderer.act(() => offsets[1].props.onPress());
+    expect(offsets).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ testID: 'review-change-proposal' }).props.onPress());
     expect(JSON.stringify(tree.toJSON())).toContain('Giờ Việt Nam');
     await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-create-change-proposal' }).props.onPress(); await Promise.resolve(); });

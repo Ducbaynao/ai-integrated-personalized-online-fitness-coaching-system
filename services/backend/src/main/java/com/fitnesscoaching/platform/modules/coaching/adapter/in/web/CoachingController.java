@@ -203,9 +203,10 @@ public class CoachingController {
     public PageDto<RelationshipDto> relationships(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @RequestParam(required = false) @Size(max = 120) String studentName) {
         UUID actor = actor(jwt);
-        return new PageDto<>(relationshipDtos(mobileRead.relationships(actor, page, size), actor), page, size);
+        return new PageDto<>(relationshipDtos(mobileRead.relationships(actor, page, size, studentName), actor), page, size);
     }
 
     @GetMapping("/relationships/me/pending")

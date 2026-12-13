@@ -31,6 +31,14 @@ describe('workoutExecutionApi', () => {
     (request as jest.Mock).mockResolvedValue({});
   });
 
+  it('keeps trainer history scoped to the selected student on every page', async () => {
+    const student = '12345678-1234-1234-1234-123456789012';
+    await workoutExecutionApi.history(1, 20, student);
+    expect(request).toHaveBeenCalledWith('/workout-executions?page=1&size=20&studentId=' + student, { method: 'GET' });
+    expect(() => workoutExecutionApi.history(0, 20, '')).toThrow();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('uses current, history and detail read contracts', async () => {
     await workoutExecutionApi.current();
     await workoutExecutionApi.history(2, 20);

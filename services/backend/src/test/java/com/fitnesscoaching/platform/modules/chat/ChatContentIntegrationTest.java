@@ -65,6 +65,11 @@ class ChatContentIntegrationTest {
         library.saveTemplate(a,templateId,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
                 "Đã sửa",saved.version(),Map.of(),key()));
         assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+        assertThat(content.items(b,channel,thread,"PLAN",null).items())
+                .anySatisfy(item -> {
+                    assertThat(item.id()).isEqualTo(message);
+                    assertThat(item.templateName()).isEqualTo(preview.snapshot().template().name());
+                });
         assertThat(content.share(a,channel,thread,command).messageId()).isEqualTo(message);
         assertThatThrownBy(()->content.share(a,channel,thread,new ChatContentService.Share(selection,preview.version(),UUID.randomUUID())))
                 .isInstanceOfSatisfying(ChatFailure.class,e->assertThat(e.code()).isEqualTo("CHAT_SOURCE_CHANGED"));
@@ -132,6 +137,11 @@ class ChatContentIntegrationTest {
         for(int n=0;n<2;n++)assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
         library.saveTemplate(a,template,new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.SaveTemplate(
             "Sửa nguồn",saved.version(),Map.of(),key(),2,"DATED_RANGE",LocalDate.of(2026,12,28),LocalDate.of(2027,1,4),"Asia/Ho_Chi_Minh",null));
+        assertThat(content.items(b,channel,thread,"PLAN",null).items())
+                .anySatisfy(item -> {
+                    assertThat(item.id()).isEqualTo(message);
+                    assertThat(item.templateName()).isEqualTo(preview.snapshot().template().name());
+                });
         assertThat(content.share(a,channel,thread,command).messageId()).isEqualTo(message);
         assertThat(content.detail(b,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
         assertThatThrownBy(()->content.share(a,channel,thread,new ChatContentService.Share(selection,preview.version(),UUID.randomUUID())))

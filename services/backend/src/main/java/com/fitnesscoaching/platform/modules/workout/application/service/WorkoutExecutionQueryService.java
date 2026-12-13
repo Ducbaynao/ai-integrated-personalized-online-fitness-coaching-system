@@ -9,6 +9,7 @@ import com.fitnesscoaching.platform.modules.workout.application.port.out.Workout
 import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecutionError;
 import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecutionFailure;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -39,7 +40,9 @@ public class WorkoutExecutionQueryService implements WorkoutExecutionQueryUseCas
         return store.findCurrent(actorId).map(this::project).orElseThrow(WorkoutExecutionQueryService::concealed);
     }
 
+    // Trainer authority takes FOR SHARE. After waiting for a revoke, read its committed decision.
     @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Detail detail(UUID actorId, UUID executionId) {
         if (actorId == null || executionId == null) throw invalid();
         ExecutionRecord execution = store.findDetail(executionId).orElseThrow(WorkoutExecutionQueryService::concealed);
@@ -47,7 +50,9 @@ public class WorkoutExecutionQueryService implements WorkoutExecutionQueryUseCas
         return project(execution);
     }
 
+    // Trainer authority takes FOR SHARE. After waiting for a revoke, read its committed decision.
     @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Page history(UUID actorId, UUID studentId, int page, int size) {
         if (actorId == null || studentId == null || page < 0 || size < 1 || size > 100) throw invalid();
         var window = access.historyWindow(actorId, studentId);

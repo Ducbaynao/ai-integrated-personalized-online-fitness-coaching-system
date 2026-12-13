@@ -217,7 +217,13 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     else setHasNewMessages(true);
   }, [orderedMessageIds]);
 
-  return { onLayout, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
+  const onHistoryKeyDown = useCallback((event: { key?: string; defaultPrevented?: boolean; nativeEvent?: { key?: string } }) => {
+    if (!event.defaultPrevented && ['Home', 'PageUp', 'ArrowUp', 'PageDown', 'End', 'ArrowDown'].includes(event.key ?? event.nativeEvent?.key ?? '')) {
+      beginUserScroll();
+    }
+  }, [beginUserScroll]);
+
+  return { onLayout, onHistoryKeyDown, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
     historyScrollStyle: Platform.OS === 'web' ? manualAnchorStyle : undefined,
     maintainVisibleContentPosition: Platform.OS === 'web' ? undefined : { minIndexForVisible: 1 },
   };

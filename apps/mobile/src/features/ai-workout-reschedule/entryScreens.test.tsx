@@ -61,17 +61,14 @@ describe('F05 entry screens', () => {
     (useWorkoutPlan as jest.Mock).mockReturnValue({ data: null });
     (useWorkoutPlanVersion as jest.Mock).mockReturnValue({ data: null });
     const { tree, client } = await render(<StudentWorkoutScheduleDetailScreen occurrenceId="occ-1" />);
-    expect(tree.root.findAllByProps({ testID: 'ai-workout-reschedule-button' }).length).toBeGreaterThan(0);
-    await renderer.act(async () => { tree.root.findByProps({ testID: 'ai-workout-reschedule-button' }).props.onPress(); });
-    expect(tree.root.findAllByProps({ testID: 'f05-mounted' }).length).toBeGreaterThan(0);
-    await renderer.act(async () => { tree.root.findByProps({ testID: 'f05-mounted' }).props.onApplied({ resultingEntityId: 'successor-1' }); });
-    await renderer.act(async () => { await tree.root.findByProps({ testID: 'f05-mounted' }).props.onClose(); });
-    expect(mockReplace).toHaveBeenCalledWith('/workouts/schedule/successor-1');
-    expect(tree.root.findAllByProps({ testID: 'f05-mounted' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'ai-workout-reschedule-button'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'ai-workout-adjustment-button'})).toHaveLength(0);
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(tree.root.findAllByProps({testID:'f05-mounted'})).toHaveLength(0);
     renderer.act(() => tree.unmount()); client.clear();
   });
 
-  it('offers F05 to current Trainer MANAGE, never VIEW', async () => {
+  it('keeps F05 out of both trainer schedules', async () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-1' }, activeCapability: 'TRAINER' });
     let level = 'VIEW';
     const relation = { data: { relationship: { studentId: 'student-1', trainerId: 'trainer-1', status: 'ACTIVE', counterparty: { displayName: 'An' } },
@@ -90,9 +87,8 @@ describe('F05 entry screens', () => {
 
     level = 'MANAGE'; sharing.data.items[0].accessLevel = level;
     const manage = await render(<TrainerWorkoutScheduleScreen relationshipId="rel-1" />);
-    expect(manage.tree.root.findAllByProps({ testID: 'trainer-ai-reschedule-occ-1' }).length).toBeGreaterThan(0);
-    await renderer.act(async () => { manage.tree.root.findByProps({ testID: 'trainer-ai-reschedule-occ-1' }).props.onPress(); });
-    expect(manage.tree.root.findAllByProps({ testID: 'f05-mounted' }).length).toBeGreaterThan(0);
+    expect(manage.tree.root.findAllByProps({testID:'trainer-ai-reschedule-occ-1'})).toHaveLength(0);
+    expect(manage.tree.root.findAllByProps({testID:'f05-mounted'})).toHaveLength(0);
     renderer.act(() => manage.tree.unmount()); manage.client.clear();
   });
 });

@@ -1,3 +1,4 @@
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -47,12 +48,12 @@ import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 
-export function TrainerProfileScreen(props: { isTabActive?: boolean } = {}) {
+export function TrainerProfileScreen(props: { isTabActive?: boolean; statusOnly?: boolean } = {}) {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   return <TrainerProfileContent key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}`} {...props} />;
 }
-function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }) {
+function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive?: boolean; statusOnly?: boolean }) {
   const router = useRouter();
   const tabShell = useStudentTabShell();
   const [inputFocused, setInputFocused] = useState(false);
@@ -659,6 +660,25 @@ function TrainerProfileContent({ isTabActive = true }: { isTabActive?: boolean }
     );
   }
 
+  if (statusOnly && profile && ['VERIFIED', 'SUSPENDED', 'PENDING'].includes(profile.verificationStatus)) {
+    return <SafeAreaView style={{flex: 1, backgroundColor: themeColors.canvas}}>
+      <ScrollView contentContainerStyle={[coachFrame, {padding: 16, gap: 16}]}>
+        <CoachHeading title="Trạng thái huấn luyện" back="/profile" />
+        <View style={{padding: 16, borderRadius: 18, gap: 14, backgroundColor: themeColors.surface}}>
+          {[
+            ['Xác minh', verificationLabels[profile.verificationStatus]],
+            ['Hoạt động', trainerActivityLabels[profile.activityStatus]],
+            ['Quyền huấn luyện', profile.coachingEligibility?.eligible ? 'Được phép' : 'Chưa được phép'],
+            ['Nhận học viên mới', profile.acceptingStudents ? 'Đang bật' : 'Đang tắt'],
+            ['Ngày xác minh', profile.verifiedAt && formatInstantDateVietnam(profile.verifiedAt)],
+          ].map(([label, value]) => value ? <View key={label} style={{gap: 4}}>
+            <Text style={[typography.label, {color: themeColors.textPrimary}]}>{label}</Text>
+            <Text style={[typography.bodySmall, {color: themeColors.textSecondary}]}>{value}</Text>
+          </View> : null)}
+        </View>
+      </ScrollView>
+    </SafeAreaView>;
+  }
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
     <KeyboardAvoidingView

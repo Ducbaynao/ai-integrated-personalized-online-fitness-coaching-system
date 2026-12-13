@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { ChatAvatar } from './ConversationUi';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,20 +15,30 @@ const categories: { kind: Kind; label: string }[] = [
   { kind: 'PHOTO', label: 'Ảnh' }, { kind: 'VOICE', label: 'Tin nhắn thoại' },
   { kind: 'PLAN', label: 'Lịch ăn & tập' }, { kind: 'METRICS', label: 'Chỉ số cơ thể' },
 ];
+const categoryIcons = { PHOTO: 'photo', VOICE: 'voice', PLAN: 'calendar', METRICS: 'progress' } as const;
+function DetailRow({ label, icon, onPress }: { label: string; icon: React.ComponentProps<typeof AppIcon>['name']; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={({ pressed }) => [s.row, { flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.65 : 1 }]}>
+    <AppIcon name={icon} color={colors.neutral[900]} size={21} />
+    <Text style={[s.name, { flex: 1 }]}>{label}</Text>
+    <AppIcon name="chevron" color={colors.neutral[500]} size={18} />
+  </Pressable>;
+}
 export function ConversationDetails({ canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
   canCoach?: boolean; target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
   group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
   const [category, setCategory] = useState<Kind | null>(null);
+  if (category) return <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} />;
   return <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={onClose}>
     <View style={s.identity}><ChatAvatar name={title} size={64} canCoach={canCoach} />
       <Text style={s.name}>{title}</Text><Text style={s.meta}>{relationship}</Text></View>
-    {profile ? <AppButton label="Xem hồ sơ" variant="secondary" onPress={profile} /> : null}
+    {profile ? <DetailRow label="Xem hồ sơ" icon="profile" onPress={profile} /> : null}
     {group ? <><Text style={s.name}>{members.length} thành viên</Text>{members.map(m => <Text key={m.id} style={s.meta}>{m.displayName}{m.id === actor ? ' · Bạn' : ''}</Text>)}</> : null}
     <Text style={s.name}>Nội dung đã chia sẻ</Text>
-    {categories.map(c => <AppButton key={c.kind} label={c.label} variant="secondary" onPress={() => setCategory(c.kind)} />)}
+    {categories.map(c => <DetailRow key={c.kind} label={c.label} icon={categoryIcons[c.kind]} onPress={() => setCategory(c.kind)} />)}
     {footer}
-    {category ? <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} /> : null}
+
   </GymStarSheet>;
 }
 function SharedContentList({ target, actor, role, kind, members, close }: { target: Target; actor: string; role: string; kind: Kind; members: { id: string; displayName: string }[]; close: () => void }) {
@@ -44,9 +55,9 @@ function SharedContentList({ target, actor, role, kind, members, close }: { targ
     {query.isPending ? <ActivityIndicator color={colors.brand[500]} /> : null}
     {query.isError ? <><Text accessibilityRole="alert" style={s.meta}>Chưa tải được nội dung. Kiểm tra kết nối và quyền truy cập.</Text><AppButton label="Thử tải lại danh sách" onPress={() => { setSelected(null); void query.refetch(); }} /></> : null}
     {query.isSuccess && !items.length ? <Text style={s.meta}>Chưa có nội dung khả dụng.</Text> : null}
-    {items.map(i => <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`Mở nội dung ${i.id}`} onPress={() => setSelected(i.id)} style={s.row}>
-      <Text style={s.name}>{categories.find(c => c.kind === kind)!.label}</Text>
-      <Text style={s.meta}>{i.sender === actor ? 'Bạn' : members.find(m => m.id === i.sender)?.displayName || 'Người gửi'} · {new Date(i.sharedAt).toLocaleString('vi-VN')}</Text>
+    {items.map(i => <Pressable key={i.id} accessibilityRole="button" testID={`shared-content-${i.id}`} onPress={() => setSelected(i.id)} style={s.row}>
+      <Text style={s.name}>{kind === 'PLAN' && i.templateName ? i.templateName : categories.find(c => c.kind === kind)!.label}</Text>
+      <Text style={s.meta}>{i.sender === actor ? 'Bạn' : members.find(m => m.id === i.sender)?.displayName || 'Người gửi'} · {new Date(i.sharedAt).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</Text>
       {i.durationMs != null ? <Text style={s.meta}>{Math.ceil(i.durationMs / 1000)} giây</Text> : null}
     </Pressable>)}
     {!query.isError && query.hasNextPage ? <AppButton label="Tải thêm nội dung" variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} /> : null}

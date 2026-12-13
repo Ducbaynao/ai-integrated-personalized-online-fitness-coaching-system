@@ -211,6 +211,7 @@ const styles = StyleSheet.create({
     padding: layout.mobileScreenPadding,
   },
   card: {
+    maxWidth: 468, width: '100%', alignSelf: 'center',
     borderRadius: radius.lg,
     padding: spacing.xl,
     borderWidth: 1,

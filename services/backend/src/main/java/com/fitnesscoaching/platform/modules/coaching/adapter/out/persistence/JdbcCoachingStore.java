@@ -106,7 +106,18 @@ public class JdbcCoachingStore implements CoachingStore {
     @Override
     public List<Relationship> relationships(UUID actorId, boolean studentCapability,
                                             boolean trainerCapability, boolean trainerEligible,
-                                            int limit, int offset) {
+                                            int limit, int offset, String studentName) {
+        if (studentName != null) {
+            // Literal substring search. Restrict to this trainer before paging, never project profile data.
+            return jdbc.query("""
+                    SELECT r.* FROM fitness.coaching_relationships r
+                    JOIN fitness.users u ON u.id = r.student_id
+                    WHERE ? AND ? AND r.trainer_id = ? AND r.status IN ('ACTIVE', 'PENDING', 'PAUSED')
+                      AND strpos(lower(u.display_name), lower(?)) > 0
+                    ORDER BY r.requested_at DESC, r.id DESC
+                    LIMIT ? OFFSET ?
+                    """, RELATIONSHIP, trainerCapability, trainerEligible, actorId, studentName, limit, offset);
+        }
         return jdbc.query("""
                 SELECT * FROM fitness.coaching_relationships
                 WHERE (? AND student_id = ?)

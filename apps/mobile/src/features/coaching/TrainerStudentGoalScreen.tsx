@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -150,13 +151,16 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
             accessibilityLabel="Quay lại chi tiết quan hệ"
             onPress={() => screenBack(router, '/messages')}
             style={[styles.backButton, { borderColor: theme.border }]}>
-            <Text style={[styles.backButtonText, { color: theme.textPrimary }]}>← Quay lại</Text>
+            <AppIcon name="back" color={theme.primary} />
           </Pressable>
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>Mục tiêu thể chất</Text>
         </View>
 
         {/* Error / Empty Card */}
-        {error && (
+        {error === 'Học viên chưa có mục tiêu thể chất đang hoạt động.' ?
+          <View style={[styles.card, {backgroundColor: theme.surface, borderColor: theme.border}]}>
+            <Text style={[styles.cardBody, {color: theme.textSecondary}]}>{error}</Text>
+          </View> : error && (
           <View
             testID="trainer-goal-error-card"
             style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>

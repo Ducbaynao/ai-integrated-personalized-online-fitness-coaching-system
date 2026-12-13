@@ -127,7 +127,7 @@ export function RegisterScreen() {
                 styles.input,
                 { color: textColor, borderColor: fieldErrors.displayName ? themeColors.dangerText : borderColor },
               ]}
-              placeholder="Alex Smith"
+              placeholder="Nguyễn Minh Anh"
               placeholderTextColor={subtextColor}
               value={displayName}
               onChangeText={(text) => {
@@ -254,6 +254,7 @@ const styles = StyleSheet.create({
     padding: layout.mobileScreenPadding,
   },
   card: {
+    maxWidth: 468, width: '100%', alignSelf: 'center',
     borderRadius: radius.lg,
     padding: spacing.xl,
     borderWidth: 1,

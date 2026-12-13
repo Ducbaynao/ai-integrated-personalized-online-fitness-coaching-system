@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
@@ -15,7 +15,6 @@ import { ApiError } from '@/types/auth';
 import type { CancelPlannedWorkoutRequest, ReschedulePlannedWorkoutRequest, WorkoutScheduleChangeDestination } from '@/types/workoutSchedule';
 import { workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { AiWorkoutAdjustmentModal, ExercisePrescriptionOption } from '@/features/workout-plan/components/AiWorkoutAdjustmentModal';
-import { AiWorkoutRescheduleModal } from '@/features/ai-workout-reschedule/AiWorkoutRescheduleModal';
 import { rescheduleQueryKeys } from '@/features/ai-workout-reschedule/rescheduleQueries';
 import { useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -61,14 +60,6 @@ export function StudentWorkoutScheduleDetailScreen({
   const submitting = useRef(false);
   const [isAdjustmentModalVisible, setIsAdjustmentModalVisible] = useState(Boolean(initialRecommendationId));
   const [activeRecommendationId, setActiveRecommendationId] = useState<string | undefined>(initialRecommendationId);
-  const [isRescheduleModalVisible, setIsRescheduleModalVisible] = useState(false);
-  const [lastAppliedSuccessorId, setLastAppliedSuccessorId] = useState<string | null>(null);
-
-  const handleOpenRescheduleModal = useCallback(() => {
-    setLastAppliedSuccessorId(null);
-    setIsRescheduleModalVisible(true);
-  }, []);
-
   const planId = item?.planSummary?.planId ?? '';
   const planVersionId = item?.planSummary?.planVersionId ?? '';
   const planQuery = useWorkoutPlan(
@@ -222,8 +213,6 @@ export function StudentWorkoutScheduleDetailScreen({
       </AppCard>
       {needsReview ? <AppCard testID="schedule-change-review" title="Lịch đã thay đổi" message="Dữ liệu mới đã được tải. Hãy xem lại rồi chọn thao tác và xác nhận lại; lệnh cũ không được gửi lại." onRetry={() => { setNeedsReview(false); setError(''); }} state="error" /> : null}
       {mode === 'VIEW' && !needsReview ? <View style={styles.row}>
-        {item.status === 'SCHEDULED' ? <AppButton testID="ai-workout-adjustment-button" label="Đề xuất điều chỉnh bài tập (AI)" onPress={() => setIsAdjustmentModalVisible(true)} variant="secondary" icon="knowledge" /> : null}
-        {item.status === 'SCHEDULED' ? <AppButton testID="ai-workout-reschedule-button" label="Đề xuất dời lịch tập (AI)" onPress={handleOpenRescheduleModal} variant="secondary" icon="calendar" /> : null}
         {item.availableActions.includes('RESCHEDULE') ? <AppButton testID="schedule-reschedule" label="Đổi lịch buổi này" onPress={() => { setMode('RESCHEDULE'); setDestination({ ...EMPTY_DESTINATION, timezone: resolveExistingRecordTimezone(item.timezone) }); resetCommand(); }} icon="calendar" /> : null}
         {item.availableActions.includes('CANCEL') ? <AppButton testID="schedule-cancel" label="Hủy buổi này" onPress={() => { setMode('CANCEL'); setReason(''); resetCommand(); }} variant="danger" /> : null}
       </View> : null}
@@ -315,27 +304,7 @@ export function StudentWorkoutScheduleDetailScreen({
           await query.refetch();
         }}
       />
-      {isRescheduleModalVisible ? <AiWorkoutRescheduleModal
-        visible={true}
-        actorId={studentId}
-        capability="STUDENT"
-        studentId={studentId}
-        occurrence={item}
-        authorized={allowed && !permissionLost}
-        onClose={async () => {
-          setIsRescheduleModalVisible(false);
-          await client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.student(studentId) });
-          if (lastAppliedSuccessorId) {
-            const nextId = lastAppliedSuccessorId;
-            setLastAppliedSuccessorId(null);
-            AccessibilityInfo.announceForAccessibility('Đã đổi lịch. Đang mở buổi tập mới.');
-            router.replace(`/workouts/schedule/${nextId}` as never);
-          } else {
-            await query.refetch();
-          }
-        }}
-        onApplied={(result) => setLastAppliedSuccessorId(result.resultingEntityId || null)}
-      /> : null}
+
     </> : null}
   </ScrollView></SafeAreaView>;
 }

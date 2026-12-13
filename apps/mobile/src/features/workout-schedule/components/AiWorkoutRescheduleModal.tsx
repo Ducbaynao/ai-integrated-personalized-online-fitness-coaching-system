@@ -1,3 +1,4 @@
+import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   AccessibilityInfo,
@@ -401,7 +402,7 @@ function RescheduleModalContent({
               </Text>
             ) : null}
             {timezone ? (
-              <Text style={[styles.body, { color: theme.textSecondary }]}>Múi giờ: {timezone}</Text>
+              <Text style={[styles.body, { color: theme.textSecondary }]}>{formatTimezoneDisplay(timezone)}</Text>
             ) : null}
 
             {linkedAppointmentId ? (
@@ -535,7 +536,7 @@ function RescheduleModalContent({
                   {payload.reschedule.destination.localEnd} UTC{payload.reschedule.destination.endUtcOffset}
                 </Text>
                 <Text style={[styles.body, { color: theme.textSecondary }]}>
-                  Múi giờ: {payload.reschedule.destination.timezone}
+                  {formatTimezoneDisplay(payload.reschedule.destination.timezone)}
                 </Text>
                 <Text style={[styles.body, { color: theme.textSecondary }]}>
                   Giờ hệ thống: {formatScheduleTime(payload.reschedule.destination.proposedStartAt, payload.reschedule.destination.timezone ?? null)}

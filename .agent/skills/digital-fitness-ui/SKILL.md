@@ -54,3 +54,23 @@ The canonical reference records the current system UI font, light palette, one-r
 - Use the shared chat avatar. Only eligible coach metadata enables a continuous blue (#3184F5) ring with a localized lavender (#A9AAF1) highlight at 1–2 o’clock via colors.coachRing. Leave a small surface gap around photos and initials. Never use hard color blocks or give student accounts a coach ring.
 - For long previews and forms, keep the header and primary actions visible where appropriate. Let one body scroll between them. Reuse existing sheet controls and allow short sheets to fit content.
 - Use existing Vietnamese catalog labels for live values and frozen snapshots. Keep internal English labels, keys and enums out of visible text and accessibility names. Preserve user content, standard symbols, precision and timestamps.
+
+## GymStar · 2026-12-12
+
+Use the five shared GymStar tabs for all mobile accounts. The only primary student-management entry is the Home group icon. Keep professional fields in Personal and omit personal goals for eligible coaches. Maintain the blue–lavender ring.
+
+## GymStar · 13/12/2026 · Trải nghiệm cá nhân
+
+Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân của HLV. Ưu tiên cùng component, token và điều hướng. Chức năng huấn luyện mở rộng theo quyền, tách người thao tác và học viên trong truy vấn và lệnh ghi. Tránh duy trì hai giao diện cá nhân song song. Khi sửa thành phần dùng chung, đối chiếu hai tài khoản có dữ liệu ở cùng kích thước, cả màn con, sheet, thao tác, tải lại và quay về. Ghi riêng bằng chứng Browser và thiết bị. CI xanh chưa xác nhận giao diện. Không lấy SuperFit cũ ghi đè GymStar.
+
+## GymStar v5.3 · Lịch cá nhân và huấn luyện
+
+Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.
+
+## GymStar v5.4
+
+- Dùng trang chủ, Cá nhân hóa, Tin nhắn và Học viên của tôi làm mẫu. Header căn trái, mũi tên có nhãn truy cập, vùng chạm ít nhất 44 × 44. Một hành động chính, nội dung cuộn độc lập với nút lưu.
+- Đối chiếu giá trị lớn, ngày, điểm được chọn và độ đầy đủ. Không thay số liệu thiếu bằng 0 hay số ngày khác. Kiểm tra dấu phẩy thập phân, tên người nhận và tên bản chụp khi chia sẻ.
+- Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
+
+Trong hội thoại Web, kiểm tra Home và PageUp trước mọi thao tác chuột. Dùng cùng cơ chế chống tải trùng và neo tin nhắn. Với lịch tháng, truy vấn từ đầu tháng đến trước đầu tháng sau trong múi giờ hiển thị.

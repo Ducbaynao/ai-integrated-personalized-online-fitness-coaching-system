@@ -47,3 +47,7 @@ For Phase 2 work, first follow [root agent instructions](../../../AGENTS.md#phas
 ## Shared chat components
 
 Reuse ChatAvatar and the backend eligibility flag with colors.coachRing for a blue gradient with an upper-right lavender highlight on photos and initials on Web and Expo Go. Keep student avatars plain. Reuse the GymStar sheet header and a single scrolling body with a separate action footer when long content would hide actions. Verify both platforms at actual sizes. Resolve measurement labels through the Vietnamese catalog at display time, including historical display headings. Never pass internal keys or English system labels through as fallbacks.
+
+## GymStar · 2026-12-12
+
+Use PersonalScope for self routes with an actual StudentProfile. Never persist a manual role switch or store a globally selected student. Keep auth and capability epochs in sensitive query keys. Personalization belongs to Dev A.

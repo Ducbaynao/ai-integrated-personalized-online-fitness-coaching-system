@@ -1,6 +1,5 @@
 import { formatInstantVietnam } from '@/localization/instantDisplay';
-import React, { useMemo, useState } from 'react';
-import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
+import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
@@ -18,7 +17,6 @@ export function StudentWorkoutPlansScreen() {
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const studentId = user?.id ?? '';
   const context = useWorkoutPlanContext(studentId, activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile));
-  const [isAiProposalVisible, setIsAiProposalVisible] = useState(false);
   const currentQuery = useCurrentWorkoutPlan(studentId);
   const listQuery = useWorkoutPlans(studentId);
   const current = currentQuery.data;
@@ -55,7 +53,6 @@ export function StudentWorkoutPlansScreen() {
       </> : null}
     </WorkoutCard>
 
-    <WorkoutButton testID="ai-workout-proposal-button" label="Đề xuất giáo án 1 tuần (AI)" secondary onPress={() => setIsAiProposalVisible(true)} hint="AI hỗ trợ thiết kế giáo án phù hợp mục tiêu" />
     <WorkoutPlanContextNotice key={context.scope} context={context} />
     <WorkoutButton testID="create-workout-plan-button" label="Tạo kế hoạch mới" disabled={!context.ready} onPress={() => { if (context.ready) router.push('/workout-plans/new' as never); }} hint="Cần chế độ Tự tập đang có hiệu lực" />
 
@@ -72,17 +69,6 @@ export function StudentWorkoutPlansScreen() {
       </WorkoutCard>)}
       {listQuery.hasNextPage ? <WorkoutButton label={listQuery.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm kế hoạch'} busy={listQuery.isFetchingNextPage} disabled={listQuery.isFetchingNextPage} secondary onPress={() => listQuery.fetchNextPage()} /> : null}
     </WorkoutCard>
-      <AiWorkoutProposalModal
-      visible={isAiProposalVisible}
-      studentId={studentId}
-      isTrainer={false}
-      onClose={() => setIsAiProposalVisible(false)}
-      onPlanApplied={(planId) => {
-        setIsAiProposalVisible(false);
-        currentQuery.refetch();
-        listQuery.refetch();
-        router.push(`/workout-plans/${planId}` as never);
-      }}
-    />
+
   </ScrollView>;
 }

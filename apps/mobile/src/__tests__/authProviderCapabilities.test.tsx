@@ -84,6 +84,12 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     },
   });
 
+  let tree: renderer.ReactTestRenderer;
+  afterEach(async () => {
+    // Release the permission refresh interval and session subscriptions for every case.
+    await renderer.act(async () => tree?.unmount());
+  });
+
   beforeEach(async () => {
     jest.clearAllMocks();
     (SecureStore as unknown as { __resetStore: () => void }).__resetStore();
@@ -94,7 +100,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('STUDENT');
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -112,7 +117,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('TRAINER');
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -130,7 +134,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('UNKNOWN_VALUE');
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -152,7 +155,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     // Initial hydration: Student-only
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, false));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -183,7 +185,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     // Initial hydration: Trainer-only
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(false, true));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -214,7 +215,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('STUDENT');
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -259,7 +259,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       .spyOn(capabilityStorage, 'getActiveCapability')
       .mockRejectedValueOnce(new Error('SecureStore read error'));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -301,7 +300,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       .spyOn(capabilityStorage, 'saveActiveCapability')
       .mockRejectedValueOnce(new Error('SecureStore write error'));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -336,7 +334,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     // Initial hydration: Student-only
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, false));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -372,7 +369,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
     await capabilityStorage.saveActiveCapability('STUDENT');
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -409,7 +405,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       .mockRejectedValueOnce(new ApiError(0, 'Network unavailable'))
       .mockResolvedValueOnce(createMockUser(true, false));
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -439,7 +434,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       new ApiError(401, 'Session revoked')
     );
 
-    let tree: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(
         <AuthProvider>
@@ -457,7 +451,6 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
   it('keeps an unapproved trainer in Student UI despite a saved Trainer choice, then updates after approval', async () => {
     await capabilityStorage.saveActiveCapability('TRAINER');
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, false));
-    let tree!: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(<AuthProvider><TestConsumer /></AuthProvider>);
     });
@@ -472,6 +465,5 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       await tree.root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
     });
     expect(tree.root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
-    await renderer.act(async () => tree.unmount());
   });
 });

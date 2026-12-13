@@ -1,4 +1,4 @@
-import { screenBack } from '@/features/shared/screenBack';
+import { CoachHeading } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -18,7 +18,7 @@ import { recurrenceKeys, useSeriesDetail, useSeriesPeriods } from './workoutRecu
 
 const outcomeLabels: Record<RecurrencePeriod['outcome'], string> = {
   CREATED: 'Đã tạo lịch', DST_GAP: 'Giờ địa phương không tồn tại (DST)',
-  DST_AMBIGUOUS: 'Giờ địa phương trùng; cần chọn offset tường minh',
+  DST_AMBIGUOUS: 'Giờ bị trùng khi đổi giờ mùa hè. Hãy chọn lại giờ.',
   INVALID_INTERVAL: 'Khoảng thời gian không hợp lệ', SKIPPED_OVERLAP: 'Bỏ qua vì trùng lịch',
   SKIPPED_UNKNOWN_END: 'Bỏ qua vì lịch cũ chưa biết giờ kết thúc',
   SKIPPED_DUPLICATE: 'Bỏ qua vì buổi nguồn và thời điểm đã được tạo',
@@ -92,7 +92,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
         setPending(null); setConfirm(null); setConcealed(true);
         client.removeQueries({ queryKey: recurrenceKeys.detail(actorId, seriesId) });
         if (trainerStudentId) client.removeQueries({ queryKey: recurrenceKeys.trainer(actorId, trainerStudentId) });
-        setMessage('Không còn quyền xem series này.');
+        setMessage('Không còn quyền xem lịch lặp này.');
       } else {
         setMessage('Không thể gửi. Nếu kết quả mạng chưa rõ, thử lại cùng yêu cầu.');
         if (status !== 0 && status !== undefined && status < 500) setPending(null);
@@ -113,33 +113,32 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
   const open = (action: Action) => { setPending(null); setConfirm(action); setMessage(''); };
   const series = value as RecurrenceSeries | undefined;
   return <ScrollView testID="recurrence-detail-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết lịch tập lặp</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
-    {!allowed || concealed ? <WorkoutState title="Không thể xem series" message="Quyền xem hiện hành không còn hiệu lực." /> : <>
-      {query.isPending ? <WorkoutState busy title="Đang tải series" message="Vui lòng chờ." /> : null}
-      {query.isError ? <WorkoutState title="Không thể tải series" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => query.refetch()} /> : null}
+    <CoachHeading title="Chi tiết lịch tập lặp" back="/personalize" />
+    {!allowed || concealed ? <WorkoutState title="Không thể xem lịch lặp" message="Quyền xem hiện hành không còn hiệu lực." /> : <>
+      {query.isPending ? <WorkoutState busy title="Đang tải lịch lặp" message="Vui lòng chờ." /> : null}
+      {query.isError ? <WorkoutState title="Không thể tải lịch lặp" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => query.refetch()} /> : null}
       {series && !query.isError ? <>
         <WorkoutCard>
           <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[series.status]}</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Thứ Hai bắt đầu: {series.mondayAnchorDate} · {formatTimezoneDisplay(series.timezone)}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Lặp block {series.planWeeks} tuần không giới hạn; chỉ các buổi đã chọn được tạo. Nguồn phiên bản {series.sourcePlanVersionNumber}.</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {series.planWeeks} tuần không giới hạn; chỉ các buổi đã chọn được tạo. Nguồn phiên bản {series.sourcePlanVersionNumber}.</Text>
           {series.items.map(item => <Text key={item.planSessionId} style={[styles.body, { color: theme.textPrimary }]}>
             Tuần {item.weekNumber}, ngày {item.dayNumber}, thứ tự {item.sequenceNumber}: {item.firstLocalStart} → {item.firstLocalEnd}
           </Text>)}
         </WorkoutCard>
         {!relationshipId && series.status === 'PENDING' ? <View style={styles.row}>
-          <WorkoutButton testID="series-accept" label="Chấp nhận toàn series" onPress={() => open('ACCEPT')} />
+          <WorkoutButton testID="series-accept" label="Chấp nhận lịch lặp" onPress={() => open('ACCEPT')} />
           <WorkoutButton testID="series-reject" label="Từ chối" secondary onPress={() => open('REJECT')} />
         </View> : null}
         {!relationshipId && ['ACTIVE', 'PAUSED_SOURCE'].includes(series.status)
           ? <WorkoutButton testID="series-stop" label="Dừng tạo kỳ mới" danger onPress={() => open('STOP')} /> : null}
         {!relationshipId && series.status === 'PAUSED_SOURCE' ? <WorkoutButton testID="series-reconfirm-source"
-          label="Xem kế hoạch hiện hành để xác nhận series mới" secondary
+          label="Xem kế hoạch hiện hành để xác nhận lịch lặp mới" secondary
           onPress={() => router.push(`/workout-plans/${series.planId}/series` as never)} /> : null}
         {relationshipId && canWithdraw && series.status === 'PENDING'
           ? <WorkoutButton testID="series-withdraw" label="Rút đề xuất" secondary onPress={() => open('WITHDRAW')} /> : null}
         {confirm ? <WorkoutCard testID="series-command-confirmation">
-          <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận series' : confirm === 'REJECT' ? 'từ chối' : confirm === 'STOP' ? 'dừng series' : 'rút đề xuất'}?</Text>
+          <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận lịch lặp' : confirm === 'REJECT' ? 'từ chối' : confirm === 'STOP' ? 'dừng lịch lặp' : 'rút đề xuất'}?</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Hệ thống kiểm tra lại quyền và phiên bản. Kỳ đã tạo vẫn là lịch sử; không tự tạo lịch hẹn.</Text>
           <View style={styles.row}><WorkoutButton label="Xem lại" secondary onPress={() => { setConfirm(null); setPending(null); }} />
             <WorkoutButton testID="series-confirm-command" label="Xác nhận" busy={mutation.isPending} disabled={mutation.isPending} onPress={send} /></View>
@@ -154,7 +153,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
           {period.startUtcOffset ? <Text style={[styles.body, { color: theme.textSecondary }]}>UTC {period.startUtcOffset} → {period.endUtcOffset}</Text> : null}
           {period.occurrenceId && !relationshipId ? <WorkoutButton label="Xem buổi đã tạo" secondary onPress={() => router.push(`/workouts/schedule/${period.occurrenceId}` as never)} /> : null}
           {!relationshipId && ['DST_GAP', 'DST_AMBIGUOUS'].includes(period.outcome) ? <WorkoutButton
-            testID={`series-manual-time-${period.periodId}`} label="Tự chọn giờ và UTC offset cho buổi này" secondary
+            testID={`series-manual-time-${period.periodId}`} label="Chọn lại giờ cho buổi này" secondary
             onPress={() => router.push(`/workout-plans/${series.planId}/schedule` as never)} /> : null}
         </WorkoutCard>)}
         {periods.hasNextPage ? <WorkoutButton label={periods.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm kỳ'} secondary

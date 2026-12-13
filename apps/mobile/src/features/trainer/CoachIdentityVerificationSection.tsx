@@ -111,7 +111,7 @@ function SummarySlotCard({
         </View>
       ) : (
         <Text style={styles.slotHint}>
-          Chụp trực tiếp bằng camera (JPG/PNG · tối đa 10 MB · không dùng thư viện)
+          Ảnh chụp trực tiếp · tối đa 10 MB
         </Text>
       )}
 
@@ -173,39 +173,20 @@ export function CoachIdentityVerificationSection({
   return (
     <View style={styles.container}>
       <View testID="coach-app-privacy-notice" style={styles.privacyNotice}>
-        <Text style={styles.privacyTitle}>Thông báo thu thập & bảo mật tài liệu</Text>
+        <Text style={styles.privacyTitle}>Quyền riêng tư</Text>
         <Text style={styles.privacyBody}>
-          Ảnh hai mặt căn cước và ảnh khuôn mặt chỉ dùng để quản trị viên xét duyệt hồ sơ HLV, được lưu trữ riêng tư và xóa khi bạn yêu cầu xóa tài khoản hoặc dữ liệu theo chính sách nền tảng.
+          Ảnh được lưu riêng tư, chỉ dùng để quản trị viên duyệt hồ sơ HLV. Bạn có thể yêu cầu xóa dữ liệu hoặc tài khoản theo chính sách nền tảng.
         </Text>
       </View>
 
       {editable ? (
         <View testID="coach-app-guided-banner" style={styles.guidedBanner}>
           <Text style={styles.guidedBannerTitle}>
-            {allReady ? 'Đã đủ bộ ảnh chụp trong phiên' : 'Quy trình chụp định danh trực tiếp'}
+            {[frontReady, backReady, Boolean(bundle.face.mediaId)].filter(Boolean).length}/3 ảnh
           </Text>
           <Text style={styles.guidedBannerSub}>
-            {allReady
-              ? 'Hệ thống đã lưu riêng tư 3 ảnh phục vụ hồ sơ. Đây là bước ghi nhận ảnh chờ quản trị viên xét duyệt, chưa phải xác minh danh tính tự động.'
-              : 'Thực hiện lần lượt: Hướng dẫn → Chụp mặt trước → Chụp mặt sau → Chụp khuôn mặt trực tiếp bằng camera.'}
+            {!frontReady ? 'Chụp mặt trước căn cước để bắt đầu.' : !backReady ? 'Tiếp theo, chụp mặt sau.' : !allReady ? 'Chụp khuôn mặt để hoàn tất.' : 'Đã đủ ảnh để gửi xét duyệt.'}
           </Text>
-          <Pressable
-            testID="coach-app-start-identity-flow"
-            accessibilityRole="button"
-            accessibilityLabel={allReady ? 'Chụp lại toàn bộ định danh' : 'Bắt đầu chụp định danh'}
-            disabled={disabled}
-            onPress={onStartGuidedFlow}
-            style={({ pressed }) => [
-              allReady ? styles.slotBtnSecondary : styles.slotBtnPrimary,
-              { marginTop: 10, flex: 0, width: '100%' },
-              pressed && { opacity: 0.88 },
-              disabled && { opacity: 0.55 },
-            ]}
-          >
-            <Text style={allReady ? styles.slotBtnSecondaryText : styles.slotBtnPrimaryText}>
-              {allReady ? 'Chụp lại toàn bộ quy trình' : 'Bắt đầu chụp định danh'}
-            </Text>
-          </Pressable>
         </View>
       ) : null}
 
@@ -225,7 +206,7 @@ export function CoachIdentityVerificationSection({
         errorText={fieldErrors.idCardFront}
         actionButtonTestID="coach-app-id-front-camera"
         actionLabel={frontReady ? 'Chụp lại mặt trước' : 'Chụp mặt trước'}
-        onActionPress={onRetakeFrontCamera}
+        onActionPress={frontReady ? onRetakeFrontCamera : onStartGuidedFlow}
       />
 
       <SummarySlotCard
@@ -235,7 +216,7 @@ export function CoachIdentityVerificationSection({
         previewUri={previewUris.ID_CARD_BACK}
         editable={editable}
         disabled={disabled}
-        lockedReason={!frontReady ? 'Hoàn tất chụp mặt trước căn cước để tiếp tục chụp mặt sau.' : null}
+        lockedReason={!frontReady ? 'Chờ mặt trước' : null}
         errorText={fieldErrors.idCardBack}
         actionButtonTestID="coach-app-id-back-camera"
         actionLabel={backReady ? 'Chụp lại mặt sau' : 'Chụp mặt sau'}
@@ -251,7 +232,7 @@ export function CoachIdentityVerificationSection({
         disabled={disabled}
         lockedReason={
           !(frontReady && backReady)
-            ? 'Hoàn tất chụp mặt trước và mặt sau căn cước để mở bước chụp khuôn mặt trực tiếp.'
+            ? 'Chờ hai mặt căn cước'
             : null
         }
         errorText={fieldErrors.faceCapture}

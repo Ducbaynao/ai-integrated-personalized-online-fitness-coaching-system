@@ -287,7 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(
-    async (_preferredCapability?: ActiveCapability | null): Promise<CurrentUserResponse> => {
+    async (_preferredCapability?: ActiveCapability | null, checkingPermissions = false): Promise<CurrentUserResponse> => {
       const startedSessionEpoch = sessionEpochRef.current;
       const startedCapabilityEpoch = capabilityEpochRef.current;
       const startedUserId = userRef.current?.id ?? null;
@@ -306,6 +306,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       const resolved = resolveInitialCapability(currentUser);
+      if (checkingPermissions && startedUserId === currentUser.id && activeCapabilityRef.current === resolved &&
+          userRef.current?.capabilities?.hasStudentProfile === currentUser.capabilities?.hasStudentProfile &&
+          userRef.current?.capabilities?.hasTrainerProfile === currentUser.capabilities?.hasTrainerProfile &&
+          userRef.current?.capabilities?.canCoach === currentUser.capabilities?.canCoach) return currentUser;
 
       if (
         currentUser.capabilities?.hasStudentProfile &&
@@ -318,7 +322,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved) {
+      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved ||
+          userRef.current?.capabilities?.hasStudentProfile !== currentUser.capabilities?.hasStudentProfile ||
+          userRef.current?.capabilities?.canCoach !== currentUser.capabilities?.canCoach) {
         capabilityEpochRef.current += 1;
         invalidateCapabilitySession?.();
         clearQueryCache();
@@ -332,6 +338,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     []
   );
+
+  useEffect(() => {
+    if (status !== 'AUTHENTICATED' || !user?.capabilities?.hasTrainerProfile) return;
+    let busy = false;
+    const timer = setInterval(() => {
+      if (busy) return;
+      busy = true;
+      void refreshUser(undefined, true).catch(() => undefined).finally(() => { busy = false; });
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [status, user?.id, user?.capabilities?.hasTrainerProfile, refreshUser]);
 
   const setActiveCapability = useCallback(
     async (capability: ActiveCapability): Promise<void> => {
@@ -391,6 +408,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+// Personal routes use the actor's own profile. Never persist a role switch or substitute a student ID.
+export function PersonalScope({ children }: { children: React.ReactNode }) {
+  const auth = useAuth();
+  if (auth.activeCapability !== 'TRAINER' || !auth.user?.capabilities?.hasStudentProfile) return <>{children}</>;
+  return <AuthContext.Provider value={{ ...auth, activeCapability: 'STUDENT' }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {

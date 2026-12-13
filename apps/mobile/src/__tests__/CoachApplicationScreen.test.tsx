@@ -442,6 +442,7 @@ describe('CoachApplicationPreview (Guided Step 3 eKYC Flow)', () => {
     // Tapping "Để sau" returns to Step 3 summary keeping draft, and Submit stays blocked without images
     act(() => root.findByProps({ testID: 'coach-id-flow-later' }).props.onPress());
     expect(root.findByProps({ testID: 'coach-app-step-3' })).toBeTruthy();
+    expect(root.findByProps({ testID: 'coach-app-submit' }).props.disabled).toBe(true);
     act(() => root.findByProps({ testID: 'coach-app-submit' }).props.onPress());
     expect(root.findByProps({ testID: 'coach-app-error' })).toBeTruthy();
     expect(trainerApplicationApi.submitApplication).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
-import { AppIcon } from '@/design-system/components/AppIcon';
+import { CoachHeading } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -15,7 +15,7 @@ import { TimezoneContextPicker } from '@/components/ui/TimezoneContextPicker';
 import { getTodayDateOnly } from '@/features/shared/dateInputUtils';
 import {
   DEFAULT_APP_TIMEZONE,
-  formatTimezoneDisplay,
+
   isSupportedTimezone,
   resolveNewRecordDefaultTimezone,
   resolveStrategyGoalTimezone,
@@ -25,14 +25,14 @@ import { workoutStyles as styles } from '@/features/workout-plan/components/Work
 import { nutritionApi } from './nutritionApi';
 import { nutrientLabel, nutrientText } from './NutritionScreen';
 
-export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
+export function TrainerNutritionScreen({ studentId, studentName, relationshipId }: { studentId: string; studentName?: string; relationshipId?: string }) {
   const { activeCapability, user } = useAuth();
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const actor = user?.id ?? '';
   const scopeKey = `${actor}:${studentId}`;
   const [trackedScope, setTrackedScope] = useState(scopeKey);
-  const [day, setDay] = useState('');
+  const [selectedDay, setDay] = useState('');
   const [manualTimezone, setManualTimezone] = useState<string | null>(null);
   const [tzExpanded, setTzExpanded] = useState(false);
   const [confirmedScope, setConfirmedScope] = useState<{ actor: string; studentId: string; day: string; timezone: string } | null>(null);
@@ -55,19 +55,24 @@ export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
   const strategyGoal = strategyQuery.data && typeof strategyQuery.data === 'object' && 'goal' in strategyQuery.data
     ? (strategyQuery.data as { goal?: StrategyGoalTimezoneLike | null }).goal
     : null;
-  const studentStrategyTimezone = resolveStrategyGoalTimezone(strategyGoal, day || getTodayDateOnly(DEFAULT_APP_TIMEZONE));
+  const studentStrategyTimezone = resolveStrategyGoalTimezone(strategyGoal, selectedDay || getTodayDateOnly(DEFAULT_APP_TIMEZONE));
   const strategyResolved = !strategyEnabled || !strategyQuery.isPending || Boolean(manualTimezone);
   // Trainer NEVER uses their own account timezone to query a Student's nutrition day.
   const timezone = manualTimezone ?? studentStrategyTimezone ?? resolveNewRecordDefaultTimezone();
+  const day = selectedDay || (relationshipId ? getTodayDateOnly(timezone) : '');
   const validDayInput = activeCapability === 'TRAINER' && Boolean(actor && studentId && moment(day, 'YYYY-MM-DD', true).isValid() && isSupportedTimezone(timezone));
   const valid = Boolean(
     validDayInput &&
     strategyResolved &&
-    confirmedScope?.actor === actor &&
+    ((relationshipId && !manualTimezone) || (confirmedScope?.actor === actor &&
     confirmedScope?.studentId === studentId &&
     confirmedScope?.day === day &&
-    confirmedScope?.timezone === timezone,
+    confirmedScope?.timezone === timezone)),
   );
+  const shift = (delta: number) => {
+    setDay(moment(day || getTodayDateOnly(timezone)).add(delta, 'day').format('YYYY-MM-DD'));
+    setConfirmedScope(null);
+  };
   const key = ['nutrition-trainer', actor, studentId, day, timezone];
   const query = useQuery({
     queryKey: key,
@@ -92,12 +97,14 @@ export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
   if (activeCapability !== 'TRAINER') return <AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Chuyển sang vai trò huấn luyện viên." />;
   return <ScrollView testID="nutrition-trainer-screen" style={[styles.screen, { backgroundColor: theme.canvas }]}
     contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="nutrition" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Nhật ký dinh dưỡng học viên</Text></View>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ đọc theo quyền NUTRITION_LOGS VIEW hiện hành.</Text>
+    <CoachHeading title="Nhật ký dinh dưỡng" name={studentName} back={relationshipId ? '/coaching/' + relationshipId : '/coaching'} />
     <AppCard>
+      <View style={{flexDirection: 'row', alignItems: 'center'}}>
+      <AppButton label="‹" accessibilityLabel="Ngày trước" variant="ghost" onPress={() => shift(-1)} />
+      <View style={{flex: 1}}>
       <DateInputField
         testID="trainer-nutrition-day-input"
-        label="Ngày xem"
+
         placeholder="Chọn ngày"
         value={day}
         onChange={(value) => { setDay(value); setConfirmedScope(null); }}
@@ -105,25 +112,25 @@ export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
         sessionKey={scopeKey}
         accessibilityLabel="Ngày xem"
       />
-      <TimezoneContextPicker
+      </View>
+      <AppButton label="›" accessibilityLabel="Ngày sau" variant="ghost" onPress={() => shift(1)} />
+      </View>
+      {tzExpanded || timezoneConflict || manualTimezone ? <TimezoneContextPicker
         testIDPrefix="trainer-nutrition-timezone"
         label="Khung giờ áp dụng"
         value={timezone}
         expanded={tzExpanded || timezoneConflict}
         onToggleExpanded={() => setTzExpanded((v) => !v)}
         extraTimezones={[studentStrategyTimezone, dayDataMatchesScope ? query.data?.timezone : null]}
-        helperText={studentStrategyTimezone
-          ? 'Đã lấy theo ngữ cảnh mục tiêu đã lưu của học viên.'
-          : 'Nếu nhật ký học viên lưu theo khung giờ khác, chọn hoặc tìm thành phố/khu vực phù hợp từ danh sách.'}
         onChange={(nextZone) => {
           setManualTimezone(nextZone);
           setTzExpanded(false);
           setConfirmedScope(null);
         }}
-      />
-      <AppButton icon="calendar" label="Xem ngày" disabled={!validDayInput || !strategyResolved} onPress={() => setConfirmedScope({ actor, studentId, day, timezone })} />
+      /> : <AppButton variant="ghost" label="Đổi múi giờ" onPress={() => setTzExpanded(true)} />}
+      {(!valid || timezoneConflict) && (!relationshipId || !!manualTimezone || timezoneConflict) ? <AppButton icon="calendar" label="Xem ngày"  disabled={!validDayInput || !strategyResolved} onPress={() => setConfirmedScope({ actor, studentId, day, timezone })} /> : null}
     </AppCard>
-    {valid && query.isFetching ? <AppCard title="Đang tải" message="Đang kiểm tra quyền hiện hành." state="loading" /> : null}
+    {valid && query.isFetching ? <AppCard title="Đang tải" state="loading" /> : null}
     {concealed ? <AppCard state="info" icon="shield" title="Không thể xem nhật ký" message="Quyền xem hiện không còn hoặc dữ liệu không khả dụng." /> : null}
     {valid && timezoneConflict ? (
       <AppCard state="empty"
@@ -132,16 +139,14 @@ export function TrainerNutritionScreen({ studentId }: { studentId: string }) {
       />
     ) : null}
     {valid && query.isError && !concealed && !timezoneConflict ? <AppCard state="error" title="Không thể tải nhật ký" message="Kiểm tra kết nối và khung giờ." onRetry={() => query.refetch()} /> : null}
-    {valid && dayDataMatchesScope && query.data && !query.isFetching && !concealed ? <>
-      <AppCard>
-        <Text style={[styles.h2, { color: theme.textPrimary }]}>{query.data.date} · {formatTimezoneDisplay(query.data.timezone, 'Múi giờ cũ chưa được ghi')}</Text>
+    {valid && dayDataMatchesScope && query.data && !query.isFetching && !query.isError ? <>
+      {query.data.items.length || query.data.completeness !== 'NOT_LOGGED' ? <AppCard>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{query.data.completeness === 'NOT_LOGGED' ? 'Chưa ghi' : query.data.completeness === 'COMPLETE' ? 'Đã xác nhận' : 'Đang ghi'}</Text>
         {query.data.nutrients.map((value) => <Text key={value.code} style={[styles.body, { color: theme.textPrimary }]}>{nutrientLabel(value.code)}: {nutrientText(value.total, value.knownSubtotal)}</Text>)}
-      </AppCard>
+      </AppCard> : <AppCard state="empty" title="Học viên chưa ghi bữa ăn trong ngày này." />}
       {query.data.items.map((item) => <AppCard key={item.id}><Text style={[styles.h2, { color: theme.textPrimary }]}>{item.name}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{item.kind === 'DESCRIPTION_ONLY' ? 'Chưa định lượng' : `${item.servings ?? '?'} ${item.servingLabel ?? 'khẩu phần'}`}</Text>
       </AppCard>)}
-      {query.data.items.length === 0 ? <AppCard state="empty" title="Chưa có món" message="Không suy intake bằng 0 từ ngày chưa ghi." /> : null}
     </> : null}
   </ScrollView>;
 }

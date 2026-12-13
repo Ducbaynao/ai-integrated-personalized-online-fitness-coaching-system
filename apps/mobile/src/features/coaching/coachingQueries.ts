@@ -30,10 +30,14 @@ export function trainerDirectoryOptions(query: string) {
   });
 }
 
-export function relationshipCollectionOptions() {
+export function relationshipCollectionOptions(studentName = '', trainerId = '') {
+  const name = studentName.trim();
   return infiniteQueryOptions({
-    queryKey: coachingQueryKeys.relationships(),
-    queryFn: ({ pageParam }) => coachingApi.getRelationships(pageParam, COACHING_PAGE_SIZE),
+    queryKey: name ? [...coachingQueryKeys.relationships(), 'students', trainerId, name] : coachingQueryKeys.relationships(),
+    queryFn: ({ pageParam }) => name
+      ? coachingApi.getRelationships(pageParam, COACHING_PAGE_SIZE, undefined, name)
+      : coachingApi.getRelationships(pageParam, COACHING_PAGE_SIZE),
+    ...(name ? { gcTime: 0, enabled: Boolean(trainerId) } : {}),
     initialPageParam: 0,
     getNextPageParam: (last) => last.items.length === last.size ? last.page + 1 : undefined,
     staleTime: 15_000,
@@ -70,13 +74,19 @@ export function relationshipHistoryOptions(relationshipId: string) {
 }
 
 export const useTrainerDirectory = (query: string) => useInfiniteQuery(trainerDirectoryOptions(query));
-export const useRelationships = () => useInfiniteQuery(relationshipCollectionOptions());
+export const useRelationships = (studentName = '', trainerId = '') =>
+  useInfiniteQuery(relationshipCollectionOptions(studentName, trainerId));
 export const useRelationshipDetail = (id: string, requireFreshRead = false) => useQuery({
   ...relationshipDetailOptions(id),
+  refetchInterval: requireFreshRead ? 30000 : false,
   refetchOnMount: requireFreshRead ? 'always' : undefined,
 });
 export const useRelationshipHistory = (id: string) => useInfiniteQuery(relationshipHistoryOptions(id));
-export const useSharingSummary = (id: string) => useQuery(sharingSummaryOptions(id));
+export const useSharingSummary = (id: string, watch = false) => useQuery({
+  ...sharingSummaryOptions(id),
+  refetchInterval: watch ? 10_000 : false,
+  refetchOnMount: watch ? 'always' : undefined,
+});
 
 export function myCoachingQrOptions(userId: string | undefined, role: CoachingQrRole, shouldContinue?: () => boolean) {
   return queryOptions({
