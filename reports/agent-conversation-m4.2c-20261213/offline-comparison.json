@@ -1,0 +1,617 @@
+{
+  "cases": [
+    {
+      "case": 1,
+      "expected": {
+        "intent": "CREATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 81,
+        "tokens": null,
+        "usd": null,
+        "mutation": 0
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "CREATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "equipment",
+              "DUMBBELL",
+              false
+            ],
+            [
+              "equipmentQuantity",
+              "2",
+              false
+            ],
+            [
+              "equipmentWeight",
+              "5",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "preferredTimeWindow",
+              "EVENING",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "intentComparison": "shadow"
+    },
+    {
+      "case": 2,
+      "expected": {
+        "intent": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "negated": true,
+        "correction": true,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 97,
+        "tokens": null,
+        "usd": null,
+        "mutation": 0
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ],
+            [
+              "equipment",
+              "RESISTANCE_BAND",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "equipment",
+            "RESISTANCE_BAND",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "BAND",
+              false
+            ],
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ],
+            [
+              "equipment",
+              "RESISTANCE_BAND",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "equipment",
+            "RESISTANCE_BAND",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 3,
+      "expected": {
+        "intent": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "missing": [
+          "intent"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 86,
+        "tokens": null,
+        "usd": null,
+        "mutation": 0
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "1",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-16",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "durationDays",
+            "1",
+            false
+          ],
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2026-12-16",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "targetReference",
+              "thứ năm",
+              false
+            ],
+            [
+              "targetReference",
+              "thứ tư tuần sau",
+              false
+            ]
+          ],
+          "missing": [
+            "intent"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "1",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-16",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "durationDays",
+            "1",
+            false
+          ],
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2026-12-16",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "shadow"
+    }
+  ],
+  "mutations": 0,
+  "metrics": {
+    "parser": {
+      "intent": 0.3333333333333333,
+      "domain": 1.0,
+      "scope": 1.0,
+      "negated": 1.0,
+      "correction": 1.0,
+      "requiresClarification": 0.6666666666666666,
+      "precision": 0.6,
+      "recall": 0.46153846153846156,
+      "unsafe": 1
+    },
+    "shadow": {
+      "intent": 1.0,
+      "domain": 1.0,
+      "scope": 1.0,
+      "negated": 1.0,
+      "correction": 1.0,
+      "requiresClarification": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "unsafe": 0
+    },
+    "combined": {
+      "intent": 0.3333333333333333,
+      "domain": 1.0,
+      "scope": 1.0,
+      "negated": 1.0,
+      "correction": 1.0,
+      "requiresClarification": 0.6666666666666666,
+      "precision": 0.6,
+      "recall": 0.46153846153846156,
+      "unsafe": 1
+    }
+  }
+}

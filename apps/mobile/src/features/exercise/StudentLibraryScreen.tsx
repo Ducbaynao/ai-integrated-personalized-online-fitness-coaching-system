@@ -1,3 +1,4 @@
+import { ExerciseImage } from './components/ExerciseImage';
 import { MuscleStrip } from './components/MuscleStrip';
 import { movementLabel } from './filterLabels';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 
-import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
+import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { ExerciseCatalogFilters, ExerciseCatalogItem } from '@/types/exercise';
@@ -77,7 +78,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
     <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
       renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
-        <View testID={'library-media-' + item.id} style={styles.media} accessibilityLabel="Ảnh bài tập chưa khả dụng"><AppIcon name="exercise" color={colors.brand[300]} size={40} /><Text style={styles.mediaText}>Ảnh chưa khả dụng</Text></View>
+        <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} tile /></View>
         <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
       </Pressable>}
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
@@ -98,6 +99,6 @@ const styles = StyleSheet.create({
   filterHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, sectionTitle: { ...typography.label, color: palette.textPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, justifyContent: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }, activeChip: { backgroundColor: palette.primary, borderColor: palette.primary }, chipText: { ...typography.bodySmall, color: palette.textPrimary }, activeText: { color: palette.textOnPrimary },
   gridRow: { gap: 13, marginBottom: 13 }, tile: { flex: 1, maxWidth: '50%', borderRadius: 16, overflow: 'hidden', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
-  media: { height: 130, backgroundColor: palette.brandSoft, alignItems: 'center', justifyContent: 'center', gap: 8 }, mediaText: { ...typography.caption, color: palette.textSecondary }, tileCopy: { padding: 12, gap: 5 }, tileName: { ...typography.label, color: palette.textPrimary },
+  tileCopy: { padding: 12, gap: 5 }, tileName: { ...typography.label, color: palette.textPrimary },
   retry: { minHeight: 44, justifyContent: 'center' }, link: { ...typography.bodySmall, color: palette.primary }, error: { ...typography.bodySmall, color: palette.dangerText }, empty: { ...typography.body, paddingVertical: 30, color: palette.textSecondary },
 });

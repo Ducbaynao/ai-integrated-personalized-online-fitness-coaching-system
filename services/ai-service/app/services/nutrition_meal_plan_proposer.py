@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 import httpx
 
+from app.core import qa_budget
 from app.core.config import Settings
 from app.schemas.nutrition_meal_plan import (
     NutritionMealPlanProposeRequest,
@@ -511,7 +512,7 @@ class OpenAiMealPlanProposer:
                     ],
                 }
                 try:
-                    resp = client.post(
+                    resp = qa_budget.post("nutrition",client,
                         self._settings.openai_api_url,
                         headers={"Authorization": f"Bearer {api_key or 'test-key'}"},
                         json=body,

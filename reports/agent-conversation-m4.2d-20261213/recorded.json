@@ -1,0 +1,183 @@
+[
+  {
+    "source": "cv13-luna-q1-only",
+    "requestDigest": "3a0c3fbf9fa9229d351eba63744d119357ff71ccc672fdee2ff12d9cc45889a9",
+    "prompt": "v1",
+    "validated": {
+      "intent": "CREATE",
+      "domain": "BOTH",
+      "scope": "PLAN",
+      "slots": [
+        {
+          "name": "goal",
+          "value": "giảm cân",
+          "evidence": "giảm cân",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "durationDays",
+          "value": "14",
+          "evidence": "hai tuần",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "sessionsPerWeek",
+          "value": "3",
+          "evidence": "mỗi tuần tập được ba buổi",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "preferredTimeWindow",
+          "value": "buổi tối",
+          "evidence": "buổi tối",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "workoutLocation",
+          "value": "ở nhà",
+          "evidence": "ở nhà",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "tạ",
+          "evidence": "đôi tạ 5kg",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentQuantity",
+          "value": "2",
+          "evidence": "đôi tạ 5kg",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentWeight",
+          "value": "5",
+          "evidence": "đôi tạ 5kg",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.99,
+          "requiresClarification": false
+        }
+      ],
+      "negated": false,
+      "correction": false,
+      "requiresClarification": false,
+      "missingInformation": []
+    }
+  },
+  {
+    "source": "cv13-luna-q23-v2",
+    "requestDigest": "71ce2b636410065749e2adcb2c9ee0a71adbddbc64d16d0bcf27f2debc5db38f",
+    "prompt": "cv13-v2",
+    "validated": {
+      "intent": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "WORKOUT",
+      "slots": [
+        {
+          "name": "sessionsPerWeek",
+          "value": "3",
+          "evidence": "Không phải 4 buổi, tôi chỉ tập được 3 buổi thôi",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": true,
+          "confidence": 1.0,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "tạ",
+          "evidence": "cũng không có tạ",
+          "scope": "WORKOUT",
+          "negated": true,
+          "correction": false,
+          "confidence": 1.0,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "dây kháng lực",
+          "evidence": "chỉ có dây kháng lực",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 1.0,
+          "requiresClarification": false
+        }
+      ],
+      "negated": false,
+      "correction": true,
+      "requiresClarification": false,
+      "missingInformation": []
+    }
+  },
+  {
+    "source": "cv13-luna-q23-v2",
+    "requestDigest": "a72502580d27bc303725114291c9105369fe1ec870187477df7175a695aca9f8",
+    "prompt": "cv13-v2",
+    "validated": {
+      "intent": "UPDATE",
+      "domain": "UNKNOWN",
+      "scope": "UNKNOWN",
+      "slots": [
+        {
+          "name": "dayOrdinal",
+          "value": "4",
+          "evidence": "thứ tư tuần sau tôi bận",
+          "scope": "DAY",
+          "negated": false,
+          "correction": true,
+          "confidence": 0.98,
+          "requiresClarification": false
+        },
+        {
+          "name": "dayOrdinal",
+          "value": "5",
+          "evidence": "thứ năm thì tôi rảnh",
+          "scope": "DAY",
+          "negated": false,
+          "correction": true,
+          "confidence": 0.98,
+          "requiresClarification": false
+        }
+      ],
+      "negated": false,
+      "correction": true,
+      "requiresClarification": true,
+      "missingInformation": [
+        "domain",
+        "scope"
+      ]
+    }
+  }
+]

@@ -113,6 +113,15 @@ public class AiAgentConversationService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private AgentWorkflowRouter springWorkflowRouter;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private HybridPlan hybridPlan;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ContextShadow contextShadow;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private ContextPreview contextPreview;
+
     @org.springframework.beans.factory.annotation.Autowired
     public AiAgentConversationService(
             JdbcTemplate jdbcTemplate,
@@ -724,8 +733,12 @@ public class AiAgentConversationService {
             String resolvedCoachingMode = resolveAuthoritativeCoachingMode(conv.subjectId());
 
             UUID correlationId = UUID.randomUUID();
+            // F01 requires a standalone question of at least five characters. Only isolated
+            // previews wrap short replies in run metadata. Store and interpret the original turn.
+            boolean shortPreview = trimmed.length() < 5 && mediaId == null && contextPreview != null
+                    && contextPreview.enabled(actorId, conv.subjectId());
             AiRun run = aiRunUseCase.createF01Run(actorId, new CreateF01AiRunCommand(
-                    trimmed,
+                    shortPreview ? "Phản hồi QA: " + trimmed : trimmed,
                     "vi",
                     null,
                     correlationId,
@@ -780,13 +793,114 @@ public class AiAgentConversationService {
         try {
             AgentWorkflowRouter activeRouter = springWorkflowRouter != null ? springWorkflowRouter : workflowRouter;
             var intent = mediaId==null ? PlanIntent.parse(trimmed,prepared.timeContext(),dateResolver) : null;
+            String previewText=null;
+            if(contextPreview!=null && intent!=null && mediaId==null){
+                var originalSubject=conv.subjectId();
+                var originalPeriod=resolveAuthoritativeCoachingPeriodId(originalSubject);
+                var originalPending=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,originalSubject,originalPeriod,prepared.createdAt());
+                var deadline=System.nanoTime()+java.time.Duration.ofSeconds(contextPreview.previewSeconds()).toNanos();
+                previewText=contextPreview.reply(actorId,originalSubject,conversationId,prepared.turnIndex(),prepared.timeContext(),intent,trimmed,()->{
+                    var current=loadAndVerifyAccess(actorId,conversationId);
+                    return originalSubject.equals(current.subjectId()) && System.nanoTime()<deadline
+                        && java.util.Objects.equals(originalPeriod,resolveAuthoritativeCoachingPeriodId(originalSubject))
+                        && java.util.Objects.equals(originalPending,PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,originalSubject,originalPeriod,clock.instant()))
+                        && aiRunRepository.findById(prepared.run().id()).filter(run->!run.isTerminal()).isPresent()
+                        && java.util.Objects.equals(prepared.turnIndex(),jdbcTemplate.queryForObject(
+                           "select max(turn_index) from fitness.ai_conversation_turns where conversation_id=?",Integer.class,conversationId));
+                });
+            }
+            boolean observeContext=previewText==null && contextShadow!=null && hybridPlan!=null && hybridPlan.mode==HybridPlan.Mode.SHADOW
+                    && intent!=null && workflowDraftService!=null && prepared.timeContext()!=null;
+            if (observeContext) {
+                var parsed=intent;
+                var expires=System.nanoTime()+java.time.Duration.ofSeconds(3).toNanos();
+                Thread.startVirtualThread(()->{
+                    try {
+                        if(!conv.subjectId().equals(loadAndVerifyAccess(actorId,conversationId).subjectId())) return;
+                        var period=resolveAuthoritativeCoachingPeriodId(conv.subjectId());
+                        var ids=loadOpenDraftIds(conversationId,actorId);
+                        var revisions=new java.util.HashMap<UUID,Object>();
+                        for(var id:ids) revisions.put(id,workflowDraftService.getDraft(actorId,id,null).revision());
+                        var pending=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),period,prepared.createdAt());
+                        var facts=new java.util.HashMap<String,List<String>>();
+                        if(ids.size()==1){
+                            var draft=workflowDraftService.getDraft(actorId,ids.getFirst(),null);
+                            if(!java.util.Objects.equals(draft.revision(),revisions.get(ids.getFirst())))return;
+                            if(draft.payload().get("preferences") instanceof Map<?,?> preferences){
+                                Map.of("preferredDaysPerWeek","frequency","preferredSessionMinutes","minutes",
+                                    "preferredTime","time","trainingLocation","location").forEach((name,key)->{
+                                    Object value=preferences.get(name);
+                                    if(value!=null && value.toString().matches("HOME|GYM|[0-9]{1,3}|[0-2][0-9]:[0-5][0-9]"))
+                                        facts.put(key,List.of(value.toString()));
+                                });
+                            }
+                        }
+                        if(pending!=null){
+                            if(pending.duration()!=null) facts.put("days",List.of(pending.duration().toString()));
+                            if(pending.start()!=null) facts.put("start",List.of(pending.start().toString()));
+                        }
+                        var tc=prepared.timeContext();
+                        var snapshot=new ContextShadow.Snapshot(trimmed,tc.localToday().toString(),tc.timezone(),
+                                parsed.domain()==null?"UNKNOWN":parsed.domain().name(),parsed.action().name(),
+                                parsed.scope().name(),pending==null?null:pending.waitingFor(),pending!=null,ids.size(),Map.copyOf(facts));
+                        contextShadow.observe(snapshot,()->{
+                            if(System.nanoTime()>=expires || !conv.subjectId().equals(loadAndVerifyAccess(actorId,conversationId).subjectId())
+                                || !java.util.Objects.equals(period,resolveAuthoritativeCoachingPeriodId(conv.subjectId()))
+                                || !ids.equals(loadOpenDraftIds(conversationId,actorId)))return false;
+                            for(var id:ids) if(!java.util.Objects.equals(revisions.get(id),workflowDraftService.getDraft(actorId,id,null).revision()))return false;
+                            if(!java.util.Objects.equals(pending,PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),period,clock.instant())))return false;
+                            var latest=jdbcTemplate.queryForObject("select max(turn_index) from fitness.ai_conversation_turns where conversation_id=?",Integer.class,conversationId);
+                            return java.util.Objects.equals(latest,prepared.turnIndex()) && System.nanoTime()<expires
+                                && aiRunRepository.findById(prepared.run().id()).filter(run->!run.isTerminal()).isPresent();
+                        });
+                    } catch(RuntimeException ignored) {
+                        // Observation fails closed. No exception text or request content in telemetry.
+                    }
+                });
+            }
+            String hybridQuestion=null;
+            boolean hybridCreate=false;
+            if (previewText==null && !observeContext && intent!=null && hybridPlan!=null && hybridPlan.mode!=HybridPlan.Mode.OFF && workflowDraftService!=null) {
+                var ids=loadOpenDraftIds(conversationId,actorId);
+                var period=resolveAuthoritativeCoachingPeriodId(conv.subjectId());
+                var pending=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),period,prepared.createdAt());
+                var only=ids.size()==1 ? workflowDraftService.getDraft(actorId,ids.getFirst(),null) : null;
+                Map<String,Object> confirmed=new java.util.LinkedHashMap<>();
+                if(pending!=null) confirmed.putAll(pending.slots());
+                if(only!=null && only.payload().get("preferences") instanceof Map<?,?> prefs)
+                    prefs.forEach((k,v)->confirmed.put(k.toString(),v));
+                var context=new HybridPlan.Context(ids.size(),pending!=null,
+                    only!=null && "DRAFT_READY".equals(only.status().name()),
+                    pending!=null?pending.content():only==null?"UNKNOWN":only.workflowType().name(),Map.copyOf(confirmed),pending==null?null:pending.waitingFor());
+                long availableMs=budget.hasBudgetForModelCall(false)?budget.remainingDeadlineMs():0;
+                if (hybridPlan.mode==HybridPlan.Mode.SHADOW) {
+                    var snapshot=intent;
+                    Thread.startVirtualThread(() -> hybridPlan.interpret(snapshot,context,availableMs,()->true));
+                } else {
+                    var decision=hybridPlan.interpret(intent,context,availableMs,()->{
+                    loadAndVerifyAccess(actorId,conversationId);
+                    var latest=aiRunRepository.findById(prepared.run().id()).orElse(null);
+                    if(latest==null || latest.isTerminal())throw new AiRunAccessDeniedException("Run no longer active");
+                    return java.util.Objects.equals(period,resolveAuthoritativeCoachingPeriodId(conv.subjectId()))
+                        && ids.equals(loadOpenDraftIds(conversationId,actorId))
+                        && java.util.Objects.equals(pending,PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),period,prepared.createdAt()))
+                        && (only==null || java.util.Objects.equals(only.revision(),workflowDraftService.getDraft(actorId,ids.getFirst(),null).revision()));
+                });
+
+                    if(decision.called())budget.recordModelUsage(1,0,0,0,1,0,null,null,null);
+                    intent=decision.intent();
+                    hybridQuestion=decision.question();
+                    hybridCreate=decision.candidate();
+                }
+            }
             String wording=intent==null ? trimmed : intent.text();
             boolean readOnly=intent!=null && intent.action()==PlanIntent.Action.READ;
             var input = intent==null || readOnly ? null : intent.reply();
             boolean ambiguous=intent!=null && intent.action()==PlanIntent.Action.UNKNOWN && intent.clarification()!=null;
             boolean cancelPlan=wording.toLowerCase(java.util.Locale.ROOT).matches("huỷ|hủy(?: yêu cầu| giáo án này)?[.!]?");
-            PendingPlan continuation=null;
-            if (workflowDraftService!=null && input!=null && !ambiguous && intent.action()!=PlanIntent.Action.CREATE
+            if(hybridQuestion!=null) ambiguous=true;
+            PendingPlan continuation=hybridCreate ? PendingPlan.update(null,wording,input) : null;
+            if (previewText==null && workflowDraftService!=null && input!=null && !ambiguous && intent.action()!=PlanIntent.Action.CREATE
                     && !trimmed.endsWith("?") && (input.relevant() || cancelPlan)
                     && !trimmed.toLowerCase(java.util.Locale.ROOT).matches(".*(?:inbody|phiếu|thêm bài|thực đơn|là gì).*")) {
                 var old=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),
@@ -797,7 +911,9 @@ public class AiAgentConversationService {
                 }
             }
             if (continuation!=null && continuation.cancelled()) pendingWrite=continuation;
-            TurnOutcome continuedDraftOutcome = ambiguous ? new TurnOutcome(null,intent.clarification()!=null?intent.clarification():"Bạn muốn tiếp tục yêu cầu hay giáo án đang có?",
+            TurnOutcome continuedDraftOutcome = previewText!=null
+                    ? new TurnOutcome(previewText,null,"INFORMATION","NONE",List.of(),null,buildRouterSteps(budget),"SUCCEEDED")
+                    : ambiguous ? new TurnOutcome(null,hybridQuestion!=null?hybridQuestion:intent.clarification()!=null?intent.clarification():"Bạn muốn tiếp tục yêu cầu hay giáo án đang có?",
                     "CLARIFICATION_REQUIRED","WF_AMBIGUOUS_DRAFT_TARGET",List.of(),null,buildRouterSteps(budget),"SUCCEEDED")
                     : continuation!=null && continuation.cancelled()
                     ? new TurnOutcome("Đã hủy yêu cầu.",null,"INFORMATION","NONE",List.of(),null,buildRouterSteps(budget),"SUCCEEDED")
@@ -2172,6 +2288,13 @@ public class AiAgentConversationService {
                 activeDraft.missingData() == null ? 0 : activeDraft.missingData().size());
         String cmdKey = "chat:" + (operationKey != null ? operationKey : turnId.toString());
 
+        // Availability alone is not consent to regenerate an existing schedule.
+        if (activeDraft.workflowType()==AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE
+                && activeDraft.payload().get("days") instanceof Map<?,?> existing && !existing.isEmpty()
+                && lower.matches("(?Us).*\\b(?:bận|rảnh|không rảnh|không thể tập)\\b.*")
+                && !lower.matches("(?Us).*\\b(?:đổi|chuyển|dời|sửa|thay|xếp|lên lịch|tạo|lập|cập nhật|hủy|bỏ|thêm)\\b.*")) {
+            return remindPlan(activeDraft,budget,"Bạn muốn giữ nguyên lịch hay điều chỉnh buổi nào?");
+        }
         boolean planReply = activeDraft.workflowType()==AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE
                 && reply.relevant() && !lower.endsWith("?") && !looksLikeExplicitDecision
                 && !lower.matches(".*(?:thêm bài|bài này|là gì|có nên|tại sao|bao nhiêu calo).*");

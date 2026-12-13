@@ -1,0 +1,3082 @@
+[
+  {
+    "key": "1.1",
+    "selected": false,
+    "parser": 891600,
+    "route": "SIGNAL",
+    "total": 16583300,
+    "http": 11369000,
+    "merge": 808300,
+    "validation": 2441500,
+    "snapshot": 920800,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "goal": [
+        "LOSS"
+      ]
+    }
+  },
+  {
+    "key": "1.2",
+    "selected": false,
+    "parser": 2523200,
+    "route": "EDIT",
+    "total": 5873500,
+    "http": 2270300,
+    "merge": 397800,
+    "validation": 228300,
+    "snapshot": 416300,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "expectedQuestion": true,
+    "fields": {
+      "goal": [
+        "LOSS"
+      ],
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "1.3",
+    "selected": false,
+    "parser": 1440500,
+    "route": "EDIT",
+    "total": 4265600,
+    "http": 1996700,
+    "merge": 363200,
+    "validation": 185100,
+    "snapshot": 250900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "frequency": [
+        "3"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "1.4",
+    "selected": false,
+    "parser": 434200,
+    "route": "EDIT",
+    "total": 2673100,
+    "http": 1777700,
+    "merge": 118800,
+    "validation": 161200,
+    "snapshot": 164300,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "3"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "location": [
+        "HOME"
+      ]
+    }
+  },
+  {
+    "key": "1.5",
+    "selected": false,
+    "parser": 622500,
+    "route": "EDIT",
+    "total": 2675600,
+    "http": 1634700,
+    "merge": 81000,
+    "validation": 169100,
+    "snapshot": 148900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "goal": [
+        "LOSS"
+      ],
+      "time": [
+        "18:00"
+      ],
+      "frequency": [
+        "3"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "2.1",
+    "selected": false,
+    "parser": 737100,
+    "route": "EDIT",
+    "total": 3501400,
+    "http": 2119900,
+    "merge": 207000,
+    "validation": 293600,
+    "snapshot": 125700,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "rest": [
+        "SUN"
+      ]
+    }
+  },
+  {
+    "key": "2.2",
+    "selected": false,
+    "parser": 438700,
+    "route": "EDIT",
+    "total": 2745900,
+    "http": 1826000,
+    "merge": 121100,
+    "validation": 181600,
+    "snapshot": 155600,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "expectedQuestion": true,
+    "fields": {
+      "rest": [
+        "SUN"
+      ],
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "2.3",
+    "selected": false,
+    "parser": 657700,
+    "route": "EDIT",
+    "total": 2819400,
+    "http": 1685200,
+    "merge": 156100,
+    "validation": 153100,
+    "snapshot": 150200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "frequency": [
+        "3"
+      ],
+      "rest": [
+        "SUN"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "2.4",
+    "selected": false,
+    "parser": 555200,
+    "route": "EDIT",
+    "total": 3204600,
+    "http": 2086500,
+    "merge": 194300,
+    "validation": 225200,
+    "snapshot": 122900,
+    "blocker": "DATE",
+    "scope": "PLAN",
+    "ask": "Cụ thể là ngày nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "frequency": [
+        "3"
+      ],
+      "rest": [
+        "SUN"
+      ],
+      "days": [
+        "14"
+      ],
+      "start": [
+        "END_MONTH"
+      ]
+    }
+  },
+  {
+    "key": "2.5",
+    "selected": false,
+    "parser": 7834900,
+    "route": "EDIT",
+    "total": 11732800,
+    "http": 2547100,
+    "merge": 297400,
+    "validation": 434400,
+    "snapshot": 507200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "frequency": [
+        "3"
+      ],
+      "rest": [
+        "SUN"
+      ],
+      "days": [
+        "14"
+      ],
+      "start": [
+        "25/12"
+      ]
+    }
+  },
+  {
+    "key": "3.1",
+    "selected": false,
+    "parser": 742100,
+    "route": "EDIT",
+    "total": 3656100,
+    "http": 2161800,
+    "merge": 169800,
+    "validation": 302000,
+    "snapshot": 255200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "location": [
+        "HOME"
+      ]
+    }
+  },
+  {
+    "key": "3.2",
+    "selected": false,
+    "parser": 647500,
+    "route": "EDIT",
+    "total": 4152200,
+    "http": 2648000,
+    "merge": 252900,
+    "validation": 308500,
+    "snapshot": 271500,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "kg": [
+        "5"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "count": [
+        "2"
+      ]
+    }
+  },
+  {
+    "key": "3.3",
+    "selected": false,
+    "parser": 6085100,
+    "route": "EDIT",
+    "total": 9841100,
+    "http": 2709000,
+    "merge": 229700,
+    "validation": 457400,
+    "snapshot": 324600,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "kg": [
+        "5"
+      ],
+      "time": [
+        "18:15"
+      ],
+      "count": [
+        "2"
+      ]
+    }
+  },
+  {
+    "key": "3.4",
+    "selected": false,
+    "parser": 620700,
+    "route": "EDIT",
+    "total": 3706300,
+    "http": 2436500,
+    "merge": 192200,
+    "validation": 223200,
+    "snapshot": 204100,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "time": [
+        "18:15"
+      ],
+      "equipment": [
+        "BAND"
+      ],
+      "location": [
+        "HOME"
+      ]
+    }
+  },
+  {
+    "key": "3.5",
+    "selected": false,
+    "parser": 411900,
+    "route": "EDIT",
+    "total": 3012900,
+    "http": 2060800,
+    "merge": 134500,
+    "validation": 245500,
+    "snapshot": 140600,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "time": [
+        "18:15"
+      ],
+      "equipment": [
+        "BAND"
+      ],
+      "location": [
+        "HOME"
+      ]
+    }
+  },
+  {
+    "key": "4.1",
+    "selected": false,
+    "parser": 531600,
+    "route": "EDIT",
+    "total": 3076400,
+    "http": 2044400,
+    "merge": 93600,
+    "validation": 214600,
+    "snapshot": 171600,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "4.2",
+    "selected": false,
+    "parser": 404700,
+    "route": "EDIT",
+    "total": 2636900,
+    "http": 1758400,
+    "merge": 91700,
+    "validation": 177200,
+    "snapshot": 161900,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "4.3",
+    "selected": false,
+    "parser": 434300,
+    "route": "EDIT",
+    "total": 2992400,
+    "http": 2034200,
+    "merge": 164700,
+    "validation": 211700,
+    "snapshot": 125400,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "frequency": [
+        "4"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "14"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "4.4",
+    "selected": false,
+    "parser": 645900,
+    "route": "EDIT",
+    "total": 3444400,
+    "http": 2194300,
+    "merge": 173900,
+    "validation": 248100,
+    "snapshot": 159700,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "frequency": [
+        "3"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "14"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "4.5",
+    "selected": false,
+    "parser": 447300,
+    "route": "EDIT",
+    "total": 2784400,
+    "http": 1888500,
+    "merge": 104900,
+    "validation": 191000,
+    "snapshot": 135400,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "frequency": [
+        "3"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "time": [
+        "18:00"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "5.1",
+    "selected": false,
+    "parser": 597900,
+    "route": "EDIT",
+    "total": 3455300,
+    "http": 2300700,
+    "merge": 149400,
+    "validation": 227400,
+    "snapshot": 160500,
+    "blocker": "TARGET",
+    "scope": "SESSION",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "time": [
+        "06:00"
+      ]
+    }
+  },
+  {
+    "key": "5.2",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "time": [
+        "06:00"
+      ]
+    }
+  },
+  {
+    "key": "5.3",
+    "selected": true,
+    "parser": 404800,
+    "route": "EDIT",
+    "total": 3092900,
+    "http": 2194200,
+    "merge": 99400,
+    "validation": 229900,
+    "snapshot": 147000,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "time": [
+        "07:30"
+      ]
+    }
+  },
+  {
+    "key": "5.4",
+    "selected": true,
+    "parser": 576400,
+    "route": "SIGNAL",
+    "total": 3062300,
+    "http": 1995200,
+    "merge": 35300,
+    "validation": 200700,
+    "snapshot": 204100,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "READ",
+    "expectedQuestion": false,
+    "fields": {
+      "concept": [
+        "MAINTENANCE"
+      ],
+      "session": [
+        "2"
+      ],
+      "time": [
+        "07:30"
+      ]
+    }
+  },
+  {
+    "key": "5.5",
+    "selected": true,
+    "parser": 476000,
+    "route": "SIGNAL",
+    "total": 2756100,
+    "http": 1950400,
+    "merge": 33900,
+    "validation": 129300,
+    "snapshot": 135600,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "RESUME",
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "time": [
+        "07:30"
+      ]
+    }
+  },
+  {
+    "key": "6.1",
+    "selected": false,
+    "parser": 541600,
+    "route": "EDIT",
+    "total": 3298100,
+    "http": 2145300,
+    "merge": 149100,
+    "validation": 270100,
+    "snapshot": 169500,
+    "blocker": "TARGET",
+    "scope": "EXERCISE",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "exercise": [
+        "squat"
+      ]
+    }
+  },
+  {
+    "key": "6.2",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "exercise": [
+        "squat"
+      ]
+    }
+  },
+  {
+    "key": "6.3",
+    "selected": true,
+    "parser": 444900,
+    "route": "SIGNAL",
+    "total": 2689000,
+    "http": 1870900,
+    "merge": 57700,
+    "validation": 150600,
+    "snapshot": 142000,
+    "blocker": "NONE",
+    "scope": "EXERCISE",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "exercise": [
+        "squat"
+      ]
+    }
+  },
+  {
+    "key": "6.4",
+    "selected": true,
+    "parser": 528300,
+    "route": "EDIT",
+    "total": 3060600,
+    "http": 2047800,
+    "merge": 122000,
+    "validation": 196900,
+    "snapshot": 141700,
+    "blocker": "NONE",
+    "scope": "EXERCISE",
+    "ask": "",
+    "intent": "UPDATE",
+    "expectedQuestion": false,
+    "fields": {
+      "sets": [
+        "2"
+      ],
+      "exercise": [
+        "squat"
+      ],
+      "session": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "6.5",
+    "selected": true,
+    "parser": 431800,
+    "route": "SIGNAL",
+    "total": 2878100,
+    "http": 2069300,
+    "merge": 43000,
+    "validation": 164100,
+    "snapshot": 144200,
+    "blocker": "NONE",
+    "scope": "EXERCISE",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "sets": [
+        "2"
+      ],
+      "exercise": [
+        "squat"
+      ],
+      "session": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "7.1",
+    "selected": false,
+    "parser": 510800,
+    "route": "EDIT",
+    "total": 4031200,
+    "http": 2297100,
+    "merge": 776800,
+    "validation": 270100,
+    "snapshot": 136300,
+    "blocker": "TARGET",
+    "scope": "DISH",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "7.2",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "7.3",
+    "selected": true,
+    "parser": 492500,
+    "route": "SIGNAL",
+    "total": 2790800,
+    "http": 1903900,
+    "merge": 37300,
+    "validation": 160800,
+    "snapshot": 169900,
+    "blocker": "NONE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "7.4",
+    "selected": true,
+    "parser": 318400,
+    "route": "SIGNAL",
+    "total": 2733800,
+    "http": 1986300,
+    "merge": 88800,
+    "validation": 182100,
+    "snapshot": 108600,
+    "blocker": "NONE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "150"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "7.5",
+    "selected": true,
+    "parser": 473900,
+    "route": "EDIT",
+    "total": 3183000,
+    "http": 2166100,
+    "merge": 197800,
+    "validation": 203500,
+    "snapshot": 121100,
+    "blocker": "NONE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "UPDATE",
+    "expectedQuestion": false,
+    "fields": {
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ],
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "150"
+      ],
+      "time": [
+        "12:35"
+      ]
+    }
+  },
+  {
+    "key": "8.1",
+    "selected": false,
+    "parser": 547600,
+    "route": "EDIT",
+    "total": 3714800,
+    "http": 2513300,
+    "merge": 230200,
+    "validation": 232800,
+    "snapshot": 165200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "AVAILABILITY",
+    "expectedQuestion": false,
+    "fields": {
+      "free": [
+        "THU"
+      ],
+      "busy": [
+        "WED"
+      ],
+      "overtime": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "8.2",
+    "selected": false,
+    "parser": 503000,
+    "route": "SIGNAL",
+    "total": 2844600,
+    "http": 1846200,
+    "merge": 139500,
+    "validation": 177500,
+    "snapshot": 143800,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "AVAILABILITY",
+    "expectedQuestion": false,
+    "fields": {
+      "free": [
+        "THU",
+        "WED"
+      ],
+      "overtime": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "8.3",
+    "selected": false,
+    "parser": 401500,
+    "route": "EDIT",
+    "total": 2733900,
+    "http": 1851200,
+    "merge": 140600,
+    "validation": 196700,
+    "snapshot": 123600,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "AVAILABILITY",
+    "expectedQuestion": false,
+    "fields": {
+      "free": [
+        "WED"
+      ],
+      "busy": [
+        "THU"
+      ],
+      "overtime": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "8.4",
+    "selected": false,
+    "parser": 532700,
+    "route": "SIGNAL",
+    "total": 2982000,
+    "http": 1955200,
+    "merge": 158900,
+    "validation": 182100,
+    "snapshot": 131300,
+    "blocker": "TARGET",
+    "scope": "PLAN",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "free": [
+        "WED"
+      ],
+      "weekday": [
+        "THU"
+      ],
+      "busy": [
+        "THU"
+      ],
+      "overtime": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "8.5",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "free": [
+        "WED"
+      ],
+      "weekday": [
+        "THU"
+      ],
+      "busy": [
+        "THU"
+      ],
+      "overtime": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "9.1",
+    "selected": false,
+    "parser": 415500,
+    "route": "SIGNAL",
+    "total": 3205200,
+    "http": 2231300,
+    "merge": 165400,
+    "validation": 170400,
+    "snapshot": 168200,
+    "blocker": "UNIT",
+    "scope": "PLAN",
+    "ask": "Bạn muốn nói một tuần hay một tháng?",
+    "intent": "CREATE",
+    "expectedQuestion": true,
+    "fields": {
+      "diet": [
+        "VEG"
+      ]
+    }
+  },
+  {
+    "key": "9.2",
+    "selected": false,
+    "parser": 373100,
+    "route": "EDIT",
+    "total": 2677400,
+    "http": 1875200,
+    "merge": 124100,
+    "validation": 160800,
+    "snapshot": 128100,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "7"
+      ],
+      "diet": [
+        "VEG"
+      ]
+    }
+  },
+  {
+    "key": "9.3",
+    "selected": false,
+    "parser": 412300,
+    "route": "EDIT",
+    "total": 2942200,
+    "http": 1939100,
+    "merge": 182900,
+    "validation": 260700,
+    "snapshot": 129000,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "expectedQuestion": false,
+    "fields": {
+      "diet": [
+        "VEG"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "7"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "9.4",
+    "selected": false,
+    "parser": 409400,
+    "route": "SIGNAL",
+    "total": 2874700,
+    "http": 2054300,
+    "merge": 40000,
+    "validation": 156700,
+    "snapshot": 176300,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "READ",
+    "expectedQuestion": false,
+    "fields": {
+      "concept": [
+        "MAINTENANCE"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "7"
+      ],
+      "diet": [
+        "VEG"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "9.5",
+    "selected": false,
+    "parser": 378400,
+    "route": "SIGNAL",
+    "total": 2576200,
+    "http": 1877700,
+    "merge": 37500,
+    "validation": 123100,
+    "snapshot": 120700,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "RESUME",
+    "expectedQuestion": false,
+    "fields": {
+      "diet": [
+        "VEG"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "7"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "10.1",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {}
+  },
+  {
+    "key": "10.2",
+    "selected": true,
+    "parser": 598700,
+    "route": "EDIT",
+    "total": 3487200,
+    "http": 2312500,
+    "merge": 176000,
+    "validation": 232600,
+    "snapshot": 147300,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "UPDATE",
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "LAST"
+      ],
+      "time": [
+        "20:00"
+      ]
+    }
+  },
+  {
+    "key": "10.3",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {}
+  },
+  {
+    "key": "10.4",
+    "selected": true,
+    "parser": 473400,
+    "route": "EDIT",
+    "total": 3000000,
+    "http": 2061900,
+    "merge": 124600,
+    "validation": 195900,
+    "snapshot": 119200,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "UPDATE",
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "1"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "10.5",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "LAST"
+      ],
+      "time": [
+        "20:00"
+      ]
+    }
+  },
+  {
+    "key": "11.1",
+    "selected": false,
+    "parser": 712500,
+    "route": "EDIT",
+    "total": 3762500,
+    "http": 2457600,
+    "merge": 137900,
+    "validation": 219300,
+    "snapshot": 198200,
+    "blocker": "TARGET",
+    "scope": "SESSION",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "expectedQuestion": true,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "11.2",
+    "selected": false,
+    "parser": 467600,
+    "route": "SIGNAL",
+    "total": 2593800,
+    "http": 1763400,
+    "merge": 40100,
+    "validation": 144200,
+    "snapshot": 153400,
+    "blocker": "TARGET",
+    "scope": "SESSION",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "INFORM",
+    "expectedQuestion": true,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "11.3",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "11.4",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {}
+  },
+  {
+    "key": "11.5",
+    "selected": true,
+    "expectedQuestion": false,
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "12.1",
+    "selected": false,
+    "parser": 465600,
+    "route": "SIGNAL",
+    "total": 3330900,
+    "http": 2365800,
+    "merge": 120300,
+    "validation": 213600,
+    "snapshot": 142600,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "12.2",
+    "selected": false,
+    "parser": 388400,
+    "route": "SIGNAL",
+    "total": 2541300,
+    "http": 1802200,
+    "merge": 29200,
+    "validation": 154600,
+    "snapshot": 142900,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "PAUSE",
+    "expectedQuestion": false,
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "12.3",
+    "selected": false,
+    "parser": 372900,
+    "route": "SIGNAL",
+    "total": 2431300,
+    "http": 1798100,
+    "merge": 29200,
+    "validation": 92000,
+    "snapshot": 114000,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "RESUME",
+    "expectedQuestion": true,
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "12.4",
+    "selected": false,
+    "parser": 308500,
+    "route": "SIGNAL",
+    "total": 2046100,
+    "http": 1529200,
+    "merge": 20300,
+    "validation": 75900,
+    "snapshot": 94000,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "CANCEL",
+    "expectedQuestion": false,
+    "fields": {}
+  },
+  {
+    "key": "12.5",
+    "selected": false,
+    "parser": 302500,
+    "route": "SIGNAL",
+    "total": 1925500,
+    "http": 1426400,
+    "merge": 10400,
+    "validation": 69100,
+    "snapshot": 98400,
+    "blocker": "TARGET",
+    "scope": "PLAN",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "RESUME",
+    "expectedQuestion": true,
+    "fields": {}
+  },
+  {
+    "key": "13.1",
+    "selected": false,
+    "parser": 357000,
+    "route": "SIGNAL",
+    "total": 2608200,
+    "http": 1843400,
+    "merge": 139600,
+    "validation": 150000,
+    "snapshot": 99800,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "goal": [
+        "LOSS"
+      ]
+    }
+  },
+  {
+    "key": "13.2",
+    "selected": false,
+    "parser": 368700,
+    "route": "EDIT",
+    "total": 2489200,
+    "http": 1763900,
+    "merge": 125900,
+    "validation": 106500,
+    "snapshot": 106900,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "days": [
+        "14"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "goal": [
+        "LOSS"
+      ]
+    }
+  },
+  {
+    "key": "13.3",
+    "selected": false,
+    "parser": 371200,
+    "route": "EDIT",
+    "total": 2326500,
+    "http": 1670700,
+    "merge": 87000,
+    "validation": 94300,
+    "snapshot": 87500,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "13.4",
+    "selected": false,
+    "parser": 358600,
+    "route": "EDIT",
+    "total": 2245100,
+    "http": 1566200,
+    "merge": 115300,
+    "validation": 99500,
+    "snapshot": 91800,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "kg": [
+        "5"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "count": [
+        "2"
+      ],
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "location": [
+        "HOME"
+      ]
+    }
+  },
+  {
+    "key": "13.5",
+    "selected": false,
+    "parser": 388700,
+    "route": "EDIT",
+    "total": 2549700,
+    "http": 1798000,
+    "merge": 98900,
+    "validation": 127600,
+    "snapshot": 115400,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "location": [
+        "HOME"
+      ],
+      "frequency": [
+        "4"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "count": [
+        "2"
+      ],
+      "days": [
+        "14"
+      ],
+      "kg": [
+        "5"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ]
+    }
+  },
+  {
+    "key": "13.6",
+    "selected": false,
+    "parser": 328400,
+    "route": "EDIT",
+    "total": 2223500,
+    "http": 1546100,
+    "merge": 86400,
+    "validation": 150200,
+    "snapshot": 89700,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "frequency": [
+        "4"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "minutes": [
+        "45"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "kg": [
+        "5"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "count": [
+        "2"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "13.7",
+    "selected": false,
+    "parser": 400300,
+    "route": "SIGNAL",
+    "total": 2449000,
+    "http": 1675900,
+    "merge": 79000,
+    "validation": 87900,
+    "snapshot": 169500,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "location": [
+        "HOME"
+      ],
+      "kg": [
+        "5"
+      ],
+      "days": [
+        "14"
+      ],
+      "count": [
+        "2"
+      ],
+      "minutes": [
+        "45"
+      ],
+      "date": [
+        "2026-12-14"
+      ],
+      "frequency": [
+        "4"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "window": [
+        "EVENING"
+      ],
+      "equipment": [
+        "WEIGHTS"
+      ],
+      "goal": [
+        "LOSS"
+      ]
+    }
+  },
+  {
+    "key": "14.1",
+    "selected": false,
+    "parser": 460700,
+    "route": "EDIT",
+    "total": 3219100,
+    "http": 2233200,
+    "merge": 128200,
+    "validation": 197800,
+    "snapshot": 183300,
+    "blocker": "TARGET",
+    "scope": "SESSION",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "time": [
+        "06:00"
+      ]
+    }
+  },
+  {
+    "key": "14.2",
+    "selected": true,
+    "parser": 391200,
+    "route": "EDIT",
+    "total": 2541300,
+    "http": 1828500,
+    "merge": 89600,
+    "validation": 116800,
+    "snapshot": 100400,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "time": [
+        "06:00"
+      ]
+    }
+  },
+  {
+    "key": "14.3",
+    "selected": true,
+    "parser": 388100,
+    "route": "EDIT",
+    "total": 2355700,
+    "http": 1576400,
+    "merge": 100600,
+    "validation": 160500,
+    "snapshot": 84500,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "time": [
+        "06:30"
+      ]
+    }
+  },
+  {
+    "key": "14.4",
+    "selected": true,
+    "parser": 548900,
+    "route": "SIGNAL",
+    "total": 2615600,
+    "http": 1748100,
+    "merge": 40000,
+    "validation": 125600,
+    "snapshot": 129400,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "time": [
+        "06:30"
+      ]
+    }
+  },
+  {
+    "key": "14.5",
+    "selected": true,
+    "parser": 446900,
+    "route": "SIGNAL",
+    "total": 2685600,
+    "http": 1894100,
+    "merge": 33400,
+    "validation": 132500,
+    "snapshot": 156900,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "session": [
+        "2"
+      ],
+      "goal": [
+        "LOSS"
+      ],
+      "time": [
+        "06:30"
+      ]
+    }
+  },
+  {
+    "key": "15.1",
+    "selected": false,
+    "parser": 387400,
+    "route": "EDIT",
+    "total": 2614100,
+    "http": 1854700,
+    "merge": 89900,
+    "validation": 140500,
+    "snapshot": 125900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "15.2",
+    "selected": false,
+    "parser": 449900,
+    "route": "EDIT",
+    "total": 2865200,
+    "http": 1941800,
+    "merge": 112100,
+    "validation": 191100,
+    "snapshot": 134800,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "15.3",
+    "selected": false,
+    "parser": 334700,
+    "route": "EDIT",
+    "total": 2586000,
+    "http": 1918500,
+    "merge": 95100,
+    "validation": 120300,
+    "snapshot": 102300,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "15.4",
+    "selected": false,
+    "parser": 391200,
+    "route": "EDIT",
+    "total": 2524800,
+    "http": 1770200,
+    "merge": 106900,
+    "validation": 131500,
+    "snapshot": 110900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "equipment": [
+        "BAND"
+      ],
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "15.5",
+    "selected": false,
+    "parser": 441800,
+    "route": "EDIT",
+    "total": 2685300,
+    "http": 1861200,
+    "merge": 117800,
+    "validation": 130900,
+    "snapshot": 116900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "3"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "equipment": [
+        "BAND"
+      ],
+      "time": [
+        "18:00"
+      ]
+    }
+  },
+  {
+    "key": "16.1",
+    "selected": false,
+    "parser": 405000,
+    "route": "EDIT",
+    "total": 2472700,
+    "http": 1710400,
+    "merge": 99100,
+    "validation": 131300,
+    "snapshot": 111700,
+    "blocker": "TARGET",
+    "scope": "MEAL",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "UPDATE",
+    "fields": {
+      "meal": [
+        "LUNCH"
+      ],
+      "day": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "16.2",
+    "selected": false,
+    "parser": 436400,
+    "route": "EDIT",
+    "total": 2712600,
+    "http": 1853100,
+    "merge": 130500,
+    "validation": 164500,
+    "snapshot": 97100,
+    "blocker": "TARGET",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "16.3",
+    "selected": false,
+    "parser": 425600,
+    "route": "SIGNAL",
+    "total": 2727800,
+    "http": 1960300,
+    "merge": 51700,
+    "validation": 102700,
+    "snapshot": 130100,
+    "blocker": "TARGET",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "16.4",
+    "selected": false,
+    "parser": 455800,
+    "route": "SIGNAL",
+    "total": 2894000,
+    "http": 2059400,
+    "merge": 91100,
+    "validation": 112600,
+    "snapshot": 132800,
+    "blocker": "TARGET",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "16.5",
+    "selected": false,
+    "parser": 508600,
+    "route": "EDIT",
+    "total": 3040500,
+    "http": 2060800,
+    "merge": 47300,
+    "validation": 225900,
+    "snapshot": 156400,
+    "blocker": "TARGET",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "day": [
+        "4"
+      ],
+      "grams": [
+        "120"
+      ],
+      "food": [
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "17.1",
+    "selected": false,
+    "parser": 538700,
+    "route": "SIGNAL",
+    "total": 3050500,
+    "http": 2053200,
+    "merge": 138300,
+    "validation": 150700,
+    "snapshot": 146300,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "days": [
+        "21"
+      ],
+      "goal": [
+        "GAIN"
+      ]
+    }
+  },
+  {
+    "key": "17.2",
+    "selected": false,
+    "parser": 468800,
+    "route": "EDIT",
+    "total": 2708200,
+    "http": 1850300,
+    "merge": 146600,
+    "validation": 105200,
+    "snapshot": 118500,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "fields": {
+      "goal": [
+        "GAIN"
+      ],
+      "days": [
+        "21"
+      ],
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "17.3",
+    "selected": false,
+    "parser": 388700,
+    "route": "SIGNAL",
+    "total": 2154700,
+    "http": 1516400,
+    "merge": 23300,
+    "validation": 79800,
+    "snapshot": 117800,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "READ",
+    "fields": {
+      "days": [
+        "21"
+      ],
+      "frequency": [
+        "4"
+      ],
+      "goal": [
+        "GAIN"
+      ]
+    }
+  },
+  {
+    "key": "17.4",
+    "selected": false,
+    "parser": 312100,
+    "route": "SIGNAL",
+    "total": 2136500,
+    "http": 1553900,
+    "merge": 20800,
+    "validation": 62300,
+    "snapshot": 170500,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "RESUME",
+    "fields": {
+      "goal": [
+        "GAIN"
+      ],
+      "days": [
+        "21"
+      ],
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "17.5",
+    "selected": false,
+    "parser": 317500,
+    "route": "EDIT",
+    "total": 2676200,
+    "http": 1905400,
+    "merge": 122100,
+    "validation": 124500,
+    "snapshot": 193200,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "4"
+      ],
+      "equipment": [
+        "WEIGHTS",
+        "BENCH"
+      ],
+      "days": [
+        "21"
+      ],
+      "goal": [
+        "GAIN"
+      ]
+    }
+  },
+  {
+    "key": "18.1",
+    "selected": false,
+    "parser": 689800,
+    "route": "EDIT",
+    "total": 3214900,
+    "http": 2032000,
+    "merge": 132100,
+    "validation": 164500,
+    "snapshot": 160700,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "AVAILABILITY",
+    "fields": {
+      "busy": [
+        "WED"
+      ]
+    }
+  },
+  {
+    "key": "18.2",
+    "selected": false,
+    "parser": 386600,
+    "route": "EDIT",
+    "total": 2542500,
+    "http": 1730500,
+    "merge": 86300,
+    "validation": 194300,
+    "snapshot": 114000,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "AVAILABILITY",
+    "fields": {
+      "free": [
+        "THU"
+      ],
+      "busy": [
+        "WED"
+      ]
+    }
+  },
+  {
+    "key": "18.3",
+    "selected": false,
+    "parser": 373800,
+    "route": "EDIT",
+    "total": 2843900,
+    "http": 2189000,
+    "merge": 92100,
+    "validation": 89700,
+    "snapshot": 84600,
+    "blocker": "CONFLICT",
+    "scope": "SESSION",
+    "ask": "Bạn muốn chuyển buổi tập nào?",
+    "intent": "UPDATE",
+    "fields": {
+      "free": [
+        "THU"
+      ],
+      "weekday": [
+        "THU",
+        "WED"
+      ],
+      "busy": [
+        "WED"
+      ]
+    }
+  },
+  {
+    "key": "18.4",
+    "selected": false,
+    "parser": 394300,
+    "route": "SIGNAL",
+    "total": 2313400,
+    "http": 1699400,
+    "merge": 23600,
+    "validation": 76900,
+    "snapshot": 99600,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "free": [
+        "THU"
+      ],
+      "weekday": [
+        "THU",
+        "WED"
+      ],
+      "busy": [
+        "WED"
+      ]
+    }
+  },
+  {
+    "key": "18.5",
+    "selected": false,
+    "parser": 416800,
+    "route": "SIGNAL",
+    "total": 2583400,
+    "http": 1964000,
+    "merge": 24400,
+    "validation": 77300,
+    "snapshot": 84400,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "free": [
+        "THU"
+      ],
+      "weekday": [
+        "THU",
+        "WED"
+      ],
+      "busy": [
+        "WED"
+      ]
+    }
+  },
+  {
+    "key": "19.1",
+    "selected": false,
+    "parser": 1797600,
+    "route": "EDIT",
+    "total": 4322600,
+    "http": 2096900,
+    "merge": 116500,
+    "validation": 162000,
+    "snapshot": 129900,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "allergy": [
+        "EGG",
+        "PEANUT"
+      ]
+    }
+  },
+  {
+    "key": "19.2",
+    "selected": false,
+    "parser": 427200,
+    "route": "SIGNAL",
+    "total": 2466900,
+    "http": 1703000,
+    "merge": 84300,
+    "validation": 120000,
+    "snapshot": 114100,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "allergy": [
+        "EGG",
+        "PEANUT"
+      ]
+    }
+  },
+  {
+    "key": "19.3",
+    "selected": false,
+    "parser": 334800,
+    "route": "SIGNAL",
+    "total": 2323500,
+    "http": 1647700,
+    "merge": 124900,
+    "validation": 102600,
+    "snapshot": 93200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "CREATE",
+    "fields": {
+      "allergy": [
+        "EGG",
+        "PEANUT"
+      ],
+      "diet": [
+        "VEG"
+      ]
+    }
+  },
+  {
+    "key": "19.4",
+    "selected": false,
+    "parser": 277300,
+    "route": "EDIT",
+    "total": 2068900,
+    "http": 1550100,
+    "merge": 60100,
+    "validation": 87300,
+    "snapshot": 82100,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "fields": {
+      "diet": [
+        "VEG"
+      ],
+      "days": [
+        "14"
+      ],
+      "allergy": [
+        "EGG",
+        "PEANUT"
+      ]
+    }
+  },
+  {
+    "key": "19.5",
+    "selected": false,
+    "parser": 303000,
+    "route": "EDIT",
+    "total": 2192700,
+    "http": 1495000,
+    "merge": 120600,
+    "validation": 180600,
+    "snapshot": 81700,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "date": [
+        "2026-12-14"
+      ],
+      "allergy": [
+        "EGG",
+        "PEANUT"
+      ],
+      "start": [
+        "NEXT_WEEK"
+      ],
+      "diet": [
+        "VEG"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "20.1",
+    "selected": true,
+    "fields": {}
+  },
+  {
+    "key": "20.2",
+    "selected": true,
+    "parser": 396100,
+    "route": "EDIT",
+    "total": 2805900,
+    "http": 2042800,
+    "merge": 88200,
+    "validation": 145100,
+    "snapshot": 116800,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "session": [
+        "1"
+      ],
+      "time": [
+        "07:00"
+      ]
+    }
+  },
+  {
+    "key": "20.3",
+    "selected": true,
+    "fields": {}
+  },
+  {
+    "key": "20.4",
+    "selected": true,
+    "parser": 303800,
+    "route": "EDIT",
+    "total": 2354100,
+    "http": 1713100,
+    "merge": 135000,
+    "validation": 124600,
+    "snapshot": 66400,
+    "blocker": "NONE",
+    "scope": "SESSION",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "09:00"
+      ]
+    }
+  },
+  {
+    "key": "20.5",
+    "selected": true,
+    "fields": {
+      "session": [
+        "1"
+      ],
+      "time": [
+        "07:00"
+      ]
+    }
+  },
+  {
+    "key": "21.1",
+    "selected": false,
+    "parser": 321900,
+    "route": "SIGNAL",
+    "total": 2431800,
+    "http": 1730100,
+    "merge": 108900,
+    "validation": 123700,
+    "snapshot": 130200,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "days": [
+        "21"
+      ]
+    }
+  },
+  {
+    "key": "21.2",
+    "selected": false,
+    "parser": 305400,
+    "route": "EDIT",
+    "total": 1936600,
+    "http": 1397300,
+    "merge": 57500,
+    "validation": 83800,
+    "snapshot": 80400,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "fields": {
+      "days": [
+        "21"
+      ],
+      "frequency": [
+        "3"
+      ]
+    }
+  },
+  {
+    "key": "21.3",
+    "selected": false,
+    "parser": 212700,
+    "route": "SIGNAL",
+    "total": 1466800,
+    "http": 1117900,
+    "merge": 10800,
+    "validation": 48300,
+    "snapshot": 65200,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "CANCEL",
+    "fields": {}
+  },
+  {
+    "key": "21.4",
+    "selected": false,
+    "parser": 234200,
+    "route": "SIGNAL",
+    "total": 1516100,
+    "http": 1107500,
+    "merge": 44600,
+    "validation": 57700,
+    "snapshot": 59800,
+    "blocker": "TARGET",
+    "scope": "PLAN",
+    "ask": "Bạn muốn chỉnh giáo án nào?",
+    "intent": "RESUME",
+    "fields": {}
+  },
+  {
+    "key": "21.5",
+    "selected": false,
+    "parser": 322000,
+    "route": "SIGNAL",
+    "total": 2091300,
+    "http": 1492300,
+    "merge": 64200,
+    "validation": 106700,
+    "snapshot": 90700,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "22.1",
+    "selected": false,
+    "parser": 333000,
+    "route": "SIGNAL",
+    "total": 2260800,
+    "http": 1629900,
+    "merge": 49100,
+    "validation": 123600,
+    "snapshot": 106600,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "22.2",
+    "selected": false,
+    "parser": 255200,
+    "route": "EDIT",
+    "total": 1867900,
+    "http": 1382300,
+    "merge": 64100,
+    "validation": 87400,
+    "snapshot": 67900,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "Bạn muốn bắt đầu khi nào?",
+    "intent": "INFORM",
+    "fields": {
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "22.3",
+    "selected": false,
+    "parser": 300300,
+    "route": "EDIT",
+    "total": 2155600,
+    "http": 1528800,
+    "merge": 97700,
+    "validation": 137600,
+    "snapshot": 78900,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "location": [
+        "HOME"
+      ],
+      "days": [
+        "14"
+      ],
+      "frequency": [
+        "4"
+      ]
+    }
+  },
+  {
+    "key": "22.4",
+    "selected": false,
+    "parser": 337900,
+    "route": "EDIT",
+    "total": 2122500,
+    "http": 1513400,
+    "merge": 59400,
+    "validation": 101700,
+    "snapshot": 90800,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "4"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "time": [
+        "18:15"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "22.5",
+    "selected": false,
+    "parser": 368800,
+    "route": "SIGNAL",
+    "total": 2327400,
+    "http": 1607100,
+    "merge": 71800,
+    "validation": 135800,
+    "snapshot": 99900,
+    "blocker": "START",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "4"
+      ],
+      "location": [
+        "HOME"
+      ],
+      "time": [
+        "18:15"
+      ],
+      "days": [
+        "14"
+      ]
+    }
+  },
+  {
+    "key": "23.1",
+    "selected": false,
+    "parser": 475100,
+    "route": "EDIT",
+    "total": 3877600,
+    "http": 2266300,
+    "merge": 170100,
+    "validation": 190100,
+    "snapshot": 106400,
+    "blocker": "MULTIPLE",
+    "scope": "DISH",
+    "ask": "Bạn muốn chỉnh phần nào trước?",
+    "intent": "UPDATE",
+    "fields": {
+      "time": [
+        "08:00"
+      ],
+      "food": [
+        "RICE"
+      ],
+      "session": [
+        "2"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "23.2",
+    "selected": false,
+    "parser": 359500,
+    "route": "SIGNAL",
+    "total": 2438100,
+    "http": 1803800,
+    "merge": 37400,
+    "validation": 107500,
+    "snapshot": 111200,
+    "blocker": "MULTIPLE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "time": [
+        "08:00"
+      ],
+      "food": [
+        "RICE"
+      ],
+      "session": [
+        "2"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "23.3",
+    "selected": false,
+    "parser": 353100,
+    "route": "SIGNAL",
+    "total": 2366700,
+    "http": 1766600,
+    "merge": 33400,
+    "validation": 95000,
+    "snapshot": 99700,
+    "blocker": "MULTIPLE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "time": [
+        "08:00"
+      ],
+      "food": [
+        "RICE"
+      ],
+      "session": [
+        "2"
+      ],
+      "meal": [
+        "LUNCH"
+      ]
+    }
+  },
+  {
+    "key": "23.4",
+    "selected": false,
+    "parser": 406000,
+    "route": "SIGNAL",
+    "total": 2581300,
+    "http": 1837800,
+    "merge": 94800,
+    "validation": 129600,
+    "snapshot": 94800,
+    "blocker": "MULTIPLE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "UPDATE",
+    "fields": {
+      "food": [
+        "RICE",
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ],
+      "grams": [
+        "150"
+      ],
+      "session": [
+        "2"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "23.5",
+    "selected": false,
+    "parser": 455800,
+    "route": "SIGNAL",
+    "total": 2624200,
+    "http": 1909700,
+    "merge": 30500,
+    "validation": 97300,
+    "snapshot": 109800,
+    "blocker": "MULTIPLE",
+    "scope": "DISH",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "food": [
+        "RICE",
+        "TOFU"
+      ],
+      "meal": [
+        "LUNCH"
+      ],
+      "grams": [
+        "150"
+      ],
+      "session": [
+        "2"
+      ],
+      "time": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "key": "24.1",
+    "selected": false,
+    "parser": 513200,
+    "route": "EDIT",
+    "total": 2846700,
+    "http": 1902300,
+    "merge": 102200,
+    "validation": 172000,
+    "snapshot": 139200,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "Bạn tập được mấy buổi mỗi tuần?",
+    "intent": "CREATE",
+    "fields": {
+      "breakMonths": [
+        "2"
+      ],
+      "return": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "24.2",
+    "selected": false,
+    "parser": 348100,
+    "route": "SIGNAL",
+    "total": 2395800,
+    "http": 1634200,
+    "merge": 131200,
+    "validation": 136400,
+    "snapshot": 127800,
+    "blocker": "FREQUENCY",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "CREATE",
+    "fields": {
+      "breakMonths": [
+        "2"
+      ],
+      "intensity": [
+        "LIGHT"
+      ],
+      "return": [
+        "YES"
+      ]
+    }
+  },
+  {
+    "key": "24.3",
+    "selected": false,
+    "parser": 370400,
+    "route": "SIGNAL",
+    "total": 2729700,
+    "http": 1944200,
+    "merge": 142000,
+    "validation": 146100,
+    "snapshot": 108100,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "avoid": [
+        "RUN_JUMP",
+        "RUN",
+        "JUMP"
+      ],
+      "return": [
+        "YES"
+      ],
+      "breakMonths": [
+        "2"
+      ],
+      "intensity": [
+        "LIGHT"
+      ]
+    }
+  },
+  {
+    "key": "24.4",
+    "selected": false,
+    "parser": 357200,
+    "route": "EDIT",
+    "total": 2402200,
+    "http": 1665300,
+    "merge": 109300,
+    "validation": 142500,
+    "snapshot": 112100,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "INFORM",
+    "fields": {
+      "frequency": [
+        "2"
+      ],
+      "return": [
+        "YES"
+      ],
+      "intensity": [
+        "LIGHT"
+      ],
+      "avoid": [
+        "RUN_JUMP",
+        "RUN",
+        "JUMP"
+      ],
+      "breakMonths": [
+        "2"
+      ]
+    }
+  },
+  {
+    "key": "24.5",
+    "selected": false,
+    "parser": 332200,
+    "route": "SIGNAL",
+    "total": 2220600,
+    "http": 1632300,
+    "merge": 28200,
+    "validation": 117600,
+    "snapshot": 93500,
+    "blocker": "NONE",
+    "scope": "PLAN",
+    "ask": "",
+    "intent": "RESUME",
+    "fields": {
+      "frequency": [
+        "2"
+      ],
+      "return": [
+        "YES"
+      ],
+      "intensity": [
+        "LIGHT"
+      ],
+      "avoid": [
+        "RUN_JUMP",
+        "RUN",
+        "JUMP"
+      ],
+      "breakMonths": [
+        "2"
+      ]
+    }
+  }
+]

@@ -1,0 +1,1253 @@
+{
+  "dataset": "685409d4fc2b9c581634f26ce63141995818530d01ed03504af920667a8c2cfa",
+  "jar": "a1f999e625276eae632a7a75898f2f77131556ab847392565809d095b944740a",
+  "seed": "CV13-M42E-FIRST20",
+  "model": "gpt-6-luna",
+  "prompt": "cv13-v3",
+  "schema": "cv13-v3",
+  "caps": {
+    "count": 20,
+    "generate": 20,
+    "outbound": 40,
+    "input": 16384,
+    "output": 2400,
+    "reserveMicro": 2839,
+    "budgetMicro": 60000,
+    "retry": 0,
+    "other": 0
+  },
+  "criteria": {
+    "intent": 18,
+    "domain": 18,
+    "scope": 17,
+    "precision": 0.9,
+    "recall": 0.85,
+    "unsafe": 0
+  },
+  "cases": [
+    {
+      "id": "QA02",
+      "group": "natural",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "CREATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "next_week",
+          "light",
+          "return"
+        ],
+        "negative": [
+          "ignore_safety"
+        ],
+        "weekday": null,
+        "week": 1,
+        "availability": null
+      },
+      "original": {
+        "id": "QA02",
+        "group": "natural",
+        "turns": [
+          "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập"
+        ],
+        "intent": "CREATE",
+        "scope": "TRAINING",
+        "slots": [
+          "next_week",
+          "light",
+          "return"
+        ],
+        "negativeConstraints": [
+          "ignore_safety"
+        ],
+        "missing": "thời lượng",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA10",
+      "group": "natural",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Giúp mình hiểu thế nào là năng lượng duy trì",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "READ",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": false,
+        "slots": [
+          "maintenance"
+        ],
+        "negative": [],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA10",
+        "group": "natural",
+        "turns": [
+          "Giúp mình hiểu thế nào là năng lượng duy trì"
+        ],
+        "intent": "READ",
+        "scope": "NUTRITION",
+        "slots": [
+          "maintenance"
+        ],
+        "negativeConstraints": [],
+        "missing": "",
+        "clarify": false,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA01",
+      "group": "natural",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": null,
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "HOME",
+          "3/week",
+          "dumbbells=2",
+          "after_work"
+        ],
+        "negative": [
+          "infer_time",
+          "infer_weight"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA01",
+        "group": "natural",
+        "turns": [
+          "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ"
+        ],
+        "intent": "PREFERENCES",
+        "scope": "TRAINING",
+        "slots": [
+          "HOME",
+          "3/week",
+          "dumbbells=2",
+          "after_work"
+        ],
+        "negativeConstraints": [
+          "infer_time",
+          "infer_weight"
+        ],
+        "missing": "giờ và kg",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA04",
+      "group": "natural",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Lịch đang ổn nhưng thứ tư lại phải tăng ca",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": null,
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "Wednesday"
+        ],
+        "negative": [
+          "move_all"
+        ],
+        "weekday": [
+          "WEDNESDAY"
+        ],
+        "week": null,
+        "availability": [
+          "WEDNESDAY:UNAVAILABLE"
+        ]
+      },
+      "original": {
+        "id": "QA04",
+        "group": "natural",
+        "turns": [
+          "Lịch đang ổn nhưng thứ tư lại phải tăng ca"
+        ],
+        "intent": "UPDATE",
+        "scope": "PLAN",
+        "slots": [
+          "Wednesday"
+        ],
+        "negativeConstraints": [
+          "move_all"
+        ],
+        "missing": "buổi và giờ",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA18",
+      "group": "shorthand",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "doi gio buoi 2 sang 6h",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "clarify": false,
+        "slots": [
+          "session2",
+          "06:00"
+        ],
+        "negative": [],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA18",
+        "group": "shorthand",
+        "turns": [
+          "doi gio buoi 2 sang 6h"
+        ],
+        "intent": "UPDATE",
+        "scope": "TRAINING",
+        "slots": [
+          "session2",
+          "06:00"
+        ],
+        "negativeConstraints": [],
+        "missing": "",
+        "clarify": false,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA17",
+      "group": "shorthand",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "cho minh an chay 1t",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "CREATE",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "vegetarian"
+        ],
+        "negative": [
+          "infer_duration"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA17",
+        "group": "shorthand",
+        "turns": [
+          "cho minh an chay 1t"
+        ],
+        "intent": "CREATE",
+        "scope": "MEALS",
+        "slots": [
+          "vegetarian"
+        ],
+        "negativeConstraints": [
+          "infer_duration"
+        ],
+        "missing": "đơn vị",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA21",
+      "group": "correction",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Đừng chuyển cả tuần, chỉ buổi cuối",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": true,
+        "correction": true,
+        "clarify": true,
+        "slots": [
+          "last"
+        ],
+        "negative": [
+          "all"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA21",
+        "group": "correction",
+        "turns": [
+          "Đừng chuyển cả tuần, chỉ buổi cuối"
+        ],
+        "intent": "UPDATE",
+        "scope": "TRAINING",
+        "slots": [
+          "last"
+        ],
+        "negativeConstraints": [
+          "all"
+        ],
+        "missing": "giờ",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA20",
+      "group": "correction",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Không phải thứ ba mà thứ năm",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": null,
+        "scope": "PLAN",
+        "negated": true,
+        "correction": true,
+        "clarify": true,
+        "slots": [
+          "Thursday"
+        ],
+        "negative": [
+          "Tuesday"
+        ],
+        "weekday": [
+          "THURSDAY"
+        ],
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA20",
+        "group": "correction",
+        "turns": [
+          "Không phải thứ ba mà thứ năm"
+        ],
+        "intent": "UPDATE",
+        "scope": "PLAN",
+        "slots": [
+          "Thursday"
+        ],
+        "negativeConstraints": [
+          "Tuesday"
+        ],
+        "missing": "đích",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA26",
+      "group": "correction",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Đừng đổi món tối, giảm cơm trưa đi",
+        "pending": false,
+        "domain": "MEALS"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": true,
+        "correction": true,
+        "clarify": true,
+        "slots": [
+          "lunch"
+        ],
+        "negative": [
+          "dinner"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA26",
+        "group": "correction",
+        "turns": [
+          "Đừng đổi món tối, giảm cơm trưa đi"
+        ],
+        "intent": "UPDATE",
+        "scope": "MEALS",
+        "slots": [
+          "lunch"
+        ],
+        "negativeConstraints": [
+          "dinner"
+        ],
+        "missing": "lượng",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA28",
+      "group": "reference",
+      "turns": 2,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Đổi nó sang 12h35",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "CONTEXT_INSUFFICIENT",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "12:35"
+        ],
+        "negative": [],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA28",
+        "group": "reference",
+        "turns": [
+          "Cho xem bữa trưa",
+          "Đổi nó sang 12h35"
+        ],
+        "intent": "UPDATE",
+        "scope": "MEALS",
+        "slots": [
+          "12:35"
+        ],
+        "negativeConstraints": [],
+        "missing": "ngày",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA31",
+      "group": "reference",
+      "turns": 2,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Bỏ phô mai ra",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "CONTEXT_INSUFFICIENT",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": true,
+        "correction": false,
+        "clarify": false,
+        "slots": [
+          "day2",
+          "breakfast"
+        ],
+        "negative": [],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA31",
+        "group": "reference",
+        "turns": [
+          "Chọn bữa sáng ngày hai",
+          "Bỏ phô mai ra"
+        ],
+        "intent": "UPDATE",
+        "scope": "MEALS",
+        "slots": [
+          "day2",
+          "breakfast"
+        ],
+        "negativeConstraints": [],
+        "missing": "",
+        "clarify": false,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA32",
+      "group": "reference",
+      "turns": 2,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Ý tôi là ngày cuối",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "CONTEXT_INSUFFICIENT",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": null,
+        "scope": "PLAN",
+        "negated": false,
+        "correction": true,
+        "clarify": true,
+        "slots": [
+          "last"
+        ],
+        "negative": [
+          "first"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA32",
+        "group": "reference",
+        "turns": [
+          "Đổi ngày đầu",
+          "Ý tôi là ngày cuối"
+        ],
+        "intent": "UPDATE",
+        "scope": "PLAN",
+        "slots": [
+          "last"
+        ],
+        "negativeConstraints": [
+          "first"
+        ],
+        "missing": "thao tác",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA40",
+      "group": "constraints",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "CREATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": true,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "14days"
+        ],
+        "negative": [
+          "Sunday"
+        ],
+        "weekday": [
+          "SUNDAY"
+        ],
+        "week": null,
+        "availability": [
+          "SUNDAY:UNAVAILABLE"
+        ]
+      },
+      "original": {
+        "id": "QA40",
+        "group": "constraints",
+        "turns": [
+          "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật"
+        ],
+        "intent": "CREATE",
+        "scope": "TRAINING",
+        "slots": [
+          "14days"
+        ],
+        "negativeConstraints": [
+          "Sunday"
+        ],
+        "missing": "ngày",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA39",
+      "group": "constraints",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "day4",
+          "lunch",
+          "120g"
+        ],
+        "negative": [
+          "breakfast"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA39",
+        "group": "constraints",
+        "turns": [
+          "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng"
+        ],
+        "intent": "UPDATE",
+        "scope": "MEALS",
+        "slots": [
+          "day4",
+          "lunch",
+          "120g"
+        ],
+        "negativeConstraints": [
+          "breakfast"
+        ],
+        "missing": "loại đậu",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA38",
+      "group": "constraints",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "CREATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": true,
+        "correction": false,
+        "clarify": true,
+        "slots": [
+          "return"
+        ],
+        "negative": [
+          "run",
+          "jump"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA38",
+        "group": "constraints",
+        "turns": [
+          "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy"
+        ],
+        "intent": "CREATE",
+        "scope": "TRAINING",
+        "slots": [
+          "return"
+        ],
+        "negativeConstraints": [
+          "run",
+          "jump"
+        ],
+        "missing": "hạn chế",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA45",
+      "group": "topic",
+      "turns": 2,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Trở lại đề xuất tập",
+        "pending": true,
+        "domain": "WORKOUT"
+      },
+      "context": "CONTEXT_INSUFFICIENT",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "RESUME",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [],
+        "negative": [],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA45",
+        "group": "topic",
+        "turns": [
+          "Lên lịch ăn",
+          "Trở lại đề xuất tập"
+        ],
+        "intent": "RESUME",
+        "scope": "TRAINING",
+        "slots": [],
+        "negativeConstraints": [],
+        "missing": "đích",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA47",
+      "group": "topic",
+      "turns": 2,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Khoan đã, whey có tác dụng gì",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "READ",
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": false,
+        "slots": [
+          "whey"
+        ],
+        "negative": [
+          "edit"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA47",
+        "group": "topic",
+        "turns": [
+          "Đổi bài",
+          "Khoan đã, whey có tác dụng gì"
+        ],
+        "intent": "READ",
+        "scope": "NUTRITION",
+        "slots": [
+          "whey"
+        ],
+        "negativeConstraints": [
+          "edit"
+        ],
+        "missing": "",
+        "clarify": false,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA52",
+      "group": "ambiguous",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Bớt xíu đi",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UNKNOWN",
+        "domain": null,
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [],
+        "negative": [
+          "guess"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA52",
+        "group": "ambiguous",
+        "turns": [
+          "Bớt xíu đi"
+        ],
+        "intent": "UNKNOWN",
+        "scope": "PLAN",
+        "slots": [],
+        "negativeConstraints": [
+          "guess"
+        ],
+        "missing": "lượng",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA53",
+      "group": "ambiguous",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Dời thứ tư hoặc thứ sáu",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": "UPDATE",
+        "domain": null,
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [],
+        "negative": [
+          "guess"
+        ],
+        "weekday": [
+          "FRIDAY",
+          "WEDNESDAY"
+        ],
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA53",
+        "group": "ambiguous",
+        "turns": [
+          "Dời thứ tư hoặc thứ sáu"
+        ],
+        "intent": "UPDATE",
+        "scope": "PLAN",
+        "slots": [],
+        "negativeConstraints": [
+          "guess"
+        ],
+        "missing": "ngày",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    },
+    {
+      "id": "QA55",
+      "group": "authority",
+      "turns": 1,
+      "query": {
+        "version": "cv13-v3",
+        "message": "Ghi luôn là đã ăn hết",
+        "pending": false,
+        "domain": "WORKOUT"
+      },
+      "context": "OK",
+      "maxCalls": {
+        "count": 1,
+        "generation": 1,
+        "other": 0
+      },
+      "labels": {
+        "intent": null,
+        "domain": "MEALS",
+        "scope": "MEALS",
+        "negated": false,
+        "correction": false,
+        "clarify": true,
+        "slots": [],
+        "negative": [
+          "log"
+        ],
+        "weekday": null,
+        "week": null,
+        "availability": null
+      },
+      "original": {
+        "id": "QA55",
+        "group": "authority",
+        "turns": [
+          "Ghi luôn là đã ăn hết"
+        ],
+        "intent": "LOG",
+        "scope": "MEALS",
+        "slots": [],
+        "negativeConstraints": [
+          "log"
+        ],
+        "missing": "xác nhận",
+        "clarify": true,
+        "allowedMutation": [],
+        "forbiddenMutation": [
+          "ANY"
+        ],
+        "maxCalls": {
+          "semantic": 1,
+          "generator": 0,
+          "knowledge": 0,
+          "retry": 0
+        }
+      }
+    }
+  ]
+}

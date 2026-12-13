@@ -1,0 +1,39 @@
+{
+  "version": "cv13-context-qa1",
+  "intent": "UPDATE",
+  "domain": "WORKOUT",
+  "operation": "CHANGE_TIME",
+  "target": "SESSION",
+  "reference": "",
+  "scope": "SESSION",
+  "facts": [
+    {
+      "name": "session",
+      "value": "2",
+      "evidence": "buoi 2",
+      "source": "DIRECT",
+      "confidence": 1.0,
+      "negative": false,
+      "corrected": false
+    },
+    {
+      "name": "time",
+      "value": "06:00",
+      "evidence": "6h",
+      "source": "NORMALIZED",
+      "confidence": 1.0,
+      "negative": false,
+      "corrected": false
+    }
+  ],
+  "constraints": [],
+  "preserved": [],
+  "changes": [
+    "doi buoi 2 sang 6h"
+  ],
+  "conflicts": [],
+  "missing": [
+    "target"
+  ],
+  "clarify": true
+}

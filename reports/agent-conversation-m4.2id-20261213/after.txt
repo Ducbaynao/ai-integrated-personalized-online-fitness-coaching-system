@@ -1,0 +1,13 @@
+ia-run-5c69616f87 chat-qa-f97fe42da96a.jar 18180 18181
+ai ready 36256
+spring ready 37876
+Bạn muốn bắt đầu lịch tập tăng cơ 5 tuần từ ngày nào? START {'days': ['35'], 'frequency': ['3'], 'goal': ['GAIN'], 'location': ['HOME']}
+{'days': 'PARSER', 'frequency': 'MERGED', 'goal': 'MERGED', 'location': 'MERGED', 'window': 'REJECTED'}
+FAKE Ở nhà bạn có dụng cụ tập nào không? {'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'frequency': ['3'], 'goal': ['GAIN'], 'location': ['HOME'], 'start': ['NEXT_WEEK']} EQUIPMENT
+FAKE Mỗi buổi bạn có thể dành bao nhiêu phút? {'count': ['2'], 'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'equipment': ['WEIGHTS'], 'frequency': ['3'], 'goal': ['GAIN'], 'kg': ['5'], 'location': ['HOME'], 'start': ['NEXT_WEEK']} MINUTES
+FAKE Dự kiến tăng cơ trong 5 tuần, từ tuần sau, tập tại nhà 3 buổi/tuần, 45 phút mỗi buổi với đôi tạ 5 kg. {'count': ['2'], 'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'equipment': ['WEIGHTS'], 'frequency': ['3'], 'goal': ['GAIN'], 'kg': ['5'], 'location': ['HOME'], 'minutes': ['45'], 'start': ['NEXT_WEEK']} None
+FAKE Dự kiến tăng cơ trong 5 tuần, từ tuần sau, tập tại nhà 3 buổi/tuần, 45 phút mỗi buổi vào buổi tối với đôi tạ 5 kg. {'count': ['2'], 'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'equipment': ['WEIGHTS'], 'frequency': ['3'], 'goal': ['GAIN'], 'kg': ['5'], 'location': ['HOME'], 'minutes': ['45'], 'start': ['NEXT_WEEK'], 'window': ['EVENING']} None
+FAKE Dự kiến tăng cơ trong 5 tuần, từ tuần sau, tập tại nhà 4 buổi/tuần, 45 phút mỗi buổi vào buổi tối với đôi tạ 5 kg. {'count': ['2'], 'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'equipment': ['WEIGHTS'], 'frequency': ['4'], 'goal': ['GAIN'], 'kg': ['5'], 'location': ['HOME'], 'minutes': ['45'], 'start': ['NEXT_WEEK'], 'window': ['EVENING']} None
+FAKE Dự kiến tăng cơ trong 5 tuần, từ tuần sau, tập tại nhà 4 buổi/tuần, 45 phút mỗi buổi vào buổi tối với đôi tạ 5 kg. Mình sẽ tránh xếp buổi tập vào thứ tư. {'busy': ['WED'], 'count': ['2'], 'date': ['2026-12-14'], 'days': ['35'], 'endDate': ['2027-01-17'], 'equipment': ['WEIGHTS'], 'frequency': ['4'], 'goal': ['GAIN'], 'kg': ['5'], 'location': ['HOME'], 'minutes': ['45'], 'start': ['NEXT_WEEK'], 'window': ['EVENING']} None
+REPLAY PASS d47e783d355b1ab43a48791401939e66 d47e783d355b1ab43a48791401939e66
+QA stopped

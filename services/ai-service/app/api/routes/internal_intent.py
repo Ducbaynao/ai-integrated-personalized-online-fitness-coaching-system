@@ -3,8 +3,6 @@
 import asyncio
 import json
 import sqlite3
-from contextlib import closing
-from pathlib import Path
 from typing import Annotated, Literal, Protocol
 
 import httpx
@@ -12,6 +10,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import settings
+from app.core.model_profiles import ENDPOINT, LIMITS
+from app.core.qa_budget import reserve, settle, unique
 from app.core.security import verify_internal_service_key
 
 router = APIRouter(
@@ -79,53 +79,6 @@ async def classify(
     return await provider.classify(request)
 
 
-ENDPOINT = "https://api.openai.com/v1/chat/completions"
-INPUT_LIMIT = 8192
-OUTPUT_LIMIT = 256
-
-
-def unique(pairs: list) -> dict:
-    obj = dict(pairs)
-    if len(obj) != len(pairs):
-        raise ValueError("duplicate field")
-    return obj
-
-
-def reserve(payload: bytes) -> None:
-    cfg = settings
-    rates = (cfg.semantic_qa_input_micros_per_million, cfg.semantic_qa_output_micros_per_million)
-    if not (
-        cfg.semantic_qa_approved
-        and cfg.environment == "qa"
-        and cfg.semantic_classifier_provider == "openai"
-        and cfg.openai_model == cfg.semantic_qa_model == "gpt-4o-mini-2024-07-18"
-        and cfg.openai_api_url == ENDPOINT
-        and not cfg.openai_store
-        and cfg.openai_api_key.get_secret_value().strip()
-        and cfg.internal_service_key.strip()
-        and cfg.internal_service_key != "dev-ai-internal-key-change-me"
-        and cfg.openai_max_completion_tokens >= OUTPUT_LIMIT
-        and min(rates) > 0
-        and len(payload) <= INPUT_LIMIT - 1024
-        and Path(cfg.semantic_qa_ledger).is_absolute()
-    ):
-        raise ValueError("not approved")
-    cost = (INPUT_LIMIT * rates[0] + OUTPUT_LIMIT * rates[1] + 999999) // 1000000
-    # Prepay the worst case. A crashed worker leaves the run locked.
-    with closing(sqlite3.connect(cfg.semantic_qa_ledger, timeout=0)) as db:
-        db.execute("BEGIN IMMEDIATE")
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, calls INTEGER, spent INTEGER, locked INTEGER)"
-        )
-        db.execute("INSERT OR IGNORE INTO quota VALUES (1,0,0,0)")
-        if not db.execute(
-            "UPDATE quota SET calls=calls+1,spent=spent+?,locked=1 WHERE id=1 AND locked=0 AND calls<? AND spent+?<=?",
-            (cost, cfg.semantic_qa_requests, cost, cfg.semantic_qa_budget_micros),
-        ).rowcount:
-            raise ValueError("quota")
-        db.commit()
-
-
 class OpenAIIntentProvider:
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None):
         self.transport = transport
@@ -141,7 +94,7 @@ class OpenAIIntentProvider:
             {
                 "model": settings.openai_model,
                 "store": False,
-                "max_completion_tokens": OUTPUT_LIMIT,
+                "max_completion_tokens": LIMITS["read"][1],
                 "messages": [
                     {
                         "role": "system",
@@ -162,7 +115,12 @@ class OpenAIIntentProvider:
                 async with httpx.AsyncClient(
                     transport=self.transport, trust_env=False, timeout=timeout
                 ) as client:
-                    reserve(payload)
+                    if (
+                        settings.semantic_classifier_provider != "openai"
+                        or settings.openai_max_completion_tokens < LIMITS["read"][1]
+                    ):
+                        raise ValueError("not approved")
+                    ticket = reserve("read", ENDPOINT, json.loads(payload))
                     headers = {
                         "Authorization": "Bearer " + settings.openai_api_key.get_secret_value(),
                         "Content-Type": "application/json",
@@ -179,8 +137,8 @@ class OpenAIIntentProvider:
                 result = json.loads(raw, object_pairs_hook=unique)
                 usage = result["usage"]
                 for key, limit in (
-                    ("prompt_tokens", INPUT_LIMIT),
-                    ("completion_tokens", OUTPUT_LIMIT),
+                    ("prompt_tokens", LIMITS["read"][0]),
+                    ("completion_tokens", LIMITS["read"][1]),
                 ):
                     if type(usage[key]) is not int or not 0 < usage[key] <= limit:
                         raise ValueError("usage")
@@ -206,9 +164,7 @@ class OpenAIIntentProvider:
                     or data.requiresClarification
                 ):
                     raise ValueError("ambiguous")
-                with closing(sqlite3.connect(settings.semantic_qa_ledger, timeout=0)) as db:
-                    db.execute("UPDATE quota SET locked=0 WHERE id=1")
-                    db.commit()
+                settle(ticket, result)
                 return data
         except (
             TimeoutError,

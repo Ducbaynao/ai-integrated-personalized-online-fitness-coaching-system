@@ -22,6 +22,7 @@ from app.agent.schemas import (
     format_chunk_citation_key,
 )
 from app.agent.tools import READ_TOOLS, TOOL_OPENAI_DEFINITIONS
+from app.core import qa_budget
 from app.core.config import settings
 from app.services.exercise_image_vision import is_valid_exercise_label
 
@@ -618,7 +619,7 @@ class OpenAiAgentModelAdapter:
                         usage_sink["retry_count"] += 1
                     usage_sink["provider_attempts"] += 1
                 try:
-                    resp = await client.post(settings.openai_api_url, headers=headers, content=payload_bytes)
+                    resp = await qa_budget.apost("blocked",client,settings.openai_api_url, headers=headers, content=payload_bytes)
                     resp.raise_for_status()
                     data = resp.json()
                     break

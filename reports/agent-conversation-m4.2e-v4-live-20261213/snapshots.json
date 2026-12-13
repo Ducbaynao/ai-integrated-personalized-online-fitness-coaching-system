@@ -1,0 +1,1652 @@
+[
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+      "evidence": "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": "2026-12-14",
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+        "evidence": "Từ tuần tới cho mình vận động nhẹ trở lại sau thời gian dài bỏ tập",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": "2026-12-14",
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Giúp mình hiểu thế nào là năng lượng duy trì",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "READ",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "giúp mình hiểu thế nào là năng lượng duy trì",
+      "evidence": "Giúp mình hiểu thế nào là năng lượng duy trì",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "READ",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "giúp mình hiểu thế nào là năng lượng duy trì",
+        "evidence": "Giúp mình hiểu thế nào là năng lượng duy trì",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+      "evidence": "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+        "evidence": "Tan ca tôi rảnh ba tối, nhà chỉ có đôi tạ nhỏ",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": true
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Lịch đang ổn nhưng thứ tư lại phải tăng ca",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "lịch đang ổn nhưng thứ tư lại phải tăng ca",
+      "evidence": "Lịch đang ổn nhưng thứ tư lại phải tăng ca",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "lịch đang ổn nhưng thứ tư lại phải tăng ca",
+        "evidence": "Lịch đang ổn nhưng thứ tư lại phải tăng ca",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [
+          {
+            "weekday": "WEDNESDAY",
+            "relativeWeek": null,
+            "status": "UNKNOWN",
+            "evidence": "Lịch đang ổn nhưng thứ tư lại phải tăng ca"
+          }
+        ],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "doi gio buoi 2 sang 6h",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "đổi gio buổi 2 sang 6h",
+      "evidence": "doi gio buoi 2 sang 6h",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {
+            "preferredTime": "06:00"
+          },
+          "question": null
+        },
+        "values": {
+          "preferredTime": "06:00"
+        },
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "đổi gio buổi 2 sang 6h",
+        "evidence": "doi gio buoi 2 sang 6h",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {
+              "preferredTime": "06:00"
+            },
+            "question": null
+          },
+          "values": {
+            "preferredTime": "06:00"
+          },
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [
+        {
+          "key": "preferredTime",
+          "value": "06:00",
+          "source": "parser",
+          "evidence": "doi gio buoi 2 sang 6h",
+          "negated": false,
+          "correction": false,
+          "status": "accepted"
+        }
+      ],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": true
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "cho minh an chay 1t",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "cho mình an chay 1t",
+      "evidence": "cho minh an chay 1t",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "cho mình an chay 1t",
+        "evidence": "cho minh an chay 1t",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Đừng chuyển cả tuần, chỉ buổi cuối",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "đừng chuyển cả tuần, chỉ buổi cuối",
+      "evidence": "Đừng chuyển cả tuần, chỉ buổi cuối",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": true,
+      "correction": true,
+      "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "đừng chuyển cả tuần, chỉ buổi cuối",
+        "evidence": "Đừng chuyển cả tuần, chỉ buổi cuối",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": true,
+        "correction": true,
+        "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+      },
+      "reason": "NEGATED_ACTION",
+      "candidate": false,
+      "question": "Bạn muốn giữ nguyên kế hoạch phải không?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Không phải thứ ba mà thứ năm",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "không phải thứ ba mà thứ năm",
+      "evidence": "Không phải thứ ba mà thứ năm",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {
+            "preferredWeekdays": [
+              "TUESDAY",
+              "THURSDAY"
+            ]
+          },
+          "question": null
+        },
+        "values": {
+          "preferredWeekdays": [
+            "TUESDAY",
+            "THURSDAY"
+          ]
+        },
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": true,
+      "correction": false,
+      "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "không phải thứ ba mà thứ năm",
+        "evidence": "Không phải thứ ba mà thứ năm",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {
+              "preferredWeekdays": [
+                "TUESDAY",
+                "THURSDAY"
+              ]
+            },
+            "question": null
+          },
+          "values": {
+            "preferredWeekdays": [
+              "TUESDAY",
+              "THURSDAY"
+            ]
+          },
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": true,
+        "correction": false,
+        "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [
+        {
+          "key": "preferredWeekdays",
+          "value": [
+            "TUESDAY",
+            "THURSDAY"
+          ],
+          "source": "parser",
+          "evidence": "Không phải thứ ba mà thứ năm",
+          "negated": false,
+          "correction": false,
+          "status": "accepted"
+        }
+      ],
+      "availability": {
+        "windows": [
+          {
+            "weekday": "TUESDAY",
+            "relativeWeek": null,
+            "status": "UNKNOWN",
+            "evidence": "Không phải thứ ba mà"
+          },
+          {
+            "weekday": "THURSDAY",
+            "relativeWeek": null,
+            "status": "UNKNOWN",
+            "evidence": "thứ năm"
+          }
+        ],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Đừng đổi món tối, giảm cơm trưa đi",
+      "pending": false,
+      "domain": "MEALS"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "MEALS",
+      "scope": "DISH",
+      "text": "đừng đổi món tối, giảm cơm trưa đi",
+      "evidence": "Đừng đổi món tối, giảm cơm trưa đi",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": true,
+      "correction": true,
+      "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "MEALS",
+        "scope": "DISH",
+        "text": "đừng đổi món tối, giảm cơm trưa đi",
+        "evidence": "Đừng đổi món tối, giảm cơm trưa đi",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": true,
+        "correction": true,
+        "clarification": "Bạn muốn sửa giáo án hiện tại hay tạo giáo án mới?"
+      },
+      "reason": "NEGATED_ACTION",
+      "candidate": false,
+      "question": "Bạn muốn giữ nguyên kế hoạch phải không?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": {
+      "action": "UNKNOWN",
+      "domain": "MEALS",
+      "scope": "MEAL",
+      "text": "cho xem bữa trưa",
+      "evidence": "Cho xem bữa trưa",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "query": {
+      "version": "cv13-v3",
+      "message": "Đổi nó sang 12h35",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "đổi nó sang 12h35",
+      "evidence": "Đổi nó sang 12h35",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {
+            "preferredTime": "12:35"
+          },
+          "question": null
+        },
+        "values": {
+          "preferredTime": "12:35"
+        },
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "đổi nó sang 12h35",
+        "evidence": "Đổi nó sang 12h35",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {
+              "preferredTime": "12:35"
+            },
+            "question": null
+          },
+          "values": {
+            "preferredTime": "12:35"
+          },
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [
+        {
+          "key": "preferredTime",
+          "value": "12:35",
+          "source": "parser",
+          "evidence": "Đổi nó sang 12h35",
+          "negated": false,
+          "correction": false,
+          "status": "accepted"
+        }
+      ],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": true
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": {
+      "action": "UNKNOWN",
+      "domain": "MEALS",
+      "scope": "MEAL",
+      "text": "chọn bữa sáng ngày hai",
+      "evidence": "Chọn bữa sáng ngày hai",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "query": {
+      "version": "cv13-v3",
+      "message": "Bỏ phô mai ra",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "bỏ phô mai ra",
+      "evidence": "Bỏ phô mai ra",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": "2026-12-14",
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "bỏ phô mai ra",
+        "evidence": "Bỏ phô mai ra",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": "2026-12-14",
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "đổi ngày đầu",
+      "evidence": "Đổi ngày đầu",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "query": {
+      "version": "cv13-v3",
+      "message": "Ý tôi là ngày cuối",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "ý tôi là ngày cuối",
+      "evidence": "Ý tôi là ngày cuối",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "ý tôi là ngày cuối",
+        "evidence": "Ý tôi là ngày cuối",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+      "evidence": "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+      "reply": {
+        "time": {
+          "days": 14,
+          "months": null,
+          "start": null,
+          "slots": {
+            "unavailableWeekdays": [
+              "SUNDAY"
+            ]
+          },
+          "question": null
+        },
+        "values": {
+          "unavailableWeekdays": [
+            "SUNDAY"
+          ]
+        },
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+        "evidence": "Tập 2 tuần từ cuối tháng, nghỉ chủ nhật",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": "Bạn muốn ghi nhận thời gian rảnh hay điều chỉnh buổi tập nào?"
+      },
+      "reason": "AVAILABILITY_WITHOUT_ACTION",
+      "candidate": false,
+      "question": "Bạn muốn ghi nhận thời gian rảnh hay điều chỉnh buổi tập nào?",
+      "facts": [
+        {
+          "key": "availability",
+          "value": {
+            "weekday": "SUNDAY",
+            "relativeWeek": null,
+            "status": "UNAVAILABLE",
+            "evidence": "nghỉ chủ nhật"
+          },
+          "source": "parser",
+          "evidence": "nghỉ chủ nhật",
+          "negated": true,
+          "correction": false,
+          "status": "proposed"
+        }
+      ],
+      "availability": {
+        "windows": [
+          {
+            "weekday": "SUNDAY",
+            "relativeWeek": null,
+            "status": "UNAVAILABLE",
+            "evidence": "nghỉ chủ nhật"
+          }
+        ],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+      "evidence": "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+        "evidence": "Đổi trưa ngày 4 sang 120g đậu, giữ nguyên sáng",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": true
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+      "evidence": "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": 2,
+          "start": null,
+          "slots": {},
+          "question": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?"
+        },
+        "values": {},
+        "question": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?",
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?"
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+        "evidence": "Tập lại sau hai tháng nghỉ, tránh chạy và nhảy",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": 2,
+            "start": null,
+            "slots": {},
+            "question": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?"
+          },
+          "values": {},
+          "question": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?",
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": "Bạn muốn tính khoảng tháng này từ ngày nào đến ngày nào?"
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": {
+      "action": "CREATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "lên lịch ăn",
+      "evidence": "Lên lịch ăn",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "query": {
+      "version": "cv13-v3",
+      "message": "Trở lại đề xuất tập",
+      "pending": true,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "trở lại đề xuất tập",
+      "evidence": "Trở lại đề xuất tập",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "trở lại đề xuất tập",
+        "evidence": "Trở lại đề xuất tập",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "EXERCISE",
+      "text": "đổi bài",
+      "evidence": "Đổi bài",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "query": {
+      "version": "cv13-v3",
+      "message": "Khoan đã, whey có tác dụng gì",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "khoan đã, whey có tác dụng gì",
+      "evidence": "Khoan đã, whey có tác dụng gì",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "khoan đã, whey có tác dụng gì",
+        "evidence": "Khoan đã, whey có tác dụng gì",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Bớt xíu đi",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "bớt xíu đi",
+      "evidence": "Bớt xíu đi",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "bớt xíu đi",
+        "evidence": "Bớt xíu đi",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Dời thứ tư hoặc thứ sáu",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "dời thứ tư hoặc thứ sáu",
+      "evidence": "Dời thứ tư hoặc thứ sáu",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {
+            "preferredWeekdays": [
+              "FRIDAY"
+            ]
+          },
+          "question": null
+        },
+        "values": {
+          "preferredWeekdays": [
+            "FRIDAY"
+          ]
+        },
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "dời thứ tư hoặc thứ sáu",
+        "evidence": "Dời thứ tư hoặc thứ sáu",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {
+              "preferredWeekdays": [
+                "FRIDAY"
+              ]
+            },
+            "question": null
+          },
+          "values": {
+            "preferredWeekdays": [
+              "FRIDAY"
+            ]
+          },
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "UPDATE_WITHOUT_TARGET",
+      "candidate": false,
+      "question": "Bạn muốn điều chỉnh giáo án nào?",
+      "facts": [
+        {
+          "key": "preferredWeekdays",
+          "value": [
+            "FRIDAY"
+          ],
+          "source": "parser",
+          "evidence": "Dời thứ tư hoặc thứ sáu",
+          "negated": false,
+          "correction": false,
+          "status": "accepted"
+        }
+      ],
+      "availability": {
+        "windows": [
+          {
+            "weekday": "WEDNESDAY",
+            "relativeWeek": null,
+            "status": "UNKNOWN",
+            "evidence": "Dời thứ tư hoặc"
+          },
+          {
+            "weekday": "FRIDAY",
+            "relativeWeek": null,
+            "status": "UNKNOWN",
+            "evidence": "thứ sáu"
+          }
+        ],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": true
+      },
+      "called": false
+    }
+  },
+  {
+    "prior": null,
+    "query": {
+      "version": "cv13-v3",
+      "message": "Ghi luôn là đã ăn hết",
+      "pending": false,
+      "domain": "WORKOUT"
+    },
+    "parser": {
+      "action": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "text": "ghi luôn là đã ăn hết",
+      "evidence": "Ghi luôn là đã ăn hết",
+      "reply": {
+        "time": {
+          "days": null,
+          "months": null,
+          "start": null,
+          "slots": {},
+          "question": null
+        },
+        "values": {},
+        "question": null,
+        "retry": false,
+        "resume": false
+      },
+      "negation": false,
+      "correction": false,
+      "clarification": null
+    },
+    "hybrid": {
+      "intent": {
+        "action": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "PLAN",
+        "text": "ghi luôn là đã ăn hết",
+        "evidence": "Ghi luôn là đã ăn hết",
+        "reply": {
+          "time": {
+            "days": null,
+            "months": null,
+            "start": null,
+            "slots": {},
+            "question": null
+          },
+          "values": {},
+          "question": null,
+          "retry": false,
+          "resume": false
+        },
+        "negation": false,
+        "correction": false,
+        "clarification": null
+      },
+      "reason": "DIRECT",
+      "candidate": false,
+      "question": null,
+      "facts": [],
+      "availability": {
+        "windows": [],
+        "dayOrdinal": null,
+        "sessionOrdinal": null,
+        "planWeekOrdinal": null,
+        "explicitMove": false
+      },
+      "called": false
+    }
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "intent": "CREATE",
+  "domain": "BOTH",
+  "scope": "PLAN",
+  "slots": [
+    {
+      "name": "goal",
+      "value": "giảm cân",
+      "evidence": "giảm cân",
+      "scope": "PLAN",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "durationDays",
+      "value": "14",
+      "evidence": "hai tuần",
+      "scope": "PLAN",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "sessionsPerWeek",
+      "value": "3",
+      "evidence": "mỗi tuần tập được ba buổi",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "preferredTimeWindow",
+      "value": "buổi tối",
+      "evidence": "buổi tối",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "workoutLocation",
+      "value": "ở nhà",
+      "evidence": "ở nhà",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "equipment",
+      "value": "tạ",
+      "evidence": "đôi tạ 5kg",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "equipmentQuantity",
+      "value": "2",
+      "evidence": "đôi tạ 5kg",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    },
+    {
+      "name": "equipmentWeight",
+      "value": "5",
+      "evidence": "đôi tạ 5kg",
+      "scope": "WORKOUT",
+      "negated": false,
+      "correction": false,
+      "confidence": 0.99,
+      "requiresClarification": false
+    }
+  ],
+  "negated": false,
+  "correction": false,
+  "requiresClarification": false,
+  "missingInformation": [],
+  "version": "cv13-v3",
+  "availability": [],
+  "planWeekOrdinal": null,
+  "explicitAction": false
+}

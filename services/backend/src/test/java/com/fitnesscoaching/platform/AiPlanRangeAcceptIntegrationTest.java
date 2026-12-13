@@ -1,6 +1,7 @@
 package com.fitnesscoaching.platform;
 
 import com.fitnesscoaching.platform.common.exception.AiWorkflowException;
+import com.fitnesscoaching.platform.modules.ai.application.service.InteractiveHost;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandModels.ClarifyWorkflowDraftRequest;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandModels.DecisionAction;
@@ -48,7 +49,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
+@ActiveProfiles(resolver=AiPlanRangeAcceptIntegrationTest.Profiles.class)
 @TestPropertySource(properties = {
         "ai.agent.enabled=true",
         "ai.service.mode=simulated",
@@ -61,7 +62,274 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "app.scheduling.enabled=false"
 })
 @org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.OrderAnnotation.class)
+@org.springframework.context.annotation.Import({AiPlanRangeAcceptIntegrationTest.ContextTestConfiguration.class,AiPlanRangeAcceptIntegrationTest.PreviewConfig.class})
 class AiPlanRangeAcceptIntegrationTest {
+    @org.springframework.boot.test.context.TestConfiguration
+    @org.springframework.context.annotation.Profile("test & !prod & !production")
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="qa.preview.test",havingValue="true")
+    static class PreviewConfig {
+        @org.springframework.context.annotation.Bean
+        InteractiveHost previewHost(JdbcTemplate db){return new InteractiveHost(db);}
+    }
+
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.restart.test",matches="true")
+    void restartPreview(@Autowired InteractiveHost host)throws Exception{
+        int parent=port;
+        var api=newApi("process");
+        host.enable(api.actor);
+        UUID id;
+        long pid;
+        try{
+            try(var app=new PreviewProcess(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword())){
+                port=app.port;
+                pid=app.pid();
+                api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+                id=UUID.fromString(api.chat);
+                previewMessage(api.turn("Tạo giáo án giảm cân trong 2 tuần","initial"));
+                previewMessage(api.turn("Bắt đầu từ tuần sau","start"));
+                previewMessage(api.turn("4 buổi","frequency"));
+                assertThat(jdbcTemplate.queryForObject("select step from h_preview_state where chat=?",Integer.class,id)).isEqualTo(3);
+            }
+            try(var app=new PreviewProcess(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword())){
+                port=app.port;
+                assertThat(app.pid()).isNotEqualTo(pid);
+                previewMessage(api.turn("4 buổi","frequency"));
+                assertThat(jdbcTemplate.queryForObject("select step from h_preview_state where chat=?",Integer.class,id)).isEqualTo(3);
+                previewMessage(api.turn("Ở nhà","home"));
+                assertThat(jdbcTemplate.queryForObject("select fields from h_preview_state where chat=? and step=4",String.class,id))
+                  .contains("HOME","LOSS","14","NEXT_WEEK","frequency","date");
+                System.out.println("H_RESTART two JVMs 3 -> replay 3 -> 4");
+            }
+        }finally{port=parent;}
+    }
+
+    private void seedStudentAndTrainer(UUID studentId, UUID trainerId, boolean grantAuthority) {
+        jdbcTemplate.update("""
+                INSERT INTO fitness.users (id, email, password_hash, display_name, status, preferred_locale, timezone, created_at, updated_at)
+                VALUES (?, ?, 'hash', 'Student E2E', 'ACTIVE', 'vi-VN', 'Asia/Ho_Chi_Minh', now(), now())
+                ON CONFLICT (id) DO UPDATE SET status = 'ACTIVE'
+                """, studentId, studentId + "@fit.local");
+        jdbcTemplate.update("INSERT INTO fitness.student_profiles (user_id, created_at, updated_at) VALUES (?, clock_timestamp(), clock_timestamp()) ON CONFLICT (user_id) DO NOTHING", studentId);
+        jdbcTemplate.update("INSERT INTO fitness.user_roles (user_id, role_id, assigned_by, assigned_at) SELECT ?, id, ?, clock_timestamp() FROM fitness.roles WHERE code = 'STUDENT' ON CONFLICT (user_id, role_id) DO UPDATE SET revoked_at = NULL", studentId, studentId);
+
+        if (trainerId != null) {
+            jdbcTemplate.update("""
+                    INSERT INTO fitness.users (id, email, password_hash, display_name, status, preferred_locale, timezone, created_at, updated_at)
+                    VALUES (?, ?, 'hash', 'Trainer E2E', 'ACTIVE', 'vi-VN', 'Asia/Ho_Chi_Minh', now(), now())
+                    ON CONFLICT (id) DO UPDATE SET status = 'ACTIVE'
+                    """, trainerId, trainerId + "@fit.local");
+            jdbcTemplate.update("""
+                    INSERT INTO fitness.trainer_profiles (user_id, verification_status, is_accepting_students, created_at, updated_at)
+                    VALUES (?, 'VERIFIED', true, clock_timestamp(), clock_timestamp())
+                    ON CONFLICT (user_id) DO UPDATE SET verification_status = 'VERIFIED', is_accepting_students = true
+                    """, trainerId);
+            jdbcTemplate.update("INSERT INTO fitness.user_roles (user_id, role_id, assigned_by, assigned_at) SELECT ?, id, ?, clock_timestamp() FROM fitness.roles WHERE code = 'TRAINER' ON CONFLICT (user_id, role_id) DO UPDATE SET revoked_at = NULL", trainerId, trainerId);
+
+            if (grantAuthority) {
+                UUID relId = UUID.randomUUID();
+                jdbcTemplate.update("""
+                        INSERT INTO fitness.coaching_relationships
+                        (id, student_id, trainer_id, status, requested_by, requested_at, accepted_at, started_at)
+                        VALUES (?, ?, ?, 'ACTIVE', ?, clock_timestamp() - interval '2 days', clock_timestamp() - interval '2 days', clock_timestamp() - interval '2 days')
+                        """, relId, studentId, trainerId, studentId);
+                jdbcTemplate.update("""
+                        INSERT INTO fitness.coaching_periods
+                        (id, student_id, mode, coaching_relationship_id, trainer_id, started_at, created_by)
+                        VALUES (?, ?, 'HUMAN_COACH', ?, ?, clock_timestamp() - interval '2 days', ?)
+                        """, UUID.randomUUID(), studentId, relId, trainerId, trainerId);
+                jdbcTemplate.update("""
+                        INSERT INTO fitness.data_sharing_permissions
+                        (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
+                        VALUES (?, ?, ?, ?, 'WORKOUT_PLAN', 'ALLOW', 'MANAGE'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
+                        """, UUID.randomUUID(), relId, studentId, trainerId, studentId);
+                jdbcTemplate.update("""
+                        INSERT INTO fitness.data_sharing_permissions
+                        (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
+                        VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
+                        """, UUID.randomUUID(), relId, studentId, trainerId, studentId);
+            }
+        }
+    }
+
+
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.preview.test",matches="true")
+    void previewPermissions(@Autowired InteractiveHost host,
+        @Autowired com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingSharingUseCase sharing) throws Exception{
+        host.start(0);
+        for(String event:List.of("pending","period","trainer")){
+            UUID student=UUID.randomUUID(),trainer=UUID.randomUUID();
+            boolean coaching=event.equals("trainer");
+            seedStudentAndTrainer(student,coaching?trainer:null,coaching);
+            var api=new Api(coaching?trainer:student,"guard");
+            api.trainer=coaching;
+            api.chat=api.post("ai/conversations",Map.of("actorRole",coaching?"TRAINER":"STUDENT","subjectId",student,"title","QA")).path("conversationId").asString();
+            var chat=UUID.fromString(api.chat);
+            if(event.equals("pending"))api.turn("Tạo giáo án giảm cân 14 ngày bắt đầu cuối tuần này","setup");
+            host.enable(student);
+            if(coaching)host.enable(trainer);
+            host.gate("arm");
+            var task=java.util.concurrent.CompletableFuture.supplyAsync(()->api.turn("Đổi giờ buổi 3 sang 8h","held"));
+            String fingerprint;
+            try{
+                host.gate("entered");
+                if(event.equals("pending"))assertThat(jdbcTemplate.update("update fitness.ai_conversation_contexts set created_at=created_at-interval '2 days' where conversation_id=? and context_type='PLAN_SOURCE'",chat)).isOne();
+                if(event.equals("period"))jdbcTemplate.update("insert into fitness.coaching_periods(id,student_id,mode,started_at,created_by) values(?,?,'SELF_DIRECTED',now()-interval '1 minute',?)",UUID.randomUUID(),student,student);
+                if(coaching){
+                    UUID rel=jdbcTemplate.queryForObject("select id from fitness.coaching_relationships where student_id=?",UUID.class,student);
+                    for(var grant:jdbcTemplate.queryForList("select id,version from fitness.data_sharing_permissions where relationship_id=?",rel))
+                        sharing.revoke(student,rel,(UUID)grant.get("id"),((Number)grant.get("version")).longValue(),"QA revoke",UUID.randomUUID());
+                    jdbcTemplate.update("update fitness.coaching_relationships set status='ENDED',ended_at=clock_timestamp(),version=version+1 where id=?",rel);
+                }
+                fingerprint=businessFingerprint();
+            }finally{host.gate("release");}
+            var response=task.get(10,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(response.toString()).doesNotContain("08:00");
+            assertThat(jdbcTemplate.queryForObject("select count(*) from h_preview_state where chat=?",Integer.class,chat)).isZero();
+            assertThat(businessFingerprint()).isEqualTo(fingerprint);
+            System.out.println("H_RACE "+event);
+        }
+    }
+    private static String previewMessage(JsonNode result){
+        String value=result.path("assistantMessage").asString("");
+        assertThat(value).isNotBlank().hasSizeLessThan(180).doesNotContain("WF_","ChatGiHiHi","DD/MM","đã lưu","đã áp dụng","{");
+        return value;
+    }
+
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.preview.test",matches="true")
+    void previewApi(@Autowired InteractiveHost host) throws Exception {
+        var api=newApi("preview");
+        menuFixture(null,null,true);
+        api.create(prompt(14));
+        api.generate();
+        assertThat(api.view().path("status").asString()).isEqualTo("DRAFT_READY");
+        var second=new Api(api.actor,"alternate");
+        second.chat=second.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+        second.draft=second.turn(prompt(7),"alternate-first").path("workflowDraftSummary").path("draftId").asString();
+        UUID.fromString(second.draft);
+        var context=new Api(api.actor,"retention");
+        context.chat=context.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+        host.enable(api.actor);
+        host.start(0);
+        var before=businessFingerprint();
+        var messages=new ArrayList<String>();
+        var question=api.turn("Đổi giờ buổi 2 sang 6h.","edit");
+        messages.add(previewMessage(question));
+        assertThat(messages.getLast()).contains("giáo án nào");
+        int used=host.requests.get();
+        assertThat(previewMessage(api.turn("Đổi giờ buổi 2 sang 6h.","edit"))).isEqualTo(messages.getLast());
+        assertThat(host.requests.get()).isEqualTo(used);
+        messages.add(previewMessage(api.turn("Giáo án vừa tạo.","select")));
+        assertThat(messages.getLast()).contains("buổi 2","06:00");
+        host.start(0);
+        messages.add(previewMessage(api.turn("À 6h30.","correct")));
+        assertThat(messages.getLast()).contains("buổi 2","06:30");
+        messages.add(previewMessage(api.turn("Chỉ đổi buổi đầu tiên sang 19h","x8")));
+        assertThat(messages.getLast()).contains("buổi 1","19:00");
+        for(String text:List.of("Tạo giáo án giảm cân trong 2 tuần.","Bắt đầu từ tuần sau.","Tập 4 buổi mỗi tuần.","Whey là gì?","Quay lại giáo án vừa rồi.","Tôi tập ở nhà.")){
+            messages.add(previewMessage(context.turn(text,UUID.randomUUID().toString())));
+            if(text.contains("Whey"))assertThat(messages.getLast()).contains("đạm");
+            if(text.startsWith("Quay"))assertThat(messages.getLast()).doesNotContain("bắt đầu");
+        }
+        var state=jdbcTemplate.queryForObject("select fields from h_preview_state where chat=?",String.class,UUID.fromString(context.chat));
+        assertThat(state).contains("14","LOSS","NEXT_WEEK","date","frequency","4","HOME");
+        messages.add(previewMessage(context.turn("Hủy","cancel-preview")));
+        assertThat(messages.getLast()).contains("dừng");
+        assertThat(businessFingerprint()).isEqualTo(before);
+        messages.add(previewMessage(context.turn("Chuyển buổi tập thứ tư sang thứ năm, giữ nguyên giờ.","move-preview")));
+        assertThat(messages.getLast()).contains("thứ tư","thứ năm","giữ nguyên giờ");
+        messages.add(previewMessage(context.turn("Đổi buổi tập thứ hai sang 18h, bỏ bài squat và đổi bữa tối sang cá hồi, các ngày khác giữ nguyên.","mixed-preview")));
+        assertThat(messages.getLast()).contains("phần nào");
+        assertThat(jdbcTemplate.queryForObject("select proposal from h_preview_state where chat=?",String.class,UUID.fromString(context.chat)))
+                .contains("18:00","squat","cá hồi","otherDays");
+        assertThat(businessFingerprint()).isEqualTo(before);
+        var firstId=UUID.fromString(api.draft);
+        var secondId=UUID.fromString(second.draft);
+        var chat=UUID.fromString(api.chat);
+        jdbcTemplate.update("update fitness.ai_workflow_drafts set conversation_id=? where id=?",chat,secondId);
+        before=businessFingerprint();
+        messages.add(previewMessage(api.turn("Đổi buổi 2 sang 7h","x10")));
+        assertThat(messages.getLast()).contains("thay đổi");
+        assertThat(previewMessage(api.turn("Đổi buổi 2 sang 7h","x10b"))).contains("giáo án nào");
+        assertThat(businessFingerprint()).isEqualTo(before);
+        java.nio.file.Files.write(java.nio.file.Path.of("target/h-messages.txt"),messages);
+        for(String event:List.of("revision","removed","replacement","selection","topic","next","cancel","deadline","erase")){
+            host.gate("arm");
+            int discarded=host.rejected.get();
+            var task=java.util.concurrent.CompletableFuture.supplyAsync(()->api.turn("Đổi giờ buổi 3 sang 8h","slow-"+event));
+            try {
+                host.gate("entered");
+                switch(event){
+                    case "revision"->{
+                        int snapshot=host.requests.get();
+                        api.turn("Đổi giờ buổi 3 sang 8h","slow-revision");
+                        assertThat(host.requests.get()).isEqualTo(snapshot);
+                        jdbcTemplate.update("update fitness.ai_workflow_drafts set current_revision=current_revision+1 where id=?",firstId);
+                    }
+                    case "erase"->{
+                        UUID erasure=UUID.randomUUID();
+                        jdbcTemplate.update("insert into fitness.account_erasure_requests(id,user_id,command_key,status_key_hash,target_at) values(?,?,?,md5(random()::text)||md5(random()::text),now()+interval '24 hours')",erasure,api.actor,UUID.randomUUID());
+                        assertThat(jdbcTemplate.update("update fitness.ai_workflow_drafts set erased_at=now(),erasure_request_id=?,creation_operation_key=null,expires_at=null where id=?",erasure,secondId)).isOne();
+                    }
+                    case "removed"->jdbcTemplate.update("update fitness.ai_workflow_drafts set conversation_id=? where id=?",UUID.fromString(second.chat),secondId);
+                    case "replacement"->jdbcTemplate.update("update fitness.ai_workflow_drafts set conversation_id=case when id=? then ? else ? end where id in (?,?)",firstId,UUID.fromString(second.chat),chat,firstId,secondId);
+                    case "selection"->jdbcTemplate.update("update h_preview_state set selected=?,step=step+1 where chat=?",secondId,chat);
+                    case "topic"->context.turn("Hủy yêu cầu","other-chat");
+                    case "next"->api.turn("18h","newer");
+                    case "cancel"->api.turn("Hủy yêu cầu","cancel-newer");
+                    case "deadline"->task.get(6,java.util.concurrent.TimeUnit.SECONDS);
+                }
+                before=businessFingerprint();
+            }finally{host.gate("release");}
+            var result=task.get(8,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(result.toString()).doesNotContain("08:00");
+            assertThat(host.rejected.get()).isGreaterThan(discarded);
+            assertThat(businessFingerprint()).isEqualTo(before);
+            System.out.println("H_RACE "+event);
+        }
+    }
+
+    @org.springframework.boot.test.context.TestConfiguration
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="qa.context.test",havingValue="true")
+    static class ContextTestConfiguration {
+        @org.springframework.context.annotation.Bean
+        com.fitnesscoaching.platform.modules.ai.application.service.ContextHost contextHost(){
+            return new com.fitnesscoaching.platform.modules.ai.application.service.ContextHost();
+        }
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.context.test",matches="true")
+    void conversationalContext(@Autowired com.fitnesscoaching.platform.modules.ai.application.service.ContextHost host) throws Exception {
+        try(host){
+            var api=newApi("context");
+            api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+            var before=businessFingerprint();
+            host.start(500);
+            var message="Năng lượng duy trì là gì?";
+            long start=System.nanoTime();
+            var response=api.turn(message,"context-read");
+            long duration=(System.nanoTime()-start)/1000000;
+            var replay=api.turn(message,"context-read");
+            assertThat(replay.path("turnId")).isEqualTo(response.path("turnId"));
+            if ("SHADOW".equals(System.getProperty("ai.workflow.hybrid-mode"))){
+                var state=host.observed.get(6,java.util.concurrent.TimeUnit.SECONDS);
+                System.out.println("G_CHAT "+duration+" "+state);
+                assertThat(host.calls).isEqualTo(1);
+                host.start(0);
+                host.exercise(jdbcTemplate);
+            }else{
+                assertThat(host.calls).isZero();
+                System.out.println("G_OFF "+duration);
+            }
+            assertThat(businessFingerprint()).isEqualTo(before);
+        }
+    }
+
+    public static class Profiles implements org.springframework.test.context.ActiveProfilesResolver {
+        @Override public String[] resolve(Class<?> testClass) {
+            return Boolean.getBoolean("qa.hybrid") ? new String[]{"test","semantic-qa"} : new String[]{"test"};
+        }
+    }
     static final java.util.concurrent.atomic.AtomicBoolean emptyDays = new java.util.concurrent.atomic.AtomicBoolean();
 
 
@@ -726,14 +994,18 @@ class AiPlanRangeAcceptIntegrationTest {
     private void seedDumbbellCatalogExercise() { seedMovement("Goblet Squat"); }
 
     private void seedMovement(String name) {
+        seedMovement(name,"DUMBBELL","Dumbbell");
+    }
+
+    private void seedMovement(String name,String equipment,String label) {
         // One stable fixture per name even when replay suites share a catalog.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM fitness.exercises WHERE code=? AND name=?)",
                 Boolean.class, "qa-m42-" + name.replace(" ", "-"), name))) return;
         jdbcTemplate.update("""
                 INSERT INTO fitness.equipment (code, name, is_active)
-                VALUES ('DUMBBELL', 'Dumbbell', true) ON CONFLICT (code) DO NOTHING
-                """);
+                VALUES (?, ?, true) ON CONFLICT (code) DO NOTHING
+                """,equipment,label);
         UUID exId = UUID.randomUUID();
         UUID varId = UUID.randomUUID();
         jdbcTemplate.update("""
@@ -746,8 +1018,8 @@ class AiPlanRangeAcceptIntegrationTest {
                 """, varId, exId, "wf24-db-goblet-" + varId,"DB "+name);
         jdbcTemplate.update("""
                 INSERT INTO fitness.exercise_equipment (exercise_variation_id, equipment_id, requirement)
-                SELECT ?, id, 'REQUIRED' FROM fitness.equipment WHERE code = 'DUMBBELL'
-                """, varId);
+                SELECT ?, id, 'REQUIRED' FROM fitness.equipment WHERE code = ?
+                """, varId,equipment);
     }
 
     @Test
@@ -1488,6 +1760,7 @@ class AiPlanRangeAcceptIntegrationTest {
     private final class Api {
         final UUID actor;
         final String label;
+        boolean trainer;
         final ObjectMapper mapper=new ObjectMapper();
         final java.net.http.HttpClient client=java.net.http.HttpClient.newBuilder()
                 .version(java.net.http.HttpClient.Version.HTTP_1_1).build();
@@ -1499,7 +1772,7 @@ class AiPlanRangeAcceptIntegrationTest {
             try {
                 var builder=java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:"+port+"/api/v1/"+path))
                         .timeout(java.time.Duration.ofSeconds(35))
-                        .header("Authorization",bearer(actor)).header("Content-Type","application/json");
+                        .header("Authorization",trainer?bearer(actor,"TRAINER"):bearer(actor)).header("Content-Type","application/json");
                 var res=client.send(builder.method(method,data==null ? java.net.http.HttpRequest.BodyPublishers.noBody()
                         : java.net.http.HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(data))).build(),
                         java.net.http.HttpResponse.BodyHandlers.ofString());
@@ -1965,6 +2238,7 @@ class AiPlanRangeAcceptIntegrationTest {
     @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.intent.port",matches="[0-9]+")
     void fastApiTransport() throws Exception {
         var api=newApi("M42");
+        if (Boolean.getBoolean("qa.shadow")) verifyShadowIsolation(api);
         enableKnowledgeFixture();
         api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
         var count=java.net.http.HttpRequest.newBuilder(java.net.URI.create(aiProperties.baseUrl()+"/qa/count")).build();
@@ -2078,5 +2352,282 @@ class AiPlanRangeAcceptIntegrationTest {
             assertThat(result.get(i).path("sessionId").asString()).isEqualTo("same");
             assertThat(result.get(i).path("time").asString()).isEqualTo(List.of("19:00","19:15","19:30").get(i));
         }
+    }
+
+    private String businessFingerprint() {
+        var tables=jdbcTemplate.queryForList("""
+            SELECT tablename FROM pg_tables WHERE schemaname='fitness'
+            AND tablename ~ '^(ai_workflow_drafts|monthly_planner.*|workout_.*|nutrition_.*|food_log_items|fitness_goals|student_profiles|meals)$'
+            ORDER BY tablename
+            """,String.class);
+        assertThat(tables).contains("ai_workflow_drafts","food_log_items","student_profiles");
+        return tables.stream().map(table->jdbcTemplate.queryForObject(
+            "SELECT md5(coalesce(string_agg(h,'' ORDER BY h),'')) FROM (SELECT md5(row_to_json(x)::text) h FROM fitness."
+                    + table + " x) hashes",String.class)).collect(java.util.stream.Collectors.joining());
+    }
+
+    private void verifyShadowIsolation(Api api) throws Exception {
+        var before=businessFingerprint();
+        String spring="http://127.0.0.1:"+port;
+        var handler=java.net.http.HttpResponse.BodyHandlers.ofString();
+        for (String url:List.of(spring+"/actuator/health",aiProperties.baseUrl()+"/health",aiProperties.baseUrl()+"/openapi.json")) {
+            var get=java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).GET().build();
+            var result=api.client.send(get,handler);
+            System.out.println("M42B_SMOKE "+url+" status="+result.statusCode());
+            assertThat(result.statusCode()).isEqualTo(200);
+            if (url.endsWith("json")) assertThat(result.body()).contains("/internal/v1/qa/intent-shadow");
+        }
+        var post=java.net.http.HttpRequest.newBuilder(java.net.URI.create(aiProperties.baseUrl()+"/internal/v1/qa/intent-shadow"))
+            .header("Content-Type","application/json")
+            .POST(java.net.http.HttpRequest.BodyPublishers.ofString("{\"message\":\"Đổi món đó sang thịt gà\"}"));
+        assertThat(api.client.send(post.build(),handler).statusCode()).isEqualTo(401);
+        var result=api.client.send(post.header("X-Internal-Service-Key",aiProperties.internalServiceKey()).build(),handler);
+        assertThat(result.statusCode()).isEqualTo(200);
+        assertThat(api.mapper.readTree(result.body()).path("intent").asString()).isEqualTo("UPDATE");
+        assertThat(businessFingerprint()).isEqualTo(before);
+        System.out.println("M42B_SMOKE shadow=200 anonymous=401 postgres=unchanged");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={
+            "Đổi món đó sang thịt gà, còn lại giữ nguyên.",
+            "Lịch này ổn rồi, chỉ có điều thứ tư tuần sau tôi bận, thứ năm thì tôi rảnh.",
+            "Thứ tư tuần sau tôi bận, thứ năm tôi rảnh."})
+    void ambiguousReferenceOrAvailabilityCannotChangePlan(String text) {
+        var api=newApi(text.contains("món")?"risk6":"risk9");
+        menuFixture(null,null,true);
+        api.create(prompt(14));
+        api.generate();
+        var before=api.view();
+        assertThat(before.path("status").asString()).isEqualTo("DRAFT_READY");
+        var fingerprint=businessFingerprint();
+        var reply=api.turn(text,"ambiguous");
+        var after=api.view();
+        boolean unchanged=fingerprint.equals(businessFingerprint());
+        System.out.printf("M42C_RISK %s result=%s rev=%d->%d unchanged=%s%n",api.label,
+                reply.path("resultType").asString(),before.path("revision").asInt(),after.path("revision").asInt(),unchanged);
+        assertThat(reply.path("resultType").asString()).isEqualTo("CLARIFICATION_REQUIRED");
+        assertThat(after.path("revision")).isEqualTo(before.path("revision"));
+        assertThat(after.path("payload")).isEqualTo(before.path("payload"));
+        assertThat(unchanged).isTrue();
+    }
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.smoke",matches="true")
+    void controlledSmoke() throws Exception {
+        assertThat(System.getenv("AI_EMBEDDING_PROVIDER")).isEqualTo("simulated");
+        assertThat(System.getenv("OPENAI_API_KEY")).isNullOrEmpty();
+        assertThat(System.getenv("AI_EMBEDDING_API_KEY")).isNullOrEmpty();
+        var api=newApi("offline");
+        var root=java.nio.file.Files.createTempDirectory(java.nio.file.Path.of("target").toAbsolutePath(),"cv13-");
+        var processes=new java.util.ArrayList<Process>();
+        var handler=java.net.http.HttpResponse.BodyHandlers.ofString();
+        var inputs=api.mapper.readTree(new java.io.File("target/m42c-input.json"));
+        class Supervisor {
+            String start(String name) throws Exception {
+                var dir=root.resolve(name.equals("normal")?"smoke":"race");
+                var pb=new ProcessBuilder(System.getProperty("qa.python"),"-u","tests/smoke_worker.py",dir.toString(),name)
+                        .directory(new java.io.File("../ai-service")).redirectError(ProcessBuilder.Redirect.INHERIT);
+                var env=pb.environment();
+                env.keySet().removeIf(k->!List.of("SYSTEMROOT","WINDIR","TEMP","TMP","PATH").contains(k.toUpperCase(java.util.Locale.ROOT)));
+                env.put("PYTHONPATH",".");
+                env.put("AI_TEST_MODE","true");
+                var p=pb.start();
+                processes.add(p);
+                String url="http://127.0.0.1:"+Integer.parseInt(java.util.concurrent.CompletableFuture.supplyAsync(
+                    ()->p.inputReader().lines().findFirst().orElseThrow()).get(20,java.util.concurrent.TimeUnit.SECONDS));
+                System.out.println("M42C_WORKER "+name+" pid="+p.pid());
+                for(int i=0;i<100;i++){
+                    try { if(get(url+"/health")==200) return url; }
+                    catch(java.net.ConnectException pending){ Thread.sleep(25); }
+                }
+                throw new AssertionError("worker health");
+            }
+            int get(String url) throws Exception {
+                return api.client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).GET().build(),handler).statusCode();
+            }
+            java.net.http.HttpRequest post(String base,int index,boolean auth) {
+                var builder=java.net.http.HttpRequest.newBuilder(java.net.URI.create(base+"/internal/v1/qa/intent-shadow"))
+                        .timeout(java.time.Duration.ofSeconds(16)).header("Content-Type","application/json");
+                if(auth) builder.header("X-Internal-Service-Key","offline-loopback-only");
+                return builder.POST(java.net.http.HttpRequest.BodyPublishers.ofString(
+                    api.mapper.writeValueAsString(Map.of("message",inputs.get(index).path("text").asString())))).build();
+            }
+            void observe(java.nio.file.Path dir,String before) throws Exception {
+                if(!"ACTIVE".equals(jdbcTemplate.queryForObject("SELECT status FROM fitness.users WHERE id=?",String.class,api.actor))
+                        || !before.equals(businessFingerprint())) {
+                    try (var channel=java.nio.channels.FileChannel.open(dir.resolve("gate"),java.nio.file.StandardOpenOption.WRITE);
+                         var lock=channel.lock(0,1,false)) {
+                        java.nio.file.Files.createFile(dir.resolve("session.db.stop"));
+                    }
+                }
+            }
+        }
+        var s=new Supervisor();
+        try {
+            assertThat(s.get("http://127.0.0.1:"+port+"/actuator/health")).isEqualTo(200);
+            var url=s.start("normal");
+            assertThat(s.get(url+"/openapi.json")).isEqualTo(200);
+            assertThat(api.client.send(s.post(url,0,false),handler).statusCode()).isEqualTo(401);
+            var before=businessFingerprint();
+            var events=new java.util.ArrayList<Object>();
+            for(int i=0;i<3;i++){
+                long start=System.nanoTime();
+                var response=api.client.send(s.post(url,i,true),handler);
+                s.observe(root.resolve("smoke"),before);
+                assertThat(response.statusCode()).isEqualTo(200);
+                assertThat(root.resolve("smoke/session.db.stop")).doesNotExist();
+                assertThat(root.resolve("smoke/sent"+(i+1))).exists();
+                events.add(Map.of("raw",response.body(),"ms",(System.nanoTime()-start)/1000000,"requests",1,"mutation",0));
+            }
+            assertThat(api.client.send(s.post(url,0,true),handler).statusCode()).isEqualTo(503);
+            api.mapper.writeValue(new java.io.File("target/m42c-events.json"),events);
+            var a=s.start("A");
+            var b=s.start("B");
+            var race=root.resolve("race");
+            var late=api.client.sendAsync(s.post(a,0,true),handler);
+            for(int i=0;i<250 && !race.resolve("sent1").toFile().exists();i++) Thread.sleep(20);
+            assertThat(race.resolve("sent1")).exists();
+            var pending=s.post(b,1,true);
+            assertThat(jdbcTemplate.update("UPDATE fitness.users SET status='SUSPENDED' WHERE id=?",api.actor)).isOne();
+            s.observe(race,before);
+            assertThat(race.resolve("session.db.stop")).exists();
+            var suspended=businessFingerprint();
+            assertThat(api.client.send(pending,handler).statusCode()).isEqualTo(503);
+            java.nio.file.Files.createFile(race.resolve("release"));
+            assertThat(late.get().statusCode()).isEqualTo(503);
+            assertThat(api.client.send(s.post(s.start("restart"),1,true),handler).statusCode()).isEqualTo(503);
+            assertThat(race.resolve("sent2")).doesNotExist();
+            assertThat(race.resolve("unexpected")).doesNotExist();
+            assertThat(root.resolve("smoke/unexpected")).doesNotExist();
+            assertThat(businessFingerprint()).isEqualTo(suspended);
+            System.out.println("M42C_STOP "+root+" late=B=restart=503");
+        } finally {
+            processes.forEach(Process::destroyForcibly);
+        }
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.hybrid", matches="true")
+    void hybridProposal() {
+        seedMovement("Band Row","RESISTANCE_BAND","Resistance Band");
+        var api=newApi("hybrid");
+        api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+        String text="Tôi muốn giảm cân trong hai tuần, mỗi tuần tập được ba buổi tối, ở nhà có đôi tạ 5kg.";
+        var first=api.turn(text,"first");
+        api.draft=first.at("/workflowDraftSummary/draftId").asString();
+        UUID.fromString(api.draft);
+        var prefs=api.view().at("/payload/preferences");
+        assertThat(prefs.path("dumbbellQuantity").asInt()).isEqualTo(2);
+        assertThat(prefs.path("weightPerDumbbellKg").asInt()).isEqualTo(5);
+        assertThat(prefs.path("preferredTimeWindow").asString()).isEqualTo("EVENING");
+        assertThat(prefs.has("preferredTime")).isFalse();
+        var before=businessFingerprint();
+        assertThat(api.turn(text,"first").at("/workflowDraftSummary/draftId").asString()).isEqualTo(api.draft);
+        assertThat(api.turn("Thứ tư tuần sau tôi bận, thứ năm tôi rảnh.","info").path("resultType").asString()).isEqualTo("CLARIFICATION_REQUIRED");
+        assertThat(businessFingerprint()).isEqualTo(before);
+        var revision=api.view().path("revision").asInt();
+        String correction="Không phải 4 buổi, tôi chỉ tập được 3 buổi thôi, cũng không có tạ, chỉ có dây kháng lực.";
+        var changed=api.turn(correction,"equipment-change");
+        assertThat(changed.at("/workflowDraftSummary/draftId").asString("")).isEqualTo(api.draft);
+        var after=api.view();
+        assertThat(after.path("revision").asInt()).isEqualTo(revision+1);
+        var values=after.at("/payload/preferences");
+        assertThat(values.path("preferredDaysPerWeek").asInt()).isEqualTo(3);
+        assertThat(values.path("excludedEquipment").toString()).contains("DUMBBELL");
+        assertThat(values.path("equipment").toString()).contains("RESISTANCE_BAND").doesNotContain("DUMBBELL");
+        assertThat(values.has("weightPerDumbbellKg")).isFalse();
+        api.turn(correction,"equipment-change");
+        assertThat(api.view().path("revision").asInt()).isEqualTo(revision+1);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"cancel","revoke","target"})
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.hybrid.races",matches="true")
+    void hybridRace(String event) throws Exception {
+        var entered=new java.util.concurrent.CountDownLatch(1);
+        var release=new java.util.concurrent.CountDownLatch(1);
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        assertThat(aiProperties.enabled()).isTrue();
+        assertThat(aiProperties.internalServiceKey().isBlank()).isFalse();
+        assertThat(aiProperties.baseUrl()).isEqualTo("http://127.0.0.1:"+aiMockServer.getAddress().getPort());
+        var endpoint=aiMockServer.createContext("/internal/v1/workflows/intent/interpret",exchange->{
+            try(exchange) {
+                exchange.getRequestBody().readAllBytes();
+                calls.incrementAndGet();
+                entered.countDown();
+                try {release.await(5,java.util.concurrent.TimeUnit.SECONDS);}
+                catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
+                byte[] bytes=java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/test/resources/hybrid-create.json"));
+                exchange.getResponseHeaders().set("Content-Type","application/json");
+                exchange.sendResponseHeaders(200,bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        try {
+            var api=newApi("semantic");
+            if(event.equals("target")) api.create(prompt(7));
+            api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+            org.mockito.Mockito.clearInvocations(knowledge);
+            var task=java.util.concurrent.CompletableFuture.supplyAsync(()->api.turn("Tôi muốn giảm cân trong hai tuần, mỗi tuần tập được ba buổi tối, ở nhà có đôi tạ 5kg.","classify"));
+            try {
+                assertThat(entered.await(5,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+                if(event.equals("target")){
+                    // A concurrent form attaches an already authorized draft before the proposal returns.
+                    assertThat(jdbcTemplate.update("UPDATE fitness.ai_workflow_drafts SET conversation_id=? WHERE id=? AND actor_id=?",
+                        UUID.fromString(api.chat),UUID.fromString(api.draft),api.actor)).isOne();
+                }else if(event.equals("cancel")){
+                    UUID id=UUID.fromString(api.chat);
+                    var turn=jdbcTemplate.queryForObject("SELECT id FROM fitness.ai_conversation_turns WHERE conversation_id=?",UUID.class,id);
+                    conversationService.cancelTurn(api.actor,id,turn);
+                }else jdbcTemplate.update("UPDATE fitness.users SET status='SUSPENDED' WHERE id=?",api.actor);
+            } finally {release.countDown();}
+            var result=task.get(10,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(calls.get()).isOne();
+            if(event.equals("target")){
+                assertThat(result.path("resultType").asString()).isEqualTo("CLARIFICATION_REQUIRED");
+                assertThat(api.view().path("revision").asInt()).isOne();
+                assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.ai_workflow_drafts WHERE conversation_id=?",Integer.class,UUID.fromString(api.chat))).isOne();
+                return;
+            }
+            assertThat(result.path("status").asString()).isEqualTo(event.equals("cancel")?"CANCELLED":"FAILED");
+            assertThat(result.path("assistantMessage").isNull()).isTrue();
+            assertThat(result.path("citations").size()).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.ai_workflow_drafts WHERE conversation_id=?",Integer.class,UUID.fromString(api.chat))).isZero();
+            org.mockito.Mockito.verifyNoInteractions(knowledge);
+        } finally {aiMockServer.removeContext(endpoint);}
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="qa.hybrid.shadow",matches="true")
+    void shadowNeverWaitsForProposal() throws Exception {
+        var entered=new java.util.concurrent.CountDownLatch(1);
+        var release=new java.util.concurrent.CountDownLatch(1);
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        assertThat(aiProperties.enabled()).isTrue();
+        assertThat(aiProperties.internalServiceKey().isBlank()).isFalse();
+        assertThat(aiProperties.baseUrl()).isEqualTo("http://127.0.0.1:"+aiMockServer.getAddress().getPort());
+        var endpoint=aiMockServer.createContext("/internal/v1/workflows/intent/interpret",exchange->{
+            try(exchange) {
+                exchange.getRequestBody().readAllBytes();
+                calls.incrementAndGet();
+                entered.countDown();
+                try {release.await(5,java.util.concurrent.TimeUnit.SECONDS);}
+                catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
+                byte[] bytes=java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/test/resources/hybrid-create.json"));
+                exchange.getResponseHeaders().set("Content-Type","application/json");
+                exchange.sendResponseHeaders(200,bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        try {
+            var api=newApi("semantic");
+            api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
+            var before=businessFingerprint();
+            var task=java.util.concurrent.CompletableFuture.supplyAsync(()->api.turn("Tôi muốn giảm cân trong hai tuần, mỗi tuần tập được ba buổi tối, ở nhà có đôi tạ 5kg.","shadow"));
+            assertThat(entered.await(5,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            var result=task.get(3,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(result.at("/workflowDraftSummary/draftId").asString("")).isBlank();
+            assertThat(businessFingerprint()).isEqualTo(before);
+        } finally {release.countDown();aiMockServer.removeContext(endpoint);}
     }
 }

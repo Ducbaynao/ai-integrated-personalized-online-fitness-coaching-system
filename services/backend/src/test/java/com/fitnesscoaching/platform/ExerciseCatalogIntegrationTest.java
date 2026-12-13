@@ -88,6 +88,10 @@ class ExerciseCatalogIntegrationTest {
     @Autowired
     private ExerciseCatalogRepository repository;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.fitnesscoaching.platform.common.storage.BinaryMediaStorage binaryMediaStorage;
+
+
     @BeforeEach
     void setUp() throws SQLException {
         verifyIsolatedDatabase();
@@ -286,6 +290,51 @@ class ExerciseCatalogIntegrationTest {
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return "Bearer " + jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    @Test
+    void servesOnlyAuthorizedActiveLinkedCleanExerciseImages() throws Exception {
+        UUID media = UUID.randomUUID();
+        byte[] png = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47};
+        org.mockito.Mockito.when(binaryMediaStorage.bucket()).thenReturn("exercise-test");
+        org.mockito.Mockito.when(binaryMediaStorage.loadFile("exercise/test.png")).thenReturn(png);
+        jdbcTemplate.update("""
+            INSERT INTO fitness.media_files(id,storage_provider,bucket_name,object_key,content_type,
+                size_bytes,media_purpose,scan_status,visibility)
+            VALUES (?,'S3','exercise-test','exercise/test.png','image/png',4,'EXERCISE_DEMO','CLEAN','PRIVATE')
+            """, media);
+        jdbcTemplate.update("""
+            INSERT INTO fitness.exercise_media(exercise_variation_id,media_id,purpose)
+            SELECT id,?,'DEMO_IMAGE' FROM fitness.exercise_variations WHERE code='SYNTH_BODYWEIGHT_SQUAT_STANDARD'
+            """, media);
+        String path = "/api/v1/exercises/" + ACTIVE_SQUAT_ID + "/media/" + media + "/content";
+        for (String role : List.of("STUDENT", "TRAINER")) {
+            mockMvc.perform(get(path).header("Authorization", bearer(role)))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(png));
+        }
+        mockMvc.perform(get("/api/v1/exercises/" + ACTIVE_SQUAT_ID + "/image").header("Authorization", bearer("STUDENT")))
+            .andExpect(status().isOk());
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(path).header("Authorization", bearer("ADMIN"))).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/exercises/" + DRAFT_ID + "/media/" + media + "/content")
+            .header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
+        for (String scan : List.of("PENDING", "REJECTED", "FAILED")) {
+            jdbcTemplate.update("UPDATE fitness.media_files SET scan_status=? WHERE id=?", scan, media);
+            mockMvc.perform(get(path).header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
+        }
+        jdbcTemplate.update("UPDATE fitness.media_files SET scan_status='CLEAN',deleted_at=now() WHERE id=?", media);
+        mockMvc.perform(get(path).header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
+        jdbcTemplate.update("UPDATE fitness.media_files SET deleted_at=NULL,bucket_name='another-bucket' WHERE id=?", media);
+        mockMvc.perform(get(path).header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
+        jdbcTemplate.update("UPDATE fitness.media_files SET bucket_name='exercise-test' WHERE id=?", media);
+        jdbcTemplate.update("UPDATE fitness.exercise_variations SET is_active=false WHERE code='SYNTH_BODYWEIGHT_SQUAT_STANDARD'");
+        mockMvc.perform(get(path).header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
+        jdbcTemplate.update("UPDATE fitness.exercise_variations SET is_active=true WHERE code='SYNTH_BODYWEIGHT_SQUAT_STANDARD'");
+        jdbcTemplate.update("UPDATE fitness.exercises SET admin_status='ARCHIVED' WHERE id=?", ACTIVE_SQUAT_ID);
+        mockMvc.perform(get(path).header("Authorization", bearer("STUDENT"))).andExpect(status().isNotFound());
     }
 
     private void verifyIsolatedDatabase() throws SQLException {

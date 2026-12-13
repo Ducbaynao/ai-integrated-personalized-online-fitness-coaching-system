@@ -1,0 +1,354 @@
+[
+  {
+    "text": "Tôi muốn giảm cân trong hai tuần, mỗi tuần tập được khoảng ba buổi tối, ở nhà có đôi tạ 5kg.",
+    "expected": {
+      "intent": "CREATE",
+      "domain": "BOTH",
+      "scope": "PLAN",
+      "slots": [
+        {
+          "name": "goal",
+          "value": "WEIGHT_LOSS",
+          "evidence": "giảm cân",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "durationDays",
+          "value": "14",
+          "evidence": "hai tuần",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "sessionsPerWeek",
+          "value": "3",
+          "evidence": "ba buổi",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "preferredTimeWindow",
+          "value": "EVENING",
+          "evidence": "buổi tối",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "workoutLocation",
+          "value": "HOME",
+          "evidence": "ở nhà",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "DUMBBELL",
+          "evidence": "đôi tạ",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentQuantity",
+          "value": "2",
+          "evidence": "đôi tạ",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentWeight",
+          "value": "5",
+          "evidence": "5kg",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Dạo này tôi bận lắm, sau giờ làm chắc mới tập được.",
+    "expected": {
+      "intent": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "UNKNOWN",
+      "slots": [
+        {
+          "name": "preferredTimeWindow",
+          "value": "AFTER_WORK",
+          "evidence": "sau giờ làm",
+          "scope": "UNKNOWN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": true,
+      "missingInformation": [
+        "preferredTime"
+      ],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Tôi không có tạ, chỉ có dây kháng lực.",
+    "expected": {
+      "intent": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "WORKOUT",
+      "slots": [
+        {
+          "name": "equipment",
+          "value": "DUMBBELL",
+          "evidence": "không có tạ",
+          "scope": "WORKOUT",
+          "negated": true,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "BAND",
+          "evidence": "dây kháng lực",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": true,
+      "correction": false
+    }
+  },
+  {
+    "text": "Tôi không thích cá nhưng không dị ứng cá.",
+    "expected": {
+      "intent": "UPDATE",
+      "domain": "MEALS",
+      "scope": "DISH",
+      "slots": [
+        {
+          "name": "exclusion",
+          "value": "cá",
+          "evidence": "không thích cá",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "allergy",
+          "value": "cá",
+          "evidence": "không dị ứng cá",
+          "scope": "DISH",
+          "negated": true,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": true,
+      "correction": false
+    }
+  },
+  {
+    "text": "Không phải hai tuần nữa, đổi thành ba tuần đi.",
+    "expected": {
+      "intent": "UPDATE",
+      "domain": "BOTH",
+      "scope": "PLAN",
+      "slots": [
+        {
+          "name": "durationDays",
+          "value": "21",
+          "evidence": "ba tuần",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": true,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": true,
+      "correction": true
+    }
+  },
+  {
+    "text": "Đổi món đó sang thịt gà, còn lại giữ nguyên.",
+    "expected": {
+      "intent": "UPDATE",
+      "domain": "MEALS",
+      "scope": "DISH",
+      "slots": [
+        {
+          "name": "targetReference",
+          "value": "món đó",
+          "evidence": "món đó",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        },
+        {
+          "name": "food",
+          "value": "thịt gà",
+          "evidence": "thịt gà",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": true,
+      "missingInformation": [
+        "targetReference"
+      ],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Thôi bỏ cái vừa chỉnh đi.",
+    "expected": {
+      "intent": "CANCEL",
+      "domain": "BOTH",
+      "scope": "REFERENCE",
+      "slots": [
+        {
+          "name": "targetReference",
+          "value": "cái vừa chỉnh",
+          "evidence": "cái vừa chỉnh",
+          "scope": "REFERENCE",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": true,
+      "missingInformation": [
+        "targetReference"
+      ],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Tôi có nên tập bốn buổi một tuần không?",
+    "expected": {
+      "intent": "READ",
+      "domain": "KNOWLEDGE",
+      "scope": "WORKOUT",
+      "slots": [],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Thứ tư tuần sau tôi bận, thứ năm tôi rảnh.",
+    "expected": {
+      "intent": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "WEEK",
+      "slots": [
+        {
+          "name": "relativeStart",
+          "value": "tuần sau",
+          "evidence": "tuần sau",
+          "scope": "WEEK",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": true,
+      "missingInformation": [
+        "intent"
+      ],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Tạo thêm một phương án khác, giữ lại giáo án này.",
+    "expected": {
+      "intent": "CREATE",
+      "domain": "BOTH",
+      "scope": "PLAN",
+      "slots": [
+        {
+          "name": "targetReference",
+          "value": "giáo án này",
+          "evidence": "giáo án này",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.95,
+          "requiresClarification": false
+        }
+      ],
+      "requiresClarification": true,
+      "missingInformation": [
+        "durationDays"
+      ],
+      "negated": false,
+      "correction": false
+    }
+  },
+  {
+    "text": "Tiếp tục lịch tập",
+    "expected": {
+      "intent": "RESUME",
+      "domain": "WORKOUT",
+      "scope": "WORKOUT",
+      "slots": [],
+      "requiresClarification": false,
+      "missingInformation": [],
+      "negated": false,
+      "correction": false
+    }
+  }
+]

@@ -1,0 +1,248 @@
+{
+  "IB01": {
+    "intent": "CREATE",
+    "domain": "WORKOUT",
+    "operation": "CREATE",
+    "scope": "PLAN",
+    "clarify": true,
+    "slots": [
+      "goal=GAIN",
+      "days=35",
+      "frequency=3",
+      "location=HOME"
+    ],
+    "needSemantic": true
+  },
+  "IB02": {
+    "intent": "CREATE",
+    "domain": "MEALS",
+    "operation": "CREATE",
+    "scope": "PLAN",
+    "clarify": true,
+    "slots": [
+      "diet=VEG",
+      "days=9"
+    ],
+    "needSemantic": true
+  },
+  "IB03": {
+    "intent": "CREATE",
+    "domain": "BOTH",
+    "operation": "CREATE",
+    "scope": "PLAN",
+    "clarify": true,
+    "slots": [
+      "goal=LOSS",
+      "days=28",
+      "start=NEXT_WEEK"
+    ],
+    "needSemantic": true
+  },
+  "IB04": {
+    "intent": "UPDATE",
+    "domain": "WORKOUT",
+    "operation": "CHANGE_TIME",
+    "scope": "SESSION",
+    "clarify": false,
+    "slots": [
+      "time=07:25"
+    ],
+    "needSemantic": false,
+    "correction": true,
+    "retained": [
+      "session=5"
+    ]
+  },
+  "IB05": {
+    "intent": "UPDATE",
+    "domain": "MEALS",
+    "operation": "CHANGE_TIME",
+    "scope": "MEAL",
+    "clarify": false,
+    "slots": [
+      "time=07:25"
+    ],
+    "needSemantic": false,
+    "correction": true,
+    "retained": [
+      "meal=BREAKFAST"
+    ]
+  },
+  "IB06": {
+    "intent": "UPDATE",
+    "domain": "UNKNOWN",
+    "operation": "CHANGE_TIME",
+    "scope": "UNKNOWN",
+    "clarify": true,
+    "slots": [
+      "time=07:25"
+    ],
+    "needSemantic": true
+  },
+  "IB07": {
+    "intent": "INFORM",
+    "domain": "WORKOUT",
+    "operation": "INFORM",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [
+      "ordinal=2"
+    ],
+    "needSemantic": false
+  },
+  "IB08": {
+    "intent": "INFORM",
+    "domain": "MEALS",
+    "operation": "INFORM",
+    "scope": "DISH",
+    "clarify": false,
+    "slots": [
+      "ordinal=2"
+    ],
+    "needSemantic": false
+  },
+  "IB09": {
+    "intent": "INFORM",
+    "domain": "UNKNOWN",
+    "operation": "INFORM",
+    "scope": "UNKNOWN",
+    "clarify": true,
+    "slots": [
+      "ordinal=2"
+    ],
+    "needSemantic": true
+  },
+  "IB10": {
+    "intent": "INFORM",
+    "domain": "WORKOUT",
+    "operation": "INFORM",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [
+      "frequency=2"
+    ],
+    "needSemantic": true,
+    "negation": true,
+    "correction": true
+  },
+  "IB11": {
+    "intent": "INFORM",
+    "domain": "WORKOUT",
+    "operation": "INFORM",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [
+      "equipment=BENCH",
+      "!equipment=WEIGHTS"
+    ],
+    "needSemantic": true,
+    "negation": true
+  },
+  "IB12": {
+    "intent": "READ",
+    "domain": "KNOWLEDGE",
+    "operation": "READ",
+    "scope": "UNKNOWN",
+    "clarify": false,
+    "slots": [],
+    "needSemantic": true
+  },
+  "IB13": {
+    "intent": "READ",
+    "domain": "KNOWLEDGE",
+    "operation": "READ",
+    "scope": "UNKNOWN",
+    "clarify": false,
+    "slots": [
+      "return=YES",
+      "breakMonths=3"
+    ],
+    "needSemantic": true
+  },
+  "IB14": {
+    "intent": "AVAILABILITY",
+    "domain": "WORKOUT",
+    "operation": "AVAILABILITY",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [
+      "busy=TUE",
+      "free=FRI"
+    ],
+    "needSemantic": true
+  },
+  "IB15": {
+    "intent": "UPDATE",
+    "domain": "WORKOUT",
+    "operation": "MOVE",
+    "scope": "SESSION",
+    "clarify": true,
+    "slots": [
+      "keep=time"
+    ],
+    "needSemantic": true,
+    "source": "SAT",
+    "destination": "SUN"
+  },
+  "IB16": {
+    "intent": "UPDATE",
+    "domain": "BOTH",
+    "operation": "REMOVE",
+    "scope": "EXERCISE",
+    "clarify": true,
+    "slots": [
+      "remove=plank",
+      "add=snack",
+      "keep=BREAKFAST"
+    ],
+    "needSemantic": true
+  },
+  "IB17": {
+    "intent": "UPDATE",
+    "domain": "MEALS",
+    "operation": "PORTION",
+    "scope": "DISH",
+    "clarify": true,
+    "slots": [
+      "meal=DINNER",
+      "day=6",
+      "food=SALMON",
+      "grams=135"
+    ],
+    "needSemantic": true
+  },
+  "IB18": {
+    "intent": "INFORM",
+    "domain": "WORKOUT",
+    "operation": "INFORM",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [
+      "location=HOME",
+      "minutes=25"
+    ],
+    "needSemantic": false
+  },
+  "IB19": {
+    "intent": "RESUME",
+    "domain": "MEALS",
+    "operation": "RESUME",
+    "scope": "PLAN",
+    "clarify": false,
+    "slots": [],
+    "needSemantic": true,
+    "retained": [
+      "diet=VEG",
+      "days=7"
+    ]
+  },
+  "IB20": {
+    "intent": "CANCEL",
+    "domain": "WORKOUT",
+    "operation": "CANCEL",
+    "scope": "SESSION",
+    "clarify": false,
+    "slots": [],
+    "needSemantic": true
+  }
+}

@@ -684,3 +684,28 @@ Không thêm endpoint hay loại lệnh công khai. Text trong POST turns đư�
 ## M3 · Chỉnh sửa đề xuất thống nhất
 
 Giữ endpoint và DTO. [Sửa cục bộ](../../reports/agent-conversation-m3-20261212/scoped-plan-editing.md) chỉ cập nhật bản nháp đã kiểm tra revision. Khi phần ăn thiếu ngày, giữ phần tập và hỏi lại theo [quy tắc recovery](../../reports/agent-conversation-m3-20261212/generator-recovery.md). Không tự Save/Apply.
+
+## CV-13 M4.2F · hợp đồng QA nội bộ · IN_REVIEW
+
+Shadow.turn nhận Context từ host tin cậy, thời điểm và message hoặc lựa chọn draft riêng. Không nhận định danh đích từ model. Frame phân biệt intent, domain nội dung, operation, scope đối tượng, reference, resolved, slots, preserve, negative, correction, calendar, evidence, confidence, rejected, missing và question. Slot cục bộ như session, time hoặc grams giữ yêu cầu trước khi chọn đích. Confidence RULE chỉ nguồn luật, không phải xác suất. executable luôn false.
+
+Adapter dùng Interpretation cv13-v3 đã kiểm tra trong test host. Không đổi API public hoặc contract V4.1 niêm phong. Không cập nhật hồ sơ, lịch, nhật ký hoặc draft. Backend vẫn kiểm quyền, revision và xác nhận. [Chi tiết](../../reports\agent-conversation-m4.2f-20261213/context-preservation.md).
+
+## M4.2G · cv13-context-qa1 · IN_REVIEW
+
+Chỉ test host nội bộ dùng POST /internal/v1/workflows/intent/interpret/context. [Hợp đồng, schema và fixture](../../reports\agent-conversation-m4.2g-20261213/semantic-contract.md). Giữ /interpret v3. Spring cung cấp snapshot tối thiểu, kiểm quyền và revision tại chỗ. FastAPI không lưu hội thoại. Không truyền ID vào provider và không nhận lệnh từ kết quả. Shadow không thay response, PendingPlan hoặc draft. Dữ kiện tạm và nhiều thay đổi chưa giải quyết không đủ căn cứ cho bất kỳ mutation nào. Không có thay đổi API công khai.
+
+
+## M4.2H · 13/12/2026 · CV-13 IN_REVIEW
+
+cv13-context-qa1 giữ schema G. Kiểm evidence độc lập theo trường, fail closed envelope. ContextPreview chỉ test, INFORMATION/NONE, không cấp quyền thực thi. SemanticEdits là proposal nội bộ. [Bằng chứng](../../reports/agent-conversation-m4.2h-20261213/implementation.md).
+
+
+## M4.2I-A · 13/12/2026 · CV-13 IN_REVIEW
+
+QaMain và QaPreview chỉ trong artifact synthetic. POST conversation/turns giữ assistantMessage, proposal nội bộ gắn ID và revision từ Spring. Không cấp quyền Save/Apply. Không bật ASSIST. [Bằng chứng](../../reports/agent-conversation-m4.2ia-20261213/implementation.md).
+
+
+## M4.2I-B · 13/12/2026 · CV-13 IN_REVIEW
+
+cv13-ib-1 là prompt QA. Proposal tách Result, ledger tạm chỉ cho loopback, preview CAS theo epoch. Không đổi API sản phẩm hay quyền Save/Apply. [Bằng chứng](../../reports/agent-conversation-m4.2ib-20261213/implementation.md).

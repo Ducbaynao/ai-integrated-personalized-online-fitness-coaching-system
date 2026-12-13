@@ -1,0 +1,5 @@
+# Model compatibility · M4.2C
+
+[Model OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna) hỗ trợ Chat Completions, Structured Outputs, reasoning_effort none. Dùng duy nhất gpt-6-luna. Chưa xác nhận snapshot có ngày. Response model khác, kể cả chung prefix, dừng. Không fallback. [Deprecations](https://developers.openai.com/api/docs/deprecations) ghi mốc 14/01/2027 cho snapshot cũ 4o mini và 4.1 mini. Không tự chuyển production.
+
+[API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) POST https://api.openai.com/v1/chat/completions, messages system và user, store false, response_format json_schema strict Analysis, không tool hoặc stream. max_completion_tokens 1600 gồm cả reasoning. Chỉ nhận một lựa chọn stop, đúng schema và evidence, model khớp tuyệt đối, usage.prompt_tokens và completion_tokens nguyên dương trong hạn mức. Không cộng reasoning lần hai. Tương thích ở mức tài liệu và mock, chưa xác nhận schema thực tế hoặc quyền của project QA.

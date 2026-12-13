@@ -116,6 +116,13 @@ export function usePlannerLibrary({
           setApplyPreviewError({ signature: applySignature, message: 'Chưa có giờ gợi ý. Hãy chỉnh giờ trong kho hoặc cập nhật máy chủ.' });
           return;
         }
+        const busyDays = source.sourceMetadata?.busyDays;
+        const offset = Date.parse(applyStartDate) - Date.parse(applyConfirm?.startDate || applyStartDate);
+        if (source.sourceMetadata?.qaPreview && Array.isArray(busyDays) && Object.entries(shiftedApply.days).some(([date, day]) =>
+          day.exercises.length && busyDays.includes(new Date(Date.parse(date) + offset).getUTCDay() || 7))) {
+          setApplyPreviewError({ signature: applySignature, message: 'Lịch tập trùng ngày bận. Hãy chọn ngày bắt đầu khác.' });
+          return;
+        }
         const conflict = months.some(month => Object.entries(month.days ?? {}).some(([key, day]) => {
           const date = month.month + '-' + key.padStart(2, '0');
           return date >= applyStartDate && date < shiftedApply.endExclusive! &&
@@ -129,7 +136,7 @@ export function usePlannerLibrary({
       })
       .catch(error => { if (current && live()) setApplyPreviewError({ signature: applySignature, message: plannerOperationErrorMessage(error, 'preview') }); });
     return () => { current = false; };
-  }, [applySignature, startValid, shiftedApply, currentMonth, applyStartDate, live]);
+  }, [applySignature, startValid, shiftedApply, currentMonth, applyStartDate, applyConfirm?.startDate, live]);
   const [swapRequest, setSwapRequest] = useState<{
     templateId: string;
     sourceKey: string;

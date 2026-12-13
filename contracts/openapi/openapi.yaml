@@ -2963,6 +2963,75 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
 
+  /exercises/{exerciseId}/image:
+    get:
+      tags: [Exercise Catalog]
+      operationId: getExerciseThumbnail
+      summary: Read the representative image of an active exercise
+      description: >-
+        STUDENT or TRAINER only. Selects one CLEAN PNG/JPEG EXERCISE_DEMO image from an
+        active variation in the configured storage bucket. Prefers default variation,
+        THUMBNAIL purpose, then stable sort order. Missing images return 404.
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Authenticated exercise image bytes; no storage coordinates are exposed.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+            X-Content-Type-Options:
+              schema: { type: string, const: nosniff }
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: Exercise image unavailable, including hidden exercises, inactive variations, unlinked, deleted or non-CLEAN assets.
+        '503':
+          description: Object storage is unavailable.
+  /exercises/{exerciseId}/media/{mediaId}/content:
+    get:
+      tags: [Exercise Catalog]
+      operationId: getExerciseImageContent
+      summary: Read a linked image of an active exercise
+      description: >-
+        STUDENT or TRAINER only. Rechecks exercise/variation lifecycle, media linkage,
+        CLEAN scan, PNG/JPEG content type and configured storage bucket on each read.
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Authenticated exercise image bytes; no storage coordinates are exposed.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+            X-Content-Type-Options:
+              schema: { type: string, const: nosniff }
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: Exercise image unavailable, including hidden exercises, inactive variations, unlinked, deleted or non-CLEAN assets.
+        '503':
+          description: Object storage is unavailable.
   /exercises/{exerciseId}:
     get:
       tags: [Exercise Catalog]

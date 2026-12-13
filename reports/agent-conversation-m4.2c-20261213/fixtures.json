@@ -1,0 +1,176 @@
+[
+  {
+    "text": "Tôi muốn giảm cân trong hai tuần, mỗi tuần tập được ba buổi tối, ở nhà có đôi tạ 5kg.",
+    "expected": {
+      "intent": "CREATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "negated": false,
+      "correction": false,
+      "requiresClarification": false,
+      "missingInformation": [],
+      "slots": [
+        {
+          "name": "goal",
+          "value": "WEIGHT_LOSS",
+          "evidence": "giảm cân",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "durationDays",
+          "value": "14",
+          "evidence": "hai tuần",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "sessionsPerWeek",
+          "value": "3",
+          "evidence": "ba buổi",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "preferredTimeWindow",
+          "value": "EVENING",
+          "evidence": "tối",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "workoutLocation",
+          "value": "HOME",
+          "evidence": "ở nhà",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "DUMBBELL",
+          "evidence": "đôi tạ",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentQuantity",
+          "value": "2",
+          "evidence": "đôi tạ",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipmentWeight",
+          "value": "5",
+          "evidence": "5kg",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        }
+      ]
+    }
+  },
+  {
+    "text": "Không phải 4 buổi, tôi chỉ tập được 3 buổi thôi, cũng không có tạ, chỉ có dây kháng lực.",
+    "expected": {
+      "intent": "UPDATE",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "negated": true,
+      "correction": true,
+      "requiresClarification": false,
+      "missingInformation": [],
+      "slots": [
+        {
+          "name": "sessionsPerWeek",
+          "value": "3",
+          "evidence": "3 buổi",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": true,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "DUMBBELL",
+          "evidence": "không có tạ",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "equipment",
+          "value": "BAND",
+          "evidence": "dây kháng lực",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": true,
+          "confidence": 0.9,
+          "requiresClarification": false
+        }
+      ]
+    }
+  },
+  {
+    "text": "Lịch này ổn rồi, chỉ có điều thứ tư tuần sau tôi bận, thứ năm thì tôi rảnh.",
+    "expected": {
+      "intent": "UNKNOWN",
+      "domain": "WORKOUT",
+      "scope": "PLAN",
+      "negated": false,
+      "correction": false,
+      "requiresClarification": true,
+      "missingInformation": [
+        "intent"
+      ],
+      "slots": [
+        {
+          "name": "targetReference",
+          "value": "thứ tư tuần sau",
+          "evidence": "thứ tư tuần sau tôi bận",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        },
+        {
+          "name": "targetReference",
+          "value": "thứ năm",
+          "evidence": "thứ năm thì tôi rảnh",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "confidence": 0.9,
+          "requiresClarification": false
+        }
+      ]
+    }
+  }
+]

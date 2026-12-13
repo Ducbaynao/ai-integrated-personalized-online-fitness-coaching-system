@@ -1,0 +1,7 @@
+# Adapter cv13-ib-1
+
+app/qa/provider.py tách Proposal, Observation, Change khỏi Result. Không có ID đích, quyền hay trường thực thi. JSON Schema strict từ Pydantic, kiểm kích thước, Evidence, model, usage, message duy nhất và không cho tool. Trả checked về Spring để merge. Scope và domain dùng thông tin bữa hoặc session đang chỉnh trước khi xét dự đoán domain hiện tại. Lỗi D ban đầu do domain WORKOUT của câu ngắn lấn át bữa đang chọn.
+
+Nguồn OpenAI kiểm ngày 13/12/2026. [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) hỗ trợ Responses và Structured Outputs, context 1.050.000, output 128.000. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) dùng tập con JSON Schema, mọi field bắt buộc, cấm khóa ngoài schema. [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create) và [count](https://developers.openai.com/api/docs/guides/token-counting) dùng cùng model, input, instructions và format, max_output_tokens chỉ ở generation. [Data controls](https://developers.openai.com/api/docs/guides/your-data) cho thấy store=false không loại trừ log giám sát lạm dụng mặc định tối đa 30 ngày và ngoại lệ.
+
+Chỉ cho loopback hoặc MockTransport. Chưa có đường mạng thật. Chưa xác minh live cho alias model, reasoning item, refusal, token đếm có text.format, thời hạn và schema. Decoder hiện từ chối cả output nhiều item. Chưa thể bật live.

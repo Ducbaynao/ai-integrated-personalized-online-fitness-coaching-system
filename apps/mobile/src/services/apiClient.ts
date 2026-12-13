@@ -1,3 +1,4 @@
+import { agentQa, qaRequest } from './agentQa';
 import { API_BASE_URL } from '@/config/env';
 import { apiErrorMessage } from '@/localization/displayLabels';
 import { StaleStorageMutationError, tokenStorage } from '@/services/storage';
@@ -26,16 +27,23 @@ export function registerSessionExpiredHandler(handler: SessionExpiredHandler | n
 let refreshPromise: Promise<TokenPairResponse> | null = null;
 let tokenEpoch = 0;
 let capabilityEpoch = 0;
+const authSessionListeners = new Set<() => void>();
+export function subscribeAuthSession(listener: () => void): () => void {
+  authSessionListeners.add(listener);
+  return () => { authSessionListeners.delete(listener); };
+}
 
 /** Invalidates any in-flight token refresh or session-bound retry from writing storage/expiring a newer session. */
 export function invalidateAuthSession(): void {
   tokenEpoch += 1;
   capabilityEpoch += 1;
   refreshPromise = null;
+  authSessionListeners.forEach(listener => listener());
 }
 
 export function invalidateCapabilitySession(): void {
   capabilityEpoch += 1;
+  authSessionListeners.forEach(listener => listener());
 }
 
 export interface AuthSessionBinding {
@@ -172,6 +180,7 @@ async function performTokenRefresh(expectedEpoch: number): Promise<TokenPairResp
  * Core HTTP request runner with automatic Bearer token injection and single-flight 401 refresh.
  */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (agentQa) return qaRequest<T>(path, options);
   const {
     requiresAuth = true,
     body,
@@ -282,6 +291,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
 /** Authenticated binary read. Never expose a public storage URL or cache the response. */
 export async function downloadAuthenticated(path: string, retried = false, live: () => boolean = () => true, signal?: AbortSignal): Promise<Uint8Array> {
+  if (agentQa) throw new ApiError(403, 'QA');
   const requestEpoch = tokenEpoch;
   const accessToken = await tokenStorage.getAccessToken();
   if (!live() || requestEpoch !== tokenEpoch) {

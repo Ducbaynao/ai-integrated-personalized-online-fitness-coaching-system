@@ -1,0 +1,49 @@
+eight
+H_RESTART two JVMs 3 -> replay 3 -> 4
+H_RACE revision
+H_RACE removed
+H_RACE replacement
+H_RACE selection
+H_RACE topic
+H_RACE next
+H_RACE cancel
+H_RACE deadline
+H_RACE erase
+H_RACE pending
+H_RACE period
+H_RACE trainer
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 71.96 s -- in com.fitnesscoaching.platform.AiPlanRangeAcceptIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.fitnesscoaching.platform.modules.ai.application.service.SemanticEditsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in com.fitnesscoaching.platform.modules.ai.application.service.SemanticRoutingTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+g0
+G_CHAT 152 DISCARDED
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.12 s -- in com.fitnesscoaching.platform.AiPlanRangeAcceptIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+g1
+G_OFF 127
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.03 s -- in com.fitnesscoaching.platform.AiPlanRangeAcceptIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+g2
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.12 s -- in com.fitnesscoaching.platform.AiPlanRangeAcceptIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+m0
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.fitnesscoaching.platform.modules.ai.application.service.AgentDateResolverTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.224 s -- in com.fitnesscoaching.platform.modules.ai.application.service.AgentTimeContextTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.271 s -- in com.fitnesscoaching.platform.modules.ai.application.service.AgentWorkflowRouterTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.fitnesscoaching.platform.modules.ai.application.service.PlanIntentTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in com.fitnesscoaching.platform.modules.ai.application.service.PlanRangeDomainValidatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.fitnesscoaching.platform.modules.ai.application.service.PlanTimeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.fitnesscoaching.platform.modules.ai.application.service.SemanticRoutingTest
+[INFO] Tests run: 122, Failures: 0, Errors: 0, Skipped: 13
+[INFO] BUILD SUCCESS
+gfix
+G_CHAT 145 DISCARDED
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.33 s -- in com.fitnesscoaching.platform.AiPlanRangeAcceptIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.972 s -- in com.fitnesscoaching.platform.modules.ai.application.service.ContextBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

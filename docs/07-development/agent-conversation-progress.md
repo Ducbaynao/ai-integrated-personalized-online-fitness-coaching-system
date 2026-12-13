@@ -55,3 +55,114 @@ CV-12 chuyển IN_REVIEW. Kiểm tra HTTP có JWT trên Spring cổng ngẫu nhi
 ## M4.2A · Chuẩn bị CV-13 · 12/12/2026
 
 CV-12 IN_REVIEW. CV-13 và CV-14 TODO. Adapter semantic có chế độ OpenAI tắt mặc định, kiểm thử Spring → FastAPI với transport giả, kiểm tra quota và replay DB chung. Cần duyệt QA, model, chi phí và thiết bị riêng. [Bàn giao M4.2B](../../reports/agent-conversation-m4.2a-20261212/m4.2b-implementation-handoff.md).
+
+## M4.2B · 13/12/2026
+
+CV-01 và CV-03 DONE, CV-02 và CV-04 đến CV-12 IN_REVIEW, CV-13 và CV-14 TODO. Chuẩn bị CV-13 với shadow tách biệt, kiểm soát quota QA, đối chiếu parser và kiểm thử offline. Chưa đổi model, chưa chạy trả phí hoặc Device UAT. [Bàn giao M4.2C](../../reports/agent-conversation-m4.2b-20261213/m4.2c-implementation-handoff.md).
+
+
+## M4.2C · 13/12/2026
+
+Backend 189 PASS, 8 SKIP. AI Service 318 PASS, 1 SKIP. Baseline 47/49. Đã sửa cập nhật draft ngoài ý muốn khi báo bận. LIVE NOT RUN. [Bằng chứng](../../reports/agent-conversation-m4.2c-20261213/implementation.md)
+
+## M4.2C · Responses QA · 13/12/2026
+
+[READY FOR APPROVAL](../../reports/agent-conversation-m4.2c-live-20261213/approval-status.md). AI Service 337 PASS, 1 SKIP. LIVE NOT RUN. Chờ duyệt và key QA riêng. CV-13 chưa hoàn tất.
+
+## M4.2D · 13/12/2026
+
+CV-13 IN_REVIEW. Spring qua FastAPI với provider giả và PostgreSQL Testcontainers đã đọc lại draft, kiểm tra retry, hủy, thu hồi quyền và thay đổi target. AI Service 377 đạt, 1 bỏ qua. Chưa chạy live v3 hay thiết bị. [Bàn giao](../../reports/agent-conversation-m4.2d-20261213/implementation.md).
+
+## M4.2E · 13/12/2026
+
+CV-13 IN_REVIEW. Đã khóa 20 ca và kiểm thử offline runner cv13-v3. Hybrid không kích hoạt semantic trong 20 snapshot, bốn ca thiếu context. LIVE NOT RUN, chờ phê duyệt riêng. [Bàn giao](../../reports/agent-conversation-m4.2e-20261213/next-implementation-handoff.md).
+
+### M4.2E · LIVE STOPPED · 13/12/2026
+
+CV-13 IN_REVIEW. Đã khóa phiên sau QA02, 2 request và 1 lỗi validation v3. Không có phản hồi đủ điều kiện chấm. [Báo cáo](../../reports/agent-conversation-m4.2e-20261213/live-stop-report.md).
+
+
+### 13/12/2026 · M4.2E · CV-13 IN_REVIEW
+
+Recovery B v3 dừng sau 5 ca, 2 lỗi ngữ nghĩa và 3 lỗi contract liên tiếp. V4 và E2 chỉ QA offline. 74 test V4 đạt, chưa chạy live V4 hay Device UAT. Cần hoàn thiện adapter live, kiểm tra khóa và phê duyệt riêng. [Bàn giao V4](../../reports/agent-conversation-m4.2e-contract-v4-20261213/next-implementation-handoff.md).
+
+
+### 13/12/2026 · M4.2E · CV-13 IN_REVIEW
+
+V4.1 B dừng tại QA45 do HTTP 400. Có 15 phản hồi chấm từng trường, 12 ca đủ context. 32 outbound mới. Trên 12 ca chung, F1 slot Parser 29,6%, Luna 46,7%, E2.1 55,6%. Không có exact match. Không retry, ledger đã khóa. [Báo cáo](../../reports/agent-conversation-m4.2e-v41-live-20261213/live-evaluation-summary.md).
+
+## M4.2F · CV-13 IN_REVIEW · 13/12/2026
+
+12/12 chuỗi QA nội bộ đạt checkpoint. Replay 15 projection, 12 ca chung, 21/22 nhãn khớp bằng luật QA. Chưa nối Spring với bộ hiểu mới, chưa nghiệm thu thiết bị. [Bàn giao offline](../../reports\agent-conversation-m4.2f-20261213/next-implementation-handoff.md).
+
+## M4.2G · CV-13 IN_REVIEW · 13/12/2026
+
+Đã nối Spring test với FastAPI loopback qua HTTP, dùng fake và PostgreSQL Testcontainers. M0 có 47 đạt, X8 chưa đạt, X10 thiếu thiết lập. Chưa nghiệm thu thiết bị. [Chi tiết](../../reports\agent-conversation-m4.2g-20261213/implementation.md).
+
+
+## M4.2H · 13/12/2026 · CV-13 IN_REVIEW
+
+Testcontainers, hai JVM Spring, FastAPI fake và API chat đã chạy. X8 và X10 đối chứng tách khỏi baseline. [Bằng chứng](../../reports/agent-conversation-m4.2h-20261213/implementation.md).
+
+
+## M4.2I-A · 13/12/2026 · CV-13 IN_REVIEW
+
+Đã chạy JAR QA độc lập, 8 chuỗi HTTP, hai lần restart và barrier PostgreSQL. M0 còn X8 và X10 lịch sử. [Bằng chứng](../../reports/agent-conversation-m4.2ia-20261213/implementation.md).
+
+
+## M4.2I-B · 13/12/2026 · CV-13 IN_REVIEW
+
+JAR riêng và hai worker đã kiểm A–H, khóa theo phiên bản, adapter HTTP giả và SQLite liên process. Chưa live. [Bằng chứng](../../reports/agent-conversation-m4.2ib-20261213/implementation.md).
+
+
+## M4.2I-C · 13/12/2026 · CV-13 IN_REVIEW
+
+Fake HTTP đủ 40 POST, bốn arm cùng 20 ID. JAR 16253e1a3837 đã chạy A–H, hai replica và kiểm expiry, logout, cancel. Live và thiết bị NOT RUN. [Bàn giao](../../reports/agent-conversation-m4.2ic-20261213/implementation.md).
+
+## cv13-m42ic · STOPPED · CV-13 IN_REVIEW
+
+IB01 count 805, generation unknown_usage. Ledger sealed, giữ 0,003248 USD. IB02–20 NOT RUN. Replay A/C đủ 20, B/D không có mẫu. [Bằng chứng](../../reports/agent-conversation-m4.2ic-20261213/live/live-evaluation-summary.md).
+
+## M4.2I-C Recovery · 13/12/2026 · CV-13 IN_REVIEW
+
+41 kiểm thử Recovery đạt. Ledger cũ nguyên SHA256, generation IB01 vẫn UNKNOWN. Chưa gọi provider. [Bàn giao](../../reports/agent-conversation-m4.2ic-recovery-20261213/implementation.md).
+
+## IB01 Recovery live · 13/12/2026 · CV-13 IN_REVIEW
+
+IB01 Recovery đã seal sau hai HTTP 200. Usage 805 + 329, schema đạt, SEMANTIC_VALIDATION_FAILED. D không replay được. [Bằng chứng](../../reports/agent-conversation-m4.2ic-recovery-20261213/live/ib01-recovery-live-result.md).
+
+
+## CV-13 • M4.2I-C Recovery 2 • 13/12/2026
+
+IN_REVIEW. QA offline đã kiểm tra mapping, PARTIAL và cầu nối Spring riêng. IB01 A–V có 13 VALID, 5 PARTIAL và 4 REJECTED theo policy. Live chưa chạy, chờ duyệt riêng IB01. [Bàn giao](../../reports/agent-conversation-m4.2ic-recovery2-20261213/next-implementation-handoff.md).
+
+## CV-13 • Recovery 2 live IB01 • 13/12/2026
+
+IN_REVIEW. Phiên đã khóa sau 2 POST, STOP_PARTIAL. CREATE đúng, giữ GAIN, HOME và 3 buổi/tuần. Spring replay thiếu 35 ngày dù parser có. Chặn IB02–20, ưu tiên sửa merge offline. [Bàn giao live](../../reports/agent-conversation-m4.2ic-recovery2-20261213/live/next-implementation-handoff.md).
+
+## M4.2I-D • Hybrid • 13/12/2026
+
+CV-13 IN_REVIEW. Replay offline giữ PARTIAL và khôi phục 35 ngày từ PlanTime. Candidate f97fe42da96a qua chuỗi 7 lượt và A–H. IB02–IB20 chưa chạy, cần phê duyệt mới. [Bàn giao](../../reports/agent-conversation-m4.2id-20261213/next-implementation-handoff.md).
+
+## CV-13 • M4.2I-D live • 13/12/2026
+
+IN_REVIEW. Dừng IB02 PARTIAL, 1/19, ledger sealed. IB03–20 NOT_RUN. Ưu tiên kiểm tra offline days, diet và ASK. M4.3 fake có điều kiện. [Bàn giao](../../reports/agent-conversation-m4.2id-20261213/live/next-implementation-handoff.md).
+
+
+## M4.3A · 13/12/2026 · CV-13 IN_REVIEW
+
+JAR f97fe42da96a, FastAPI fake, Metro Android và smoke PASS. Jest 47/47, contracts 22/22. Device UAT NOT RUN, ADB chưa thấy điện thoại. [Bàn giao M4.3A](../../reports/agent-conversation-m4.3a-20261213/implementation.md)
+
+
+## M4.3B · 13/12/2026 · CV-13 IN_REVIEW
+
+Smoke API và Wi-Fi PASS. PostgreSQL QA xác nhận 35 ngày, 20 buổi, Save và Apply xuyên tháng. Device UAT NOT RUN. [Chi tiết](../../reports/agent-conversation-m4.3b-20261213/next-implementation-handoff.md)
+
+
+## Cập nhật sau bàn giao M4.3B
+
+Ngày 13/12/2026, chủ dự án xác nhận đã kiểm tra trên điện thoại và chạy tốt. Ghi nhận PASS cho phần đã thử trên M4.3B offline. Chưa có kết quả riêng từng ca A–R. CV-13 IN_REVIEW. Chưa phê duyệt chạy provider thật cho M4.3B.
+
+## M4.3C · 13/12/2026
+
+CV-13 IN_REVIEW. JAR 9cc25c6d6ada đã qua tích hợp offline, kiểm soát lỗi, Wi-Fi smoke và preflight. Mobile adapter đọc lại 07:30 và 08:15 sau sửa tay, sửa chat và Apply. C Device UAT và live NOT RUN. [Bàn giao](../../reports/agent-conversation-m4.3c-20261213/handoff.md)

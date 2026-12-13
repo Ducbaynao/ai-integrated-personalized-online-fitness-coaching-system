@@ -1,0 +1,17 @@
+{
+  "status": "STOPPED",
+  "case": "QA02",
+  "reason": "analysis_v3_validation",
+  "valid": 0,
+  "notSent": 19,
+  "requests": 2,
+  "inputTokens": 1164,
+  "outputTokens": 217,
+  "totalTokens": 1381,
+  "usageUsdNanos": 224900,
+  "reservedMicroUsd": 2839,
+  "countMs": 1797,
+  "generationMs": 3094,
+  "ledgerSha256": "d805d5f85e6294ca4862e5a988ac26e8916b449a52a2946c4e5e1b0443bb15d2",
+  "manifest": "5b8e31cb4686d7ec7bb90afe85c244efa46e61cf8ea3cc9d42a8d2df7d0c9a50"
+}

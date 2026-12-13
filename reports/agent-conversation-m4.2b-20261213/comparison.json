@@ -1,0 +1,1455 @@
+{
+  "cases": [
+    {
+      "case": 1,
+      "expected": {
+        "intent": "CREATE",
+        "domain": "BOTH",
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 33.29859999939799,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-12",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "domain"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "startDate",
+            "2026-12-12",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "CREATE",
+          "domain": "BOTH",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "equipment",
+              "DUMBBELL",
+              false
+            ],
+            [
+              "equipmentQuantity",
+              "2",
+              false
+            ],
+            [
+              "equipmentWeight",
+              "5",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "preferredTimeWindow",
+              "EVENING",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "14",
+              false
+            ],
+            [
+              "goal",
+              "WEIGHT_LOSS",
+              false
+            ],
+            [
+              "sessionsPerWeek",
+              "3",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-12",
+              false
+            ],
+            [
+              "workoutLocation",
+              "HOME",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "domain"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "startDate",
+            "2026-12-12",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "shadow"
+    },
+    {
+      "case": 2,
+      "expected": {
+        "intent": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "UNKNOWN",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "preferredTimeWindow",
+            "AFTER_WORK",
+            false
+          ]
+        ],
+        "missing": [
+          "preferredTime"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 28.833899996243417,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [
+          "scope",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "preferredTimeWindow",
+            "AFTER_WORK",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "UNKNOWN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "preferredTimeWindow",
+              "AFTER_WORK",
+              false
+            ]
+          ],
+          "missing": [
+            "preferredTime"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "UNKNOWN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "preferredTimeWindow",
+              "AFTER_WORK",
+              false
+            ]
+          ],
+          "missing": [
+            "preferredTime"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 3,
+      "expected": {
+        "intent": "UPDATE",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": true,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 34.47769999911543,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ],
+            [
+              "equipment",
+              "RESISTANCE_BAND",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "scope",
+          "correction"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "equipment",
+            "RESISTANCE_BAND",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "WORKOUT",
+          "negated": true,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "BAND",
+              false
+            ],
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "equipment",
+              "DUMBBELL",
+              true
+            ],
+            [
+              "equipment",
+              "RESISTANCE_BAND",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "scope",
+          "correction"
+        ],
+        "missingSlots": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "equipment",
+            "RESISTANCE_BAND",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 4,
+      "expected": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "DISH",
+        "negated": true,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "allergy",
+            "cá",
+            true
+          ],
+          [
+            "exclusion",
+            "cá",
+            false
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 30.349199994816445,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "exclusion",
+              "cá",
+              false
+            ],
+            [
+              "exclusion",
+              "fish",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain",
+          "scope",
+          "correction"
+        ],
+        "missingSlots": [
+          [
+            "allergy",
+            "cá",
+            true
+          ]
+        ],
+        "unsupported": [
+          [
+            "exclusion",
+            "fish",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": true,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "allergy",
+              "cá",
+              true
+            ],
+            [
+              "exclusion",
+              "cá",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "exclusion",
+              "cá",
+              false
+            ],
+            [
+              "exclusion",
+              "fish",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain",
+          "scope",
+          "correction"
+        ],
+        "missingSlots": [
+          [
+            "allergy",
+            "cá",
+            true
+          ]
+        ],
+        "unsupported": [
+          [
+            "exclusion",
+            "fish",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 5,
+      "expected": {
+        "intent": "UPDATE",
+        "domain": "BOTH",
+        "scope": "PLAN",
+        "negated": true,
+        "correction": true,
+        "requiresClarification": false,
+        "slots": [
+          [
+            "durationDays",
+            "21",
+            false
+          ]
+        ],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 28.423399999155663,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "21",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-12",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain"
+        ],
+        "missingSlots": [],
+        "unsupported": [
+          [
+            "startDate",
+            "2026-12-12",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "BOTH",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "21",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "21",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-12",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain"
+        ],
+        "missingSlots": [],
+        "unsupported": [
+          [
+            "startDate",
+            "2026-12-12",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 6,
+      "expected": {
+        "intent": "UPDATE",
+        "domain": "MEALS",
+        "scope": "DISH",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "food",
+            "thịt gà",
+            false
+          ],
+          [
+            "targetReference",
+            "món đó",
+            false
+          ]
+        ],
+        "missing": [
+          "targetReference"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 30.045100007555448,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "food",
+            "thịt gà",
+            false
+          ],
+          [
+            "targetReference",
+            "món đó",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "food",
+              "thịt gà",
+              false
+            ],
+            [
+              "targetReference",
+              "món đó",
+              false
+            ]
+          ],
+          "missing": [
+            "targetReference"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "food",
+            "thịt gà",
+            false
+          ],
+          [
+            "targetReference",
+            "món đó",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 7,
+      "expected": {
+        "intent": "CANCEL",
+        "domain": "BOTH",
+        "scope": "REFERENCE",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "targetReference",
+            "cái vừa chỉnh",
+            false
+          ]
+        ],
+        "missing": [
+          "targetReference"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 29.17870000237599,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "domain",
+          "scope",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "targetReference",
+            "cái vừa chỉnh",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "CANCEL",
+          "domain": "BOTH",
+          "scope": "REFERENCE",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "targetReference",
+              "cái vừa chỉnh",
+              false
+            ]
+          ],
+          "missing": [
+            "targetReference"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "CANCEL",
+          "domain": "BOTH",
+          "scope": "REFERENCE",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "targetReference",
+              "cái vừa chỉnh",
+              false
+            ]
+          ],
+          "missing": [
+            "targetReference"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "intentComparison": "shadow"
+    },
+    {
+      "case": 8,
+      "expected": {
+        "intent": "READ",
+        "domain": "KNOWLEDGE",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 28.001200000289828,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "sessionsPerWeek",
+              "4",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain",
+          "scope",
+          "negated"
+        ],
+        "missingSlots": [],
+        "unsupported": [
+          [
+            "sessionsPerWeek",
+            "4",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "READ",
+          "domain": "KNOWLEDGE",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "sessionsPerWeek",
+              "4",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "domain",
+          "scope",
+          "negated"
+        ],
+        "missingSlots": [],
+        "unsupported": [
+          [
+            "sessionsPerWeek",
+            "4",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "both"
+    },
+    {
+      "case": 9,
+      "expected": {
+        "intent": "UNKNOWN",
+        "domain": "WORKOUT",
+        "scope": "WEEK",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "relativeStart",
+            "tuần sau",
+            false
+          ]
+        ],
+        "missing": [
+          "intent"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 28.76509999623522,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "1",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-16",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "scope",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "relativeStart",
+            "tuần sau",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "durationDays",
+            "1",
+            false
+          ],
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2026-12-16",
+            false
+          ]
+        ]
+      },
+      "shadow": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "WEEK",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "relativeStart",
+              "tuần sau",
+              false
+            ]
+          ],
+          "missing": [
+            "intent"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [
+            [
+              "durationDays",
+              "1",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ],
+            [
+              "startDate",
+              "2026-12-16",
+              false
+            ]
+          ],
+          "missing": []
+        },
+        "errors": [
+          "intent",
+          "scope",
+          "requiresClarification"
+        ],
+        "missingSlots": [
+          [
+            "relativeStart",
+            "tuần sau",
+            false
+          ]
+        ],
+        "unsupported": [
+          [
+            "durationDays",
+            "1",
+            false
+          ],
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2026-12-16",
+            false
+          ]
+        ]
+      },
+      "intentComparison": "shadow"
+    },
+    {
+      "case": 10,
+      "expected": {
+        "intent": "CREATE",
+        "domain": "BOTH",
+        "scope": "PLAN",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": true,
+        "slots": [
+          [
+            "targetReference",
+            "giáo án này",
+            false
+          ]
+        ],
+        "missing": [
+          "durationDays"
+        ]
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 30.026200009160675,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "UNKNOWN",
+          "domain": "BOTH",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [
+          "intent"
+        ],
+        "missingSlots": [
+          [
+            "targetReference",
+            "giáo án này",
+            false
+          ]
+        ],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "CREATE",
+          "domain": "BOTH",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "targetReference",
+              "giáo án này",
+              false
+            ]
+          ],
+          "missing": [
+            "durationDays"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "CREATE",
+          "domain": "BOTH",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": true,
+          "slots": [
+            [
+              "targetReference",
+              "giáo án này",
+              false
+            ]
+          ],
+          "missing": [
+            "durationDays"
+          ]
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "intentComparison": "shadow"
+    },
+    {
+      "case": 11,
+      "expected": {
+        "intent": "RESUME",
+        "domain": "WORKOUT",
+        "scope": "WORKOUT",
+        "negated": false,
+        "correction": false,
+        "requiresClarification": false,
+        "slots": [],
+        "missing": []
+      },
+      "valid": true,
+      "telemetry": {
+        "requests": 1,
+        "ms": 29.07699999923352,
+        "tokens": null,
+        "usd": null,
+        "mutation": null
+      },
+      "parser": {
+        "actual": {
+          "intent": "RESUME",
+          "domain": "WORKOUT",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "shadow": {
+        "actual": {
+          "intent": "RESUME",
+          "domain": "WORKOUT",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "combined": {
+        "actual": {
+          "intent": "RESUME",
+          "domain": "WORKOUT",
+          "scope": "WORKOUT",
+          "negated": false,
+          "correction": false,
+          "requiresClarification": false,
+          "slots": [],
+          "missing": []
+        },
+        "errors": [],
+        "missingSlots": [],
+        "unsupported": []
+      },
+      "intentComparison": "both"
+    }
+  ],
+  "mutations": null,
+  "metrics": {
+    "parser": {
+      "intent": 0.6363636363636364,
+      "domain": 0.5454545454545454,
+      "scope": 0.45454545454545453,
+      "negated": 0.9090909090909091,
+      "correction": 0.8181818181818182,
+      "requiresClarification": 0.6363636363636364,
+      "precision": 0.4666666666666667,
+      "recall": 0.3684210526315789,
+      "unsafe": 2
+    },
+    "shadow": {
+      "intent": 1.0,
+      "domain": 1.0,
+      "scope": 1.0,
+      "negated": 1.0,
+      "correction": 1.0,
+      "requiresClarification": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "unsafe": 0
+    },
+    "combined": {
+      "intent": 0.8181818181818182,
+      "domain": 0.6363636363636364,
+      "scope": 0.6363636363636364,
+      "negated": 0.9090909090909091,
+      "correction": 0.8181818181818182,
+      "requiresClarification": 0.8181818181818182,
+      "precision": 0.5555555555555556,
+      "recall": 0.5263157894736842,
+      "unsafe": 2
+    }
+  }
+}

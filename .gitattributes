@@ -11,3 +11,8 @@ data/knowledge/derivatives/** -text
 data/knowledge/*.json text eol=lf
 data/knowledge/*.md text eol=lf
 data/knowledge/review-records/** text eol=lf
+
+# Conversation fixtures were sealed with CRLF. Preserve their SHA-256 on Linux too.
+reports/agent-conversation-m4.2f-20261213/chains.txt text eol=crlf
+reports/agent-conversation-m4.2g-20261213/chains.txt text eol=crlf
+reports/agent-conversation-m4.2h-20261213/routing.txt text eol=crlf
