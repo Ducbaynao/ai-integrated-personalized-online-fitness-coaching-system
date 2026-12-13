@@ -1,6 +1,10 @@
-param([switch]$Smoke, [switch]$Wifi, [string]$InterfaceAlias = "Wi-Fi")
+param([switch]$Blocks, [switch]$Smoke, [switch]$Wifi, [string]$InterfaceAlias = "Wi-Fi")
 $ErrorActionPreference = 'Stop'
 $arguments = @('-X','utf8',(Join-Path $PSScriptRoot 'mobile_qa.py'))
+if ($Blocks) {
+  if (!$Wifi) { throw 'Use -Wifi for the isolated blocks launcher' }
+  $arguments += '--blocks'
+}
 if ($Wifi) {
   $addresses = @(Get-NetIPAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4 |
     Where-Object { $_.AddressState -eq 'Preferred' -and $_.IPAddress -notlike '169.254.*' })

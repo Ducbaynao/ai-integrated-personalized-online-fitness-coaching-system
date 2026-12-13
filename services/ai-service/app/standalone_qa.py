@@ -71,6 +71,9 @@ adapter = Adapter(
     Ledger(session+".db", qa.settings.internal_service_key, POLICY), port=int(sys.argv[2])
 )
 app.state.synthetic_context = provider
+if os.environ.get("QA_BLOCKS") == "OFFLINE":
+    from app.qa.plan_provider import install
+    install(app, [Depends(qa.verify_internal_service_key)], qa.settings.internal_service_key, int(sys.argv[2]))
 sock = socket.socket()
 port = int(sys.argv[1])
 if not 10240 <= port <= 65535:

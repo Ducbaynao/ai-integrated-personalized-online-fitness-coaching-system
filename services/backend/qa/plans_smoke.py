@@ -116,6 +116,23 @@ def exercise(q):
         assert len(out["days"])==14
         assert sum(bool(day["exercises"]) for day in out["days"].values())==8
         assert sum(len(day["meals"]) for day in out["days"].values())==(0 if label=="lịch tập" else 42)
+    # Separate conversations are explicit targets, never guess across them.
+    left,right=q.chat(),q.chat()
+    for chat in (left,right):
+        say(chat,one)
+        say(chat,"Ok nhưng đổi thành 3 buổi.")
+        ready=say(chat,"Đồng ý nhưng tôi không có tạ.")
+        assert ready["frequency"]==3 and ready["kg"]==0 and not ready.get("id")
+        check_plan=say(chat,"Chốt")
+        assert sum(bool(d["exercises"]) for d in check_plan["days"].values())==15
+    original=api(base+left)
+    edited=say(right,"Đổi buổi thứ hai sang 6h.")
+    assert api(base+left)==original
+    assert edited["revision"]==2 and edited["id"]!=original["id"]
+    assert list(d for _,d in sorted(edited["days"].items()) if d["exercises"])[1]["workoutTime"]=="06:00"
+    correction=say(right,"À 6h30.")
+    assert list(d for _,d in sorted(correction["days"].items()) if d["exercises"])[1]["workoutTime"]=="06:30"
+    print("Explicit conversation targeting and corrections PASS",flush=True)
     generation_race(q, api, issue, one)
     import subprocess
     import time
@@ -160,8 +177,24 @@ def generation_race(q,api,issue,context):
     assert api(detail)==before
     print("M cancellation during generation PASS",flush=True)
     payload=dict(turnId=q.uid(),operationKey=q.uid(),message="Tạo đi")
+    # Simulate loss of a response after dispatch, then replay the same operation.
+    client=http.client.HTTPConnection("127.0.0.1",q.api,timeout=0.01)
+    client.connect()
+    try:
+        client.request("POST",path,json.dumps(payload).encode(),{
+            "Authorization":"Bearer "+q.token(q.owner),"Content-Type":"application/json"})
+        try:
+            client.getresponse()
+        except TimeoutError:
+            print("Client response timeout observed",flush=True)
+    finally:
+        client.close()
+    deadline=time.monotonic()+8
+    while api(detail)["revision"]==0 and time.monotonic()<deadline:
+        time.sleep(.05)
     first=api(path,payload)
     assert api(path,payload)["turnId"]==first["turnId"]
+    assert q.sql(f"select count(*) from ai_conversation_turns where conversation_id='{c}'")=="3"
     snapshot=api(detail)
     assert snapshot["revision"]==1
     expired=issue(q.owner,1)

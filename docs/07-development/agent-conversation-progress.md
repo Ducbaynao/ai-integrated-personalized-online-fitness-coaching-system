@@ -152,3 +152,17 @@ IN_REVIEW. Dừng IB02 PARTIAL, 1/19, ledger sealed. IB03–20 NOT_RUN. Ưu tiê
 ## M4.3A · 13/12/2026 · CV-13 IN_REVIEW
 
 JAR f97fe42da96a, FastAPI fake, Metro Android và smoke PASS. Jest 47/47, contracts 22/22. Device UAT NOT RUN, ADB chưa thấy điện thoại. [Bàn giao M4.3A](../../reports/agent-conversation-m4.3a-20261213/implementation.md)
+
+
+## M4.3B · 13/12/2026 · CV-13 IN_REVIEW
+
+Smoke API và Wi-Fi PASS. PostgreSQL QA xác nhận 35 ngày, 20 buổi, Save và Apply xuyên tháng. Device UAT NOT RUN. [Chi tiết](../../reports/agent-conversation-m4.3b-20261213/next-implementation-handoff.md)
+
+
+## Cập nhật sau bàn giao M4.3B
+
+Ngày 13/12/2026, chủ dự án xác nhận đã kiểm tra trên điện thoại và chạy tốt. Ghi nhận PASS cho phần đã thử trên M4.3B offline. Chưa có kết quả riêng từng ca A–R. CV-13 IN_REVIEW. Chưa phê duyệt chạy provider thật cho M4.3B.
+
+## M4.3C · 13/12/2026
+
+CV-13 IN_REVIEW. JAR 9cc25c6d6ada đã qua tích hợp offline, kiểm soát lỗi, Wi-Fi smoke và preflight. Mobile adapter đọc lại 07:30 và 08:15 sau sửa tay, sửa chat và Apply. C Device UAT và live NOT RUN. [Bàn giao](../../reports/agent-conversation-m4.3c-20261213/handoff.md)

@@ -24,6 +24,9 @@ class QaPlans implements QaMain.Extension {
     public boolean allowed(String method,String path){
         String template="/api/v1/planner/templates/[a-f0-9-]{36}";
         String plan="/api/v1/ai/qa-plans/[a-f0-9-]{36}";
+        if("OFFLINE".equals(System.getenv("QA_BLOCKS")) &&
+            (method.equals("GET") && path.matches(plan+"/jobs(?:/[a-f0-9-]{36})?") ||
+             method.equals("POST") && path.matches(plan+"/jobs(?:/[a-f0-9-]{36}/cancel)?")))return true;
         return switch(method){
             case "GET" -> path.matches(plan+"|/api/v1/planner/(templates|active-selection|months/[0-9]{4}-[0-9]{2})");
             case "POST" -> path.matches(plan+"/save|"+template+"/apply-range");
@@ -56,7 +59,16 @@ class QaPlans implements QaMain.Extension {
                 Plan p=previous==null?new Plan():JSON.readValue(previous,Plan.class);
                 String response;
                 try {
-                    response=transition(p,m,msg,tc,fallback);
+                    var work=QaSession.WORK.get();
+                    String normalized=work==null?msg:work.interpret(msg);
+                    if(work!=null&&normalized.equals("qa_exclusion_review"))
+                        {
+                            p.unsafe=true;
+                            m.generated=JSON.writeValueAsString(p);
+                            return "Bạn chọn món thay thế nhé. Mình chưa thể đối chiếu thành phần món cần loại trừ.";
+                        }
+                    response=transition(p,m,normalized,tc,fallback);
+                    if(work!=null)response=work.adapt(p,previous,normalized,response);
                 } catch (ResponseStatusException|DateTimeException invalid) {
                     m.generated=previous;
                     return "Thời gian hoặc nội dung bị xung đột. Bạn chọn lại nhé.";

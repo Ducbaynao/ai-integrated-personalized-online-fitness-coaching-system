@@ -153,3 +153,12 @@ IN_REVIEW. Dừng IB02 PARTIAL, 1/19, ledger sealed. IB03–20 NOT_RUN. Ưu tiê
 ## M4.3A · 13/12/2026 · CV-13 IN_REVIEW
 
 Đã triển khai Mobile QA riêng qua USB với màn ChatGiHiHi hiện có. Chờ Device UAT trước khi xem xét live. [Bàn giao M4.3A](../../reports/agent-conversation-m4.3a-20261213/implementation.md)
+
+
+## M4.3B · 13/12/2026 · CV-13 IN_REVIEW
+
+Có bản tương tác offline với generator QA, kho và lịch. Chưa nghiệm thu đủ, chưa bật live. [Chi tiết](../../reports/agent-conversation-m4.3b-20261213/next-implementation-handoff.md)
+
+## M4.3C · 13/12/2026
+
+CV-13 IN_REVIEW. C đã có job QA và generation HTTP giả lập. M4.3D đề nghị thử một khối tập sau phê duyệt riêng. Chưa bật live hoặc ASSIST. [Bàn giao](../../reports/agent-conversation-m4.3c-20261213/handoff.md)

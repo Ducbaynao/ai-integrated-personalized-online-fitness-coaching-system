@@ -8,9 +8,10 @@ const validHost = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(wifiHo
   && wifiHost.split('.').length === 4
   && wifiHost.split('.').every(part => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255);
 const host = mode === 'wifi-v1' ? (validHost ? wifiHost : '') : '127.0.0.1';
+export const qaJobsEnabled = agentQa && mode === 'wifi-v1' && process.env.EXPO_PUBLIC_CHATGIHIHI_ALT === '300';
 const alternate = mode === 'wifi-v1' && process.env.EXPO_PUBLIC_CHATGIHIHI_ALT === '200';
-export const qaStore = mode === 'wifi-v1' ? 'chatgihihi.qa.wifi.v1.' + host + (alternate ? '.alt' : '') : 'chatgihihi.qa.usb.v1';
-const origin = 'http://' + host + (alternate ? ':18280' : ':18080');
+export const qaStore = mode === 'wifi-v1' ? 'chatgihihi.qa.wifi.v1.' + host + (qaJobsEnabled ? '.blocks' : alternate ? '.alt' : '') : 'chatgihihi.qa.usb.v1';
+const origin = 'http://' + host + (qaJobsEnabled ? ':18380' : alternate ? ':18280' : ':18080');
 const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const read = new RegExp('^/ai/conversations(?:/'+id+')?(?:\\?(?:cursor=[^&#]*&?)?(?:limit=\\d+)?)?$');
 const post = new RegExp('^/ai/conversations(?:/'+id+'/turns(?:/'+id+'/cancel)?)?$');
@@ -28,6 +29,7 @@ type Options = {method?:string;body?:unknown;signal?:AbortSignal|null;shouldCont
 let current:Ticket|undefined;
 let expired:()=>void = ()=>{};
 export function bindQa(ticket:Ticket|undefined, onExpired:()=>void=()=>{}) {
+  versions.clear();
   current=ticket;
   expired=onExpired;
 }
@@ -77,11 +79,58 @@ export async function qaRequest<T>(path:string,options:Options={}):Promise<T>{
        (path==='/ai/conversations' && data.actorRole!=='STUDENT')) throw new ApiError(403,'QA');
   }
   try{
+    if(qaJobsEnabled && method==='POST' && path.includes('/turns')){
+      const [, , ,chat,,turn] = path.split('/');
+      const base='/api/v1/ai/qa-plans/'+chat+'/jobs';
+      if(path.endsWith('/cancel'))return call<T>(ticket,base+'/'+turn+'/cancel',options);
+      const body=options.body as {turnId:string};
+      const version=versions.get(chat)??(await qaJob(chat))?.version??0;
+      if(current!==ticket)throw aborted();
+      const job=await call<Job>(ticket,base,{...options,body:{...body,version}});
+      return await followJob<T>(ticket,chat,job,options);
+    }
     const result=await call<T>(ticket,'/api/v1'+path,options);
+    if(qaJobsEnabled && path.startsWith('/ai/qa-plans/') && path.endsWith('/save') && current===ticket)
+      versions.delete(path.split('/')[3]);
     if(ticket!==current)throw aborted();
     return result;
   }catch(error){
     if(ticket===current && error instanceof ApiError && error.status===401)expired();
     throw error;
   }
+}
+
+type Job={id?:string;state?:string;reason?:string;version:number;progress?:number;answer?:unknown};
+const versions=new Map<string,number>();
+const listeners=new Set<(chat:string,job:Job)=>void>();
+export function observeQaJob(listener:(chat:string,job:Job)=>void){
+  listeners.add(listener);
+  return ()=>{listeners.delete(listener);};
+}
+export async function qaJob(chat:string, operation?:string, signal?:AbortSignal){
+  const ticket=current;
+  if(!ticket||!qaJobsEnabled||![chat,...(operation?[operation]:[])].every(v=>new RegExp('^'+id+'$').test(v)))return;
+  const job=await call<Job>(ticket,'/api/v1/ai/qa-plans/'+chat+'/jobs'+(operation?'/'+operation:''),{signal});
+  if(ticket!==current)throw aborted();
+  versions.set(chat,job.version);
+  return job;
+}
+async function followJob<T>(ticket:Ticket,chat:string,initial:Job,options:Options):Promise<T>{
+  const until=Date.now()+120000;
+  let job=initial;
+  while(Date.now()<until){
+    if(current!==ticket||options.signal?.aborted||options.shouldContinue?.()===false)throw aborted();
+    listeners.forEach(fn=>fn(chat,job));
+    if(job.state==='DONE'&&job.answer){
+      versions.set(chat,job.version);
+      return job.answer as T;
+    }
+    if(!job.id||!['QUEUED','RUNNING'].includes(job.state??''))throw new ApiError(409,'QA');
+    await new Promise(resolve=>setTimeout(resolve,650));
+    if(current!==ticket)throw aborted();
+    const next=await qaJob(chat,job.id,options.signal??undefined);
+    if(!next)throw aborted();
+    job=next;
+  }
+  throw new ApiError(504,'QA');
 }

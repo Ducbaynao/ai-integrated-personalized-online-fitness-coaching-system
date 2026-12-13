@@ -11,8 +11,8 @@ import java.sql.*;
 import java.io.*;
 
 public final class QaMain {
-    private static String key;
-    private static int port;
+    static String key;
+    static int port;
 
     public static void main(String[] args)throws Exception {
         if(args.length!=0 || !"synthetic".equals(System.getenv("CHAT_QA")) ||
@@ -96,6 +96,9 @@ public final class QaMain {
             if(path.equals("/qa/session/logout")&&req.getMethod().equals("POST")){
                 db.update("update public.qa_session set revoked=true where id=?",session.id());
                 res.setStatus(204);return;
+            }
+            if("OFFLINE".equals(System.getenv("QA_BLOCKS"))&&req.getMethod().equals("POST")&&path.endsWith("/turns")){
+                res.sendError(403);return;
             }
             if((extension!=null && session.actor().equals(session.subject()) && extension.allowed(req.getMethod(),path)) ||
                 (req.getMethod().equals("GET") && path.matches("/api/v1/ai/conversations(?:/[a-f0-9-]{36})?")) ||

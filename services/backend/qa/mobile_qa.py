@@ -16,6 +16,9 @@ import plans_smoke
 import usb_metro
 
 digest = "b90f7b55dffdc41269e14dc11c65f8292094c4c14a4a9fdbb11054a08068212b"
+if q.blocks:
+    sys.argv.remove("--blocks")
+    digest = (q.base/"qa"/"blocks.sha256").read_text().strip()
 jar = q.target / ("chat-qa-" + digest[:12] + ".jar")
 mobile = q.base.parents[1] / "apps/mobile"
 smoke = "--smoke" in sys.argv
@@ -41,7 +44,7 @@ def call(token, path="/qa/session", data=None):
 
 def panel():
     window = tk.Tk()
-    window.title("ChatGiHiHi M4.3B · Wi-Fi" if wifi else "ChatGiHiHi QA · USB")
+    window.title("ChatGiHiHi M4.3C · Offline Wi-Fi" if q.blocks else "ChatGiHiHi M4.3B · Wi-Fi" if wifi else "ChatGiHiHi QA · USB")
     canvas = tk.Canvas(window, width=530, height=530, bg="white")
     canvas.pack()
     label = tk.StringVar(value="Chỉ quét bằng ứng dụng QA. Không chia sẻ mã.")
@@ -115,6 +118,12 @@ def operate(runtime):
     assert hashlib.sha256((q.root / "agent.jar").read_bytes()).hexdigest() == digest
     print("Running SHA256", digest, flush=True)
     plans_smoke.seed(q)
+    if q.blocks:
+        q.sql("""insert into fitness.exercises(code,name) values
+        ('QA43_8','Chùng chân tại chỗ'),('QA43_9_DB','Nâng tạ sang hai bên')""")
+        if "--integration" in original_args:
+            import blocks_smoke
+            return blocks_smoke.exercise(q)
     if "--integration" in original_args:
         return plans_smoke.exercise(q)
     for title in (("QA · Chọn giáo án",) if smoke else ()):
@@ -139,8 +148,19 @@ def operate(runtime):
     print("QR, session, logout, seeded history PASS", flush=True)
     q.start("ai")
     tid = q.uid()
-    status, turn = call(b, base+"/"+c+"/turns",
-        dict(turnId=tid, operationKey=q.uid(), message="Đổi buổi 2 sang 6h."))
+    cmd=dict(turnId=tid, operationKey=q.uid(), message="Đổi buổi 2 sang 6h.")
+    if q.blocks:
+        jobs="/api/v1/ai/qa-plans/"+c+"/jobs"
+        status,job=call(b,jobs,dict(cmd,version=0))
+        end=time.monotonic()+18
+        while job.get("state") in ("QUEUED","RUNNING"):
+            assert time.monotonic()<end
+            time.sleep(.2)
+            status,job=call(b,jobs+"/"+tid)
+        assert job.get("state")=="DONE",job.get("reason")
+        turn=job["answer"]
+    else:
+        status,turn=call(b,base+"/"+c+"/turns",cmd)
     assert status == 200 and turn.get("assistantMessage"), status
     assert turn["resultType"] in ("INFORMATION","CLARIFICATION_REQUIRED","PROPOSAL_DRAFT")
     assert turn["userMessage"] == "Đổi buổi 2 sang 6h."

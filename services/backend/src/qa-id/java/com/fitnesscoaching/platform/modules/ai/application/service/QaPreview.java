@@ -16,6 +16,7 @@ class QaPreview implements ContextPreview {
     QaPreview(JdbcTemplate db,PlatformTransactionManager tm,ContextInterpreter client){
         this.db=db;tx=new TransactionTemplate(tm);tx.setTimeout(3);interpreter=client;
     }
+    @Override public int previewSeconds(){return QaSession.WORK.get()==null?3:115;}
     public boolean enabled(UUID actor,UUID subject){
         return Boolean.TRUE.equals(db.queryForObject("""
             select exists(select 1 from public.qa_actor a join fitness.users u on u.id=a.id
@@ -157,6 +158,7 @@ class QaPreview implements ContextPreview {
             if(!enabled(actor,subject)||!sources.equals(fingerprint(subject))||!plans.equals(read(db,actor,subject,chat))
                 ||!Objects.equals(turnKey,db.queryForObject("select md5(to_jsonb(t)::text) from fitness.ai_conversation_turns t where conversation_id=? and turn_index=?",String.class,chat,step))
                 ||!current.getAsBoolean())return STALE;
+            if(QaSession.WORK.get()!=null&&!QaSession.WORK.get().active(true))return STALE;
             int n=prior.version==0?db.update("insert into public.qa_preview(chat,actor,version,body) values(?,?,1,?) on conflict do nothing",chat,actor,body):
                 db.update("update public.qa_preview set body=?,version=version+1 where chat=? and actor=? and version=?",body,chat,actor,prior.version);
             if(n!=1||!QaSession.permits(db,actor,subject,false)||!current.getAsBoolean()||!enabled(actor,subject)||!plans.equals(read(db,actor,subject,chat))){

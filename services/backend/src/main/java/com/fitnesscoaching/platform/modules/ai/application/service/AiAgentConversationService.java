@@ -798,7 +798,7 @@ public class AiAgentConversationService {
                 var originalSubject=conv.subjectId();
                 var originalPeriod=resolveAuthoritativeCoachingPeriodId(originalSubject);
                 var originalPending=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,originalSubject,originalPeriod,prepared.createdAt());
-                var deadline=System.nanoTime()+java.time.Duration.ofSeconds(3).toNanos();
+                var deadline=System.nanoTime()+java.time.Duration.ofSeconds(contextPreview.previewSeconds()).toNanos();
                 previewText=contextPreview.reply(actorId,originalSubject,conversationId,prepared.turnIndex(),prepared.timeContext(),intent,trimmed,()->{
                     var current=loadAndVerifyAccess(actorId,conversationId);
                     return originalSubject.equals(current.subjectId()) && System.nanoTime()<deadline

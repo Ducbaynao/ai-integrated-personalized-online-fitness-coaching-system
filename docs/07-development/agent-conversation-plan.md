@@ -151,3 +151,12 @@ IN_REVIEW. Dừng IB02 PARTIAL, 1/19, ledger sealed. IB03–20 NOT_RUN. Ưu tiê
 ## M4.3A · 13/12/2026 · CV-13 IN_REVIEW
 
 Tiếp theo kiểm tra A–L trên điện thoại USB được cấp quyền. Giữ fake provider và preview. [Bàn giao M4.3A](../../reports/agent-conversation-m4.3a-20261213/implementation.md)
+
+
+## M4.3B · 13/12/2026 · CV-13 IN_REVIEW
+
+Hoàn tất UAT A–R, multi-draft, revision race và kiểm soát generation trước live. [Chi tiết](../../reports/agent-conversation-m4.3b-20261213/next-implementation-handoff.md)
+
+## M4.3C · 13/12/2026
+
+CV-13 IN_REVIEW. Giữ đối chứng B và hoàn tất UAT riêng của C. Chỉ thử một ca 7 ngày sau phê duyệt manifest, không mở rộng tự động. [Bàn giao](../../reports/agent-conversation-m4.3c-20261213/handoff.md)

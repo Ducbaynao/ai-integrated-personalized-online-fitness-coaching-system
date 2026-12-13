@@ -30,6 +30,9 @@ def verify_bundle(wifi_host=None):
         mode = b"wifi-v1" if wifi_host else b"usb-v1"
         if not re.search(rb'"EXPO_PUBLIC_CHATGIHIHI_QA":\s*\{[^}]*value:\s*"' + mode + b'"', bundle):
             raise RuntimeError("QA environment not injected")
+        if q.blocks and (b":18380" not in bundle or b"qaJob" not in bundle or
+                         not re.search(rb'"EXPO_PUBLIC_CHATGIHIHI_ALT":\s*\{[^}]*value:\s*"300"',bundle)):
+            raise RuntimeError("Missing M4.3C bundle")
         print("QA Android bundle", len(bundle), url.path, flush=True)
     finally:
         client.close()

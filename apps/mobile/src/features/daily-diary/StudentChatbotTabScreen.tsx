@@ -1,4 +1,4 @@
-import { QaDraft, QaNavigation } from '@/features/chatbot/QaPlanner';
+import { QaDraft, QaNavigation, QaProgress } from '@/features/chatbot/QaPlanner';
 import { agentQa } from '@/services/agentQa';
 import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
@@ -1263,6 +1263,7 @@ function ChatbotContent() {
                 {turn.waiting ? (
                   <View style={styles.assistant}>
                     <ActivityIndicator color={palette.primary} />
+                    {agentQa && state.conversationId && <QaProgress chat={state.conversationId}/>}
                     <Text accessibilityLiveRegion="polite" style={styles.note}>
                       {agentQa && /^(đồng ý|ok|tạo|xếp lịch|chốt)/i.test(turn.question) ? 'Đang tạo giáo án…' : processingMessage(turn.question, state.turns.some(item =>
                         item.turn?.workflowDraftSummary?.status === 'NEEDS_INPUT' ||

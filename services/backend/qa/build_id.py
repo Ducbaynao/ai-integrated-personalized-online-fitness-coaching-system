@@ -14,9 +14,12 @@ shutil.copytree(
 shutil.copytree(b / "src/qa/java", root / "src/main/java", dirs_exist_ok=True)
 shutil.copytree(b / "src/qa-id/java", root / "src/main/java", dirs_exist_ok=True)
 import sys
-generation = "--plans" in sys.argv
+blocks = "--blocks" in sys.argv
+generation = blocks or "--plans" in sys.argv
 if generation:
     shutil.copytree(b / "src/qa-b/java", root / "src/main/java", dirs_exist_ok=True)
+if blocks:
+    shutil.copytree(b / "src/qa-c/java", root / "src/main/java", dirs_exist_ok=True)
 pom = (b / "pom.xml").read_text()
 tag = "<artifactId>spring-boot-maven-plugin</artifactId>"
 (root / "pom.xml").write_text(
@@ -26,7 +29,7 @@ tag = "<artifactId>spring-boot-maven-plugin</artifactId>"
         + "<configuration><mainClass>com.fitnesscoaching.platform.modules.ai.application.service.QaMain</mainClass></configuration>",
     )
 )
-with (base / ("plans-build.log" if generation else "id-build.log")).open("w") as f:
+with (base / ("blocks-build.log" if blocks else "plans-build.log" if generation else "id-build.log")).open("w") as f:
     subprocess.run(
         [
             str(b / "mvnw.cmd"),
@@ -62,6 +65,7 @@ with zipfile.ZipFile(jar) as z:
         "QaTargets",
     ]:
         assert any(n.endswith("/" + name + ".class") for n in z.namelist())
+    if blocks: assert any(n.endswith("/QaJobs.class") for n in z.namelist())
     if generation: assert any(n.endswith("/QaPlans.class") for n in z.namelist())
     for n in z.namelist():
         if n.startswith("BOOT-INF/classes/") and b"sk-proj-" in z.read(n):

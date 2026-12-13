@@ -85,3 +85,28 @@ it('aborts a stalled request after 15 seconds',async()=>{
   jest.advanceTimersByTime(15001);
   await expect(stalled).rejects.toMatchObject({status:504});
 });
+
+it('polls an isolated C job without resubmitting a turn',async()=>{
+  const previousAlt=process.env.EXPO_PUBLIC_CHATGIHIHI_ALT;
+  try {
+    process.env.EXPO_PUBLIC_CHATGIHIHI_QA='wifi-v1';
+    process.env.EXPO_PUBLIC_CHATGIHIHI_WIFI_HOST='192.168.1.9';
+    process.env.EXPO_PUBLIC_CHATGIHIHI_ALT='300';
+    jest.isolateModules(()=>{qa=jest.requireActual('@/services/agentQa');});
+    qa.bindQa(qa.parseTicket(raw()));
+    const reply={status:'SUCCEEDED'};
+    for(const value of [{version:2},{id:actor,state:'RUNNING',version:2},{id:actor,state:'DONE',version:3,answer:reply}]){
+      network.mockResolvedValueOnce({ok:true,status:200,json:async()=>value});
+    }
+    expect(await qa.qaRequest('/ai/conversations/'+actor+'/turns',{method:'POST',body:{message:'Đồng ý',turnId:actor,operationKey:actor}})).toEqual(reply);
+    expect(network.mock.calls.map(([url,opts])=>[url,opts.method])).toEqual([
+      ['http://192.168.1.9:18380/api/v1/ai/qa-plans/'+actor+'/jobs','GET'],
+      ['http://192.168.1.9:18380/api/v1/ai/qa-plans/'+actor+'/jobs','POST'],
+      ['http://192.168.1.9:18380/api/v1/ai/qa-plans/'+actor+'/jobs/'+actor,'GET'],
+    ]);
+    expect(JSON.parse(network.mock.calls[1][1].body).version).toBe(2);
+  } finally {
+    if(previousAlt===undefined)delete process.env.EXPO_PUBLIC_CHATGIHIHI_ALT;
+    else process.env.EXPO_PUBLIC_CHATGIHIHI_ALT=previousAlt;
+  }
+});

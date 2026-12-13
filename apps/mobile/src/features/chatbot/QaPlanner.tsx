@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import moment from 'moment-timezone';
-import { qaRequest } from '@/services/agentQa';
+import { observeQaJob, qaJobsEnabled, qaJob, qaRequest } from '@/services/agentQa';
 import { monthlyPlannerApi, type PlannerDays } from '@/services/monthlyPlannerApi';
 import { lightSemanticColors as colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
@@ -22,6 +22,12 @@ function Action({label,onPress}:{label:string;onPress:()=>void}){
  </Pressable>;
 }
 
+export function QaProgress({chat}:{chat:string}){
+ const [progress,update]=useState(0);
+ useEffect(()=>observeQaJob((target,job)=>{if(chat===target)update(job.progress??0);}),[chat]);
+ return progress?<Text>Đã xử lý {progress} phần</Text>:null;
+}
+
 export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:()=>void}){
  const [plan,setPlan]=useState<Plan>();
  const [selected,select]=useState('');
@@ -29,14 +35,29 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
  const [attempt,retry]=useState(0);
  const [saving,setSaving]=useState(false);
  const lock=useRef(false);
+ const [job,setJob]=useState<Awaited<ReturnType<typeof qaJob>>>();
  const path='/ai/qa-plans/'+chat;
  useEffect(()=>{
    const controller=new AbortController();
-   qaRequest<Plan>(path,{signal:controller.signal}).then(result=>{
+   const load=async()=>{
+     if(qaJobsEnabled){
+       const end=Date.now()+120000;
+       let latest=await qaJob(chat,undefined,controller.signal);
+       while(latest?.id&&['QUEUED','RUNNING'].includes(latest.state??'')){
+         if(controller.signal.aborted)return;
+         if(Date.now()>end)throw new Error('timeout');
+         setJob(latest);
+         await new Promise(resolve=>setTimeout(resolve,900));
+         latest=await qaJob(chat,latest.id,controller.signal);
+       }
+       if(!controller.signal.aborted)setJob(latest);
+     }
+     const result=await qaRequest<Plan>(path,{signal:controller.signal});
      if(!controller.signal.aborted){setPlan(result);fail('');}
-   }).catch(()=>{if(!controller.signal.aborted)fail('Chưa tải được bản nháp.');});
+   };
+   load().catch(()=>{if(!controller.signal.aborted)fail('Chưa tải được bản nháp.');});
    return ()=>controller.abort();
- },[path,attempt]);
+ },[path,chat,attempt]);
  const save=async()=>{
    if(!plan?.id||lock.current)return;
    lock.current=true;
@@ -49,13 +70,21 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
    finally{lock.current=false;setSaving(false);}
  };
  if(error)return <View><Text>{error}</Text><Action label="Tải lại" onPress={()=>retry(x=>x+1)}/></View>;
- if(plan?.phase==='AWAITING_CONFIRMATION')return <View style={{flexDirection:'row'}}>
+ if(job?.id&&['QUEUED','RUNNING'].includes(job.state??''))return <View>
+   <Text>Đang xử lý · {job.progress??0} phần đã xong</Text>
+   <Action label="Hủy" onPress={()=>void qaRequest('/ai/conversations/'+chat+'/turns/'+job.id+'/cancel',{method:'POST'}).catch(()=>fail('Chưa xác nhận hủy.'))}/>
+ </View>;
+ const outcome=job?.state==='CANCELLED'?'Đã hủy.':job?.state==='FAILED'?
+   (job.reason==='MANUAL_CONFLICT'?'Đã giữ chỉnh sửa của bạn. Hãy chọn ngày cụ thể.':'Chưa hoàn tất. Hãy kiểm tra bản gần nhất.'):'';
+ if(plan?.phase==='AWAITING_CONFIRMATION')return <View style={{flexDirection:'row',flexWrap:'wrap'}}>
+   {outcome?<Text>{outcome}</Text>:null}
    <Action label="Tạo giáo án" onPress={confirm}/><Action label="Điều chỉnh" onPress={edit}/>
  </View>;
- if(!plan?.id||!['DRAFT_READY','SAVED'].includes(plan.phase))return null;
+ if(!plan?.id||!['DRAFT_READY','SAVED'].includes(plan.phase))return outcome?<Text>{outcome}</Text>:null;
  const dates=Object.keys(plan.days).sort();
  const end=moment.utc(plan.start).add(dates.length,'days').format('YYYY-MM-DD');
  return <View style={{padding:10,borderRadius:14,borderColor:colors.primary,borderWidth:1}}>
+   {outcome?<Text>{outcome}</Text>:null}
    <Text style={typography.body}>{plan.name}</Text>
    <Text>{moment.utc(plan.start).format('DD/MM/YYYY')} – {moment.utc(dates[dates.length-1]).format('DD/MM/YYYY')}</Text>
    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center'}}>

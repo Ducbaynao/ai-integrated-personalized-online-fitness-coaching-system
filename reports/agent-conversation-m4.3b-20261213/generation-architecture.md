@@ -1,0 +1,5 @@
+# Tạo offline
+
+Spring QA mở rộng ContextPreview. ContextInterpreter và FastAPI giả xử lý các lượt cần diễn giải. Các lượt đã có trạng thái tạo dùng luật cục bộ. QaPlans lập khoảng ngày theo AgentTimeContext, chia khối bảy ngày, chọn ngày trống theo thứ tự, xoay bài tập catalog và tạo các bữa. Gọi validateDatedDays trước khi ghi checkpoint. Không dùng PlanRangeGenerationService hay AiWorkflowCommandService để sinh nội dung QA này.
+
+Catalog QA có bảy bài fixture trong fitness.exercises, ID PostgreSQL cấp và được service kiểm tra lại. Tạ chỉ dùng khi có khối lượng. Bữa ăn dùng CUSTOM_REFERENCE, không gán kcal giả, không xác minh dị ứng. Ngày không tập vẫn có thể có bữa ăn. Giờ tập đề xuất hiển thị khi hỏi xác nhận, giờ ăn dùng suggestedTime cho tới khi chọn. Đây là thuật toán thử giao diện và dữ liệu, chưa tối ưu hồi phục, phân bổ cơ hay khẩu phần.

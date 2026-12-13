@@ -107,6 +107,11 @@ def simulate(c, scenario):
 @app.post("/v1/responses")
 async def generation(request: Request):
     data = await request.json()
+    if data.get("text", {}).get("format", {}).get("name") in (
+        "qa43_workout", "qa43_meals", "qa43_semantic", "qa43_wording"
+    ):
+        from app.qa.plan_fake import simulate_plan
+        return await simulate_plan(data, mode)
     obj = simulate(json.loads(data["input"]), mode)
     return {
         "model": MODEL,

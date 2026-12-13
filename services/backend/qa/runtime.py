@@ -48,6 +48,14 @@ def free(port):
 offset=100 if "--integration" in sys.argv else 0
 if "--wifi" in sys.argv and any(free(port)!=port for port in (18080,18081,18083,18091)):
     offset=200
+blocks="--blocks" in sys.argv
+if blocks:
+    offset=400 if "--integration" in sys.argv else 300
+    env["QA_BLOCKS"]="OFFLINE"
+    tasks=os.environ.get("QA_OFFLINE_TASKS","semantic,workout,meals,wording")
+    if not set(tasks.split(",")).issubset({"semantic","workout","meals","wording","none"}):
+        raise RuntimeError("invalid task")
+    env["QA_TASKS"]=tasks
 api = free(18080+offset)
 worker = free(18081+offset)
 secondary = free(18082+offset)
@@ -330,6 +338,14 @@ def run():
         sql(
             f"create table public.synthetic_marker(nonce text);insert into public.synthetic_marker values('{nonce}')"
         )
+        if blocks:
+            if sql("select nonce from public.synthetic_marker where current_database()='chat_qa'")!=nonce:
+                raise RuntimeError("QA only")
+            sql("""create table public.qa_job(
+              id uuid primary key,actor uuid not null,chat uuid not null,sid uuid not null,op text not null,
+              checksum text not null,version integer not null,state text not null,reason text,progress int default 0,
+              blocks jsonb not null default '[]',published boolean not null default false,diagnostics text default '',answer text,created timestamptz default clock_timestamp(),unique(actor,chat,op));
+              create unique index qa_job_active on public.qa_job(chat) where state in ('RUNNING','QUEUED');""")
         start("fake")
         start("ai")
         start("spring")

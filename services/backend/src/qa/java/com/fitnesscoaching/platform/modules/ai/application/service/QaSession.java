@@ -6,6 +6,13 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 record QaSession(UUID id, UUID actor, UUID subject) {
+    interface Work {
+        QaSession session();
+        boolean active(boolean lock);
+        String interpret(String message);
+        String adapt(Object plan,String previous,String message,String answer);
+    }
+    static final ThreadLocal<Work> WORK=new ThreadLocal<>();
     static final String ATTRIBUTE=QaSession.class.getName();
 
     boolean valid(JdbcTemplate db, boolean lock){
@@ -17,6 +24,9 @@ record QaSession(UUID id, UUID actor, UUID subject) {
     }
 
     static boolean permits(JdbcTemplate db,UUID actor,UUID subject,boolean lock){
+        var job=WORK.get();
+        if(job!=null)return job.session().actor.equals(actor)&&actor.equals(subject)
+            &&job.session().valid(db,lock)&&job.active(false);
         if(!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs))return false;
         return attrs.getRequest().getAttribute(ATTRIBUTE) instanceof QaSession s &&
             s.actor.equals(actor)&&s.subject.equals(subject)&&s.valid(db,lock);
