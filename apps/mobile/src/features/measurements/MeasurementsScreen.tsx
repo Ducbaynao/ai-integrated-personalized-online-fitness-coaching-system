@@ -235,7 +235,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
               },
             ]}>
             {item.numericValue !== null && item.numericValue !== undefined
-              ? withUnit(item.numericValue, item.unitCode, { metricCode: item.metricCode, symbol: item.unitSymbol })
+              ? withUnit(String(item.numericValue).replace('.', ','), item.unitCode, { metricCode: item.metricCode, symbol: item.unitSymbol })
               : item.textValue || '—'}
           </Text>
 

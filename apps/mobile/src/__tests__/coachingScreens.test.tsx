@@ -247,6 +247,8 @@ describe('coaching screens', () => {
       }] }, isPending: false, isError: false, refetch: jest.fn(),
     });
     const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
+    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
+    if (permission) renderer.act(() => permission.props.onPress());
     expect(tree.root.findByProps({ accessibilityLabel: 'Xem' })).toBeTruthy();
     expect(tree.root.findByProps({ accessibilityLabel: 'Đóng góp' })).toBeTruthy();
     const manage = tree.root.findByProps({ accessibilityLabel: 'Quản lý' });
@@ -266,6 +268,8 @@ describe('coaching screens', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipId: relationship.id, relationshipStatus: 'ACTIVE', evaluatedAt: '2026-10-06T00:00:00Z', items: [{ dataScope: 'FITNESS_GOAL', state: 'EXPIRED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'p-1', version: 1, historyFrom: null, historyUntil: null, validFrom: null, validUntil: '2026-01-01T00:00:00Z' }] }, isPending: false, isError: false, refetch: jest.fn() });
     const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
+    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
+    if (permission) renderer.act(() => permission.props.onPress());
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Lưu thay đổi' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Thu hồi' })).toHaveLength(0);
     renderer.act(() => tree.unmount());
@@ -279,7 +283,12 @@ describe('coaching screens', () => {
       renderer.act(() => tree.root.findByProps({ testID: 'toggle-history' }).props.onPress());
       return tree;
     }, [VIETNAM_MOMENT]);
-    await expectTimeDisplay(() => renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />), [`Phạm vi lịch sử: ${VIETNAM_MOMENT} – 23:59 26 thg 11, 2026`, `Có hiệu lực đến ${VIETNAM_MOMENT}`]);
+    await expectTimeDisplay(() => {
+      const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
+      const first = tree.root.findAll(n => String(n.props.testID).startsWith('permission-') && !!n.props.onPress)[0];
+      renderer.act(() => first.props.onPress());
+      return tree;
+    }, [`Phạm vi lịch sử: ${VIETNAM_MOMENT} – 23:59 26 thg 11, 2026`, `Có hiệu lực đến ${VIETNAM_MOMENT}`]);
     expect(coachingApi.setSharing).not.toHaveBeenCalled();
   });
 
@@ -338,6 +347,8 @@ describe('coaching screens', () => {
     let settle!: (value: unknown) => void;
     (coachingApi.revokeSharing as jest.Mock).mockRejectedValueOnce(new ApiError(0, 'offline')).mockImplementationOnce(() => new Promise(resolve => { settle = resolve; }));
     const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
+    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
+    if (permission) renderer.act(() => permission.props.onPress());
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Thu hồi' }).props.onPress({ nativeEvent: { timestamp: 1 } }));
     expect(coachingApi.revokeSharing).not.toHaveBeenCalled();
     const dialog = tree.root.findByProps({ testID: 'sharing-confirmation-WORKOUT_HISTORY' });

@@ -66,7 +66,7 @@ export function ProgressSummaryScreen({
   // Date range states
   const [preset, setPreset] = useState<PresetDays>(14);
   const [toDate, setToDate] = useState(() => moment().format('YYYY-MM-DD'));
-  const [fromDate, setFromDate] = useState(() => moment().subtract(14, 'days').format('YYYY-MM-DD'));
+  const [fromDate, setFromDate] = useState(() => moment().subtract(13, 'days').format('YYYY-MM-DD'));
 
   // Metrics filter state (default all selected)
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(() =>
@@ -193,7 +193,7 @@ export function ProgressSummaryScreen({
     setPreset(days);
     if (days !== 'CUSTOM') {
       const today = moment().format('YYYY-MM-DD');
-      const start = moment().subtract(days, 'days').format('YYYY-MM-DD');
+      const start = moment().subtract(days - 1, 'days').format('YYYY-MM-DD');
       setToDate(today);
       setFromDate(start);
     }

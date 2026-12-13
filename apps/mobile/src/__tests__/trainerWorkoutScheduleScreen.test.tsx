@@ -139,11 +139,12 @@ describe('Trainer read-only Planned Workout calendar', () => {
     renderer.act(() => view.tree.unmount());
   });
 
-  it('shows AI Reschedule button only with MANAGE authority, not with CONTRIBUTE or VIEW', async () => {
-    // 1. MANAGE level: AI reschedule button should be present
+  it('keeps manual permissions and routes AI scheduling through chat only', async () => {
+    // 1. MANAGE level: manual changes only
     setup('MANAGE');
     const manageView = await render();
-    expect(manageView.tree.root.findByProps({ testID: 'trainer-ai-reschedule-occurrence-new' })).toBeTruthy();
+    expect(manageView.tree.root.findByProps({ testID: 'trainer-propose-change-occurrence-new' })).toBeTruthy();
+    expect(manageView.tree.root.findAllByProps({ testID: 'trainer-ai-reschedule-occurrence-new' })).toHaveLength(0);
     renderer.act(() => manageView.tree.unmount());
 
     // 2. CONTRIBUTE level: Manual proposal button present, but AI reschedule button MUST NOT be present

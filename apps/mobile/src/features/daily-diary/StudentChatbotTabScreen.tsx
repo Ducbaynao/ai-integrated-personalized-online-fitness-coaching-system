@@ -856,7 +856,11 @@ function ChatbotContent() {
           ? 'Tính năng nhận diện ảnh hiện đang tắt hoặc chưa được cấp quyền. Bạn có thể bỏ ảnh để tiếp tục hỏi đáp văn bản.'
           : isLocalImageError
             ? error.message
-            : chatbotError(error);
+            : error instanceof ApiError && error.status === 403 && !activeImage &&
+              user?.capabilities?.hasTrainerProfile && !user.capabilities.hasStudentProfile &&
+              /giáo án|lịch tập|kế hoạch/i.test(text)
+              ? 'Hãy hoàn thiện hồ sơ cá nhân để lập lịch tập cho mình.'
+              : chatbotError(error);
       setState((previous) => ({
         ...previous,
         turns: previous.turns.map((turn) =>

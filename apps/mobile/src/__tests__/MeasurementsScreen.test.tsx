@@ -132,7 +132,7 @@ describe('MeasurementsScreen', () => {
         .findAll((n) => typeof n.type === 'string')
         .map((n) => flat(n.props.children));
 
-    expect(itemTexts('bmi')).toContain('24.5');
+    expect(itemTexts('bmi')).toContain('24,5');
     expect(itemTexts('bmi').join(' ')).not.toMatch(/điểm|score/);
     expect(itemTexts('vf')).toContain('9 điểm');
     expect(itemTexts('hr')).toContain('62');

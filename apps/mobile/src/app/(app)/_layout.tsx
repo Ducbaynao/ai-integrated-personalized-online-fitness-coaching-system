@@ -41,7 +41,7 @@ export default function AppLayout() {
     <PlannerSessionProvider key={sessionKey}>
     <Stack
       screenLayout={({ route, children }) => {
-        const personal = ['(tabs)', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
+        const personal = ['(tabs)', 'planner-library', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
           'workout-plans', 'workout-change-proposals', 'workout-schedule-proposals', 'planned-workout-series',
           'attention', 'profile', 'exercises'].includes(route.name.split('/')[0]);
         return personal ? <PersonalScope>{children}</PersonalScope> : <>{children}</>;

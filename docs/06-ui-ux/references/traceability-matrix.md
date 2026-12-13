@@ -90,3 +90,7 @@ See [source inventory](../admin/admin-inventory-20261203.md) for source/API/poli
 Owner extension 12/12/2026: shared-library Apply meals/chosen-start confirmation + compact names/quality label now map to [contract 12.4](../../08-ai/agent-workflow-extension-contracts.md), `PlannerLibrary`, `DatePickerModal`, shared `MealPlanMealContent` and [implementation evidence](../../../reports/planner-meal-apply-20261212/handoff.md). Native/Browser visual acceptance remains NOT RUN.
 
 Meal-hour preservation correction (12/12/2026): shared library time-only edit for accepted nutrition references, explicit Backend save/version/retry, mixed flat/rich identity mapping, and Chưa chọn giờ when missing. Automated save/read/Apply/read tests PASS; runtime V93 and live API readback subsequently PASS with owner approval; Device UAT NOT RUN. See `reports/planner-meal-times-20261212/handoff.md`.
+
+## GymStar v5.3 · Lịch cá nhân và huấn luyện
+
+Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.

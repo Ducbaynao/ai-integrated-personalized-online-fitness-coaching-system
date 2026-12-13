@@ -1,5 +1,6 @@
+import { movementLabel, uniqueOptions } from './filterLabels';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -39,7 +40,12 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const items = useMemo(() => [...new Map((catalog.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.id, item])).values()], [catalog.data]);
   const total = catalog.data?.pages[0]?.totalItems;
   const blocked = catalog.isError && isExerciseAccessError(catalog.error);
-  const selected = filters.muscleGroupCodes ?? [];
+  const dimensions = [['muscleGroupCodes','Nhóm cơ',metadata.data?.muscleGroups],['equipmentCodes','Thiết bị',metadata.data?.equipment]] as const;
+  const chips = Object.entries(filters).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
+    const names = [...(metadata.data?.muscleGroups ?? []),...(metadata.data?.equipment ?? []),...(metadata.data?.categories ?? []),...(metadata.data?.tags ?? [])];
+    const label = key === 'movementPatterns' ? movementLabel(value) : names.find(row => row.code === value)?.name ?? ({BEGINNER:'Cơ bản',INTERMEDIATE:'Trung cấp',ADVANCED:'Nâng cao'} as Record<string,string>)[value] ?? 'Khác';
+    return {key,value,label,values};
+  }) : []);
   const error = catalog.isError ? getExerciseCatalogErrorCopy(catalog.error) : null;
   const action = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}><Text style={styles.link}>{label}</Text></Pressable>;
   const header = <View style={styles.header}>
@@ -54,13 +60,24 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
       </View>
       <Pressable testID="library-submit" accessibilityRole="button" accessibilityLabel="Tìm kiếm" onPress={() => setQuery(input.trim())} style={styles.searchButton}><AppIcon name="search" color={colors.neutral[0]} /></Pressable>
     </View>
-    <View style={styles.filterHeading}><Text style={styles.sectionTitle}>Bộ phận cơ thể</Text>{action('Bộ lọc khác', () => setFilterOpen(true))}</View>
-    <View style={styles.chips}>
-      {[{ code: '', name: 'Tất cả' }, ...(metadata.data?.muscleGroups ?? [])].map(group => {
-        const active = group.code ? selected.includes(group.code) : selected.length === 0;
-        return <Pressable key={group.code} testID={'library-muscle-' + group.code} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setFilters(previous => ({ ...previous, muscleGroupCodes: group.code ? [group.code] : [] }))} style={[styles.chip, active && styles.activeChip]}><Text style={[styles.chipText, active && styles.activeText]}>{group.name}</Text></Pressable>;
-      })}
-    </View>
+    <View style={styles.filterHeading}><Text style={styles.sectionTitle}>Bộ lọc ({chips.length})</Text>{action('Bộ lọc khác', () => setFilterOpen(true))}</View>
+    {dimensions.map(([key,title,options]) => options?.length ? <View key={key}>
+      <Text style={styles.muted}>{title}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
+        {[{code:'',name:'Tất cả'},...uniqueOptions(options)].map(group => {
+          const selected = filters[key] ?? [];
+          const active = group.code ? selected.includes(group.code) : selected.length === 0;
+          return <Pressable key={group.code} testID={(key === 'muscleGroupCodes' ? 'library-muscle-' : 'library-equipment-') + group.code}
+            accessibilityRole="button" accessibilityState={{selected:active}} onPress={() => setFilters(previous => ({...previous,[key]:group.code ? [group.code] : []}))}
+            style={[styles.chip, active && styles.activeChip]}><Text style={[styles.chipText,active && styles.activeText]}>{group.name}</Text></Pressable>;
+        })}
+      </ScrollView>
+    </View> : null)}
+    {chips.length ? <ScrollView horizontal contentContainerStyle={{gap:8}}>
+      {chips.map(({key,label,value,values}) => <Pressable key={key+value} accessibilityRole="button" accessibilityLabel={'Bỏ lọc '+label} style={styles.chip}
+        onPress={() => setFilters(previous => ({...previous,[key]:values.filter(item => item!==value)}))}><Text style={styles.chipText}>{label} ×</Text></Pressable>)}
+      {action('Xóa lọc',() => setFilters({}))}
+    </ScrollView> : null}
     {metadata.isPending ? <Text style={styles.muted}>Đang tải nhóm cơ…</Text> : null}
     {metadata.isError ? action('Không tải được nhóm cơ. Thử lại', () => { void metadata.refetch(); }) : null}
     <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `Đã tải ${items.length} / ${total} bài tập`}</Text>
@@ -76,7 +93,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
       onEndReachedThreshold={0.4} onEndReached={() => { if (!blocked && catalog.hasNextPage && !catalog.isFetching && !catalog.isFetchNextPageError) void catalog.fetchNextPage(); }}
       ListFooterComponent={catalog.isFetchingNextPage ? <ActivityIndicator color={palette.primary} /> : catalog.isFetchNextPageError ? action('Tải trang tiếp theo thất bại. Thử lại', () => { void catalog.fetchNextPage(); }) : catalog.hasNextPage ? action('Tải thêm bài tập', () => { if (!catalog.isFetching) void catalog.fetchNextPage(); }) : undefined} />
-    {filterOpen ? <ExerciseFilterModal visible filters={filters} metadata={metadata.data} isLoading={metadata.isPending} isError={metadata.isError} onRetryMetadata={() => { void metadata.refetch(); }} onApply={next => { setFilters(next); setFilterOpen(false); }} onClose={() => setFilterOpen(false)} /> : null}
+    {filterOpen ? <ExerciseFilterModal visible search={query} filters={filters} metadata={metadata.data} isLoading={metadata.isPending} isError={metadata.isError} onRetryMetadata={() => { void metadata.refetch(); }} onApply={next => { setFilters(next); setFilterOpen(false); }} onClose={() => setFilterOpen(false)} /> : null}
   </SafeAreaView>;
 }
 

@@ -46,6 +46,16 @@ record PlanIntent(Action action, AgentWorkflowRouter.PlanContent domain, Scope s
         String s=normalize(raw);
         if (s.matches("^(?:đổi món |thay món |tôi dị ứng |dị ứng |tôi không ăn |không ăn ).*"))
             s=Normalizer.normalize(raw,Normalizer.Form.NFC).trim().toLowerCase(Locale.ROOT);
+        // A request for a preview limits the action to drafting. It is never a save command.
+        boolean preview=s.matches("^(?:giáo án mới|lịch tập mới|(?:gợi ý|tạo|lập|lên|đề xuất) .*(?:giáo án|lịch tập)).*")
+                && s.contains("chỉ xem trước")
+                && !s.matches(".*(?:không|đừng) (?:tạo|lập|đổi|sửa|gợi ý|đề xuất).*");
+        if (preview) {
+            s=s.replaceFirst("[, ]+(?:không|đừng) (?:lưu|áp dụng)(?: (?:hay|hoặc|và) áp dụng)?[.!]*$", "");
+        }
+        if (s.matches("^(?:giáo án|lịch tập) mới(?:[,.!]|$).*") && (preview || s.matches("(?:giáo án|lịch tập) mới[.!]?"))) {
+            s="tạo " + s;
+        }
         boolean negated=raw.toLowerCase(Locale.ROOT).matches("(?s).*(không|đừng|\\bko\\b|\\bk\\b).*");
         boolean correction=negated && raw.matches("(?isU).*(mà là|nhưng|,).*");
         Scope scope=scopeOf(s);

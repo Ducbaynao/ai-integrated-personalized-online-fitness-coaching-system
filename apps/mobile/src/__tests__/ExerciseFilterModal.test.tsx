@@ -47,6 +47,8 @@ function renderModal(filters: ExerciseCatalogFilters = {}) {
       />
     );
   });
+  expect(tree!.root.findAllByProps({testID:'filter-option-categoryCodes-CATEGORY_1'})).toHaveLength(0);
+  renderer.act(() => tree!.root.findByProps({testID:'advanced-filters'}).props.onPress());
   mountedTrees.push(tree!);
   return { root: tree!.root, onApply };
 }

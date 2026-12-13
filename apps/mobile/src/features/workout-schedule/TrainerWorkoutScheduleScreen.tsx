@@ -15,7 +15,6 @@ import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/co
 import { workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { ApiError } from '@/types/auth';
-import { AiWorkoutRescheduleModal } from '@/features/ai-workout-reschedule/AiWorkoutRescheduleModal';
 import { rescheduleQueryKeys } from '@/features/ai-workout-reschedule/rescheduleQueries';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
 import { calendarWindow, formatTrainerScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
@@ -29,7 +28,7 @@ function localIntent(value: string | null, offset: string | null, timezone: stri
   return `${value.replace('T', ' ')} · ${offset ? `UTC${offset}` : 'chưa có UTC offset'} · ${formatTimezoneDisplay(timezone, 'chưa có múi giờ gốc')}`;
 }
 
-function TrainerOccurrenceCard({ item, relationshipId, canContribute, canManage, onAiReschedule }: { item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean; canManage: boolean; onAiReschedule: (item: PlannedWorkoutOccurrence) => void }) {
+function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const router = useRouter();
   return <AppCard testID={`trainer-calendar-occurrence-${item.occurrenceId}`}>
@@ -43,8 +42,7 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute, canManage,
     <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi: {item.sessionSummary ? `Tuần ${item.sessionSummary.weekNumber}, ngày ${item.sessionSummary.dayNumber}, thứ tự ${item.sessionSummary.sequenceNumber}` : 'Chưa có tóm tắt buổi tập trong bản ghi cũ'}</Text>
     {item.sessionSummary?.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sessionSummary.focus}</Text> : null}
     {item.status === 'SCHEDULED' ? <View style={styles.row}>
-      {canManage ? <AppButton testID={`trainer-ai-reschedule-${item.occurrenceId}`}
-        label="Đề xuất dời lịch (AI)" variant="secondary" onPress={() => onAiReschedule(item)} /> : null}
+
       {canContribute ? <AppButton testID={`trainer-propose-change-${item.occurrenceId}`}
         label="Đề xuất đổi hoặc hủy buổi này" variant="secondary"
         onPress={() => router.push(`/coaching/${relationshipId}/change-proposals/new?occurrenceId=${encodeURIComponent(item.occurrenceId)}` as never)} /> : null}
@@ -69,8 +67,6 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
   const canView = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const canContribute = canView && ['CONTRIBUTE', 'MANAGE'].includes(grant?.accessLevel ?? '');
-  const canManage = canView && grant?.accessLevel === 'MANAGE' && relationshipQuery.data?.currentPeriod?.mode === 'HUMAN_COACH';
-  const [aiOccurrence, setAiOccurrence] = useState<PlannedWorkoutOccurrence | null>(null);
   const [verifiedScope, setVerifiedScope] = useState('');
   const [deniedScope, setDeniedScope] = useState('');
   const [anchor] = useState(() => Date.now() - 7 * DAY);
@@ -137,7 +133,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text></View>
-    <AppButton icon="back" label="Quay lại học viên" variant="ghost" onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)} />
+    <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)} />
     <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
     <AppCard>
       <Text style={[styles.h2, {color: theme.textPrimary}]}>{relationship?.counterparty.displayName}</Text>
@@ -153,16 +149,11 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
     {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title="Chưa có buổi tập trong khoảng này" /> : null}
     {!query.isError && !refreshing && !query.isPending ? <>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Có {total} buổi trong cửa sổ này.</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{total ? total + ' buổi tập' : ''}</Text>
       {items.map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}
-        canContribute={canContribute} canManage={canManage} onAiReschedule={setAiOccurrence} />)}
+        canContribute={canContribute} />)}
       {query.hasNextPage ? <AppButton testID="trainer-calendar-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
     </> : null}
-    {aiOccurrence ? <AiWorkoutRescheduleModal visible={true} actorId={trainerId} capability="TRAINER"
-      studentId={studentId} occurrence={aiOccurrence} authorized={verified && canManage && !denied}
-      onClose={() => setAiOccurrence(null)} onApplied={async () => {
-        await client.invalidateQueries({ queryKey: workoutScheduleQueryKeys.trainer(trainerId, studentId) });
-        await query.refetch();
-      }} /> : null}
+
   </ScrollView>;
 }

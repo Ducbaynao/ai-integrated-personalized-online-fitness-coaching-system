@@ -1,3 +1,4 @@
+import { workoutExecutionApi } from '@/services/workoutExecutionApi';
 import { CoachHeading } from '@/features/coaching/CoachHeading';
 import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -64,6 +65,11 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
   const ready = Boolean(actor) && (!relationshipId || (trainerAuthorized && Boolean(studentId)));
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [reviewId, openReview] = useState<string | null>(null);
+  const workoutHistory = useInfiniteQuery({queryKey:[...scope,relationshipId,'evidence'],gcTime:0,retry:false,
+    enabled:ready && trainer && !!studentId && !!reviewId,initialPageParam:0,
+    queryFn:({pageParam,signal}) => workoutExecutionApi.history(pageParam,20,studentId,signal),
+    getNextPageParam:page => page.page+1 < page.totalPages ? page.page+1 : undefined});
   const [summary, setSummary] = useState('');
   const [evidenceText, setEvidenceText] = useState('');
   const [missingText, setMissingText] = useState('');
@@ -186,21 +192,30 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
           ? <AppCard state="empty" title="Chưa có nhiệm vụ đánh giá" message="Nhiệm vụ cần kỳ huấn luyện con người và múi giờ đã được học viên xác nhận." /> : null}
         {reviewRows.map(task => <AppCard key={task.id} testID={`review-${task.id}`}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{labelStatus[task.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate} · hạn {task.dueDate} · {formatTimezoneDisplay(task.timezone)}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')} · hạn {task.dueDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(task.timezone)}</Text>
           {task.summary ? <Text style={[styles.body, { color: theme.textPrimary }]}>Tóm tắt: {task.summary}</Text> : null}
           {task.evidenceRefs.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bằng chứng buổi tập: {task.evidenceRefs.length} mục</Text> : null}
           {task.missingData.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Dữ liệu thiếu/không xác định: {task.missingData.join('; ')}</Text> : null}
           {!trainer && task.status === 'COMPLETED' && !task.studentAcknowledgedAt
             ? <AppButton label="Xác nhận đã xem" disabled={mutation.isPending}
                 onPress={() => run({ kind: 'ackReview', id: task.id, version: task.version, key: createCommandKey() })} /> : null}
-          {trainer && task.status === 'OPEN' ? <View>
+          {trainer && task.status === 'OPEN' ? <AppButton variant="ghost" label={reviewId===task.id?'Thu gọn':'Đánh giá chu kỳ'} disabled={mutation.isPending} onPress={() => {
+            openReview(reviewId===task.id?null:task.id); setSummary(''); setMissingText(''); setEvidenceText('');
+          }} /> : null}
+          {trainer && task.status === 'OPEN' && reviewId===task.id ? <View>
             <Text style={[styles.label, { color: theme.textPrimary }]}>Tóm tắt đánh giá</Text>
             <TextInput accessibilityLabel="Tóm tắt đánh giá" value={summary} onChangeText={setSummary}
               multiline maxLength={4000} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-            <Text style={[styles.label, { color: theme.textPrimary }]}>ID buổi tập làm bằng chứng (phân tách dấu phẩy, tùy chọn)</Text>
-            <TextInput accessibilityLabel="ID buổi tập làm bằng chứng" value={evidenceText} onChangeText={setEvidenceText}
-              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Dữ liệu thiếu/không xác định (phân tách dấu phẩy)</Text>
+            <Text style={[styles.label, { color: theme.textPrimary }]}>Buổi tập làm bằng chứng (tùy chọn)</Text>
+            {workoutHistory.isError ? <Text>Chưa thể xem lịch sử tập luyện.</Text> : workoutHistory.data?.pages.flatMap(page => page.items).filter(item => item.studentId===studentId && item.performedEndedAt).map(item => {
+              const selected = evidenceText.split(',').filter(Boolean);
+              const checked = selected.includes(item.executionId);
+              const minutes = Math.round((Date.parse(item.performedEndedAt!)-Date.parse(item.performedStartedAt))/60000);
+              return <AppButton key={item.executionId} variant="ghost" label={`${checked?'☑':'☐'} ${item.plannedWorkoutId?'Buổi theo lịch':'Buổi tự do'} · ${formatInstantVietnam(item.performedStartedAt)} · ${minutes} phút`}
+                onPress={() => setEvidenceText((checked ? selected.filter(id=>id!==item.executionId) : [...selected,item.executionId]).join(','))} />;
+            })}
+            {workoutHistory.hasNextPage ? <AppButton label="Tải thêm buổi" disabled={workoutHistory.isFetchingNextPage} onPress={() => void workoutHistory.fetchNextPage()} /> : null}
+            <Text style={[styles.label, { color: theme.textPrimary }]}>Dữ liệu còn thiếu (tùy chọn)</Text>
             <TextInput accessibilityLabel="Dữ liệu thiếu hoặc không xác định" value={missingText} onChangeText={setMissingText}
               style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />
             <AppButton label="Hoàn tất đánh giá" disabled={mutation.isPending || !summary.trim()

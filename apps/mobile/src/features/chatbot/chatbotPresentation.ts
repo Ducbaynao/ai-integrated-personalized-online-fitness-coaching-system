@@ -43,7 +43,7 @@ export function chatbotError(error: unknown): string {
   if (error instanceof AiKnowledgeValidationError) return 'Câu hỏi cần từ 5 đến 1.000 ký tự.';
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Phiên đăng nhập cần được xác thực lại. Hãy đăng nhập rồi mở lại ChatGiHiHi.';
-    if (error.status === 403) return 'Không thể truy cập cuộc trò chuyện hoặc ảnh đính kèm. Hãy kiểm tra phiên đăng nhập; nếu đang gửi ảnh, thử chọn lại đúng loại ảnh.';
+    if (error.status === 403) return 'Bạn không có quyền tiếp tục cuộc trò chuyện này. Hãy kiểm tra tài khoản hoặc mở cuộc trò chuyện mới.';
     if (error.status === 429) return 'Bạn đã gửi nhiều câu hỏi. Hãy chờ trước khi tra cứu tiếp.';
     if (error.status === 0) return 'Mất kết nối. Chưa rõ máy chủ đã xử lý câu hỏi hay chưa.';
     if (error.status === 400) return 'Câu hỏi chưa hợp lệ. Hãy kiểm tra nội dung và thử lại.';

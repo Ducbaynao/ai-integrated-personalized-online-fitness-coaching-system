@@ -5,8 +5,7 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AiWorkoutProposalModal } from './components/AiWorkoutProposalModal';
-import { ScrollView, Text, View, Pressable } from 'react-native';
+import { ScrollView, Text, View, Pressable, useWindowDimensions } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -20,6 +19,7 @@ import { isWorkoutAuthorityLoss, workoutPlanErrorMessage, workoutStatusLabels } 
 
 export function TrainerProgramScreen({ relationshipId }: { relationshipId: string }) {
   const { activeCapability, user } = useAuth();
+  const compact = useWindowDimensions().width < 390;
   const router = useRouter();
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
@@ -27,7 +27,6 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
   const sharingQuery = useSharingSummary(relationshipId);
   const relationship = relationshipQuery.data?.relationship ?? null;
   const studentId = relationship?.studentId ?? '';
-  const [isAiProposalVisible, setIsAiProposalVisible] = useState(false);
   const [showAccess, setShowAccess] = useState(false);
   const planPermission = sharingQuery.data?.items.find((item) => item.dataScope === 'WORKOUT_PLAN');
   const historyPermission = sharingQuery.data?.items.find((item) => item.dataScope === 'WORKOUT_PLAN_HISTORY');
@@ -58,7 +57,7 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
   if (!['ACTIVE', 'PAUSED'].includes(relationship.status)) return <CoachingState title="Quan hệ không còn hiện tại" message="Kỳ huấn luyện đã kết thúc." />;
 
   return <ScrollView testID="trainer-program-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
-    <CoachHeading title="Chương trình tập luyện" back={'/coaching/' + relationshipId}
+    <CoachHeading title={compact ? 'Chương trình tập' : 'Chương trình tập luyện'} back={'/coaching/' + relationshipId}
       action={<Pressable accessibilityLabel="Quyền chương trình" accessibilityRole="button" onPress={() => setShowAccess(true)}
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <AppIcon name="info" color={theme.primary} />
@@ -74,19 +73,13 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
         <ChatAvatar name={relationship.counterparty.displayName} canCoach={false} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>{relationship.counterparty.displayName}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Đang huấn luyện</Text>
         </View>
       </View>
     </CoachingCard>
     {!relationshipCurrent ? <CoachingState testID="program-paused" title="Tạm dừng huấn luyện" message="Kế hoạch sẽ hiển thị khi tiếp tục huấn luyện." />
       : !canView ? <CoachingState testID="program-denied" title="Chưa có quyền xem kế hoạch" message="Học viên chưa chia sẻ kế hoạch tập luyện." />
       : <>
-        <Text style={[styles.h2, { color: theme.textPrimary }]}>Lịch tập</Text>
-        <CoachingCard>
-          <ActionRow icon="calendar" testID="open-trainer-workout-schedule" label="Lịch đã xác nhận" onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} />
-          <ActionRow divider icon="calendarAdd" testID="open-trainer-schedule-proposals" label="Đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} />
-          <ActionRow divider icon="edit" testID="open-trainer-change-proposals" label="Đổi hoặc hủy lịch" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} />
-        </CoachingCard>
         <Text style={[styles.h2, { color: theme.textPrimary }]}>Kế hoạch tập luyện</Text>
         {plansQuery.isPending ? <CoachingState busy title="Đang tải kế hoạch" message="" />
           : plansQuery.isError ? <CoachingState testID="program-error" title="Không thể tải kế hoạch" message={workoutPlanErrorMessage(plansQuery.error)} onRetry={() => plansQuery.refetch()} />
@@ -96,28 +89,23 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
               <Text style={[styles.label, { color: theme.textSecondary }]}>Chưa có kế hoạch</Text>
             </View> : plans.map((plan, index) => <ActionRow key={plan.id} testID={`program-plan-${plan.id}`}
               icon="workout" divider={index > 0} label={plan.name} accessibilityLabel="Xem kế hoạch"
-              detail={[workoutStatusLabels[plan.status], formatInstantVietnam(plan.updatedAt)].filter(Boolean).join(' · ')}
+              detail={[workoutStatusLabels[plan.status], plan.currentVersionNumber ? 'Phiên bản ' + plan.currentVersionNumber : formatInstantVietnam(plan.updatedAt)].filter(Boolean).join(' · ')}
               onPress={() => router.push(`/students/${studentId}/workout-plans/${plan.id}?relationshipId=${relationshipId}` as never)} />)}
             {plansQuery.hasNextPage ? <CoachingButton label="Tải thêm kế hoạch" busy={plansQuery.isFetchingNextPage} disabled={plansQuery.isFetchingNextPage} secondary onPress={() => plansQuery.fetchNextPage()} /> : null}
             {canManage ? <>
               <CoachingButton testID="create-plan-button" label="＋ Tạo kế hoạch mới" onPress={() => router.push(`/coaching/${relationshipId}/workout-plans/new` as never)} />
-              <Pressable testID="trainer-ai-proposal-button" accessibilityRole="button" onPress={() => setIsAiProposalVisible(true)}
-                style={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={[styles.label, { color: theme.primary }]}>Gợi ý 1 tuần bằng AI</Text>
-              </Pressable>
+
             </> : null}
           </CoachingCard>}
+        <Text style={[styles.h2, { color: theme.textPrimary }]}>Lịch tập</Text>
+        <CoachingCard>
+          <ActionRow icon="calendar" testID="open-trainer-workout-schedule" label="Lịch đã xác nhận" onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} />
+          <ActionRow divider icon="calendarAdd" testID="open-trainer-schedule-proposals" label="Đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} />
+          <ActionRow divider icon="calendar" label="Lịch tập lặp" onPress={() => router.push(`/coaching/${relationshipId}/planned-workout-series` as never)} />
+          <ActionRow divider icon="edit"  testID="open-trainer-change-proposals" label="Đổi hoặc hủy lịch" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} />
+        </CoachingCard>
+
       </>}
-      <AiWorkoutProposalModal
-      visible={isAiProposalVisible && canManage && relationshipCurrent}
-      studentId={studentId}
-      isTrainer={true}
-      onClose={() => setIsAiProposalVisible(false)}
-      onPlanApplied={(planId) => {
-        setIsAiProposalVisible(false);
-        plansQuery.refetch();
-        router.push(`/students/${studentId}/workout-plans/${planId}?relationshipId=${relationshipId}` as never);
-      }}
-    />
+
   </ScrollView>;
 }

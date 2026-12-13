@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { ChatAvatar } from './ConversationUi';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,20 +15,30 @@ const categories: { kind: Kind; label: string }[] = [
   { kind: 'PHOTO', label: 'Ảnh' }, { kind: 'VOICE', label: 'Tin nhắn thoại' },
   { kind: 'PLAN', label: 'Lịch ăn & tập' }, { kind: 'METRICS', label: 'Chỉ số cơ thể' },
 ];
+const categoryIcons = { PHOTO: 'photo', VOICE: 'voice', PLAN: 'calendar', METRICS: 'progress' } as const;
+function DetailRow({ label, icon, onPress }: { label: string; icon: React.ComponentProps<typeof AppIcon>['name']; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={({ pressed }) => [s.row, { flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.65 : 1 }]}>
+    <AppIcon name={icon} color={colors.neutral[900]} size={21} />
+    <Text style={[s.name, { flex: 1 }]}>{label}</Text>
+    <AppIcon name="chevron" color={colors.neutral[500]} size={18} />
+  </Pressable>;
+}
 export function ConversationDetails({ canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
   canCoach?: boolean; target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
   group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
   const [category, setCategory] = useState<Kind | null>(null);
+  if (category) return <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} />;
   return <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={onClose}>
     <View style={s.identity}><ChatAvatar name={title} size={64} canCoach={canCoach} />
       <Text style={s.name}>{title}</Text><Text style={s.meta}>{relationship}</Text></View>
-    {profile ? <AppButton label="Xem hồ sơ" variant="secondary" onPress={profile} /> : null}
+    {profile ? <DetailRow label="Xem hồ sơ" icon="profile" onPress={profile} /> : null}
     {group ? <><Text style={s.name}>{members.length} thành viên</Text>{members.map(m => <Text key={m.id} style={s.meta}>{m.displayName}{m.id === actor ? ' · Bạn' : ''}</Text>)}</> : null}
     <Text style={s.name}>Nội dung đã chia sẻ</Text>
-    {categories.map(c => <AppButton key={c.kind} label={c.label} variant="secondary" onPress={() => setCategory(c.kind)} />)}
+    {categories.map(c => <DetailRow key={c.kind} label={c.label} icon={categoryIcons[c.kind]} onPress={() => setCategory(c.kind)} />)}
     {footer}
-    {category ? <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} /> : null}
+
   </GymStarSheet>;
 }
 function SharedContentList({ target, actor, role, kind, members, close }: { target: Target; actor: string; role: string; kind: Kind; members: { id: string; displayName: string }[]; close: () => void }) {

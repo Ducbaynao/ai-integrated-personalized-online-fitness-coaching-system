@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, back
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn(), useSharingSummary: jest.fn() }));
 jest.mock('@/features/workout-plan/workoutPlanQueries', () => ({
-  useCurrentWorkoutPlan: jest.fn(), useWorkoutPlanVersion: jest.fn(),
+  useWorkoutPlans: jest.fn(() => ({data:{pages:[{items:[]}]}})), useCurrentWorkoutPlan: jest.fn(), useWorkoutPlanVersion: jest.fn(),
   workoutPlanQueryKeys: { student: (id: string) => ['workout-plans', 'student', id] },
 }));
 jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { create: jest.fn() } }));
@@ -70,15 +70,29 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
   await press(tree, 'select-session-session-1');
   pickDate(tree, 'start-session-1-date-trigger', monday);
   input(tree, 'start-session-1-time', '18:30');
-  await renderer.act(async () => { tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' }).find((node) => typeof node.props.onPress === 'function')!.props.onPress(); });
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })).toHaveLength(0);
   pickDate(tree, 'end-session-1-date-trigger', monday);
   input(tree, 'end-session-1-time', '19:30');
-  await renderer.act(async () => { tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' }).filter((node) => typeof node.props.onPress === 'function').at(-1)!.props.onPress(); });
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })).toHaveLength(0);
   await press(tree, 'review-proposal');
   return { monday, localStart, localEnd };
 }
 
 describe('Trainer proposal create', () => {
+  it.each(['MANAGE', 'CONTRIBUTE'])('distinguishes an absent current plan from denied access for %s', level => {
+    setup(level);
+    const error = new ApiError(404, 'missing', {
+      errorCode: 'WORKOUT_PLAN_NOT_FOUND', message: 'missing', timestamp: '', requestId: '', fieldErrors: [],
+    });
+    (useCurrentWorkoutPlan as jest.Mock).mockReturnValue({ isError: true, error, isPending: false });
+    const tree = render();
+    const text = JSON.stringify(tree.toJSON());
+    expect(text).toContain('Chưa có kế hoạch tập luyện');
+    expect(text).not.toContain('Cần quyền đóng góp');
+    expect(text.includes('＋ Tạo kế hoạch')).toBe(level === 'MANAGE');
+    renderer.act(() => tree.unmount());
+  });
+
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 

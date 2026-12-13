@@ -70,6 +70,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
   const { user, activeCapability } = useAuth();
   const actor = user?.id ?? '';
   const trainer = Boolean(studentId || relationshipId);
+  const [expandedDays,toggleDay] = useState<Record<string,boolean>>({});
   const [proposing, setProposing] = useState(false);
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const client = useQueryClient();
@@ -357,7 +358,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       reason: correctionReason.trim(), commandKey: createCommandKey() } });
   }
   const input = (label: string, value: string, onChangeText: (value: string) => void, numeric = false) =>
-    <View style={{ marginBottom: 10 }}><Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text>
+    <View style={{ marginBottom: 10 }}><Text style={[styles.label, { color: theme.textPrimary }]}>{numeric ? label.replace(/ · Ngày [^(]+/, ' ') : label}</Text>
       <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'}
         style={{ borderWidth: 1, borderColor: theme.border, color: theme.textPrimary, minHeight: 48, padding: 10, borderRadius: 8 }} /></View>;
   const inlineFeedback = trainer && proposing && canPropose && !!typesQuery.data?.length && !!nutrientsQuery.data?.length;
@@ -416,6 +417,29 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       <Text style={[styles.body, {color: theme.textSecondary}]}>Chưa có danh mục để tạo đề xuất.</Text> :
       <WorkoutButton label={proposing ? 'Thu gọn đề xuất' : 'Tạo đề xuất'} disabled={busy || !typesQuery.data || !nutrientsQuery.data}
         onPress={() => setProposing(!proposing)} /> : null}
+    <WorkoutCard>
+      <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất đã gửi' : 'Đề xuất từ huấn luyện viên'}</Text>
+      {stateQuery.data.proposals.length === 0 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Chưa có đề xuất.</Text> : null}
+      {stateQuery.data.proposals.map((proposal) => <WorkoutCard key={proposal.id}>
+        <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.title} · {proposalLabel[proposal.status]}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.kind === 'NEW_GOAL' ? 'Mục tiêu mới' : 'Đổi chỉ tiêu'} · {moment(proposal.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(proposal.timezone)}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {proposal.reason}</Text>
+        {proposal.targets.map((target) => <Text key={`${target.nutrientId}:${target.dayType}`} style={[styles.body, { color: theme.textPrimary }]}>
+          {nutrientName(nutrientsQuery.data?.find((item) => item.id === target.nutrientId))} · {dayTypeLabel[target.dayType]}: {target.targetAmount} {nutrientsQuery.data?.find((item) => item.id === target.nutrientId)?.unitSymbol ?? 'đơn vị chưa rõ'}
+        </Text>)}
+        {!trainer && proposal.status === 'PENDING' ? <View style={styles.row}>
+          <WorkoutButton label="Xem để chấp nhận" onPress={() => runInScope(opScope, false, () => setDecision({ proposal, action: 'ACCEPT' }))} />
+          <WorkoutButton label="Từ chối" secondary onPress={() => runInScope(opScope, false, () => setDecision({ proposal, action: 'REJECT' }))} />
+        </View> : null}
+      </WorkoutCard>)}
+      {decision ? <WorkoutCard>
+        <Text style={[styles.h2, { color: theme.textPrimary }]}>{decision.action === 'ACCEPT' ? 'Xác nhận áp dụng toàn bộ đề xuất?' : 'Xác nhận từ chối?'}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{decision.proposal.title} · {moment(decision.proposal.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(decision.proposal.timezone)}</Text>
+        <WorkoutButton label="Xác nhận quyết định" disabled={busy} onPress={() => send({ kind: 'decision', proposalId: decision.proposal.id,
+          body: { decision: decision.action, expectedProposalVersion: decision.proposal.proposalVersion, commandKey: createCommandKey() } })} />
+        <WorkoutButton label="Quay lại" secondary onPress={() => runInScope(opScope, false, () => setDecision(null))} />
+      </WorkoutCard> : null}
+    </WorkoutCard>
     {(!trainer || inlineFeedback) && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ tiêu chỉ thay đổi khi học viên chấp nhận.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>
@@ -457,8 +481,9 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       />
       <Text style={[styles.body, { color: theme.textSecondary }]}>Nếu hôm nay đã chốt chỉ tiêu, hãy chọn từ ngày mai.</Text>
       {dayTypes.map(dayType => <View key={dayType}>
-        <Text style={[styles.h2, {color: theme.textPrimary}]}>{dayTypeLabel[dayType]}</Text>
-        {nutrientsQuery.data?.map(nutrient => <React.Fragment key={nutrient.id}>{input(`${nutrientName(nutrient)} · ${dayTypeLabel[dayType]} (${nutrient.unitSymbol})`,
+        {dayType==='DEFAULT' ? <Text style={[styles.h2, {color: theme.textPrimary}]}>Chỉ tiêu mặc định</Text> :
+          <WorkoutButton secondary label={dayTypeLabel[dayType]+(expandedDays[dayType]?' ⌃':' ⌄')} onPress={() => toggleDay(old=>({...old,[dayType]:!old[dayType]}))} />}
+        {(dayType==='DEFAULT' || expandedDays[dayType]) && nutrientsQuery.data?.map(nutrient => <React.Fragment key={nutrient.id}>{input(`${nutrientName(nutrient)} · ${dayTypeLabel[dayType]} (${nutrient.unitSymbol})`,
           targetValues[`${nutrient.id}:${dayType}`] ?? '', (value) => { setTargetValues(old => ({ ...old, [`${nutrient.id}:${dayType}`]: value })); setPreviewChange(null); }, true)}</React.Fragment>)}
       </View>)}
       {trainer ? input('Lý do đề xuất', reason, (value) => { setReason(value); setPreviewChange(null); }) : null}
@@ -478,29 +503,6 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
         <WorkoutButton label="Chỉnh lại" secondary onPress={() => runInScope(opScope, false, () => setPreviewChange(null))} />
       </WorkoutCard> : null}
     </WorkoutCard>}
-    <WorkoutCard>
-      <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất đã gửi' : 'Đề xuất từ huấn luyện viên'}</Text>
-      {stateQuery.data.proposals.length === 0 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Chưa có đề xuất.</Text> : null}
-      {stateQuery.data.proposals.map((proposal) => <WorkoutCard key={proposal.id}>
-        <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.title} · {proposalLabel[proposal.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.kind === 'NEW_GOAL' ? 'Mục tiêu mới' : 'Đổi chỉ tiêu'} · {moment(proposal.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(proposal.timezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {proposal.reason}</Text>
-        {proposal.targets.map((target) => <Text key={`${target.nutrientId}:${target.dayType}`} style={[styles.body, { color: theme.textPrimary }]}>
-          {nutrientName(nutrientsQuery.data?.find((item) => item.id === target.nutrientId))} · {dayTypeLabel[target.dayType]}: {target.targetAmount} {nutrientsQuery.data?.find((item) => item.id === target.nutrientId)?.unitSymbol ?? 'đơn vị chưa rõ'}
-        </Text>)}
-        {!trainer && proposal.status === 'PENDING' ? <View style={styles.row}>
-          <WorkoutButton label="Xem để chấp nhận" onPress={() => runInScope(opScope, false, () => setDecision({ proposal, action: 'ACCEPT' }))} />
-          <WorkoutButton label="Từ chối" secondary onPress={() => runInScope(opScope, false, () => setDecision({ proposal, action: 'REJECT' }))} />
-        </View> : null}
-      </WorkoutCard>)}
-      {decision ? <WorkoutCard>
-        <Text style={[styles.h2, { color: theme.textPrimary }]}>{decision.action === 'ACCEPT' ? 'Xác nhận áp dụng toàn bộ đề xuất?' : 'Xác nhận từ chối?'}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{decision.proposal.title} · {moment(decision.proposal.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(decision.proposal.timezone)}</Text>
-        <WorkoutButton label="Xác nhận quyết định" disabled={busy} onPress={() => send({ kind: 'decision', proposalId: decision.proposal.id,
-          body: { decision: decision.action, expectedProposalVersion: decision.proposal.proposalVersion, commandKey: createCommandKey() } })} />
-        <WorkoutButton label="Quay lại" secondary onPress={() => runInScope(opScope, false, () => setDecision(null))} />
-      </WorkoutCard> : null}
-    </WorkoutCard>
     {!trainer ? <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Mục tiêu cho một ngày</Text>
       <DateInputField

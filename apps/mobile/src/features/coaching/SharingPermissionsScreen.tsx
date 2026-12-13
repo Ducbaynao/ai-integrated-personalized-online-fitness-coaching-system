@@ -1,3 +1,4 @@
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { CoachHeading } from './CoachHeading';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useRef, useState } from 'react';
@@ -26,6 +27,7 @@ const scopeIcons: Record<PermissionSummaryItem['dataScope'], AppIconName> = {
 };
 
 function PermissionRow({ item, relationshipId, editable }: { item: PermissionSummaryItem; relationshipId: string; editable: boolean }) {
+  const [chosen, choose] = useState(item.decision !== null && item.decision !== undefined);
   const [decision, setDecision] = useState<SharingDecision>(item.decision ?? 'ALLOW');
   const [level, setLevel] = useState<DataAccessLevel>(item.accessLevel ?? 'VIEW');
   const [confirmation, setConfirmation] = useState<'save' | 'revoke' | null>(null);
@@ -67,10 +69,10 @@ function PermissionRow({ item, relationshipId, editable }: { item: PermissionSum
       <Text style={[styles.label, { color: theme.textPrimary }]}>Quyết định chia sẻ</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={`Quyết định chia sẻ ${dataScopeLabels[item.dataScope]}`} style={styles.row}>
         {(['ALLOW', 'DENY'] as SharingDecision[]).map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={value === 'ALLOW' ? 'Cho phép' : 'Không chia sẻ'}
-          accessibilityState={{ checked: decision === value, disabled: busy }} disabled={busy}
-          onPress={() => { saveKey.current = null; setDecision(value); }}
-          style={({ pressed }) => [localStyles.option, { backgroundColor: pressed || decision === value ? theme.surfaceSubtle : theme.surface, borderColor: decision === value ? theme.primary : theme.border, borderWidth: decision === value ? 2 : 1 }]}>
-          <AppIcon name={decision === value ? 'check' : 'info'} color={theme.primary} />
+          accessibilityState={{ checked: chosen && decision === value, disabled: busy }} disabled={busy}
+          onPress={() => { saveKey.current = null; choose(true); setDecision(value); }}
+          style={({ pressed }) => [localStyles.option, { backgroundColor: pressed || chosen && decision === value ? theme.surfaceSubtle : theme.surface, borderColor: chosen && decision === value ? theme.primary : theme.border, borderWidth: chosen && decision === value ? 2 : 1 }]}>
+          <AppIcon name={chosen && decision === value ? 'check' : 'info'} color={theme.primary} />
           <Text style={[styles.label, localStyles.optionLabel, { color: theme.textPrimary }]}>{value === 'ALLOW' ? 'Cho phép' : 'Không chia sẻ'}</Text>
         </Pressable>)}
       </View>
@@ -85,7 +87,7 @@ function PermissionRow({ item, relationshipId, editable }: { item: PermissionSum
         </Pressable>)}
       </View>
       {(save.isError || revoke.isError) ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.dangerText }]}>{coachingErrorMessage(save.error ?? revoke.error)}</Text> : null}
-      <View style={styles.row}><AppButton icon="check" label={item.version === null ? 'Thiết lập quyền' : 'Lưu thay đổi'} disabled={busy || (item.version !== null && decision === item.decision && level === item.accessLevel)} onPress={() => { saveKey.current = createCommandKey(); setConfirmation('save'); }} />
+      <View style={styles.row}><AppButton icon="check" label={item.version === null ? 'Thiết lập quyền' : 'Lưu thay đổi'} disabled={!chosen || busy || (item.version !== null && decision === item.decision && level === item.accessLevel)} onPress={() => { saveKey.current = createCommandKey(); setConfirmation('save'); }} />
       {item.permissionId && item.version !== null ? <AppButton icon="logout" label="Thu hồi" variant="secondary" tone="danger" disabled={busy} onPress={() => { revokeKey.current = createCommandKey(); setConfirmation('revoke'); }} /> : null}</View>
       <Modal visible={confirmation !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={closeConfirmation}>
         <SafeAreaView style={{ flex: 1, backgroundColor: '#00000066' }}>
@@ -118,26 +120,27 @@ export function SharingPermissionsScreen({ relationshipId }: { relationshipId: s
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="sharing-permissions-screen" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     <CoachHeading title="Quyền chia sẻ" name={relationshipQuery.data.relationship.counterparty.displayName} back={'/coaching/' + relationshipId} />
     <Text style={[styles.label, {color: theme.textSecondary}]}>{coachingStatusLabels[query.data.relationshipStatus]}</Text>
-    {editable ? query.data.items.map(item => <PermissionRow key={item.dataScope} item={item} relationshipId={relationshipId} editable />) : <>
+    <>
       {query.data.relationshipStatus !== 'ACTIVE' ? <Text style={{color: theme.textSecondary}}>Các quyền đã cấp hiện không có hiệu lực.</Text> : null}
       <AppCard>{query.data.items.map(item => {
         const active = query.data.relationshipStatus === 'ACTIVE' && item.state === 'ALLOWED' && item.accessLevel;
-        return <Pressable key={item.dataScope} testID={`permission-${item.dataScope}`} accessibilityRole="button"
+        return <React.Fragment key={item.dataScope}><Pressable testID={`permission-${item.dataScope}`} accessibilityRole="button"
           accessibilityState={{expanded: open === item.dataScope}} onPress={() => setOpen(open === item.dataScope ? null : item.dataScope)}
           style={{minHeight: 48, justifyContent: 'center', gap: 6}}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+            <AppIcon name={scopeIcons[item.dataScope]} color={theme.primary} />
             <Text style={[styles.label, {flex: 1, color: theme.textPrimary}]}>{dataScopeLabels[item.dataScope]}</Text>
             <Text style={{color: active ? theme.primary : theme.textSecondary, backgroundColor: theme.surfaceSubtle, padding: 6, borderRadius: 10}}>
               {active ? accessLevelLabels[active] : item.state === 'ALLOWED' ? 'Tạm ngưng' : permissionStateLabels[item.state]}
-            </Text>
+            </Text><AppIcon name="chevron" color={theme.textSecondary} />
           </View>
-          {open === item.dataScope ? <Text style={[styles.body, {color: theme.textSecondary}]}>
+          {!editable && open === item.dataScope ? <Text style={[styles.body, {color: theme.textSecondary}]}>
             {[item.accessLevel && 'Mức đã cấp · ' + accessLevelLabels[item.accessLevel], item.historyFrom && 'Từ ' + formatInstantVietnam(item.historyFrom),
               item.historyUntil && 'Đến ' + formatInstantVietnam(item.historyUntil), item.validUntil && 'Hết hạn ' + formatInstantVietnam(item.validUntil)].filter(Boolean).join('\n') || permissionStateLabels[item.state]}
           </Text> : null}
-        </Pressable>;
+        </Pressable>{editable && open === item.dataScope ? <GymStarSheet title={dataScopeLabels[item.dataScope]} onClose={() => setOpen(null)}><PermissionRow key={relationshipId+item.dataScope} item={item} relationshipId={relationshipId} editable /></GymStarSheet> : null}</React.Fragment>;
       })}</AppCard>
-    </>}
+    </>
   </ScrollView></SafeAreaView>;
 }
 

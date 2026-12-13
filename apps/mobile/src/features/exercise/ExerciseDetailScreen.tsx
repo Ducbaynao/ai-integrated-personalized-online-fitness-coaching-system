@@ -1,3 +1,5 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { movementLabel } from './filterLabels';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -285,7 +287,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             )}
             {detail.movementPattern && (
               <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textPrimary }]}>
-                Kiểu chuyển động: {detail.movementPattern}
+                Kiểu chuyển động: {movementLabel(detail.movementPattern)}
               </Text>
             )}
             {detail.unilateral && (
@@ -305,7 +307,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
               : 'Bài tập chưa có nội dung hướng dẫn'
           }
           style={[styles.media, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-          <Text style={[styles.mediaGlyph, { color: colors.textSecondary }]}>▶</Text>
+          <AppIcon name="workout" size={28} color={colors.textSecondary} />
           <Text style={[styles.mediaTitle, { color: colors.textPrimary }]}>
             {detail.mediaAvailable ? 'Có nội dung hướng dẫn' : 'Chưa có nội dung hướng dẫn'}
           </Text>
@@ -316,7 +318,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           )}
         </View>
 
-        {detail.description && (
+        {detail.description && !/Dữ liệu catalog QA/i.test(detail.description) && (
           <Section title="Mô tả" colors={colors} testID="exercise-detail-description">
             <Text style={[styles.body, { color: colors.textSecondary }]}>{detail.description}</Text>
           </Section>
@@ -475,7 +477,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.sm,
   },
-  mediaGlyph: { ...typography.h1 },
+
   mediaTitle: { ...typography.h3, textAlign: 'center' },
   mediaBody: { ...typography.bodySmall, textAlign: 'center' },
   section: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },

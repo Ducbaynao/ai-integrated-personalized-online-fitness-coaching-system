@@ -58,7 +58,7 @@ afterEach(() => clients.splice(0).forEach(client => client.clear()));
 it('Student opens own series and decides with actual series version', async () => {
   (useAuth as jest.Mock).mockReturnValue({ user: { id: 'student-1', capabilities: { hasStudentProfile: true } }, activeCapability: 'STUDENT' });
   const list = render(<StudentRecurrenceListScreen />);
-  renderer.act(() => list.root.findByProps({ accessibilityLabel: 'Xem series và từng kỳ' }).props.onPress());
+  renderer.act(() => list.root.findByProps({ accessibilityLabel: 'Xem lịch và từng buổi' }).props.onPress());
   expect(mockPush).toHaveBeenCalledWith('/planned-workout-series/series-1');
   renderer.act(() => list.unmount());
   (workoutRecurrenceApi.decide as jest.Mock).mockResolvedValue({ ...series, status: 'ACTIVE', seriesVersion: 6 });

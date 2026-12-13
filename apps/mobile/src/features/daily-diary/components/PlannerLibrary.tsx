@@ -1,3 +1,4 @@
+import { usePlannerSession } from '../PlannerSession';
 import { templateSubtitle } from '../templatePeriod';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -60,6 +61,8 @@ export function usePlannerLibrary({
   onApplied: (month: string, affectedMonths?: string[], appliedStartDate?: string) => void;
 }) {
   const { user, activeCapability } = useAuth();
+  const session = usePlannerSession();
+  const selectedStudent = !!session?.relationshipId || (!!session?.subject && session.subject !== user?.id);
   const client = useQueryClient();
   const binding = getAuthSessionBinding();
   const live = useDiaryScope(`${user?.id}:${activeCapability}:library`);
@@ -173,8 +176,9 @@ export function usePlannerLibrary({
   }, [detail, savedSnapshot]);
 
   const getApplyBlockedReason = useCallback((template: PlannerTemplate, fromDetail = false): string | null => {
+    if (selectedStudent) return 'Chọn Lịch của tôi trong Cá nhân hóa để áp dụng giáo án cá nhân.';
     if (activeCapability !== 'STUDENT') {
-      return 'Chỉ tài khoản đang ở vai trò Học viên mới có thể áp dụng giáo án lên lịch.';
+      return 'Hoàn thiện hồ sơ cá nhân để áp dụng giáo án.';
     }
     if (activeSelectionQuery.isPending) {
       return 'Đang tải trạng thái giáo án đang sử dụng…';
@@ -189,7 +193,7 @@ export function usePlannerLibrary({
       return 'Giáo án có thay đổi chưa lưu — hãy bấm Lưu giáo án trước khi áp dụng.';
     }
     return null;
-  }, [activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
+  }, [selectedStudent, activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
 
   const requestApply = useCallback((template: PlannerTemplate, fromDetail = false) => {
     if (lock.current || pendingRef.current || !live()) return;

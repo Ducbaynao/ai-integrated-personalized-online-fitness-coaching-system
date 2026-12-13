@@ -1,3 +1,4 @@
+import { movementLabel } from '../filterLabels';
 import React, { ReactElement, ReactNode, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -41,7 +42,7 @@ function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilt
   if (key === 'difficulties') {
     return EXERCISE_DIFFICULTY_LABELS[code as keyof typeof EXERCISE_DIFFICULTY_LABELS] ?? code;
   }
-  if (key === 'movementPatterns') return code;
+  if (key === 'movementPatterns') return movementLabel(code);
   const metadataKey = {
     categoryCodes: 'categories',
     muscleGroupCodes: 'muscleGroups',
@@ -191,6 +192,8 @@ export function ExerciseCatalogContent({
         onRemoveChip={removeChip}
         colors={colors}
       />
+      {chips.length ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}} onPress={() => setFilters({})}><Text style={{color:colors.primary}}>Xóa lọc ({chips.length})</Text></Pressable> : null}
+      {!accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
       {catalog.isRefetchError && exercises.length > 0 && !catalog.isFetchNextPageError && !accessError && (
         <View
           testID="exercise-background-error"
@@ -214,7 +217,7 @@ export function ExerciseCatalogContent({
   const filterModal = filterModalVisible ? (
     <ExerciseFilterModal
       visible={filterModalVisible}
-      filters={filters}
+      search={debouncedSearch} filters={filters}
       metadata={metadata.data}
       isLoading={metadata.isPending}
       isError={metadata.isError}

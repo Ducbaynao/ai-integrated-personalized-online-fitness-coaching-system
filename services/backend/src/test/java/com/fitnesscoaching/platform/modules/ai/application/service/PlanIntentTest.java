@@ -13,6 +13,20 @@ class PlanIntentTest {
     }
     private final AgentTimeContext tc=clock("2026-12-12T05:00:00Z","Asia/Ho_Chi_Minh");
 
+    @Test void previewIsNotAStorageDecision() {
+        for (String prompt : new String[]{
+                "Gợi ý một lịch tập mẫu 3 buổi trong tuần, chỉ xem trước, không lưu hay áp dụng.",
+                "Giáo án mới, chỉ xem trước lịch 3 buổi trong 1 tuần cho bản thân, không lưu hay áp dụng.",
+                "Giáo án mới", "Tạo giáo án mới"}) {
+            var intent = PlanIntent.parse(prompt,tc,resolver);
+            assertThat(intent.action()).as(prompt).isEqualTo(PlanIntent.Action.CREATE);
+            assertThat(intent.evidence()).isEqualTo(prompt);
+            assertThat(AgentWorkflowRouter.createsPlan(intent.text())).isTrue();
+        }
+        assertThat(PlanIntent.parse("Không lưu",tc,resolver).action()).isNotEqualTo(PlanIntent.Action.CREATE);
+        assertThat(PlanIntent.parse("Không tạo giáo án mới",tc,resolver).action()).isNotEqualTo(PlanIntent.Action.CREATE);
+    }
+
     @Test void scopedTimeAndDecisions() {
         var local=PlanIntent.parse("Chuyển buổi đầu tiên sang 7 giờ sáng.",tc,resolver);
         assertThat(local.localEdit()).isTrue();

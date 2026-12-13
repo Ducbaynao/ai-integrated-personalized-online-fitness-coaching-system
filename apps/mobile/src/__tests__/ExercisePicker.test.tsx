@@ -218,6 +218,7 @@ describe('ExercisePicker', () => {
     mountedTrees.push(tree!);
 
     renderer.act(() => tree!.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
+    renderer.act(() => tree!.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     renderer.act(() =>
       tree!.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress()
     );

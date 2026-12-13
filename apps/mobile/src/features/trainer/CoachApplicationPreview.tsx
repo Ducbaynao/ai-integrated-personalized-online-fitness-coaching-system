@@ -1312,7 +1312,7 @@ export function CoachApplicationPreview() {
                 </View>
               ) : null}
 
-              {formError ? (
+              {formError && fieldErrors.contactPhone !== formError ? (
                 <View testID="coach-app-error" style={styles.errorBox} accessibilityRole="alert">
                   <Text style={styles.errorText}>{formError}</Text>
                 </View>

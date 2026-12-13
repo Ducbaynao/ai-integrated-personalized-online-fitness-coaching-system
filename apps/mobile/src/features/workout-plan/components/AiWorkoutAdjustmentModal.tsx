@@ -1391,7 +1391,7 @@ export function AiWorkoutAdjustmentModal({
           ) : null}
 
           {/* Form View (Visible when no proposal) */}
-          {!proposal ? (
+          {!proposal && !initialRecommendationId ? (
             <View testID="adjustment-request-form" style={styles.formContainer}>
               {/* Lookup Proposal by ID */}
               <WorkoutCard>
@@ -2350,7 +2350,7 @@ export function AiWorkoutAdjustmentModal({
               ) : null}
 
               {/* Create new proposal button */}
-              <WorkoutButton
+              {!initialRecommendationId ? <WorkoutButton
                 testID="adjustment-reset-button"
                 label="Tạo đề xuất điều chỉnh khác"
                 secondary
@@ -2364,7 +2364,7 @@ export function AiWorkoutAdjustmentModal({
                   setIsEditing(false);
                   setGenerateCommandKey(createCommandKey());
                 }}
-              />
+              /> : null}
             </View>
           ) : null}
         </ScrollView>
