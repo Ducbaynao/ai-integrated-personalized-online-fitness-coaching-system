@@ -147,7 +147,7 @@ describe('Trainer proposal create', () => {
       .mockResolvedValueOnce({ proposal: { proposalId: 'proposal-1' } });
     const tree = render();
     const { monday, localStart, localEnd } = await fillValid(tree);
-    expect(JSON.stringify(tree.toJSON())).toContain('Học viên sẽ xem múi giờ');
+    expect(JSON.stringify(tree.toJSON())).toContain('Khung giờ đề xuất');
     await press(tree, 'confirm-create-proposal');
     expect(workoutScheduleProposalApi.create).toHaveBeenCalledTimes(1);
     const [studentId, body] = (workoutScheduleProposalApi.create as jest.Mock).mock.calls[0];

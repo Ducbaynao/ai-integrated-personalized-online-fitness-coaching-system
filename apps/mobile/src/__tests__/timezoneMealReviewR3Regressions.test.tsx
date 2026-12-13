@@ -363,6 +363,7 @@ describe('R3 TZ1-write: Nutrition Strategy handlers use the same live-scope guar
     expect(tree.root.findAllByProps({accessibilityLabel: 'Tên mục tiêu'})).toHaveLength(0);
     await press(tree, 'Tạo đề xuất');
     await typeText(tree, 'Tên mục tiêu', 'Cân bằng');
+    await renderer.act(async () => { tree.root.findByProps({ testID: 'choose-goal-type' }).props.onPress(); });
     await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Chọn loại mục tiêu Cân bằng' }).props.onPress(); });
     await chooseDate(tree, 'strategy-effective-from-input', '2026-12-01');
     await typeText(tree, 'Energy · Ngày mặc định (kcal)', '1800');

@@ -109,7 +109,7 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     expect(text(tree)).not.toContain('Nhịp độ của bạn');
     expect(tree.root.findAllByProps({ testID: 'home-monthly-calendar' })).toHaveLength(0);
     act(() => tree.root.findByProps({ testID: 'home-weight-card', accessibilityRole: 'button' }).props.onPress());
-    expect(text(tree)).toContain('Chưa có dữ liệu');
+    expect(text(tree)).toContain('Chưa ghi nhận');
     expect(mockPush).not.toHaveBeenCalled();
     act(() => tree.root.findByType(Modal).props.onRequestClose());
     act(() => tree.root.findByProps({ testID: 'home-date-picker', accessibilityRole: 'button' }).props.onPress());

@@ -49,7 +49,7 @@ describe('actual supplemental forms through the real Expo stack', () => {
     const obsolete = tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress;
     await act(async () => tree.root.findByProps({ label: 'Tiếp tục nhập' }).props.onPress());
     await act(async () => obsolete());
-    expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('18.5');
+    expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('18,5');
     await act(async () => router.back());
     await act(async () => tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'profile-parent' })).toBeTruthy();
