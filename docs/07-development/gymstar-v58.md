@@ -16,7 +16,7 @@ Mốc đầu fb7a3815, nhánh codex/gymstar-v56-ui-qa. Không thay đổi chính
 
 ## Bằng chứng và giới hạn
 
-- Kiểm thử mobile theo nhóm gồm lịch, chat, tiến độ, quyền, hồi quy thời gian và điều hướng. 150 ca đạt trong 15 nhóm.
+- Kiểm thử mobile theo nhóm gồm lịch, chat, tiến độ, quyền, hồi quy thời gian và điều hướng. 150 ca đạt trong 15 nhóm. Sau khi CI phát hiện thiếu độ lệch giờ lịch sử của Auckland, bổ sung kiểm tra chuyển giờ theo năm sự kiện. Chạy lại 20 ca liên quan đều đạt, có trùng với nhóm trước.
 - PostgreSQL Testcontainers và MockMvc đạt 6 ca hợp đồng đọc, 8 ca chia sẻ. Thêm 7 ca đơn vị về quyền. Kiểm quyền đọc mặc định không tạo bản ghi quyền. Chưa đo trên hai phiên trình duyệt.
 - Demo gymstar_v52_clone có 5 học viên đang tập, 71 buổi, 426 hiệp, 45 quyền. Tạm dừng 1 người, 13 buổi, 156 hiệp, 7 quyền. Không có tài khoản QA58. QA dùng gymstar_qa58_matrix trên 18152 và Web 18153.
 - Browser mất kết nối sau khi mở trang đầu. Chưa nghiệm thu 360×780, 390×844, 430×932, 360×540, 360×400, 1366×768 hay Expo Go thật. Không dùng kết quả kiểm thử tự động thay cho nghiệm thu UI.

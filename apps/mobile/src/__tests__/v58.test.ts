@@ -1,3 +1,4 @@
+import { formatProposalInstant } from '@/features/workout-schedule-proposals/proposalPresentation';
 import { resolveDestination, validateScheduleDestination } from '@/features/workout-schedule/scheduleChange';
 import { sessionTime } from '@/features/shared/sessionTime';
 import { refreshOnRoute } from '@/features/shared/useCoachingRefresh';
@@ -20,4 +21,9 @@ it('refreshes calendar and detail together but leaves unrelated chat alone', () 
   expect(refreshOnRoute('/personalize', ['workout-schedule-proposals'])).toBe(true);
   expect(refreshOnRoute('/chat/123', ['appointments'])).toBe(false);
   expect(refreshOnRoute('/workouts/schedule', ['workout-schedule-proposals'])).toBe(true);
+});
+
+it('preserves historical offsets for seasonal zones without cluttering Vietnam time', () => {
+  expect(formatProposalInstant('2026-07-01T12:00:00Z', 'Asia/Ho_Chi_Minh')).not.toContain('UTC+');
+  expect(formatProposalInstant('2026-01-01T12:00:00Z', 'Pacific/Auckland')).toContain('UTC+13:00');
 });

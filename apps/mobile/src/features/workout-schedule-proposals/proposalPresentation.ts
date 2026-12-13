@@ -1,3 +1,4 @@
+import moment from 'moment-timezone';
 import { validProposalOffsets } from './proposalTime';
 import { ApiError } from '@/types/auth';
 import type { WorkoutScheduleProposalStatus } from '@/types/workoutScheduleProposal';
@@ -26,7 +27,12 @@ export function formatProposalLocal(value: string, offset: string, timezone: str
 
 export function formatProposalInstant(value: string, timezone: string): string {
   try {
-    return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(value))} · ${formatTimezoneDisplay(timezone)}`;
+    const event = moment.tz(value, timezone);
+    const yearStart = event.clone().startOf('year').valueOf();
+    const yearEnd = event.clone().endOf('year').valueOf();
+    const changesOffset = moment.tz.zone(timezone)?.untils.some(at => at >= yearStart && at <= yearEnd);
+    const label = formatTimezoneDisplay(timezone, 'Chưa có múi giờ', changesOffset ? value : undefined);
+    return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(value))} · ${label}`;
   } catch {
     return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))} · UTC`;
   }
