@@ -107,6 +107,7 @@ export function ExerciseFilterModal({
                 testID={`filter-option-${key}-${option.code}`}
                 accessibilityRole="checkbox"
                 accessibilityLabel={`${title}: ${option.name}`}
+                aria-checked={selected}
                 accessibilityState={{ checked: selected, disabled }}
                 disabled={disabled}
                 onPress={() => toggle(key, option.code)}

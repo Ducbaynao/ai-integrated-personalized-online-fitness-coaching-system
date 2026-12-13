@@ -37,6 +37,7 @@ export function ExerciseListItem({
       accessibilityRole={isSelectionMode ? 'radio' : 'button'}
       accessibilityLabel={`${exercise.name}. Nhóm cơ chính: ${muscles || 'chưa xác định'}. Thiết bị: ${equipment || 'không yêu cầu'}. ${exercise.mediaAvailable ? 'Có nội dung hướng dẫn.' : 'Chưa có nội dung hướng dẫn.'} ${selectionCopy}`.trim()}
       accessibilityHint={isSelectionMode ? 'Chọn bài tập này' : 'Mở chi tiết bài tập'}
+      aria-checked={isSelectionMode ? selected : undefined}
       accessibilityState={isSelectionMode ? { checked: selected, disabled } : undefined}
       disabled={disabled}
       onPress={onPress}

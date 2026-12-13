@@ -25,3 +25,14 @@ Tiếp tục từ 1cc27b8e, đã tích hợp main 23b404d6. Giữ nguyên API, d
 - Chat có kiểm tra snapshot 30 ngày, khoảng ngày qua năm, quyền người nhận, lỗi quét và gửi lại. Không suy luận đã thử scanner thật từ test giả lập.
 - Demo chỉ đối chiếu số lượng. Đang huấn luyện 5 người, 71 buổi, 426 hiệp. Tạm dừng 1 người, 13 buổi, 156 hiệp.
 - Các kích thước cần kiểm tra là 360×780, 390×844, 430×932, 360×540, 360×400 và 1366×768. Chưa nghiệm thu sau đăng nhập. Expo Go thiết bị thật chưa chạy.
+
+## Browser tích hợp · kiểm tra trên d5d7f2d2
+
+Đã đo innerWidth, innerHeight và độ rộng tài liệu ở cả sáu kích thước nêu trên cho lịch học viên, đề xuất đơn và lặp, bộ chọn đổi lịch, kho và chi tiết giáo án, các bảng chia sẻ, hồ sơ cá nhân, bộ lọc, chi tiết bài tập, soạn dinh dưỡng, đánh giá và tạo kế hoạch. Không thấy tràn ngang ở cấp tài liệu. Dải nhóm cơ cuộn ngang có chip bị cắt ở cạnh. Chỉ kiểm tra một số thao tác ở từng màn, chưa xác nhận mọi trạng thái ở mọi kích thước.
+
+- P01 chọn 14/12, Buổi 1 nhận đúng ngày, 18:00 cộng 45 phút ra 18:45. Chỉnh lại rồi xem trước vẫn đúng. Lịch lặp giữ ngày đầu, không đặt ngày cuối. Back đúng học viên.
+- P02 tháng trống có tháng sau và tạo đề xuất, Back về danh sách thay đổi.
+- P03–P05 mở kho cá nhân, đi đến Tin nhắn, chọn người, mở liên kết, xem trước mẫu 30 ngày, chọn lại. Khi thiếu hồ sơ có thể mở form và quay lại đúng chat. Chưa gửi hoặc lưu dữ liệu demo.
+- P06–P07 vùng trống gọn ở 360×540, Ngực có 7 kết quả sau khi quay lại. Checkbox trên Web thiếu aria-checked mặc dù số lượng đúng. Bổ sung thuộc tính cho chip và lựa chọn bài.
+- P08–P10 lịch sử ẩn khi soạn, chu kỳ có hạn riêng, thêm buổi thứ hai tự cuộn tới ngày 2, có xác nhận xóa và bỏ bản nhập. Ô phút rơi xuống dòng ở 360×400. Cho phép ba trường co cùng hàng.
+- Cần kiểm tra lại hai bản sửa sau khi đăng nhập lại. P11 mới kiểm tra một số trạng thái. P12 chưa thực hiện chuỗi ghi liên vai trò qua Browser.

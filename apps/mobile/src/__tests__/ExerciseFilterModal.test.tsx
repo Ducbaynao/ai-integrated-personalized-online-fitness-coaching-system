@@ -73,6 +73,8 @@ describe('ExerciseFilterModal filter limits', () => {
       testID: 'filter-option-categoryCodes-CATEGORY_21',
     });
     expect(twentyFirst.props.disabled).toBe(true);
+    expect(twentyFirst.props['aria-checked']).toBe(false);
+    expect(root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_20' }).props['aria-checked']).toBe(true);
     expect(twentyFirst.props.accessibilityState).toEqual({ checked: false, disabled: true });
     expect(
       root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_20' }).props
