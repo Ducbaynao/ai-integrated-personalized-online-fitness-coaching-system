@@ -178,13 +178,13 @@ it('retains SOCIAL draft, sheet and selected time across eight polls and transie
   mockThread={...mockThread,isError:i%2===0,error:i%2===0?new ApiError(503,'temporary'):null};
   renderer.act(()=>tree.update(<SocialConversationScreen id="thread"/>));
   expect(tree.root.findByProps({accessibilityLabel:'Nội dung tin nhắn'}).props.value).toBe('Bản nháp');
-  expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+  expect(tree.root.findAllByProps({title:'Chia sẻ giáo án'}).length).toBeGreaterThan(0);
   expect(tree.root.findByProps({testID:'message-time-selected'}).props.children).toBe('15:52');
  }
  mockThread={...mockThread,isError:true,error:new ApiError(403,'denied')};
  renderer.act(()=>tree.update(<SocialConversationScreen id="thread"/>));
  expect(tree.root.findAllByProps({accessibilityLabel:'Nội dung tin nhắn'})).toHaveLength(0);
- expect(tree.root.findAllByProps({title:'Chia sẻ lịch'})).toHaveLength(0);
+ expect(tree.root.findAllByProps({title:'Chia sẻ giáo án'})).toHaveLength(0);
 });
 
 it('filters a friend who is also a student without merging threads', () => {

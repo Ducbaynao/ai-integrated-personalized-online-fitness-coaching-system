@@ -78,3 +78,9 @@ Trong hội thoại Web, kiểm tra Home và PageUp trước mọi thao tác chu
 ## Kiểm tra giao diện v5.6
 
 Mỗi trạng thái và thông tin phụ chỉ xuất hiện một lần trong cùng ngữ cảnh. Dùng nhãn tiếng Việt cho mã kỹ thuật, có nhãn dự phòng. Khi đi từ hồ sơ học viên, giữ đúng người và kiểm tra lại quyền. Chỉ mở bộ chọn ở luồng chung. Tách danh sách, tạo mới và xem trước. Khi đổi học viên, bỏ dữ liệu nháp gắn với người trước.
+
+## Luồng nhiều bước v5.7
+
+Giữ người nhận và ngày lịch địa phương khi mở biểu mẫu. Tính tuần đầu từ tuần của buổi, báo ngày khác trước khi chọn. Tham số điều hướng chỉ dùng để gợi ý. Kiểm tra quan hệ và quyền hiện hành khi mở và gửi.
+
+Tách giáo án cá nhân khỏi kế hoạch huấn luyện. Tách lịch sử khỏi màn soạn và xem trước. Khi trống, nêu phạm vi dữ liệu đã tải và đưa ra bước tiếp theo có thể thực hiện. Không dẫn người dùng trở lại chính bộ chọn đang trống. Khi thiếu ảnh, thu gọn vùng thay thế.

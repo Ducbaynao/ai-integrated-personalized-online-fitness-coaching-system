@@ -4,7 +4,7 @@ import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import moment from 'moment-timezone';
@@ -207,17 +207,25 @@ export function AttentionReviewScreen({ relationshipId }: { relationshipId?: str
         {!reviews.isPending && !reviews.isError && reviewRows.length === 0
           ? <AppCard state="empty" title="Chưa có nhiệm vụ đánh giá" message="Nhiệm vụ cần kỳ huấn luyện con người và múi giờ đã được học viên xác nhận." /> : null}
         {reviewRows.map(task => <AppCard key={task.id} testID={`review-${task.id}`}>
-          <Text style={[styles.h2, { color: theme.textPrimary }]}>{labelStatus[task.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')} · hạn {task.dueDate.split('-').reverse().join('/')}{task.timezone === (timezone.data?.timezone ?? user?.timezone) ? '' : ' · ' + formatTimezoneDisplay(task.timezone)}</Text>
+          <Pressable disabled={!trainer || task.status !== 'OPEN' || mutation.isPending}
+            accessibilityRole={trainer && task.status === 'OPEN' ? 'button' : undefined}
+            accessibilityState={{ expanded: reviewId === task.id }}
+            onPress={() => {
+              openReview(reviewId === task.id ? null : task.id);
+              setSummary(''); setMissingText(''); setEvidenceText('');
+            }} style={{ minHeight: 48, gap: 6 }}>
+            <Text style={[styles.h2, { color: theme.textPrimary }]}>Chu kỳ {task.cycleStartDate.split('-').reverse().join('/')}{trainer && task.status === 'OPEN' ? reviewId === task.id ? '  ⌃' : '  ›' : ''}</Text>
+            <Text style={[styles.label, { color: theme.textPrimary, alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#8870EE22' }]}>
+              {task.status === 'OPEN' && moment.tz.zone(task.timezone) && moment.tz(task.timezone).format('YYYY-MM-DD') > task.dueDate ? 'Quá hạn' : labelStatus[task.status]}
+            </Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Hạn đánh giá {task.dueDate.split('-').reverse().join('/')}{task.timezone === (timezone.data?.timezone ?? user?.timezone) ? '' : ' · ' + formatTimezoneDisplay(task.timezone)}</Text>
+          </Pressable>
           {task.summary ? <Text style={[styles.body, { color: theme.textPrimary }]}>Tóm tắt: {task.summary}</Text> : null}
           {task.evidenceRefs.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Bằng chứng buổi tập: {task.evidenceRefs.length} mục</Text> : null}
           {task.missingData.length ? <Text style={[styles.body, { color: theme.textSecondary }]}>Dữ liệu thiếu/không xác định: {task.missingData.join('; ')}</Text> : null}
           {!trainer && task.status === 'COMPLETED' && !task.studentAcknowledgedAt
             ? <AppButton label="Xác nhận đã xem" disabled={mutation.isPending}
                 onPress={() => run({ kind: 'ackReview', id: task.id, version: task.version, key: createCommandKey() })} /> : null}
-          {trainer && task.status === 'OPEN' ? <AppButton variant="ghost" label={reviewId===task.id?'Thu gọn':'Đánh giá chu kỳ'} disabled={mutation.isPending} onPress={() => {
-            openReview(reviewId===task.id?null:task.id); setSummary(''); setMissingText(''); setEvidenceText('');
-          }} /> : null}
           {trainer && task.status === 'OPEN' && reviewId===task.id ? <View>
             <Text style={[styles.label, { color: theme.textPrimary }]}>Tóm tắt đánh giá</Text>
             <TextInput accessibilityLabel="Tóm tắt đánh giá" value={summary} onChangeText={setSummary}

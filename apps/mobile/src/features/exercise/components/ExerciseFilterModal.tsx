@@ -53,6 +53,7 @@ export function ExerciseFilterModal({
   isDark = false,
 }: ExerciseFilterModalProps) {
   const colors = getSemanticColors(isDark);
+  const [allMuscles, showAllMuscles] = useState(false);
   const [advanced, expand] = useState(false);
   const [draft, setDraft] = useState<ExerciseCatalogFilters>(filters);
 
@@ -76,6 +77,12 @@ export function ExerciseFilterModal({
   ) => {
     if (!options.length) return null;
     const selectedValues = (draft[key] ?? []) as readonly string[];
+    const choices = uniqueOptions(options);
+    if (key === 'muscleGroupCodes') {
+      const priority = ['Ngực', 'Lưng', 'Vai', 'Chân', 'Bụng', 'Tay'];
+      choices.sort((a, b) => Number(priority.includes(b.name)) - Number(priority.includes(a.name)));
+    }
+    const compact = key === 'muscleGroupCodes' && choices.length > 6;
     const atLimit = selectedValues.length >= EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION;
 
     return (
@@ -91,7 +98,7 @@ export function ExerciseFilterModal({
           </Text>
         )}
         <View style={styles.options}>
-          {uniqueOptions(options).map((option) => {
+          {choices.filter((item, index) => !compact || allMuscles || index < 6 || selectedValues.includes(item.code)).map((option) => {
             const selected = selectedValues.includes(option.code);
             const disabled = atLimit && !selected;
             return (
@@ -130,6 +137,10 @@ export function ExerciseFilterModal({
               </Pressable>
             );
           })}
+          {compact && <Pressable accessibilityRole="button" accessibilityState={{ expanded: allMuscles }}
+            style={styles.closeButton} onPress={() => showAllMuscles(value => !value)}>
+            <Text style={{ color: colors.primary }}>{allMuscles ? 'Thu gọn nhóm cơ' : 'Tất cả nhóm cơ'}</Text>
+          </Pressable>}
         </View>
       </View>
     );
@@ -167,7 +178,7 @@ export function ExerciseFilterModal({
           )}
 
           {metadata && (
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.scrollContent}>
               {renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
               {renderSection('Thiết bị', 'equipmentCodes', metadata.equipment)}
               {renderSection(

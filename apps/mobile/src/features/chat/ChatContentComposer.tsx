@@ -337,7 +337,7 @@ export function ChatContentComposer({
         )
       : entry;
 
-  const sheetTitle = sheet === "PLAN" ? "Chia sẻ lịch" : "Chia sẻ chỉ số";
+  const sheetTitle = sheet === "PLAN" ? "Chia sẻ giáo án" : "Chia sẻ chỉ số";
 
   return (
     <View style={s.root}>
@@ -380,7 +380,8 @@ export function ChatContentComposer({
             <TrayTile
               testID="plus-tile-plan"
               icon="calendar"
-              label="Chia sẻ lịch"
+              label="Giáo án"
+              accessibilityLabel="Chia sẻ giáo án"
               disabled={busy || disabled}
               onPress={() => {
                 setPanel(null);
@@ -390,7 +391,8 @@ export function ChatContentComposer({
             <TrayTile
               testID="plus-tile-metrics"
               icon="measurement"
-              label="Chia sẻ chỉ số"
+              label="Chỉ số"
+              accessibilityLabel="Chia sẻ chỉ số"
               disabled={busy || disabled}
               onPress={() => {
                 setPanel(null);
@@ -401,7 +403,7 @@ export function ChatContentComposer({
               <TrayTile
                 testID="plus-tile-document"
                 icon="summary"
-                label="Gửi tệp"
+                label="Tệp tin"
                 accessibilityLabel="Chọn JPEG, PNG hoặc PDF"
                 disabled={busy || disabled}
                 onPress={() => { setPanel(null); onPickDocument(); }}
@@ -411,7 +413,7 @@ export function ChatContentComposer({
               <TrayTile
                 testID="plus-tile-resources"
                 icon="link"
-                label="Liên kết huấn luyện"
+                label="Liên kết"
                 accessibilityLabel="Gửi liên kết"
                 disabled={busy || disabled}
                 onPress={() => {
@@ -474,6 +476,7 @@ export function ChatContentComposer({
               lock.current = value;
             }}
             kind={sheet}
+            onLeaveForProfile={() => setSheet(null)}
             hasStudentProfile={user?.capabilities?.hasStudentProfile}
             target={target}
             recipient={recipient}
@@ -613,7 +616,7 @@ const s = StyleSheet.create({
   },
   tile: {
     flexGrow: 1,
-    flexBasis: 72,
+    flexBasis: 60,
     maxWidth: 100,
     minHeight: 80,
     alignItems: "center",

@@ -1,7 +1,7 @@
 import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
-import { layout, spacing } from '@/design-system/tokens/spacing';
+import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -45,7 +45,7 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: 
   </AppCard>;
 }
 
-export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipId: string }) {
+export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = false }: { relationshipId: string; pickChange?: boolean }) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
   const client = useQueryClient();
@@ -65,6 +65,12 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
   const [verifiedScope, setVerifiedScope] = useState('');
   const [deniedScope, setDeniedScope] = useState('');
   const [anchor] = useState(() => Date.now());
+  const [now, setNow] = useState(anchor);
+  useEffect(() => {
+    if (!pickChange) return;
+    const tick = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(tick);
+  }, [pickChange]);
   const [offset, setOffset] = useState(0);
   const zone = user?.timezone || 'Asia/Ho_Chi_Minh';
   const range = useMemo(() => trainerMonth(anchor, offset, zone), [anchor, offset, zone]);
@@ -130,25 +136,27 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
     return () => { active = false; };
   }, [denied, deniedScope, scope]);
 
-  if (activeCapability !== 'TRAINER') return <AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." />;
+  const header = <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ width: 44, height: 44, justifyContent: 'center' }}
+        onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>{pickChange ? 'Chọn buổi để đổi hoặc hủy' : 'Lịch tập đã xác nhận'}</Text>
+    </View>;
+  const state = (body: React.ReactNode) => <ScrollView contentContainerStyle={styles.content}>{header}{body}</ScrollView>;
+  if (activeCapability !== 'TRAINER') return state(<AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." />);
   if (relationshipQuery.isPending || sharingQuery.isPending || (!verified && deniedScope !== scope && canView))
-    return <AppCard state="loading" title="Đang kiểm tra quyền xem lịch" message="Vui lòng chờ." />;
+    return state(<AppCard state="loading" title="Đang kiểm tra quyền xem lịch" message="Vui lòng chờ." />);
   if (!verified || denied || relationshipQuery.isError || sharingQuery.isError)
-    return <AppCard state="error" testID="trainer-calendar-denied" title="Không thể xem lịch tập" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực. Không hiển thị dữ liệu lịch đã lưu trước đó."
-      onRetry={() => { setDeniedScope(''); void verifyAuthority(() => true); }} />;
+    return state(<AppCard state="error" testID="trainer-calendar-denied" title="Không thể xem lịch tập" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực. Không hiển thị dữ liệu lịch đã lưu trước đó."
+      onRetry={() => { setDeniedScope(''); void verifyAuthority(() => true); }} />);
 
   const refreshing = query.isFetching && !query.isFetchingNextPage;
 
   const month = moment(range.from).tz(zone);
   const scheduled = new Set(query.isError || refreshing ? [] : items.map(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD')));
   return <ScrollView testID="trainer-workout-schedule-screen"  style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ width: 44, height: 44, justifyContent: 'center' }}
-        onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)}>
-        <AppIcon name="back" color={theme.primary} />
-      </Pressable>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text>
-    </View>
+    {header}
     <Text style={[styles.body, {color: theme.textSecondary}]}>{relationship?.counterparty.displayName}</Text>
     <AppCard>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
@@ -180,16 +188,22 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
       </View>
       {day ? <AppButton label="Tất cả các ngày" variant="ghost" onPress={() => select(null)} /> : null}
     </AppCard>
-    <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
+    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" /> : null}
     {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title="Chưa có buổi tập trong khoảng này" /> : null}
+    {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
+    {pickChange && canContribute && query.isSuccess && !refreshing && !query.hasNextPage &&
+      !items.some(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) ? <>
+      {items.length ? <AppCard state="empty" title="Không còn buổi sắp tới để thay đổi trong tháng này" /> : null}
+      <AppButton variant="secondary" label="Xem tháng sau" onPress={() => setOffset(value => value + 1)} />
+      <AppButton label="Đề xuất lịch tập" onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new') as never)} />
+    </> : null}
     {!query.isError && !refreshing && !query.isPending ? <>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{total ? total + ' buổi trong tháng' : ''}</Text>
       {day && !items.some(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day) ?
         <Text style={[styles.body,{color:theme.textSecondary}]}>{query.hasNextPage ? 'Tải thêm để tìm buổi trong ngày.' : 'Chưa có buổi trong khoảng đã chọn.'}</Text> : null}
       {items.filter(item => !day || moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day).map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}
-        canContribute={canContribute} />)}
+        canContribute={canContribute && (!pickChange || Date.parse(item.plannedStartAt) > now)} />)}
       {query.hasNextPage ? <AppButton testID="trainer-calendar-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
     </> : null}
 

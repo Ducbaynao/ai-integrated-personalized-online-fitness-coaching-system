@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { TemplateSharePicker } from './TemplateSharePicker';
 
 type Props = {
   hasStudentProfile?: boolean;
+  onLeaveForProfile?: () => void;
   target: Target; recipient: string; group?: boolean; kind: 'PLAN' | 'METRICS';
   timezone: string; done: () => void; onSending: (value: boolean) => void;
 };
@@ -28,7 +30,11 @@ export function ChatSharePicker(props: Props) {
   const binding = getAuthSessionBinding();
   const key = [binding.authEpoch, binding.capabilityEpoch, props.target.channel, props.target.thread, props.timezone].join(':');
   if (props.kind === 'METRICS' && props.hasStudentProfile === false) {
-    return <ShareSheetBody><Text style={s.note}>Hoàn thiện hồ sơ cá nhân để ghi và chia sẻ số đo của bạn.</Text></ShareSheetBody>;
+    return <ShareSheetBody><Text style={s.note}>Hoàn thiện hồ sơ cá nhân để ghi và chia sẻ số đo của bạn.</Text>
+      <AppButton label="Hoàn thiện hồ sơ cá nhân" onPress={() => {
+        props.onLeaveForProfile?.();
+        router.push('/profile/chat-completion' as never);
+      }} /></ShareSheetBody>;
   }
   return props.kind === 'PLAN' ? <TemplateSharePicker key={key} {...props} /> : <MeasurementSharePicker key={key} {...props} />;
 }
@@ -107,7 +113,7 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
   const change = (next: string | null) => {
     if (next && live() && !lock.current) { setCalendar(false); setDay(next); }
   };
-  if (denied) return <ShareSheetBody><Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text></ShareSheetBody>;
+  if (denied || (query.error instanceof ApiError && query.error.status === 403)) return <ShareSheetBody><Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text></ShareSheetBody>;
   const actions = preview ? <>
       <AppButton label={uncertain ? 'Thử gửi lại' : 'Xác nhận chia sẻ'} disabled={busy} loading={busy} onPress={() => void submit()} />
       {!uncertain ? <AppButton label="Quay lại" variant="secondary" disabled={busy} onPress={() => setPreview(null)} /> : null}

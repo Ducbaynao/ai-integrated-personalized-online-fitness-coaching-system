@@ -190,7 +190,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
   const resolvedTargetDayReady = Boolean(dayDataMatchesScope && !dayTimezoneConflict);
   const correctionHistoryQuery = useQuery({ queryKey: ['nutrition-strategy', actor, 'frozen-corrections', studentId ?? actor, day],
     queryFn: () => trainer ? nutritionApi.trainerFrozenCorrections(studentId!, day) : nutritionApi.frozenCorrections(day),
-    enabled: Boolean(actor && validDay && (!trainer || (activeCapability === 'TRAINER' && studentId))), retry: false });
+    enabled: Boolean(actor && validDay && !(trainer && proposing) && (!trainer || (activeCapability === 'TRAINER' && studentId))), retry: false });
   useEffect(() => {
     if (trainer && correctionHistoryQuery.error instanceof ApiError
         && [403, 404].includes(correctionHistoryQuery.error.status))
@@ -390,7 +390,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
     {trainer && studentName ? <Text style={[styles.body, { color: theme.textSecondary }]}>{studentName}</Text> : null}
     {!inlineFeedback ? feedback : null}
     {pending && !busy && (pending.kind !== 'propose' || canPropose) && (!['dayType', 'override', 'frozenCorrection'].includes(pending.kind) || resolvedTargetDayReady) ? <WorkoutButton label="Thử gửi lại" onPress={() => send(pending)} /> : null}
-    <WorkoutCard>
+    {!inlineFeedback && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{goal?.title ?? 'Chưa có mục tiêu'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{goal ? goalStatusLabel[goal.status] ?? 'Chưa rõ trạng thái' : ''}</Text>
       {goal?.versions.map((version) => <View key={version.id} style={{ marginTop: 8 }}>
@@ -400,7 +400,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
           {nutrientName(nutrientsQuery.data?.find((item) => item.id === target.nutrientId))} · {dayTypeLabel[target.dayType]}: {target.targetAmount} {nutrientsQuery.data?.find((item) => item.id === target.nutrientId)?.unitSymbol ?? 'đơn vị chưa rõ'}
         </Text>)}
       </View>)}
-    </WorkoutCard>
+    </WorkoutCard>}
     {!trainer && goal && ['ACTIVE', 'PAUSED'].includes(goal.status) ? <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Vòng đời mục tiêu</Text>
       {input('Lý do thay đổi trạng thái', reason, setReason)}
@@ -443,6 +443,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       </WorkoutCard> : null}
     </WorkoutCard>}
     {(!trainer || inlineFeedback) && <WorkoutCard>
+      {(!trainer || !previewChange) && <>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ tiêu chỉ thay đổi khi học viên chấp nhận.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>
       <View style={styles.row}>
@@ -496,6 +497,8 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       {trainer ? input('Lý do đề xuất', reason, (value) => { setReason(value); setPreviewChange(null); }) : null}
       {inlineFeedback ? feedback : null}
       <WorkoutButton label="Xem trước toàn bộ mục tiêu" disabled={busy || !typesQuery.data?.length || !nutrientsQuery.data?.length} onPress={prepareChange} />
+      </>}
+      {trainer && previewChange ? feedback : null}
       {previewChange ? <WorkoutCard>
         <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer && studentName ? 'Gửi cho ' + studentName : 'Xem trước mục tiêu'}</Text>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{previewChange.kind === 'NEW_GOAL' ? 'Mục tiêu mới' : 'Đổi chỉ tiêu'} · {previewChange.title} · {moment(previewChange.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(previewChange.timezone)}</Text>
@@ -596,7 +599,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
         </> : null}
       </> : null}
     </WorkoutCard> : null}
-    {trainer ? <WorkoutCard>
+    {trainer && !inlineFeedback ? <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Lịch sử điều chỉnh chỉ tiêu đã chốt</Text>
       <DateInputField
         testID="strategy-trainer-day-input"

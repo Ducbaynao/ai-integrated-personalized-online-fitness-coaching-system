@@ -24,6 +24,16 @@ export function moveSessionDate(date: string, start: string, end: string) {
   };
 }
 
+// A calendar date is a civil day, independent of the device offset.
+export function calendarSession(date: string | undefined, session?: Pick<WorkoutSession, 'weekNumber' | 'dayNumber'>) {
+  const day = moment.utc(date ?? '', 'YYYY-MM-DD', true);
+  if (!day.isValid()) return null;
+  const monday = day.startOf('isoWeek');
+  const anchor = monday.clone().subtract((session?.weekNumber ?? 1) - 1, 'weeks').format('YYYY-MM-DD');
+  const suggested = monday.add((session?.dayNumber ?? 1) - 1, 'days').format('YYYY-MM-DD');
+  return { anchor, suggested };
+}
+
 export function suggestedSessionDate(anchor: string, session: WorkoutSession): string | null {
   if (!isMonday(anchor)) return null;
   return moment(anchor, 'YYYY-MM-DD', true).add(session.weekNumber - 1, 'weeks').add(session.dayNumber - 1, 'days').format('YYYY-MM-DD');

@@ -399,7 +399,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           sending.current = true;
           sendLink.mutate(makeIntent(pendingLink));
         }} /> : linkPage === 'menu' ? <>
-        <ActionRow icon="summary" label="Giáo án" onPress={() => setLinkPage('WORKOUT_PLAN_VERSION')} />
+        <ActionRow icon="summary" label="Kế hoạch huấn luyện" onPress={() => setLinkPage('WORKOUT_PLAN_VERSION')} />
         <ActionRow divider icon="workout" label="Buổi tập" onPress={() => setLinkPage('PLANNED_WORKOUT')} />
         <ActionRow divider icon="calendar" label="Lịch hẹn" onPress={() => setLinkPage('APPOINTMENT')} />
       </> : <>
@@ -408,7 +408,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           : source.isError ? source.error instanceof ApiError && source.error.status === 403
             ? <Text accessibilityRole="alert" style={{ color: theme.textSecondary }}>Bạn chưa có quyền xem nội dung này.</Text>
             : <CoachingState title="Không thể tải nội dung" message="Kiểm tra kết nối và thử lại." onRetry={() => void source.refetch()} />
-          : !choices.length ? <Text style={{ color: theme.textSecondary }}>{linkPage === 'APPOINTMENT' ? 'Chưa có lịch hẹn để chia sẻ.' : linkPage === 'PLANNED_WORKOUT' ? 'Chưa có buổi tập để chia sẻ.' : 'Chưa có giáo án để chia sẻ.'}</Text>
+          : !choices.length ? <Text style={{ color: theme.textSecondary }}>{linkPage === 'APPOINTMENT' ? 'Chưa có lịch hẹn để chia sẻ.' : linkPage === 'PLANNED_WORKOUT' ? 'Chưa có buổi tập để chia sẻ.' : 'Chưa có kế hoạch huấn luyện để chia sẻ.'}</Text>
           : choices.map(({ icon, label, link }) => <ActionRow key={link.resourceId} divider icon={icon} label={label}
             disabled={sendLink.isPending} onPress={() => chooseLink(link)} />)}
       </>}

@@ -56,13 +56,13 @@ function setup(level = 'VIEW') {
   (useTrainerWorkoutSchedule as jest.Mock).mockImplementation(() => calendarResult);
 }
 
-async function render() {
+async function render(pickChange = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   clients.push(client);
   const remove = jest.spyOn(client, 'removeQueries');
   let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => {
-    tree = renderer.create(<QueryClientProvider client={client}><TrainerWorkoutScheduleScreen relationshipId="relationship-1" /></QueryClientProvider>);
+    tree = renderer.create(<QueryClientProvider client={client}><TrainerWorkoutScheduleScreen pickChange={pickChange} relationshipId="relationship-1" /></QueryClientProvider>);
     await Promise.resolve();
   });
   return { tree, remove };
@@ -71,6 +71,16 @@ async function render() {
 describe('Trainer read-only Planned Workout calendar', () => {
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
+
+  it('keeps an empty change picker out of the proposal list loop', async () => {
+    setup('CONTRIBUTE');
+    Object.assign(calendarResult, { isSuccess: true, data: { pages: [{ items: [], totalItems: 0 }] } });
+    const { tree } = await render(true);
+    expect(tree.root.findAllByProps({ testID: 'open-trainer-change-proposals' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'trainer-calendar-empty' })).toBeTruthy();
+    expect(tree.root.findByProps({ label: 'Xem tháng sau' })).toBeTruthy();
+    expect(tree.root.findByProps({ label: 'Đề xuất lịch tập' })).toBeTruthy();
+  });
 
   it('VIEW shows sorted API occurrences, legacy nulls and explicit timezone but never execution actions', async () => {
     const { tree } = await render();

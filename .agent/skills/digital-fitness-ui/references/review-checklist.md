@@ -79,3 +79,11 @@ Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/sen
 - [ ] Chỉ số đang chọn dễ tìm. Khi đổi bộ lọc vẫn giữ lựa chọn, có thể xóa lọc khi không có kết quả.
 - [ ] Thử dữ liệu trống, lỗi tải, thiếu quyền, đổi học viên và quay lại. Không lộ enum hoặc lặp metadata.
 - [ ] Kiểm tra danh sách, tạo mới và xem trước ở 360, 390, 430 và desktop.
+
+## v5.7
+
+- [ ] Chọn ngày cuối năm, chọn tuần 2, sửa thủ công, xem trước và quay lại đúng học viên.
+- [ ] Kiểm tra tháng trống, trang tiếp theo, lịch cũ và quyền vừa bị thu hồi. Không có vòng điều hướng.
+- [ ] Từ kho cá nhân sang chat, kiểm tra lại người nhận, tài nguyên, bản nháp và xác nhận gửi.
+- [ ] Kiểm tra màn thấp khi thiếu ảnh, mở lọc, mở bàn phím, soạn và xem trước. Không lẫn lịch sử.
+- [ ] Ghi riêng bằng chứng Browser từng viewport, thiết bị thật và kiểm thử tự động.

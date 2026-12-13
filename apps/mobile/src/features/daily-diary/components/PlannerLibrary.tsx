@@ -1,5 +1,6 @@
 import { usePlannerSession } from '../PlannerSession';
 import { templateSubtitle } from '../templatePeriod';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -624,6 +625,7 @@ export function usePlannerLibrary({
       : null;
 
   return {
+    canShareWithStudent: Boolean(user?.capabilities?.canCoach),
     activeCapability,
     timezone,
     query,
@@ -888,6 +890,7 @@ export function PlannerLibraryContent({
     return map;
   }, [detail, dragController, frozen]);
 
+  const personalOnly = selectedStudent || activeCapability !== 'STUDENT';
   const selectionReady = !selectedStudent && activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
   const detailSelectionMatch =
     detail && selectionReady ? resolveTemplateSelectionState(detail, activeSelectionQuery.data) : { isSelected: false, inSync: false, statusNote: null };
@@ -916,7 +919,7 @@ export function PlannerLibraryContent({
             value={detail.name}
             editable={!frozen}
             onChange={name => { if (!frozen) setDetail({ ...detail, name }); }}
-          /> : editing && !embeddedInSheet ? <Text numberOfLines={2} accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text> : null}
+          /> : plannerDisplayName(detail).length > 38 ? <Text accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text> : null}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' || Object.values(detail.days).some(day => day.nutritionDay?.validationStatus === 'UNVERIFIED') ? <Text style={styles.note}>Dinh dưỡng chưa xác minh</Text> : null}
           {isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
             <Text testID="planner-dated-range-period" style={styles.note}>
@@ -1013,14 +1016,14 @@ export function PlannerLibraryContent({
                 {detailSelectionMatch.statusNote}
               </Text>
             ) : null}
-            <AppButton
+            {!personalOnly && <AppButton
               testID={`template-detail-apply-${detail.id}`}
               label={busy && pending?.kind === 'apply' && pending?.id === detail.id ? 'Đang áp dụng…' : 'Áp dụng'}
               variant="secondary"
               disabled={frozen || Boolean(dragState) || Boolean(detailApplyReason)}
               loading={busy && pending?.kind === 'apply' && pending?.id === detail.id}
               onPress={() => requestApply(detail, true)}
-            />
+            />}
             {detailApplyReason ? (
               <Text testID={`template-detail-apply-reason-${detail.id}`} style={styles.disabledReason}>
                 {detailApplyReason}
@@ -1028,12 +1031,18 @@ export function PlannerLibraryContent({
             ) : null}
           </>
         )}
+        {!editing && controller.canShareWithStudent && !applyConfirm && detail.librarySource !== 'NUTRITION' ?
+          <AppButton label="Chia sẻ qua Tin nhắn" variant="secondary" disabled={busy} onPress={() => {
+            controller.back();
+            router.push('/(app)/(tabs)/messages' as never);
+          }} /> : null}
         {!controller.editorProps && (editing || showBackToList) ? <AppButton label={editing ? 'Hủy' : 'Quay lại kho'} variant="secondary" disabled={busy || Boolean(dragState)} onPress={controller.back} /> : null}
         {controller.discard ? <GymStarSheet title="Bỏ thay đổi?" onClose={() => controller.setDiscard(false)}>
           <AppButton label="Tiếp tục sửa" onPress={() => controller.setDiscard(false)} />
           <AppButton label="Bỏ thay đổi" variant="secondary" onPress={controller.leaveEdit} />
         </GymStarSheet> : null}
       </LibraryDetailShell> : <>
+        {personalOnly ? <Text testID="personal-library-context" style={styles.note}>{selectedStudent ? 'Chọn Lịch của tôi để áp dụng cho bạn.' : 'Hoàn thiện hồ sơ cá nhân để áp dụng.'}</Text> : null}
         <AppButton label="Tạo giáo án" icon="knowledge" variant="secondary" disabled={frozen} onPress={createTemplate} />
         {activeCapability === 'STUDENT' && activeSelectionQuery.isError ? (
           <View testID="planner-active-selection-error" style={styles.selectionErrorBanner}>
@@ -1077,10 +1086,11 @@ export function PlannerLibraryContent({
                     <Text numberOfLines={2} style={styles.name}>{plannerDisplayName(template)}</Text>
                     {isDatedRange && templateSubtitle({ ...template, name: plannerDisplayName(template) }) ? (
                       <Text style={styles.note}>{templateSubtitle({ ...template, name: plannerDisplayName(template) })}</Text>
-                    ) : null}
+                    ) : !isDatedRange ? <Text style={styles.note}>30 ngày</Text> : null}
                   </View>
+                  {personalOnly && <AppIcon name="chevron" color={palette.primary} />}
                 </Pressable>
-                {isAppliedInSync ? (
+                {personalOnly ? null : isAppliedInSync ? (
                   <View
                     testID={`template-applied-${template.id}`}
                     accessibilityRole="text"
@@ -1107,7 +1117,7 @@ export function PlannerLibraryContent({
 
                 </View>
               ) : null}
-              {!isAppliedInSync && disabledReason ? (
+              {!personalOnly && !isAppliedInSync && disabledReason ? (
                 <Text testID={`template-apply-reason-${template.id}`} style={styles.disabledReason}>
                   {disabledReason}
                 </Text>

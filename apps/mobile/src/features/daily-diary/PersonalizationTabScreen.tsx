@@ -288,7 +288,7 @@ export function PersonalizationTabScreen() {
         <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
       </View> : null}
     </View>
-  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions selectedDate={selectedDay} key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }
 const styles = StyleSheet.create({
   person: { minHeight: 50, backgroundColor: colors.neutral[0], borderRadius:16, paddingHorizontal:12, paddingVertical:8, flexDirection:'row', alignItems:'center',gap:10 },
@@ -305,7 +305,8 @@ const styles = StyleSheet.create({
   calendar: { marginHorizontal: -10, backgroundColor: colors.neutral[0], padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.neutral[200] }, note: { ...typography.bodySmall, color: colors.neutral[900] },
 });
 
-function StudentDayActions({ relationshipId, studentId, onClose }: {
+function StudentDayActions({ relationshipId, studentId, selectedDate, onClose }: {
+  selectedDate: string;
   relationshipId: string; studentId: string; onClose: () => void;
 }) {
   const router = useRouter();
@@ -330,7 +331,8 @@ function StudentDayActions({ relationshipId, studentId, onClose }: {
   if (!readable) return sharing.isError ? <AppButton label="Kiểm tra lại quyền" onPress={() => void sharing.refetch()} /> : null;
   return <>
     {empty ? <AppButton label="Tạo kế hoạch" onPress={() => go('workout-plans/new')} /> : null}
-    {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new')} /> : null}
+    {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new?date=' + encodeURIComponent(selectedDate))} /> : null}
+    {propose ? <AppButton variant="secondary" label="Đề xuất lịch tập lặp" onPress={() => go('planned-workout-series/new?date=' + encodeURIComponent(selectedDate))} /> : null}
     <AppButton label="Xem chương trình tập" variant="secondary" onPress={() => go('program')} />
   </>;
 }

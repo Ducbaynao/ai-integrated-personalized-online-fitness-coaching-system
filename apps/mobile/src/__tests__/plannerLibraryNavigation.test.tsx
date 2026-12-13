@@ -1231,8 +1231,9 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     mockCapabilities = { hasStudentProfile: false, hasTrainerProfile: true, canCoach: true };
     (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([JSON.parse(JSON.stringify(template))]);
     await mount('/planner-library');
-    expect(tree.root.findByProps({ label: 'Áp dụng' }).props.disabled).toBe(true);
-    expect(tree.root.findByProps({ testID: 'template-apply-reason-template-one' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'template-apply-reason-template-one' })).toHaveLength(0);
+    expect(tree.root.findByProps({ testID: 'personal-library-context' })).toBeTruthy();
   });
 
   it('shows non-clickable Đang sử dụng from backend activeSelection, detects out-of-sync edits, persists across reopen, and disables with reason on selection error', async () => {

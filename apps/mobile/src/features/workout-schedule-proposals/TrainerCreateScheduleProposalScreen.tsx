@@ -28,7 +28,7 @@ import { scheduleItemErrorMessage } from '@/localization/scheduleItemErrors';
 import type { WorkoutSession } from '@/types/workoutPlan';
 import type { CreateWorkoutScheduleProposalRequest } from '@/types/workoutScheduleProposal';
 import { proposalErrorMessage } from './proposalPresentation';
-import { moveSessionDate, suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
+import { calendarSession, moveSessionDate, suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import { isInSessionWeek, isMonday, validProposalOffsets } from './proposalTime';
 import { workoutScheduleProposalQueryKeys } from './workoutScheduleProposalQueries';
 
@@ -45,7 +45,7 @@ function withOffsets(entry: Entry, timezone: string): Entry {
   return {...entry, startOffset: resolve(entry.localStart, entry.startOffset), endOffset: resolve(entry.localEnd, entry.endOffset)};
 }
 
-export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relationshipId: string }) {
+export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDate }: { relationshipId: string; selectedDate?: string }) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
   const client = useQueryClient();
@@ -72,7 +72,14 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
     && version.current && version.lockedAt && version.effectiveUntil === null;
   const [timezone, setTimezone] = useState(() => resolveNewRecordDefaultTimezone());
   const [tzExpanded, setTzExpanded] = useState(false);
-  const [anchor, setAnchor] = useState('');
+  const initialAnchor = calendarSession(selectedDate)?.anchor ?? '';
+  const [anchor, setAnchor] = useState(initialAnchor);
+  const [manualWeek, setManualWeek] = useState(false);
+  const inherited = (session: WorkoutSession) => !manualWeek && !entries.length ? calendarSession(selectedDate, session) : null;
+  const choice = (session: WorkoutSession, label: string) => {
+    const day = inherited(session)?.suggested;
+    return day && day !== selectedDate ? label + ' vào ' + day.split('-').reverse().join('/') + ' (khác ngày đã chọn)' : label;
+  };
   const [entries, setEntries] = useState<Entry[]>([]);
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -112,7 +119,8 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
     setPreview(false);
     setStale(false);
     setError('');
-    setAnchor('');
+    setAnchor(initialAnchor);
+    setManualWeek(false);
     setIncludeEarlierAppointments(false);
   }
   useEffect(() => {
@@ -130,9 +138,11 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
   };
   const selectSession = (session: WorkoutSession) => {
     if (!['SELF_ALLOWED', 'COACH_PREFERRED', 'COACH_REQUIRED'].includes(session.supervisionRequirement)) return;
+    const week = inherited(session)?.anchor ?? anchor;
+    setAnchor(week);
     setEntries((current) => current.some((entry) => entry.session.id === session.id)
       ? current.filter((entry) => entry.session.id !== session.id)
-      : [...current, { session, localStart: suggestedSessionDate(anchor, session) ?? '', localEnd: '', startOffset: '', endOffset: '' }]);
+      : [...current, { session, localStart: suggestedSessionDate(week, session) ?? '', localEnd: '', startOffset: '', endOffset: '' }]);
     resetReview();
   };
 
@@ -279,6 +289,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
                 startOffset: '', endOffset: '', appointmentId: undefined,
               }, timezone);
             }));
+            setManualWeek(true);
             setAnchor(value);
             resetReview();
           }}
@@ -299,7 +310,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
           <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · {session.dayNumber === 7 ? 'Chủ nhật' : 'Thứ ' + (session.dayNumber + 1)} · Tuần {session.weekNumber}</Text>
           {session.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {session.focus}</Text> : null}
           {!eligible ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Chưa xác định được hình thức tập.</Text> : null}
-          <WorkoutButton testID={`select-session-${session.id}`} label={selected ? 'Bỏ buổi này' : 'Chọn buổi này'} secondary={!selected} disabled={!eligible} onPress={() => selectSession(session)} />
+          <WorkoutButton testID={`select-session-${session.id}`} label={selected ? 'Bỏ buổi này' : choice(session, 'Chọn buổi này')} secondary={!selected} disabled={!eligible} onPress={() => selectSession(session)} />
           {selected ? <>
             <Text style={[styles.body, { color: theme.textSecondary }]}>Chọn ngày và giờ cho buổi tập.</Text>
             {(['Start', 'End'] as const).map((part) => {

@@ -1,4 +1,4 @@
-import { moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
+import { calendarSession, moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import moment from 'moment-timezone';
@@ -38,11 +38,11 @@ function setup(level = 'CONTRIBUTE', requirement = 'SELF_ALLOWED') {
 }
 
 const clients: QueryClient[] = [];
-function render() {
+function render(selectedDate?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } } });
   clients.push(client);
   let tree!: renderer.ReactTestRenderer;
-  renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}><TrainerCreateScheduleProposalScreen relationshipId="relationship-1" /></QueryClientProvider>); });
+  renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}><TrainerCreateScheduleProposalScreen selectedDate={selectedDate} relationshipId="relationship-1" /></QueryClientProvider>); });
   return tree;
 }
 
@@ -80,6 +80,19 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
 }
 
 describe('Trainer proposal create', () => {
+  it('inherits the selected civil date from the coach calendar before choosing a session', async () => {
+    const tree = render('2026-12-14');
+    await press(tree, 'select-session-session-1');
+    expect(tree.root.findByProps({ dateTestID: 'start-session-1-date' }).props.value).toBe('2026-12-14');
+    expect(tree.root.findByProps({ dateTestID: 'end-session-1-date' }).props.value).toBe('');
+    renderer.act(() => tree.unmount());
+  });
+  it('derives week one across years and suggests a different weekday explicitly', () => {
+    expect(calendarSession('2027-01-03', { weekNumber: 2, dayNumber: 7 })).toEqual({ anchor: '2026-12-21', suggested: '2027-01-03' });
+    expect(calendarSession('2027-01-01', { weekNumber: 1, dayNumber: 1 })?.suggested).toBe('2026-12-28');
+    expect(calendarSession('2027-02-29')).toBeNull();
+    expect(calendarSession('2026-12-14T00:00Z')).toBeNull();
+  });
   it.each(['MANAGE', 'CONTRIBUTE'])('distinguishes an absent current plan from denied access for %s', level => {
     setup(level);
     const error = new ApiError(404, 'missing', {

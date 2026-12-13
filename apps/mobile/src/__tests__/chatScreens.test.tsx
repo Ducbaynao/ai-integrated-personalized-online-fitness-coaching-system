@@ -334,7 +334,7 @@ describe('B08 chat screens', () => {
     renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bản nháp đang giữ'));
     renderer.act(() => tree.root.findByProps({ testID: 'chat-plus-button' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'plus-tile-plan' }).props.onPress());
-    const sheetOpen = () => tree.root.findAllByProps({ title: 'Chia sẻ lịch' }).length > 0;
+    const sheetOpen = () => tree.root.findAllByProps({ title: 'Chia sẻ giáo án' }).length > 0;
     expect(sheetOpen()).toBe(true);
     const client = clients.at(-1)!;
     await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT'] }); });
@@ -389,7 +389,7 @@ describe('B08 chat screens', () => {
       await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,40));});
       expect(olderRequests).toBe(2);
       expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ draft khi tin mới đến');
-      expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+      expect(tree.root.findAllByProps({title:'Chia sẻ giáo án'}).length).toBeGreaterThan(0);
     } finally {oldReply({items:[],page:1,size:30,hasMore:false});await settle();}
   });
 

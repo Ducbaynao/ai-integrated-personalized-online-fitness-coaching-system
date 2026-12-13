@@ -84,6 +84,8 @@ describe('B07 nutrition strategy Mobile', () => {
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => { tree = renderer.create(<NutritionStrategyScreen studentId="one" studentName="Học viên A" relationshipId="r" />); });
     renderer.act(() => press(tree, 'Tạo đề xuất'));
+    expect(tree.root.findAllByProps({ testID: 'strategy-trainer-day-input' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Lịch sử điều chỉnh chỉ tiêu đã chốt');
     renderer.act(() => press(tree, 'Xem trước toàn bộ mục tiêu'));
     expect(JSON.stringify(tree.toJSON())).toContain('Chọn loại mục tiêu, tên');
     expect(JSON.stringify(tree.toJSON())).toContain('Học viên A');

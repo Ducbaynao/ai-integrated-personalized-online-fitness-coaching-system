@@ -50,7 +50,7 @@ export function ExerciseImage({ exerciseId, name, mediaId, available = true, com
 
   return (
     <View testID={`exercise-image-${mediaId ?? exerciseId}`} style={[
-      styles.frame, compact ? styles.compact : tile ? styles.tile : styles.large,
+      styles.frame, compact ? styles.compact : tile ? styles.tile : !available || current?.error ? styles.missing : styles.large,
       { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
     ]}>
       {available && foreground && current?.uri && !current.error ? (
@@ -73,6 +73,7 @@ export function ExerciseImage({ exerciseId, name, mediaId, available = true, com
 const styles = StyleSheet.create({
   frame: { borderWidth: 1, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   compact: { width: layout.minimumTouchTarget * 2, height: layout.minimumTouchTarget * 2 },
+  missing: { width: '100%', minHeight: 64, paddingVertical: spacing.sm },
   large: { width: '100%', aspectRatio: 1.2 },
   tile: { width: '100%', aspectRatio: 1.12, borderWidth: 0, borderRadius: 0 },
   tileInset: { margin: spacing.sm },
