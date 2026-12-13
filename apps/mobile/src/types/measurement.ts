@@ -133,6 +133,9 @@ export interface ProgressGoalSummary {
   targets?: {
     metricCode: string;
     targetNumericValue?: number;
+    targetValue?: number | null;
+    targetMinValue?: number | null;
+    targetMaxValue?: number | null;
     unitCode?: string;
   }[];
 }

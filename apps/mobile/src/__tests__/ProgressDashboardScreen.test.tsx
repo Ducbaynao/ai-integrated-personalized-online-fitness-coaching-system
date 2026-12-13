@@ -48,8 +48,8 @@ describe('ProgressDashboardScreen', () => {
       targetDate: '2026-12-31',
       durationDays: 91,
       targets: [
-        { metricCode: 'WEIGHT', targetNumericValue: 68.0, unitCode: 'KG' },
-        { metricCode: 'BODY_FAT_PERCENTAGE', targetNumericValue: 15.0, unitCode: 'PERCENT' },
+        { metricCode: 'WEIGHT', targetValue: 68.0, unitCode: 'KG' },
+        { metricCode: 'BODY_FAT_PERCENTAGE', targetMinValue: 14.5, targetMaxValue: 15.0, unitCode: 'PERCENT' },
       ],
     },
     measurement: {
@@ -313,6 +313,9 @@ describe('ProgressDashboardScreen', () => {
       const text = textOf(tree);
       expect(text).toContain('Đang hoạt động');
       expect(text).toContain('Cân nặng');
+      expect(text).toContain('68 kg');
+      expect(text).toContain('14,5 – 15');
+      expect(text).toContain('01/10/2026');
       expect(text).toContain('Tình trạng lịch sử tập luyện');
       expect(text).toContain('Chính diện');
       for (const raw of ['ACTIVE', 'WEIGHT', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'RECENT_ACTIVITY_OBSERVED', 'FRONT',

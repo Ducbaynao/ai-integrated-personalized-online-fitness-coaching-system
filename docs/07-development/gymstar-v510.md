@@ -12,11 +12,11 @@ Nhánh codex/gymstar-v56-ui-qa, tiếp nối 4c266858, main 23b404d6. Bản ki�
 | P04 | Trang Cá nhân thiếu lối vào, thư viện chỉ hiện metadata. Thêm lối vào, hai ảnh gần nhất, phóng to và giải phóng bản sao khi rời màn. | Camera thật, mất mạng và đổi quyền giữa lúc tải, thử lại với HLV, thư viện lớn. |
 | P05 | API thiếu gramWeight. Đọc trường đã lưu, ưu tiên đơn vị có căn cứ, để trống định lượng chưa biết. Không sửa bản ghi hay tính lại năng lượng. | Rà dữ liệu lịch sử đủ các nguồn trên UI. |
 | P06 | Nhật ký HLV nhóm món theo bữa, hiển thị giờ theo múi giờ đã chọn và cho tổng chất xuống dòng. | Đối chiếu ngày qua nửa đêm và cách hiển thị tổng thiếu dữ liệu. |
-| P07 | Số thập phân dùng dấu phẩy ở bảng tiến độ và cân nặng ảnh. | Chưa hoàn tất thiết kế lại nhật ký số đo. |
+| P07 | Số thập phân dùng dấu phẩy. API trả targetValue hoặc khoảng min/max nhưng màn chỉ đọc targetNumericValue. Kiểm lại ở 360 × 590 đã thấy 76 kg và 10/11/2026 → 31/12/2026 thay cho dấu gạch và ngày ISO. | Chưa hoàn tất thiết kế lại nhật ký số đo. |
 | P08 | Đổi ngày ISO thành ngày/tháng/năm, mặc định hiện hai đề xuất và cho mở rộng. | Kiểm tra mục tiêu dài trên máy thật. |
 | P09 | Rút gọn tiêu đề, nhấn cả thẻ, bỏ thanh cuộn ngang mặc định, gọi thời điểm gốc là lịch ban đầu. | Còn bộ lọc phụ và thống nhất múi giờ trên mọi chi tiết. |
 | P10 | Bỏ hai đoạn giải thích dài khi duyệt lịch mới. | Rà các hộp xác nhận khác. |
-| P11 | Màn học viên thiếu nút tạo khi đi từ Home do thiếu studentId. Kiểm tra quan hệ active, thêm nút và tách yêu cầu với lịch hẹn. | Làm rõ tên người nhận ngay trên form tạo của học viên và hoàn thiện bộ lọc. |
+| P11 | Màn học viên thiếu nút tạo khi đi từ Home do thiếu studentId. Kiểm tra quan hệ active, thêm nút và tách yêu cầu với lịch hẹn. | Đã xác minh tên HLV ngay trên form của học viên. Còn hoàn thiện bộ lọc. |
 | P12 | Lỗi bước kinh nghiệm lặp ở banner. Bỏ trùng, giữ alert tại trường và lỗi xác minh, xử lý yêu cầu quyền camera thất bại. | Chưa chạy trọn vòng hồ sơ tổng hợp và Admin qua UI. |
 | P13 | Đối chiếu Home, Cá nhân, InBody, tin nhắn, Cá nhân hóa, lịch tháng, Kho và chi tiết lịch định kỳ trước sửa. | Chưa đủ mọi màn ở mọi kích thước. |
 | P14 | Chạy kiểm thử trọng tâm, kiểm tra contract và dữ liệu dưới đây. | Xem CI theo commit của PR. |
@@ -25,7 +25,7 @@ Nhánh codex/gymstar-v56-ui-qa, tiếp nối 4c266858, main 23b404d6. Bản ki�
 
 Hai phiên riêng QA58 trong @Browser, không tải lại màn nhận. Ngày 31/12/2026, giờ Việt Nam. Hai yêu cầu thử đã từ chối, không sinh lịch xác nhận.
 
-- 360 × 540. Cá nhân có trạng thái chưa có ảnh, mở được hộp thêm ảnh. Phát hiện hộp tối trên trang sáng, chỉnh lại màu và vai trò hai nút sau lần kiểm này.
+- 360 × 540. Cá nhân có trạng thái chưa có ảnh, mở được hộp thêm ảnh. Phát hiện hộp tối trên trang sáng, đã kiểm lại nền sáng và vai trò hai nút. Xem tất cả mở đúng Tiến độ.
 - 390 × 844. Cá nhân hóa có 0 chờ duyệt. Đã xử lý hiển thị tên buổi, giờ, HLV và trạng thái.
 - 430 × 750. Lịch hẹn học viên mở được form tạo. Yêu cầu 11:20 hiện ở HLV sau 2,238 giây. Hai bên thấy kết quả từ chối nhưng lần đo chiều về đầu tiên hết thời gian chờ bộ chọn.
 - Desktop mặc định. Yêu cầu 10:35 hiện sau 4,019 giây. Từ lúc HLV xác nhận từ chối đến chi tiết học viên đổi trạng thái mất 1,777 giây. Các mẫu này không bảo đảm độ trễ cho luồng khác.
@@ -39,7 +39,7 @@ Hai phiên riêng QA58 trong @Browser, không tải lại màn nhận. Ngày 31/
 
 ## Mở bản QA
 
-Worktree gymstar-v56-ui-qa/gymstar. Trong apps/mobile dùng npm run metro:status -- --port 18153. Phiên 77852 chạy bằng npm run metro:start -- --port 18153 với CI=1. Khi thay mã cần dừng đúng phiên, kiểm tra status rồi chạy lại.
+Worktree gymstar-v56-ui-qa/gymstar. Trong apps/mobile dùng npm run metro:status -- --port 18153. Phiên 62500 chạy bằng npm run metro:start -- --port 18153 với CI=1. Khi thay mã cần dừng đúng phiên, kiểm tra status rồi chạy lại.
 
 - Web http://localhost:18153 dùng http://127.0.0.1:18155/api/v1 trên gymstar_qa58_matrix, phiên 47265. API cũ trên loopback 18152 vẫn riêng biệt.
 - Expo Go exp://192.168.1.6:18153 dùng http://192.168.1.6:18152/api/v1, phiên 62437. Health hai API trả 200 từ máy phát triển. Điện thoại cùng mạng chưa kiểm tra.

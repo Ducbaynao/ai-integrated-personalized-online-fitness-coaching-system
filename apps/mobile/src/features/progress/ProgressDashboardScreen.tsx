@@ -183,6 +183,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
   /** Missing stays "—" without a unit; a present value (including 0) gets its unit without a dangling space. */
   const formatWithUnit = (value: number | null | undefined, unitCode?: string | null, metricCode?: string | null) =>
     value !== null && value !== undefined ? withUnit(formatValue(value), unitCode, { metricCode }) : '—';
+  const dateLabel = (date: string) => date.split('-').reverse().join('/');
   const measurementNotice = summary
     ? sectionNotice('measurement', summary.measurement.availability, (summary.measurement.metricDeltas?.length ?? 0) > 0)
     : null;
@@ -270,17 +271,24 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
               </View>
 
               <Text style={[styles.dateRangeText, { color: themeColors.textSecondary }]}>
-                {summary.goal.startDate} → {summary.goal.targetDate || 'Đang thực hiện'} ({summary.goal.durationDays || '—'} ngày)
+                {summary.goal.startDate ? dateLabel(summary.goal.startDate) + ' → ' : ''}
+                {summary.goal.targetDate ? dateLabel(summary.goal.targetDate) : 'Đang thực hiện'}
+                {summary.goal.durationDays ? ' (' + summary.goal.durationDays + ' ngày)' : ''}
               </Text>
 
               {summary.goal.targets && summary.goal.targets.length > 0 && (
                 <View style={styles.targetsContainer}>
-                  <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu mục tiêu:</Text>
-                  {summary.goal.targets.map((tgt, i) => (
-                    <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
-                      • {metricLabel(tgt.metricCode)}: {formatWithUnit(tgt.targetNumericValue, tgt.unitCode, tgt.metricCode)}
-                    </Text>
-                  ))}
+                  <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu</Text>
+                  {summary.goal.targets.map((tgt, i) => {
+                    const exact = tgt.targetValue ?? tgt.targetNumericValue;
+                    const min = tgt.targetMinValue, max = tgt.targetMaxValue;
+                    const label = exact != null ? formatValue(exact)
+                      : min != null && max != null ? formatValue(min) + ' – ' + formatValue(max)
+                      : min != null ? '≥ ' + formatValue(min) : max != null ? '≤ ' + formatValue(max) : null;
+                    return <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
+                      • {metricLabel(tgt.metricCode)}: {label ? withUnit(label, tgt.unitCode, {metricCode:tgt.metricCode}) : 'Chưa đặt'}
+                    </Text>;
+                  })}
                 </View>
               )}
             </AppCard>

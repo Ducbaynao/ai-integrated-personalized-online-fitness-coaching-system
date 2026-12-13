@@ -232,9 +232,12 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
   const start = starts.length === 1 ? starts[0] : starts.find(item => item.offset === startUtcOffset);
   const end = ends.length === 1 ? ends[0] : ends.find(item => item.offset === endUtcOffset);
   const coaching = !!user?.capabilities?.canCoach && studentId !== actor && !appointmentId;
-  const participants = useParticipants(actor, coaching);
-  const recipient = coaching && !participants.isError ? participants.data?.find(row =>
-    row.status === 'ACTIVE' && row.trainerId === actor && row.studentId === studentId && row.counterparty.userId === studentId) : undefined;
+  const proposingToCoach = !!actor && actor === studentId && !appointmentId;
+  const participants = useParticipants(actor, coaching || proposingToCoach);
+  const recipient = (coaching || proposingToCoach) && !participants.isError ? participants.data?.find(row =>
+    row.status === 'ACTIVE' && row.studentId === studentId && (coaching
+      ? row.trainerId === actor && row.counterparty.userId === studentId
+      : row.counterparty.userId === row.trainerId)) : undefined;
   const valid = (!appointmentId || (!!source.data && !source.isError)) && (!coaching || !!recipient) && !!start && !!end && end.instant > start.instant && guidanceNow > 0 && start.instant > guidanceNow;
   const reset = () => { setPreview(false); setPending(null); setStale(false); };
   const submitting = useRef(false);
