@@ -189,13 +189,15 @@ export function ExerciseCatalogContent({
         onChangeText={setSearch}
         onOpenFilters={() => setFilterModalVisible(true)}
         filtersExpanded={filterModalVisible}
-        chips={chips}
+        chips={chips.filter(chip => !chip.key.startsWith('muscleGroupCodes:'))}
         onRemoveChip={removeChip}
         colors={colors}
       />
       <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       {chips.length ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}} onPress={() => setFilters({})}><Text style={{color:colors.primary}}>Xóa lọc ({chips.length})</Text></Pressable> : null}
       {!accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
+      </View>
       {catalog.isRefetchError && exercises.length > 0 && !catalog.isFetchNextPageError && !accessError && (
         <View
           testID="exercise-background-error"

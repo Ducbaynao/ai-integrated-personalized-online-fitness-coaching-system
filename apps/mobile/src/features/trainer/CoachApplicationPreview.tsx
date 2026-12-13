@@ -42,7 +42,6 @@ import {
   buildSubmitPayload,
   classifyIdentityError,
   COACH_APP_GENDERS,
-  COACH_APP_STEPS,
   CoachApplicationFieldName,
   CoachApplicationFormDraft,
   CoachApplicationStep,
@@ -658,6 +657,10 @@ export function CoachApplicationPreview() {
       height: asset.height,
     });
 
+  const documentIds = [activeIdentity.front.mediaId, activeIdentity.back.mediaId, activeIdentity.face.mediaId];
+  const submitDisabled = isSubmitting || identityFlowOpen || !isEditable ||
+    !documentIds.every(Boolean) || new Set(documentIds).size !== 3;
+
   const handleOpenConfirm = () => {
     if (!isEditable || isSubmitting) return;
     const validation = validateCoachApplicationDraft(
@@ -890,7 +893,6 @@ export function CoachApplicationPreview() {
                   <View style={styles.stepPill}>
                     <Text style={styles.stepPillText}>{step}/3</Text>
                   </View>
-                  <Text style={styles.stepNameText}>{COACH_APP_STEPS[step].title}</Text>
                 </View>
                 <View style={styles.stepTrack}>
                   {([1, 2, 3] as CoachApplicationStep[]).map(s => (
@@ -1355,12 +1357,13 @@ export function CoachApplicationPreview() {
                   testID="coach-app-submit"
                   accessibilityRole="button"
                   accessibilityLabel={isRejected ? 'Gửi lại hồ sơ' : 'Gửi hồ sơ'}
-                  disabled={isSubmitting}
+                  disabled={submitDisabled}
+                  accessibilityState={{ disabled: submitDisabled, busy: isSubmitting }}
                   onPress={handleOpenConfirm}
                   style={({ pressed }) => [
                     styles.submitButton,
                     pressed && { opacity: 0.9 },
-                    isSubmitting && { opacity: 0.65 },
+                    submitDisabled && { opacity: 0.45 },
                   ]}
                 >
                   {isSubmitting ? (

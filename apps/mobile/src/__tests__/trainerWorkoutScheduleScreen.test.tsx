@@ -5,8 +5,7 @@ import { ApiError } from '@/types/auth';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { useTrainerWorkoutSchedule, workoutScheduleQueryKeys } from '@/features/workout-schedule/workoutScheduleQueries';
-import { TrainerWorkoutScheduleScreen } from '@/features/workout-schedule/TrainerWorkoutScheduleScreen';
-import { calendarWindow } from '@/features/workout-schedule/scheduleDisplay';
+import { TrainerWorkoutScheduleScreen, trainerMonth } from '@/features/workout-schedule/TrainerWorkoutScheduleScreen';
 
 const mockBack = jest.fn();
 const mockPush = jest.fn();
@@ -106,18 +105,21 @@ describe('Trainer read-only Planned Workout calendar', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('changes a 30-day window and loads the next backend page without client-side action sorting', async () => {
+  it('changes a calendar month and loads the next backend page without client-side action sorting', async () => {
     calendarResult.hasNextPage = true;
     const { tree } = await render();
     const first = (useTrainerWorkoutSchedule as jest.Mock).mock.calls.at(-1)!;
-    expect(Date.parse(first[3]) - Date.parse(first[2])).toBe(30 * 24 * 60 * 60 * 1000);
+    expect(Date.parse(first[3]) - Date.parse(first[2])).toBeGreaterThanOrEqual(27 * 24 * 60 * 60 * 1000);
     expect(Date.parse(first[3]) - Date.parse(first[2])).toBeLessThan(93 * 24 * 60 * 60 * 1000);
     await renderer.act(async () => { tree.root.findByProps({ testID: 'trainer-calendar-next' }).props.onPress(); });
     const next = (useTrainerWorkoutSchedule as jest.Mock).mock.calls.at(-1)!;
-    expect(Date.parse(next[2]) - Date.parse(first[2])).toBe(30 * 24 * 60 * 60 * 1000);
+    expect(next[2]).toBe(first[3]);
     renderer.act(() => tree.root.findByProps({ testID: 'trainer-calendar-load-more' }).props.onPress());
     expect(calendarResult.fetchNextPage).toHaveBeenCalledTimes(1);
-    expect(calendarWindow(Date.parse(first[2]), 0).until).toBe(first[3]);
+    expect(trainerMonth(Date.parse('2024-02-14'), 0, 'Asia/Ho_Chi_Minh')).toEqual({
+      from: '2024-01-31T17:00:00.000Z', until: '2024-02-29T17:00:00.000Z',
+    });
+    expect(trainerMonth(Date.parse('2026-12-14'), 1, 'Asia/Ho_Chi_Minh').from).toBe('2026-12-31T17:00:00.000Z');
     renderer.act(() => tree.unmount());
   });
 

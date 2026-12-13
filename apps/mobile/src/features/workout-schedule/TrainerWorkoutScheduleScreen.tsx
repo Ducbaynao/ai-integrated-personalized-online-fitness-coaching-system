@@ -17,10 +17,13 @@ import { getSemanticColors } from '@/design-system/tokens/colors';
 import { ApiError } from '@/types/auth';
 import { rescheduleQueryKeys } from '@/features/ai-workout-reschedule/rescheduleQueries';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
-import { calendarWindow, formatTrainerScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
+import { formatTrainerScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
 import { useTrainerWorkoutSchedule, workoutScheduleQueryKeys } from './workoutScheduleQueries';
 
-const DAY = 24 * 60 * 60 * 1000;
+export function trainerMonth(anchor: number, offset: number, zone: string) {
+  const start = moment(anchor).tz(zone).startOf('month').add(offset, 'months');
+  return { from: start.toISOString(), until: start.clone().add(1, 'month').toISOString() };
+}
 
 function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
@@ -61,10 +64,10 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
   const canContribute = canView && ['CONTRIBUTE', 'MANAGE'].includes(grant?.accessLevel ?? '');
   const [verifiedScope, setVerifiedScope] = useState('');
   const [deniedScope, setDeniedScope] = useState('');
-  const [anchor] = useState(() => Date.now() - 7 * DAY);
+  const [anchor] = useState(() => Date.now());
   const [offset, setOffset] = useState(0);
-  const range = useMemo(() => calendarWindow(anchor, offset), [anchor, offset]);
   const zone = user?.timezone || 'Asia/Ho_Chi_Minh';
+  const range = useMemo(() => trainerMonth(anchor, offset, zone), [anchor, offset, zone]);
   const [selected, select] = useState<{scope:string; date:string} | null>(null);
   const calendarKey = JSON.stringify([scope, range.from, zone]);
   const day = selected?.scope === calendarKey ? selected.date : '';
@@ -136,39 +139,53 @@ export function TrainerWorkoutScheduleScreen({ relationshipId }: { relationshipI
 
   const refreshing = query.isFetching && !query.isFetchingNextPage;
 
-  return <ScrollView testID="trainer-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text></View>
-    <AppButton icon="back" label="Quay lại" variant="ghost" onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)} />
-    <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
+  const month = moment(range.from).tz(zone);
+  const scheduled = new Set(query.isError || refreshing ? [] : items.map(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD')));
+  return <ScrollView testID="trainer-workout-schedule-screen"  style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ width: 44, height: 44, justifyContent: 'center' }}
+        onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>Lịch tập đã xác nhận</Text>
+    </View>
+    <Text style={[styles.body, {color: theme.textSecondary}]}>{relationship?.counterparty.displayName}</Text>
     <AppCard>
-      <Text style={[styles.h2, {color: theme.textPrimary}]}>{relationship?.counterparty.displayName}</Text>
-      <Text style={[styles.body, {color: theme.textSecondary}]}>
-        {moment(range.from).tz(zone).format('DD/MM/YYYY')} – {moment(range.until).subtract(1,'millisecond').tz(zone).format('DD/MM/YYYY')}
-      </Text>
-      <ScrollView horizontal key={calendarKey} showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>
-        {['', ...dates].map(date => {
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+        <Pressable testID="trainer-calendar-previous" accessibilityRole="button" accessibilityLabel="Tháng trước"
+          style={{padding:12,minHeight:44,minWidth:44}} onPress={() => setOffset(value => value - 1)}>
+          <AppIcon name="back" color={theme.primary} />
+        </Pressable>
+        <Text style={[styles.h2,{color:theme.textPrimary}]}>Tháng {month.format('M/YYYY')}</Text>
+        <Pressable testID="trainer-calendar-next" accessibilityRole="button" accessibilityLabel="Tháng sau"
+          style={{padding:12,minHeight:44,minWidth:44}} onPress={() => setOffset(value => value + 1)}>
+          <AppIcon name="arrow" color={theme.primary} />
+        </Pressable>
+      </View>
+      <View style={{flexDirection:'row',flexWrap:'wrap'}}>
+        {['T2','T3','T4','T5','T6','T7','CN'].map(label =>
+          <Text key={label} style={{width:'14.28%',textAlign:'center',color:theme.textSecondary}}>{label}</Text>)}
+        {Array.from({length:month.isoWeekday()-1},(_,i) => <View key={i} style={{width:'14.28%'}} />)}
+        {dates.map(date => {
           const active = day === date;
-          const local = date ? moment.utc(date) : null;
-          return <Pressable key={date || 'all'} accessibilityRole="button" accessibilityState={{selected:active}}
-            accessibilityLabel={local?.format('DD/MM/YYYY') ?? 'Tất cả các ngày'}
-            onPress={() => select({scope:calendarKey,date})}
-            style={{minHeight:54,minWidth:48,padding:6,justifyContent:'center',alignItems:'center',borderRadius:14,backgroundColor:active ? theme.primary : theme.surface}}>
-            <Text style={{textAlign:'center',color:active ? '#fff' : theme.textPrimary}}>
-              {local ? (local.isoWeekday() === 7 ? 'CN' : 'T' + (local.isoWeekday()+1)) + '\n' + local.format('DD/MM') : 'Tất cả'}
-            </Text>
+          const local = moment.utc(date);
+          return <Pressable key={date} accessibilityRole="button" accessibilityState={{selected:active}}
+            accessibilityLabel={local.format('DD/MM/YYYY') + (scheduled.has(date) ? ', có lịch' : '')}
+            onPress={() => select({scope:calendarKey,date:active ? '' : date})}
+            style={{width:'14.28%',height:44,justifyContent:'center',alignItems:'center',borderRadius:14,backgroundColor:active ? theme.primary : theme.surface}}>
+            <Text style={{color:active ? '#fff' : theme.textPrimary}}>{local.date()}</Text>
+            {scheduled.has(date) ? <View style={{position:'absolute',bottom:4,width:5,height:5,borderRadius:3,backgroundColor:active ? '#fff' : theme.primary}} /> : null}
           </Pressable>;
         })}
-      </ScrollView>
-      <View style={styles.row}>
-        <AppButton icon="back" testID="trainer-calendar-previous" label="30 ngày trước" variant="secondary" onPress={() => setOffset((value) => value - 1)} />
-        <AppButton icon="arrow" testID="trainer-calendar-next" label="30 ngày sau" variant="secondary" onPress={() => setOffset((value) => value + 1)} />
       </View>
+      {day ? <AppButton label="Tất cả các ngày" variant="ghost" onPress={() => select(null)} /> : null}
     </AppCard>
+    <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" />
     {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
     {!query.isPending && !query.isError && !refreshing && items.length === 0 ? <AppCard state="empty" testID="trainer-calendar-empty" title="Chưa có buổi tập trong khoảng này" /> : null}
     {!query.isError && !refreshing && !query.isPending ? <>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{total ? total + ' buổi trong 30 ngày' : ''}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{total ? total + ' buổi trong tháng' : ''}</Text>
       {day && !items.some(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day) ?
         <Text style={[styles.body,{color:theme.textSecondary}]}>{query.hasNextPage ? 'Tải thêm để tìm buổi trong ngày.' : 'Chưa có buổi trong khoảng đã chọn.'}</Text> : null}
       {items.filter(item => !day || moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day).map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}

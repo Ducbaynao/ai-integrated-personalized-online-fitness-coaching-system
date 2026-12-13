@@ -72,3 +72,5 @@ Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quy�
 - Dùng trang chủ, Cá nhân hóa, Tin nhắn và Học viên của tôi làm mẫu. Header căn trái, mũi tên có nhãn truy cập, vùng chạm ít nhất 44 × 44. Một hành động chính, nội dung cuộn độc lập với nút lưu.
 - Đối chiếu giá trị lớn, ngày, điểm được chọn và độ đầy đủ. Không thay số liệu thiếu bằng 0 hay số ngày khác. Kiểm tra dấu phẩy thập phân, tên người nhận và tên bản chụp khi chia sẻ.
 - Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
+
+Trong hội thoại Web, kiểm tra Home và PageUp trước mọi thao tác chuột. Dùng cùng cơ chế chống tải trùng và neo tin nhắn. Với lịch tháng, truy vấn từ đầu tháng đến trước đầu tháng sau trong múi giờ hiển thị.

@@ -47,26 +47,17 @@ export function ExercisePicker({
     const canConfirm = selectedExercise !== null && !selectedIsExcluded && !interactionDisabled;
     return (
       <View testID="exercise-picker-actions" style={[styles.actions, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={styles.selectionSummary} accessibilityLiveRegion="polite">
-          <Text style={[styles.selectionLabel, { color: colors.textSecondary }]}>Bài tập đã chọn</Text>
+        {selectedExercise ? <View style={styles.selectionSummary} accessibilityLiveRegion="polite">
           <Text
+            numberOfLines={1}
             testID="exercise-picker-selection-summary"
             style={[styles.selectionValue, { color: selectedIsExcluded ? colors.warningText : colors.textPrimary }]}>
             {selectedIsExcluded
               ? 'Bài tập này đã được thêm'
-              : selectedExercise?.name ?? 'Chưa chọn bài tập'}
+              : selectedExercise.name}
           </Text>
-        </View>
+        </View> : null}
         <View style={styles.buttons}>
-          <AppButton
-            label="Hủy"
-            icon="back"
-            variant="secondary"
-            testID="cancel-exercise-picker"
-            accessibilityLabel="Hủy chọn bài tập"
-            accessibilityHint="Đóng trình chọn mà không trả về bài tập"
-            onPress={onCancel}
-            style={styles.button} />
           <AppButton
             label="Xác nhận"
             icon="check"
@@ -86,10 +77,9 @@ export function ExercisePicker({
   return (
     <ExerciseCatalogContent
       title="Chọn bài tập"
-      subtitle={instantSelect ? undefined : 'Tìm và chọn một bài tập để thêm vào kế hoạch.'}
-      backLabel={instantSelect ? 'Quay lại' : 'Hủy'}
-      headerMode={instantSelect ? 'compact-inline' : 'stacked'}
-      onBack={onCancel}
+      backLabel={instantSelect ? 'Quay lại' : 'Hủy chọn bài tập'}
+      headerMode="compact-inline"
+      onBack={() => onCancel()}
       listExtraData={{ selectedExerciseId: selectedExercise?.id, excludedExerciseIds }}
       bottomContent={instantSelect ? undefined : renderActions}
       renderExercise={(exercise, rowIsDark) => {
@@ -113,8 +103,8 @@ const styles = StyleSheet.create({
   actions: {
     borderTopWidth: 1,
     paddingHorizontal: layout.mobileScreenPadding,
-    paddingVertical: spacing.md,
-    gap: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
   },
   selectionSummary: { gap: spacing.xxs },
   selectionLabel: { ...typography.caption },

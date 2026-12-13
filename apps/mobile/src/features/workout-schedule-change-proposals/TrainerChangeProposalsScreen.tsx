@@ -1,6 +1,6 @@
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
@@ -39,10 +39,10 @@ export function TrainerChangeProposalsScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
     <CoachHeading title="Thay đổi lịch tập" name={authority.relationship?.counterparty.displayName} back={"/coaching/" + relationshipId} />
-    {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập từ lịch để đề xuất" secondary onPress={() => router.replace(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
-    <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất đổi lịch" contentContainerStyle={styles.row}>
+    {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập" secondary onPress={() => router.replace(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
+    <View accessibilityLabel="Lọc trạng thái đề xuất đổi lịch" style={[styles.row, { flexWrap: 'wrap' }]}>
       {filters.map((filter) => <WorkoutButton key={filter.label} label={filter.label} secondary={status !== filter.status} onPress={() => setStatus(filter.status)} />)}
-    </ScrollView>
+    </View>
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError && !denied ? <WorkoutState testID="change-proposals-error" title="Không thể tải đề xuất" message={changeProposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {!query.isPending && !query.isError && items.length === 0 ? <WorkoutState testID="change-proposals-empty" title="Không có đề xuất" message={status ? 'Không có đề xuất ở trạng thái này.' : 'Bạn chưa tạo đề xuất đổi hoặc hủy lịch cho học viên này.'} /> : null}

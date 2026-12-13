@@ -66,7 +66,7 @@ function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => v
         accessibilityHint="Trở về màn hình trước"
         onPress={onBack}
         style={styles.backButton}>
-        <Text style={[styles.backText, { color: colors.primary }]}>‹ Quay lại</Text>
+        <AppIcon name="back" size={22} color={colors.primary} />
       </Pressable>
       <Text accessibilityRole="header" style={[styles.screenTitle, { color: colors.textPrimary }]}>
         Chi tiết bài tập
@@ -230,6 +230,11 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   }
 
   const muscles = uniqueMuscles(detail);
+  const variations = detail.variations.filter(item =>
+    !item.defaultVariation || item.name.trim() !== detail.name.trim() ||
+    (item.description && item.description !== detail.description) ||
+    (item.instructions && item.instructions !== detail.instructions) ||
+    (item.difficulty && item.difficulty !== detail.difficulty));
   const equipment = uniqueEquipment(detail);
 
   return (
@@ -326,7 +331,12 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
 
         {detail.instructions && !/Dữ liệu catalog QA|Chưa có đánh giá chuyên môn cho catalog/i.test(detail.instructions) && (
           <Section title="Hướng dẫn thực hiện" colors={colors} testID="exercise-detail-instructions">
-            <Text style={[styles.body, { color: colors.textSecondary }]}>{detail.instructions}</Text>
+            {detail.instructions.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => (
+              <View key={index} style={{ flexDirection: 'row', gap: spacing.sm }}>
+                <Text style={[styles.itemName, { color: colors.primary }]}>{index + 1}.</Text>
+                <Text style={[styles.body, { flex: 1, color: colors.textSecondary }]}>{line.replace(/^\d+[.)]\s+/, '')}</Text>
+              </View>
+            ))}
           </Section>
         )}
 
@@ -395,10 +405,10 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </Section>
         )}
 
-        {detail.variations.length > 0 && (
+        {variations.length > 0 && (
           <Section title="Biến thể" colors={colors} testID="exercise-detail-variations">
             <View style={styles.itemList}>
-              {detail.variations.map((variation) => (
+              {variations.map((variation) => (
                 <View
                   key={variation.id}
                   testID={`exercise-variation-${variation.id}`}
@@ -413,7 +423,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                       </Text>
                     )}
                   </View>
-                  {variation.difficulty && (
+                  {variation.difficulty && (variation.name !== detail.name || variation.difficulty !== detail.difficulty) && (
                     <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
                       Độ khó: {EXERCISE_DIFFICULTY_LABELS[variation.difficulty]}
                     </Text>
@@ -439,6 +449,8 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: layout.mobileScreenPadding,
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
@@ -452,14 +464,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: { ...typography.label },
-  screenTitle: { ...typography.h2 },
+  screenTitle: { ...typography.h2, flex: 1 },
   content: {
     paddingHorizontal: layout.mobileScreenPadding,
     paddingBottom: spacing.xxl,
     gap: layout.sectionGap,
   },
   hero: { gap: spacing.md },
-  exerciseName: { ...typography.h1 },
+  exerciseName: { ...typography.h2 },
   body: { ...typography.body },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   badge: {

@@ -41,7 +41,8 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const items = useMemo(() => [...new Map((catalog.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.id, item])).values()], [catalog.data]);
   const total = catalog.data?.pages[0]?.totalItems;
   const blocked = catalog.isError && isExerciseAccessError(catalog.error);
-  const chips = Object.entries(filters).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
+  const chips = Object.entries(filters).filter(([key, values]) =>
+    key !== 'muscleGroupCodes' || (values?.length ?? 0) > 1).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
     const names = [...(metadata.data?.muscleGroups ?? []),...(metadata.data?.equipment ?? []),...(metadata.data?.categories ?? []),...(metadata.data?.tags ?? [])];
     const label = key === 'movementPatterns' ? movementLabel(value) : names.find(row => row.code === value)?.name ?? ({BEGINNER:'Cơ bản',INTERMEDIATE:'Trung cấp',ADVANCED:'Nâng cao'} as Record<string,string>)[value] ?? 'Khác';
     return {key,value,label,values};
