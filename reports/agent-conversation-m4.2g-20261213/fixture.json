@@ -1,0 +1,16 @@
+{
+  "version": "cv13-context-qa1",
+  "message": "đổi buổi 2 sang 6h",
+  "language": "vi",
+  "today": "2026-12-13",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "domain": "UNKNOWN",
+  "pending": false,
+  "waiting": null,
+  "confirmed": {},
+  "temporary": {},
+  "target": "UNKNOWN",
+  "scope": "PLAN",
+  "drafts": "NONE",
+  "reference": "NONE"
+}

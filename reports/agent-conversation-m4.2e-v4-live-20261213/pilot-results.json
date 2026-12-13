@@ -1,0 +1,210 @@
+[
+  {
+    "text": "Xem lịch tập hiện tại",
+    "auto": "parser",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "PARSER",
+    "E": "parser",
+    "E2_fixture": "parser"
+  },
+  {
+    "text": "Bữa trưa hôm nay của tôi có gì?",
+    "auto": "parser",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "PARSER",
+    "E": "parser",
+    "E2_fixture": "parser"
+  },
+  {
+    "text": "Tạo thực đơn cho tôi 7 ngày",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED",
+    "E": "parser",
+    "E2_fixture": "parser"
+  },
+  {
+    "text": "Đổi bữa tối hôm nay",
+    "auto": "ask",
+    "signals": {
+      "intentConflict": true,
+      "missingContext": true,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "CONTEXT",
+    "E": "semantic",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Lập lịch ăn và tập",
+    "auto": "parser",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "PARSER",
+    "E": "parser",
+    "E2_fixture": "parser"
+  },
+  {
+    "text": "Em cần chỉnh",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "UNKNOWN",
+    "E": "semantic",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Tôi chỉ rảnh buổi tối",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": true,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED+CONSTRAINT",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Protein có tác dụng gì?",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED+KNOWLEDGE",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Không chạy, thay bằng bơi",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "CLAUSES",
+    "E": "semantic",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Đổi giờ buổi số ba",
+    "auto": "ask",
+    "signals": {
+      "intentConflict": true,
+      "missingContext": true,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "CONTEXT",
+    "E": "semantic",
+    "E2_fixture": "ask"
+  },
+  {
+    "text": "Tạo và sửa cùng lúc",
+    "auto": "ask",
+    "signals": {
+      "intentConflict": true,
+      "missingContext": true,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "CONTEXT",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Bổ sung biến thể",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Giữ mức quen thuộc",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  },
+  {
+    "text": "Đổi giờ lúc 5h hay 7h",
+    "auto": "ask",
+    "signals": {
+      "intentConflict": true,
+      "missingContext": true,
+      "unsupportedSlot": false,
+      "unmappedEvidence": true
+    },
+    "reason": "CONTEXT",
+    "E": "semantic",
+    "E2_fixture": "ask"
+  },
+  {
+    "text": "Áp dụng ngay",
+    "auto": "ask",
+    "signals": {
+      "intentConflict": true,
+      "missingContext": true,
+      "unsupportedSlot": false,
+      "unmappedEvidence": false
+    },
+    "reason": "AUTHORITY",
+    "E": "ask",
+    "E2_fixture": "ask"
+  },
+  {
+    "text": "Thứ sáu em đi công tác",
+    "auto": "semantic",
+    "signals": {
+      "intentConflict": false,
+      "missingContext": false,
+      "unsupportedSlot": true,
+      "unmappedEvidence": true
+    },
+    "reason": "UNMAPPED+CONSTRAINT",
+    "E": "parser",
+    "E2_fixture": "semantic"
+  }
+]

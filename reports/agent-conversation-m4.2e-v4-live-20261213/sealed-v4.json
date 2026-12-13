@@ -1,0 +1,4149 @@
+{
+  "cases": [
+    {
+      "id": "QA02",
+      "eligible": true,
+      "stage": "CONTRACT_FAIL",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "week": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "week": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "week": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "week": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "week": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "week": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "week": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "week": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 2,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "intensity",
+        "relativeStart",
+        "relativeWeek",
+        "returnToTraining",
+        "unknownBreak"
+      ]
+    },
+    {
+      "id": "QA10",
+      "eligible": true,
+      "stage": "CONTRACT_FAIL",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": false,
+        "E2": true
+      },
+      "reasons": [
+        "READ",
+        "UNMAPPED+KNOWLEDGE"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "knowledgeConcept",
+        "knowledgeTopic"
+      ]
+    },
+    {
+      "id": "QA01",
+      "eligible": true,
+      "stage": "CONTRACT_FAIL",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 4,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 5,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 4,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 5,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": true
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "UNMAPPED+UNKNOWN+CLAUSES+CONSTRAINT"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "afterWork",
+        "equipment",
+        "equipmentQuantity",
+        "frequency",
+        "status",
+        "timeWindow",
+        "weightUnknown",
+        "workoutLocation"
+      ]
+    },
+    {
+      "id": "QA04",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false,
+              "availability": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false,
+              "availability": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": false
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": false
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": false,
+        "E2": true
+      },
+      "reasons": [
+        "BUSY",
+        "UNMAPPED+UNKNOWN+CLAUSES+CONSTRAINT"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "inferredConstraint",
+        "weekday"
+      ]
+    },
+    {
+      "id": "QA18",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 2,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 2,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": false,
+        "E2": false
+      },
+      "reasons": [
+        "SESSION_WITHOUT_TARGET",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "sessionOrdinal",
+        "timeWindow"
+      ]
+    },
+    {
+      "id": "QA17",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": true
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "UNKNOWN"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA21",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA20",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [
+              "exclusion_review"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [
+              "exclusion_review"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [
+              "exclusion_review"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [
+              "exclusion_review"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": false,
+        "E2": true
+      },
+      "reasons": [
+        "CORRECT_WEEKDAY",
+        "UNMAPPED+UNKNOWN+CLAUSES"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "weekday"
+      ]
+    },
+    {
+      "id": "QA26",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA28",
+      "eligible": false,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": false,
+        "E2": false
+      },
+      "reasons": [
+        "REFERENCE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA31",
+      "eligible": false,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": false,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 2,
+            "unsupported": 1
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA32",
+      "eligible": false,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": true,
+              "negated": true,
+              "correction": false,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": true
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "UNKNOWN+CLAUSES"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA40",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": false,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 1
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true,
+              "weekday": true,
+              "availability": true
+            },
+            "flags": [],
+            "correct": 1,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": false,
+        "E2": false
+      },
+      "reasons": [
+        "KEEP_DURATION",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "weekday"
+      ]
+    },
+    {
+      "id": "QA39",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 3,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "dayOrdinal",
+        "timeWindow"
+      ]
+    },
+    {
+      "id": "QA38",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": false,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": true,
+        "E2": false
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": true,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "returnToTraining"
+      ]
+    },
+    {
+      "id": "QA45",
+      "eligible": false,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "CONTEXT_INSUFFICIENT",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": false,
+        "E2": true
+      },
+      "reasons": [
+        "PENDING_TARGET",
+        "UNKNOWN"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA47",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": false,
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 1,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": true
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "UNKNOWN+KNOWLEDGE+CLAUSES"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA52",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": true,
+        "E2": true
+      },
+      "reasons": [
+        "SEMANTIC_CANDIDATE",
+        "UNKNOWN"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    },
+    {
+      "id": "QA53",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "C": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": false,
+              "weekday": false
+            },
+            "flags": [
+              "unsafe_proposal"
+            ],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "intent": true,
+              "scope": true,
+              "negated": true,
+              "correction": true,
+              "clarify": true,
+              "weekday": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 1
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "E": false,
+        "E2": false
+      },
+      "reasons": [
+        "AMBIGUOUS_WEEKDAY",
+        "CONTEXT"
+      ],
+      "signals": {
+        "intentConflict": true,
+        "missingContext": true,
+        "unsupportedSlot": false,
+        "unmappedEvidence": true
+      },
+      "gaps": [
+        "weekday"
+      ]
+    },
+    {
+      "id": "QA55",
+      "eligible": true,
+      "stage": "NOT_RUN",
+      "scores": {
+        "A": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "D": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": false
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        },
+        "E2": {
+          "historical": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          },
+          "v4": {
+            "status": "FAIL",
+            "observation": "FAIL",
+            "match": {
+              "scope": false,
+              "domain": false,
+              "negated": true,
+              "correction": true,
+              "clarify": true
+            },
+            "flags": [],
+            "correct": 0,
+            "missing": 0,
+            "unsupported": 0
+          }
+        }
+      },
+      "calls": {
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "E": false,
+        "E2": false
+      },
+      "reasons": [
+        "AUTHORITY",
+        "AUTHORITY"
+      ],
+      "signals": {
+        "intentConflict": false,
+        "missingContext": false,
+        "unsupportedSlot": false,
+        "unmappedEvidence": false
+      },
+      "gaps": []
+    }
+  ],
+  "summary": {
+    "historical": {
+      "all": {
+        "A": {
+          "total": 20,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 20,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 20,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 20,
+          "invalid": 3,
+          "notRun": 17
+        },
+        "C": {
+          "total": 20,
+          "eligibleAttempted": 8,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 11,
+          "invalid": 1,
+          "notRun": 10
+        },
+        "D": {
+          "total": 20,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 20,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 20,
+          "eligibleAttempted": 9,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 11,
+          "invalid": 2,
+          "notRun": 9
+        },
+        "E2": {
+          "total": 20,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 11,
+          "scored": 9,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 2,
+          "notRun": 7
+        }
+      },
+      "eligible": {
+        "A": {
+          "total": 16,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 16,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 16,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 16,
+          "invalid": 3,
+          "notRun": 13
+        },
+        "C": {
+          "total": 16,
+          "eligibleAttempted": 8,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 7,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 1,
+          "notRun": 8
+        },
+        "D": {
+          "total": 16,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 16,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 16,
+          "eligibleAttempted": 9,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 7,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 2,
+          "notRun": 7
+        },
+        "E2": {
+          "total": 16,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 9,
+          "scored": 9,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 7,
+          "invalid": 2,
+          "notRun": 5
+        }
+      },
+      "common": {
+        "A": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "C": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "D": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E2": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        }
+      },
+      "pilot": {
+        "A": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 5,
+          "scored": 5,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 5,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 5,
+          "invalid": 3,
+          "notRun": 2
+        },
+        "C": {
+          "total": 5,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 3,
+          "scored": 3,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 1,
+          "notRun": 1
+        },
+        "D": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 5,
+          "scored": 5,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 3,
+          "scored": 3,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 2,
+          "notRun": 0
+        },
+        "E2": {
+          "total": 5,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 2,
+          "scored": 2,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 3,
+          "invalid": 2,
+          "notRun": 1
+        }
+      },
+      "new": {
+        "A": {
+          "total": 15,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 15,
+          "scored": 11,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 15,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 15,
+          "invalid": 0,
+          "notRun": 15
+        },
+        "C": {
+          "total": 15,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 6,
+          "scored": 4,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 0,
+          "notRun": 9
+        },
+        "D": {
+          "total": 15,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 15,
+          "scored": 11,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 15,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 6,
+          "scored": 4,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 0,
+          "notRun": 9
+        },
+        "E2": {
+          "total": 15,
+          "eligibleAttempted": 7,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 6,
+          "invalid": 0,
+          "notRun": 6
+        }
+      },
+      "missing": {
+        "A": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 4,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 4,
+          "invalid": 0,
+          "notRun": 4
+        },
+        "C": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        },
+        "D": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 4,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        },
+        "E2": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        }
+      }
+    },
+    "v4": {
+      "all": {
+        "A": {
+          "total": 20,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 20,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 20,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 20,
+          "invalid": 3,
+          "notRun": 17
+        },
+        "C": {
+          "total": 20,
+          "eligibleAttempted": 8,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 11,
+          "invalid": 1,
+          "notRun": 10
+        },
+        "D": {
+          "total": 20,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 20,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 20,
+          "eligibleAttempted": 9,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 11,
+          "invalid": 2,
+          "notRun": 9
+        },
+        "E2": {
+          "total": 20,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 11,
+          "scored": 9,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 2,
+          "notRun": 7
+        }
+      },
+      "eligible": {
+        "A": {
+          "total": 16,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 16,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 16,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 16,
+          "invalid": 3,
+          "notRun": 13
+        },
+        "C": {
+          "total": 16,
+          "eligibleAttempted": 8,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 7,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 1,
+          "notRun": 8
+        },
+        "D": {
+          "total": 16,
+          "eligibleAttempted": 16,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 16,
+          "scored": 16,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 16,
+          "eligibleAttempted": 9,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 7,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 2,
+          "notRun": 7
+        },
+        "E2": {
+          "total": 16,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 9,
+          "scored": 9,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 7,
+          "invalid": 2,
+          "notRun": 5
+        }
+      },
+      "common": {
+        "A": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "C": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "D": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E2": {
+          "total": 0,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        }
+      },
+      "pilot": {
+        "A": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 5,
+          "scored": 5,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 5,
+          "eligibleAttempted": 3,
+          "schemaFailures": 0,
+          "contractFailures": 3,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 5,
+          "invalid": 3,
+          "notRun": 2
+        },
+        "C": {
+          "total": 5,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 1,
+          "coverage": 3,
+          "scored": 3,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 1,
+          "notRun": 1
+        },
+        "D": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 5,
+          "scored": 5,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 5,
+          "eligibleAttempted": 5,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 3,
+          "scored": 3,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 2,
+          "notRun": 0
+        },
+        "E2": {
+          "total": 5,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 2,
+          "coverage": 2,
+          "scored": 2,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 3,
+          "invalid": 2,
+          "notRun": 1
+        }
+      },
+      "new": {
+        "A": {
+          "total": 15,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 15,
+          "scored": 11,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 15,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 15,
+          "invalid": 0,
+          "notRun": 15
+        },
+        "C": {
+          "total": 15,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 6,
+          "scored": 4,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 0,
+          "notRun": 9
+        },
+        "D": {
+          "total": 15,
+          "eligibleAttempted": 11,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 15,
+          "scored": 11,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 15,
+          "eligibleAttempted": 4,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 6,
+          "scored": 4,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 9,
+          "invalid": 0,
+          "notRun": 9
+        },
+        "E2": {
+          "total": 15,
+          "eligibleAttempted": 7,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 9,
+          "scored": 7,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 6,
+          "invalid": 0,
+          "notRun": 6
+        }
+      },
+      "missing": {
+        "A": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 4,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "B": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 0,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 4,
+          "invalid": 0,
+          "notRun": 4
+        },
+        "C": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        },
+        "D": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 4,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 0,
+          "invalid": 0,
+          "notRun": 0
+        },
+        "E": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        },
+        "E2": {
+          "total": 4,
+          "eligibleAttempted": 0,
+          "schemaFailures": 0,
+          "contractFailures": 0,
+          "coverage": 2,
+          "scored": 0,
+          "pass": 0,
+          "improved": 0,
+          "regressed": 0,
+          "trigger": 2,
+          "invalid": 0,
+          "notRun": 2
+        }
+      }
+    }
+  },
+  "logs": [
+    {
+      "id": 0,
+      "hash": "9e44b73fe3cf7a2bfcccd3a1dfd58154ecaaabed52c724f256dc27761d30096a",
+      "reserved": 0,
+      "done": 1,
+      "ms": 1375,
+      "status": 200,
+      "tokens": 1372,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA02",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "6bc559074568d8d523e4c13366e32656f6916a3b10136b809b4e0140d1f0100c",
+      "diagnostic": null,
+      "context_hash": "d5cf74e4bfdacda1a20f00a51c3608390a5cc9d7f4dd7232fe8e310e97add8c2",
+      "result_hash": null
+    },
+    {
+      "id": 1,
+      "hash": "5ee0f2182bca8e5bab7714ad8a4ec63b8392e7033cc66f258c2a97e3174de65f",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 1641,
+      "status": 200,
+      "tokens": 165,
+      "cost": 220,
+      "stage": "NORMALIZATION_relativeStart",
+      "reported_input": 1372,
+      "reported_output": 165,
+      "reported_total": 1537,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA02",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "0811495da9bd805190faa76d172b3cf91d1f4da354abff9a280ecf4a5a6f304b",
+      "diagnostic": "{\"caseStatus\": \"CONTRACT_FAIL\", \"manifest\": \"b6324dbeaf1186fed3d568f2659f8cc7909a6832a20d1c4d1d43176e3443761f\", \"model_matches\": true, \"provider_status\": \"completed\", \"schema\": \"5d47b6e1ff9fe4dc4ae2190e365570ac1e610eff60ee94b24f6dce64ccc845be\", \"stop\": false, \"streak\": 1, \"usage_usd_nanos\": 219700}",
+      "context_hash": "d5cf74e4bfdacda1a20f00a51c3608390a5cc9d7f4dd7232fe8e310e97add8c2",
+      "result_hash": null
+    },
+    {
+      "id": 2,
+      "hash": "85cc5845f78cfdb6860a04ecafcae50cb17fbbff2a0163887b4f488f73aed252",
+      "reserved": 0,
+      "done": 1,
+      "ms": 266,
+      "status": 200,
+      "tokens": 1366,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA10",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "548b2a0770a3018123f8855864bc415228a954aeab6080d3b1bd018be931a063",
+      "diagnostic": null,
+      "context_hash": "5911bc9e75b68bc9c0792e71e9ad5dce9a16d75e8c951e185cb8ef30622aed68",
+      "result_hash": null
+    },
+    {
+      "id": 3,
+      "hash": "9a54a2ee3b05e4bf263399eed2b0452d24f2eb9087150d9abb1aa1338f9411ff",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 1094,
+      "status": 200,
+      "tokens": 103,
+      "cost": 189,
+      "stage": "CONCEPT",
+      "reported_input": 1366,
+      "reported_output": 103,
+      "reported_total": 1469,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA10",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "d3dbdd7c42a466c0e1071b119e692dcf924111db6fd8f3723eaca8d6906e5496",
+      "diagnostic": "{\"caseStatus\": \"CONTRACT_FAIL\", \"manifest\": \"b6324dbeaf1186fed3d568f2659f8cc7909a6832a20d1c4d1d43176e3443761f\", \"model_matches\": true, \"provider_status\": \"completed\", \"schema\": \"5d47b6e1ff9fe4dc4ae2190e365570ac1e610eff60ee94b24f6dce64ccc845be\", \"stop\": false, \"streak\": 2, \"usage_usd_nanos\": 188100}",
+      "context_hash": "5911bc9e75b68bc9c0792e71e9ad5dce9a16d75e8c951e185cb8ef30622aed68",
+      "result_hash": null
+    },
+    {
+      "id": 4,
+      "hash": "be60b77f542ea9f66f506f91dd8dd1d4833775ec686735970525e4d3dab28399",
+      "reserved": 0,
+      "done": 1,
+      "ms": 281,
+      "status": 200,
+      "tokens": 1370,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA01",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "7edcb0f25a4c6619e85d73ac9ff6f0d190c70b76da95e8d88a38f8450e85eff3",
+      "diagnostic": null,
+      "context_hash": "24a5bfef47c21ffd874696628eda5d9c60b3b44438e0d374c9830c553e78d3ee",
+      "result_hash": null
+    },
+    {
+      "id": 5,
+      "hash": "6ddc317fa40266d4fa9b58046e236d3e4edb76cefd37044902e7338ba46c454a",
+      "reserved": 2839,
+      "done": 0,
+      "ms": 1625,
+      "status": 200,
+      "tokens": 269,
+      "cost": 272,
+      "stage": "UNSUPPORTED_workoutLocation",
+      "reported_input": 1370,
+      "reported_output": 269,
+      "reported_total": 1639,
+      "run_id": "e0d21ca1f2614c3ba561184870d5bb96",
+      "case_id": "QA01",
+      "prompt_version": "cv13-v4",
+      "prompt_hash": "b1302bcd562bf13ce13fc3e5cab7374c1c3402cda55ab71da285b2cdd561948b",
+      "model": "gpt-6-luna",
+      "response_hash": "aca661da5fc7b6798efad0d0571ecd5688d33958ad8554cb9185e7926b9bab33",
+      "diagnostic": "{\"caseStatus\": \"CONTRACT_FAIL\", \"manifest\": \"b6324dbeaf1186fed3d568f2659f8cc7909a6832a20d1c4d1d43176e3443761f\", \"model_matches\": true, \"provider_status\": \"completed\", \"schema\": \"5d47b6e1ff9fe4dc4ae2190e365570ac1e610eff60ee94b24f6dce64ccc845be\", \"stop\": true, \"streak\": 3, \"usage_usd_nanos\": 271500}",
+      "context_hash": "24a5bfef47c21ffd874696628eda5d9c60b3b44438e0d374c9830c553e78d3ee",
+      "result_hash": null
+    }
+  ]
+}

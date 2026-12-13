@@ -1,0 +1,541 @@
+{
+  "A": {
+    "metrics": {
+      "intent": 1,
+      "domain": 3,
+      "scope": 3,
+      "negated": 3,
+      "correction": 3,
+      "requiresClarification": 2,
+      "shared": 7,
+      "extra": 2,
+      "missing": 6,
+      "semantic": 0
+    },
+    "rows": [
+      {
+        "fields": {
+          "intent": false,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "semantic": false
+      },
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": false
+      },
+      {
+        "fields": {
+          "intent": false,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false
+        },
+        "shared": [],
+        "extra": [
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2027-01-06",
+            false
+          ]
+        ],
+        "missing": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "semantic": false
+      }
+    ]
+  },
+  "B": {
+    "metrics": {
+      "intent": 2,
+      "domain": 1,
+      "scope": 1,
+      "negated": 2,
+      "correction": 2,
+      "requiresClarification": 3,
+      "shared": 11,
+      "extra": 2,
+      "missing": 2,
+      "semantic": 3
+    },
+    "rows": [
+      {
+        "fields": {
+          "intent": true,
+          "domain": false,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": true
+      },
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": false,
+          "negated": false,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": true
+      },
+      {
+        "fields": {
+          "intent": false,
+          "domain": false,
+          "scope": false,
+          "negated": true,
+          "correction": false,
+          "requiresClarification": true
+        },
+        "shared": [],
+        "extra": [
+          [
+            "dayOrdinal",
+            "4",
+            false
+          ],
+          [
+            "dayOrdinal",
+            "5",
+            false
+          ]
+        ],
+        "missing": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "semantic": true
+      }
+    ]
+  },
+  "C": {
+    "metrics": {
+      "intent": 1,
+      "domain": 3,
+      "scope": 3,
+      "negated": 3,
+      "correction": 3,
+      "requiresClarification": 2,
+      "shared": 7,
+      "extra": 2,
+      "missing": 6,
+      "semantic": 0
+    },
+    "rows": [
+      {
+        "fields": {
+          "intent": false,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ]
+        ],
+        "semantic": false
+      },
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": false
+      },
+      {
+        "fields": {
+          "intent": false,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": false
+        },
+        "shared": [],
+        "extra": [
+          [
+            "preferredWeekdays",
+            "THURSDAY",
+            false
+          ],
+          [
+            "startDate",
+            "2027-01-06",
+            false
+          ]
+        ],
+        "missing": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "semantic": false
+      }
+    ]
+  },
+  "D": {
+    "metrics": {
+      "intent": 3,
+      "domain": 3,
+      "scope": 3,
+      "negated": 3,
+      "correction": 3,
+      "requiresClarification": 3,
+      "shared": 13,
+      "extra": 0,
+      "missing": 0,
+      "semantic": 1
+    },
+    "rows": [
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "durationDays",
+            "14",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            false
+          ],
+          [
+            "equipmentQuantity",
+            "2",
+            false
+          ],
+          [
+            "equipmentWeight",
+            "5",
+            false
+          ],
+          [
+            "goal",
+            "WEIGHT_LOSS",
+            false
+          ],
+          [
+            "preferredTimeWindow",
+            "EVENING",
+            false
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ],
+          [
+            "workoutLocation",
+            "HOME",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": true
+      },
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "equipment",
+            "BAND",
+            false
+          ],
+          [
+            "equipment",
+            "DUMBBELL",
+            true
+          ],
+          [
+            "sessionsPerWeek",
+            "3",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": false
+      },
+      {
+        "fields": {
+          "intent": true,
+          "domain": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "requiresClarification": true
+        },
+        "shared": [
+          [
+            "targetReference",
+            "thứ năm",
+            false
+          ],
+          [
+            "targetReference",
+            "thứ tư tuần sau",
+            false
+          ]
+        ],
+        "extra": [],
+        "missing": [],
+        "semantic": false
+      }
+    ]
+  }
+}

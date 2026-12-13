@@ -1,0 +1,33 @@
+ia-run-2992f721a6 chat-qa-16253e1a3837.jar 18180 18181
+fake ready 34396
+ai ready 15864
+spring ready 33888
+mobile list detail expiry revoke PASS
+parallel False 922 2
+parallel True 1047 2
+redisplay PASS
+Giáo án trong kho. Đổi buổi 2 sang 06:00 nhé?
+Giáo án đang sử dụng. Đổi buổi 2 sang 06:00 nhé?
+active replacement PASS
+home Bạn tập tại nhà. Bạn có dụng cụ nào để tập không?
+wrong Bạn nói rõ hơn phần muốn điều chỉnh nhé?
+partial Mình ghi nhận 35 phút mỗi buổi.
+negative Bạn nói rõ hơn phần muốn điều chỉnh nhé?
+invent Bạn nói rõ hơn phần muốn điều chỉnh nhé?
+extra Mình ghi nhận thông tin cho đề xuất này.
+fake ready 27384
+ai ready 12644
+id Mình chưa kiểm tra được đề xuất. Bạn thử lại sau nhé. 1
+fake ready 24948
+ai ready 27492
+wrong_domain Mình chưa kiểm tra được đề xuất. Bạn thử lại sau nhé. 1
+fake ready 6892
+ai ready 23448
+scope Mình chưa kiểm tra được đề xuất. Bạn thử lại sau nhé. 1
+fake ready 34992
+ai ready 30224
+tool Mình chưa kiểm tra được đề xuất. Bạn thử lại sau nhé. 1
+fake ready 35256
+ai ready 25476
+oversize Mình chưa kiểm tra được đề xuất. Bạn thử lại sau nhé. 1
+QA stopped

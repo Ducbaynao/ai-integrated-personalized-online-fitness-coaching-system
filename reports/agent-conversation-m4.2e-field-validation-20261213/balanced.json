@@ -1,0 +1,114 @@
+[
+  {
+    "question": "Tạo cho tôi lịch tập nhẹ từ tuần sau",
+    "expected": false,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": false,
+      "semantic": true,
+      "reason": "RECHECK_CREATE"
+    }
+  },
+  {
+    "question": "Lập lịch chạy ba ngày",
+    "expected": false,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": false,
+      "semantic": true,
+      "reason": "RECHECK_CREATE"
+    }
+  },
+  {
+    "question": "Soạn lịch tập mới",
+    "expected": false,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": false,
+      "semantic": true,
+      "reason": "RECHECK_CREATE"
+    }
+  },
+  {
+    "question": "Lên lịch yoga từ tuần tới",
+    "expected": false,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": false,
+      "semantic": true,
+      "reason": "RECHECK_CREATE"
+    }
+  },
+  {
+    "question": "Đổi giờ buổi 2 sang 6h",
+    "expected": true,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    }
+  },
+  {
+    "question": "Đổi nó đi",
+    "expected": true,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    }
+  },
+  {
+    "question": "Tôi muốn vận động nhẹ trở lại",
+    "expected": true,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": true,
+      "semantic": true,
+      "reason": "RECHECK_RETURN"
+    }
+  },
+  {
+    "question": "Sửa bài hôm trước",
+    "expected": true,
+    "E2": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    },
+    "E2.1": {
+      "ask": true,
+      "semantic": false,
+      "reason": "CONTEXT"
+    }
+  }
+]

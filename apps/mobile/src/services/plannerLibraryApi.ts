@@ -1,3 +1,4 @@
+import { agentQa } from './agentQa';
 import { aiAgentApi } from './aiAgentApi';
 import { monthlyPlannerApi, PlannerTemplate } from './monthlyPlannerApi';
 import { AuthSessionBinding } from './apiClient';
@@ -32,7 +33,7 @@ export const plannerLibraryApi = {
   async list(scope: AuthSessionBinding, includeNutrition: boolean, signal?: AbortSignal): Promise<PlannerTemplate[]> {
     const [templates, nutrition] = await Promise.all([
       monthlyPlannerApi.templates(scope, { includeDated: true }),
-      includeNutrition ? aiAgentApi.listNutritionMealPlanReferences({ scope, signal }) : Promise.resolve([]),
+      includeNutrition && !agentQa ? aiAgentApi.listNutritionMealPlanReferences({ scope, signal }) : Promise.resolve([]),
     ]);
     // One collection and one renderer. Do not merge the contents of independently accepted plans.
     const stored = new Set(templates.map(plan => plan.id));

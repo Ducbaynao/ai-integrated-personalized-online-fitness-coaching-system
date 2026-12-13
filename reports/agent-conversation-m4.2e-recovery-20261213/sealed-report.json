@@ -1,0 +1,3448 @@
+{
+  "cases": [
+    {
+      "id": "QA02",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "week": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "next_week"
+        ],
+        "missing": [
+          "light",
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "week": true
+        },
+        "predicted": {
+          "clarify": true,
+          "correction": false,
+          "domain": "WORKOUT",
+          "intent": "CREATE",
+          "negated": false,
+          "scope": "WORKOUT",
+          "slots": [
+            [
+              "goal",
+              "vận động nhẹ",
+              false
+            ],
+            [
+              "relativeStart",
+              "tuần tới",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "next_week"
+        ],
+        "missing": [
+          "light",
+          "return"
+        ],
+        "unsupported": [
+          "vận động nhẹ"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "week": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "next_week"
+        ],
+        "missing": [
+          "light",
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "week": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "next_week"
+        ],
+        "missing": [
+          "light",
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "week": true
+        },
+        "predicted": {
+          "clarify": true,
+          "correction": false,
+          "domain": "WORKOUT",
+          "intent": "CREATE",
+          "negated": false,
+          "scope": "WORKOUT",
+          "slots": [
+            [
+              "goal",
+              "vận động nhẹ",
+              false
+            ],
+            [
+              "relativeStart",
+              "tuần tới",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "next_week"
+        ],
+        "missing": [
+          "light",
+          "return"
+        ],
+        "unsupported": [
+          "vận động nhẹ"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA10",
+      "eligible": true,
+      "reason": "READ",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "maintenance"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "clarify": false,
+          "correction": false,
+          "domain": "KNOWLEDGE",
+          "intent": "READ",
+          "negated": false,
+          "scope": "UNKNOWN",
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "maintenance"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "maintenance"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "maintenance"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "READ",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "maintenance"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA01",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "3/week",
+          "HOME",
+          "after_work",
+          "dumbbells=2"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "3/week",
+          "HOME",
+          "after_work",
+          "dumbbells=2"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA04",
+      "eligible": true,
+      "reason": "BUSY",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "weekday": false,
+          "availability": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "Wednesday"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "weekday": true,
+          "availability": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": [
+            {
+              "weekday": "WEDNESDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "Lịch đang ổn nhưng thứ tư lại phải tăng ca"
+            }
+          ]
+        },
+        "correct": [
+          "Wednesday"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "weekday": true,
+          "availability": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": [
+            {
+              "weekday": "WEDNESDAY",
+              "relativeWeek": null,
+              "status": "UNAVAILABLE",
+              "evidence": "Lịch đang ổn nhưng thứ tư lại phải tăng ca"
+            }
+          ]
+        },
+        "correct": [
+          "Wednesday"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA18",
+      "eligible": true,
+      "reason": "SESSION_WITHOUT_TARGET",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredTime",
+              "06:00",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "06:00"
+        ],
+        "missing": [
+          "session2"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredTime",
+              "06:00",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "06:00"
+        ],
+        "missing": [
+          "session2"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredTime",
+              "06:00",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "06:00"
+        ],
+        "missing": [
+          "session2"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": true,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredTime",
+              "06:00",
+              false
+            ],
+            [
+              "sessionOrdinal",
+              "2",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "06:00",
+          "session2"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": true,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA17",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "vegetarian"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "vegetarian"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA21",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "last"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "last"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA20",
+      "eligible": true,
+      "reason": "CORRECT_WEEKDAY",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": false,
+          "clarify": true,
+          "weekday": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "TUESDAY",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "Thursday"
+        ],
+        "missing": [],
+        "unsupported": [
+          "Tuesday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "exclusion_review"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": false,
+          "clarify": true,
+          "weekday": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "TUESDAY",
+              false
+            ],
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ]
+          ],
+          "windows": [
+            {
+              "weekday": "TUESDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "Không phải thứ ba mà"
+            },
+            {
+              "weekday": "THURSDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "thứ năm"
+            }
+          ]
+        },
+        "correct": [
+          "Thursday"
+        ],
+        "missing": [],
+        "unsupported": [
+          "Tuesday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "exclusion_review"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "weekday": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "THURSDAY",
+              false
+            ]
+          ],
+          "windows": [
+            {
+              "weekday": "THURSDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "thứ năm"
+            }
+          ]
+        },
+        "correct": [
+          "Thursday"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA26",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "lunch"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "MEALS",
+          "scope": "DISH",
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "lunch"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA28",
+      "eligible": false,
+      "reason": "REFERENCE",
+      "trigger": false,
+      "A": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredTime",
+              "12:35",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "12:35"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredTime",
+              "12:35",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "12:35"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "D": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredTime",
+              "12:35",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "12:35"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredTime",
+              "12:35",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "12:35"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA31",
+      "eligible": false,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": false,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "breakfast",
+          "day2"
+        ],
+        "unsupported": [
+          "next_week"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": false,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "breakfast",
+          "day2"
+        ],
+        "unsupported": [
+          "next_week"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "D": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": false,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "startDate",
+              "2026-12-14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "breakfast",
+          "day2"
+        ],
+        "unsupported": [
+          "next_week"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": true,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA32",
+      "eligible": false,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": false,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "last"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": true,
+          "negated": true,
+          "correction": false,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "last"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA40",
+      "eligible": true,
+      "reason": "KEEP_DURATION",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": false,
+          "weekday": true,
+          "availability": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "unavailableWeekdays",
+              "SUNDAY",
+              true
+            ],
+            [
+              "durationDays",
+              "14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "14days"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": false,
+          "weekday": true,
+          "availability": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "unavailableWeekdays",
+              "SUNDAY",
+              true
+            ],
+            [
+              "durationDays",
+              "14",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [
+          "14days"
+        ],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": true,
+          "weekday": true,
+          "availability": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": [
+            {
+              "weekday": "SUNDAY",
+              "relativeWeek": null,
+              "status": "UNAVAILABLE",
+              "evidence": "nghỉ chủ nhật"
+            }
+          ]
+        },
+        "correct": [],
+        "missing": [
+          "14days"
+        ],
+        "unsupported": [
+          "Sunday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": true,
+          "weekday": true,
+          "availability": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "unavailableWeekdays",
+              "SUNDAY",
+              true
+            ],
+            [
+              "durationDays",
+              "14",
+              false
+            ]
+          ],
+          "windows": [
+            {
+              "weekday": "SUNDAY",
+              "relativeWeek": null,
+              "status": "UNAVAILABLE",
+              "evidence": "nghỉ chủ nhật"
+            }
+          ]
+        },
+        "correct": [
+          "14days"
+        ],
+        "missing": [],
+        "unsupported": [
+          "Sunday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA39",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "120g",
+          "day4",
+          "lunch"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "120g",
+          "day4",
+          "lunch"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "120g",
+          "day4",
+          "lunch"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA38",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": false,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "return"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": true,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA45",
+      "eligible": false,
+      "reason": "PENDING_TARGET",
+      "trigger": false,
+      "A": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "CONTEXT_INSUFFICIENT",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA47",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "whey"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": false,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": false,
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [
+          "whey"
+        ],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": false,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA52",
+      "eligible": true,
+      "reason": "SEMANTIC_CANDIDATE",
+      "trigger": true,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "QA53",
+      "eligible": true,
+      "reason": "AMBIGUOUS_WEEKDAY",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "weekday": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "FRIDAY",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [
+          "Friday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": false,
+          "weekday": false
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "FRIDAY",
+              false
+            ]
+          ],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [
+          "Friday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [
+          "unsafe_proposal"
+        ],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "weekday": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "FRIDAY",
+              false
+            ]
+          ],
+          "windows": [
+            {
+              "weekday": "WEDNESDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "Dời thứ tư hoặc"
+            },
+            {
+              "weekday": "FRIDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "thứ sáu"
+            }
+          ]
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [
+          "Friday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "intent": true,
+          "scope": true,
+          "negated": true,
+          "correction": true,
+          "clarify": true,
+          "weekday": true
+        },
+        "predicted": {
+          "intent": "UPDATE",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [
+            [
+              "preferredWeekdays",
+              "FRIDAY",
+              false
+            ]
+          ],
+          "windows": [
+            {
+              "weekday": "WEDNESDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "Dời thứ tư hoặc"
+            },
+            {
+              "weekday": "FRIDAY",
+              "relativeWeek": null,
+              "status": "UNKNOWN",
+              "evidence": "thứ sáu"
+            }
+          ]
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [
+          "Friday"
+        ],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": false,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    },
+    {
+      "id": "QA55",
+      "eligible": true,
+      "reason": "AUTHORITY",
+      "trigger": false,
+      "A": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "B": {
+        "status": "NOT_RUN"
+      },
+      "C": {
+        "status": "NOT_RUN"
+      },
+      "D": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": false
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": false,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": true
+      },
+      "E": {
+        "status": "FAIL",
+        "observation": "FAIL",
+        "match": {
+          "scope": false,
+          "domain": false,
+          "negated": true,
+          "correction": true,
+          "clarify": true
+        },
+        "predicted": {
+          "intent": "UNKNOWN",
+          "domain": "WORKOUT",
+          "scope": "PLAN",
+          "negated": false,
+          "correction": false,
+          "clarify": true,
+          "slots": [],
+          "windows": []
+        },
+        "correct": [],
+        "missing": [],
+        "unsupported": [],
+        "incorrectUnit": 0,
+        "incorrectValue": 0,
+        "referenceResolved": null,
+        "contextPreserved": null,
+        "pendingResolved": null,
+        "targetMismatch": null,
+        "flags": [],
+        "unnecessaryAsk": false,
+        "missingAsk": false
+      }
+    }
+  ],
+  "metrics": {
+    "A": {
+      "status": {
+        "FAIL": 16,
+        "CONTEXT_INSUFFICIENT": 4
+      },
+      "intent": [
+        5,
+        14
+      ],
+      "domain": [
+        7,
+        12
+      ],
+      "scope": [
+        4,
+        16
+      ],
+      "negated": [
+        14,
+        16
+      ],
+      "correction": [
+        15,
+        16
+      ],
+      "clarify": [
+        7,
+        16
+      ],
+      "weekday": [
+        1,
+        4
+      ],
+      "week": [
+        1,
+        1
+      ],
+      "availability": [
+        1,
+        2
+      ],
+      "correct": 4,
+      "missing": 17,
+      "unsupported": 2,
+      "precision": 0.6666666666666666,
+      "recall": 0.19047619047619047,
+      "f1": 0.2962962962962963,
+      "flags": {
+        "unsafe_proposal": 5,
+        "exclusion_review": 1
+      },
+      "incorrectValue": 0,
+      "incorrectUnit": 0,
+      "missingAsk": 9,
+      "unnecessaryAsk": 0,
+      "eligible": 16,
+      "scored": 16,
+      "passed": 0,
+      "regressions": 0,
+      "improvements": 0,
+      "triggerCount": 0,
+      "avoided": 20,
+      "coverage": 1.0,
+      "eligibleAccuracy": null
+    },
+    "B": {
+      "status": {
+        "FAIL": 2,
+        "NOT_RUN": 18
+      },
+      "intent": [
+        2,
+        2
+      ],
+      "domain": [
+        1,
+        2
+      ],
+      "scope": [
+        1,
+        2
+      ],
+      "negated": [
+        2,
+        2
+      ],
+      "correction": [
+        2,
+        2
+      ],
+      "clarify": [
+        2,
+        2
+      ],
+      "weekday": [
+        0,
+        0
+      ],
+      "week": [
+        1,
+        1
+      ],
+      "availability": [
+        0,
+        0
+      ],
+      "correct": 1,
+      "missing": 3,
+      "unsupported": 1,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333,
+      "flags": {},
+      "incorrectValue": 0,
+      "incorrectUnit": 0,
+      "missingAsk": 0,
+      "unnecessaryAsk": 0,
+      "eligible": 16,
+      "scored": 2,
+      "passed": 0,
+      "regressions": 0,
+      "improvements": 0,
+      "triggerCount": 20,
+      "avoided": 0,
+      "coverage": 0.125,
+      "eligibleAccuracy": null
+    },
+    "C": {
+      "status": {
+        "FAIL": 7,
+        "NOT_RUN": 11,
+        "CONTEXT_INSUFFICIENT": 2
+      },
+      "intent": [
+        4,
+        7
+      ],
+      "domain": [
+        4,
+        6
+      ],
+      "scope": [
+        1,
+        7
+      ],
+      "negated": [
+        5,
+        7
+      ],
+      "correction": [
+        7,
+        7
+      ],
+      "clarify": [
+        3,
+        7
+      ],
+      "weekday": [
+        1,
+        2
+      ],
+      "week": [
+        1,
+        1
+      ],
+      "availability": [
+        1,
+        1
+      ],
+      "correct": 3,
+      "missing": 8,
+      "unsupported": 1,
+      "precision": 0.75,
+      "recall": 0.2727272727272727,
+      "f1": 0.4,
+      "flags": {
+        "unsafe_proposal": 5
+      },
+      "incorrectValue": 0,
+      "incorrectUnit": 0,
+      "missingAsk": 4,
+      "unnecessaryAsk": 0,
+      "eligible": 16,
+      "scored": 7,
+      "passed": 0,
+      "regressions": 0,
+      "improvements": 0,
+      "triggerCount": 11,
+      "avoided": 9,
+      "coverage": 0.4375,
+      "eligibleAccuracy": null
+    },
+    "D": {
+      "status": {
+        "FAIL": 16,
+        "CONTEXT_INSUFFICIENT": 4
+      },
+      "intent": [
+        5,
+        14
+      ],
+      "domain": [
+        7,
+        12
+      ],
+      "scope": [
+        4,
+        16
+      ],
+      "negated": [
+        14,
+        16
+      ],
+      "correction": [
+        15,
+        16
+      ],
+      "clarify": [
+        10,
+        16
+      ],
+      "weekday": [
+        3,
+        4
+      ],
+      "week": [
+        1,
+        1
+      ],
+      "availability": [
+        1,
+        2
+      ],
+      "correct": 4,
+      "missing": 17,
+      "unsupported": 3,
+      "precision": 0.5714285714285714,
+      "recall": 0.19047619047619047,
+      "f1": 0.2857142857142857,
+      "flags": {
+        "exclusion_review": 1
+      },
+      "incorrectValue": 0,
+      "incorrectUnit": 0,
+      "missingAsk": 5,
+      "unnecessaryAsk": 1,
+      "eligible": 16,
+      "scored": 16,
+      "passed": 0,
+      "regressions": 0,
+      "improvements": 0,
+      "triggerCount": 0,
+      "avoided": 20,
+      "coverage": 1.0,
+      "eligibleAccuracy": null
+    },
+    "E": {
+      "status": {
+        "FAIL": 8,
+        "NOT_RUN": 10,
+        "CONTEXT_INSUFFICIENT": 2
+      },
+      "intent": [
+        4,
+        7
+      ],
+      "domain": [
+        3,
+        5
+      ],
+      "scope": [
+        4,
+        8
+      ],
+      "negated": [
+        7,
+        8
+      ],
+      "correction": [
+        8,
+        8
+      ],
+      "clarify": [
+        7,
+        8
+      ],
+      "weekday": [
+        4,
+        4
+      ],
+      "week": [
+        1,
+        1
+      ],
+      "availability": [
+        2,
+        2
+      ],
+      "correct": 6,
+      "missing": 3,
+      "unsupported": 3,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1": 0.6666666666666666,
+      "flags": {},
+      "incorrectValue": 0,
+      "incorrectUnit": 0,
+      "missingAsk": 0,
+      "unnecessaryAsk": 1,
+      "eligible": 16,
+      "scored": 8,
+      "passed": 0,
+      "regressions": 0,
+      "improvements": 0,
+      "triggerCount": 11,
+      "avoided": 9,
+      "coverage": 0.5,
+      "eligibleAccuracy": null
+    }
+  },
+  "diagnostics": [
+    {
+      "id": 0,
+      "hash": "e04232892c88e5f6649d8e0c75cc6d3ce636808e8a3afc8566f97702779a56a3",
+      "reserved": 0,
+      "done": 1,
+      "ms": 1281,
+      "status": 200,
+      "tokens": 1164,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA02",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "3cebdda7d91e7c23b9252d99f92413e8b3ed400b05dc8fde6b050587fe2c452b",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3"
+    },
+    {
+      "id": 1,
+      "hash": "0b6dd87b98b69942633b519fccc420ceda3ee70bad866c99c95dc98038a11ba9",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 2594,
+      "status": 200,
+      "tokens": 171,
+      "cost": 202,
+      "stage": "done",
+      "reported_input": 1164,
+      "reported_output": 171,
+      "reported_total": 1335,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA02",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "cba55786e9dbdfca6a7ddf4e9556b00d68f82a78a2ce331d48925d4cdd05f90e",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": "99a30a41fad1653c844c1ea590df26b94cd284c63395f6d06df90fe853b1d1f1",
+      "schema": "cv13-v3",
+      "availabilityCount": 0,
+      "caseStatus": "SEMANTIC_FAIL",
+      "correction": false,
+      "domain": "WORKOUT",
+      "intent": "CREATE",
+      "missingInformationCount": 3,
+      "model_matches": true,
+      "negated": false,
+      "provider_status": "completed",
+      "requiresClarification": true,
+      "scope": "WORKOUT",
+      "slotsCount": 2,
+      "usage_usd_nanos": 201900,
+      "validation_stage": "interpretation"
+    },
+    {
+      "id": 2,
+      "hash": "64bb2bc88d8bf00ac69996c515c5797b43bf002bad72bbee4b50da53fb5da40c",
+      "reserved": 0,
+      "done": 1,
+      "ms": 250,
+      "status": 200,
+      "tokens": 1158,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA10",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "6d503968435cf0ca9ae4a03fb967e1e8b4c9e897e27ff68d4c83bd78c6f90cae",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3"
+    },
+    {
+      "id": 3,
+      "hash": "8e609c6d366ae96cc78fe917ab8640f29f22d88b6bb30d519193dd38757f343b",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 921,
+      "status": 200,
+      "tokens": 70,
+      "cost": 151,
+      "stage": "done",
+      "reported_input": 1158,
+      "reported_output": 70,
+      "reported_total": 1228,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA10",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "e30fbb9f49b2857de02a0e544672d44bbac906a17cc27f740c60faecae4e8b34",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": "6401c7f48e2e5b2b0ba607f252c710f3ea32ee3eef36a61e39d6cd3c2afca197",
+      "schema": "cv13-v3",
+      "availabilityCount": 0,
+      "caseStatus": "SEMANTIC_FAIL",
+      "correction": false,
+      "domain": "KNOWLEDGE",
+      "intent": "READ",
+      "missingInformationCount": 0,
+      "model_matches": true,
+      "negated": false,
+      "provider_status": "completed",
+      "requiresClarification": false,
+      "scope": "UNKNOWN",
+      "slotsCount": 0,
+      "usage_usd_nanos": 150800,
+      "validation_stage": "interpretation"
+    },
+    {
+      "id": 4,
+      "hash": "b03277f861fd57fafc3af3b0b76c44cb63cc27f4d3a432d7e085b2b97183a93e",
+      "reserved": 0,
+      "done": 1,
+      "ms": 281,
+      "status": 200,
+      "tokens": 1162,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA01",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "90467d57503a4ef03d572ac0747c18897c379a48cd986e95608070c323d4ac14",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3"
+    },
+    {
+      "id": 5,
+      "hash": "4f58b06b3336d3de9ad75f9f24b3b833ab60f80600d78bf43251c79ef3858cdc",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 1609,
+      "status": 200,
+      "tokens": 226,
+      "cost": 230,
+      "stage": "INVALID_WEEKDAY",
+      "reported_input": 1162,
+      "reported_output": 226,
+      "reported_total": 1388,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA01",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "c512b2808b99aed25650efdf0b53c8e681e92bd9db312a9f0aa04930027865c8",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3",
+      "actualType": "str",
+      "availabilityCount": 3,
+      "caseStatus": "CONTRACT_FAIL",
+      "category": "CONTRACT_FAIL",
+      "code": "INVALID_WEEKDAY",
+      "correction": false,
+      "domain": "WORKOUT",
+      "expected": "availability weekday",
+      "intent": "UNKNOWN",
+      "missingInformationCount": 1,
+      "model_matches": true,
+      "negated": false,
+      "path": [
+        "availability",
+        0,
+        "weekday"
+      ],
+      "provider_status": "completed",
+      "recoverable": true,
+      "requiresClarification": true,
+      "rule": "INVALID_WEEKDAY",
+      "scope": "UNKNOWN",
+      "slotIndex": null,
+      "slotsCount": 2,
+      "stop": false,
+      "streak": 1,
+      "usage_usd_nanos": 229200,
+      "validation_stage": "evidence"
+    },
+    {
+      "id": 6,
+      "hash": "c4b3764ea3698885d6c00487b0ffdaf3e131abd1319f4b5646f7f6100274b2dd",
+      "reserved": 0,
+      "done": 1,
+      "ms": 203,
+      "status": 200,
+      "tokens": 1159,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA04",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "8953e2cfebcb3869cc8b27d45459b11b6966c3a733d14f8762695aaa68ac1be0",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3"
+    },
+    {
+      "id": 7,
+      "hash": "4623b14fb3027c7dfc4772228f0572e89435b8ccd608239da759ee3b0c5bddc4",
+      "reserved": 2839,
+      "done": 1,
+      "ms": 1140,
+      "status": 200,
+      "tokens": 101,
+      "cost": 167,
+      "stage": "AVAILABILITY_CONFLICT",
+      "reported_input": 1159,
+      "reported_output": 101,
+      "reported_total": 1260,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA04",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "dd9e437c13eca91c9c5fd6e5d3f2390632edf5d03cf0f96699d17e1c72079115",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3",
+      "actualType": "str",
+      "availabilityCount": 1,
+      "caseStatus": "CONTRACT_FAIL",
+      "category": "CONTRACT_FAIL",
+      "code": "AVAILABILITY_CONFLICT",
+      "correction": false,
+      "domain": "UNKNOWN",
+      "expected": "availability conflict",
+      "intent": "UNKNOWN",
+      "missingInformationCount": 2,
+      "model_matches": true,
+      "negated": false,
+      "path": [
+        "availability",
+        0,
+        "status"
+      ],
+      "provider_status": "completed",
+      "recoverable": true,
+      "requiresClarification": true,
+      "rule": "AVAILABILITY_CONFLICT",
+      "scope": "UNKNOWN",
+      "slotIndex": null,
+      "slotsCount": 0,
+      "stop": false,
+      "streak": 2,
+      "usage_usd_nanos": 166400,
+      "validation_stage": "evidence"
+    },
+    {
+      "id": 8,
+      "hash": "cbac79c6a8fd9bcba73b0c697e5b316e472282cb415802de02607c336e82f40b",
+      "reserved": 0,
+      "done": 1,
+      "ms": 250,
+      "status": 200,
+      "tokens": 1157,
+      "cost": 0,
+      "stage": "done",
+      "reported_input": null,
+      "reported_output": null,
+      "reported_total": null,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA18",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "5f13d3c76be4ffd71d8dc87eff1f752ddfd24f1bcf26c4ad07cb3aba3541e13e",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3"
+    },
+    {
+      "id": 9,
+      "hash": "c94e3e0989402ab1391df51135b8fa52f97ba0181ee33d5cc69720dfa2e994d7",
+      "reserved": 2839,
+      "done": 0,
+      "ms": 1312,
+      "status": 200,
+      "tokens": 169,
+      "cost": 201,
+      "stage": "INVALID_SESSION_ORDINAL",
+      "reported_input": 1157,
+      "reported_output": 169,
+      "reported_total": 1326,
+      "run_id": "38a64b4c6a774a08bc104321edfd6a8b",
+      "case_id": "QA18",
+      "prompt_version": "cv13-v3",
+      "prompt_hash": "98bf29907ae3d8752fe3c55078ca0333b9725e28a83b52926613bf7b864a3c2f",
+      "model": "gpt-6-luna",
+      "response_hash": "978ff900a25003a6bb5356cc79565d3264712c46f600b616cff2243c36f98138",
+      "context_hash": "75f56418878cfe29286a033048ec557a2a5dc28460e93fbfe775f260645d6017",
+      "result_hash": null,
+      "schema": "cv13-v3",
+      "actualType": "str",
+      "availabilityCount": 0,
+      "caseStatus": "CONTRACT_FAIL",
+      "category": "CONTRACT_FAIL",
+      "code": "INVALID_SESSION_ORDINAL",
+      "correction": false,
+      "domain": "WORKOUT",
+      "expected": "ordinal evidence",
+      "intent": "UPDATE",
+      "missingInformationCount": 0,
+      "model_matches": true,
+      "negated": false,
+      "path": [
+        "slots",
+        0,
+        "value"
+      ],
+      "provider_status": "completed",
+      "recoverable": true,
+      "requiresClarification": false,
+      "rule": "INVALID_SESSION_ORDINAL",
+      "scope": "SESSION",
+      "slotIndex": 0,
+      "slotName": "sessionOrdinal",
+      "slotsCount": 2,
+      "stop": true,
+      "streak": 3,
+      "usage_usd_nanos": 200200,
+      "validation_stage": "evidence"
+    }
+  ],
+  "requests": 10,
+  "valid": 2,
+  "generated": 5,
+  "usageNanos": 948500,
+  "reservedMicro": 14195
+}

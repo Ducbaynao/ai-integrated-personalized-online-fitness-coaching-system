@@ -1,0 +1,73 @@
+Tạo giáo án giảm cân trong 2 tuần cho tôi.|days=14 goal=LOSS
+Bắt đầu từ tuần sau.|start=NEXT_WEEK
+Tôi chỉ tập được ở nhà.|location=HOME
+Tôi có hai quả tạ 5kg.|count=2 kg=5
+Tôi muốn tập 4 buổi mỗi tuần.|frequency=4
+Khoảng 45 phút mỗi buổi.|minutes=45
+Tôi muốn tập buổi tối.|window=EVENING !time days=14 goal=LOSS start=NEXT_WEEK location=HOME count=2 kg=5 frequency=4 minutes=45
+
+Đổi giờ buổi 2 sang 6h.|session=2 time=06:00
+Giáo án giảm cân vừa tạo.|session=2
+À đổi thành 6h30.|time=06:30
+Chỉ buổi đó thôi.|session=2
+Các buổi còn lại giữ nguyên.|session=2 time=06:30
+
+Tôi tập 4 buổi.|frequency=4
+Không phải 4, chỉ 3 buổi thôi.|frequency=3
+Tôi không có tạ.|!equipment
+Chỉ có dây kháng lực.|equipment=BAND
+Vẫn tập ở nhà lúc 18h.|frequency=3 location=HOME time=18:00 equipment=BAND
+
+Đổi bữa trưa ngày thứ 4.|meal=LUNCH day=4
+Thay thịt gà bằng 120g đậu phụ.|food=TOFU grams=120
+Giữ nguyên cơm.|food=TOFU
+Không thay bữa tối.|meal=LUNCH
+Chỉ sửa ngày đó.|meal=LUNCH day=4 grams=120 food=TOFU
+
+Tạo giáo án tăng cơ 3 tuần.|days=21 goal=GAIN
+Tôi tập được 4 buổi.|frequency=4
+Whey là gì?|days=21
+Quay lại giáo án vừa rồi.|frequency=4
+Tôi có ghế tập và tạ đơn.|equipment=BENCH equipment=WEIGHTS goal=GAIN days=21
+
+Thứ tư tuần sau tôi bận.|busy=WED
+Thứ năm tôi rảnh.|free=THU
+Chuyển buổi tập thứ tư sang thứ năm.|weekday=WED weekday=THU
+Giữ nguyên giờ.|busy=WED
+Không thay các ngày khác.|free=THU
+
+Tôi dị ứng trứng và đậu phộng|allergy=EGG allergy=PEANUT
+Không dị ứng sữa|allergy=EGG
+Tạo thực đơn ăn chay|diet=VEG
+hai tuần|days=14
+tuần tới|start=NEXT_WEEK diet=VEG allergy=EGG allergy=PEANUT
+
+@A|
+Sửa buổi 1 sang 7h|session=1 time=07:00
+@B|!time
+Sửa buổi 3 sang 9h|session=3
+@A|session=1 time=07:00
+
+Tạo lịch tập 3 tuần|days=21
+tập ba buổi|frequency=3
+hủy|!days
+quay lại giáo án|!frequency
+tạo lịch tập 2 tuần|days=14 !frequency
+
+tao lich tap 2 tuan|days=14
+4 buoi|frequency=4
+tap o nha|location=HOME
+18h15|time=18:15
+ko co ta|!equipment days=14 frequency=4 time=18:15
+
+đổi buổi 2 sang 8h và giảm cơm trưa|session=2 time=08:00 meal=LUNCH
+chỉ buổi đó|session=2
+giữ nguyên bữa tối|meal=LUNCH
+thay bằng 150g đậu|grams=150
+giữ nguyên sáng|time=08:00 grams=150
+
+tập lại sau hai tháng nghỉ|return=YES
+chỉ vận động nhẹ|intensity=LIGHT
+tránh chạy nhảy|avoid=RUN_JUMP
+hai buổi|frequency=2
+tiếp tục giáo án|return=YES intensity=LIGHT avoid=RUN_JUMP frequency=2

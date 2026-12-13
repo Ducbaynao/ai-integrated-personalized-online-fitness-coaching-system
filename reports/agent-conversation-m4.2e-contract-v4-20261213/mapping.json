@@ -1,0 +1,62 @@
+{
+  "version": "cv13-v4.1",
+  "attributes": {
+    "LIGHT": "light",
+    "returnToTraining": "return",
+    "MAINTENANCE_ENERGY": "maintenance",
+    "PROTEIN": "protein"
+  },
+  "knowledge": {
+    "NUTRITION": "MEALS",
+    "WORKOUT": "WORKOUT"
+  },
+  "availability": {
+    "frequency": "available=",
+    "afterWork": "after_work"
+  },
+  "categories": [
+    "MODEL",
+    "SCHEMA",
+    "VALIDATOR",
+    "MAPPING",
+    "CONTEXT",
+    "TARGET",
+    "BUSINESS",
+    "UNKNOWN"
+  ],
+  "sidecar": {
+    "QA01": [
+      {
+        "field": "slots",
+        "expected": [
+          "HOME",
+          "available=3",
+          "dumbbells=2",
+          "after_work",
+          "evening"
+        ]
+      }
+    ],
+    "QA04": [
+      {
+        "field": "availability",
+        "expected": [
+          "WEDNESDAY:UNKNOWN"
+        ]
+      },
+      {
+        "field": "slots",
+        "expected": [
+          "Wednesday",
+          "overtime"
+        ]
+      }
+    ],
+    "QA18": [
+      {
+        "field": "clarify",
+        "expected": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+ia-run-d7a7b84032 chat-qa-cbaaca2a56d0.jar 18080 18081
+ai ready 3044
+spring ready 13292
+A 0 Bạn tập được mấy buổi mỗi tuần?
+A 1 Mình ghi nhận bắt đầu từ tuần sau.
+A 2 Mình ghi nhận bạn tập tại nhà.
+A 3 Mình ghi nhận dụng cụ tập của bạn.
+A 4 Mình ghi nhận 4 buổi mỗi tuần.
+A 5 Mình ghi nhận 45 phút mỗi buổi.
+A 6 Mình ghi nhận khung giờ buổi tối.
+state A {"kg": ["5"], "date": ["2026-12-14"], "days": ["14"], "goal": ["LOSS"], "count": ["2"], "start": ["NEXT_WEEK"], "window": ["EVENING"], "minutes": ["45"], "location": ["HOME"], "equipment": ["WEIGHTS"], "frequency": ["4"]}
+B 0 Bạn muốn chỉnh giáo án nào?
+spring ready 18960
+B 1 Đổi buổi 2 sang 06:00 nhé?
+ai ready 30504
+B 2 Đổi buổi 2 sang 06:30 nhé?
+B 3 Đổi buổi 2 sang 06:30 nhé?
+state B {"time": ["06:30"], "session": ["2"]}
+C 0 Mình ghi nhận thông tin cho đề xuất này.
+C 1 Mình ghi nhận thông tin cho đề xuất này.
+C 2 Bạn muốn chỉnh giáo án nào?
+C 3 Mình ghi nhận giới hạn này cho đề xuất.
+C resolve Chuyển buổi thứ tư sang thứ năm và giữ nguyên giờ nhé?
+state C {"busy": ["WED"], "free": ["THU"], "weekday": ["THU", "WED"]}
+D 0 Bạn muốn chỉnh giáo án nào?
+D 1 Bạn muốn chỉnh giáo án nào?
+D 2 Mình ghi nhận giới hạn này cho đề xuất.
+D 3 Mình ghi nhận giới hạn này cho đề xuất.
+D resolve Bạn muốn thay Thịt gà trong bữa trưa nhé?
+state D {"day": ["4"], "food": ["TOFU"], "meal": ["LUNCH"], "grams": ["120"]}
+E 0 Bạn tập được mấy buổi mỗi tuần?
+E 1 Mình ghi nhận 4 buổi mỗi tuần.
+E 2 Whey là đạm từ sữa. Mình vẫn giữ yêu cầu trước đó.
+E 3 Mình tiếp tục với thông tin trước đó nhé.
+E 4 Mình ghi nhận dụng cụ tập của bạn.
+state E {"days": ["21"], "goal": ["GAIN"], "equipment": ["WEIGHTS"], "frequency": ["4"]}
+F 0 Bạn muốn chỉnh giáo án nào?
+F 1 Bạn chọn Giảm cân 2 tuần hay Giảm cân 4 tuần?
+F 2 Đổi buổi cuối sang 19:00 nhé?
+F 3 Đổi buổi cuối sang 18:30 nhé?
+state F {"time": ["18:30"], "session": ["LAST"]}
+G 0 Mình ghi nhận các phần cần chỉnh. Bạn muốn ưu tiên phần nào?
+G 1 Mình ghi nhận giới hạn này cho đề xuất.
+G 2 Mình sẽ ưu tiên phần tập trong đề xuất.
+state G {"meal": ["DINNER"], "time": ["18:00"], "weekday": ["MON"]}
+H 0 Bạn tập được mấy buổi mỗi tuần?
+H 1 Mình ghi nhận bạn tập tại nhà.
+H 2 Mình đã dừng yêu cầu này.
+H 3 Bạn tập được mấy buổi mỗi tuần?
+state H {"days": ["7"]}
+cross-owner 403
+discard allergy
+discard goal
+discard equipment
+discard period
+discard revoke
+discard end
+barrier PASS
+spring2 ready 24868
+two JVM duplicate and cancel PASS
+QA stopped

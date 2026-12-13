@@ -6,6 +6,7 @@ from typing import Protocol
 
 import httpx
 
+from app.core import qa_budget
 from app.rag.retriever import RetrievedChunkDto
 
 logger = logging.getLogger(__name__)
@@ -118,7 +119,7 @@ class HttpRerankerAdapter:
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds, transport=self._transport) as client:
-                resp = await client.post(self.endpoint_url, headers=headers, json=payload)
+                resp = await qa_budget.apost("blocked",client,self.endpoint_url, headers=headers, json=payload)
                 if resp.status_code != 200:
                     logger.warning("Reranker returned HTTP %d", resp.status_code)
                     return RerankResult(

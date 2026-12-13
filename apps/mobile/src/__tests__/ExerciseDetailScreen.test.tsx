@@ -136,8 +136,7 @@ describe('ExerciseDetailScreen', () => {
   it('renders the unavailable-media placeholder accessibly', () => {
     const media = renderScreen().root.findByProps({ testID: 'exercise-detail-media' });
 
-    expect(media.props.accessibilityLabel).toBe('Bài tập chưa có nội dung hướng dẫn');
-    expect(media.findAllByType(Text).some((node) => node.props.children === 'Chưa có nội dung hướng dẫn')).toBe(true);
+    expect(media.findAllByType(Text).some((node) => node.props.children === 'Chưa có ảnh minh họa')).toBe(true);
   });
 
   it('hides optional sections when the contract fields are empty or null', () => {

@@ -1,0 +1,127 @@
+{
+  "case": "Tạo lịch tập tăng cơ 7 ngày từ tuần sau, tập ở nhà 4 buổi mỗi tuần, mỗi buổi 45 phút, không có tạ.",
+  "code": {
+    "ledger.py": "cbf51c7f3be259725f1bd109844761f52ca48516c610b307eda3e35ab458bd86",
+    "plan_fake.py": "72fc9872034410ef3c7de9e55cf373d281221c4e193aaa7ae18adaf850fe4b7c",
+    "plan_pilot.py": "13af05f95b73a94b6adc076613586ea95634498d437b2248853c938bf5278f72",
+    "plan_provider.py": "f4da3150f442c683bb828bf14de9157351b4a8523bb87184117b6da6932b7bdf",
+    "responses_ic.py": "2b563878a3da0d4e7de8cc87c6f72b8492fd1ed6ed32cf06a6a689328ea4376c"
+  },
+  "count": "d6584f001e873450ebb0a23537da3ed43fd618d64eb5e2ab0bfe0bc92501311a",
+  "generation": "9785510e23a0b96e58f5531108fdf74203e5526d2b5880b04b2b8af98405c54f",
+  "jar": "9cc25c6d6ada3539d70b5d7b9d12b8bafe61c948613b587fd14c459ce8afd2b8",
+  "max": {
+    "count": 1,
+    "generation": 1,
+    "input": 16384,
+    "meals": 0,
+    "nanoUSD": 3248000,
+    "output": 2400,
+    "retry": 0,
+    "semantic": 0,
+    "wording": 0
+  },
+  "model": "gpt-6-luna",
+  "pair_seconds": 11,
+  "request": {
+    "input": "{\"days\":[0,1,2,3],\"goal\":\"tăng cơ\",\"kg\":0,\"minutes\":45,\"options\":{\"E0\":\"Squat không tạ\",\"E1\":\"Chống đẩy gối\",\"E2\":\"Nâng hông\",\"E3\":\"Bird dog\",\"E4\":\"Nhón bắp chân\",\"E5\":\"Chùng chân tại chỗ\"},\"previous\":\"\"}",
+    "instructions": "Return exactly one workout per supplied day index in order. Choose distinct candidate refs only. Respect minutes, equipment, previous block and goal. Budget 5 seconds per rep plus rest per set. No actions.",
+    "max_output_tokens": 2400,
+    "model": "gpt-6-luna",
+    "service_tier": "default",
+    "store": false,
+    "text": {
+      "format": {
+        "name": "qa43_workout",
+        "schema": {
+          "$defs": {
+            "Exercise": {
+              "additionalProperties": false,
+              "properties": {
+                "ref": {
+                  "title": "Ref",
+                  "type": "string"
+                },
+                "reps": {
+                  "maximum": 20,
+                  "minimum": 1,
+                  "title": "Reps",
+                  "type": "integer"
+                },
+                "rest": {
+                  "maximum": 120,
+                  "minimum": 15,
+                  "title": "Rest",
+                  "type": "integer"
+                },
+                "sets": {
+                  "maximum": 5,
+                  "minimum": 1,
+                  "title": "Sets",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ref",
+                "sets",
+                "reps",
+                "rest"
+              ],
+              "title": "Exercise",
+              "type": "object"
+            },
+            "Workout": {
+              "additionalProperties": false,
+              "properties": {
+                "day": {
+                  "title": "Day",
+                  "type": "integer"
+                },
+                "moves": {
+                  "items": {
+                    "$ref": "#/$defs/Exercise"
+                  },
+                  "maxItems": 6,
+                  "minItems": 1,
+                  "title": "Moves",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "day",
+                "moves"
+              ],
+              "title": "Workout",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "days": {
+              "items": {
+                "$ref": "#/$defs/Workout"
+              },
+              "title": "Days",
+              "type": "array"
+            }
+          },
+          "required": [
+            "days"
+          ],
+          "title": "Training",
+          "type": "object"
+        },
+        "strict": true,
+        "type": "json_schema"
+      }
+    }
+  },
+  "session_seconds": 300,
+  "stop": "first error, mismatch, revocation or exhaustion",
+  "url": {
+    "count": "https://api.openai.com/v1/responses/input_tokens",
+    "generation": "https://api.openai.com/v1/responses"
+  },
+  "valid_until_utc": "2026-12-20T00:00:00Z",
+  "version": "m43d-workout-v1"
+}

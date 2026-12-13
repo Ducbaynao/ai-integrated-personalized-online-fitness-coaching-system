@@ -1,0 +1,5 @@
+# Evaluator label mapping · M4.2C
+
+[Manifest](evaluator-manifest.json) giữ original và longChains. SHA256 trong [manifest.sha256](manifest.sha256). Dataset 685409d4fc2b9c581634f26ce63141995818530d01ed03504af920667a8c2cfa. 60 ca, 3 chuỗi 5 lượt. 41 reviewRequired do nhãn thiếu tương đương, ngữ cảnh hoặc thiếu đơn vị. Chưa chốt gold. Evidence là câu nguồn để kiểm tra đoạn trích, không yêu cầu model lặp nguyên câu.
+
+TRAINING → WORKOUT, câu kiến thức READ với domain KNOWLEDGE. READ xem lịch giữ scope. Không suy startDate từ mặc định, dayOrdinal khác thứ, sessionOrdinal khác tần suất, preferredTimeWindow khác HH:mm. null là chưa biết hoặc chưa ánh xạ, không điền 0. Không thích món là exclusion, không suy allergy. Nghỉ một buổi không hủy plan. CANCEL EDIT chỉ dừng chỉnh sửa. Goal tạm không cập nhật hồ sơ. Động từ ngoài contract như SAVE, LOG và APPLY giữ ở original, UNKNOWN chỉ là nhãn chiếu an toàn. QA04 không cấp quyền di chuyển. Không tự suy target hoặc ID. Các ràng buộc âm giữ nguyên tại original. Không chạy chấm blind, không dùng tập này sửa prompt.

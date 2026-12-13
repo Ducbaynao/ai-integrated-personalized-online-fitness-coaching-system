@@ -1,0 +1,7 @@
+# Phiên QA và thiết bị
+
+runtime_ic.py dùng lại runtime.py của I-B và pgvector tạm. Cấp JWT HS256 tối đa 600 giây qua issue trong tiến trình người vận hành. Khóa ngẫu nhiên mỗi runtime. public.qa_session lưu jti, actor, subject, expires và revoked. QaMain kiểm JWT, actor, bản ghi và thời gian trước xử lý và trước trả response có buffer. QaPreview kiểm cả subject và khóa hàng phiên khi finalize. Học viên tổng hợp tự làm subject. Trainer fixture vẫn qua kiểm quyền. Không nhận chế độ QA từ request. Không truy cập dev.
+
+GET /qa/session và POST /qa/session/logout trả 204 hoặc 401. Thu hồi đúng jti trên cả hai replica. [Log](final.txt) kiểm chuyển hai conversation, cross-owner, hai phiên cùng chủ, logout, expiry, restart Spring và đọc lại. Khi khởi động lại toàn runtime thì thay khóa và DB. State cũ được kiểm lại fingerprint và epoch khi có lượt mới, kiểm thay active riêng tại [integration](integration.txt).
+
+Backend sẵn sàng thử kết nối QA có kiểm soát. Chưa có đăng nhập thiết bị trong bundle hiện hành. Chỉ sau duyệt mới nối một thiết bị qua USB reverse hoặc tunnel giới hạn Spring. Không đưa PostgreSQL, FastAPI hoặc HTTP giả ra ngoài. Cần đường chuyển phiên một lần an toàn từ operator sang client QA, giữ token trong bộ nhớ, tuyệt đối không copy token production. Không đưa khóa ký hoặc key OpenAI vào Mobile. Kế hoạch riêng cho features/auth/AuthContext.tsx và client HTTP để cô lập base URL, cấm refresh dev, xóa khi logout/401, sau đó kiểm hai màn chat và lịch sử. Chưa mở LAN, chưa thử thiết bị.

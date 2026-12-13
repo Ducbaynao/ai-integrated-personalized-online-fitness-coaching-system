@@ -1,6 +1,6 @@
 import { File, FileMode } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { AuthSessionBinding, downloadAuthenticated, request } from '@/services/apiClient';
+import { AuthSessionBinding, downloadAuthenticated as download, request as regular } from '@/services/apiClient';
 import {
   AiConversationDetail,
   AiConversationPage,
@@ -16,6 +16,11 @@ import {
   WorkflowDecisionRequest,
   WorkflowDraftView,
 } from '@/types/aiAgent';
+
+import { agentQa, qaRequest } from './agentQa';
+
+const request: typeof regular = agentQa ? qaRequest : regular;
+const downloadAuthenticated: typeof download = agentQa ? async () => { throw new Error('QA'); } : download;
 
 export interface AiAgentRequestScope extends AuthSessionBinding {
   shouldContinue?: () => boolean;

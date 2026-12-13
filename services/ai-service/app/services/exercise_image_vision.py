@@ -12,6 +12,9 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
+from app.core import qa_budget
+from app.core.model_profiles import ENDPOINT, VISION
+
 TAXONOMY_VERSION = "open-exercise-llm-vision-v2"
 
 
@@ -137,9 +140,9 @@ class LlmExerciseImageRecognizer:
         self,
         *,
         provider: str = "openai",
-        model_name: str = "gpt-4.1-mini-2025-04-14",
+        model_name: str = VISION,
         api_key_getter: Callable[[], str] | None = None,
-        api_url: str = "https://api.openai.com/v1/chat/completions",
+        api_url: str = ENDPOINT,
         detail: Literal["low", "high"] = "high",
         max_completion_tokens: int = 300,
         timeout_seconds: float = 20.0,
@@ -305,7 +308,7 @@ class LlmExerciseImageRecognizer:
             for attempt in range(max_attempts):
                 attempts_made += 1
                 try:
-                    resp = client.post(self.api_url, headers=headers, content=payload_bytes)
+                    resp = qa_budget.post("blocked",client,self.api_url, headers=headers, content=payload_bytes)
                     if resp.status_code == 200:
                         resp_json = resp.json()
                         break
@@ -417,9 +420,9 @@ def create_exercise_image_vision_recognizer_from_settings(app_settings: Any) -> 
         provider = raw_provider
     return LlmExerciseImageRecognizer(
         provider=provider,
-        model_name=str(getattr(app_settings, "exercise_image_vision_model", "gpt-4.1-mini-2025-04-14")),
+        model_name=str(getattr(app_settings, "exercise_image_vision_model", VISION)),
         api_key_getter=lambda: app_settings.openai_api_key.get_secret_value(),
-        api_url=str(getattr(app_settings, "openai_api_url", "https://api.openai.com/v1/chat/completions")),
+        api_url=str(getattr(app_settings, "openai_api_url", ENDPOINT)),
         detail=getattr(app_settings, "exercise_image_vision_detail", "high"),
         max_completion_tokens=int(getattr(app_settings, "exercise_image_vision_max_completion_tokens", 300)),
         timeout_seconds=float(getattr(app_settings, "exercise_image_vision_timeout_seconds", 20.0)),

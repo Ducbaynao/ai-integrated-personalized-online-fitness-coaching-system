@@ -1,0 +1,67 @@
+{
+  "prompt": "QA only, no IDs or commands. Quote exact evidence. Use null for missing nullable fields. EXPLICIT copies text, NORMALIZED preserves meaning. Numeric slots are positive decimal strings. durationDays=days; startDate=explicit ISO date; relativeStart=NEXT_WEEK|LAST_WEEK|THIS_WEEK; sessionsPerWeek=desired/week; sessionDurationMinutes=minutes; preferredTime=HH:mm; preferredTimeWindow=MORNING|NOON|AFTERNOON|EVENING; workoutLocation=HOME|GYM; equipment=DUMBBELL or literal; equipmentQuantity=count; equipmentWeight=kg; portion=amount; portionUnit=literal unit; sessionOrdinal=session index; dayOrdinal=plan day index. Other slots copy literal evidence. No inferred dates. Do not use equipment storage as workout location. frequency is availability, not desired sessions. Weekday nullable, relativeWeek -1/0/1. Uncertain conflicts use INFERRED, UNKNOWN status and clarification. Preserve negation and correction. Use LIGHT intensity, returnToTraining true, inactivityDuration only with count/unit, planWeekOrdinal integer. READ KNOWLEDGE uses knowledgeTopic WORKOUT or NUTRITION. Concept to topic: {\"MAINTENANCE_ENERGY\": \"NUTRITION\", \"PROTEIN\": \"NUTRITION\"}. Require actionEvidence for explicitAction only. Ask for missing information, unknown intent/domain, uncertain facts or missing update target.",
+  "rules": {
+    "goal": "literal evidence",
+    "durationDays": "days",
+    "startDate": "explicit ISO date",
+    "relativeStart": "NEXT_WEEK|LAST_WEEK|THIS_WEEK",
+    "sessionsPerWeek": "desired/week",
+    "sessionDurationMinutes": "minutes",
+    "preferredTime": "HH:mm",
+    "preferredTimeWindow": "MORNING|NOON|AFTERNOON|EVENING",
+    "workoutLocation": "HOME|GYM",
+    "equipment": "DUMBBELL or literal",
+    "equipmentQuantity": "count",
+    "equipmentWeight": "kg",
+    "mealSlot": "literal evidence",
+    "food": "literal evidence",
+    "portion": "amount",
+    "portionUnit": "literal unit",
+    "exclusion": "literal evidence",
+    "allergy": "literal evidence",
+    "movementRestriction": "literal evidence",
+    "targetReference": "literal evidence",
+    "sessionOrdinal": "session index",
+    "dayOrdinal": "plan day index"
+  },
+  "aliases": {
+    "relativeStart": {
+      "NEXT_WEEK": [
+        "next week",
+        "tuần tới",
+        "tuần sau"
+      ],
+      "LAST_WEEK": [
+        "last week",
+        "tuần trước"
+      ],
+      "THIS_WEEK": [
+        "this week",
+        "tuần này"
+      ]
+    },
+    "workoutLocation": {
+      "HOME": [
+        "at home",
+        "ở nhà",
+        "tại nhà",
+        "nhà"
+      ],
+      "GYM": [
+        "phòng gym",
+        "phòng tập",
+        "tại gym"
+      ]
+    }
+  },
+  "dependencies": {
+    "MAINTENANCE_ENERGY": "NUTRITION",
+    "PROTEIN": "NUTRITION"
+  },
+  "schemaCheck": {
+    "properties": 38,
+    "chars": 1554,
+    "enums": 133,
+    "depth": 4
+  }
+}

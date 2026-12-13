@@ -75,6 +75,8 @@ def test_inbody_backend_callback_ignores_environment_proxy(monkeypatch) -> None:
 
     class Proxy(Backend):
         def do_POST(self):
+            # Drain the control POST before closing so Windows can deliver the 400.
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
             calls["proxy"] += 1
             self.send_response(400)
             self.end_headers()

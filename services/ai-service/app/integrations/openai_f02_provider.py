@@ -8,6 +8,7 @@ import httpx
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from app.core import qa_budget
 from app.core.config import settings
 from app.schemas.f02_schemas import (
     F02GenerationMetadata,
@@ -143,7 +144,7 @@ class OpenAIF02WorkoutProvider:
     async def _generate(self, client, payload, api_key):
         # Retry transient upstream errors only, within the overall bounded deadline.
         for attempt in range(settings.openai_max_retries + 1):
-            response = await client.post(
+            response = await qa_budget.apost("blocked",client,
                 settings.openai_api_url, json=payload,
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             )

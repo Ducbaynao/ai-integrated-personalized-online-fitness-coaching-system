@@ -13,6 +13,7 @@ from typing import Any
 import httpx
 from pydantic import ValidationError
 
+from app.core import qa_budget
 from app.core.config import settings
 from app.integrations.provider_interface import F01KnowledgeProvider
 from app.rag.retriever import KnowledgeRetriever, RetrievedChunkDto
@@ -552,7 +553,7 @@ class OpenAiKnowledgeProvider(F01KnowledgeProvider):
                 )
 
                 try:
-                    resp = await client.post(url, headers=headers, json=payload, timeout=timeout)
+                    resp = await qa_budget.apost("knowledge",client,url, headers=headers, json=payload, timeout=timeout)
                     latency_ms = int((time.monotonic() - start_mono) * 1000)
 
                     if resp.status_code == 200:

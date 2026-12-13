@@ -1,0 +1,45 @@
+{
+  "parser": {
+    "eligible": true,
+    "intent": "UPDATE",
+    "domain": "MEALS",
+    "scope": "MEALS",
+    "operation": "UPDATE",
+    "negation": false,
+    "correction": false,
+    "slots": [
+      "days=9"
+    ],
+    "clarify": false
+  },
+  "historical": {
+    "eligible": true,
+    "intent": "UPDATE",
+    "domain": "MEALS",
+    "scope": "MEALS",
+    "operation": "UPDATE",
+    "negation": false,
+    "correction": false,
+    "slots": [
+      "days=9"
+    ],
+    "clarify": true
+  },
+  "historicalQuestion": "Bạn muốn điều chỉnh giáo án nào?",
+  "historicalReason": "UPDATE_WITHOUT_TARGET",
+  "candidate": {
+    "route": "SEMANTIC_REQUIRED",
+    "mode": "ASK",
+    "candidates": {
+      "days": [
+        "9"
+      ]
+    },
+    "contextFields": {},
+    "nativeDomainMatch": false,
+    "response": "Bạn muốn tạo mới hay chỉnh giáo án hiện tại?",
+    "fields": {},
+    "blocker": "NONE",
+    "executable": false
+  }
+}

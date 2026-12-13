@@ -1,6 +1,7 @@
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { movementLabel } from './filterLabels';
 import React from 'react';
+import { ExerciseImageGallery } from './components/ExerciseImageGallery';
 import {
   ActivityIndicator,
   Pressable,
@@ -303,25 +304,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </View>
         </View>
 
-        <View
-          testID="exercise-detail-media"
-          accessible
-          accessibilityLabel={
-            detail.mediaAvailable
-              ? 'Bài tập có nội dung hướng dẫn nhưng chưa hỗ trợ phát media'
-              : 'Bài tập chưa có nội dung hướng dẫn'
-          }
-          style={[styles.media, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-          <AppIcon name="workout" size={18} color={colors.textSecondary} />
-          <Text style={[styles.mediaTitle, { color: colors.textPrimary }]}>
-            {detail.mediaAvailable ? 'Có nội dung hướng dẫn' : 'Chưa có nội dung hướng dẫn'}
-          </Text>
-          {detail.mediaAvailable && (
-            <Text style={[styles.mediaBody, { color: colors.textSecondary }]}>
-              Trình phát media chưa khả dụng trong phiên bản này.
-            </Text>
-          )}
-        </View>
+        <ExerciseImageGallery key={detail.id} detail={detail} isDark={libraryPresentation ? false : dark} />
 
         {detail.description && !/Dữ liệu catalog QA/i.test(detail.description) && (
           <Section title="Mô tả" colors={colors} testID="exercise-detail-description">
@@ -480,18 +463,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  media: {
-    minHeight: 44, flexDirection: "row",
-    borderWidth: 1,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: spacing.sm,
-  },
-
-  mediaTitle: { ...typography.h3, textAlign: 'center' },
-  mediaBody: { ...typography.bodySmall, textAlign: 'center' },
   section: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   sectionTitle: { ...typography.h2 },
   itemList: { gap: spacing.md },

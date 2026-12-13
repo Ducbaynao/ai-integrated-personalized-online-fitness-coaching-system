@@ -1,0 +1,5 @@
+# Hàng rào ghi preview
+
+QaPreview đọc actor, subject, quyền, revision, payload, dữ liệu nguồn, hash turn và version preview. HTTP ngoài transaction. Callback từ AiAgentConversationService kiểm lại quyền, subject, kỳ coaching, PendingPlan, run, deadline và latest turn. Operation key xử lý ở transaction cấp turn hiện có. Sau HTTP dùng TransactionTemplate 3 giây, SHARE NOWAIT trên các bảng nguồn QA, đối chiếu snapshot và hash turn, INSERT ON CONFLICT DO NOTHING hoặc UPDATE theo version rồi kiểm lại trước commit. State lựa chọn cùng revision QA với proposal.
+
+Trigger BEFORE INSERT chờ advisory lock riêng. Khi pg_locks xác nhận có waiter, kết nối cạnh tranh thử ROW EXCLUSIVE NOWAIT trên ai_workflow_drafts. Chỉ pass khi PostgreSQL trả lock_not_available và preview hoàn thành sau nhả. Không dùng sleep để tạo thứ tự. Khóa bảng có thể gây tranh chấp, chỉ dùng trong QA cô lập. Chưa chứng minh atomic cho toàn bộ nguồn nghiệp vụ, mọi dạng hết hạn, hay khoảng sau commit preview tới finalize turn. Không đưa khóa bảng này sang production.

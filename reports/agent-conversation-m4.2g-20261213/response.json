@@ -1,0 +1,325 @@
+{
+  "$defs": {
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "date",
+            "time",
+            "minutes",
+            "goal",
+            "location",
+            "session",
+            "day",
+            "days",
+            "frequency",
+            "start",
+            "window",
+            "equipment",
+            "count",
+            "kg",
+            "meal",
+            "food",
+            "grams",
+            "diet",
+            "return",
+            "avoid",
+            "intensity",
+            "allergy",
+            "exercise",
+            "sets",
+            "weekday",
+            "free",
+            "busy",
+            "rest",
+            "breakMonths",
+            "concept",
+            "available",
+            "afterWork",
+            "overtime",
+            "scope",
+            "activity"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:./-]+$",
+          "title": "Value",
+          "type": "string"
+        },
+        "evidence": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "DIRECT",
+            "NORMALIZED",
+            "DERIVED"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "negative": {
+          "title": "Negative",
+          "type": "boolean"
+        },
+        "corrected": {
+          "title": "Corrected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "evidence",
+        "source",
+        "confidence",
+        "negative",
+        "corrected"
+      ],
+      "title": "Fact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "cv13-context-qa1",
+      "title": "Version",
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "CREATE",
+        "UPDATE",
+        "READ",
+        "RESUME",
+        "AVAILABILITY",
+        "CANCEL",
+        "PAUSE",
+        "LOG",
+        "INFORM"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "WORKOUT",
+        "MEALS",
+        "BOTH",
+        "UNKNOWN",
+        "KNOWLEDGE"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "operation": {
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_:./-]+$",
+      "title": "Operation",
+      "type": "string"
+    },
+    "target": {
+      "enum": [
+        "PLAN",
+        "WORKOUT",
+        "MEALS",
+        "WEEK",
+        "DAY",
+        "FIRST_SESSION",
+        "SESSION",
+        "EXERCISE",
+        "MEAL",
+        "DISH",
+        "REFERENCE",
+        "UNKNOWN"
+      ],
+      "title": "Target",
+      "type": "string"
+    },
+    "reference": {
+      "maxLength": 80,
+      "title": "Reference",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "PLAN",
+        "WORKOUT",
+        "MEALS",
+        "WEEK",
+        "DAY",
+        "FIRST_SESSION",
+        "SESSION",
+        "EXERCISE",
+        "MEAL",
+        "DISH",
+        "REFERENCE",
+        "UNKNOWN"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "maxItems": 64,
+      "title": "Facts",
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "enum": [
+          "date",
+          "time",
+          "minutes",
+          "goal",
+          "location",
+          "session",
+          "day",
+          "days",
+          "frequency",
+          "start",
+          "window",
+          "equipment",
+          "count",
+          "kg",
+          "meal",
+          "food",
+          "grams",
+          "diet",
+          "return",
+          "avoid",
+          "intensity",
+          "allergy",
+          "exercise",
+          "sets",
+          "weekday",
+          "free",
+          "busy",
+          "rest",
+          "breakMonths",
+          "concept",
+          "available",
+          "afterWork",
+          "overtime",
+          "scope",
+          "activity"
+        ],
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "preserved": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_:./-]+$",
+        "type": "string"
+      },
+      "title": "Preserved",
+      "type": "array"
+    },
+    "changes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Changes",
+      "type": "array"
+    },
+    "conflicts": {
+      "items": {
+        "enum": [
+          "date",
+          "time",
+          "minutes",
+          "goal",
+          "location",
+          "session",
+          "day",
+          "days",
+          "frequency",
+          "start",
+          "window",
+          "equipment",
+          "count",
+          "kg",
+          "meal",
+          "food",
+          "grams",
+          "diet",
+          "return",
+          "avoid",
+          "intensity",
+          "allergy",
+          "exercise",
+          "sets",
+          "weekday",
+          "free",
+          "busy",
+          "rest",
+          "breakMonths",
+          "concept",
+          "available",
+          "afterWork",
+          "overtime",
+          "scope",
+          "activity"
+        ],
+        "type": "string"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "missing": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_:./-]+$",
+        "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+    },
+    "clarify": {
+      "title": "Clarify",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "version",
+    "intent",
+    "domain",
+    "operation",
+    "target",
+    "reference",
+    "scope",
+    "facts",
+    "constraints",
+    "preserved",
+    "changes",
+    "conflicts",
+    "missing",
+    "clarify"
+  ],
+  "title": "Result",
+  "type": "object"
+}

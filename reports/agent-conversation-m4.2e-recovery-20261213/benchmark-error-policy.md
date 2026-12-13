@@ -1,0 +1,7 @@
+# Chính sách đề xuất, cần duyệt mới
+
+Mặc định strict dừng ở lỗi validation đầu tiên. Chế độ controlled chỉ dùng cho QA tách biệt sau phê duyệt rõ. Runner chỉ gửi từng cặp đếm và sinh, không có writer, retry 0. Mỗi reservation ghi trước HTTP, không mở lại được sau claim. Marker dừng và SHA256 khóa DB. Scope giữ riêng để đọc sau thu hồi.
+
+- Nhóm A dừng toàn phiên khi sai model, endpoint, tier, quota, quyền, digest, ledger, HTTP, timeout, usage, output provider bất thường, JSON không an toàn, trùng key, quá kích thước, tham chiếu ID bị cấm hoặc validator chưa phân loại. Khi phát hiện bất kỳ mutation hoặc thu hồi ngoài luồng, đặt global stop ngay. Không truy cập DB nghiệp vụ để giám sát.
+- Nhóm B chỉ được xét khi completed, đúng model, usage xác minh và parsed an toàn. Trong controlled, SCHEMA_FAIL hoặc CONTRACT_FAIL đã phân loại được ghi và bỏ response trước khi sang case mới. Ba lỗi schema hoặc contract liên tiếp dừng cả phiên. Không retry. done ở dòng bị loại có nghĩa hoàn tất xử lý để chuyển case, không đồng nghĩa PASS. Cờ correction không nhất quán là kiểm tra QA bổ sung.
+- Response hợp lệ qua kỹ thuật được chấm riêng PASS, SEMANTIC_FAIL hoặc CONTEXT_INSUFFICIENT. Sai ngữ nghĩa không làm thay đổi thuật toán, không retry. E chỉ chạy offline trên projection, không cấp quyền thao tác. Tỷ lệ hợp lệ tính trên số generation, điểm toàn pilot dùng mẫu số 16 ca đủ context, số đạt và coverage đi cùng nhau. Với phiên dừng sớm chỉ báo phần quan sát, không coi NOT_RUN là thành công. Phương án A giữ QA02 cũ là lỗi khi tổng hợp, không gộp token dự phòng vào usage.
