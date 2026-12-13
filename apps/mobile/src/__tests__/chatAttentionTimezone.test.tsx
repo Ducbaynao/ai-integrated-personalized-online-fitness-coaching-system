@@ -397,7 +397,8 @@ describe('Attention is independent of the device timezone and keeps saved contex
       unmountAll();
     }
     const text = expectIdenticalAcrossDevices(rendered);
-    expect(text).toMatch(/DETECTED · 00:30/);
+    expect(text).toMatch(/Phát hiện tín hiệu · 00:30/);
+    expect(text).not.toContain("DETECTED");
   });
 
   it('missing, date-only, offset-less and invalid times show unknown without guessing', async () => {

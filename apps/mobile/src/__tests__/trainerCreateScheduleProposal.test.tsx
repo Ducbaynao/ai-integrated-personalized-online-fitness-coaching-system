@@ -67,9 +67,9 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
   const localStart = `${monday}T18:30`;
   const localEnd = `${monday}T19:30`;
   expect(JSON.stringify(tree.root.findByProps({ testID: 'proposal-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
-  pickDate(tree, 'week-anchor-trigger', monday);
   await press(tree, 'select-session-session-1');
-  pickDate(tree, 'start-session-1-date-trigger', monday);
+  pickDate(tree, 'week-anchor-trigger', monday);
+  expect(tree.root.findByProps({ dateTestID: 'start-session-1-date' }).props.value).toBe(monday);
   input(tree, 'start-session-1-time', '18:30');
   expect(tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })).toHaveLength(0);
   pickDate(tree, 'end-session-1-date-trigger', monday);

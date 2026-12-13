@@ -272,7 +272,6 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
               if (!date) return entry;
               const moved = moveSessionDate(date, entry.localStart, entry.localEnd);
               if (moved.start === entry.localStart) return entry;
-              return entry;
               return withOffsets({
                 ...entry,
                 localStart: moved.start,
