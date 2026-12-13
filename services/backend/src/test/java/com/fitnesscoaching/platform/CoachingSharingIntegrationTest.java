@@ -165,7 +165,7 @@ class CoachingSharingIntegrationTest {
         assertThat(revoked.version()).isEqualTo(2);
         assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
                 DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW)).allowed()).isFalse();
-        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
+        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isFalse();
         assertThat(sharing.list(student, active.relationship().id(), 0, 20)).hasSize(2);
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM fitness.audit_logs

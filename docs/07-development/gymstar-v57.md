@@ -40,6 +40,6 @@ Tiếp tục từ 1cc27b8e, đã tích hợp main 23b404d6. Giữ nguyên đư�
 ## Bổ sung sau 23c888e5 · Bỏ màn quản lý chia sẻ
 
 - Bỏ nút ở chi tiết quan hệ và chuyển liên kết cũ về chi tiết. Giữ chia sẻ giáo án, chỉ số trong tin nhắn.
-- Khi chưa có quyết định cho phạm vi tương ứng, HLV đủ điều kiện trong quan hệ đang hoạt động được xem mục tiêu, kế hoạch, lịch sử tập và kế hoạch, số đo, nhật ký và mục tiêu dinh dưỡng. Truy vấn lịch sử mặc định bắt đầu từ kỳ hiện hành.
+- Khi quan hệ chưa có bất kỳ cấu hình riêng nào, HLV đủ điều kiện trong quan hệ đang hoạt động được xem mục tiêu, kế hoạch, lịch sử tập và kế hoạch, số đo, nhật ký và mục tiêu dinh dưỡng. Truy vấn lịch sử mặc định bắt đầu từ kỳ hiện hành.
 - Không cấp thêm quyền sửa, ảnh tiến trình hoặc đề xuất AI. Tôn trọng các quyết định cũ, kể cả từ chối, thu hồi và hết hạn. Dữ liệu và API cũ được giữ để tương thích. Không chạy migration.
 - Kiểm tra lại giao diện của thay đổi bổ sung khi Browser kết nối lại. Cần khởi động backend mới để sử dụng quyền xem tự động.

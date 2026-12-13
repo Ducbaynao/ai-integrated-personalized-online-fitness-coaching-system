@@ -318,7 +318,9 @@ class MeasurementProgressIntegrationTest {
 
         // 3. Trainer without BODY_METRICS permission -> 403
         UUID trainer = createTrainer("trainer_no_permission");
-        accepted(student, trainer); // Coaching relationship established, but BODY_METRICS not granted
+        Outcome limited = accepted(student, trainer);
+        sharing.grantOrReplace(student, limited.relationship().id(), DataScope.FITNESS_GOAL,
+                SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
         assertThatThrownBy(() -> query.query(trainer, student, fromDate, toDate, zoneVn, asOfFixed))
                 .isInstanceOf(MeasurementFailure.class)
                 .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));

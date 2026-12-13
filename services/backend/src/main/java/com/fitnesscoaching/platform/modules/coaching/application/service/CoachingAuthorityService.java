@@ -77,8 +77,7 @@ public class CoachingAuthorityService implements CoachingAuthorityQuery {
         // Never fall back to relationship access after an explicit denial, expiry or revocation.
         if (permission == null && request.requiredLevel() == DataAccessLevel.VIEW
                 && request.dataScope().visibleDuringCoaching()
-                && store.latestPermissionsAt(context.relationshipId(), at).stream()
-                    .noneMatch(row -> row.dataScope() == request.dataScope())) {
+                && store.latestPermissionsAt(context.relationshipId(), at).isEmpty()) {
             Instant start = store.activePeriodStart(context.relationshipId(), at).orElse(null);
             if (start != null) {
                 return new AuthorityDecision(true, AuthorityReason.ALLOWED, context.relationshipId(),
