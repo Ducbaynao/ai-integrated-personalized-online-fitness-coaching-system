@@ -36,6 +36,7 @@ export function TrainerNutritionScreen({ studentId, studentName, relationshipId 
   const [trackedScope, setTrackedScope] = useState(scopeKey);
   const [selectedDay, setDay] = useState('');
   const [manualTimezone, setManualTimezone] = useState<string | null>(null);
+  const [dismissedConflict, dismissConflict] = useState<unknown>(null);
   const [tzExpanded, setTzExpanded] = useState(false);
   const [confirmedScope, setConfirmedScope] = useState<{ actor: string; studentId: string; day: string; timezone: string } | null>(null);
   if (trackedScope !== scopeKey) {
@@ -87,6 +88,11 @@ export function TrainerNutritionScreen({ studentId, studentName, relationshipId 
   });
   const concealed = query.error instanceof ApiError && [403, 404].includes(query.error.status);
   const timezoneConflict = query.error instanceof ApiError && query.error.status === 409;
+  const showPicker = tzExpanded || (timezoneConflict && query.error !== dismissedConflict);
+  const closePicker = () => {
+    dismissConflict(query.error);
+    setTzExpanded(false);
+  };
   const dayDataMatchesScope = Boolean(
     query.data &&
     (!query.data.studentId || query.data.studentId === studentId) &&
@@ -118,16 +124,16 @@ export function TrainerNutritionScreen({ studentId, studentName, relationshipId 
       <AppButton label="›" accessibilityLabel="Ngày sau" variant="ghost" onPress={() => shift(1)} />
       </View>
       <AppButton variant="ghost" label="Đổi múi giờ" onPress={() => setTzExpanded(true)} />
-      {tzExpanded ? <GymStarSheet title="Chọn múi giờ" onClose={() => setTzExpanded(false)}><TimezoneContextPicker
+      {showPicker ? <GymStarSheet title="Chọn múi giờ" onClose={closePicker}><TimezoneContextPicker
         testIDPrefix="trainer-nutrition-timezone"
         label="Khung giờ áp dụng"
         value={timezone}
         expanded={tzExpanded || timezoneConflict}
-        onToggleExpanded={() => setTzExpanded((v) => !v)}
+        onToggleExpanded={closePicker}
         extraTimezones={[studentStrategyTimezone, dayDataMatchesScope ? query.data?.timezone : null]}
         onChange={(nextZone) => {
           setManualTimezone(nextZone);
-          setTzExpanded(false);
+          closePicker();
           setConfirmedScope(null);
         }}
       /></GymStarSheet> : null}
@@ -149,8 +155,7 @@ export function TrainerNutritionScreen({ studentId, studentName, relationshipId 
           {query.data.nutrients.map(value => {
             const energy = /energy|kcal/i.test(value.code);
             return <View key={value.code} style={{minWidth:energy ? '100%' : 78,flexGrow:1}}>
-              <Text style={{color:theme.textSecondary}}>{nutrientLabel(value.code)}</Text>
-              <Text style={[styles.h2,{color:theme.textPrimary,fontSize:energy ? 26 : 17,lineHeight:energy ? 34 : 24}]}>{nutrientText(value.total,value.knownSubtotal)}</Text>
+              <Text style={[styles.h2,{color:theme.textPrimary,fontSize:energy ? 20 : 15,lineHeight:energy ? 28 : 22}]}>{nutrientLabel(value.code)}: {nutrientText(value.total,value.knownSubtotal)}</Text>
             </View>;
           })}
         </View>
