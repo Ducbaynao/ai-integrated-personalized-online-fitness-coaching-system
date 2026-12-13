@@ -11,7 +11,14 @@
 
 ## Trạng thái kiểm tra
 
-Hai lượt test mobile trọng tâm đã qua lần lượt 213 và 137 test, có phần giao nhau. Đã qua 13 test Java định tuyến và 6 test Python về thời gian. Flyway đã nâng một database riêng từ V93 lên V94, giữ tên tùy chỉnh và trạng thái ngừng dùng, đủ sáu mã mục tiêu. Nhóm demo trên bản sao QA vẫn có 5 học viên, 71 buổi và 426 hiệp. Kiểm tra giao diện bằng Browser còn bị chặn khi kết nối. Cần kiểm riêng 360, 390, 430, màn thấp và desktop, thiết bị Expo Go, gửi và nhận đề xuất hai chiều, tập đủ buổi, quyền nhật ký theo ngày, Admin duyệt.
+Hai lượt test mobile trọng tâm đã qua lần lượt 213 và 137 test, có phần giao nhau. Đã qua 14 test Java định tuyến và 6 test Python về thời gian. Flyway đã nâng một database riêng từ V93 lên V94, giữ tên tùy chỉnh và trạng thái ngừng dùng, đủ sáu mã mục tiêu. Nhóm demo trên bản sao QA vẫn có 5 học viên, 71 buổi và 426 hiệp. ## Browser trên e0d62d51
+
+- Web 18113, API 18122, marker gymstar-unified-20261212-v5.3. 24 sự kiện chat có marker, không có console error trong phiên QA đã quan sát. Lần tải đầu khi Metro chưa đóng gói xong bị timeout và màn trắng. Sau khi tải lại, đăng nhập thành công.
+- Kiểm kích thước 360×780, 390×844, 430×932, 360×540, 360×400, 1366×768 cho trạng thái thiếu kế hoạch, form tạo, chương trình, đề xuất hợp lệ, chi tiết, lịch lặp, Cá nhân hóa, kho, thư viện, bộ lọc, biểu đồ, chat và chia sẻ. Không tràn ngang ở cấp tài liệu, không có button lồng button tại các lần đo. Chỉ một số màn được đối chiếu thêm bằng ảnh.
+- Cả bốn học viên thiếu kế hoạch đều thấy nút tạo. Thử cả hai đường vào trên một hồ sơ. Học viên có kế hoạch hiển thị 2 buổi. Không ghi dữ liệu demo.
+- Tìm không dấu và chuyển học viên thành công. Thư viện báo 40 bài, chọn Ngực còn 7. Hủy Lưng và quay lại từ chi tiết đều giữ 7. Kiểu chuyển động hiển thị Đẩy.
+- Trên fixture riêng, bảng chia sẻ vẫn mở và còn nháp sau 12,2 giây, đổi giáo án về đúng danh sách. Đã xóa nháp kiểm thử chưa gửi. Câu thứ hai chuyển sang hỏi dụng cụ. Câu hủy dài bị hỏi lại, có bổ sung test hồi quy và sửa sau phiên này.
+- Cần kiểm tiếp các luồng ghi hai chiều, tập đủ buổi, quyền theo ngày, thiết bị Expo Go, AI thật và Admin duyệt.
 
 ## Danh mục mã nguồn
 

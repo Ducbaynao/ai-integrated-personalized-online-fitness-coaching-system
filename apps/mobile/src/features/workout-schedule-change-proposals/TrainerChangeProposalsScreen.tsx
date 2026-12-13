@@ -39,7 +39,7 @@ export function TrainerChangeProposalsScreen({ relationshipId }: { relationshipI
 
   return <ScrollView testID="trainer-change-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
     <CoachHeading title="Thay đổi lịch tập" name={authority.relationship?.counterparty.displayName} back={"/coaching/" + relationshipId} />
-    {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập từ lịch để đề xuất" secondary onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
+    {authority.canContribute ? <WorkoutButton testID="change-proposals-open-calendar" label="Chọn buổi tập từ lịch để đề xuất" secondary onPress={() => router.replace(`/coaching/${relationshipId}/workout-schedule` as never)} /> : null}
     <ScrollView horizontal accessibilityLabel="Lọc trạng thái đề xuất đổi lịch" contentContainerStyle={styles.row}>
       {filters.map((filter) => <WorkoutButton key={filter.label} label={filter.label} secondary={status !== filter.status} onPress={() => setStatus(filter.status)} />)}
     </ScrollView>

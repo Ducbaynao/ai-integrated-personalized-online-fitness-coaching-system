@@ -324,7 +324,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </Section>
         )}
 
-        {detail.instructions && (
+        {detail.instructions && !/Dữ liệu catalog QA|Chưa có đánh giá chuyên môn cho catalog/i.test(detail.instructions) && (
           <Section title="Hướng dẫn thực hiện" colors={colors} testID="exercise-detail-instructions">
             <Text style={[styles.body, { color: colors.textSecondary }]}>{detail.instructions}</Text>
           </Section>

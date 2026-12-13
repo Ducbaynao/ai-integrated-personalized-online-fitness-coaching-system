@@ -64,7 +64,11 @@ record PlanIntent(Action action, AgentWorkflowRouter.PlanContent domain, Scope s
         Action action;
         boolean transformedDecision=!s.equals(raw.strip().toLowerCase(Locale.ROOT))
                 && s.matches("^(?:đồng ý|ok|lưu|xác nhận|chấp nhận|hủy|bỏ|accept|cancel|reject).*");
-        if (readOnly(s)) action=Action.READ;
+        if (raw.strip().toLowerCase(Locale.ROOT).matches(
+                "(?:hủy|huỷ) yêu cầu (?:lập|tạo) (?:giáo án|lịch tập)(?:,? không lưu(?: hay áp dụng)?)?[.!]?")) {
+            action = Action.CANCEL;
+            s = "hủy giáo án này";
+        } else if (readOnly(s)) action=Action.READ;
         else if (transformedDecision) {
             action=Action.UNKNOWN;
             ask="Bạn muốn làm gì với đề xuất này?";

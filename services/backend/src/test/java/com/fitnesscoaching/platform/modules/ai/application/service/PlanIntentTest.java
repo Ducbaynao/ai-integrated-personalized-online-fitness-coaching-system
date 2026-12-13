@@ -13,6 +13,18 @@ class PlanIntentTest {
     }
     private final AgentTimeContext tc=clock("2026-12-12T05:00:00Z","Asia/Ho_Chi_Minh");
 
+    @Test void explicitCancellationOfPreviewDoesNotRestartPlanning() {
+        String prompt = "Hủy yêu cầu lập giáo án, không lưu hay áp dụng.";
+        var intent = PlanIntent.parse(prompt, tc, resolver);
+        assertThat(intent.action()).isEqualTo(PlanIntent.Action.CANCEL);
+        assertThat(intent.evidence()).isEqualTo(prompt);
+        assertThat(intent.text()).isEqualTo("hủy giáo án này");
+        assertThat(PlanIntent.parse("Đừng hủy yêu cầu lập giáo án", tc, resolver).action())
+                .isNotEqualTo(PlanIntent.Action.CANCEL);
+        assertThat(PlanIntent.parse("Hủy yêu cầu lập giáo án?", tc, resolver).action())
+                .isNotEqualTo(PlanIntent.Action.CANCEL);
+    }
+
     @Test void previewIsNotAStorageDecision() {
         for (String prompt : new String[]{
                 "Gợi ý một lịch tập mẫu 3 buổi trong tuần, chỉ xem trước, không lưu hay áp dụng.",

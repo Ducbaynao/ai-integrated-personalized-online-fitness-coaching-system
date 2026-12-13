@@ -231,7 +231,7 @@ export function PersonalizationTabScreen() {
       setSelectedDay(day);
     } };
   return <SafeAreaView edges={['top']} style={styles.screen}>
-      {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={'Chọn người sử dụng lịch, ' + person} disabled={dragging || flying || saving || pendingSave}
+      {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={self || recipient ? 'Chọn người sử dụng lịch, ' + person : person} disabled={dragging || flying || saving || pendingSave}
         onPress={() => { search(''); pick(true); }} style={[styles.person,{width:'94%',maxWidth:layout.prototypeContentMaxWidth,alignSelf:'center',marginVertical:6}]}>
         <ChatAvatar name={self ? user?.displayName || person : person} size={38} canCoach={self && !!user?.capabilities?.canCoach} />
         <Text style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>

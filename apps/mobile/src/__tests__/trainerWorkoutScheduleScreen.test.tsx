@@ -80,7 +80,9 @@ describe('Trainer read-only Planned Workout calendar', () => {
     expect(output).toContain('Chưa có tên kế hoạch trong bản ghi cũ');
     expect(output).toContain('múi giờ của bản ghi cũ chưa xác định');
     expect(output).toContain('Giờ Việt Nam');
-    expect(output).toContain('UTC+07:00');
+    expect(output).toContain('10:00');
+    expect(output).toContain('11:00');
+    expect(output).not.toContain('2026-10-13 10:00');
     expect(output).toContain('Upper body');
     expect(output).not.toContain('Bắt đầu tập');
     expect(output).not.toContain('Bỏ qua buổi này');

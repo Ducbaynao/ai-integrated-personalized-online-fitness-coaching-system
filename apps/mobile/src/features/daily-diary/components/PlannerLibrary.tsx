@@ -620,6 +620,7 @@ export function usePlannerLibrary({
     activeCapability,
     timezone,
     query,
+    selectedStudent,
     activeSelectionQuery,
     detail,
     editing,
@@ -692,6 +693,7 @@ export function PlannerLibraryContent({
   const {
     activeCapability,
     query,
+    selectedStudent,
     activeSelectionQuery,
     detail,
     editing,
@@ -879,7 +881,7 @@ export function PlannerLibraryContent({
     return map;
   }, [detail, dragController, frozen]);
 
-  const selectionReady = activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
+  const selectionReady = !selectedStudent && activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
   const detailSelectionMatch =
     detail && selectionReady ? resolveTemplateSelectionState(detail, activeSelectionQuery.data) : { isSelected: false, inSync: false, statusNote: null };
   const toast = controller.savedNotice && !editing && !applyConfirm &&

@@ -1,3 +1,4 @@
+import { formatTrainerScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
@@ -149,7 +150,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
   };
 
   const validation = useMemo(() => {
-    if (!sourceReady || !timezone || !isMonday(anchor) || entries.length === 0) return 'Chọn kế hoạch đang hiệu lực, thứ Hai đầu tuần và ít nhất một buổi.';
+    if (!sourceReady || !timezone || !isMonday(anchor) || entries.length === 0) return 'Chọn thứ Hai bắt đầu và ít nhất một buổi tập.';
     const intervals: { from: number; until: number }[] = [];
     for (const entry of entries) {
       const { session } = entry;
@@ -248,12 +249,10 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
     </GymStarSheet> : null}
     {sourceReady && plan ? <WorkoutCard>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{plan.name}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {version?.versionNumber} · {sessions.length} buổi · Học viên: {relationship?.counterparty.displayName}</Text>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {version?.versionNumber} · {sessions.length} buổi</Text>
     </WorkoutCard> : null}
     {sourceReady ? <>
       <WorkoutCard>
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Khung giờ của đề xuất</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên sẽ xem rõ khung giờ này trước khi quyết định toàn bộ đề xuất.</Text>
         <TimezoneContextPicker
           testIDPrefix="proposal-timezone"
           label="Khung giờ áp dụng"
@@ -282,7 +281,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
           accessibilityLabel="Ngày thứ Hai bắt đầu"
         />
       </WorkoutCard>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Chọn buổi từ phiên bản đã xuất bản</Text>
+      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Chọn buổi tập</Text>
       {sessions.map((session) => {
         const selected = entries.find((entry) => entry.session.id === session.id);
         const eligible = ['SELF_ALLOWED', 'COACH_PREFERRED', 'COACH_REQUIRED'].includes(session.supervisionRequirement);
@@ -336,7 +335,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
                 label="Tìm cả lịch hẹn bắt đầu trước hôm qua" secondary
                 onPress={() => setIncludeEarlierAppointments(true)} /> : null}
               {matchingAppointments.map(candidate => <WorkoutButton key={candidate.appointmentId} testID={`proposal-appointment-${candidate.appointmentId}`}
-                label={`${candidate.localStart ?? candidate.startAt} – ${candidate.localEnd ?? candidate.endAt} · ${formatTimezoneDisplay(candidate.timezone)}`}
+                label={`${formatTrainerScheduleTime(candidate.startAt, candidate.timezone)} – ${formatTrainerScheduleTime(candidate.endAt, candidate.timezone)}`}
                 secondary={selected.appointmentId !== candidate.appointmentId}
                 onPress={() => updateEntry(session.id, { appointmentId: candidate.appointmentId })} />)}
               {appointmentQuery.hasNextPage ? <WorkoutButton label="Tải thêm lịch hẹn" secondary
@@ -346,7 +345,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId }: { relati
         </WorkoutCard>;
       })}
       <WorkoutButton testID="review-proposal" label="Xem trước toàn bộ đề xuất" disabled={Boolean(validation) || mutation.isPending} onPress={review} />
-      {validation ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>{validation}</Text> : null}
+      {validation && (anchor || entries.length) ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>{validation}</Text> : null}
       {preview && !validation ? <WorkoutCard testID="proposal-preview">{identity}
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận tạo đề xuất</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {plan?.name} · Phiên bản {version?.versionNumber} · Khung giờ đề xuất: {formatTimezoneDisplay(timezone)} · Tuần bắt đầu: {anchor.split('-').reverse().join('/')}</Text>

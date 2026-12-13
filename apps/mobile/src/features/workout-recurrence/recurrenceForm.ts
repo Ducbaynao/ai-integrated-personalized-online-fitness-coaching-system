@@ -28,7 +28,7 @@ export function recurrencePreview(anchor: string, timezone: string, entries: Rec
     const startOffsets = validProposalOffsets(timezone, entry.firstLocalStart);
     const endOffsets = validProposalOffsets(timezone, entry.firstLocalEnd);
     if (startOffsets.length !== 1 || endOffsets.length !== 1) {
-      warnings.push(`${session.name}: giờ đầu tiên thiếu hoặc nhập nhằng do DST; kỳ đó sẽ không tự tạo. Học viên có thể xử lý tường minh trong lịch.`);
+      warnings.push(`${session.name}: giờ bị trùng hoặc không tồn tại khi đổi giờ mùa hè. Hãy chọn lại giờ cho buổi đó.`);
     } else if (endOffsets[0].instant <= startOffsets[0].instant) {
       return { error: `Giờ kết thúc thực tế của ${session.name} phải sau giờ bắt đầu.`, warnings };
     }

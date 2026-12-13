@@ -18,15 +18,9 @@ import { ApiError } from '@/types/auth';
 import { rescheduleQueryKeys } from '@/features/ai-workout-reschedule/rescheduleQueries';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
 import { calendarWindow, formatTrainerScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
-import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { useTrainerWorkoutSchedule, workoutScheduleQueryKeys } from './workoutScheduleQueries';
 
 const DAY = 24 * 60 * 60 * 1000;
-
-function localIntent(value: string | null, offset: string | null, timezone: string | null) {
-  if (!value) return 'Không có giờ địa phương trong bản ghi cũ';
-  return `${value.replace('T', ' ')} · ${offset ? `UTC${offset}` : 'chưa có UTC offset'} · ${formatTimezoneDisplay(timezone, 'chưa có múi giờ gốc')}`;
-}
 
 function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
@@ -35,9 +29,7 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: 
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'}</Text>
     <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu dự kiến: {formatTrainerScheduleTime(item.plannedStartAt, item.timezone)}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ địa phương: {localIntent(item.localStart, item.startUtcOffset, item.timezone)}</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc dự kiến: {item.plannedEndAt ? formatTrainerScheduleTime(item.plannedEndAt, item.timezone) : 'Chưa xác định trong bản ghi cũ'}</Text>
-    {item.localEnd ? <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc địa phương: {localIntent(item.localEnd, item.endUtcOffset, item.timezone)}</Text> : null}
     <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {item.planSummary?.planName?.trim() || 'Chưa có tên kế hoạch trong bản ghi cũ'}{item.planSummary ? ` · Phiên bản ${item.planSummary.planVersionNumber}` : ''}</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi: {item.sessionSummary ? `Tuần ${item.sessionSummary.weekNumber}, ngày ${item.sessionSummary.dayNumber}, thứ tự ${item.sessionSummary.sequenceNumber}` : 'Chưa có tóm tắt buổi tập trong bản ghi cũ'}</Text>
     {item.sessionSummary?.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sessionSummary.focus}</Text> : null}
