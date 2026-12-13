@@ -46,6 +46,7 @@ export function DatedRangeCalendar({
   drag,
   testIdPrefix = 'dated-range',
   readOnly = false,
+  showLegend = !readOnly,
 }: {
   startDate: string;
   endExclusive: string;
@@ -58,6 +59,7 @@ export function DatedRangeCalendar({
   drag?: DatedRangeDragBindings;
   testIdPrefix?: string;
   readOnly?: boolean;
+  showLegend?: boolean;
 }) {
   const rangeDates = useMemo(
     () => enumerateIsoRange(startDate, endExclusive),
@@ -189,7 +191,7 @@ export function DatedRangeCalendar({
                 testID={`${testIdPrefix}-day-${iso}`}
                 accessibilityLabel={
                   inRange
-                    ? `Ngày ${dayNum} tháng ${month} năm ${year}${planned ? (readOnly ? ', có thực đơn, chạm để xem' : ', có kế hoạch, giữ để di chuyển hoặc chạm để sửa') : ', chưa có kế hoạch'}${isTarget ? ', ngày đích' : ''}`
+                    ? `Ngày ${dayNum} tháng ${month} năm ${year}${planned ? (readOnly ? ', có kế hoạch, chạm để xem' : ', có kế hoạch, giữ để di chuyển hoặc chạm để sửa') : ', chưa có kế hoạch'}${isTarget ? ', ngày đích' : ''}`
                     : `Ngày ${dayNum} tháng ${month} năm ${year}, ngoài phạm vi giáo án`
                 }
                 planned={planned}
@@ -209,9 +211,7 @@ export function DatedRangeCalendar({
           })}
         </View>
 
-        <Text style={scheduleCalendarStyles.note}>
-          {readOnly ? 'Chọn ngày để xem bữa ăn · Ngày xám ngoài khoảng ngày' : 'Ngày đỏ có kế hoạch · Ngày xám ngoài phạm vi giáo án'}
-        </Text>
+        {showLegend ? <Text style={scheduleCalendarStyles.note}>Ngày đỏ có kế hoạch</Text> : null}
       </View>
     </View>
   );

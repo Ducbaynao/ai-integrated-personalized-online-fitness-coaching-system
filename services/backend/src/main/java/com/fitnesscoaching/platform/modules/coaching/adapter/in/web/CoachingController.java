@@ -39,13 +39,15 @@ public class CoachingController {
     private final CoachingSharingUseCase sharing;
     private final CoachingMobileReadUseCase mobileRead;
     private final UserDirectoryQuery users;
+    private final com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery chatIdentities;
 
     public CoachingController(CoachingLifecycleUseCase lifecycle, CoachingSharingUseCase sharing,
-                              CoachingMobileReadUseCase mobileRead, UserDirectoryQuery users) {
+                              CoachingMobileReadUseCase mobileRead, UserDirectoryQuery users, com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery chatIdentities) {
         this.lifecycle = lifecycle;
         this.sharing = sharing;
         this.mobileRead = mobileRead;
         this.users = users;
+        this.chatIdentities = chatIdentities;
     }
 
     public record InitiateRequest(@NotNull UUID counterpartyId, @NotNull UUID commandKey) {}
@@ -65,7 +67,7 @@ public class CoachingController {
     public record SharingRevokeRequest(@NotNull @Min(0) Long expectedPermissionVersion,
                                        @Size(max = 500) String reason,
                                        @NotNull UUID commandKey) {}
-    public record ParticipantDto(UUID userId, String displayName) {}
+    public record ParticipantDto(UUID userId, String displayName, boolean canCoach) {}
     public record RelationshipDto(UUID id, UUID studentId, UUID trainerId, ParticipantDto counterparty,
                                   String status,
                                   String direction, UUID requestedBy, Instant requestedAt,
@@ -143,7 +145,7 @@ public class CoachingController {
     private RelationshipDto relationshipDto(Relationship value, UUID actor) {
         if (value == null) { return null; }
         UUID counterpartyId = value.studentId().equals(actor) ? value.trainerId() : value.studentId();
-        return relationshipDto(value, actor, requireSummaries(List.of(counterpartyId)).get(counterpartyId));
+        return relationshipDto(value, actor, requireSummaries(List.of(counterpartyId)).get(counterpartyId), chatIdentities.person(counterpartyId).canCoach());
     }
 
     private List<RelationshipDto> relationshipDtos(List<Relationship> values, UUID actor) {
@@ -151,15 +153,16 @@ public class CoachingController {
                 .map(value -> value.studentId().equals(actor) ? value.trainerId() : value.studentId())
                 .toList();
         Map<UUID, UserDisplaySummary> summaries = requireSummaries(ids);
+        var metadata = chatIdentities.persons(ids);
         return values.stream().map(value -> {
             UUID counterpartyId = value.studentId().equals(actor) ? value.trainerId() : value.studentId();
-            return relationshipDto(value, actor, summaries.get(counterpartyId));
+            return relationshipDto(value, actor, summaries.get(counterpartyId), metadata.containsKey(counterpartyId) && metadata.get(counterpartyId).canCoach());
         }).toList();
     }
 
-    private RelationshipDto relationshipDto(Relationship value, UUID actor, UserDisplaySummary counterparty) {
+    private RelationshipDto relationshipDto(Relationship value, UUID actor, UserDisplaySummary counterparty, boolean canCoach) {
         return new RelationshipDto(value.id(), value.studentId(), value.trainerId(),
-                new ParticipantDto(counterparty.userId(), counterparty.displayName()), value.status(),
+                new ParticipantDto(counterparty.userId(), counterparty.displayName(), canCoach), value.status(),
                 value.directionFor(actor), value.requestedBy(), value.requestedAt(), value.acceptedAt(),
                 value.startedAt(), value.endedAt(), value.version());
     }

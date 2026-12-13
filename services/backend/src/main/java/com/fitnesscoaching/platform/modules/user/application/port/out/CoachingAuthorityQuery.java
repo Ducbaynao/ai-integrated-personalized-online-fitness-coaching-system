@@ -10,4 +10,12 @@ import java.util.UUID;
 public interface CoachingAuthorityQuery {
 
     boolean canCoach(UUID userId);
+
+    /** Implementations batch capability projection; no coaching authority is granted by the result. */
+    default java.util.Map<UUID, Boolean> canCoachAll(java.util.Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) return java.util.Map.of();
+        java.util.Map<UUID, Boolean> result = new java.util.LinkedHashMap<>();
+        for (UUID id : userIds) if (id != null) result.computeIfAbsent(id, this::canCoach);
+        return result;
+    }
 }

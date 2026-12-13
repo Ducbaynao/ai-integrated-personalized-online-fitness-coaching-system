@@ -81,7 +81,7 @@ Các size này là shared defaults, không được dùng để bác geometry đ
 Component sizing triển khai trong `spacing.ts`: button 48/54 px (min-height), icon 20/24/32 px, feature icon container 64 px, content Home tối đa 640 px trên viewport rộng. Nội dung dài được tự xuống dòng và tăng chiều cao.
 
 
-GymStar3.10 coach ring tokens (`colors.coachRing`): top gold `#FFCF64`, right pink `#FF85BD`, bottom green `#A7E287`, left teal `#72D8D5`. Native borders use four colored sides to retain the owner-provided multicolor HLV cue without a Web-only conic gradient. The ring is decorative; the eligibility label comes from actual canCoach and grants no relationship authority. Browser/native comparison remains pending.
+GymStar coach ring (`colors.coachRing`) uses #3184F5 around most of the circle, blending through #508EF7, #6692FA and #94A2F8 to #A9AAF1 at 36° clockwise from noon. Check photos and initials at actual sizes on Web and Expo Go, with a small surface gap. Only backend coach eligibility enables this decoration. It grants no authority.
 
 ## Admin Web GymStar — owner extension 03/12/2026
 

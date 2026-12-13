@@ -51,7 +51,10 @@ class ChatSnapshotSource {
                 throw unavailable;
             }
             if (template.version()!=s.templateVersion()) throw new ChatFailure("CHAT_SOURCE_CHANGED",409);
-            var snapshot=new Snapshot("PLAN",actor,s.timezone(),List.of(new Line(template.name(),List.of("Giáo án 30 ngày"))),3,null,template);
+            boolean dated="DATED_RANGE".equals(template.templateKind());
+            String zone=dated?template.timezone():s.timezone();
+            String label=dated?"Giáo án từ "+template.startDate()+" đến trước "+template.endExclusive():"Giáo án 30 ngày";
+            var snapshot=new Snapshot("PLAN",actor,zone,List.of(new Line(template.name(),List.of(label))),3,null,template);
             return new Preview(snapshot,ChatContentService.hash(json.writeValueAsBytes(List.of(s,template))));
         }
         List<Line> lines=new ArrayList<>();

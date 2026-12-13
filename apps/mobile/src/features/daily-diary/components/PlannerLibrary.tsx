@@ -1,3 +1,4 @@
+import { templateSubtitle } from '../templatePeriod';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -904,7 +905,7 @@ export function PlannerLibraryContent({
             onChange={name => { if (!frozen) setDetail({ ...detail, name }); }}
           /> : editing && !embeddedInSheet ? <Text numberOfLines={2} accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text> : null}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' || Object.values(detail.days).some(day => day.nutritionDay?.validationStatus === 'UNVERIFIED') ? <Text style={styles.note}>Dinh dưỡng chưa xác minh</Text> : null}
-          {isDetailDatedRange && detail.startDate && detail.endExclusive ? (
+          {isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
             <Text testID="planner-dated-range-period" style={styles.note}>
               {`${formatDisplayDateVi(detail.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(detail.endExclusive) ?? detail.endExclusive)} (${datedRangeDates.length} ngày)`}
             </Text>
@@ -918,6 +919,7 @@ export function PlannerLibraryContent({
               selectedDate={selectedKey}
               drag={editing ? datedDragBindings : undefined}
               readOnly={!editing}
+              showLegend={false}
               onBeforeSelectDate={() => !dragController.shouldSuppressTap()}
               onSelectDate={openDayKey}
               testIdPrefix="planner-dated"
@@ -1060,10 +1062,8 @@ export function PlannerLibraryContent({
                   <AppIcon name="calendar" color={palette.primary} />
                   <View style={styles.text}>
                     <Text numberOfLines={2} style={styles.name}>{plannerDisplayName(template)}</Text>
-                    {isDatedRange && template.startDate && template.endExclusive ? (
-                      <Text style={styles.note}>
-                        {`${formatDisplayDateVi(template.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(template.endExclusive) ?? template.endExclusive)}`}
-                      </Text>
+                    {isDatedRange && templateSubtitle({ ...template, name: plannerDisplayName(template) }) ? (
+                      <Text style={styles.note}>{templateSubtitle({ ...template, name: plannerDisplayName(template) })}</Text>
                     ) : null}
                   </View>
                 </Pressable>

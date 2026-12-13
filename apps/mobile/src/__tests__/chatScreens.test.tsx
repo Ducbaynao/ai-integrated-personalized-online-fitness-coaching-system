@@ -41,7 +41,13 @@ function render(element: React.ReactElement) {
   return tree;
 }
 async function settle() {
-  await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+  // The page now starts only after the detail read. Flush both observer
+  // notifications, including when a slow renderer commits the detail late.
+  for (let cycle = 0; cycle < 50; cycle++) {
+    await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+    if (!trees.at(-1)?.toJSON() || !trees.at(-1)?.root.findAllByProps({ title: 'Đang tải hội thoại' }).length) return;
+  }
+  throw new Error('Conversation did not finish the initial detail and messages reads');
 }
 const conversation = {
   id: 'conversation-1', coachingPeriodId: 'period-2', studentId: 'student-1', trainerId: 'trainer-1',
@@ -86,7 +92,7 @@ describe('B08 chat screens', () => {
   it('does not mark a received message READ merely by rendering it', async () => {
     (chatApi.messages as jest.Mock).mockResolvedValue({ items: [{ id: 'message-1', conversationId: 'conversation-1',
       senderId: 'trainer-1', body: 'Xin chào', status: 'SENT', sentAt: '2026-10-17T08:00:00Z',
-      deliveredAt: null, readAt: null }], page: 0, size: 30, hasMore: false });
+      receiptAllowed: true, deliveredAt: null, readAt: null }], page: 0, size: 30, hasMore: false });
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
@@ -98,6 +104,76 @@ describe('B08 chat screens', () => {
     expect((chatApi.receipt as jest.Mock).mock.calls.some(call => call[0] === 'message-1' && call[1] === 'READ')).toBe(false);
     renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
+  });
+
+  it.each([403, 404, 503])('keeps readable rows after receipt %i across refetch without replay', async status => {
+    const incoming = { id: 'received', senderId: 'trainer-1', body: 'Bản tin', receiptAllowed: true,
+      status: 'SENT', sentAt: '2026-10-17T08:00:00Z' };
+    (chatApi.messages as jest.Mock).mockResolvedValue({ items: [incoming], page: 0, hasMore: false });
+    (chatApi.receipt as jest.Mock).mockRejectedValue(new ApiError(status, 'write failed'));
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    for (let i = 0; i < 3; i++) {
+      await renderer.act(async () => { await clients[0].refetchQueries(); });
+      expect(tree.root.findByProps({ testID: 'message-bubble-received' })).toBeTruthy();
+    }
+    expect(chatApi.receipt).toHaveBeenCalledTimes(1);
+    (chatApi.messages as jest.Mock).mockRejectedValue(new ApiError(403, 'read denied'));
+    await renderer.act(async () => { await clients[0].refetchQueries(); });
+    await settle();
+    expect(tree.root.findAllByProps({ testID: 'message-bubble-received' })).toHaveLength(0);
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    await settle();
+    expect(clients[0].getQueriesData({ queryKey: ['chat', 'student-1', 'STUDENT', 'messages'] })).toEqual([]);
+  });
+
+  it('keeps both historical pages through eight polling intervals without any receipt writes', async () => {
+    jest.useFakeTimers();
+    try {
+      (chatApi.conversation as jest.Mock).mockResolvedValue({ ...conversation, sendAllowed: false, counterpartyName: 'Huấn luyện viên' });
+      (chatApi.messages as jest.Mock).mockImplementation((_id, page) => Promise.resolve({
+        page, size: 30, hasMore: page === 0, nextCursor: page === 0 ? 'older' : null,
+        items: Array.from({ length: 30 }, (_, i) => ({
+          id: String(60 - page * 30 - i), senderId: i % 2 ? 'trainer-1' : 'student-1',
+          body: 'Tin', status: 'SENT', receiptAllowed: false, sentAt: '2026-10-17T08:00:00Z',
+        })),
+      }));
+      const tree = render(<ConversationScreen conversationId="conversation-1" />);
+      const advance = async (ms: number) => renderer.act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+      await advance(50); await advance(50);
+      const bubble = (id: number) => tree.root.findByProps({ testID: 'message-bubble-' + id });
+      expect(bubble(60)).toBeTruthy();
+      const scroll = tree.root.findByProps({ testID: 'chat-conversation' });
+      const event = (y: number) => ({ nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 390, height: 1500 }, layoutMeasurement: { width: 390, height: 600 } } });
+      renderer.act(() => { scroll.props.onScrollBeginDrag(); scroll.props.onScroll(event(500)); scroll.props.onScroll(event(90)); });
+      await advance(400); await advance(50);
+      renderer.act(() => bubble(1).props.onPress());
+      for (let i = 0; i < 8; i++) {
+        await advance(15000);
+        expect(bubble(1).props.accessibilityState.expanded).toBe(true);
+        expect(bubble(60)).toBeTruthy();
+        expect(tree.root.findAllByProps({ title: 'Đang tải hội thoại' })).toHaveLength(0);
+      }
+      expect(chatApi.messages).toHaveBeenCalledTimes(18);
+      expect(chatApi.conversation).toHaveBeenCalledTimes(9);
+      expect(chatApi.receipt).not.toHaveBeenCalled();
+    } finally {
+      renderer.act(() => trees.pop()?.unmount());
+      clients.pop()?.clear();
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([false, true])('gates history by receipt row and paces a full page (%s)', async receiptAllowed => {
+    (chatApi.conversation as jest.Mock).mockResolvedValue({ ...conversation, sendAllowed: false });
+    const items = Array.from({length: 30}, (_, i) => ({ id: String(i), senderId: 'trainer-1', body: 'Tin',
+      status: 'SENT', receiptAllowed, sentAt: '2026-10-17T08:00:00Z' }));
+    (chatApi.messages as jest.Mock).mockResolvedValue({ items, page: 0, hasMore: true });
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-0' }).props.onPress());
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' }).length > 0).toBe(receiptAllowed);
+    expect(chatApi.receipt).toHaveBeenCalledTimes(receiptAllowed ? 1 : 0);
   });
 
   it('shows an unavailable linked resource without a navigation action', async () => {
@@ -236,6 +312,72 @@ describe('B08 chat screens', () => {
     expect(tree.root.findByProps({ testID: 'chat-album-button' })).toBeTruthy();
     expect(tree.root.findByProps({ testID: 'chat-plus-button' })).toBeTruthy();
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Ghi tin nhắn âm thanh' })).toHaveLength(0);
+  });
+  it('keeps the share sheet and draft through successful refetch and a transient background failure, then conceals on revoked access', async () => {
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:[{id:'selected',senderId:'student-1',body:'Tin chọn',status:'SENT',sentAt:'2026-12-10T08:52:00Z'}],page:0,size:30,hasMore:false});
+    const tree = render(<ConversationScreen conversationId="conversation-1" />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({testID:'message-bubble-selected'}).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-draft' }).props.onChangeText('Bản nháp đang giữ'));
+    renderer.act(() => tree.root.findByProps({ testID: 'chat-plus-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'plus-tile-plan' }).props.onPress());
+    const sheetOpen = () => tree.root.findAllByProps({ title: 'Chia sẻ lịch' }).length > 0;
+    expect(sheetOpen()).toBe(true);
+    const client = clients.at(-1)!;
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    expect(tree.root.findByProps({testID:'message-time-selected'}).props.children).toBe('15:52');
+    (chatApi.conversation as jest.Mock).mockRejectedValueOnce(new ApiError(503, 'temporary outage'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(true);
+    expect(tree.root.findAllByProps({title:'Không thể mở hội thoại'})).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).toContain('Chưa cập nhật được hội thoại');
+    expect(tree.root.findByProps({ testID: 'chat-draft' }).props.value).toBe('Bản nháp đang giữ');
+    (chatApi.conversation as jest.Mock).mockRejectedValue(new ApiError(403, 'revoked'));
+    await renderer.act(async () => { await client.invalidateQueries({ queryKey: ['chat', 'student-1', 'STUDENT', 'detail'] }); });
+    await settle();
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it.each([undefined, 'HLV Demo'])('loads older coaching history from scroll without a load button (coach=%s)', async coachName => {
+    (chatApi.messages as jest.Mock).mockImplementation((_id, page) => Promise.resolve({items:page===0?[{id:'visible-message',senderId:'student-1',body:'Tin đang đọc',status:'SENT',sentAt:'2026-12-10T06:00:00Z'}]:[],page,size:30,hasMore:page===0,nextCursor:page===0?'older':null}));
+    const tree=render(<ConversationScreen conversationId="conversation-1" coachName={coachName} />);
+    await settle();
+    expect(tree.root.findAllByProps({label:'Tải tin cũ'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'chat-older-status'}).length).toBeGreaterThan(0);
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Giữ bản nháp'));
+    const scroll=tree.root.findByProps({testID:coachName?'coach-chat-messages':'chat-conversation'});
+    expect(tree.root.findAllByProps({testID:'message-bubble-visible-message'}).length).toBeGreaterThan(0);
+    const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+    renderer.act(()=>{scroll.props.onScrollBeginDrag();scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));scroll.props.onScroll(event(80));});
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,300));});
+    expect((chatApi.messages as jest.Mock).mock.calls.filter(call=>call[1]===1)).toHaveLength(1);
+    expect((chatApi.messages as jest.Mock).mock.calls.find(call=>call[1]===1)?.[2]).toBe('older');
+    expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ bản nháp');
+
+  });
+
+  it.each([false,true])('resumes an older-page read cancelled by incoming-message invalidation without losing draft or sheet (refetch failure=%s)',async failRefresh=>{
+    let oldReply!: (value:any)=>void; let olderRequests=0, latestReads=0;
+    const currentMessage={id:'current',senderId:'student-1',body:'Đang đọc',status:'SENT',sentAt:'2026-12-10T06:00:00Z'};
+    (chatApi.messages as jest.Mock).mockImplementation((_id,page)=>page===0?failRefresh&&++latestReads===2?Promise.reject(new ApiError(503,'refetch unavailable')):Promise.resolve({items:[currentMessage],page:0,size:30,hasMore:true,nextCursor:'older'}):++olderRequests===1?new Promise(resolve=>{oldReply=resolve;}):Promise.resolve({items:[],page:1,size:30,hasMore:false}));
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);await settle();
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Giữ draft khi tin mới đến'));
+    renderer.act(()=>tree.root.findByProps({testID:'chat-plus-button'}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({testID:'plus-tile-plan'}).props.onPress());
+    const scroll=tree.root.findByProps({testID:'chat-conversation'});
+    const event=(y:number)=>({nativeEvent:{contentOffset:{x:0,y},contentSize:{width:390,height:1400},layoutMeasurement:{width:390,height:600}}});
+    renderer.act(()=>{scroll.props.onScrollBeginDrag();scroll.props.onScroll(event(500));scroll.props.onScroll(event(120));});await settle();
+    expect(olderRequests).toBe(1);
+    try {
+      await renderer.act(async()=>{await clients.at(-1)!.invalidateQueries({queryKey:['chat','student-1','STUDENT','messages','conversation-1']});});
+      await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,40));});
+      expect(olderRequests).toBe(2);
+      expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Giữ draft khi tin mới đến');
+      expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+    } finally {oldReply({items:[],page:1,size:30,hasMore:false});await settle();}
   });
 
 });

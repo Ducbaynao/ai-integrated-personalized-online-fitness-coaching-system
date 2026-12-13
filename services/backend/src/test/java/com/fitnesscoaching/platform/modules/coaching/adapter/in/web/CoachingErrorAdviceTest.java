@@ -53,6 +53,7 @@ class CoachingErrorAdviceTest {
     @MockitoBean CoachingMobileReadUseCase mobileRead;
     @MockitoBean CoachingSharingUseCase sharing;
     @MockitoBean UserDirectoryQuery users;
+    @MockitoBean com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery chatIdentities;
     @MockitoBean org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
 
     @Test

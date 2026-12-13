@@ -1,5 +1,5 @@
 import { getAuthSessionBinding, request } from './apiClient';
-export interface SocialPerson { id: string; displayName: string }
+export interface SocialPerson { id: string; displayName: string; canCoach?: boolean }
 export interface SocialConnection { id: string; person: SocialPerson; status: string; incoming: boolean; blockedByMe: boolean; version: number }
 export interface SocialThread { id: string; kind: 'DIRECT' | 'GROUP'; title: string; members: SocialPerson[]; sendAllowed: boolean; updatedAt: string; lastMessage: string | null; unread: number }
 export interface SocialMessage { contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean; id: string; senderId: string | null; senderName: string; body: string; sentAt: string; readCount: number; recipientCount: number }

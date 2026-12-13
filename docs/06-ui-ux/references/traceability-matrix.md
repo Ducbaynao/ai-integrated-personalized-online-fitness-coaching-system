@@ -1,5 +1,7 @@
 # UX Requirement Traceability Matrix
 
+Chat owner12/12/2026 (B08/ST-19/SOCIAL/coaching): header/avatar/bubble/composer chung, backend eligibility ring, newest-first entry/automatic older pagination, tap time/group separators, legacy+dated immutable share và transient-read retention. Source/component và disposable PostgreSQL/HTTP evidence: [handoff](../../07-development/gymstar-main-chat-qa-20261212.md). New-build Browser360/390/430 và Expo Go **NOT RUN**, reload finding **OPEN**; không suy authority từ channel/viền hoặc nâng CI thành toàn app PASS.
+
 > Nguồn visual hiện hành: [GymStar canonical](gymstar-prototype-reference.md), cập nhật03/12/2026. Các hàng B/Wave/V310 bên dưới là trace theo checkpoint/source được nêu; “no social backend”, “combined unsupported” hoặc NOT RUN không được áp cho mọi checkout hiện tại. Đọc yêu cầu, implementation và verification thành ba cột riêng; không nâng trạng thái nhờ prose.
 
 | Nghiệp vụ | Bề mặt UI bắt buộc | Actor | Tài liệu chi tiết |

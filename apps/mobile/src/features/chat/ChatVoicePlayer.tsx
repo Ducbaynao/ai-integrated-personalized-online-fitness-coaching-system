@@ -1,5 +1,6 @@
+import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
@@ -14,6 +15,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 
 export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurationMs }: { target: Target; id: string; mine?: boolean; draftUri?: string; draftDurationMs?: number }) {
   const { channel, thread, live } = target;
+  const selected = React.useContext(MessageSelectionContext);
   const [state, setState] = useState(initial), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const player = useRef<VoicePlayback | null>(null), resource = useRef(''), request = useRef<AbortController | null>(null);
   const generation = useRef(0), active = useRef(false), pending = useRef(false), unclaim = useRef<(() => void) | null>(null);
@@ -63,8 +65,8 @@ export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurat
     finally { if (allowed()) { pending.current = false; setLoading(false); request.current = null; } }
   };
   const ink = mine ? colors.neutral[0] : colors.brand[700];
-  return <Pressable accessibilityRole="button" accessibilityLabel={error ? 'Thử phát lại bản ghi' : state.playing ? 'Tạm dừng bản ghi' : draftUri ? 'Nghe bản nháp' : 'Phát tin nhắn thoại'}
-    accessibilityState={{ busy: loading }} onPress={() => void toggle()} style={[s.pill, mine && s.mine]}>
+  return <MessageContentAction accessibilityRole="button" accessibilityLabel={error ? 'Thử phát lại bản ghi' : state.playing ? 'Tạm dừng bản ghi' : draftUri ? 'Nghe bản nháp' : 'Phát tin nhắn thoại'}
+    accessibilityState={{ busy: loading }} onPress={() => void toggle()} style={[s.pill, mine && s.mine, selected && { backgroundColor: mine ? colors.brand[700] : colors.brand[100] }]}>
     {loading ? <ActivityIndicator color={ink} /> : <AppIcon name={state.playing ? 'pause' : 'play'} color={ink} size={22} />}
     <View style={s.content}>
       <Text style={[s.time, { color: ink }]}>{draftUri ? 'Bản nháp · ' : ''}{clock(state.position)} / {state.duration || draftDurationMs ? clock(state.duration || (draftDurationMs || 0) / 1000) : '—:—'}</Text>
@@ -75,7 +77,7 @@ export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurat
       </View>
       {error ? <Text accessibilityRole="alert" style={[s.error, { color: ink }]}>{error}</Text> : null}
     </View>
-  </Pressable>;
+  </MessageContentAction>;
 }
 const s = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, width: 224, maxWidth: '100%', padding: 12, borderRadius: 26, backgroundColor: colors.brand[50] },

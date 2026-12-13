@@ -17,7 +17,7 @@ export type DataScope =
   | 'AI_RECOMMENDATIONS';
 
 export interface Page<T> { items: T[]; page: number; size: number }
-export interface ParticipantSummary { userId: string; displayName: string }
+export interface ParticipantSummary { userId: string; displayName: string; canCoach?: boolean }
 export interface TrainerDirectoryItem { trainerId: string; displayName: string }
 export interface StudentLookup { studentId: string; displayName: string }
 

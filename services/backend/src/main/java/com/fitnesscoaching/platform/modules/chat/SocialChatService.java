@@ -26,7 +26,7 @@ public class SocialChatService {
  public record LeaveResult(boolean left) {}
  public record MessagePage(List<Message> items, int page, boolean hasMore, String nextCursor) {}
  public record Message(UUID id,UUID senderId,String senderName,String body,String sentAt,int readCount,int recipientCount,String contentKind,boolean revoked) {}
- public record Member(UUID id,String displayName) {}
+ public record Member(UUID id,String displayName,boolean canCoach) {}
  public record Thread(UUID id,String kind,String title,List<Member> members,boolean sendAllowed,String updatedAt,String lastMessage,int unread) {}
  public record Page<T>(List<T> items,int page,boolean hasMore,String nextCursor) {
   public Page(List<T> items,int page,boolean hasMore){this(items,page,hasMore,null);}
@@ -44,7 +44,13 @@ public class SocialChatService {
  private UUID connectionId(UUID a,UUID b){var p=pair(a,b);var ids=db.query("SELECT id FROM fitness.social_connections WHERE user_low=? AND user_high=?",(r,n)->r.getObject(1,UUID.class),p.get(0),p.get(1));return ids.isEmpty()?null:ids.getFirst();}
  private Map<String,Object> connectionRow(UUID id){var rows=db.queryForList("SELECT * FROM fitness.social_connections WHERE id=?",id);if(rows.isEmpty())throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);return rows.getFirst();}
  private Connection connection(UUID actor,UUID id){var r=connectionRow(id);UUID low=(UUID)r.get("user_low"),high=(UUID)r.get("user_high");if(!actor.equals(low)&&!actor.equals(high))throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);return new Connection(id,identities.person(actor.equals(low)?high:low),(String)r.get("status"),!actor.equals(r.get("requested_by")),actor.equals(r.get("blocked_by")),((Number)r.get("version")).longValue());}
- @Transactional public List<Connection> connections(UUID actor){requireActive(actor);return db.query("SELECT id FROM fitness.social_connections WHERE (user_low=? OR user_high=?) AND status IN ('PENDING','ACCEPTED','BLOCKED') ORDER BY updated_at DESC,id LIMIT 200",(r,n)->r.getObject(1,UUID.class),actor,actor).stream().map(id->connection(actor,id)).toList();}
+ @Transactional public List<Connection> connections(UUID actor){
+  requireActive(actor);
+  var rows=db.queryForList("SELECT * FROM fitness.social_connections WHERE (user_low=? OR user_high=?) AND status IN ('PENDING','ACCEPTED','BLOCKED') ORDER BY updated_at DESC,id LIMIT 200",actor,actor);
+  var peerIds=rows.stream().map(r->(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low")).toList();
+  var people=identities.persons(peerIds);
+  return rows.stream().map(r->{UUID peer=(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low");return new Connection((UUID)r.get("id"),people.get(peer),(String)r.get("status"),!actor.equals(r.get("requested_by")),actor.equals(r.get("blocked_by")),((Number)r.get("version")).longValue());}).toList();
+ }
  @Transactional(readOnly=true) public List<SocialIdentityQuery.Person> search(UUID actor,String query){requireActive(actor);return identities.search(query).stream().filter(p->!p.id().equals(actor)).filter(p->{UUID id=connectionId(actor,p.id());return id==null||db.queryForObject("SELECT status<>'BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,id);}).toList();}
  @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
   UUID id=connectionId(actor,c.userId());if(id==null){id=UUID.randomUUID();db.update("INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status) VALUES (?,?,?,?,'PENDING')",id,p.get(0),p.get(1),actor);}else{var row=connectionRow(id);String status=(String)row.get("status");if(status.equals("BLOCKED"))throw new Failure("SOCIAL_CONNECTION_UNAVAILABLE",403);if(status.equals("ACCEPTED")||status.equals("PENDING"))return connection(actor,id);db.update("UPDATE fitness.social_connections SET status='PENDING',requested_by=?,version=version+1,updated_at=clock_timestamp() WHERE id=?",actor,id);}
@@ -69,7 +75,7 @@ public class SocialChatService {
  @Transactional public Thread group(UUID actor,Group c){if(c==null||c.title()==null||c.title().isBlank()||c.title().trim().length()>100||c.memberIds()==null||c.memberIds().size()<2||c.memberIds().size()>19||c.memberIds().contains(actor)||c.memberIds().stream().anyMatch(Objects::isNull)||c.memberIds().stream().distinct().count()!=c.memberIds().size())throw new Failure("SOCIAL_GROUP_INVALID",400);var all=new ArrayList<>(c.memberIds());all.add(actor);lockUsers(all);return command(actor,c.commandKey(),List.of("GROUP",c.title().trim(),c.memberIds().stream().map(UUID::toString).sorted().toList()),Thread.class,()->{for(UUID member:c.memberIds())friends(actor,member);UUID id=UUID.randomUUID();db.update("INSERT INTO fitness.conversations(id,conversation_type,title,created_by) VALUES (?,'GROUP',?,?)",id,c.title().trim(),actor);db.update("INSERT INTO fitness.social_chat_threads(conversation_id,kind,owner_id) VALUES (?,'GROUP',?)",id,actor);for(UUID member:all)db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",id,member);changed(Set.copyOf(all),actor,"SOCIAL_GROUP_CREATED",id);return thread(actor,id);});}
  private List<UUID> memberIds(UUID id){return db.query("SELECT m.user_id FROM fitness.conversation_members m JOIN fitness.social_chat_threads t ON t.conversation_id=m.conversation_id WHERE m.conversation_id=? AND m.left_at IS NULL ORDER BY m.user_id",(r,n)->r.getObject(1,UUID.class),id);}
  private void member(UUID actor,UUID id){requireActive(actor);if(!memberIds(id).contains(actor))throw new Failure("SOCIAL_THREAD_NOT_FOUND",404);}
- @Transactional public Thread thread(UUID actor,UUID id){member(actor,id);var r=db.queryForMap("SELECT c.title,c.updated_at,t.kind,t.pair_id FROM fitness.conversations c JOIN fitness.social_chat_threads t ON t.conversation_id=c.id WHERE c.id=?",id);var ids=memberIds(id);boolean send=ids.stream().allMatch(this::active);if("DIRECT".equals(r.get("kind")))send=send&&"ACCEPTED".equals(connectionRow((UUID)r.get("pair_id")).get("status"));String title=(String)r.get("title");if("DIRECT".equals(r.get("kind")))title=identities.person(ids.stream().filter(x->!x.equals(actor)).findFirst().orElse(actor)).displayName();var last=db.query("SELECT body FROM fitness.messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY sent_at DESC,id DESC LIMIT 1",(rs,n)->rs.getString(1),id);Integer unread=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts rr JOIN fitness.messages m ON m.id=rr.message_id WHERE m.conversation_id=? AND rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL",Integer.class,id,actor);return new Thread(id,(String)r.get("kind"),title,ids.stream().map(x->new Member(x,identities.person(x).displayName())).toList(),send,((java.sql.Timestamp)r.get("updated_at")).toInstant().toString(),last.isEmpty()?null:last.getFirst(),unread==null?0:unread);}
+ @Transactional public Thread thread(UUID actor,UUID id){member(actor,id);var r=db.queryForMap("SELECT c.title,c.updated_at,t.kind,t.pair_id FROM fitness.conversations c JOIN fitness.social_chat_threads t ON t.conversation_id=c.id WHERE c.id=?",id);var ids=memberIds(id);var people=identities.persons(ids);boolean send=ids.stream().allMatch(this::active);if("DIRECT".equals(r.get("kind")))send=send&&"ACCEPTED".equals(connectionRow((UUID)r.get("pair_id")).get("status"));String title=(String)r.get("title");if("DIRECT".equals(r.get("kind")))title=people.get(ids.stream().filter(x->!x.equals(actor)).findFirst().orElse(actor)).displayName();var last=db.query("SELECT body FROM fitness.messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY sent_at DESC,id DESC LIMIT 1",(rs,n)->rs.getString(1),id);Integer unread=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts rr JOIN fitness.messages m ON m.id=rr.message_id WHERE m.conversation_id=? AND rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL",Integer.class,id,actor);return new Thread(id,(String)r.get("kind"),title,ids.stream().map(x->new Member(x,people.get(x).displayName(),people.get(x).canCoach())).toList(),send,((java.sql.Timestamp)r.get("updated_at")).toInstant().toString(),last.isEmpty()?null:last.getFirst(),unread==null?0:unread);}
  @Transactional(readOnly=true) public Page<Thread> threads(UUID actor,int page){return threads(actor,page,null);}
 
  @Transactional(readOnly=true) public Page<Thread> threads(UUID actor,int page,String cursor){
@@ -85,77 +91,55 @@ public class SocialChatService {
    }catch(RuntimeException invalid){throw new Failure("SOCIAL_CURSOR_INVALID",400);}
   }
 
-  record ThreadRow(UUID id,String title,Instant updatedAt,String kind,UUID pairId,String connectionStatus) {}
+  record ThreadRow(UUID id,String title,Instant updatedAt,String kind,String connectionStatus,
+                   List<UUID> members,String lastBody,int unread) {}
+  // Bound the page before collecting members or reading messages. Independent
+  // projections keep the unread count independent of group size.
+  String pageClause=cursorTime==null
+    ? " ORDER BY c.updated_at DESC,c.id DESC LIMIT 21 OFFSET ?"
+    : " AND (c.updated_at,c.id)<(?,?) ORDER BY c.updated_at DESC,c.id DESC LIMIT 21";
   String sql="""
-    SELECT c.id,c.title,c.updated_at,t.kind,t.pair_id,sc.status AS connection_status
-    FROM fitness.conversation_members m
-    JOIN fitness.conversations c ON c.id=m.conversation_id
-    JOIN fitness.social_chat_threads t ON t.conversation_id=c.id
-    LEFT JOIN fitness.social_connections sc ON sc.id=t.pair_id
-    WHERE m.user_id=? AND m.left_at IS NULL
+    WITH page AS MATERIALIZED (
+      SELECT c.id,c.title,c.updated_at,t.kind,sc.status AS connection_status
+      FROM fitness.conversation_members m
+      JOIN fitness.conversations c ON c.id=m.conversation_id
+      JOIN fitness.social_chat_threads t ON t.conversation_id=c.id
+      LEFT JOIN fitness.social_connections sc ON sc.id=t.pair_id
+      WHERE m.user_id=? AND m.left_at IS NULL
+    """ + pageClause + """
+    )
+    SELECT p.*,
+      ARRAY(SELECT cm.user_id FROM fitness.conversation_members cm
+            WHERE cm.conversation_id=p.id AND cm.left_at IS NULL ORDER BY cm.user_id) AS members,
+      (SELECT m.body FROM fitness.messages m
+       WHERE m.conversation_id=p.id AND m.deleted_at IS NULL ORDER BY m.sent_at DESC,m.id DESC LIMIT 1) AS last_body,
+      coalesce(u.unread,0) AS unread
+    FROM page p
+    LEFT JOIN (
+      SELECT m.conversation_id,count(*)::int AS unread
+      FROM fitness.message_read_receipts rr
+      JOIN fitness.messages m ON m.id=rr.message_id
+      JOIN page eligible ON eligible.id=m.conversation_id
+      WHERE rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL
+      GROUP BY m.conversation_id
+    ) u ON u.conversation_id=p.id
+    ORDER BY p.updated_at DESC,p.id DESC
     """;
-  List<ThreadRow> rows=cursorTime!=null
-    ? db.query(sql+" AND (c.updated_at,c.id)<(?,?) ORDER BY c.updated_at DESC,c.id DESC LIMIT 21",
-        (r,n)->new ThreadRow(r.getObject("id",UUID.class),r.getString("title"),r.getTimestamp("updated_at").toInstant(),
-            r.getString("kind"),r.getObject("pair_id",UUID.class),r.getString("connection_status")),
-        actor,java.sql.Timestamp.from(cursorTime),cursorId)
-    : db.query(sql+" ORDER BY c.updated_at DESC,c.id DESC LIMIT 21 OFFSET ?",
-        (r,n)->new ThreadRow(r.getObject("id",UUID.class),r.getString("title"),r.getTimestamp("updated_at").toInstant(),
-            r.getString("kind"),r.getObject("pair_id",UUID.class),r.getString("connection_status")),
-        actor,page*20);
-
+  Object[] args=cursorTime==null ? new Object[]{actor,page*20,actor}
+    : new Object[]{actor,java.sql.Timestamp.from(cursorTime),cursorId,actor};
+  List<ThreadRow> rows=db.query(sql,(r,n)->new ThreadRow(r.getObject("id",UUID.class),
+    r.getString("title"),r.getTimestamp("updated_at").toInstant(),r.getString("kind"),
+    r.getString("connection_status"),List.of((UUID[])r.getArray("members").getArray()),
+    r.getString("last_body"),r.getInt("unread")),args);
   boolean more=rows.size()>20;
   List<ThreadRow> taken=more?rows.subList(0,20):rows;
   if(taken.isEmpty())return new Page<>(List.of(),page,false,null);
-
-  UUID[] threadIds=taken.stream().map(ThreadRow::id).toArray(UUID[]::new);
-  Map<UUID,List<UUID>> membersByThread=new LinkedHashMap<>();
-  Set<UUID> allMemberIds=new LinkedHashSet<>();
-  db.query("""
-    SELECT conversation_id,user_id
-    FROM fitness.conversation_members
-    WHERE conversation_id = ANY(?) AND left_at IS NULL
-    ORDER BY conversation_id,user_id
-    """,rs->{
-     UUID cid=rs.getObject("conversation_id",UUID.class);
-     UUID uid=rs.getObject("user_id",UUID.class);
-     membersByThread.computeIfAbsent(cid,k->new ArrayList<>()).add(uid);
-     allMemberIds.add(uid);
-    },(Object)threadIds);
-
+  List<UUID> allMemberIds=taken.stream().flatMap(row->row.members().stream()).distinct().toList();
   Set<UUID> activeMembers=accounts.activeUserIdsWithoutErasure(allMemberIds);
   Map<UUID,SocialIdentityQuery.Person> persons=identities.persons(allMemberIds);
-
-  Map<UUID,String> lastMessageByThread=new HashMap<>();
-  db.query("""
-    SELECT t.cid AS conversation_id,lm.body
-    FROM unnest(?::uuid[]) AS t(cid)
-    LEFT JOIN LATERAL (
-      SELECT m.body
-      FROM fitness.messages m
-      WHERE m.conversation_id=t.cid AND m.deleted_at IS NULL
-      ORDER BY m.sent_at DESC,m.id DESC
-      LIMIT 1
-    ) lm ON true
-    """,rs->{
-     String body=rs.getString("body");
-     if(body!=null)lastMessageByThread.put(rs.getObject("conversation_id",UUID.class),body);
-    },(Object)threadIds);
-
-  Map<UUID,Integer> unreadByThread=new HashMap<>();
-  db.query("""
-    SELECT m.conversation_id,count(*)::int AS unread
-    FROM fitness.message_read_receipts rr
-    JOIN fitness.messages m ON m.id=rr.message_id
-    WHERE rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL
-      AND m.conversation_id = ANY(?)
-    GROUP BY m.conversation_id
-    """,rs->{unreadByThread.put(rs.getObject("conversation_id",UUID.class),rs.getInt("unread"));},
-    actor,(Object)threadIds);
-
   List<Thread> result=new ArrayList<>(taken.size());
   for(ThreadRow r:taken){
-   List<UUID> ids=membersByThread.getOrDefault(r.id(),List.of());
+   List<UUID> ids=r.members();
    boolean send=ids.stream().allMatch(activeMembers::contains);
    if("DIRECT".equals(r.kind()))send=send&&"ACCEPTED".equals(r.connectionStatus());
    String title=r.title();
@@ -166,10 +150,10 @@ public class SocialChatService {
    }
    List<Member> members=ids.stream().map(uid->{
     var p=persons.get(uid);
-    return new Member(uid,p!=null?p.displayName():"Người dùng");
+    return new Member(uid,p!=null?p.displayName():"Người dùng",p!=null&&p.canCoach());
    }).toList();
    result.add(new Thread(r.id(),r.kind(),title,members,send,r.updatedAt().toString(),
-     lastMessageByThread.get(r.id()),unreadByThread.getOrDefault(r.id(),0)));
+     r.lastBody(),r.unread()));
   }
   String next=more&&!result.isEmpty()?result.getLast().updatedAt()+"|"+result.getLast().id():null;
   return new Page<>(List.copyOf(result),page,more,next);
@@ -214,7 +198,7 @@ public class SocialChatService {
         new int[]{rs.getInt("read_cnt"), rs.getInt("total_cnt")}); }, (Object) msgIds);
 
   Set<UUID> senderIds = taken.stream().map(RawMsg::senderId).filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
-  Map<UUID,SocialIdentityQuery.Person> senders = identities.persons(senderIds);
+  Map<UUID,String> senders = identities.displayNames(senderIds);
 
   List<Message> items = new ArrayList<>(taken.size());
   for (RawMsg m : taken) {
@@ -222,7 +206,7 @@ public class SocialChatService {
    int read = counts != null ? counts[0] : 0;
    int total = counts != null ? counts[1] : 0;
    String senderName = m.senderId() == null ? "Tài khoản đã xóa"
-     : Optional.ofNullable(senders.get(m.senderId())).map(SocialIdentityQuery.Person::displayName).orElse("Người dùng");
+     : senders.getOrDefault(m.senderId(),"Người dùng");
    items.add(new Message(m.id(), m.senderId(), senderName, m.body(), m.sentAt().toString(),
      read, total, m.contentKind(), m.revoked()));
   }
