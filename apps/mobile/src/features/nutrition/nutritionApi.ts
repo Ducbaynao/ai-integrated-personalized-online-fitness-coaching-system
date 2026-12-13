@@ -7,6 +7,7 @@ export type PrivateFood = {
 };
 export type NutritionItem = {
   id: string; mealId: string; kind: 'LEGACY' | 'PRIVATE_SERVING' | 'DESCRIPTION_ONLY' | 'CATALOG_QUANTIFIED'; name: string;
+  gramWeight?: number | null;
   privateFoodId: string | null; servings: number | null; servingLabel: string | null;
   consumedAt: string; version: number; removed: boolean; nutrients: Nutrient[];
   catalogRevisionId: string | null; catalogPortionId: string | null;

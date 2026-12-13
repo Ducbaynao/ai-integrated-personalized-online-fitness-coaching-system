@@ -29,6 +29,16 @@ export function invalidatePlanner(client: ReturnType<typeof useQueryClient>) {
   ].map(queryKey => client.invalidateQueries({ queryKey })));
 }
 
+export function minimumAge(path: string, key: readonly unknown[]) {
+  const root = String(key[0]);
+  if ((root === 'planner-proposals' && path === '/personalize') ||
+      (root === 'appointments' && (path === '/' || path.includes('appointments'))) ||
+      (root.startsWith('workout-schedule-') && path.includes('proposals')) ||
+      (root === 'workout-recurrence' && path.includes('series')) ||
+      (root === 'planned-workouts' && path.includes('schedule'))) return 2000;
+  return 14000;
+}
+
 // One clock per authenticated stack, including Back to an already mounted list.
 export function useCoachingRefresh(path: string, actor?: string) {
   const client = useQueryClient();
@@ -38,13 +48,13 @@ export function useCoachingRefresh(path: string, actor?: string) {
       if (AppState.currentState === 'background' || (typeof document !== 'undefined' && document.hidden)) return;
       void client.refetchQueries({type: 'active', predicate: query =>
         query.state.fetchStatus === 'idle' && canRefresh(query.state.status, query.state.error) &&
-        (!tick || Date.now() - Math.max(query.state.dataUpdatedAt, query.state.errorUpdatedAt) > 10000) &&
+        (!tick || Date.now() - Math.max(query.state.dataUpdatedAt, query.state.errorUpdatedAt) >= minimumAge(path, query.queryKey)) &&
         refreshOnRoute(path, query.queryKey)}, {cancelRefetch: false});
     };
     const focus = () => refresh();
     focus();
     if (typeof window !== 'undefined') window.addEventListener?.('online', focus);
-    const timer = setInterval(() => refresh(true), 15000);
+    const timer = setInterval(() => refresh(true), 4000);
     const subscription = AppState.addEventListener('change', state => { if (state === 'active') refresh(); });
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', focus);
     return () => {

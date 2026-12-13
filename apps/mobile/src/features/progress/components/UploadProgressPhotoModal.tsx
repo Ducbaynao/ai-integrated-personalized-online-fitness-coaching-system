@@ -245,6 +245,7 @@ export function UploadProgressPhotoModal({
 
           <View style={styles.buttonRow}>
             <Pressable
+              accessibilityRole="button"
               testID="btn-cancel-upload"
               onPress={onClose}
               disabled={isSubmitting || isPicking || isSending}
@@ -253,6 +254,7 @@ export function UploadProgressPhotoModal({
             </Pressable>
 
             <Pressable
+              accessibilityRole="button"
               testID="btn-submit-upload"
               onPress={handleSubmit}
               disabled={isSubmitting || isPicking || isSending}

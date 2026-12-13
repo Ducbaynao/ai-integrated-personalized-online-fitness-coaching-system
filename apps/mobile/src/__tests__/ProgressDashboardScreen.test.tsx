@@ -13,6 +13,7 @@ jest.mock('@/features/auth/AuthContext', () => ({
 }));
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: {
     push: jest.fn(),
   },
@@ -358,7 +359,7 @@ describe('ProgressDashboardScreen', () => {
       const visceral = textIn(tree.root.findByProps({ testID: 'delta-row-VISCERAL_FAT' }));
       const heart = textIn(tree.root.findByProps({ testID: 'delta-row-RESTING_HEART_RATE' }));
       const custom = textIn(tree.root.findByProps({ testID: 'delta-row-CUSTOM_STEPS' }));
-      expect(bmi).toContain('Hiện tại: 24.5');
+      expect(bmi).toContain('Hiện tại: 24,5');
       expect(bmi).not.toMatch(/điểm|score|SCORE/);
       expect(visceral).toContain('Hiện tại: 9 điểm');
       expect(visceral).toContain('-1 điểm');

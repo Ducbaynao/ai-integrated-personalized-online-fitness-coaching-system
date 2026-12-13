@@ -10522,6 +10522,7 @@ components:
         privateFoodId: { type: [string, 'null'], format: uuid }
         servings: { type: [number, 'null'] }
         servingLabel: { type: [string, 'null'] }
+        gramWeight: { type: [number, 'null'], description: Recorded mass in grams when available }
         consumedAt: { type: string, format: date-time }
         version: { type: integer, format: int64 }
         removed: { type: boolean }

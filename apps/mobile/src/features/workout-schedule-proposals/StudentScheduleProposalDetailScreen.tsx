@@ -117,7 +117,6 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
         {proposal.status === 'WITHDRAWN' && proposal.withdrawnAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Đã rút lúc: {formatProposalInstant(proposal.withdrawnAt, user?.timezone || 'UTC')}</Text> : null}
       </WorkoutCard>
       {proposal.status === 'PENDING' ? <WorkoutCard>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Bạn chỉ có thể chấp nhận hoặc từ chối toàn bộ đề xuất. Lịch tập chỉ được tạo sau khi máy chủ xác nhận thành công.</Text>
         <View style={styles.row}>
           <WorkoutButton testID="proposal-accept" label="Chấp nhận đề xuất" disabled={mutation.isPending || query.isFetching || refreshingConflict} onPress={() => openConfirmation('ACCEPT')} />
           <WorkoutButton testID="proposal-reject" label="Từ chối đề xuất" secondary disabled={mutation.isPending || query.isFetching || refreshingConflict} onPress={() => openConfirmation('REJECT')} />
@@ -126,7 +125,7 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
       {confirmation && proposal.status === 'PENDING' ? <WorkoutCard testID="proposal-confirmation">
         <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>{confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận toàn bộ lịch?' : 'Xác nhận từ chối toàn bộ đề xuất?'}</Text>
         {confirmation === 'ACCEPT' ? <>
-          <Text style={[styles.body, { color: theme.textPrimary }]}>Khung giờ huấn luyện viên đã chọn cho đề xuất: {formatTimezoneDisplay(proposal.timezone)}. Đây không phải khung giờ mặc định tự áp từ hồ sơ của bạn.</Text>
+          <Text style={[styles.body, { color: theme.textPrimary }]}>Múi giờ: {formatTimezoneDisplay(proposal.timezone)}</Text>
           {proposal.items.map((item) => <Text key={item.clientItemId} style={[styles.body, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`}: {sessionTime(item.localStart.slice(0, 16) + item.startUtcOffset, item.localEnd.slice(0, 16) + item.endUtcOffset)}{item.appointmentId ? ' · Yêu cầu lịch hẹn đã chọn còn được xác nhận' : ''}</Text>)}
         </> : null}
         <Text style={[styles.body, { color: theme.textSecondary }]}>{confirmation === 'ACCEPT'

@@ -39,6 +39,7 @@ function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
   const relationship = relationshipQuery.data?.relationship ?? null;
   const studentId = relationship?.studentId ?? null;
 
+  const [expanded, setExpanded] = useState(false);
   const [goal, setGoal] = useState<FitnessGoal | null>(null);
   const [proposals, setProposals] = useState<GoalProposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -228,8 +229,8 @@ function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
                   )}
                   {goal.currentVersion.startDate && (
                     <Text style={[styles.detailText, { color: theme.textSecondary }]}>
-                      Bắt đầu: {goal.currentVersion.startDate}
-                      {goal.currentVersion.targetDate ? ` → Dự kiến kết thúc: ${goal.currentVersion.targetDate}` : ''}
+                      Bắt đầu: {goal.currentVersion.startDate.split('-').reverse().join('/')}
+                      {goal.currentVersion.targetDate ? ` → Dự kiến kết thúc: ${goal.currentVersion.targetDate.split('-').reverse().join('/')}` : ''}
                     </Text>
                   )}
 
@@ -273,6 +274,10 @@ function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
                 Lịch sử đề xuất điều chỉnh ({proposals.length})
               </Text>
 
+              {proposals.length > 2 && <Text accessibilityRole="button" accessibilityState={{ expanded }}
+                style={{ paddingVertical: 14, color: theme.textPrimary }} onPress={() => setExpanded(value => !value)}>
+                {expanded ? 'Thu gọn' : 'Xem tất cả'}
+              </Text>}
               {proposals.length === 0 ? (
                 <View
                   testID="empty-proposals-message"
@@ -282,7 +287,7 @@ function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
                   </Text>
                 </View>
               ) : (
-                proposals.map((prop) => (
+                (expanded ? proposals : proposals.slice(0, 2)).map((prop) => (
                   <View
                     key={prop.id}
                     testID={`proposal-card-${prop.id}`}

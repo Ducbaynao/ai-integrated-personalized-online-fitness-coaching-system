@@ -1,3 +1,4 @@
+import { foodQuantity } from '@/features/nutrition/foodQuantity';
 import React, { useContext } from 'react';
 import {
   ActivityIndicator,
@@ -126,11 +127,7 @@ export function DayDiaryModal({
             {day.items.map((item) => (
               <View key={item.id} style={styles.itemRow}>
                 <Text style={styles.itemName}>{item.name}</Text>
-                {item.servings !== null && item.servingLabel ? (
-                  <Text style={styles.itemMeta}>
-                    {item.servings} × {item.servingLabel}
-                  </Text>
-                ) : null}
+                <Text style={styles.itemMeta}>{foodQuantity(item)}</Text>
               </View>
             ))}
           </View>

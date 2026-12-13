@@ -1,3 +1,4 @@
+import { ProgressThumbnail } from './ProgressPreview';
 import { screenBack } from '@/features/shared/screenBack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -178,10 +179,10 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
     );
   };
 
-  const formatValue = (value?: number | null) => (value !== null && value !== undefined ? `${value}` : '—');
+  const formatValue = (value?: number | null) => value == null ? '—' : String(value).replace('.', ',');
   /** Missing stays "—" without a unit; a present value (including 0) gets its unit without a dangling space. */
   const formatWithUnit = (value: number | null | undefined, unitCode?: string | null, metricCode?: string | null) =>
-    value !== null && value !== undefined ? withUnit(value, unitCode, { metricCode }) : '—';
+    value !== null && value !== undefined ? withUnit(formatValue(value), unitCode, { metricCode }) : '—';
   const measurementNotice = summary
     ? sectionNotice('measurement', summary.measurement.availability, (summary.measurement.metricDeltas?.length ?? 0) > 0)
     : null;
@@ -322,7 +323,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                       <View style={styles.deltaRight}>
                         {delta.deltaValue !== null && delta.deltaValue !== undefined ? (
                           <Text style={[styles.deltaValueText, { color: themeColors.textPrimary }]}>
-                            {withUnit(delta.deltaValue > 0 ? `+${delta.deltaValue}` : `${delta.deltaValue}`, delta.unitCode, {
+                            {withUnit((delta.deltaValue > 0 ? '+' : '') + formatValue(delta.deltaValue), delta.unitCode, {
                               metricCode: delta.metricCode,
                             })}
                           </Text>
@@ -426,13 +427,14 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                     key={p.id}
                     testID={`photo-card-${p.id}`}
                     style={[styles.photoCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-                    <View style={styles.photoPlaceholder}>
+                    <ProgressThumbnail id={p.id} />
+                    <View>
                       <Text style={[styles.photoViewTypeText, { color: themeColors.textSecondary }]}>
                         {photoViewLabel(p.viewType)}
                       </Text>
                       {p.weightAtTime ? (
                         <Text style={[styles.photoWeightText, { color: themeColors.textPrimary }]}>
-                          {p.weightAtTime} {unitLabel(p.weightUnitCode) || 'kg'}
+                          {formatValue(p.weightAtTime)} {unitLabel(p.weightUnitCode) || 'kg'}
                         </Text>
                       ) : null}
                     </View>

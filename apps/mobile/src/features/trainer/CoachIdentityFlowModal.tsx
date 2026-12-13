@@ -176,8 +176,8 @@ export function CoachIdentityFlowModal({
       setStage('ID_FRONT');
       return;
     }
-    const res = await requestPermission();
-    if (res.granted) {
+    const res = await requestPermission().catch(() => null);
+    if (res?.granted) {
       setPermissionDeniedNotice(false);
       setCameraMountError(null);
       setStage('ID_FRONT');
@@ -187,8 +187,8 @@ export function CoachIdentityFlowModal({
   };
 
   const handleRequestPermissionInCamera = async () => {
-    const res = await requestPermission();
-    if (res.granted) {
+    const res = await requestPermission().catch(() => null);
+    if (res?.granted) {
       setPermissionDeniedNotice(false);
       setCameraMountError(null);
     } else {
@@ -409,10 +409,10 @@ export function CoachIdentityFlowModal({
         </View>
 
         {permissionDeniedNotice ? (
-          <View testID="coach-id-guide-perm-error" style={styles.inlineErrorCard}>
+          <View accessibilityRole="alert" testID="coach-id-guide-perm-error" style={styles.inlineErrorCard}>
             <Text style={styles.inlineErrorTitle}>Chưa có quyền truy cập camera</Text>
             <Text style={styles.inlineErrorText}>
-              Hãy cho phép ứng dụng sử dụng camera để chụp mặt trước căn cước, mặt sau căn cước và khuôn mặt.
+              Kiểm tra camera và cấp quyền trong cài đặt thiết bị hoặc trình duyệt, sau đó thử lại.
             </Text>
             {permission?.canAskAgain === false && Platform.OS !== 'web' ? (
               <Pressable

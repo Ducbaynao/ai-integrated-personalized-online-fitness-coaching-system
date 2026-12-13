@@ -1,3 +1,4 @@
+import { foodQuantity } from '@/features/nutrition/foodQuantity';
 import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -426,9 +427,9 @@ export function NutritionScreen() {
       {dayQuery.data.items.map((item) => <AppCard key={item.id}>
         <Text style={[styles.h2, { color: theme.textPrimary }]}>{item.name}</Text>
         {item.kind === 'CATALOG_QUANTIFIED' ? <Text style={[styles.body, { color: theme.textSecondary }]}>
-          Nguồn danh mục đã duyệt · {item.servings} {item.quantityBasis === 'GRAM' ? 'g' : item.quantityBasis === 'MILLILITRE' ? 'ml' : item.servingLabel ?? 'khẩu phần'} · bản sửa đổi đã chốt trong lịch sử
+          Từ danh mục thực phẩm
         </Text> : null}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.kind === 'DESCRIPTION_ONLY' ? 'Chưa định lượng' : `${item.servings ?? '?'} ${item.servingLabel ?? 'khẩu phần'}`}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{foodQuantity(item)}</Text>
         <AppButton label={`Sửa ${item.name}`} variant="secondary" onPress={() => runInScope(opScope, true, () => {
           setEditing(item); setConfirmRemove(false); setFoodId(item.privateFoodId ?? ''); setDescription(item.kind === 'DESCRIPTION_ONLY' ? item.name : '');
           setServings(item.servings === null ? '1' : String(item.servings));

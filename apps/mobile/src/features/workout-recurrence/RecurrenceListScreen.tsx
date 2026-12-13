@@ -15,7 +15,7 @@ import type { RecurrenceSeries, RecurrenceStatus } from '@/types/workoutRecurren
 import { recurrenceKeys, useStudentSeries, useTrainerSeries } from './workoutRecurrenceQueries';
 
 export const recurrenceStatus: Record<RecurrenceStatus, string> = {
-  PENDING: 'Chờ Học viên quyết định', ACTIVE: 'Đang tự lên lịch', PAUSED_SOURCE: 'Tạm dừng vì nguồn thay đổi',
+  PENDING: 'Chờ duyệt', ACTIVE: 'Đang tự lên lịch', PAUSED_SOURCE: 'Tạm dừng vì nguồn thay đổi',
   STOPPED: 'Đã dừng', REJECTED: 'Đã từ chối', WITHDRAWN: 'Đã rút',
 };
 
@@ -24,7 +24,7 @@ export function StudentRecurrenceListScreen() {
   const allowed = activeCapability === 'STUDENT' && !!user?.capabilities?.hasStudentProfile;
   const query = useStudentSeries(user?.id ?? '', allowed);
   const router = useRouter();
-  return <RecurrenceList allowed={allowed} title="Lịch tập lặp của tôi" items={query.data?.pages.flatMap(page => page.items) ?? []}
+  return <RecurrenceList allowed={allowed} title="Lịch tập định kỳ" items={query.data?.pages.flatMap(page => page.items) ?? []}
     pending={query.isPending} error={query.error} hasNext={!!query.hasNextPage} loadingMore={query.isFetchingNextPage}
     refetch={() => query.refetch()} loadMore={() => query.fetchNextPage()}
     open={series => router.push(`/planned-workout-series/${series.seriesId}` as never)} />;

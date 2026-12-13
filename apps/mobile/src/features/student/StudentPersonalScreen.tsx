@@ -1,3 +1,4 @@
+import { ProgressPreview } from '../progress/ProgressPreview';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { trainerApplicationApi } from '@/services/trainerApplicationApi';
@@ -979,6 +980,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
         </Pressable> : null}
 
         {!needsPersonalProfile ? <BodyMap onGestureLockChange={setRulerScrollLocked} /> : null}
+        {!needsPersonalProfile && !canCoach && user?.id ? <ProgressPreview key={user.id} actor={user.id} /> : null}
 
         {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={[styles.goalCard, {gap: 12}]}>
           <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>

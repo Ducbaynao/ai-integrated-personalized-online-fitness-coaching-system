@@ -142,13 +142,21 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
     getNextPageParam: page => (page.page + 1) * page.size < page.totalItems ? page.page + 1 : undefined });
   const denied = isConcealed(requests.error) || isConcealed(appointments.error);
   useEffect(() => { if (denied) cache.removeQueries({ queryKey: ['appointments', actor] }); }, [actor, cache, denied, role]);
+  const [section, setSection] = useState<'requests' | 'calendar'>('requests');
+  const people = useParticipants(actor, !studentId);
+  const self = !people.isError && people.data?.some(row => row.status === 'ACTIVE' && row.studentId === actor);
+  const recipientId = studentId || (self ? actor : undefined);
   const requestRows = (requests.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
   const appointmentRows = (appointments.data?.pages.flatMap(page => page.items) ?? []).filter(item => !studentId || item.studentId === studentId);
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="appointment-home" style={styles.screen} contentContainerStyle={[styles.content, coachFrame]}>
     <CoachHeading title="Lịch hẹn huấn luyện" back="/messages" />
-    {studentId ? <CoachingButton label="Đề xuất lịch hẹn" onPress={() => router.push(`/appointments/new?studentId=${studentId}` as never)} /> : null}
-    <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch hẹn và lịch tập được quản lý riêng.</Text>
-    <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Yêu cầu</Text>
+    {recipientId ? <CoachingButton label="Đề xuất lịch hẹn" onPress={() => router.push(`/appointments/new?studentId=${recipientId}` as never)} /> : null}
+    <View style={{flexDirection: 'row', gap: 8}}>
+      <View style={{flex: 1}}><CoachingButton label="Yêu cầu" secondary={section !== 'requests'} onPress={() => setSection('requests')} /></View>
+      <View style={{flex: 1}}><CoachingButton label="Lịch hẹn" secondary={section !== 'calendar'} onPress={() => setSection('calendar')} /></View>
+    </View>
+    {section === 'requests' ? <>
+
     {requests.isPending ? <CoachingState busy title="Đang tải yêu cầu" message="Vui lòng chờ." /> : null}
     {requests.isError ? <CoachingState title="Không thể tải yêu cầu" message={message(requests.error)} onRetry={() => requests.refetch()} /> : null}
     {!requests.isPending && !requests.isError && !requestRows.length ? <CoachingState title="Chưa có yêu cầu" message="Lịch hẹn được tạo khi bên còn lại chấp nhận." /> : null}
@@ -159,7 +167,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
       <ActionRow icon="calendar" label="Xem yêu cầu" divider onPress={() => router.push(`/appointments/requests/${item.requestId}` as never)} />
     </CoachingCard>)}
     {requests.hasNextPage && !denied ? <CoachingButton label="Tải thêm yêu cầu" secondary busy={requests.isFetchingNextPage} onPress={() => requests.fetchNextPage()} /> : null}
-    <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Lịch đã xác nhận và lịch sử</Text>
+    </> : <>
     <DateInputField
       testID="appointments-from-date"
       label="Từ ngày"
@@ -188,6 +196,7 @@ function PersonalAppointments({ studentId }: { studentId?: string }) {
       <ActionRow icon="calendar" label="Xem lịch hẹn" divider onPress={() => router.push(`/appointments/${item.appointmentId}` as never)} />
     </CoachingCard>)}
     {appointments.hasNextPage && !denied ? <CoachingButton label="Tải thêm lịch hẹn" secondary busy={appointments.isFetchingNextPage} onPress={() => appointments.fetchNextPage()} /> : null}
+    </>}
   </ScrollView></SafeAreaView>;
 }
 

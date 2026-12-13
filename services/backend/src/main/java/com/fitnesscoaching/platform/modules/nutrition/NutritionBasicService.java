@@ -70,7 +70,7 @@ public class NutritionBasicService {
     public record Item(UUID id, UUID mealId, String kind, String name, UUID privateFoodId,
                        BigDecimal servings, String servingLabel, Instant consumedAt, long version,
                        boolean removed, List<Nutrient> nutrients,
-                       UUID catalogRevisionId, UUID catalogPortionId, String quantityBasis) {}
+                       UUID catalogRevisionId, UUID catalogPortionId, String quantityBasis, BigDecimal gramWeight) {}
     public record Day(UUID studentId, LocalDate date, String timezone, String completeness,
                       long version, boolean noIntakeConfirmed, List<Nutrient> nutrients,
                       List<Item> items) {}
@@ -344,7 +344,7 @@ public class NutritionBasicService {
         List<Item> items = jdbc.query("""
                 SELECT i.id,i.meal_id,i.entry_kind,i.food_name_snapshot,i.private_food_id,i.quantity,
                   i.serving_label_snapshot,m.consumed_at,i.item_version,i.deleted_at,
-                  i.nutrition_catalog_revision_id,i.nutrition_catalog_portion_id,i.quantity_basis
+                  i.nutrition_catalog_revision_id,i.nutrition_catalog_portion_id,i.quantity_basis,i.gram_weight
                 FROM fitness.meals m JOIN fitness.food_log_items i ON i.meal_id=m.id
                 WHERE m.student_id=? AND (m.log_date=? OR (m.log_date IS NULL
                     AND m.consumed_at>=? AND m.consumed_at<?))
@@ -354,7 +354,7 @@ public class NutritionBasicService {
                 rs.getString(4), (UUID) rs.getObject(5), rs.getBigDecimal(6), rs.getString(7),
                 rs.getTimestamp(8).toInstant(), rs.getLong(9), rs.getTimestamp(10) != null,
                 itemNutrients((UUID) rs.getObject(1)), (UUID) rs.getObject(11),
-                (UUID) rs.getObject(12), rs.getString(13)), student, day,
+                (UUID) rs.getObject(12), rs.getString(13), rs.getBigDecimal(14)), student, day,
                 java.sql.Timestamp.from(start), java.sql.Timestamp.from(end));
         List<Nutrient> nutrients = jdbc.query("""
                 SELECT n.code,s.consumed_amount,s.known_subtotal,
