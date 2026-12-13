@@ -1,3 +1,5 @@
+import { emitChatDiagnostic, useChatDiagnosticTrace } from './chatDiagnostics';
+import { resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
@@ -45,6 +47,7 @@ function describeUploadError(error: unknown): string {
 export function ChatContentComposer({
   target,
   recipient,
+  group,
   refresh,
   entry,
   onInsertEmoji,
@@ -52,14 +55,13 @@ export function ChatContentComposer({
   onThreadResolved,
   onPickDocument,
   onOpenResources,
-  resourcesOpen = false,
-  extraTrayContent,
   legacyTools,
   disabled = false,
   plusAccessibilityLabel = "Đính kèm và chia sẻ",
 }: {
   target: Target;
   recipient: string;
+  group?: boolean;
   refresh: () => void;
   entry?: React.ReactNode;
   onInsertEmoji?: (emoji: string) => void;
@@ -67,8 +69,6 @@ export function ChatContentComposer({
   onThreadResolved?: (threadId: string) => void;
   onPickDocument?: () => void;
   onOpenResources?: () => void;
-  resourcesOpen?: boolean;
-  extraTrayContent?: React.ReactNode;
   legacyTools?: () => void;
   disabled?: boolean;
   plusAccessibilityLabel?: string;
@@ -83,6 +83,7 @@ export function ChatContentComposer({
   const [drafts, setDrafts] = useState<MediaDraft[]>([]);
   const [uncertain, setUncertain] = useState(false);
 
+  useChatDiagnosticTrace('COMPOSER', {});
   const owned = useRef<MediaDraft[]>([]);
   const lock = useRef(false);
   const generation = useRef(0);
@@ -93,6 +94,7 @@ export function ChatContentComposer({
   };
 
   const clear = useCallback(() => {
+    emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
     generation.current++;
     stopPlayback();
     owned.current.forEach((d) => d.cleanup?.());
@@ -110,11 +112,13 @@ export function ChatContentComposer({
 
   useFocusEffect(
     useCallback(() => {
+      emitChatDiagnostic('FOCUS_START', {}, 'COMPOSER');
       const sub = AppState.addEventListener("change", (state) => {
         if (state === "background") stopPlayback();
       });
       return () => {
         sub.remove();
+        emitChatDiagnostic('FOCUS_CLEANUP', {}, 'COMPOSER');
         clear();
       };
     }, [clear]),
@@ -397,21 +401,21 @@ export function ChatContentComposer({
               <TrayTile
                 testID="plus-tile-document"
                 icon="summary"
-                label="Chọn tệp"
+                label="Gửi tệp"
                 accessibilityLabel="Chọn JPEG, PNG hoặc PDF"
                 disabled={busy || disabled}
-                onPress={onPickDocument}
+                onPress={() => { setPanel(null); onPickDocument(); }}
               />
             ) : null}
             {onOpenResources || legacyTools ? (
               <TrayTile
                 testID="plus-tile-resources"
-                icon="workout"
-                label={resourcesOpen ? "Đóng tài nguyên" : "Tài nguyên"}
-                accessibilityLabel="Chia sẻ tài nguyên"
+                icon="link"
+                label="Liên kết huấn luyện"
+                accessibilityLabel="Gửi liên kết"
                 disabled={busy || disabled}
                 onPress={() => {
-                  if (onOpenResources) onOpenResources();
+                  if (onOpenResources) { setPanel(null); onOpenResources(); }
                   else {
                     setPanel(null);
                     legacyTools?.();
@@ -420,7 +424,6 @@ export function ChatContentComposer({
               />
             ) : null}
           </View>
-          {extraTrayContent}
         </View>
       ) : null}
 
@@ -460,6 +463,7 @@ export function ChatContentComposer({
 
       {sheet ? (
         <GymStarSheet
+          customBody
           title={sheetTitle}
           onClose={() => {
             if (!lock.current) setSheet(null);
@@ -470,10 +474,12 @@ export function ChatContentComposer({
               lock.current = value;
             }}
             kind={sheet}
+            hasStudentProfile={user?.capabilities?.hasStudentProfile}
             target={target}
             recipient={recipient}
+            group={group}
             timezone={
-              user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+              resolveDiaryTimezone(user?.timezone)
             }
             done={() => {
               clear();
@@ -602,11 +608,13 @@ const s = StyleSheet.create({
   tileGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    paddingHorizontal: 12,
-    gap: 12,
+    paddingHorizontal: 8,
+    gap: 4,
   },
   tile: {
-    width: 78,
+    flexGrow: 1,
+    flexBasis: 72,
+    maxWidth: 100,
     minHeight: 80,
     alignItems: "center",
     gap: 6,

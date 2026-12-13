@@ -93,7 +93,7 @@ describe('Trainer Application Pages', () => {
         page: 0,
         size: 15,
         status: 'ALL',
-      })
+      }, expect.any(AbortSignal))
 
       const user = userEvent.setup()
       const select = screen.getByLabelText('Lọc theo trạng thái')
@@ -103,7 +103,7 @@ describe('Trainer Application Pages', () => {
         page: 0,
         size: 15,
         status: 'PENDING',
-      })
+      }, expect.any(AbortSignal))
     })
 
     it('renders empty state when no applications match', async () => {

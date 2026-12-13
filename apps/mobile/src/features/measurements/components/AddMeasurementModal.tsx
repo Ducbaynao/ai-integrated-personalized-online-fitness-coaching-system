@@ -108,7 +108,7 @@ export function AddMeasurementModal({
   return (
     <GymStarSheet title="Ghi nhận số đo mới" onClose={close}>
           <View style={styles.scroll}>
-            <Text style={[styles.label, { color: themeColors.textSecondary }]}>Chỉ số:</Text>
+            <Text style={[styles.label, { color: themeColors.textSecondary }]}>Chỉ số: {activeMetric ? metricLabel(activeMetric.code, activeMetric.displayName) : 'Chưa chọn'}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
               {metrics.map(m => {
                 const isSelected = m.code === (activeMetric?.code || selectedMetricCode);

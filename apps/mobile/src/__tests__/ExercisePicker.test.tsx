@@ -150,7 +150,7 @@ describe('ExercisePicker', () => {
     const { root } = renderPicker({ selectedExercise: exercise, onConfirm, onCancel });
 
     renderer.act(() => root.findByProps({ testID: 'confirm-exercise-picker' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123, pageX: 20, pageY: 20 } }));
-    renderer.act(() => root.findByProps({ testID: 'cancel-exercise-picker' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 123, pageX: 20, pageY: 20 } }));
+    renderer.act(() => root.findByProps({ testID: 'exercise-catalog-back' }).props.onPress({ nativeEvent: { timestamp: 123, pageX: 20, pageY: 20 } }));
 
     expect(onConfirm).toHaveBeenCalledWith(exercise);
     expect(onCancel).toHaveBeenCalledTimes(1);
@@ -218,6 +218,7 @@ describe('ExercisePicker', () => {
     mountedTrees.push(tree!);
 
     renderer.act(() => tree!.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
+    renderer.act(() => tree!.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     renderer.act(() =>
       tree!.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress()
     );
@@ -307,9 +308,10 @@ describe('ExercisePicker', () => {
 
     expect(text).toContain('Chọn bài tập');
     expect(text).toContain('Xác nhận');
-    expect(text).toContain('Hủy');
+    expect(text).not.toContain('Chưa chọn bài tập');
+    expect(root.findAllByProps({ testID: 'cancel-exercise-picker' })).toHaveLength(0);
     expect(text).toContain('Back Squat');
-    expect(root.findByProps({ testID: 'cancel-exercise-picker' }).findByProps({ accessibilityRole: 'button' }).props.accessibilityLabel).toBe('Hủy chọn bài tập');
+    expect(root.findByProps({ testID: 'exercise-catalog-back' }).props.accessibilityLabel).toBe('Hủy chọn bài tập');
     expect(root.findByProps({ testID: 'confirm-exercise-picker' }).findByProps({ accessibilityRole: 'button' }).props.accessibilityLabel).toBe(
       'Xác nhận bài tập đã chọn'
     );

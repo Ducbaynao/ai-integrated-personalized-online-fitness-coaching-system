@@ -3,7 +3,7 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, AccessibilityInfo, Modal, ScrollView, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +16,6 @@ import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { WorkoutPlanStatus } from '@/types/workoutPlan';
 import { TrainerWorkoutPlanDetailScreen } from './TrainerWorkoutPlanDetailScreen';
 import { WorkoutPlanVersionContent } from './components/WorkoutPlanVersionContent';
-import { AiWorkoutAdjustmentModal, ExercisePrescriptionOption } from './components/AiWorkoutAdjustmentModal';
 import { workoutStyles as styles } from './components/WorkoutUi';
 import { useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from './workoutPlanQueries';
 import { isWorkoutStaleConflict, workoutOwnerLabels, workoutPlanErrorMessage, workoutStatusLabels } from './workoutPlanMessages';
@@ -55,24 +54,8 @@ function StudentWorkoutPlanDetailScreen({ planId }: { planId: string }) {
   const plan = query.data?.plan;
   const currentVersion = query.data?.currentVersion;
   const versionQuery = useWorkoutPlanVersion(studentId, planId, currentVersion?.id ?? '');
-  const [isAdjustmentModalVisible, setIsAdjustmentModalVisible] = useState(false);
 
-  const prescriptions: ExercisePrescriptionOption[] = useMemo(() => {
-    if (!versionQuery.data?.sessions) return [];
-    return versionQuery.data.sessions.flatMap((s) =>
-      s.prescriptions.map((p) => ({
-        id: p.id,
-        exerciseName: `${p.exercise.exerciseName || 'Bài tập'} (Ngày ${s.dayNumber})`,
-        dayNumber: s.dayNumber,
-        targetLoad: p.targetLoad,
-        loadUnit: null,
-        targetSets: p.targetSets,
-        targetRepsMin: p.targetRepsMin,
-        targetRepsMax: p.targetRepsMax,
-        durationSeconds: p.durationSeconds,
-      }))
-    );
-  }, [versionQuery.data]);
+
   const [pendingCommand, setPendingCommand] = useState<PendingCommand | null>(null);
   const [successorOpen, setSuccessorOpen] = useState(false);
   const [successorName, setSuccessorName] = useState('');
@@ -140,7 +123,6 @@ function StudentWorkoutPlanDetailScreen({ planId }: { planId: string }) {
     {plan.status === 'ACTIVE' && plan.readContext === 'CURRENT' && currentVersion?.lockedAt && currentVersion.effectiveUntil === null ? <AppButton testID="open-direct-scheduling" label="Tự lên lịch từ kế hoạch này" onPress={() => router.push(`/workout-plans/${plan.id}/schedule` as never)} accessibilityHint="Chọn buổi từ phiên bản đã xuất bản; lịch chỉ được tạo sau khi bạn xác nhận cả đợt" icon="calendar" /> : null}
     {plan.status === 'ACTIVE' && plan.readContext === 'CURRENT' && currentVersion?.lockedAt && currentVersion.effectiveUntil === null ? <AppButton testID="open-recurring-scheduling" label="Tạo lịch tập lặp" onPress={() => router.push(`/workout-plans/${plan.id}/series` as never)} accessibilityHint="Chọn buổi và xác nhận series lặp theo toàn bộ block tuần của phiên bản đã xuất bản" variant="secondary" icon="calendar" /> : null}
 
-    {currentVersion ? <AppButton testID="ai-workout-adjustment-button" label="Đề xuất điều chỉnh bài tập (AI)" onPress={() => setIsAdjustmentModalVisible(true)} variant="secondary" icon="knowledge" /> : null}
     <AppButton testID="open-plan-history-button" label="Xem lịch sử phiên bản" onPress={() => router.push(`/workout-plans/${plan.id}/history` as never)} variant="secondary" icon="history" />
     {mutableContext && studentOwned && plan.status === 'DRAFT' ? <View style={styles.row}><AppButton testID="edit-plan-button" label="Chỉnh sửa bản nháp" onPress={() => router.push(`/workout-plans/${plan.id}/edit?mode=draft` as never)} icon="edit" variant="secondary" /><AppButton testID="activate-plan-button" label="Kích hoạt" onPress={() => openCommand('ACTIVATE')} icon="check" /></View> : null}
     {mutableContext && studentOwned && ['ACTIVE', 'PAUSED'].includes(plan.status) && currentVersion ? <AppButton testID="publish-plan-version-button" label="Tạo phiên bản chiến lược mới" onPress={() => router.push(`/workout-plans/${plan.id}/edit?mode=publish&versionId=${currentVersion.id}` as never)} icon="history" variant="secondary" /> : null}
@@ -155,29 +137,7 @@ function StudentWorkoutPlanDetailScreen({ planId }: { planId: string }) {
     <Modal visible={successorOpen} transparent animationType="fade" accessibilityViewIsModal onRequestClose={closeSuccessor}>
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}><KeyboardAvoidingView style={[detailStyles.backdrop, { backgroundColor: theme.canvas }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView style={detailStyles.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets><AppCard testID="successor-confirmation"><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Tạo kế hoạch kế nhiệm</Text><Text style={[styles.body, { color: theme.textSecondary }]}>Một bản nháp mới do bạn sở hữu sẽ được tạo từ phiên bản đã chọn. Kế hoạch Huấn luyện viên bàn giao và lịch sử gốc không thay đổi.</Text><Text style={[styles.label, { color: theme.textPrimary }]}>Tên kế hoạch mới</Text><TextInput testID="successor-name-input" accessibilityLabel="Tên kế hoạch kế nhiệm" value={successorName} onChangeText={(value) => { successorKey.current = null; setSuccessorName(value); }} maxLength={200} style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]} />{successorMutation.isError ? <AppCard title="Chưa thể tạo kế hoạch kế nhiệm" message={workoutPlanErrorMessage(successorMutation.error)} state="error" /> : null}<View style={styles.row}><AppButton label="Hủy" disabled={successorMutation.isPending} onPress={closeSuccessor} variant="secondary" /><AppButton testID="confirm-successor-button" label={successorMutation.isPending ? 'Đang tạo' : 'Tạo kế hoạch mới'} loading={successorMutation.isPending} disabled={!successorName.trim() || successorMutation.isPending} onPress={() => successorMutation.mutate()} icon="check" /></View></AppCard></ScrollView></KeyboardAvoidingView></SafeAreaView>
     </Modal>
-    <AiWorkoutAdjustmentModal
-      visible={isAdjustmentModalVisible}
-      studentId={studentId}
-      initialScope="TEMPLATE_OR_FUTURE_OCCURRENCES"
-      planContext={
-        currentVersion
-          ? {
-              planId: plan.id,
-              planVersionNumber: currentVersion.versionNumber,
-              planAggregateVersion: plan.aggregateVersion,
-              planName: plan.name,
-              prescriptions,
-            }
-          : undefined
-      }
-      onClose={() => setIsAdjustmentModalVisible(false)}
-      onAdjustmentApplied={async () => {
-        setIsAdjustmentModalVisible(false);
-        await client.invalidateQueries({ queryKey: workoutPlanQueryKeys.student(studentId) });
-        await query.refetch();
-        await versionQuery.refetch();
-      }}
-    />
+
   </ScrollView></SafeAreaView>;
 }
 

@@ -6,6 +6,11 @@ jest.mock('@/services/apiClient', () => ({ request: jest.fn() }));
 describe('coachingApi', () => {
   beforeEach(() => { jest.clearAllMocks(); (request as jest.Mock).mockResolvedValue({}); });
 
+  it('encodes a literal student name alongside paging', async () => {
+    await coachingApi.getRelationships(0, 20, undefined, '  An & 100%  ');
+    expect(request).toHaveBeenCalledWith('/coaching/relationships/me?page=0&size=20&studentName=An%20%26%20100%25', { method: 'GET' });
+  });
+
   it('reads context without mutation and binds explicit self-directed setup to the originating session', async () => {
     const shouldContinue = () => true;
     const scope = { authEpoch: 2, capabilityEpoch: 3, shouldContinue };

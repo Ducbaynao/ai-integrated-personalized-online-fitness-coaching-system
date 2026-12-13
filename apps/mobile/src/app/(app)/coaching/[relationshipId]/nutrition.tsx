@@ -8,5 +8,5 @@ export default function TrainerNutritionRoute() {
   const studentId = relationship.data?.relationship?.studentId;
   if (!relationshipId) return <Redirect href={'/(app)/coaching' as never} />;
   if (!studentId) return null;
-  return <TrainerNutritionScreen studentId={studentId} />;
+  return <TrainerNutritionScreen key={relationshipId} relationshipId={relationshipId} studentName={relationship.data?.relationship?.counterparty.displayName} studentId={studentId} />;
 }

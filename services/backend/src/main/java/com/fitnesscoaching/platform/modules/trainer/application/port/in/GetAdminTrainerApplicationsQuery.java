@@ -9,8 +9,13 @@ public record GetAdminTrainerApplicationsQuery(
         TrainerVerificationStatus status,
         boolean allStatuses,
         int page,
-        int size
+        int size,
+        String search
 ) {
+    public GetAdminTrainerApplicationsQuery(UUID adminUserId, TrainerVerificationStatus status,
+            boolean allStatuses, int page, int size) {
+        this(adminUserId, status, allStatuses, page, size, null);
+    }
     public GetAdminTrainerApplicationsQuery(
             UUID adminUserId,
             TrainerVerificationStatus status,

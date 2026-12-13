@@ -1,11 +1,11 @@
+import { SharedMeasurements } from './SharedMeasurements';
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { MessageDetailsContext } from './MessageBubble';
+import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import {
   ActivityIndicator,
   Dimensions,
   Image,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -58,7 +58,7 @@ function ContentCard({
   initialOpen?: boolean;
 }) {
   const { channel, thread, live } = target;
-  const revealMessageDetails = React.useContext(MessageDetailsContext);
+  const selected = React.useContext(MessageSelectionContext);
   const [open, setOpen] = useState(!!initialOpen),
     [removed, setRemoved] = useState(false),
     [error, setError] = useState(""),
@@ -203,7 +203,7 @@ function ContentCard({
         : kind === "PLAN"
           ? "Lịch được chia sẻ"
           : "Chỉ số được chia sẻ";
-  const openContent = () => { revealMessageDetails?.(); setOpen(true); };
+  const openContent = () => setOpen(true);
   const time =
     detail && Number.isFinite(Date.parse(detail.sharedAt))
       ? new Date(detail.sharedAt)
@@ -211,11 +211,11 @@ function ContentCard({
   return (
     <View ref={node} style={s.content}>
       {kind === "PHOTO" ? (
-        <Pressable
+        <MessageContentAction
           accessibilityRole="button"
           accessibilityLabel="Mở ảnh đã nhận"
           onPress={openContent}
-          style={s.thumbnail}
+          style={[s.thumbnail, selected && { backgroundColor: colors.brand[100] }]}
         >
           {uri ? (
             <Image
@@ -235,26 +235,27 @@ function ContentCard({
           ) : (
             <AppIcon name="photo" color={colors.brand[500]} />
           )}
-        </Pressable>
+        </MessageContentAction>
 
       ) : (
-        <Pressable
+        <MessageContentAction
           accessibilityRole="button"
           accessibilityLabel={kind === "PLAN" ? "Xem lịch" : "Xem chỉ số"}
           onPress={openContent}
-          style={s.card}
+          style={[s.card, selected && { backgroundColor: colors.brand[100] }]}
         >
           <Text style={s.title}>{kind === "PLAN" ? detail?.snapshot?.template?.name ?? title : title}</Text>
+          {detail?.snapshot && kind === "METRICS" ? <SharedMeasurements snapshot={detail.snapshot} compact /> : null}
           {detail?.snapshot && kind === "PLAN" && !detail.snapshot.template ? (
             <Text style={s.meta}>{snapshotSummary(detail.snapshot)}</Text>
           ) : null}
           <Text style={s.link}>
             {kind === "PLAN" ? "Xem giáo án" : "Xem chỉ số"} →
           </Text>
-        </Pressable>
+        </MessageContentAction>
       )}
       {error && !open ? (
-        <Pressable
+        <MessageContentAction
           accessibilityRole="button"
           accessibilityLabel="Thử tải lại"
           onPress={() => {
@@ -264,7 +265,7 @@ function ContentCard({
           style={s.retry}
         >
           <Text style={s.link}>Thử tải lại</Text>
-        </Pressable>
+        </MessageContentAction>
       ) : null}
       {open ? (
         <GymStarSheet
@@ -321,7 +322,7 @@ function ContentCard({
           ) : null}
           {!media && mine && detail ? (
             <View style={{ gap: 8 }}>
-              <Pressable
+              <MessageContentAction
                 accessibilityRole="button"
                 accessibilityLabel="Thu hồi chia sẻ"
                 disabled={busy}
@@ -329,7 +330,7 @@ function ContentCard({
                 style={s.retry}
               >
                 <Text style={s.link}>Thu hồi chia sẻ…</Text>
-              </Pressable>
+              </MessageContentAction>
               {confirm ? (
                 <>
                   <Text style={s.meta}>

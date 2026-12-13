@@ -36,13 +36,15 @@ export const workoutExecutionApi = {
   current() {
     return request<WorkoutExecutionDetail>('/workout-executions/current', { method: 'GET' });
   },
-  history(page = 0, size = WORKOUT_EXECUTION_PAGE_SIZE) {
-    return request<WorkoutExecutionPage>(`/workout-executions?${pageQuery(page, size)}`, {
-      method: 'GET',
+  history(page = 0, size = WORKOUT_EXECUTION_PAGE_SIZE, studentId?: string, signal?: AbortSignal) {
+    if (studentId !== undefined && !normalizeWorkoutExecutionId(studentId)) throw new Error('Học viên không hợp lệ.');
+    const subject = studentId === undefined ? '' : '&studentId=' + encodeURIComponent(studentId.trim());
+    return request<WorkoutExecutionPage>(`/workout-executions?${pageQuery(page, size)}${subject}`, {
+      method: 'GET', ...(signal ? { signal } : {}),
     });
   },
-  detail(executionId: string) {
-    return request<WorkoutExecutionDetail>(`/workout-executions/${executionId}`, { method: 'GET' });
+  detail(executionId: string, signal?: AbortSignal) {
+    return request<WorkoutExecutionDetail>(`/workout-executions/${executionId}`, { method: 'GET', ...(signal ? { signal } : {}) });
   },
   upsertSet(
     executionId: string,

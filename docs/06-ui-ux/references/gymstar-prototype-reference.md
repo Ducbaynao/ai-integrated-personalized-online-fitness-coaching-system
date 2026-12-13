@@ -1,5 +1,15 @@
 # GymStar — nguồn visual hiện hành
 
+### Điều chỉnh chat trực tiếp của owner — 12/12/2026
+
+- Chat bạn bè trên main hiện hành là chuẩn header/bubble/composer cho cả coaching, gồm route mới, lịch sử và modal. Quan hệ, channel và quyền gửi vẫn theo backend.
+- Viền xanh dương sáng lavender ở góc trên phải trên ảnh và chữ cái dùng eligibility HLV hiện hành từ metadata backend tối thiểu/batch; SOCIAL không mất nhận diện HLV và không nhận coaching authority vì viền.
+- Mở thread ở tin mới nhất sau layout; cuộn lên tự tải lịch sử, giữ vị trí đọc; loading/retry nhỏ ở đầu, bỏ “Tải tin cũ”. Refetch/tin mới không đóng sheet hoặc mất draft/focus/selection.
+- Chạm tin bật/tắt HH:mm giữa vùng hội thoại, phía trên tin, mở khoảng trống nhẹ và nền đậm hơn. Không dòng “Ngày giờ” hay nút đồng hồ lặp. Media mở/phát theo thao tác riêng; giữ cách kiểm giờ bằng bàn phím/accessibility. Tôn trọng reduced motion; không cuộn để tạo hiệu ứng.
+- Separator ngày theo timezone ứng dụng và HH:mm khi cùng ngày cách >=2giờ (ngưỡng triển khai ban đầu); không lặp mốc giống nhau sát nhau, tính cả ranh giới phân trang. Timestamp/receipt phải là dữ kiện server.
+- Bộ chọn chia sẻ lấy cả LEGACY_30_DAY và DATED_RANGE từ Kho, preview/detail dùng cùng renderer chỉ đọc và đúng endExclusive/timezone/key ngày. Nutrition reference là domain riêng, chưa có selection chia sẻ tương ứng; không đưa ID đó vào API planner template.
+- [Bản triển khai và bằng chứng theo lớp](../../07-development/gymstar-main-chat-qa-20261212.md) tách source/unit, HTTP/DB, Browser và native. Các ca Browser/native chưa chạy không thành PASS nhờ CI.
+
 Cập nhật **03/12/2026** theo prototype owner đã chọn và các điều chỉnh trực tiếp của owner. Đây là điểm vào canonical cho nguồn hình ảnh/interaction; không phải báo cáo nghiệm thu hay nguồn cấp quyền nghiệp vụ.
 
 ## Thứ tự áp dụng và ranh giới
@@ -97,3 +107,17 @@ Implementation và test source không phải Browser/native acceptance. Native v
 Ghi âm trực tiếp thay composer bằng một hàng thùng rác / pill tím / gửi. Không modal “Ghi âm” hoặc nút “Bắt đầu ghi”. Tap bắt đầu ngay sau quyền; giữ350ms bắt đầu, thả kết thúc vào preview, không gửi. Click sau hold bị chặn; Enter/Space có thao tác tap tương đương. Pause/resume điều khiển recorder thật; ✓ kết thúc để nghe nháp, preview dùng player inline. Indicator/progress là thời lượng ghi thật, không waveform giả. Text draft bên ngoài recorder được giữ.
 Quyền cấp muộn sau hold release phải dọn track và bỏ start. Pointer cancel/mất focus/background/thread/session/unmount dừng và dọn capture; native audio mode được tuần tự hóa giữa các phiên. Giới hạn120giây/10MiB, bản rỗng/quá ngắn bị chặn. Gửi lúc ghi kết thúc hợp lệ rồi upload một lần; retry giữ nguyên draft/commandKey; thành công trở composer, không mất text draft. Giữ private media/scanner/validation và player tin đã gửi không download voice.
 Nghiệm thu riêng tap/hold/permission/release-pending/pause/resume/preview/send/retry/cancel/limit/thread/logout, CSS thực360/390/430 và microphone thật→recipient. Unit/audio tổng hợp không thay Browser microphone PASS; native chưa chạy ghi NOT RUN.
+
+## GymStar · Unified account decision · 2026-12-12
+
+The trainer dashboard is superseded by Trang chủ, Cá nhân hóa, ChatGiHiHi, Tin nhắn and Cá nhân. A single Home group icon opens Học viên của tôi. Professional status and editing belong with personal information. An eligible coach has no personal goal card. Keep the blue–lavender coach ring. A deferred personal profile cannot block authorized coaching. Self data belongs to the actor. Student data requires a current relationship, period and scope.
+
+Admin assesses document content manually. Three valid independent uploads may share a checksum. Verification, coaching authority and accepting new students are separate. Confirmed appointments appear for both participants, independent of workout lifecycle. A weight drag has a single preview and release value at the needle. See the [implementation and QA record](../../07-development/gymstar-unified-1212.md) for limitations.
+
+## GymStar · 13/12/2026 · Trải nghiệm cá nhân
+
+Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân của HLV. Ưu tiên cùng component, token và điều hướng. Chức năng huấn luyện mở rộng theo quyền, tách người thao tác và học viên trong truy vấn và lệnh ghi. Tránh duy trì hai giao diện cá nhân song song. Khi sửa thành phần dùng chung, đối chiếu hai tài khoản có dữ liệu ở cùng kích thước, cả màn con, sheet, thao tác, tải lại và quay về. Ghi riêng bằng chứng Browser và thiết bị. CI xanh chưa xác nhận giao diện. Không lấy SuperFit cũ ghi đè GymStar.
+
+## GymStar v5.3 · Lịch cá nhân và huấn luyện
+
+Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.

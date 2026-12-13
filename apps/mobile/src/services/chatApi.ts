@@ -3,12 +3,12 @@ import { AuthSessionBinding, getAuthSessionBinding, downloadAuthenticated, reque
 export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean; nextCursor?: string | null };
 export type ChatConversation = {
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
-  createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyName?: string | null;
+  createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyCanCoach?: boolean; counterpartyName?: string | null;
 };
 export type ChatMessage = {
   id: string; conversationId: string; senderId: string; body: string;
   status: 'SENT' | 'DELIVERED' | 'READ'; sentAt: string;
-  deliveredAt: string | null; readAt: string | null;
+  receiptAllowed?: boolean; deliveredAt: string | null; readAt: string | null;
   contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean;
   attachmentId: string | null; attachmentName: string | null;
   attachmentContentType: string | null; attachmentSize: number | null;

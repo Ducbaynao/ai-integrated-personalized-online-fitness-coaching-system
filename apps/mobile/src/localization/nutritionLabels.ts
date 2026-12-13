@@ -53,3 +53,18 @@ export function nutrientCodeLabel(code?: string | null): string {
   const unit = ownEntry(SYSTEM_NUTRIENT_UNITS, code);
   return known && unit ? `${known} (${unit})` : OTHER_NUTRIENT_LABEL;
 }
+
+// Translate only the original reference labels. Options and IDs always come from the live catalog.
+const referenceLabels: Record<string, [string, string]> = {
+  SUPPORT_MUSCLE_GAIN: ['Support Muscle Gain', 'Hỗ trợ tăng cơ'],
+  CALORIC_DEFICIT: ['Caloric Deficit', 'Thâm hụt năng lượng'],
+  CALORIC_SURPLUS: ['Caloric Surplus', 'Thặng dư năng lượng'],
+  MAINTENANCE: ['Maintenance', 'Duy trì cân nặng'],
+  PERFORMANCE_SUPPORT: ['Performance Support', 'Hỗ trợ hiệu suất tập luyện'],
+  GENERAL_HEALTH: ['General Health', 'Sức khỏe tổng thể'],
+};
+
+export function goalTypeLabel(type: { code: string; name: string }) {
+  const reference = referenceLabels[type.code];
+  return reference && reference[0] === type.name ? reference[1] : type.name;
+}

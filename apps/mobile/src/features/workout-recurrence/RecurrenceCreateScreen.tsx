@@ -1,4 +1,5 @@
-import { screenBack } from '@/features/shared/screenBack';
+import moment from 'moment-timezone';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -21,6 +22,10 @@ import type { RecurrenceCreate } from '@/types/workoutRecurrence';
 import type { WorkoutSession } from '@/types/workoutPlan';
 import { buildRecurrenceRequest, recurrencePreview, type RecurrenceEntry } from './recurrenceForm';
 import { recurrenceKeys } from './workoutRecurrenceQueries';
+import { PlanAvailability } from '../workout-schedule-proposals/PlanAvailability';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
+
+const displayDate = (value?: string | null) => value?.slice(0,10).split('-').reverse().join('/') ?? '';
 
 export function StudentRecurrenceCreateScreen({ planId }: { planId: string }) {
   const { user, activeCapability } = useAuth();
@@ -38,27 +43,43 @@ export function StudentRecurrenceCreateScreen({ planId }: { planId: string }) {
 export function TrainerRecurrenceCreateScreen({ relationshipId }: { relationshipId: string }) {
   const { user, activeCapability } = useAuth();
   const relationshipQuery = useRelationshipDetail(relationshipId);
-  const sharingQuery = useSharingSummary(relationshipId);
+  const sharingQuery = useSharingSummary(relationshipId, true);
   const relationship = relationshipQuery.data?.relationship;
   const studentId = relationship?.studentId ?? '';
   const grant = sharingQuery.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
-  const allowed = activeCapability === 'TRAINER' && relationship?.trainerId === user?.id
+  const allowed = !relationshipQuery.isError && !sharingQuery.isError && activeCapability === 'TRAINER' && relationship?.trainerId === user?.id
     && relationship?.status === 'ACTIVE' && grant?.state === 'ALLOWED'
     && ['CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const planQuery = useCurrentWorkoutPlan(studentId, allowed, studentId);
-  const plan = planQuery.data?.plan;
-  return <RecurrenceCreateForm key={`${user?.id}:${studentId}:${plan?.currentVersionId}`} studentId={studentId}
+  const missing = planQuery.error instanceof ApiError && planQuery.error.status === 404 &&
+    planQuery.error.errorResponse?.errorCode === 'WORKOUT_PLAN_NOT_FOUND';
+  const plan = planQuery.isError ? undefined : planQuery.data?.plan;
+  if (allowed && !relationshipQuery.isError && !sharingQuery.isError && missing) {
+    return <ScrollView contentContainerStyle={[styles.content, coachFrame]}>
+      <CoachHeading title="Lịch tập lặp" name={relationship?.counterparty?.displayName} back={'/coaching/' + relationshipId} />
+      <PlanAvailability student={studentId} relationshipId={relationshipId} manage={grant?.accessLevel === 'MANAGE'} />
+    </ScrollView>;
+  }
+  if (!relationshipQuery.isPending && !sharingQuery.isPending && !relationshipQuery.isError && !sharingQuery.isError && !allowed) {
+    return <ScrollView contentContainerStyle={[styles.content,coachFrame]}>
+      <CoachHeading title="Lịch tập lặp" back={'/coaching/' + relationshipId} />
+      <WorkoutState title="Chưa thể đề xuất lịch lặp" message={relationship?.status === 'ACTIVE'
+        ? 'Cần quyền đóng góp kế hoạch.' : 'Quan hệ huấn luyện không còn hoạt động.'} />
+    </ScrollView>;
+  }
+  return <RecurrenceCreateForm recipient={allowed ? relationship?.counterparty?.displayName || 'Học viên' : undefined}
+    planName={allowed ? plan?.name : undefined} key={`${user?.id}:${studentId}:${plan?.currentVersionId}`} studentId={studentId}
     planId={plan?.id ?? ''} versionId={plan?.currentVersionId ?? ''} aggregateVersion={plan?.aggregateVersion ?? -1}
     relationshipId={relationshipId} sourceReady={allowed && plan?.status === 'ACTIVE'
       && !!plan.currentVersionLockedAt && plan.currentVersionEffectiveFrom !== null}
-    parentBusy={relationshipQuery.isPending || sharingQuery.isPending || planQuery.isPending}
-    parentError={relationshipQuery.isError || sharingQuery.isError || planQuery.isError}
-    refreshParent={() => { relationshipQuery.refetch(); sharingQuery.refetch(); planQuery.refetch(); }} />;
+    parentBusy={relationshipQuery.isPending || (!!studentId && sharingQuery.isPending) || (allowed && planQuery.isPending)}
+    parentError={relationshipQuery.isError || sharingQuery.isError || (allowed && planQuery.isError && !missing)}
+    refreshParent={() => { relationshipQuery.refetch(); sharingQuery.refetch(); if (allowed) void planQuery.refetch(); }} />;
 }
 
-function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, relationshipId,
+function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionId, aggregateVersion, relationshipId,
   sourceReady, parentBusy, parentError, refreshParent }: {
-  studentId: string; planId: string; versionId: string; aggregateVersion: number; relationshipId?: string;
+  recipient?: string; planName?: string; studentId: string; planId: string; versionId: string; aggregateVersion: number; relationshipId?: string;
   sourceReady: boolean; parentBusy: boolean; parentError: boolean; refreshParent: () => void;
 }) {
   const { user } = useAuth();
@@ -135,24 +156,33 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
     setPending(body); submitting.current = true; setError(''); mutation.mutate(body);
   };
 
-  return <ScrollView testID="recurrence-create-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{relationshipId ? 'Đề xuất lịch lặp' : 'Tự động lên lịch tập'}</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
+  const weeks = Math.max(1, ...sessions.map(item => item.weekNumber));
+  const cycle = weeks === 1 ? 'Hàng tuần' : 'Mỗi ' + weeks + ' tuần';
+  const identity = <View style={{flexDirection:'row', alignItems:'center',gap:12}}>
+    <ChatAvatar name={recipient || 'Học viên'} canCoach={false} />
+    <View style={{flex:1}}><Text style={[styles.label,{color:theme.textPrimary}]}>{recipient}</Text>
+    <Text style={[styles.body,{color:theme.textSecondary}]}>{planName}</Text></View>
+  </View>;
+  return <ScrollView testID="recurrence-create-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title={relationshipId ? 'Lịch tập lặp' : 'Tự động lên lịch tập'} back={relationshipId ? '/coaching/' + relationshipId : '/personalize'} />
+    {recipient && !concealed && !parentError ? identity : null}
     {parentBusy || versionQuery.isPending && sourceReady ? <WorkoutState busy title="Đang tải kế hoạch" message="Vui lòng chờ." /> : null}
-    {parentError || versionQuery.isError && !concealed ? <WorkoutState title="Không thể tải kế hoạch" message="Kiểm tra kết nối hoặc quyền xem." onRetry={() => { refreshParent(); versionQuery.refetch(); }} /> : null}
-    {!published || concealed ? <WorkoutState title="Chưa thể tạo series" message={concealed ? 'Quyền xem kế hoạch đã thay đổi.' : 'Cần kế hoạch đang hoạt động và phiên bản đã xuất bản hiện hành cùng quyền phù hợp.'} /> : <>
+    {(parentError || versionQuery.isError) && !concealed ? <WorkoutState title="Không thể tải kế hoạch" message="Kiểm tra kết nối hoặc quyền xem." onRetry={() => { refreshParent(); if (sourceReady) void versionQuery.refetch(); }} /> : null}
+    {parentBusy || parentError || (sourceReady && versionQuery.isPending) || (versionQuery.isError && !concealed) ? null : !published || concealed ? <WorkoutState title="Chưa thể tạo lịch lặp" message={concealed ? 'Quyền xem kế hoạch đã thay đổi.' : 'Hãy chọn một kế hoạch đang áp dụng và kiểm tra quyền lên lịch.'} /> : <>
       <WorkoutCard>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Phiên bản nguồn {version.versionNumber}. Series lặp toàn bộ block {Math.max(0, ...sessions.map(s => s.weekNumber))} tuần, kể cả tuần không chọn buổi; chỉ tạo buổi đã chọn. Tiếp tục đến khi Học viên dừng hoặc nguồn bị tạm dừng.</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Job chỉ xét kỳ bắt đầu trong 30 ngày tới. DST thiếu/nhập nhằng và xung đột sẽ được ghi lại để xem, không tự đoán offset hay lịch hẹn huấn luyện.</Text>
+        {!sessions.some(item => ['SELF_ALLOWED','COACH_PREFERRED'].includes(item.supervisionRequirement)) ?
+          <WorkoutState title="Chưa có buổi phù hợp" message="Lịch lặp cần ít nhất một buổi có thể tự tập." /> : null}
+        <Text style={[styles.label,{color:theme.textPrimary}]}>{cycle}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch được tạo trước 30 ngày. Bạn có thể xem lại các buổi trùng giờ.</Text>
         <DateInputField
           testID="series-anchor"
-          label="Thứ Hai bắt đầu series"
-          placeholder="Chọn Thứ Hai bắt đầu"
+          label="Tuần bắt đầu"
+          placeholder="Chọn thứ Hai"
           value={anchor}
           mondayOnly
           onChange={value => { setAnchor(value); reset(); }}
           sessionKey={`${planId}:${versionId}:${relationshipId ?? ''}`}
-          accessibilityLabel="Thứ Hai bắt đầu series"
+          accessibilityLabel="Thứ Hai bắt đầu lịch lặp"
         />
         <TimezoneContextPicker
           testIDPrefix="series-timezone"
@@ -164,14 +194,14 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
         />
       </WorkoutCard>
       {sessions.map(session => <WorkoutCard key={session.id} testID={`series-session-${session.id}`}>
-        <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · Tuần {session.weekNumber}, ngày {session.dayNumber}, thứ tự {session.sequenceNumber}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{session.focus || 'Chưa có trọng tâm'} · {session.supervisionRequirement}</Text>
-        {session.supervisionRequirement === 'COACH_REQUIRED' ? <Text style={[styles.body, { color: theme.warningText }]}>Cần huấn luyện viên: không tự tạo kỳ hoặc Appointment trong luồng này.</Text>
+        <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · {session.dayNumber === 7 ? 'Chủ nhật' : 'Thứ ' + (session.dayNumber + 1)} · Tuần {session.weekNumber}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{session.focus ? session.focus + ' · ' : ''}{session.supervisionRequirement === 'SELF_ALLOWED' ? 'Tự tập' : session.supervisionRequirement === 'COACH_PREFERRED' ? 'Ưu tiên có HLV' : 'Cần HLV'}</Text>
+        {session.supervisionRequirement === 'COACH_REQUIRED' ? <Text style={[styles.body, { color: theme.warningText }]}>Hãy hẹn riêng với HLV cho buổi này.</Text>
           : <WorkoutButton label={entries.some(entry => entry.session.id === session.id) ? 'Bỏ chọn buổi' : 'Chọn buổi'}
               secondary onPress={() => select(session)} />}
         {entries.filter(entry => entry.session.id === session.id).map(entry => <View key={session.id}>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Ngày dự kiến theo tọa độ: {suggestedSessionDate(anchor, session) || 'Chọn thứ Hai hợp lệ'}. Chọn ngày và giờ địa phương (HH:mm); không suy kết thúc từ mẫu.</Text>
-          <LocalDateTimeInputField
+          <Text style={[styles.body, { color: theme.textSecondary }]}>{suggestedSessionDate(anchor, session) ? 'Ngày tập · ' + displayDate(suggestedSessionDate(anchor, session)) : 'Chọn tuần bắt đầu'}</Text>
+          <LocalDateTimeInputField showPicker
             label="Bắt đầu"
             value={entry.firstLocalStart}
             onChange={value => update(session.id, 'firstLocalStart', value)}
@@ -182,7 +212,11 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
             initialBrowseDate={suggestedSessionDate(anchor, session) || anchor || undefined}
             sessionKey={`${planId}:${versionId}:${relationshipId ?? ''}`}
           />
-          <LocalDateTimeInputField
+          {moment.utc(entry.firstLocalStart, 'YYYY-MM-DDTHH:mm', true).isValid() ? <View style={styles.row}>
+            {[30,45,60].map(minutes => <WorkoutButton key={minutes} secondary label={minutes + ' phút'}
+              onPress={() => update(session.id, 'firstLocalEnd', moment.utc(entry.firstLocalStart).add(minutes, 'minutes').format('YYYY-MM-DDTHH:mm'))} />)}
+          </View> : null}
+          <LocalDateTimeInputField showPicker
             label="Kết thúc"
             value={entry.firstLocalEnd}
             onChange={value => update(session.id, 'firstLocalEnd', value)}
@@ -195,14 +229,15 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
           />
         </View>)}
       </WorkoutCard>)}
-      {preview.error ? <WorkoutState title="Cần kiểm tra biểu mẫu" message={preview.error} /> : null}
-      {!review ? <WorkoutButton testID="series-preview" label="Xem trước toàn series" disabled={!!preview.error} onPress={() => setReview(true)} /> : <WorkoutCard testID="series-preview-card">
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận toàn series</Text>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Bắt đầu {anchor} · {formatTimezoneDisplay(timezone)} · {entries.length} buổi được chọn. {relationshipId ? 'Chỉ tạo đề xuất đang chờ; Học viên quyết định sau.' : 'Chỉ các kỳ hợp lệ trong cửa sổ 30 ngày mới được tạo.'}</Text>
-        {entries.map(entry => <Text key={entry.session.id} style={[styles.body, { color: theme.textSecondary }]}>{entry.session.name}: {entry.firstLocalStart} → {entry.firstLocalEnd}</Text>)}
+      {preview.error && anchor && entries.length > 0 && entries.every(entry => entry.firstLocalStart && entry.firstLocalEnd) ? <WorkoutState title="Kiểm tra lại thời gian" message={preview.error} /> : null}
+      {!review ? <WorkoutButton testID="series-preview" label="Xem trước lịch lặp" disabled={!!preview.error} onPress={() => setReview(true)} /> : <WorkoutCard testID="series-preview-card">
+        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận lịch lặp</Text>
+          {recipient ? identity : null}
+          <Text style={[styles.body, { color: theme.textPrimary }]}>{cycle} từ {displayDate(anchor)} · {entries.length} buổi · {formatTimezoneDisplay(timezone)}</Text>
+          {entries.map(entry => <Text key={entry.session.id} style={[styles.body, { color: theme.textSecondary }]}>{entry.session.name} · {displayDate(entry.firstLocalStart)} · {entry.firstLocalStart.slice(11,16)} – {entry.firstLocalEnd.slice(0,10) !== entry.firstLocalStart.slice(0,10) ? displayDate(entry.firstLocalEnd) + ' ' : ''}{entry.firstLocalEnd.slice(11,16)}</Text>)}
         {preview.warnings.map(warning => <Text key={warning} style={[styles.body, { color: theme.warningText }]}>{warning}</Text>)}
         <View style={styles.row}><WorkoutButton label="Sửa lại" secondary onPress={() => { setReview(false); setPending(null); }} />
-          <WorkoutButton testID="series-submit" label={relationshipId ? 'Gửi đề xuất' : 'Xác nhận series'} busy={mutation.isPending}
+          <WorkoutButton testID="series-submit" label={relationshipId ? 'Gửi đề xuất' : 'Xác nhận lịch lặp'} busy={mutation.isPending}
             disabled={mutation.isPending} onPress={submit} /></View>
       </WorkoutCard>}
     </>}

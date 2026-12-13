@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -52,6 +53,7 @@ const PERSONAL_EXAMPLE_QUESTIONS = [
 ];
 
 export interface AiKnowledgeScreenProps {
+  studentName?: string;
   studentId?: string;
   relationshipId?: string;
   initialRunId?: string;
@@ -66,6 +68,7 @@ export interface ManagedStudent {
 }
 
 export function AiKnowledgeScreen({
+  studentName,
   studentId: propStudentId,
   relationshipId,
   initialRunId,
@@ -391,7 +394,7 @@ export function AiKnowledgeScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           testID="ai-knowledge-screen"
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, {maxWidth: 600, width: '100%', alignSelf: 'center'}]}
           keyboardShouldPersistTaps="handled">
           {/* Header */}
           <View style={styles.header}>
@@ -401,14 +404,13 @@ export function AiKnowledgeScreen({
               accessibilityLabel="Quay lại"
               onPress={handleBack}
               style={[styles.backButton, { borderColor: theme.border }]}>
-              <Text style={[styles.backButtonText, { color: theme.primary }]}>← Quay lại</Text>
+              <AppIcon name="back" color={theme.primary} />
             </Pressable>
             <Text style={[styles.title, { color: theme.textPrimary }]}>
-              Trợ lý Kiến thức Thể hình (AI)
+              Kiến thức tập luyện AI
             </Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-              Tra cứu nguyên tắc vận động và khoa học thể hình dựa trên tài liệu đã kiểm định (WHO, ISSN).
-              Câu trả lời chỉ mang tính chất tham khảo (INFORMATION), không thay thế tư vấn y khoa hay tự động áp dụng kế hoạch tập.
+              Thông tin tham khảo, không thay thế tư vấn y khoa.
             </Text>
             <Pressable
               testID="ai-knowledge-open-conversation-button"
@@ -511,7 +513,7 @@ export function AiKnowledgeScreen({
                     testID="ai-knowledge-locked-student-badge"
                     style={[styles.studentLockedBadge, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
                     <Text style={[styles.studentLockedText, { color: theme.textPrimary }]}>
-                      Ngữ cảnh học viên được chọn
+                      {studentName || 'Ngữ cảnh học viên được chọn'}
                     </Text>
                   </View>
                 ) : isLoadingStudents && managedStudents.length === 0 ? (

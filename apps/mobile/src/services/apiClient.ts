@@ -357,11 +357,25 @@ export const authApi = {
   async login(data: LoginRequest): Promise<TokenPairResponse> {
     invalidateAuthSession();
     const loginEpoch = tokenEpoch;
-    const tokenPair = await request<TokenPairResponse>('/auth/sessions', {
-      method: 'POST',
-      requiresAuth: false,
-      body: data,
-    });
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let tokenPair: TokenPairResponse;
+    try {
+      // Cover body parsing as well as connection time, even on transports ignoring abort.
+      tokenPair = await Promise.race([
+        request<TokenPairResponse>('/auth/sessions', {
+          method: 'POST', requiresAuth: false, body: data, signal: controller.signal,
+        }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new ApiError(0, 'Máy chủ phản hồi quá chậm. Hãy thử lại.'));
+            controller.abort();
+          }, 15000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
     if (loginEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
     }

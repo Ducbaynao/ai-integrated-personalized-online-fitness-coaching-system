@@ -222,21 +222,14 @@ describe('Trainer workout plan screens', () => {
       />
     );
 
+    renderer.act(() => tree.root.findByProps({ testID: 'toggle-version-history' }).props.onPress());
     const histBtn = tree.root.findByProps({ label: 'Phiên bản 0' });
     renderer.act(() => {
       histBtn.props.onPress();
     });
 
-    const adjustBtn = tree.root.findByProps({ testID: 'trainer-ai-adjustment-button' });
-    renderer.act(() => {
-      adjustBtn.props.onPress();
-    });
-
-    const modal = tree.root.findByProps({ visible: true });
-    expect(modal.props.planContext.planVersionNumber).toBe(1);
-    expect(modal.props.planContext.prescriptions).toHaveLength(1);
-    expect(modal.props.planContext.prescriptions[0].id).toBe('current-p1');
-
+    expect(tree.root.findAllByProps({testID:'trainer-ai-adjustment-button'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({visible:true})).toHaveLength(0);
     renderer.act(() => tree.unmount());
   });
 });

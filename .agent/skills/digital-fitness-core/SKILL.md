@@ -47,3 +47,7 @@ When requirements conflict, preserve the invariants above and call out the confl
 ## Phase 2 routing
 
 For a Phase 2 task, follow root `AGENTS.md` section “Phase 2 execution” and read the approved release scope, data/authority matrix and implementation plan before the focused skill. Version 1.0/D01–D07 are approved by the project owner on 2026-10-04; implementation evidence and release gates remain separate. Use current executable contracts/Flyway to plan the gap, without asking again for settled design decisions.
+
+## GymStar · 2026-12-12
+
+One actor can own both profiles. Preserve personal history. Resolve coaching authority per relationship, period and scope. Verification, canCoach, and accepting new students are distinct.

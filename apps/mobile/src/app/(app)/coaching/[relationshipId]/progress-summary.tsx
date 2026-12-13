@@ -23,5 +23,5 @@ export default function TrainerProgressSummaryRoute() {
     return <Redirect href={'/(app)/coaching' as never} />;
   }
 
-  return <ProgressSummaryScreen studentId={studentId} relationshipId={relationshipId} />;
+  return <ProgressSummaryScreen studentId={studentId} studentName={relationship.data?.relationship?.counterparty?.displayName ?? undefined} relationshipId={relationshipId} />;
 }

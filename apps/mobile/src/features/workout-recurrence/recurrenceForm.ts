@@ -23,12 +23,12 @@ export function recurrencePreview(anchor: string, timezone: string, entries: Rec
     const start = moment(entry.firstLocalStart, 'YYYY-MM-DDTHH:mm', true);
     const end = moment(entry.firstLocalEnd, 'YYYY-MM-DDTHH:mm', true);
     if (!start.isValid() || !end.isValid() || !start.isBefore(end) || start.format('YYYY-MM-DD') !== expectedDate) {
-      return { error: `Kiểm tra ngày/giờ của ${session.name}: bắt đầu phải đúng tọa độ tuần/ngày và kết thúc phải sau bắt đầu.`, warnings };
+      return { error: `Kiểm tra ngày/giờ của ${session.name}: chọn đúng ngày tập và giờ kết thúc sau giờ bắt đầu.`, warnings };
     }
     const startOffsets = validProposalOffsets(timezone, entry.firstLocalStart);
     const endOffsets = validProposalOffsets(timezone, entry.firstLocalEnd);
     if (startOffsets.length !== 1 || endOffsets.length !== 1) {
-      warnings.push(`${session.name}: giờ đầu tiên thiếu hoặc nhập nhằng do DST; kỳ đó sẽ không tự tạo. Học viên có thể xử lý tường minh trong lịch.`);
+      warnings.push(`${session.name}: giờ bị trùng hoặc không tồn tại khi đổi giờ mùa hè. Hãy chọn lại giờ cho buổi đó.`);
     } else if (endOffsets[0].instant <= startOffsets[0].instant) {
       return { error: `Giờ kết thúc thực tế của ${session.name} phải sau giờ bắt đầu.`, warnings };
     }

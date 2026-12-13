@@ -45,6 +45,7 @@ const symbols = {
   measurement: { ios: 'ruler', android: 'straighten', web: 'straighten' },
   coaching: { ios: 'person.2', android: 'group', web: 'group' },
   knowledge: { ios: 'book', android: 'menu_book', web: 'menu_book' },
+  link: { ios: 'link', android: 'link', web: 'link' },
   summary: { ios: 'doc.text', android: 'summarize', web: 'summarize' },
   profile: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' },
   arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },

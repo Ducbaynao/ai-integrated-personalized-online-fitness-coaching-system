@@ -76,6 +76,7 @@ public class AdminTrainerApplicationController {
     public ResponseEntity<AdminTrainerApplicationPageResponse> getApplications(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
@@ -102,7 +103,8 @@ public class AdminTrainerApplicationController {
                 verificationStatus,
                 allStatuses,
                 page,
-                size
+                size,
+                q
         );
         AdminTrainerApplicationPage resultPage = getApplicationsUseCase.getApplications(query);
         return ResponseEntity.ok(AdminTrainerApplicationPageResponse.fromDomain(resultPage, userDirectory.findDisplaySummaries(resultPage.items().stream().map(TrainerApplication::trainerId).toList())));

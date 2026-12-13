@@ -1,4 +1,4 @@
-import { screenBack } from '@/features/shared/screenBack';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -48,7 +48,7 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
   useEffect(() => {
     if ((!allowed || denied) && studentId) client.removeQueries({ queryKey: recurrenceKeys.trainer(trainerId, studentId) });
   }, [allowed, client, denied, studentId, trainerId]);
-  return <RecurrenceList allowed={allowed && !denied} title="Đề xuất lịch lặp" items={query.data?.pages.flatMap(page => page.items) ?? []}
+  return <RecurrenceList relationshipId={relationshipId} allowed={allowed && !denied} title="Đề xuất lịch lặp" items={query.data?.pages.flatMap(page => page.items) ?? []}
     pending={relationshipQuery.isPending || sharingQuery.isPending || query.isPending}
     error={relationshipQuery.error || sharingQuery.error || query.error}
     hasNext={!!query.hasNextPage} loadingMore={query.isFetchingNextPage}
@@ -59,28 +59,31 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
     status={status} setStatus={setStatus} />;
 }
 
-function RecurrenceList({ allowed, title, items, pending, error, hasNext, loadingMore, refetch, loadMore, open, create,
-  status, setStatus }: { allowed: boolean; title: string; items: RecurrenceSeries[]; pending: boolean; error: unknown;
+function RecurrenceList({ relationshipId, allowed, title, items, pending, error, hasNext, loadingMore, refetch, loadMore, open, create,
+  status, setStatus }: { relationshipId?: string; allowed: boolean; title: string; items: RecurrenceSeries[]; pending: boolean; error: unknown;
     hasNext: boolean; loadingMore: boolean; refetch: () => void; loadMore: () => void; open: (value: RecurrenceSeries) => void;
     create?: () => void; status?: RecurrenceStatus; setStatus?: (value: RecurrenceStatus | undefined) => void }) {
-  const router = useRouter();
+
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [more, setMore] = useState(false);
   const visible = useMemo(() => items.filter(item => !status || item.status === status), [items, status]);
-  return <ScrollView testID="recurrence-list-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
+  return <ScrollView testID="recurrence-list-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, relationshipId && coachFrame]}>
+    {relationshipId ? <CoachHeading title={title} back={"/coaching/" + relationshipId}/> : <>
+    <CoachHeading title={title} back="/personalize" />
+    </>}
     {!allowed ? <WorkoutState title="Không thể xem lịch lặp" message="Quyền xem học viên hoặc kế hoạch không còn hiệu lực." /> : <>
-      {create ? <WorkoutButton testID="recurrence-new-proposal" label="Đề xuất series mới" onPress={create} /> : null}
+      {create ? <WorkoutButton testID="recurrence-new-proposal" label="Đề xuất lịch lặp mới" onPress={create} /> : null}
       {setStatus ? <View style={styles.row}>{([undefined, 'PENDING', 'ACTIVE', 'PAUSED_SOURCE', 'STOPPED', 'REJECTED', 'WITHDRAWN'] as const)
-        .map(value => <WorkoutButton key={value ?? 'ALL'} label={value ? recurrenceStatus[value] : 'Tất cả'} secondary={status !== value} onPress={() => setStatus(value)} />)}</View> : null}
-      {pending ? <WorkoutState busy title="Đang tải series" message="Vui lòng chờ." /> : null}
-      {error ? <WorkoutState title="Không thể tải series" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={refetch} /> : null}
-      {!pending && !error && visible.length === 0 ? <WorkoutState testID="recurrence-empty" title="Chưa có series" message="Khi có lịch lặp hoặc đề xuất, dữ liệu sẽ xuất hiện ở đây." /> : null}
+        .filter(value => more || !value || value === status || value === "PENDING" || value === "ACTIVE")
+        .map(value => <WorkoutButton key={value ?? 'ALL'} label={value ? recurrenceStatus[value] : 'Tất cả'} secondary={status !== value} onPress={() => setStatus(value)} />)}<WorkoutButton secondary label={more ? "Thu gọn" : "Bộ lọc khác"} onPress={() => setMore(!more)} /></View> : null}
+      {pending ? <WorkoutState busy title="Đang tải lịch lặp" message="Vui lòng chờ." /> : null}
+      {error ? <WorkoutState title="Không thể tải lịch lặp" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={refetch} /> : null}
+      {!pending && !error && visible.length === 0 ? <WorkoutState testID="recurrence-empty" title="Chưa có lịch lặp" message="Khi có lịch lặp hoặc đề xuất, dữ liệu sẽ xuất hiện ở đây." /> : null}
       {!error && visible.map(item => <WorkoutCard key={item.seriesId} testID={`recurrence-${item.seriesId}`}>
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[item.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate} · {formatTimezoneDisplay(item.timezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.length} buổi được chọn · block {item.planWeeks} tuần · phiên bản nguồn {item.sourcePlanVersionNumber}</Text>
-        <WorkoutButton label="Xem series và từng kỳ" onPress={() => open(item)} />
+        <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(item.timezone)}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.length} buổi được chọn · chu kỳ {item.planWeeks} tuần · phiên bản nguồn {item.sourcePlanVersionNumber}</Text>
+        <WorkoutButton label="Xem lịch và từng buổi" onPress={() => open(item)} />
       </WorkoutCard>)}
       {hasNext ? <WorkoutButton label={loadingMore ? 'Đang tải thêm' : 'Tải thêm'} disabled={loadingMore} busy={loadingMore} secondary onPress={loadMore} /> : null}
     </>}

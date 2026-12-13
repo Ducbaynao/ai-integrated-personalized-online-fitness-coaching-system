@@ -198,7 +198,7 @@ export function MetricRuler({
   const shown = !disabled && preview?.owner === owner ? preview.value : settledProp;
   const anchorValue = Math.max(min, Math.min(max, shown ?? defaultIdle));
 
-  const weightOffsetPx = useSharedValue(0);
+
   const weightStartSV = useSharedValue(anchorValue);
   const weightLastStepSV = useSharedValue(anchorValue);
   const weightChangedSV = useSharedValue(false);
@@ -214,14 +214,13 @@ export function MetricRuler({
     if (!isDraggingRef.current && !awaitingSaveRef.current) {
       weightStartSV.set(anchorValue);
       weightLastStepSV.set(anchorValue);
-      weightOffsetPx.set(0);
       heightStartSV.set(anchorValue);
       heightLastStepSV.set(anchorValue);
       heightThumbRatioSV.set(max > min ? (max - anchorValue) / (max - min) : 0.5);
     }
     // Reanimated SharedValues are stable handles and intentionally omitted from deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorValue, min, max]);
+  }, [anchorValue, min, max, disabled]);
 
   const subscribePopup = useCallback((listener: (val: number) => void) => {
     popupListenersRef.current.add(listener);
@@ -248,7 +247,7 @@ export function MetricRuler({
     isDraggingRef.current = false;
     awaitingSaveRef.current = false;
     dragSessionRef.current = null;
-    weightOffsetPx.set(0);
+    weightLastStepSV.set(weightStartSV.value);
     weightChangedSV.set(false);
     heightLiftedSV.set(0);
     heightChangedSV.set(false);
@@ -327,7 +326,6 @@ export function MetricRuler({
       const session = dragSessionRef.current;
       isDraggingRef.current = false;
       dragSessionRef.current = null;
-      weightOffsetPx.set(0);
       releaseAllLocks();
       if (!session || session.owner !== owner || !committedSuccess || !isCurrent()) {
         awaitingSaveRef.current = false;
@@ -336,6 +334,7 @@ export function MetricRuler({
       }
       const changed = session.changed || finalVal !== session.start;
       if (changed && (value === null || finalVal !== value)) {
+        weightStartSV.set(finalVal);
         awaitingSaveRef.current = true;
         setPreview({ value: finalVal, owner });
         onCommit(finalVal);
@@ -344,8 +343,7 @@ export function MetricRuler({
         setPreview(null);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isCurrent, onCommit, owner, releaseAllLocks, value],
+    [isCurrent, onCommit, owner, releaseAllLocks, value, weightStartSV],
   );
 
   const showHeightOverlay = (initialHeight: number) => {
@@ -461,7 +459,7 @@ export function MetricRuler({
     // eslint-disable-next-line react-hooks/refs
     .onStart(() => {
       'worklet';
-      weightOffsetPx.set(0);
+
       weightChangedSV.set(false);
       weightLastStepSV.set(weightStartSV.value);
       runOnJS(beginWeightDrag)();
@@ -472,9 +470,6 @@ export function MetricRuler({
       const start = weightStartSV.value;
       const raw = start - e.translationX / PX_PER_KG;
       const clamped = Math.max(min, Math.min(max, Math.round(raw * 10) / 10));
-      const minDx = (start - max) * PX_PER_KG;
-      const maxDx = (start - min) * PX_PER_KG;
-      weightOffsetPx.set(Math.max(minDx, Math.min(maxDx, e.translationX)));
       if (clamped !== weightLastStepSV.value) {
         weightLastStepSV.set(clamped);
         weightChangedSV.set(true);
@@ -482,18 +477,16 @@ export function MetricRuler({
       }
     })
     // eslint-disable-next-line react-hooks/refs
-    .onEnd((e, success) => {
+    .onEnd((_e, success) => {
       'worklet';
-      const start = weightStartSV.value;
-      const raw = start - e.translationX / PX_PER_KG;
-      const finalVal = Math.max(min, Math.min(max, Math.round(raw * 10) / 10));
-      runOnJS(finishWeightDrag)(finalVal, Boolean(success));
+      // Commit exactly the tick last displayed, even if the release event drifts.
+      runOnJS(finishWeightDrag)(weightLastStepSV.value, Boolean(success));
     })
     // eslint-disable-next-line react-hooks/refs
     .onFinalize((_e, success) => {
       'worklet';
       if (!success) {
-        weightOffsetPx.set(0);
+        weightLastStepSV.set(weightStartSV.value);
         runOnJS(cancelActiveGesture)();
       }
     });
@@ -554,9 +547,9 @@ export function MetricRuler({
     );
   }, [stripCenter, min, max]);
 
-  const baseShiftPx = (stripCenter - anchorValue) * PX_PER_KG;
+  // Each tick already has (kg - stripCenter) * PX_PER_KG. Translate once.
   const stripAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: baseShiftPx + weightOffsetPx.value }],
+    transform: [{ translateX: (stripCenter - weightLastStepSV.value) * PX_PER_KG }],
   }));
 
   const valueText = shown == null ? 'Chưa có số đo' : `${bodyValueLabel(shown)} ${vertical ? 'cm' : 'kg'}`;

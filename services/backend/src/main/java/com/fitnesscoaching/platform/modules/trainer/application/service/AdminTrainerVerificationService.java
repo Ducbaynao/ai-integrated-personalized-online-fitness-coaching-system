@@ -108,8 +108,17 @@ public class AdminTrainerVerificationService implements
                     List.of(new FieldErrorDto("page", "Max", "Page index produces an offset that exceeds supported limits")));
         }
 
-        List<TrainerApplication> items = trainerApplicationPort.findApplications(status, offset, size);
-        long totalItems = trainerApplicationPort.countApplications(status);
+        String search = query.search() == null ? "" : query.search().trim();
+        if (search.length() > 200) {
+            throw new ApplicationValidationException("Search cannot exceed 200 characters",
+                    List.of(new FieldErrorDto("q", "Size", "Search cannot exceed 200 characters")));
+        }
+        List<TrainerApplication> items = search.isEmpty()
+                ? trainerApplicationPort.findApplications(status, offset, size)
+                : trainerApplicationPort.findApplications(status, search, offset, size);
+        long totalItems = search.isEmpty()
+                ? trainerApplicationPort.countApplications(status)
+                : trainerApplicationPort.countApplications(status, search);
         int totalPages = size == 0 ? 0 : (int) Math.ceil((double) totalItems / size);
 
         return new AdminTrainerApplicationPage(items, page, size, totalItems, totalPages);

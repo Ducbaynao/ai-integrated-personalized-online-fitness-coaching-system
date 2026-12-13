@@ -1,29 +1,30 @@
+import { ApiError } from '@/types/auth';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MessengerScreen, SocialConversationScreen } from '@/features/chat/MessengerScreen';
 import { socialChatApi } from '@/services/socialChatApi';
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { View } from 'react-native';
 const mockPush=jest.fn(); const mockReplace=jest.fn();
 const mockCache={ invalidateQueries:jest.fn(async()=>{}), removeQueries:jest.fn() };
 const mockFriends=[{id:'ab',person:{id:'b',displayName:'Friend B'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1},{id:'ac',person:{id:'c',displayName:'Friend C'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1}];
 let mockOnline: string[] = [];
+let mockCanCoach = false;
 let mockRows: object[] = [];
 let mockPermission = { granted: true, canAskAgain: true };
 const mockRequestPermission = jest.fn(async () => ({ granted: false }));
 const mockCameraView = (props: object) => <View {...props} />;
-let mockThread: {data:object|undefined;isSuccess:boolean;isError:boolean;isPending:boolean;refetch:jest.Mock};
+let mockThread: {error?:unknown;data:object|undefined;isSuccess:boolean;isError:boolean;isPending:boolean;refetch:jest.Mock};
 jest.mock('expo-router',()=>({useRouter:()=>({push:mockPush,replace:mockReplace,canGoBack:()=>false}),useFocusEffect:jest.fn()}));
-jest.mock('@/features/auth/AuthContext',()=>({useAuth:()=>({user:{id:'a'},activeCapability:'STUDENT'})}));
+jest.mock('@/features/auth/AuthContext',()=>({useAuth:()=>({user:{id:'a',capabilities:{canCoach:mockCanCoach}},activeCapability:'STUDENT'})}));
 jest.mock('@/features/chat/useChatUpdates',()=>({useChatUpdates:()=>mockOnline}));
 jest.mock('expo-camera',()=>({Camera:{scanFromURLAsync:jest.fn()},CameraView:(props:object)=>mockCameraView(props),useCameraPermissions:()=>[mockPermission,mockRequestPermission]}));
 jest.mock('expo-image-picker',()=>({launchImageLibraryAsync:jest.fn()}));
 jest.mock('@tanstack/react-query',()=>({
  useQueryClient:()=>mockCache,
  useQuery:({queryKey}:{queryKey:string[]})=>queryKey.at(-1)==='connections'?{data:mockFriends}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
- useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:[{items:queryKey[0]==='social'?mockRows:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
+ useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:[{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
 }));
 jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),resolve:jest.fn(),request:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
 let tree:renderer.ReactTestRenderer;
@@ -150,4 +151,55 @@ it('empty composer can send a real like with one durable text command',async()=>
  (socialChatApi.send as jest.Mock).mockResolvedValue({id:'like'});renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
  await renderer.act(async()=>tree.root.findByProps({accessibilityLabel:'Gửi lượt thích',accessibilityRole:'button'}).props.onPress());
  expect(socialChatApi.send).toHaveBeenCalledWith('thread',expect.objectContaining({body:'👍',commandKey:expect.any(String)}),expect.any(Function));
+});
+
+it('uses backend canCoach for a SOCIAL header and contact ring, never a coach-looking name',()=>{
+ const person=mockFriends[0].person as typeof mockFriends[0]['person'] & {canCoach?:boolean};
+ person.canCoach=true;
+ try {
+  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
+  expect(tree.root.findByProps({testID:'messenger-contact-b'}).findAllByProps({testID:'chat-coach-ring'}).length).toBeGreaterThan(0);
+  expect(tree.root.findByProps({testID:'messenger-contact-c'}).findAllByProps({testID:'chat-coach-ring'})).toHaveLength(0);
+  renderer.act(()=>tree.unmount());
+  mockThread={...mockThread,data:{...mockThread.data,members:[{...person,canCoach:true}]}};
+  renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
+  expect(tree.root.findAllByProps({testID:'chat-coach-ring'}).length).toBeGreaterThan(0);
+  expect(JSON.stringify(tree.toJSON())).toContain('Bạn bè');
+ } finally {delete person.canCoach;}
+});
+it('retains SOCIAL draft, sheet and selected time across eight polls and transient failure; denial conceals',()=>{
+ mockRows=[{id:'selected',body:'Tin giữ',senderId:'a',sentAt:'2026-12-10T08:52:00Z',readCount:0,recipientCount:1}];
+ renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
+ renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Nội dung tin nhắn'}).props.onChangeText('Bản nháp'));
+ renderer.act(()=>tree.root.findByProps({testID:'message-bubble-selected'}).props.onPress());
+ renderer.act(()=>tree.root.findByProps({testID:'chat-plus-button'}).props.onPress());
+ renderer.act(()=>tree.root.findByProps({testID:'plus-tile-plan'}).props.onPress());
+ for(let i=0;i<8;i++){
+  mockThread={...mockThread,isError:i%2===0,error:i%2===0?new ApiError(503,'temporary'):null};
+  renderer.act(()=>tree.update(<SocialConversationScreen id="thread"/>));
+  expect(tree.root.findByProps({accessibilityLabel:'Nội dung tin nhắn'}).props.value).toBe('Bản nháp');
+  expect(tree.root.findAllByProps({title:'Chia sẻ lịch'}).length).toBeGreaterThan(0);
+  expect(tree.root.findByProps({testID:'message-time-selected'}).props.children).toBe('15:52');
+ }
+ mockThread={...mockThread,isError:true,error:new ApiError(403,'denied')};
+ renderer.act(()=>tree.update(<SocialConversationScreen id="thread"/>));
+ expect(tree.root.findAllByProps({accessibilityLabel:'Nội dung tin nhắn'})).toHaveLength(0);
+ expect(tree.root.findAllByProps({title:'Chia sẻ lịch'})).toHaveLength(0);
+});
+
+it('filters a friend who is also a student without merging threads', () => {
+  mockCanCoach = true;
+  mockRows = [{ id: 'social-b', title: 'Friend B', kind: 'DIRECT', members: [mockFriends[0].person], sendAllowed: true }];
+  try {
+    renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
+    const filter = (name: string) => renderer.act(() => tree.root.findByProps({ accessibilityLabel: name }).props.onPress());
+    const visible = (label: string) => tree.root.findAllByProps({ accessibilityLabel: label }).length > 0;
+    expect(visible('Nhắn tin với Friend B')).toBe(true);
+    filter('Học viên');
+    expect(visible('Mở Friend B')).toBe(false);
+    expect(visible('Nhắn tin với Friend B')).toBe(true);
+    filter('Bạn bè');
+    expect(visible('Mở Friend B')).toBe(true);
+    expect(visible('Nhắn tin với Friend B')).toBe(false);
+  } finally { mockCanCoach = false; }
 });

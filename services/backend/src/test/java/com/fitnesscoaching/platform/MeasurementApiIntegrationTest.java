@@ -261,11 +261,12 @@ class MeasurementApiIntegrationTest {
 
     // --- Record Measurement Tests ---
 
-    @Test
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"75.50","70.0","76.6","80.0","80.1","90.0"})
     @DisplayName("POST /api/v1/measurements allows student to record valid numeric measurement")
-    void recordMeasurement_asStudent_success() throws Exception {
+    void recordMeasurement_asStudent_success(String weight) throws Exception {
         RecordMeasurementRequest request = new RecordMeasurementRequest(
-                null, "WEIGHT", new BigDecimal("75.50"), null, null, "KG",
+                null, "WEIGHT", new BigDecimal(weight), null, null, "KG",
                 Instant.now().minusSeconds(60), null, "Morning weigh-in"
         );
 
@@ -277,10 +278,13 @@ class MeasurementApiIntegrationTest {
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.studentId").value(studentId.toString()))
                 .andExpect(jsonPath("$.metricCode").value("WEIGHT"))
-                .andExpect(jsonPath("$.numericValue").value(75.50))
+                .andExpect(jsonPath("$.numericValue").value(Double.parseDouble(weight)))
                 .andExpect(jsonPath("$.unitCode").value("KG"))
                 .andExpect(jsonPath("$.validationStatus").value("VALID"))
                 .andExpect(jsonPath("$.notes").value("Morning weigh-in"));
+        org.assertj.core.api.Assertions.assertThat(jdbcTemplate.queryForObject(
+                "SELECT numeric_value FROM fitness.measurements WHERE student_id=?", BigDecimal.class, studentId))
+                .isEqualByComparingTo(weight);
     }
 
     @Test

@@ -30,6 +30,7 @@ export function AppButton({ label, onPress, variant = 'primary', disabled = fals
   const theme = getSemanticColors(isDark);
   const [focused, setFocused] = useState(false);
   const unavailable = disabled || loading;
+  const backOnly = icon === 'back' && variant === 'ghost' && label === 'Quay lại';
   const destructive = variant === 'danger' || tone === 'danger';
   const dangerForeground = isDark ? theme.dangerText : theme.dangerPressed;
   const filled = variant === 'primary' || variant === 'danger';
@@ -51,9 +52,9 @@ export function AppButton({ label, onPress, variant = 'primary', disabled = fals
         borderColor: focused ? theme.textPrimary : disabled ? theme.border
           : variant === 'secondary' ? (destructive ? dangerForeground : theme.borderStrong) : 'transparent',
         opacity: pressed && variant === 'danger' ? 0.85 : 1,
-      }, style]}>
-      {loading ? <ActivityIndicator color={foreground} /> : icon ? <AppIcon name={icon} color={foreground} size={iconSize.small} /> : null}
-      <Text style={[styles.label, { color: foreground }]}>{label}</Text>
+      }, backOnly && {width:44,height:44,minHeight:44,paddingHorizontal:0,paddingVertical:0,alignSelf:'flex-start'}, style]}>
+      {loading ? <ActivityIndicator color={foreground} /> : icon ? <AppIcon name={icon} color={foreground} size={backOnly ? iconSize.medium : iconSize.small} /> : null}
+      {!backOnly ? <Text style={[styles.label, { color: foreground }]}>{label}</Text> : null}
     </Pressable>
   );
 }

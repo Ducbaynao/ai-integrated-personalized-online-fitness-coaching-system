@@ -1,3 +1,6 @@
+import { movementLabel, uniqueOptions } from '../filterLabels';
+import { useExerciseCatalog } from '../exerciseQueries';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,6 +22,7 @@ type FilterArrayKey = Exclude<keyof ExerciseCatalogFilters, 'query'>;
 
 interface ExerciseFilterModalProps {
   visible: boolean;
+  search?: string;
   filters: ExerciseCatalogFilters;
   metadata?: ExerciseFilterMetadata;
   isLoading: boolean;
@@ -29,9 +33,17 @@ interface ExerciseFilterModalProps {
   isDark?: boolean;
 }
 
+function PreviewCount({draft, search}:{draft: ExerciseCatalogFilters; search:string}) {
+  const filters = React.useMemo(() => ({...draft, query:search.trim() || undefined}), [draft,search]);
+  const settled = useDebouncedValue(filters,350);
+  const result = useExerciseCatalog(settled);
+  const total = result.data?.pages[0]?.totalItems;
+  return <>{settled !== filters || result.isError || result.isFetching || total === undefined ? 'Áp dụng' : 'Xem ' + total + ' bài tập'}</>;
+}
+
 export function ExerciseFilterModal({
   visible,
-  filters,
+  filters, search,
   metadata,
   isLoading,
   isError,
@@ -41,6 +53,7 @@ export function ExerciseFilterModal({
   isDark = false,
 }: ExerciseFilterModalProps) {
   const colors = getSemanticColors(isDark);
+  const [advanced, expand] = useState(false);
   const [draft, setDraft] = useState<ExerciseCatalogFilters>(filters);
 
   const toggle = (key: FilterArrayKey, value: string) => {
@@ -61,6 +74,7 @@ export function ExerciseFilterModal({
     key: FilterArrayKey,
     options: { code: string; name: string }[]
   ) => {
+    if (!options.length) return null;
     const selectedValues = (draft[key] ?? []) as readonly string[];
     const atLimit = selectedValues.length >= EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION;
 
@@ -77,7 +91,7 @@ export function ExerciseFilterModal({
           </Text>
         )}
         <View style={styles.options}>
-          {options.map((option) => {
+          {uniqueOptions(options).map((option) => {
             const selected = selectedValues.includes(option.code);
             const disabled = atLimit && !selected;
             return (
@@ -154,20 +168,27 @@ export function ExerciseFilterModal({
 
           {metadata && (
             <ScrollView contentContainerStyle={styles.scrollContent}>
-              {renderSection('Danh mục', 'categoryCodes', metadata.categories)}
               {renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
               {renderSection('Thiết bị', 'equipmentCodes', metadata.equipment)}
-              {renderSection('Nhãn', 'tagCodes', metadata.tags)}
               {renderSection(
                 'Độ khó',
                 'difficulties',
                 metadata.difficulties.map((code) => ({ code, name: EXERCISE_DIFFICULTY_LABELS[code] }))
               )}
+              {metadata.categories.length + metadata.tags.length + metadata.movementPatterns.length > 0 ? <>
+                <Pressable testID="advanced-filters" accessibilityRole="button" accessibilityState={{expanded:advanced}} onPress={() => expand(!advanced)} style={{minHeight:44,justifyContent:'center'}}>
+                  <Text style={{color:colors.primary}}>Bộ lọc nâng cao {advanced ? '⌃' : '⌄'}</Text>
+                </Pressable>
+                {advanced ? <>
+              {renderSection('Danh mục', 'categoryCodes', metadata.categories)}
+              {renderSection('Nhãn', 'tagCodes', metadata.tags)}
               {renderSection(
                 'Kiểu chuyển động',
                 'movementPatterns',
-                metadata.movementPatterns.map((value) => ({ code: value, name: value }))
+                metadata.movementPatterns.map((value) => ({ code: value, name: movementLabel(value) }))
               )}
+                </> : null}
+              </> : null}
             </ScrollView>
           )}
 
@@ -200,7 +221,7 @@ export function ExerciseFilterModal({
                   styles.buttonText,
                   { color: hasOverLimit ? colors.textSecondary : colors.textOnPrimary },
                 ]}>
-                Áp dụng
+                {search === undefined ? 'Áp dụng' : <PreviewCount draft={draft} search={search} />}
               </Text>
             </Pressable>
           </View>

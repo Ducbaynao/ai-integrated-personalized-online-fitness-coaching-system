@@ -1,5 +1,11 @@
 # Component Specifications
 
+## Chat main — owner12/12/2026
+
+Trong chat trực tiếp, sheet chỉ nhắc lại đích gửi khi cần phân biệt người nhận. Nhóm giữ tên nhóm. Bộ chọn giáo án dùng thẻ lịch, tên gốc và khoảng ngày tính đến ngày cuối cùng. Ẩn mã vùng giờ và chú thích lặp ở lịch chỉ xem ngày. Chia sẻ chỉ số dùng thanh chọn ngày của Trang chủ, từng lần đo có giá trị và đơn vị riêng, chỉ gửi sau khi chọn và xác nhận. Chỉ hiện hành động đánh dấu đã đọc nếu API xác nhận có receipt của người nhận. Quyền gửi tin được xét riêng.
+
+`ConversationUi` dùng chung header, avatar/coachRing và style của SOCIAL cho coaching standalone/new/modal. `MessageBubble` có row rộng toàn vùng hội thoại cho separator/HH:mm; text là action, nội dung có tương tác là group trung tính chứa các action độc lập. Không button lồng button, không control giờ lặp; media giữ long-press/custom accessibility action và bàn phím để kiểm giờ. Khoảng mở24px/140ms hoặc tĩnh khi reduced motion; màu theo token GymStar. `OlderMessagesStatus` giữ slot44px để tải/lỗi không đẩy vị trí đọc. `SharedTemplateCalendar` dùng30 ngày tương đối cho legacy, `DatedRangeCalendar` cho ISO range kết thúc loại trừ; cùng summary chỉ đọc từ snapshot, không tự áp lịch. Xem [yêu cầu hiện hành](references/gymstar-prototype-reference.md) và [evidence](../07-development/gymstar-main-chat-qa-20261212.md); implementation không thay nghiệm thu Browser/native.
+
 > Nguồn visual hiện hành: [GymStar prototype](references/gymstar-prototype-reference.md), cập nhật03/12/2026. Các checkpoint Wave/V310 có ngày bên dưới giữ trạng thái source/test tại thời điểm đó; “chưa có Backend”, “chỉ preview”, “chưa triển khai” hoặc NOT RUN không phải kết luận cho mọi checkout hiện tại. Quyết định visual mới không biến implementation thành VERIFIED; kiểm source/runtime/evidence riêng.
 
 ## Admin GymStar — UX đợt 1 (04/12/2026)
@@ -274,6 +280,8 @@ Nutrition uses a provenance table with server search/status/pagination and group
 
 ### Admin catalog and correction extension — 05/12/2026
 
+Follow-up 06/12/2026: Trainer queue search submits trimmed name/email to server with status and pagination, resetting page on criteria changes; reset clears all criteria, cancellation/query identity isolate late responses. Correction orders case/type/subject before grant and explains mandatory re-selection. Expired/revoked/denied grants remove preview and step-up; no cached authority. Upload unknown outcomes retry the original expectedVersion; committed write/readback error has read-only refresh, never an automatic repeated write. Supplementary Admin design; Browser results are recorded separately in the canonical progress checklist.
+
 Integration 07/12/2026: Trainer application pages retain the new Admin layout, authenticated document preview/download, partial-query retry and review history. Submitted personal/contact and experience snapshots, declared certificate title and identity-document type labels remain available within that layout; submitted full name takes precedence in list/detail headings. Trainer document storage uses the shared binary storage implementation while retaining identity image decoding and minimum 200×200 validation. Browser visual verification of the combined pages remains NOT RUN.
 
 Exercise images use private authenticated reads, static thumbnails, PNG/JPEG content validation, 10 MiB/16 MP limits and clean scanning before association. Create saves a real draft before attaching its selected image; failed upload retries that draft. Only DRAFT media can change with expectedVersion, increment and audit; detaching retains storage assets. Blob URLs are revoked presentation resources, never persistence. GIF is explicitly unsupported.
@@ -286,6 +294,16 @@ Food provenance prioritizes explicit synthetic metadata over legacy default sour
 
 Thẻ chat có “Xem chi tiết” / “Lưu giáo án”, sau backend thành công hiện “Đã lưu” và vẫn xem được; không nút mở kho hoặc tự điều hướng. Adapter đọc giữ dữ liệu domain gốc và cảnh báo; không mở rộng Apply hay tự ghi lịch/log/target. Chi tiết contract và giới hạn kiểm chứng ở [workflow contract, 12.3](../08-ai/agent-workflow-extension-contracts.md). Thiết bị thật chờ chủ dự án kiểm tra.
 
+
+### Chat v3 · 12/12/2026
+
+Trong Tin nhắn, ChatAvatar dùng colors.coachRing xanh dương chuyển nhẹ sang lavender hướng 1–2 giờ, khoảng hở lấy nền nơi đặt avatar. Chỉ metadata đủ điều kiện mới bật viền. Ảnh đã có và chữ cái dùng cùng khung. GymStarSheet giữ tiêu đề, ShareSheetBody tách vùng cuộn khỏi nút gửi và đổi giáo án hoặc xác nhận chỉ số. Bộ chọn, thẻ và chi tiết dùng chung tên chỉ số tiếng Việt từ danh mục, giữ nguyên dữ liệu gốc và thời điểm đo.
+
+## GymStar · Unified account decision · 2026-12-12
+
+The trainer dashboard is superseded by Trang chủ, Cá nhân hóa, ChatGiHiHi, Tin nhắn and Cá nhân. A single Home group icon opens Học viên của tôi. Professional status and editing belong with personal information. An eligible coach has no personal goal card. Keep the blue–lavender coach ring. A deferred personal profile cannot block authorized coaching. Self data belongs to the actor. Student data requires a current relationship, period and scope.
+
+Admin assesses document content manually. Three valid independent uploads may share a checksum. Verification, coaching authority and accepting new students are separate. Confirmed appointments appear for both participants, independent of workout lifecycle. A weight drag has a single preview and release value at the needle. See the [implementation and QA record](../07-development/gymstar-unified-1212.md) for limitations.
 
 ### Kho giáo án + Apply bữa ăn — owner extension 12/12/2026
 

@@ -61,6 +61,24 @@ class AppointmentHttpIntegrationTest {
     @Autowired InAppNotificationService notifications;
     @Autowired CoachingLifecycleUseCase lifecycle;
 
+    @Test void dualAccountRetainsTrainerRequestsAndAppointments() throws Exception {
+        Fixture f = fixture();
+        jdbc.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='STUDENT'", f.trainer());
+        jdbc.update("INSERT INTO fitness.student_profiles(user_id) VALUES (?)", f.trainer());
+        var request = appointments.request(new RequestCommand(f.trainer(), f.student(), null, interval(10,11), UUID.randomUUID())).request();
+        mvc.perform(get("/api/v1/appointment-requests/me").with(jwt().jwt(token -> token.subject(f.trainer().toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].requestId").value(request.requestId().toString()));
+        var appointment = appointments.decide(new DecisionCommand(f.student(), request.requestId(), "ACCEPT", 0, UUID.randomUUID())).appointment();
+        for (UUID participant : java.util.List.of(f.student(), f.trainer())) {
+            mvc.perform(get("/api/v1/appointments/me")
+                    .param("from", appointment.startAt().minusSeconds(1).toString())
+                    .param("until", appointment.endAt().toString())
+                    .with(jwt().jwt(token -> token.subject(participant.toString()))))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1))
+                    .andExpect(jsonPath("$.items[0].appointmentId").value(appointment.appointmentId().toString()));
+        }
+    }
+
     @Test void studentRequestAndTrainerAcceptCommitOneAppointmentAndReplay() throws Exception {
         Fixture f = fixture();
         UUID key = UUID.randomUUID();
@@ -301,6 +319,32 @@ class AppointmentHttpIntegrationTest {
                     assertThat(event.oldState()).isNotNull();
                     assertThat(event.newState()).isNotNull();
                 });
+    }
+
+    @Test void trainerInvitationSurvivesRetryRescheduleAndCancellationForBothParticipants() {
+        Fixture f = fixture();
+        LocalDate past = futureDate().minusDays(30);
+        assertThatThrownBy(() -> appointments.request(new RequestCommand(f.trainer(), f.student(), null,
+                new LocalInterval(past.atTime(9, 0), past.atTime(10, 0), "Asia/Ho_Chi_Minh", "+07:00", "+07:00"),
+                UUID.randomUUID()))).isInstanceOf(AppointmentFailure.class);
+        var invite = new RequestCommand(f.trainer(), f.student(), null,
+                new LocalInterval(futureDate().atTime(9, 0), futureDate().atTime(10, 0),
+                        "Asia/Ho_Chi_Minh", "+07:00", "+07:00"), UUID.randomUUID());
+        var request = appointments.request(invite).request();
+        assertThat(appointments.request(invite).request().requestId()).isEqualTo(request.requestId());
+        var first = appointments.decide(new DecisionCommand(f.student(), request.requestId(),
+                "ACCEPT", 0, UUID.randomUUID())).appointment();
+        assertThat(first.startAt()).isEqualTo(futureDate().atTime(2, 0).toInstant(ZoneOffset.UTC));
+        var move = appointments.requestReschedule(new AppointmentService.RescheduleCommand(
+                f.trainer(), first.appointmentId(), first.version(), interval(13, 14), "QA", UUID.randomUUID()));
+        var next = appointments.decideReschedule(new AppointmentService.RescheduleDecisionCommand(
+                f.student(), move.request().requestId(), "ACCEPT", 0, first.version(), UUID.randomUUID())).appointment();
+        assertThat(next.startAt()).isAfter(first.startAt());
+        appointments.cancel(new AppointmentService.CancelCommand(f.trainer(), next.appointmentId(),
+                next.version(), "QA", UUID.randomUUID()));
+        for (UUID actor : java.util.List.of(f.student(), f.trainer())) {
+            assertThat(appointments.appointmentDetail(actor, first.appointmentId()).status()).isEqualTo("CANCELLED");
+        }
     }
 
     private LocalInterval interval(int start, int end) {

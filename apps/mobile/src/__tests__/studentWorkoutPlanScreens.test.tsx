@@ -164,7 +164,7 @@ describe('B04 Student Workout Plan screens', () => {
 
   it('requires reason and preserves the materialized-workout warning for publication', () => {
     const tree = render(<WorkoutPlanBuilderScreen mode="publish" planId="plan-1" versionId="version-1" />);
-    expect(JSON.stringify(tree.toJSON())).toContain('Các buổi tập đã được tạo trước đó sẽ không tự động bị thay đổi.');
+    expect(JSON.stringify(tree.toJSON())).toContain('Các buổi tập đã tạo sẽ được giữ nguyên.');
     expect(tree.root.findByProps({ testID: 'save-workout-plan-button' }).props.disabled).toBe(true);
     renderer.act(() => tree.unmount());
   });

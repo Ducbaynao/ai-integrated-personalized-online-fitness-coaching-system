@@ -167,4 +167,46 @@ describe('exercise catalog list', () => {
     expect(await screen.findByText(/Không thể cập nhật dữ liệu mới/)).toBeInTheDocument()
     expect(screen.queryByText('private network detail')).not.toBeInTheDocument()
   })
+
+  it('navigates from exercise name, edit link, keyboard focus, and keeps technical summary independent', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => Response.json(createExercisePage({
+      items: [{
+        ...createExercisePage().items[0],
+        id: '10000000-0000-0000-0000-000000000001',
+        code: 'DRAFT_SQUAT',
+        name: 'Draft Squat',
+        status: 'DRAFT',
+      }],
+      totalItems: 1,
+    }))))
+
+    const renderWithRoutes = () => render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } })}>
+        <MemoryRouter initialEntries={['/exercises']}>
+          <Routes>
+            <Route path="/exercises" element={<ExerciseListPage />} />
+            <Route path="/exercises/:exerciseId" element={<h1>Chi tiết bài tập</h1>} />
+            <Route path="/exercises/:exerciseId/edit" element={<h1>Chỉnh sửa bài tập</h1>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const user = userEvent.setup()
+    const firstRender = renderWithRoutes()
+    const nameLink = await screen.findByRole('link', { name: 'Draft Squat' })
+    expect(nameLink.closest('a')).toBe(nameLink)
+    expect(nameLink.querySelector('a, button, summary')).toBeNull()
+    const summary = screen.getByText('Thông tin kỹ thuật')
+    await user.click(summary)
+    expect(summary.closest('details')).toHaveAttribute('open')
+    await user.click(nameLink)
+    expect(await screen.findByRole('heading', { name: 'Chi tiết bài tập' })).toBeInTheDocument()
+    firstRender.unmount()
+
+    renderWithRoutes()
+    const editLink = await screen.findByRole('link', { name: 'Chỉnh sửa' })
+    await user.click(editLink)
+    expect(await screen.findByRole('heading', { name: 'Chỉnh sửa bài tập' })).toBeInTheDocument()
+  })
 })

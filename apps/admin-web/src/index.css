@@ -311,12 +311,13 @@ p { overflow-wrap: anywhere; }
 .account-panel button { width: 100%; }
 .main-content { min-width: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 32px; flex: 1; }
 .workspace-footer { display: flex; justify-content: space-between; gap: 16px; padding: 20px 32px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: .75rem; }
-.page-stack, .page-container { display: grid; gap: 24px; min-width: 0; }
+.page-stack, .page-container { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+.page-stack > *, .page-container > * { min-width: 0; }
 .page-header, .page-heading-row { margin-bottom: 0; }
 .page-header p:last-child { margin-bottom: 0; color: var(--color-text-muted); font-size: .9375rem; }
 .surface, .card { min-width: 0; background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-surface); }
 .table-surface, .card:has(> .table-responsive) { padding: 0; }
-.table-scroll, .table-responsive, .table-container { max-width: 100%; overflow: auto; border: 1px solid var(--color-border); border-radius: 10px; background: white; }
+.table-scroll, .table-responsive, .table-container { min-width: 0; max-width: 100%; overflow: auto; border: 1px solid var(--color-border); border-radius: 10px; background: white; }
 .table-scroll .table-scroll { border: 0; }
 table { background: white; font-size: .875rem; }
 th { white-space: nowrap; color: #686277; background: #F8F7FC; font-size: .8125rem; font-weight: 600; padding: 14px 20px; }
@@ -324,11 +325,12 @@ td { padding: 16px 20px; border-bottom: 1px solid var(--color-border); }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #FBFAFE; }
 td a { text-decoration: none; font-weight: 600; }
+.table-scroll td a:not(.button-link):not(.button-secondary) { display: inline-block; max-width: 100%; padding: 2px 0; }
 td a:hover { text-decoration: underline; }
-td .button-link { background: transparent; border-color: #DCD6EF; color: var(--color-primary-strong); min-height: 36px; padding: 6px 12px; }
+td .button-link { background: transparent; border-color: #DCD6EF; color: var(--color-primary-strong); min-height: 36px; padding: 6px 12px; white-space: nowrap; }
 .toolbar { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; padding: 20px; background: white; border: 1px solid var(--color-border); border-radius: 12px; }
-.toolbar-group { display: grid; gap: 6px; min-width: 140px; flex: 1; }
-.toolbar-group:first-child { flex: 2; }
+.toolbar-group { display: grid; gap: 6px; min-width: 0; flex: 1 1 180px; }
+.toolbar-group:first-child { flex: 2 1 240px; }
 .field-label { color: var(--color-text-muted); font-size: .875rem; font-weight: 600; }
 .badge { display: inline-flex; padding: 4px 10px; border-radius: 6px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
 .badge-success { background: #EAF6EF; color: #176A43; }
@@ -398,7 +400,12 @@ pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: any
 .toolbar-group:last-child:has(> button) { flex: 0 0 auto; min-width: fit-content; }
 .table-scroll table { min-width: 760px; }
 .table-scroll table[aria-label="Danh sách bài tập quản trị"] { min-width: 1350px; }
-.table-scroll table[aria-label="Danh sách bài tập quản trị"] th:first-child, .table-scroll table[aria-label="Danh sách bài tập quản trị"] td:first-child { min-width: 220px; }
+.table-scroll table.exercise-catalog-table th:first-child,
+.table-scroll table.exercise-catalog-table td:first-child,
+.table-scroll table[aria-label="Danh sách bài tập quản trị"] th:first-child,
+.table-scroll table[aria-label="Danh sách bài tập quản trị"] td:first-child { min-width: 220px; }
+.table-scroll table.exercise-catalog-table th:last-child,
+.table-scroll table.exercise-catalog-table td:last-child { white-space: nowrap; }
 .table-scroll table[aria-label="Bảng danh sách người dùng"] { min-width: 1080px; }
 .table-scroll table[aria-label="Bảng danh sách người dùng"] td:first-child { min-width: 230px; }
 .table-scroll table:not([aria-label]) { min-width: 600px; }

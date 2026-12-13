@@ -13,15 +13,18 @@ export function TrainerApplicationListPage() {
   const [urlParams] = useSearchParams()
   const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? 'ALL')
   const [page, setPage] = useState(0)
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['admin-trainer-applications', page, statusFilter],
-    queryFn: () =>
+    queryKey: ['admin-trainer-applications', page, statusFilter, search],
+    queryFn: ({ signal }) =>
       trainerApplicationApi.getApplications({
         page,
         size: PAGE_SIZE,
         status: statusFilter || 'ALL',
-      }),
+        ...(search ? { q: search } : {}),
+      }, signal),
     retry: false,
   })
 
@@ -37,7 +40,10 @@ export function TrainerApplicationListPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="toolbar" role="toolbar" aria-label="Bộ lọc hồ sơ HLV">
+      <form className="toolbar" aria-label="Bộ lọc hồ sơ HLV" onSubmit={e => { e.preventDefault(); setSearch(searchInput.trim()); setSearchInput(searchInput.trim()); setPage(0) }}>
+        <label className="form-field toolbar-group">Tên hoặc email người nộp
+          <input type="search" maxLength={200} value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Nhập tên hoặc email" />
+        </label>
         <div className="toolbar-group">
           <label htmlFor="status-filter" className="field-label">
             Trạng thái:
@@ -59,7 +65,9 @@ export function TrainerApplicationListPage() {
             <option value="SUSPENDED">Tạm đình chỉ</option>
           </select>
         </div>
-      </div>
+        <button type="submit">Tìm kiếm</button>
+        <button type="button" className="button-secondary" onClick={() => { setSearchInput(''); setSearch(''); setStatusFilter('ALL'); setPage(0) }}>Đặt lại bộ lọc</button>
+      </form>
 
       {/* Content States */}
       {isLoading ? (
@@ -70,7 +78,7 @@ export function TrainerApplicationListPage() {
         <StatePanel
           title="Không tìm thấy hồ sơ nào"
           description={
-            statusFilter !== 'ALL'
+            statusFilter !== 'ALL' || search
               ? 'Không có hồ sơ nào phù hợp với bộ lọc hiện tại.'
               : 'Hiện chưa có hồ sơ đăng ký xác minh nào.'
           }
@@ -95,6 +103,8 @@ export function TrainerApplicationListPage() {
                   <tr key={app.id}>
                     <td>
                       <strong>{app.fullName ?? app.trainerName ?? 'Chưa có tên người nộp'}</strong>
+                      {app.fullName && app.trainerName && app.fullName !== app.trainerName &&
+                        <div>Tài khoản · {app.trainerName}</div>}
                     </td>
                     <td>
                       <Link to={`/users/${app.trainerId}`}>Xem tài khoản HLV</Link>
@@ -121,7 +131,7 @@ export function TrainerApplicationListPage() {
                       <Link
                         to={`/trainer-applications/${app.id}`}
                         className="button-link"
-                        aria-label={`Xem chi tiết hồ sơ ${app.trainerName || 'chưa có tên'}`}
+                        aria-label={`Xem chi tiết hồ sơ ${app.fullName || app.trainerName || 'chưa có tên'}`}
                       >
                         Chi tiết
                       </Link>

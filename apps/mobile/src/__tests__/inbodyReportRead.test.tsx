@@ -56,11 +56,11 @@ it('renders confirmed values after reopening/refocusing and exports the official
   let tree!: renderer.ReactTestRenderer;
   await act(async () => { tree = renderer.create(<QueryClientProvider client={client}><InbodyScreen /></QueryClientProvider>); });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-  expect(tree.root.findByProps({ accessibilityLabel: 'Cơ xương toàn thân' }).props.value).toBe('19.3');
-  expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('37.5');
+  expect(tree.root.findByProps({ accessibilityLabel: 'Cơ xương toàn thân' }).props.value).toBe('19,3');
+  expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('37,5');
   current = { ...report, version: 2, fields: { ...report.fields, skeletalMuscleKg: '20.1' } };
   await act(async () => { mockFocus(); await new Promise(resolve => setTimeout(resolve, 20)); });
-  expect(tree.root.findByProps({ accessibilityLabel: 'Cơ xương toàn thân' }).props.value).toBe('20.1');
+  expect(tree.root.findByProps({ accessibilityLabel: 'Cơ xương toàn thân' }).props.value).toBe('20,1');
   await act(async () => tree.root.findByProps({ label: 'Xuất PDF từ số đo đã lưu' }).props.onPress());
   await act(async () => tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress());
   expect(exportInbodyPdf).toHaveBeenCalledWith(expect.objectContaining({ values: expect.objectContaining({ skeletalMuscleKg: 20.1 }) }), expect.any(Function));

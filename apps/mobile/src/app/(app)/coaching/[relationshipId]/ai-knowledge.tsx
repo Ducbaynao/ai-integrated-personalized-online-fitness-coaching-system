@@ -23,5 +23,5 @@ export default function TrainerAiKnowledgeRoute() {
     return <Redirect href={'/(app)/coaching' as never} />;
   }
 
-  return <AiKnowledgeScreen studentId={studentId} relationshipId={relationshipId} />;
+  return <AiKnowledgeScreen studentId={studentId} studentName={relationship.data?.relationship?.counterparty?.displayName ?? undefined} relationshipId={relationshipId} />;
 }

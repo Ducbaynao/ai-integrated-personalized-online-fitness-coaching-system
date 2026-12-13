@@ -113,12 +113,13 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
       if (isOwner()) setBusy(false);
     }
   };
+  const [savingMetric, setSavingMetric] = React.useState<{ code: string; value: number } | null>(null);
   const save = async (code: string, value: number) => {
     if (!isLive() || sending.current || uncertain) return;
     const field = bodyMetrics.find(item => item.code === code);
     const metric = snapshot.definitions.find(item => item.code === code);
     if (!field || !metric || metric.defaultUnitCode !== field.unit || parseBodyMetric(String(value), metric) === null) { setError('Chỉ số hoặc đơn vị chưa được hỗ trợ.'); return; }
-    sending.current = true; setBusy(true); setError('');
+    sending.current = true; setSavingMetric({ code, value }); setBusy(true); setError('');
     const binding = getAuthSessionBinding();
     try {
       await measurementApi.recordMeasurement({ metricCode: code, numericValue: value, unitCode: field.unit, measuredAt: new Date().toISOString(), methodCode: code === 'WEIGHT' ? 'USER_SCALE' : 'TAPE_MEASURE' }, { ...binding, shouldContinue: isLive });
@@ -132,7 +133,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
       const definitive = failure instanceof ApiError && failure.status >= 400 && failure.status < 500 && ![408, 429].includes(failure.status);
       setUncertain(!definitive);
       setError(definitive ? 'Không lưu được số đo. Giá trị đã lưu được giữ nguyên.' : 'Chưa xác định được kết quả lưu. Kiểm tra lịch sử trước khi ghi thêm để tránh trùng số đo.');
-    } finally { sending.current = false; if (isOwner()) setBusy(false); }
+    } finally { sending.current = false; if (isOwner()) { setBusy(false); setSavingMetric(null); } }
   };
   const selectedField = bodyMetrics.find(item => item.code === selected);
   const selectedDefinition = snapshot.definitions.find(item => item.code === selected);
@@ -149,6 +150,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
       <MetricRuler
         label={field.label}
         value={snapshot.value(code, field.unit)}
+        pendingValue={savingMetric?.code === code ? savingMetric.value : undefined}
         min={metric?.validMin ?? (code === 'WEIGHT' ? 20 : 50)}
         max={metric?.validMax ?? (code === 'WEIGHT' ? 500 : 260)}
         vertical={code === 'HEIGHT'}

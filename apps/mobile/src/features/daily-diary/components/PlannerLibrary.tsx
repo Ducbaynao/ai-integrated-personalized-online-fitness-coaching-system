@@ -1,3 +1,5 @@
+import { usePlannerSession } from '../PlannerSession';
+import { templateSubtitle } from '../templatePeriod';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -59,6 +61,8 @@ export function usePlannerLibrary({
   onApplied: (month: string, affectedMonths?: string[], appliedStartDate?: string) => void;
 }) {
   const { user, activeCapability } = useAuth();
+  const session = usePlannerSession();
+  const selectedStudent = !!session?.relationshipId || (!!session?.subject && session.subject !== user?.id);
   const client = useQueryClient();
   const binding = getAuthSessionBinding();
   const live = useDiaryScope(`${user?.id}:${activeCapability}:library`);
@@ -179,8 +183,9 @@ export function usePlannerLibrary({
   }, [detail, savedSnapshot]);
 
   const getApplyBlockedReason = useCallback((template: PlannerTemplate, fromDetail = false): string | null => {
+    if (selectedStudent) return 'Chọn Lịch của tôi trong Cá nhân hóa để áp dụng giáo án cá nhân.';
     if (activeCapability !== 'STUDENT') {
-      return 'Chỉ tài khoản đang ở vai trò Học viên mới có thể áp dụng giáo án lên lịch.';
+      return 'Hoàn thiện hồ sơ cá nhân để áp dụng giáo án.';
     }
     if (activeSelectionQuery.isPending) {
       return 'Đang tải trạng thái giáo án đang sử dụng…';
@@ -195,7 +200,7 @@ export function usePlannerLibrary({
       return 'Giáo án có thay đổi chưa lưu — hãy bấm Lưu giáo án trước khi áp dụng.';
     }
     return null;
-  }, [activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
+  }, [selectedStudent, activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
 
   const requestApply = useCallback((template: PlannerTemplate, fromDetail = false) => {
     if (lock.current || pendingRef.current || !live()) return;
@@ -622,6 +627,7 @@ export function usePlannerLibrary({
     activeCapability,
     timezone,
     query,
+    selectedStudent,
     activeSelectionQuery,
     detail,
     editing,
@@ -694,6 +700,7 @@ export function PlannerLibraryContent({
   const {
     activeCapability,
     query,
+    selectedStudent,
     activeSelectionQuery,
     detail,
     editing,
@@ -881,7 +888,7 @@ export function PlannerLibraryContent({
     return map;
   }, [detail, dragController, frozen]);
 
-  const selectionReady = activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
+  const selectionReady = !selectedStudent && activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
   const detailSelectionMatch =
     detail && selectionReady ? resolveTemplateSelectionState(detail, activeSelectionQuery.data) : { isSelected: false, inSync: false, statusNote: null };
   const toast = controller.savedNotice && !editing && !applyConfirm &&
@@ -911,7 +918,7 @@ export function PlannerLibraryContent({
             onChange={name => { if (!frozen) setDetail({ ...detail, name }); }}
           /> : editing && !embeddedInSheet ? <Text numberOfLines={2} accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text> : null}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' || Object.values(detail.days).some(day => day.nutritionDay?.validationStatus === 'UNVERIFIED') ? <Text style={styles.note}>Dinh dưỡng chưa xác minh</Text> : null}
-          {isDetailDatedRange && detail.startDate && detail.endExclusive ? (
+          {isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
             <Text testID="planner-dated-range-period" style={styles.note}>
               {`${formatDisplayDateVi(detail.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(detail.endExclusive) ?? detail.endExclusive)} (${datedRangeDates.length} ngày)`}
             </Text>
@@ -925,6 +932,7 @@ export function PlannerLibraryContent({
               selectedDate={selectedKey}
               drag={editing ? datedDragBindings : undefined}
               readOnly={!editing}
+              showLegend={false}
               onBeforeSelectDate={() => !dragController.shouldSuppressTap()}
               onSelectDate={openDayKey}
               testIdPrefix="planner-dated"
@@ -1067,10 +1075,8 @@ export function PlannerLibraryContent({
                   <AppIcon name="calendar" color={palette.primary} />
                   <View style={styles.text}>
                     <Text numberOfLines={2} style={styles.name}>{plannerDisplayName(template)}</Text>
-                    {isDatedRange && template.startDate && template.endExclusive ? (
-                      <Text style={styles.note}>
-                        {`${formatDisplayDateVi(template.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(template.endExclusive) ?? template.endExclusive)}`}
-                      </Text>
+                    {isDatedRange && templateSubtitle({ ...template, name: plannerDisplayName(template) }) ? (
+                      <Text style={styles.note}>{templateSubtitle({ ...template, name: plannerDisplayName(template) })}</Text>
                     ) : null}
                   </View>
                 </Pressable>
@@ -1205,7 +1211,7 @@ export function PlannerLibrary({ onClose, onApplied }: {
   if (controller.editorProps) return <PlannerDayEditor {...controller.editorProps} />;
   return (
     <GymStarSheet
-      title={controller.detail && !controller.editing ? plannerDisplayName(controller.detail) : 'Kho giáo án'}
+      title={controller.detail && !controller.editing ? plannerDisplayName(controller.detail) : controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : 'Kho giáo án'}
       headerAction={controller.detail && !controller.editing ? <EditAction controller={controller} /> : undefined}
       onClose={close}
       scrollEnabled={!dragging}

@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -39,6 +40,7 @@ import {
 } from '@/types/aiProgressSummary';
 
 export interface ProgressSummaryScreenProps {
+  studentName?: string;
   studentId?: string;
   relationshipId?: string;
   initialRunId?: string;
@@ -48,6 +50,7 @@ export interface ProgressSummaryScreenProps {
 type PresetDays = 7 | 14 | 30 | 'CUSTOM';
 
 export function ProgressSummaryScreen({
+  studentName,
   studentId,
   relationshipId,
   initialRunId,
@@ -65,7 +68,7 @@ export function ProgressSummaryScreen({
   // Date range states
   const [preset, setPreset] = useState<PresetDays>(14);
   const [toDate, setToDate] = useState(() => moment().format('YYYY-MM-DD'));
-  const [fromDate, setFromDate] = useState(() => moment().subtract(14, 'days').format('YYYY-MM-DD'));
+  const [fromDate, setFromDate] = useState(() => moment().subtract(13, 'days').format('YYYY-MM-DD'));
 
   // Metrics filter state (default all selected)
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(() =>
@@ -192,7 +195,7 @@ export function ProgressSummaryScreen({
     setPreset(days);
     if (days !== 'CUSTOM') {
       const today = moment().format('YYYY-MM-DD');
-      const start = moment().subtract(days, 'days').format('YYYY-MM-DD');
+      const start = moment().subtract(days - 1, 'days').format('YYYY-MM-DD');
       setToDate(today);
       setFromDate(start);
     }
@@ -475,7 +478,7 @@ export function ProgressSummaryScreen({
             accessibilityLabel="Quay lại"
             onPress={handleBack}
             style={styles.backButton}>
-            <Text style={[styles.backButtonText, { color: theme.primary }]}>← Quay lại</Text>
+            <AppIcon name="back" color={theme.primary} />
           </Pressable>
           <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
             {isTrainer ? 'Tiến độ học viên (AI)' : 'Tóm tắt tiến độ (AI)'}
@@ -483,8 +486,8 @@ export function ProgressSummaryScreen({
           <View style={styles.headerSpacer} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* Scope & Date Window Card */}
+        <ScrollView contentContainerStyle={[styles.scrollContent, {maxWidth: 600, width: '100%', alignSelf: 'center'}]}>
+          {isTrainer && studentName ? <Text style={[styles.cardTitle, {color: theme.textPrimary}]}>{studentName}</Text> : null}
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
               {isTrainer ? 'Phạm vi phân tích học viên' : 'Chọn khoảng thời gian phân tích'}

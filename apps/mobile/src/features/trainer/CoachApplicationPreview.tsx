@@ -42,7 +42,6 @@ import {
   buildSubmitPayload,
   classifyIdentityError,
   COACH_APP_GENDERS,
-  COACH_APP_STEPS,
   CoachApplicationFieldName,
   CoachApplicationFormDraft,
   CoachApplicationStep,
@@ -97,13 +96,13 @@ function mapBackendFieldErrors(
       item.field === 'bio' ||
       item.field === 'achievements'
     ) {
-      mapped[item.field] = item.message;
+      mapped[item.field] = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'idCardFrontMediaId') {
-      mapped.idCardFront = item.message;
+      mapped.idCardFront = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'idCardBackMediaId') {
-      mapped.idCardBack = item.message;
+      mapped.idCardBack = 'Vui lòng kiểm tra lại thông tin này.';
     } else if (item.field === 'faceCaptureMediaId' || item.field === 'documentMediaIds' || item.field === 'file') {
-      mapped.faceCapture = item.message;
+      mapped.faceCapture = 'Vui lòng kiểm tra lại thông tin này.';
     }
   }
   return mapped;
@@ -658,6 +657,10 @@ export function CoachApplicationPreview() {
       height: asset.height,
     });
 
+  const documentIds = [activeIdentity.front.mediaId, activeIdentity.back.mediaId, activeIdentity.face.mediaId];
+  const submitDisabled = isSubmitting || identityFlowOpen || !isEditable ||
+    !documentIds.every(Boolean) || new Set(documentIds).size !== 3;
+
   const handleOpenConfirm = () => {
     if (!isEditable || isSubmitting) return;
     const validation = validateCoachApplicationDraft(
@@ -784,7 +787,7 @@ export function CoachApplicationPreview() {
         }
         setFormError(apiErrorMessage(err));
       } else if (err instanceof Error) {
-        setFormError(err.message || 'Không gửi được hồ sơ. Vui lòng thử lại.');
+        setFormError('Không gửi được hồ sơ. Vui lòng kiểm tra thông tin và thử lại.');
       } else {
         setFormError('Không gửi được hồ sơ. Vui lòng thử lại.');
       }
@@ -890,7 +893,6 @@ export function CoachApplicationPreview() {
                   <View style={styles.stepPill}>
                     <Text style={styles.stepPillText}>{step}/3</Text>
                   </View>
-                  <Text style={styles.stepNameText}>{COACH_APP_STEPS[step].title}</Text>
                 </View>
                 <View style={styles.stepTrack}>
                   {([1, 2, 3] as CoachApplicationStep[]).map(s => (
@@ -937,12 +939,12 @@ export function CoachApplicationPreview() {
                 <View testID="coach-app-status-pending" style={styles.statusPendingBox} accessibilityRole="summary">
                   <Text style={styles.statusClockIcon}>◷</Text>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.statusTitle}>Hồ sơ đang chờ duyệt</Text>
+                    <Text style={styles.statusTitle}>Chờ xét duyệt</Text>
                     <Text style={styles.statusBody}>
                       {submittedAtDisplay
                         ? `Đã gửi ${submittedAtDisplay}. `
                         : ''}
-                      Bạn sẽ tiếp tục dùng tài khoản học viên trong thời gian chờ duyệt.
+                      Đã gửi hồ sơ đăng ký huấn luyện viên.
                     </Text>
                     <Pressable
                       testID="coach-app-refresh"
@@ -1004,9 +1006,6 @@ export function CoachApplicationPreview() {
               {step === 1 ? (
                 <View testID="coach-app-step-1" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>01</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Thông tin cá nhân</Text>
                   </View>
 
@@ -1171,9 +1170,6 @@ export function CoachApplicationPreview() {
               {step === 2 ? (
                 <View testID="coach-app-step-2" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>02</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Kinh nghiệm & chuyên môn</Text>
                   </View>
 
@@ -1287,9 +1283,6 @@ export function CoachApplicationPreview() {
               {step === 3 ? (
                 <View testID="coach-app-step-3" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <View style={styles.cardStepBadge}>
-                      <Text style={styles.cardStepText}>03</Text>
-                    </View>
                     <Text style={styles.cardTitle}>Xác minh danh tính</Text>
                   </View>
 
@@ -1312,7 +1305,7 @@ export function CoachApplicationPreview() {
                 </View>
               ) : null}
 
-              {formError ? (
+              {formError && fieldErrors.contactPhone !== formError ? (
                 <View testID="coach-app-error" style={styles.errorBox} accessibilityRole="alert">
                   <Text style={styles.errorText}>{formError}</Text>
                 </View>
@@ -1364,12 +1357,13 @@ export function CoachApplicationPreview() {
                   testID="coach-app-submit"
                   accessibilityRole="button"
                   accessibilityLabel={isRejected ? 'Gửi lại hồ sơ' : 'Gửi hồ sơ'}
-                  disabled={isSubmitting}
+                  disabled={submitDisabled}
+                  accessibilityState={{ disabled: submitDisabled, busy: isSubmitting }}
                   onPress={handleOpenConfirm}
                   style={({ pressed }) => [
                     styles.submitButton,
                     pressed && { opacity: 0.9 },
-                    isSubmitting && { opacity: 0.65 },
+                    submitDisabled && { opacity: 0.45 },
                   ]}
                 >
                   {isSubmitting ? (
