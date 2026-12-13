@@ -60,7 +60,7 @@ async function safeClearActiveCapability(shouldApply?: () => boolean): Promise<v
   }
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('INITIALIZING');

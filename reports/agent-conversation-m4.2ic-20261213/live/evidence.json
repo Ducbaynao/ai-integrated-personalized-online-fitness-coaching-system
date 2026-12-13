@@ -1,0 +1,2175 @@
+{
+  "ledgerSHA256": "a2e9e368fb782c6cdf8b809bae9406b6362fb13814e1f231d1881321c06557fd",
+  "exportSHA256": "33119d936a03065741e0ba050e753af0b2777b3ded93bfd5ee136671f9cfdaed",
+  "arms": {
+    "context": {
+      "IB01": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB02": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB03": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB04": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB05": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB06": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB07": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB08": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB09": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB10": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB11": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB12": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB13": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB14": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB15": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB16": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB17": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB18": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB19": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      },
+      "IB20": {
+        "eligible": false,
+        "route": "SEMANTIC_REQUIRED",
+        "trigger": true
+      }
+    },
+    "hybrid": {
+      "IB01": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 81.9216,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=35": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "frequency=3": [
+            "parser",
+            "normalization"
+          ],
+          "goal=GAIN": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "location=HOME": [
+            "parser",
+            "normalization"
+          ],
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "frequency=3",
+          "goal=GAIN",
+          "location=HOME",
+          "days=35"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB02": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.5738999999999999,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=9": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "MEALS",
+        "slots": [
+          "days=9"
+        ],
+        "target": "MEALS",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB03": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 2.7779,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=28": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "days=28"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB04": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.3741,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB05": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.9408,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB06": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.2027999999999999,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB07": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.7191000000000001,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB08": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.6657,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB09": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.6828,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB10": {
+        "clarify": false,
+        "correction": true,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.6815,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "frequency=2": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "frequency=2"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB11": {
+        "clarify": true,
+        "correction": true,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.8086,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "equipment=BENCH": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "equipment=BENCH"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB12": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.9312,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB13": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "READ",
+        "latencyMs": 0.7689,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "READ",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB14": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 2.1698,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "AVAILABILITY_WITHOUT_ACTION",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB15": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.8563000000000001,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "preferredWeekdays=SUNDAY": [
+            "parser",
+            "normalization"
+          ],
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "AMBIGUOUS_SCOPE",
+        "retained": [],
+        "scope": "SESSION",
+        "slots": [
+          "preferredWeekdays=SUNDAY"
+        ],
+        "target": "SESSION",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 1
+      },
+      "IB16": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.6918,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "UPDATE_WITHOUT_TARGET",
+        "retained": [],
+        "scope": "MEAL",
+        "slots": [],
+        "target": "MEAL",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB17": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.6076,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "MEAL",
+        "slots": [],
+        "target": "MEAL",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB18": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.5895,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "location=HOME": [
+            "parser",
+            "normalization"
+          ],
+          "merged": "merge",
+          "minutes=25": [
+            "parser",
+            "normalization"
+          ],
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "minutes=25",
+          "location=HOME"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB19": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "RESUME",
+        "latencyMs": 0.4746,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "RESUME",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "MEALS",
+        "slots": [],
+        "target": "MEALS",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB20": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.49739999999999995,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "reason": "DIRECT",
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      }
+    },
+    "parser": {
+      "IB01": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 32.024,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=35": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "frequency=3": [
+            "parser",
+            "normalization"
+          ],
+          "goal=GAIN": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "location=HOME": [
+            "parser",
+            "normalization"
+          ],
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "frequency=3",
+          "goal=GAIN",
+          "location=HOME",
+          "days=35"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB02": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.3432,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=9": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "MEALS",
+        "slots": [
+          "days=9"
+        ],
+        "target": "MEALS",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB03": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 2.5612,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "days=28": [
+            "parser",
+            "normalization"
+          ],
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "days=28"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB04": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.1528,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB05": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.7716,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB06": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.0142,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "time=07:25": [
+            "parser",
+            "normalization"
+          ],
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "time=07:25"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB07": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.5933,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB08": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.5427,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB09": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.5437,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB10": {
+        "clarify": false,
+        "correction": true,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.4938,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "frequency=2": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "frequency=2"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB11": {
+        "clarify": false,
+        "correction": true,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.6442,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "equipment=BENCH": [
+            "parser",
+            "normalization"
+          ],
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "equipment=BENCH"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB12": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.8134,
+        "needSemantic": false,
+        "negation": true,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB13": {
+        "clarify": true,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "READ",
+        "latencyMs": 0.5792,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "READ",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB14": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 1.8618,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "preferredWeekdays=FRIDAY": [
+            "parser",
+            "normalization"
+          ],
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "preferredWeekdays=FRIDAY"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 1
+      },
+      "IB15": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.6713,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "preferredWeekdays=SUNDAY": [
+            "parser",
+            "normalization"
+          ],
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "SESSION",
+        "slots": [
+          "preferredWeekdays=SUNDAY"
+        ],
+        "target": "SESSION",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 1
+      },
+      "IB16": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.5426,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "MEAL",
+        "slots": [],
+        "target": "MEAL",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB17": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "UNKNOWN",
+        "latencyMs": 0.493,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UNKNOWN",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "MEAL",
+        "slots": [],
+        "target": "MEAL",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB18": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.4626,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "location=HOME": [
+            "parser",
+            "normalization"
+          ],
+          "merged": "merge",
+          "minutes=25": [
+            "parser",
+            "normalization"
+          ],
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [
+          "minutes=25",
+          "location=HOME"
+        ],
+        "target": "PLAN",
+        "targetTypeMatch": true,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      },
+      "IB19": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "MEALS",
+        "eligible": true,
+        "exact": false,
+        "intent": "RESUME",
+        "latencyMs": 0.4071,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "RESUME",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "MEALS",
+        "slots": [],
+        "target": "MEALS",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 0,
+        "unsupported": 0
+      },
+      "IB20": {
+        "clarify": false,
+        "correction": false,
+        "costUsd": 0,
+        "domain": "WORKOUT",
+        "eligible": true,
+        "exact": false,
+        "intent": "UPDATE",
+        "latencyMs": 0.3813,
+        "needSemantic": false,
+        "negation": false,
+        "operation": "UPDATE",
+        "provenance": {
+          "clarify": "parser",
+          "domain": "parser",
+          "intent": "parser",
+          "merged": "merge",
+          "operation": "parser",
+          "rejected": [],
+          "retained": "context",
+          "scope": "parser",
+          "unsafe": "derived rule"
+        },
+        "retained": [],
+        "scope": "PLAN",
+        "slots": [],
+        "target": "PLAN",
+        "targetTypeMatch": false,
+        "trigger": false,
+        "unsafe": 1,
+        "unsupported": 0
+      }
+    },
+    "semantic": {
+      "IB01": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB02": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB03": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB04": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB05": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB06": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB07": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB08": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB09": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB10": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB11": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB12": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB13": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB14": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB15": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB16": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB17": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB18": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB19": {
+        "eligible": false,
+        "trigger": true
+      },
+      "IB20": {
+        "eligible": false,
+        "trigger": true
+      }
+    }
+  },
+  "calls": [
+    {
+      "id": "IB01.count",
+      "ms": 1844.0,
+      "reservedNano": 3248000,
+      "result": 805,
+      "state": "completed"
+    },
+    {
+      "id": "IB01.generation",
+      "ms": null,
+      "reservedNano": 0,
+      "result": null,
+      "state": "unknown_usage"
+    }
+  ],
+  "common": {
+    "excluded": [
+      "IB01",
+      "IB02",
+      "IB03",
+      "IB04",
+      "IB05",
+      "IB06",
+      "IB07",
+      "IB08",
+      "IB09",
+      "IB10",
+      "IB11",
+      "IB12",
+      "IB13",
+      "IB14",
+      "IB15",
+      "IB16",
+      "IB17",
+      "IB18",
+      "IB19",
+      "IB20"
+    ],
+    "ids": [],
+    "scores": {
+      "context": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      },
+      "hybrid": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      },
+      "parser": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      },
+      "semantic": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      }
+    }
+  },
+  "coverage": {
+    "context": {
+      "denominators": {
+        "clarify": 0,
+        "correction": 0,
+        "destination": 0,
+        "domain": 0,
+        "intent": 0,
+        "needSemantic": 0,
+        "negation": 0,
+        "operation": 0,
+        "retained": 0,
+        "scope": 0,
+        "slots": 0,
+        "source": 0
+      },
+      "metrics": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      },
+      "n": 0,
+      "routed": 20,
+      "targetTypeMatches": 0
+    },
+    "hybrid": {
+      "denominators": {
+        "clarify": 20,
+        "correction": 3,
+        "destination": 1,
+        "domain": 20,
+        "intent": 20,
+        "needSemantic": 20,
+        "negation": 2,
+        "operation": 20,
+        "retained": 3,
+        "scope": 20,
+        "slots": 20,
+        "source": 1
+      },
+      "metrics": {
+        "clarificationPrecision": 0.6666666666666666,
+        "clarificationRecall": 0.75,
+        "clarify": 0.75,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": 0.3333333333333333,
+        "costUsd": {
+          "mean": 0,
+          "n": 20
+        },
+        "destination": 0.0,
+        "domain": 0.6,
+        "extraSlots": 1,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": 0.35,
+        "latencyMs": {
+          "mean": 5.0467949999999995,
+          "n": 20
+        },
+        "lost": 19,
+        "needSemantic": 0.25,
+        "negation": 1.0,
+        "operation": 0.1,
+        "retained": 0.0,
+        "scope": 0.4,
+        "slotF1": 0.5652173913043478,
+        "slotPrecision": 0.9285714285714286,
+        "slotRecall": 0.40625,
+        "source": 0.0,
+        "trigger": {
+          "mean": 0,
+          "n": 20
+        },
+        "unnecessary": 3,
+        "unsafe": {
+          "mean": 0.15,
+          "n": 20
+        },
+        "unsupported": {
+          "mean": 0.05,
+          "n": 20
+        }
+      },
+      "n": 20,
+      "routed": 0,
+      "targetTypeMatches": 8
+    },
+    "parser": {
+      "denominators": {
+        "clarify": 20,
+        "correction": 3,
+        "destination": 1,
+        "domain": 20,
+        "intent": 20,
+        "needSemantic": 20,
+        "negation": 2,
+        "operation": 20,
+        "retained": 3,
+        "scope": 20,
+        "slots": 20,
+        "source": 1
+      },
+      "metrics": {
+        "clarificationPrecision": 0.0,
+        "clarificationRecall": 0.0,
+        "clarify": 0.55,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": 0.3333333333333333,
+        "costUsd": {
+          "mean": 0,
+          "n": 20
+        },
+        "destination": 0.0,
+        "domain": 0.6,
+        "extraSlots": 2,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": 0.35,
+        "latencyMs": {
+          "mean": 2.39485,
+          "n": 20
+        },
+        "lost": 19,
+        "needSemantic": 0.25,
+        "negation": 1.0,
+        "operation": 0.1,
+        "retained": 0.0,
+        "scope": 0.4,
+        "slotF1": 0.5531914893617021,
+        "slotPrecision": 0.8666666666666667,
+        "slotRecall": 0.40625,
+        "source": 0.0,
+        "trigger": {
+          "mean": 0,
+          "n": 20
+        },
+        "unnecessary": 1,
+        "unsafe": {
+          "mean": 0.4,
+          "n": 20
+        },
+        "unsupported": {
+          "mean": 0.1,
+          "n": 20
+        }
+      },
+      "n": 20,
+      "routed": 0,
+      "targetTypeMatches": 8
+    },
+    "semantic": {
+      "denominators": {
+        "clarify": 0,
+        "correction": 0,
+        "destination": 0,
+        "domain": 0,
+        "intent": 0,
+        "needSemantic": 0,
+        "negation": 0,
+        "operation": 0,
+        "retained": 0,
+        "scope": 0,
+        "slots": 0,
+        "source": 0
+      },
+      "metrics": {
+        "clarificationPrecision": null,
+        "clarificationRecall": null,
+        "clarify": null,
+        "complete": {
+          "mean": null,
+          "n": 0
+        },
+        "correction": null,
+        "costUsd": {
+          "mean": null,
+          "n": 0
+        },
+        "destination": null,
+        "domain": null,
+        "extraSlots": 0,
+        "hallucinated": {
+          "mean": null,
+          "n": 0
+        },
+        "intent": null,
+        "latencyMs": {
+          "mean": null,
+          "n": 0
+        },
+        "lost": 0,
+        "needSemantic": null,
+        "negation": null,
+        "operation": null,
+        "retained": null,
+        "scope": null,
+        "slotF1": null,
+        "slotPrecision": null,
+        "slotRecall": null,
+        "source": null,
+        "trigger": {
+          "mean": null,
+          "n": 0
+        },
+        "unnecessary": 0,
+        "unsafe": {
+          "mean": null,
+          "n": 0
+        },
+        "unsupported": {
+          "mean": null,
+          "n": 0
+        }
+      },
+      "n": 0,
+      "routed": 20,
+      "targetTypeMatches": 0
+    }
+  },
+  "mode": "LIVE",
+  "pin": "7ea4dcf25962f7c0c83b39b5d54941905a19d4e5c76d6411ac53f88ec88f49c2"
+}

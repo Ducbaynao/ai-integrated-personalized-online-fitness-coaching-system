@@ -1,0 +1,7 @@
+# Xin duyệt riêng · LIVE NOT RUN
+
+[Model OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna) hỗ trợ Responses và structured outputs. Mục snapshot chỉ liệt kê gpt-6-luna, không có snapshot ngày riêng. Khóa exact model ID. [Đơn giá Standard](https://developers.openai.com/api/docs/pricing) 0,10 USD input và 0,50 USD output mỗi triệu. [Count](https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count/) qua POST /v1/responses/input_tokens [miễn phí](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens). Sinh qua POST /v1/responses. Kiểm tra ngày 13/12/2026.
+
+Tối đa 20 count + 20 sinh, 40 outbound. Mỗi case một cặp, input 16384, output 2400. Reserve ceil(16384 × 0,1 + 2400 × 0,5) = 2839 micro USD, tổng 0,056780 USD, ngân sách xin duyệt 0,06 USD. Mọi đường khác và retry bằng 0. Không cộng quyền cũ. Danh sách và hash ở evaluation-selection.md. Runner runner.py, khóa policy `f0890ec739574d3c896f7281ed17ff75e674313586bbcb90c329908f10b6d76e`. Ledger services/ai-service/target/cv13-m42e-first20/session.db chưa tạo.
+
+Dừng toàn phiên ở lỗi kỹ thuật đầu tiên gồm validation v3 mâu thuẫn, digest, ledger, usage, HTTP, model, timeout, giới hạn, hết quyền, global stop hoặc phát hiện tác động ngoài phạm vi. Không retry, không tự mở phiên. Sai ngữ nghĩa qua validation được ghi FAIL theo tiêu chí và tiếp tục. Không có quyền dùng key production. Chỉ nhập key QA qua dialog ẩn sau duyệt.

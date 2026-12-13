@@ -1,0 +1,10 @@
+# Regression offline · 13/12/2026
+
+- services/ai-service venv, AI_TEST_MODE=true, F01_PROVIDER và F02_PROVIDER simulated. python -m ruff check . đạt. python -m pytest -q -rs -p no:cacheprovider đạt 413, bỏ qua 1 vision thiếu bundle/runtime/ảnh, 2 cảnh báo deprecation. Trong đó 36 test mới. Có kiểm thử HTTP TestClient với synthetic provider. Không gọi provider thật.
+- pytest test_recovery.py, test_v4.py, test_live.py trong các thư mục Recovery/V4/V4-live đạt 151. Field validation 43, V4.1 31. Đây là test offline, không chạy live.
+- npm run validate:contracts đạt 14 schema và 52 fixture. npm run test:contracts đạt 22. npm run validate:openapi đạt.
+- services/backend mvnw.cmd -o -B test với -Dtest chọn AiAgentConversationTimeContextTest, PlanRangeAcceptHandlerTest, PlanRangeGenerationServiceTest, PlanIntentTest, PlanTimeTest, HybridPlanTest, AgentDateResolverTest, PlanRangeDomainValidatorTest. 37 đạt, 1 skip hybrid.export để tránh xuất lại snapshot.
+- UTC, PostgreSQL Testcontainers, Spring cổng ngẫu nhiên, -Dconversation.baseline=true -Dconversation.output=target/m42f-m0.json, AiPlanRangeAcceptIntegrationTest, AgentWorkflowRouterTest và AgentTimeContextTest. 82 đạt, 11 skip có điều kiện riêng. M0 49 mã ca, 100 quan sát. Không suy ra 49 ca đạt nghiệp vụ. Bao phủ chọn lọc M1 đến M4.1 qua time, routing, range, workflow và accept. Không chạy lại các bộ đánh giá độc lập, chuỗi dài hoặc export, không khẳng định toàn bộ milestone.
+- Hybrid SHADOW shadowNeverWaitsForProposal. Lần đầu thiếu qa.hybrid, profile test không tạo HybridHttpProvider nên latch thất bại. Lần chạy đúng -Dqa.hybrid=true -Dqa.hybrid.shadow=true -Dai.workflow.hybrid-mode=SHADOW đạt 1/1. Không dùng ASSIST. Đây là kiểm tra đường cũ, chưa nối Spring với Shadow Python mới.
+- Log trong services/backend/target/m42f-*.log, gồm complete, old, fields, 41, contract, test, api, java, m0, shadow và shadow-profile. git diff --check đạt. Chưa có Device UAT hay CI mới.
+- Hash tệp ledger trước và sau 00a74019fd03480480976e37d135df68669f938c64841997f6570c88b5f9ff9f. Không mở kết nối DB live. Không đổi manifest, runner hoặc sealed.

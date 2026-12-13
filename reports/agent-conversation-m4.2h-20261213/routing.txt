@@ -1,0 +1,100 @@
+LOCAL|1|18h
+LOCAL|1|18h30
+LOCAL|1|06:45
+LOCAL|1|12h15
+LOCAL|1|20h
+LOCAL|1|9h05
+LOCAL|1|7h
+LOCAL|1|16:10
+LOCAL|1|19h40
+LOCAL|1|5h50
+LOCAL|1|2 buổi
+LOCAL|1|3 buổi
+LOCAL|1|4 buổi
+LOCAL|1|5 buổi
+LOCAL|1|6 buổi
+LOCAL|1|2 tuần
+LOCAL|1|3 tuần
+LOCAL|1|4 tuần
+LOCAL|1|1 tuần
+LOCAL|1|6 tuần
+LOCAL|1|25 phút
+LOCAL|1|30 phút
+LOCAL|1|45 phút
+LOCAL|1|60 phút
+LOCAL|1|75 phút
+LOCAL|1|15 phút
+LOCAL|1|thứ hai
+LOCAL|1|thứ ba
+LOCAL|1|thứ tư
+LOCAL|1|thứ năm
+LOCAL|1|thứ sáu
+LOCAL|1|thứ bảy
+LOCAL|1|chủ nhật
+LOCAL|1|tại nhà
+LOCAL|1|ở nhà
+LOCAL|1|không có dụng cụ
+LOCAL|1|đồng ý
+LOCAL|1|hủy
+LOCAL|1|quay lại
+LOCAL|1|tiếp tục
+ASK|0|đổi nó đi
+ASK|0|như trước
+ASK|0|cái đó
+ASK|0|buổi cuối
+ASK|0|đổi cái kia
+ASK|0|kế hoạch nào
+ASK|0|món đó
+ASK|0|hôm ấy
+ASK|0|lần trước
+ASK|0|cái cũ
+SEMANTIC|1|đổi giờ buổi 3 sang 7h
+SEMANTIC|0|chuyển nó sang mai
+SEMANTIC|1|giữ bữa tối, bớt cơm trưa
+SEMANTIC|0|không phải thứ ba mà thứ tư
+SEMANTIC|1|bỏ squat và đổi sang plank
+SEMANTIC|0|thứ tư bận, thứ sáu rảnh
+SEMANTIC|1|bớt thịt tăng rau
+SEMANTIC|0|đổi giờ nhưng giữ buổi
+SEMANTIC|1|tạ nhỏ có được không
+SEMANTIC|0|mai tập gì?
+SEMANTIC|1|tao lich 3b 1t
+SEMANTIC|0|doi bua toi thanh ca
+SEMANTIC|1|chuyen thu nam qua thu sau
+SEMANTIC|0|ko ta chi co day
+SEMANTIC|1|tap nhe lai sau nghi
+SEMANTIC|0|chi doi buoi cuoi
+SEMANTIC|1|giu nguyen ngay 2
+SEMANTIC|0|toi ban t4
+SEMANTIC|1|chinh bua 2
+SEMANTIC|0|doi lich tru ngay le
+SEMANTIC|1|quay lại bản nháp vừa rồi
+SEMANTIC|0|đổi lịch tập và thực đơn
+SEMANTIC|1|đừng xóa ngày nghỉ
+SEMANTIC|0|bắt đầu tuần sau trừ thứ hai
+SEMANTIC|1|tôi không dị ứng sữa nhưng dị ứng trứng
+SEMANTIC|0|đổi từ gà sang cá
+SEMANTIC|1|thay bài thứ ba
+SEMANTIC|0|đổi bữa sáng ngày cuối
+SEMANTIC|1|bận chiều thứ tư thôi
+SEMANTIC|0|buổi sáng hay tối tốt hơn?
+SEMANTIC|1|thứ năm sau đi công tác
+SEMANTIC|0|tôi chỉ có ghế và tạ
+SEMANTIC|1|đổi từ ba sang bốn buổi
+SEMANTIC|0|hôm qua tôi bị đau chân
+SEMANTIC|1|tập 3 buổi mỗi tuần
+SEMANTIC|0|tôi có hai tạ 4kg
+SEMANTIC|1|chạy nhẹ buổi chiều
+SEMANTIC|0|tối đa 35 phút
+SEMANTIC|1|ăn chay trong 2 tuần
+SEMANTIC|0|tôi muốn giảm cân
+SEMANTIC|1|thêm một bữa phụ
+SEMANTIC|0|bỏ bài cuối buổi 2
+SEMANTIC|1|chuyển lịch tuần sau
+SEMANTIC|0|không đổi cả tuần
+SEMANTIC|1|nghỉ chạy nhưng vẫn tập tay
+SEMANTIC|0|giữ giờ cũ nhé
+SEMANTIC|1|giờ cũ là mấy giờ?
+SEMANTIC|0|thực đơn cho hai người
+SEMANTIC|1|đổi sang bài dễ hơn
+SEMANTIC|0|thay hai món cùng lúc

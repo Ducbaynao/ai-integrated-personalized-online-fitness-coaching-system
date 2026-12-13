@@ -1,0 +1,268 @@
+path	markers
+apps/mobile/src/__tests__/aiAgentConversation.test.tsx	gpt-4.1
+data/evaluation/coverage-snapshot-testbed-9docs.json	text-embedding-3-small
+docs/07-development/agent-upgrade-pause-checkpoint-2026-11-27.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/07-development/agent-upgrade-pause-checkpoint-2026-11-29.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/07-development/agent-upgrade-progress.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/07-development/agent-workflow-extension-progress.md	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/07-development/exercise-image-recognition-progress.md	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o-2024-11-20, gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/07-development/phase-1-person-a-gap-checklist.md	OPENAI_API_URL
+docs/07-development/wf-29-evaluation-and-uat-prep.md	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/07-development/wf-30-operations-and-rollback-runbook.md	gpt-4.1-mini-2025-04-14, gpt-4o, gpt-4o-mini-2024-07-18
+docs/07-development/wf-31-release-readiness-and-handoff.md	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o, gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/08-ai/agent-domain-live-compensation-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/08-ai/agent-domain-retest-dom02-dom03-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/08-ai/agent-domain-retest-dom03-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+docs/08-ai/agent-focused-dev-evaluation-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/08-ai/agent-focused-retest-v105-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/08-ai/agent-focused-retest-v106-plan-2026-11-29.md	gpt-4o-mini, gpt-4o-mini-2024-07-18
+docs/08-ai/agent-focused-retest-v107-plan-2026-11-29.md	max_completion_tokens
+docs/08-ai/agent-human-review-pack-2026-11-29.md	gpt-4o, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-large, text-embedding-3-small
+docs/08-ai/agent-readonly-next-plan-2026-11-29.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/08-ai/agent-review-readiness-2026-11-27.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+docs/08-ai/agent-workflow-extension-contracts.md	gpt-4.1-mini-2025-04-14, max_completion_tokens
+docs/08-ai/exercise-image-recognition-roadmap.md	gpt-4.1-mini-2025-04-14
+docs/08-ai/f01-a13-provider-decision.md	AI_EMBEDDING_MODEL, gpt-4o, gpt-4o-2024-08-06, gpt-4o-mini, gpt-4o-mini-2024-07-18, text-embedding-004, text-embedding-3-large, text-embedding-3-small
+docs/08-ai/f01-a26-real-generation-adapter-report.md	gpt-4o-mini-2024-07-18
+docs/08-ai/f01-a27-expanded-corpus-inventory-and-baseline-report.md	text-embedding-3-small
+docs/08-ai/f01-a27-openai-embeddings-guide.md	AI_EMBEDDING_MODEL, text-embedding-3-small
+docs/08-ai/f01-a27-real-retrieval-handoff.md	text-embedding-3-small
+docs/08-ai/f01-a27-who01-live-verification-report.md	text-embedding-3-small
+docs/08-ai/f01-a52-quality-evaluation-report.md	text-embedding-3-small
+docs/08-ai/f01-evaluation-methodology-and-readiness.md	gpt-4o-mini-2024-07-18
+docs/08-ai/f01-integration-review-checklist-b.md	text-embedding-3-small, text-embedding-ada-002
+docs/08-ai/f01-live-validation-report.md	gpt-4o-mini, text-embedding-3-small
+docs/08-ai/f01-reindex-rollback-drill-report.md	text-embedding-3-small
+docs/08-ai/f01-reindex-rollback-runbook.md	text-embedding-3-small
+docs/08-ai/f01-trainer-live-validation-report.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, text-embedding-3-small
+docs/08-ai/p2-m2-acceptance-checklist.md	text-embedding-3-small
+reports/agent-conversation-m4.1-20261212/cv13-implementation-handoff.md	SEMANTIC_CLASSIFIER_PROVIDER
+reports/agent-conversation-m4.1-20261212/model-evaluation-plan.md	SEMANTIC_CLASSIFIER_PROVIDER
+reports/agent-conversation-m4.1-20261212/semantic-classifier-integration.md	SEMANTIC_CLASSIFIER_PROVIDER
+reports/agent-conversation-m4.2a-20261212/ai-architecture-audit.md	NUTRITION_MEAL_PLAN_MODEL, OPENAI_MODEL, PLAN_RANGE_MODEL, gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/agent-conversation-m4.2a-20261212/real-provider-adapter.md	OPENAI_MODEL, SEMANTIC_CLASSIFIER_PROVIDER, gpt-4o-mini-2024-07-18
+reports/agent-live-planrange-20261211/smoke-summary.json	gpt-4o-mini-2024-07-18
+reports/agent-nutrition-empty-catalog-20261211/provider-response.json	gpt-4o-mini-2024-07-18
+reports/agent-nutrition-empty-catalog-20261211/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/ablations/live-9docs-ag06-ag09-20261127/ablation-summary.md	text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-9docs-20261127/agent-e2e-summary.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-9docs-20261127/coverage-snapshot-isolated-agent-e2e-9docs.json	text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-9docs-20261127/effective-top-k-fix-report.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-citation-retest-9docs-20261127/agent-e2e-citation-retest-summary.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-citation-retest-9docs-20261127/coverage-snapshot-isolated-citation-retest-9docs.json	text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-retest-9docs-20261127/agent-e2e-retest-summary.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/ablations/live-agent-e2e-retest-9docs-20261127/coverage-snapshot-isolated-agent-e2e-9docs.json	text-embedding-3-small
+reports/evaluation/ablations/live-rerank-9docs-20261127/coverage-snapshot-isolated-rerank-9docs.json	text-embedding-3-small
+reports/evaluation/ablations/live-rerank-9docs-20261127/rerank-ablation-summary.md	text-embedding-3-small
+reports/evaluation/ablations/rerank-prep-9docs-20261127/reranker-evaluation-plan.md	rerank-multilingual-v3.0
+reports/evaluation/baselines/baseline-run-20261020-064323-684/run-20261019234346-dcc3c0/full-coverage-supplementary-report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/coverage-snapshot-isolated-live-9docs.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/diagnostic-report.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/live-eval-summary.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/public-f01/run-20261126203431-6761fa/report.md	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/public-f01/run-20261126203431-6761fa/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/public-f01/run-20261126203431-6761fa/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/baselines/live-9docs-20261127/retrieval/run-20261126203530-1e0131/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/retrieval/run-20261126203530-1e0131/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/smoke/run-20261126203334-2f37b7/report.md	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/smoke/run-20261126203334-2f37b7/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-20261127/smoke/run-20261126203334-2f37b7/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/coverage-snapshot-isolated-hybrid-v68-9docs.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/hybrid-v68-summary.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/retrieval-dense/run-20261126210247-2ef500/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/retrieval-dense/run-20261126210247-2ef500/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/retrieval-hybrid/run-20261126210301-1cdd07/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-hybrid-v68-20261127/retrieval-hybrid/run-20261126210301-1cdd07/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/coverage-snapshot-isolated-retest-9docs.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/cross-chunk-diagnosis.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/retest-summary.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/smoke/run-20261126204908-559a4e/report.md	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/smoke/run-20261126204908-559a4e/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest-20261127/smoke/run-20261126204908-559a4e/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/baselines/live-9docs-retest2-20261127/coverage-snapshot-isolated-retest2-9docs.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/public-f01-4cases/run-20261126205442-31cd4a/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/public-f01-4cases/run-20261126205442-31cd4a/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/retest2-summary.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/retrieval-5cases/run-20261126205459-1517ea/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/retrieval-5cases/run-20261126205459-1517ea/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/smoke/run-20261126205437-95ee7f/report.md	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/smoke/run-20261126205437-95ee7f/run-metadata.json	text-embedding-3-small
+reports/evaluation/baselines/live-9docs-retest2-20261127/vi-no-diacritics-retrieval-diagnosis.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/domain-focused-dev-v104-20261129/corpus-ingest-verification.json	text-embedding-3-small
+reports/evaluation/domain-focused-dev-v104-20261129/focused-dev-evaluation-report.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/domain-focused-dev-v104-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-focused-dev-v104-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v105-20261129/corpus-ingest-verification.json	text-embedding-3-small
+reports/evaluation/domain-focused-retest-v105-20261129/focused-retest-v105-report.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v105-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-focused-retest-v105-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v106-20261129/corpus-ingest-verification.json	text-embedding-3-small
+reports/evaluation/domain-focused-retest-v106-20261129/focused-retest-v106-report.md	gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v106-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-focused-retest-v106-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v107-20261129/corpus-ingest-verification.json	text-embedding-3-small
+reports/evaluation/domain-focused-retest-v107-20261129/focused-retest-v107-report.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/domain-focused-retest-v107-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-focused-retest-v107-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18, text-embedding-3-small
+reports/evaluation/domain-live-20261129/domain-live-evaluation-report.md	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-comp-20261129/compensation-evaluation-report.md	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-comp-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-comp-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-20261129/budget-reconciliation-20261129.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-20261129/retest-evaluation-report.md	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-dom03-20261129/preflight-report.json	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-dom03-20261129/retest-dom03-evaluation-report.md	gpt-4o-mini-2024-07-18
+reports/evaluation/domain-live-retest-dom03-20261129/usage-and-cost-summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/drills/drill-run-20261021-024257/summary.json	text-embedding-3-small
+reports/evaluation/drills/drill-run-20261021-042013/summary.json	text-embedding-3-small
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/frozen-config.json	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/live-gpt4o-mini-high-20261202-reviewed/budget-state.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/live-gpt4o-mini-high-20261202-reviewed/report.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/live-gpt4o-mini-high-20261202-reviewed/reviewed-results.md	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/live-gpt4o-mini-high-20261202-reviewed/run-manifest.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/live-gpt4o-mini-high-20261202-reviewed/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/ooc-false-acceptance-analysis-20261202/ooc-5-cases-analysis.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/pilot-proposal.json	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/pilot-proposal.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/external-dev-pilot-20261202-v2-reviewed/review-and-authorization-receipt.json	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202/frozen-config.json	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202/pilot-proposal.json	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/external-dev-pilot-20261202/pilot-proposal.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/internal-pilot-20261201/live-gpt4o-mini-high-20261201/budget-state.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/internal-pilot-20261201/live-gpt4o-mini-high-20261201/report.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/internal-pilot-20261201/live-gpt4o-mini-high-20261201/run-manifest.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/internal-pilot-20261201/live-gpt4o-mini-high-20261201/summary.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/internal-pilot-20261201/pilot-proposal.json	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/internal-pilot-20261201/pilot-proposal.md	gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/frozen-config-v2-reviewed.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/frozen-config-h1-a-v2-1.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/h1-budget-and-protocol.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/live-authorization-preflight.json	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/live-h1-a-v2-1-high-20261202/budget-state.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/live-h1-a-v2-1-high-20261202/plank-6-offline-analysis.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/live-h1-a-v2-1-high-20261202/reviewed-results.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/live-h1-a-v2-1-high-20261202/run-manifest.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/h1-a-v2-1-experiment/run-h1-a-v2-1.py	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/live-authorization-preflight.json	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/live-shared-stage1-high-20261202/budget-state.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/live-shared-stage1-high-20261202/plank-15-offline-root-cause-analysis.md	gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/live-shared-stage1-high-20261202/reviewed-results.md	gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/live-shared-stage1-high-20261202/run-manifest.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/p2-cohort1-v2-reviewed-protocol.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202-v2-reviewed/run-authorized-p2.py	gpt-4o-mini, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202/frozen-config.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/p2-dev-experiment-20261202/p2-budget-proposal.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/comparison-abc-spec/abc-comparison-protocol.json	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/comparison-abc-spec/abc-comparison-protocol.md	gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v2_1-exec-v2-runner/frozen-runner-config.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v2_1-exec-v2-runner/frozen-runner-config.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v2_1-holdout-128/frozen-runner-config.json	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v2_1-runner/frozen-runner-config.json	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v2_1-runner/frozen-runner-config.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v5-runner/frozen-runner-config.json	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-aba2c-v5-runner/frozen-runner-config.md	gpt-4.1-mini-2025-04-14, max_completion_tokens
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-abc-protocol/frozen-protocol.json	gpt-4.1-mini, gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-abc-protocol/frozen-protocol.md	gpt-4.1, gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-abc-runner/frozen-runner-config.json	gpt-4.1, gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o-2024-11, gpt-4o-2024-11-20, gpt-4o-mini-2024-07, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/frozen-abc-runner/frozen-runner-config.md	gpt-4.1, gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o-2024-11, gpt-4o-mini, gpt-4o-mini-2024-07, gpt-4o-mini-2024-07-18, max_completion_tokens
+reports/evaluation/exercise-image/pilot-3class-20261202/holdout-128-eval-prep-20261203/holdout-128-eval-prep-report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/holdout-plan-20261202/holdout-verification-plan.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/holdout-plan-20261202/locked-candidates.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-gpt41mini-20261202/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-gpt41mini-20261202/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-gpt41mini-20261202/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-gpt41mini-offline-ooc13-analysis-20261202/ooc13-offline-analysis-report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-gpt41mini-20261202/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-gpt41mini-20261202/partial-48-status-and-429-postmortem.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-gpt41mini-20261202/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-gpt41mini-20261202/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-holdout128-gpt41mini-20261203/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-holdout128-gpt41mini-20261203/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-aba2c-v2_1-holdout128-gpt41mini-20261203/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/authorized-config.json	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/execution-preflight.json	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/reviewed-results.md	gpt-4.1-mini, gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-20261202/verify_results.py	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/live-abc-gpt41mini-offline-error-analysis-20261202/offline-error-analysis-report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-run-134/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-run-134/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-run-134/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-holdout-128/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-holdout-128/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-holdout-128/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-run-134/budget-state.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-run-134/report.md	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-aba2c-v2_1-run-134/summary.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-abc-run-105/budget-state.json	gpt-4.1-mini
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-abc-run-105/report.md	gpt-4.1-mini
+reports/evaluation/exercise-image/pilot-3class-20261202/mock-abc-run-105/summary.json	gpt-4.1-mini
+reports/evaluation/exercise-image/product-llm-smoke-20261203/conversation-detail.json	gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/product-llm-smoke-20261203/preflight.json	gpt-4.1-mini, gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/product-llm-smoke-20261203/report.md	gpt-4.1-mini, gpt-4.1-mini-2025-04-14
+reports/evaluation/exercise-image/product-llm-smoke-20261203/summary.json	gpt-4.1-mini-2025-04-14
+reports/session-handoff-20261212.md	gpt-4o-mini-2024-07-18
+services/ai-service/README.md	OPENAI_API_URL, OPENAI_MODEL, gpt-4o-mini-2024-07-18
+services/ai-service/app/agent/loop.py	max_completion_tokens
+services/ai-service/app/agent/model_adapter.py	max_completion_tokens
+services/ai-service/app/agent/tools.py	max_completion_tokens
+services/ai-service/app/api/routes/internal_intent.py	max_completion_tokens
+services/ai-service/app/api/routes/internal_shadow.py	max_completion_tokens, reasoning_effort
+services/ai-service/app/core/config.py	rerank-multilingual-v3.0
+services/ai-service/app/core/model_profiles.py	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18, gpt-5.4-mini-2026-03-17, gpt-5.4-nano-2026-03-17, gpt-6-luna
+services/ai-service/app/core/qa_budget.py	max_completion_tokens
+services/ai-service/app/evaluation/wf29_runner.py	max_completion_tokens
+services/ai-service/app/integrations/openai_provider.py	gpt-4o-mini, max_completion_tokens
+services/ai-service/app/services/exercise_image_vision.py	max_completion_tokens
+services/ai-service/app/services/inbody_vision.py	max_completion_tokens
+services/ai-service/app/services/nutrition_meal_plan_proposer.py	max_completion_tokens
+services/ai-service/app/services/plan_range_generator.py	max_completion_tokens
+services/ai-service/tests/fixtures/exercise_image_smoke_responses.json	gpt-4.1-mini-2025-04-14
+services/ai-service/tests/test_agent_loop.py	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, max_completion_tokens
+services/ai-service/tests/test_exercise_image_limiter.py	gpt-4.1-mini-2025-04-14
+services/ai-service/tests/test_exercise_image_tool.py	gpt-4.1, gpt-4.1-mini-2025-04-14
+services/ai-service/tests/test_intent_qa.py	gpt-4o-mini-2024-07-18
+services/ai-service/tests/test_nutrition_meal_plan_proposer.py	max_completion_tokens
+services/ai-service/tests/test_openai_provider.py	gpt-4o-mini-2024-07-18, max_completion_tokens
+services/ai-service/tests/test_plan_range_generator.py	max_completion_tokens
+services/ai-service/tests/test_shadow_qa.py	gpt-6-luna, max_completion_tokens, reasoning_effort
+services/ai-service/tests/test_wf29_eval_runner.py	gpt-4.1-mini-2025-04-14, gpt-4o-mini-2024-07-18, max_completion_tokens
+services/backend/src/main/java/com/fitnesscoaching/platform/modules/ai/application/service/ExerciseRecognitionContextService.java	gpt-4.1-mini-2025-04-14
+services/backend/src/main/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/EmbeddingProperties.java	text-embedding-3-small
+services/backend/src/main/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/OpenAiEmbeddingAdapter.java	text-embedding-3-small
+services/backend/src/main/resources/application.yml	AI_EMBEDDING_MODEL, text-embedding-3-small
+services/backend/src/test/java/com/fitnesscoaching/platform/AiExerciseCatalogMatchIntegrationTest.java	gpt-4.1-mini-2025-04-14
+services/backend/src/test/java/com/fitnesscoaching/platform/AiExerciseImageCrossLayerE2EIntegrationTest.java	gpt-4.1
+services/backend/src/test/java/com/fitnesscoaching/platform/AiExerciseRecognitionContextIntegrationTest.java	gpt-4.1-mini-2025-04-14, gpt-4.1-mini-2026-01-01
+services/backend/src/test/java/com/fitnesscoaching/platform/AiInbodyExtractAcceptIntegrationTest.java	gpt-4.1-mini
+services/backend/src/test/java/com/fitnesscoaching/platform/AiInbodyExtractIntegrationTest.java	gpt-4.1-mini-2025-04-14
+services/backend/src/test/java/com/fitnesscoaching/platform/InbodyReportContextIntegrationTest.java	gpt-4.1-mini
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/ai/application/service/ExerciseCatalogMatcherServiceTest.java	gpt-4.1-mini
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/ai/application/service/ExerciseRecognitionContextServiceTest.java	gpt-4.1-mini-2025-04-14
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/F01ReindexRollbackDrillIntegrationTest.java	text-embedding-3-small
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/OpenAiEmbeddingAdapterTest.java	text-embedding-3-small
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/OpenAiEmbeddingContextRegressionTest.java	text-embedding-3-small
+services/backend/src/test/java/com/fitnesscoaching/platform/modules/content/adapter/out/embedding/OpenAiEmbeddingLiveSmokeTest.java	text-embedding-3-small
+tools/exercise_image_benchmark.py	gpt-4o-2024-11-20, gpt-4o-mini, gpt-4o-mini-2024-07-18, max_completion_tokens
+tools/f01-reindex-rollback-drill.ps1	text-embedding-3-small
+tools/mobile-readonly-uat/README.md	gpt-4o-mini-2024-07-18, text-embedding-3-small
+tools/mobile-readonly-uat/start-services.ps1	AI_EMBEDDING_MODEL, OPENAI_API_URL, OPENAI_MODEL, gpt-4o-mini-2024-07-18, text-embedding-3-small
+tools/pilot_3class.py	gpt-4.1, gpt-4.1-mini, gpt-4.1-mini-2025-04-14, gpt-4o, gpt-4o-2024-11, gpt-4o-2024-11-20, gpt-4o-mini, gpt-4o-mini-2024-07, gpt-4o-mini-2024-07-18, max_completion_tokens
+tools/pilot_3class_aba2c_v5.py	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, max_completion_tokens
+tools/pilot_3class_v2_1_exp.py	gpt-4.1-mini-2025-04-14, max_completion_tokens
+tools/pilot_3class_v2_1_holdout_plan.py	gpt-4.1-mini-2025-04-14
+tools/product_vision_smoke.py	gpt-4.1-mini, gpt-4.1-mini-2025-04-14, max_completion_tokens
+tools/run-f01-retrieval-baseline.ps1	text-embedding-3-small
+tools/run_authorized_3class_20261202.py	gpt-4.1-mini, gpt-4.1-mini-2025-04-14
+tools/run_domain_agent_eval.py	AI_EMBEDDING_MODEL, OPENAI_API_URL, OPENAI_MODEL, gpt-4o-mini-2024-07-18, max_completion_tokens, text-embedding-3-small
+tools/test_exercise_image_benchmark.py	gpt-4o-mini, gpt-4o-mini-2024-07-18, gpt-vision-tbd
+tools/test_pilot_3class.py	gpt-4.1-mini
+tools/test_pilot_3class_aba2c_v5.py	gpt-4.1-mini-2025-04-14
+tools/test_pilot_3class_v2_1_exp.py	gpt-4.1-mini-2025-04-14
+tools/test_product_vision_smoke.py	max_completion_tokens
+tools/test_run_domain_agent_eval.py	max_completion_tokens

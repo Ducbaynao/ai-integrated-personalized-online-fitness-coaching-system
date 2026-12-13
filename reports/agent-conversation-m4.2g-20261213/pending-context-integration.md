@@ -1,0 +1,7 @@
+# Quyền sở hữu state
+
+Nhánh chat thật chỉ chạy khi có bean ContextShadow của test host và HybridPlan ở SHADOW. Sau kiểm quyền và loại idempotent hit, virtual thread đọc owner, subject, kỳ, danh sách draft, revision và PendingPlan. Chỉ lấy duration, start và bốn preference được giới hạn kiểu khi có một draft. Snapshot không chứa ID. Sau HTTP đọc lại quyền, kỳ, draft/revision, pending tại clock hiện hành, chỉ mục lượt, thời hạn 3 giây và run chưa kết thúc. Quan sát bị loại nếu stale. Không dùng kết quả để ghi. Việc kiểm đọc lại không phải khóa giao dịch dùng cho mutation.
+
+Nhánh hội thoại test dùng JdbcTemplate, bảng riêng cv13_test_state trong PostgreSQL Testcontainers lưu JSON theo session và draft. SELECT lại mỗi lượt. Bản chờ chọn được gắn vào draft khi Spring nhận sự kiện chọn hoặc khớp duy nhất tiêu đề tổng hợp. @A, @B là sự kiện chọn, không phải message. cv13_test_titles chỉ là danh mục kiểm thử. Không ánh xạ tiêu đề bằng ID từ model. Dữ liệu tạm dùng cho hiểu câu, không ghi hồ sơ, lịch hay allergy chính thức.
+
+cv13_test_guard kiểm điều kiện cập nhật và restart container Spring con trên cùng PostgreSQL. Đây là test bảo vệ riêng, không phải dịch vụ quản lý draft thứ hai. Chưa chạy restart toàn bộ tiến trình Spring Boot, chưa áp dụng CAS này vào workflow. Python không giữ conversation giữa các HTTP request. Chưa chứng minh khả năng tiếp tục hội thoại sau khi app thật khởi động lại.

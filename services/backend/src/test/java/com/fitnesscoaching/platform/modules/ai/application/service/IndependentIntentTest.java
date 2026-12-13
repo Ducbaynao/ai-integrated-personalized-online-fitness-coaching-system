@@ -23,7 +23,7 @@ class IndependentIntentTest {
             results.add(Map.of("expected",row,"actual",parsed.action(),"scope",parsed.scope(),
                     "pass",parsed.action().name().equals(row.get("intent"))));
         }
-        mapper.writeValue(new java.io.File("target/m3-independent.json"),results);
+        mapper.writeValue(new java.io.File(System.getProperty("m3-independent.output","target/m3-independent.json")),results);
     }
 
     @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="m41",matches="[ab]")

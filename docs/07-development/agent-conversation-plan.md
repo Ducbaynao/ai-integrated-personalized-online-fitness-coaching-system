@@ -71,3 +71,83 @@ CV-12 chuyển IN_REVIEW. Kiểm tra HTTP có JWT trên Spring cổng ngẫu nhi
 ## M4.2A · Chuẩn bị CV-13 · 12/12/2026
 
 CV-12 IN_REVIEW. CV-13 và CV-14 TODO. Adapter semantic có chế độ OpenAI tắt mặc định, kiểm thử Spring → FastAPI với transport giả, kiểm tra quota và replay DB chung. Cần duyệt QA, model, chi phí và thiết bị riêng. [Bàn giao M4.2B](../../reports/agent-conversation-m4.2a-20261212/m4.2b-implementation-handoff.md).
+
+## M4.2B · 13/12/2026
+
+CV-01 và CV-03 DONE, CV-02 và CV-04 đến CV-12 IN_REVIEW, CV-13 và CV-14 TODO. Chuẩn bị CV-13 với shadow tách biệt, kiểm soát quota QA, đối chiếu parser và kiểm thử offline. Chưa đổi model, chưa chạy trả phí hoặc Device UAT. [Bàn giao M4.2C](../../reports/agent-conversation-m4.2b-20261213/m4.2c-implementation-handoff.md).
+
+
+## M4.2C · 13/12/2026
+
+Rà nhãn độc lập, xác minh overhead, khóa phiên, giám sát quyền, sau đó xin duyệt riêng tối đa 3 request shadow. [Bằng chứng](../../reports/agent-conversation-m4.2c-20261213/implementation.md)
+
+## M4.2D · 13/12/2026
+
+CV-13 IN_REVIEW. Kiểm tra hợp nhất theo evidence, bận/rảnh, sửa sai, quyền và revision. Bước tiếp theo là review runner v3 và duyệt riêng ngân sách. [Bàn giao](../../reports/agent-conversation-m4.2d-20261213/implementation.md).
+
+
+### 13/12/2026 · M4.2E · CV-13 IN_REVIEW
+
+V4.1 B dừng tại QA45 do HTTP 400. Có 15 phản hồi chấm từng trường, 12 ca đủ context. Ưu tiên điều tra HTTP 400 bằng metadata an toàn, kiểm tra cách chấm scope, phủ định và trường thiếu trước khi mở rộng. Chưa triển khai ASSIST. [Báo cáo](../../reports/agent-conversation-m4.2e-v41-live-20261213/live-evaluation-summary.md).
+
+## M4.2F · CV-13 IN_REVIEW · 13/12/2026
+
+Tách hiểu câu, chọn đối tượng và quyền thực thi. Kiểm tra dữ kiện theo từng mệnh đề, không dùng cờ phủ định để xóa toàn bộ slot. [Bàn giao offline](../../reports\agent-conversation-m4.2f-20261213/next-implementation-handoff.md).
+
+## M4.2G · CV-13 IN_REVIEW · 13/12/2026
+
+Giữ Spring làm nguồn quyền. SHADOW chỉ quan sát, không dùng câu trả lời semantic để thực thi. Tách interactive test host khỏi API phục vụ ứng dụng. [Chi tiết](../../reports\agent-conversation-m4.2g-20261213/implementation.md).
+
+
+## M4.2H · 13/12/2026 · CV-13 IN_REVIEW
+
+Tiếp tục resolver từng đích, provenance từng trường và kiểm cạnh tranh khi ghi. Chưa mở ASSIST. [Bằng chứng](../../reports/agent-conversation-m4.2h-20261213/implementation.md).
+
+
+## M4.2I-A · 13/12/2026 · CV-13 IN_REVIEW
+
+QA standalone có source set riêng, dùng loopback và DB tạm. Tiếp tục kiểm payload đầy đủ, SLA và giao dịch theo subject. [Bằng chứng](../../reports/agent-conversation-m4.2ia-20261213/implementation.md).
+
+
+## M4.2I-B · 13/12/2026 · CV-13 IN_REVIEW
+
+Bổ sung kiểm tương thích Responses, kiểm crash trước dispatch và xuất bốn chiến lược cùng mẫu trước khi xin duyệt. [Bằng chứng](../../reports/agent-conversation-m4.2ib-20261213/implementation.md).
+
+
+## M4.2I-C · 13/12/2026 · CV-13 IN_REVIEW
+
+Giữ manifest khóa, chạy preflight trước khi xin duyệt. Chỉ sau phê duyệt mới chạy live một lần. Tách quyền kết nối Mobile QA. [Bàn giao](../../reports/agent-conversation-m4.2ic-20261213/implementation.md).
+
+## cv13-m42ic · STOPPED · CV-13 IN_REVIEW
+
+Ưu tiên chẩn đoán stage generation và kết nối một thiết bị với fake sau duyệt riêng. [Bằng chứng](../../reports/agent-conversation-m4.2ic-20261213/live/live-evaluation-summary.md).
+
+## M4.2I-C Recovery · 13/12/2026 · CV-13 IN_REVIEW
+
+Chỉ xin duyệt mới cho IB01, trần 0,0033 USD. Nếu được duyệt, xác minh lại manifest, ghi diagnostics và dừng sau một cặp request. [Bàn giao](../../reports/agent-conversation-m4.2ic-recovery-20261213/implementation.md).
+
+## IB01 Recovery live · 13/12/2026 · CV-13 IN_REVIEW
+
+Cần tách lỗi Proposal → Result và guard semantic offline trước khi xem xét phê duyệt tiếp. [Bằng chứng](../../reports/agent-conversation-m4.2ic-recovery-20261213/live/ib01-recovery-live-result.md).
+
+
+## CV-13 • M4.2I-C Recovery 2 • 13/12/2026
+
+IN_REVIEW. QA offline đã kiểm tra mapping, PARTIAL và cầu nối Spring riêng. IB01 A–V có 13 VALID, 5 PARTIAL và 4 REJECTED theo policy. Live chưa chạy, chờ duyệt riêng IB01. [Bàn giao](../../reports/agent-conversation-m4.2ic-recovery2-20261213/next-implementation-handoff.md).
+
+## CV-13 • Recovery 2 live IB01 • 13/12/2026
+
+IN_REVIEW. Phiên đã khóa sau 2 POST, STOP_PARTIAL. CREATE đúng, giữ GAIN, HOME và 3 buổi/tuần. Spring replay thiếu 35 ngày dù parser có. Chặn IB02–20, ưu tiên sửa merge offline. [Bàn giao live](../../reports/agent-conversation-m4.2ic-recovery2-20261213/live/next-implementation-handoff.md).
+
+## M4.2I-D • Hybrid • 13/12/2026
+
+CV-13 IN_REVIEW. Replay offline giữ PARTIAL và khôi phục 35 ngày từ PlanTime. Candidate f97fe42da96a qua chuỗi 7 lượt và A–H. IB02–IB20 chưa chạy, cần phê duyệt mới. [Bàn giao](../../reports/agent-conversation-m4.2id-20261213/next-implementation-handoff.md).
+
+## CV-13 • M4.2I-D live • 13/12/2026
+
+IN_REVIEW. Dừng IB02 PARTIAL, 1/19, ledger sealed. IB03–20 NOT_RUN. Ưu tiên kiểm tra offline days, diet và ASK. M4.3 fake có điều kiện. [Bàn giao](../../reports/agent-conversation-m4.2id-20261213/live/next-implementation-handoff.md).
+
+
+## M4.3A · 13/12/2026 · CV-13 IN_REVIEW
+
+Tiếp theo kiểm tra A–L trên điện thoại USB được cấp quyền. Giữ fake provider và preview. [Bàn giao M4.3A](../../reports/agent-conversation-m4.3a-20261213/implementation.md)

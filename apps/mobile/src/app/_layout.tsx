@@ -1,3 +1,5 @@
+import { agentQa } from '@/services/agentQa';
+import { AgentQaRoot } from '@/features/chatbot/AgentQaRoot';
 import { useEffect } from 'react';
 import { Appearance, Linking, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -89,9 +91,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />
       <QueryClientProvider client={queryClient}>
+        {agentQa ? <AgentQaRoot ready={fontsLoaded || Boolean(fontError)} /> : (
         <AuthProvider>
           <RootNavigator fontsReady={fontsLoaded || Boolean(fontError)} />
-        </AuthProvider>
+        </AuthProvider>)}
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

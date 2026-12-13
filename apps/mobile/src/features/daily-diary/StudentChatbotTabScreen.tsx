@@ -1,3 +1,5 @@
+import { QaDraft, QaNavigation } from '@/features/chatbot/QaPlanner';
+import { agentQa } from '@/services/agentQa';
 import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
 import {
@@ -181,6 +183,11 @@ function formatConversationTimestamp(value: string): string {
   });
 }
 
+function useMountedChat(effect: () => void | (() => void)) {
+  useEffect(effect, [effect]);
+}
+const useChatFocus = agentQa ? useMountedChat : useFocusEffect;
+
 export function StudentChatbotTabScreen() {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
@@ -199,7 +206,7 @@ function ChatbotContent() {
   const { state, setState } = useChatbotSession()!;
   const tabShell = useStudentTabShell();
   const router = useRouter();
-  const { user, activeCapability } = useAuth();
+  const { user, activeCapability, logout } = useAuth();
   const binding = getAuthSessionBinding();
   const live = useDiaryScope([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':'));
 
@@ -314,6 +321,7 @@ function ChatbotContent() {
 
   useEffect(() => {
     let active = true;
+    if (agentQa) return;
     const currentBinding = getAuthSessionBinding();
     aiAgentApi
       .getWorkflowCapabilities({ scope: { ...currentBinding, shouldContinue: () => active && live() } })
@@ -374,14 +382,14 @@ function ChatbotContent() {
     };
   }, []);
 
-  useFocusEffect(useCallback(() => {
+  useChatFocus(useCallback(() => {
     fetchedDraftIdsRef.current.clear();
     setSettledDraftIds({});
     setDraftsById({});
     return () => stop();
   }, [stop]));
   const releaseSwipeLock = tabShell?.releaseSwipeLock;
-  useFocusEffect(useCallback(() => () => releaseSwipeLock?.('chatbot-input'), [releaseSwipeLock]));
+  useChatFocus(useCallback(() => () => releaseSwipeLock?.('chatbot-input'), [releaseSwipeLock]));
 
   useEffect(() => {
     if (!retryAt || retryAt <= Date.now()) return;
@@ -667,7 +675,7 @@ function ChatbotContent() {
       activeImage = { ...activeImage, attachmentPurpose: purpose,
         uploadedMediaId: purposeChanged ? undefined : activeImage.uploadedMediaId };
     }
-    const issue = questionIssue(text);
+    const issue = agentQa && text.length > 0 && text.length < 5 ? null : questionIssue(text);
     if (issue) {
       setNotice(issue);
       return;
@@ -947,7 +955,7 @@ function ChatbotContent() {
     if (!live() || locked.current || waiting || cooldown || conversationLoading) return;
     const question = state.draft.trim();
     const activeImage = selectedImageRef.current;
-    const issue = questionIssue(question);
+    const issue = agentQa && question.length > 0 && question.length < 5 ? null : questionIssue(question);
     if (issue) {
       setNotice(issue);
       return;
@@ -1148,7 +1156,7 @@ function ChatbotContent() {
           testID="student-chatbot-tab-screen"
           style={[
             styles.page,
-            { paddingBottom: keyboardVisible ? spacing.sm : STUDENT_BOTTOM_NAV_CLEARANCE },
+            { paddingBottom: keyboardVisible || agentQa ? spacing.sm : STUDENT_BOTTOM_NAV_CLEARANCE },
           ]}
         >
           <View style={styles.header}>
@@ -1157,8 +1165,12 @@ function ChatbotContent() {
               ChatGiHiHi
             </Text>
             <IconAction name="compose" label="Cuộc trò chuyện mới" onPress={newConversation} />
+            {agentQa && <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất QA" onPress={() => void logout()} style={{padding:10}}>
+              <Text style={{color:palette.primary}}>QA · Thoát</Text>
+            </Pressable>}
           </View>
 
+          {agentQa && <QaNavigation/>}
           <ScrollView
             ref={scroll}
             testID="chatbot-messages"
@@ -1220,7 +1232,7 @@ function ChatbotContent() {
               </View>
             ) : !state.turns.length ? (
               <Text style={styles.note}>
-                Hỏi ChatGiHiHi về kiến thức thể hình, tập luyện và dinh dưỡng. Các cuộc trò chuyện được lưu trong tài khoản của bạn.
+                {agentQa ? 'Dữ liệu mẫu · Chỉ lưu và áp dụng trong QA.' : 'Hỏi ChatGiHiHi về kiến thức thể hình, tập luyện và dinh dưỡng. Các cuộc trò chuyện được lưu trong tài khoản của bạn.'}
               </Text>
             ) : null}
 
@@ -1252,7 +1264,7 @@ function ChatbotContent() {
                   <View style={styles.assistant}>
                     <ActivityIndicator color={palette.primary} />
                     <Text accessibilityLiveRegion="polite" style={styles.note}>
-                      {processingMessage(turn.question, state.turns.some(item =>
+                      {agentQa && /^(đồng ý|ok|tạo|xếp lịch|chốt)/i.test(turn.question) ? 'Đang tạo giáo án…' : processingMessage(turn.question, state.turns.some(item =>
                         item.turn?.workflowDraftSummary?.status === 'NEEDS_INPUT' ||
                         item.turn?.workflowDraftSummary?.status === 'DRAFT_READY'))}
                     </Text>
@@ -1434,6 +1446,10 @@ function ChatbotContent() {
                 ) : null}
               </View>
             ))}
+            {agentQa && state.conversationId && !waiting && !conversationLoading && state.turns.length>0 &&
+              <QaDraft key={state.conversationId+':'+state.turns.at(-1)?.id} chat={state.conversationId}
+                confirm={()=>void ask('Tạo giáo án cho tôi', null)}
+                edit={()=>{setNotice('Bạn muốn điều chỉnh gì?');draftInput.current?.focus?.();}}/>}
           </ScrollView>
 
           {newMessages ? (
@@ -1588,7 +1604,7 @@ function ChatbotContent() {
             ) : null}
 
             <View style={styles.composer}>
-              <IconAction
+              {!agentQa && <IconAction
                 testID="chatbot-plus-button"
                 name="plus"
                 label={
@@ -1605,7 +1621,7 @@ function ChatbotContent() {
                     setNotice('Hỏi đáp này chưa hỗ trợ đọc tệp đính kèm. Chưa chọn hoặc tải tệp nào.');
                   }
                 }}
-              />
+              />}
               <TextInput
                 ref={draftInput}
                 testID="chatbot-draft"
@@ -1695,7 +1711,7 @@ function ChatbotContent() {
         </View>
       </KeyboardAvoidingView>
 
-      {!tabShell?.hostedInTabs ? <StudentBottomNav activeTab="chatbot" variant="light" /> : null}
+      {!agentQa && !tabShell?.hostedInTabs ? <StudentBottomNav activeTab="chatbot" variant="light" /> : null}
 
       {activeCapability === 'STUDENT' ? (
         <ChatCaptureModal

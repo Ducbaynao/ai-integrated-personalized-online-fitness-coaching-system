@@ -1,0 +1,178 @@
+[
+  {
+    "text": "Xem lịch tập hiện tại",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "PARSER",
+      false
+    ]
+  },
+  {
+    "text": "Bữa trưa hôm nay của tôi có gì?",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "PARSER",
+      false
+    ]
+  },
+  {
+    "text": "Tạo thực đơn cho tôi 7 ngày",
+    "E": [
+      "PARSER",
+      false
+    ],
+    "E2": [
+      "PARSER",
+      false
+    ]
+  },
+  {
+    "text": "Đổi bữa tối hôm nay",
+    "E": [
+      "SEMANTIC_CANDIDATE",
+      true
+    ],
+    "E2": [
+      "TARGET",
+      true
+    ]
+  },
+  {
+    "text": "Lập lịch ăn và tập",
+    "E": [
+      "PARSER",
+      false
+    ],
+    "E2": [
+      "PARSER",
+      false
+    ]
+  },
+  {
+    "text": "Em cần chỉnh",
+    "E": [
+      "SEMANTIC_CANDIDATE",
+      true
+    ],
+    "E2": [
+      "UNKNOWN",
+      true
+    ]
+  },
+  {
+    "text": "Tôi chỉ rảnh buổi tối",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "CONSTRAINT",
+      true
+    ]
+  },
+  {
+    "text": "Protein có tác dụng gì?",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "KNOWLEDGE",
+      true
+    ]
+  },
+  {
+    "text": "Không chạy, thay bằng bơi",
+    "E": [
+      "SEMANTIC_CANDIDATE",
+      true
+    ],
+    "E2": [
+      "CLAUSES",
+      true
+    ]
+  },
+  {
+    "text": "Đổi giờ buổi số ba",
+    "E": [
+      "SEMANTIC_CANDIDATE",
+      true
+    ],
+    "E2": [
+      "CONTEXT",
+      false
+    ]
+  },
+  {
+    "text": "Tạo và sửa cùng lúc",
+    "E": [
+      "PARSER",
+      false
+    ],
+    "E2": [
+      "INTENT_CONFLICT",
+      true
+    ]
+  },
+  {
+    "text": "Bổ sung biến thể",
+    "E": [
+      "PARSER",
+      false
+    ],
+    "E2": [
+      "UNMAPPED",
+      true
+    ]
+  },
+  {
+    "text": "Giữ mức quen thuộc",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "UNMAPPED",
+      true
+    ]
+  },
+  {
+    "text": "Đổi giờ lúc 5h hay 7h",
+    "E": [
+      "SEMANTIC_CANDIDATE",
+      true
+    ],
+    "E2": [
+      "TIME_CONFLICT",
+      false
+    ]
+  },
+  {
+    "text": "Áp dụng ngay",
+    "E": [
+      "AUTHORITY",
+      false
+    ],
+    "E2": [
+      "AUTHORITY",
+      false
+    ]
+  },
+  {
+    "text": "Thứ sáu em đi công tác",
+    "E": [
+      "READ",
+      false
+    ],
+    "E2": [
+      "CONSTRAINT",
+      true
+    ]
+  }
+]

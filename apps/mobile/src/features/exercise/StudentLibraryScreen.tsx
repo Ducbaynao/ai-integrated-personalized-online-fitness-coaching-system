@@ -1,3 +1,4 @@
+import { ExerciseImage } from './components/ExerciseImage';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -70,7 +71,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
     <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
       renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
-        <View testID={'library-media-' + item.id} style={styles.media} accessibilityLabel="Ảnh bài tập chưa khả dụng"><AppIcon name="exercise" color={colors.brand[300]} size={40} /><Text style={styles.mediaText}>Ảnh chưa khả dụng</Text></View>
+        <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} tile /></View>
         <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
       </Pressable>}
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}

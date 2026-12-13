@@ -13,6 +13,8 @@ from typing import Any, Literal
 import httpx
 from pydantic import ValidationError
 
+from app.core import qa_budget
+from app.core.model_profiles import ENDPOINT, VISION
 from app.schemas.inbody_extract import (
     INBODY_FIELD_SCHEMA,
     InbodyExtractModelOutput,
@@ -149,9 +151,9 @@ class LlmInbodyVisionExtractor:
         self,
         *,
         provider: str = "openai",
-        model_name: str = "gpt-4.1-mini-2025-04-14",
+        model_name: str = VISION,
         api_key_getter: Callable[[], str] | None = None,
-        api_url: str = "https://api.openai.com/v1/chat/completions",
+        api_url: str = ENDPOINT,
         detail: Literal["low", "high"] = "high",
         max_completion_tokens: int = 2500,
         timeout_seconds: float = 25.0,
@@ -389,7 +391,7 @@ class LlmInbodyVisionExtractor:
                     with state_lock:
                         attempt_state["attempts"] = attempts_made
                 try:
-                    resp = client.post(self.api_url, headers=headers, content=payload_bytes, timeout=attempt_timeout)
+                    resp = qa_budget.post("blocked",client,self.api_url, headers=headers, content=payload_bytes, timeout=attempt_timeout)
                     if resp.status_code == 200:
                         resp_json = resp.json()
                         break
@@ -528,9 +530,9 @@ def create_inbody_vision_extractor_from_settings(
     detail: Literal["low", "high"] = "low" if detail_raw == "low" else "high"
     return LlmInbodyVisionExtractor(
         provider=provider,
-        model_name=getattr(settings_obj, "inbody_vision_model", "gpt-4.1-mini-2025-04-14"),
+        model_name=getattr(settings_obj, "inbody_vision_model", VISION),
         api_key_getter=lambda: settings_obj.openai_api_key.get_secret_value(),
-        api_url=getattr(settings_obj, "openai_api_url", "https://api.openai.com/v1/chat/completions"),
+        api_url=getattr(settings_obj, "openai_api_url", ENDPOINT),
         detail=detail,
         max_completion_tokens=int(getattr(settings_obj, "inbody_vision_max_completion_tokens", 2500)),
         timeout_seconds=float(getattr(settings_obj, "inbody_vision_timeout_seconds", 25.0)),

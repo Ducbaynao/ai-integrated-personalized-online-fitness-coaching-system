@@ -1,0 +1,67 @@
+ia-run-1c45caae84 chat-qa-12567178ef6d.jar 18080 18081
+fake ready 26120
+ai ready 17536
+spring ready 17932
+A 0 Bạn muốn bắt đầu khi nào và tập mấy buổi mỗi tuần?
+A 1 Bạn sắp xếp được mấy buổi mỗi tuần?
+A 2 Bạn có dụng cụ nào ở nhà?
+A 3 Với dụng cụ này, bạn muốn tập bao nhiêu buổi mỗi tuần?
+A 4 Mỗi buổi bạn có thể dành bao nhiêu phút?
+A 5 Dự kiến giảm cân trong 2 tuần, từ tuần sau, tập tại nhà 4 buổi/tuần, 45 phút mỗi buổi với đôi tạ 5 kg.
+A 6 Dự kiến giảm cân trong 2 tuần, từ tuần sau, tập tại nhà 4 buổi/tuần, 45 phút mỗi buổi vào buổi tối với đôi tạ 5 kg.
+state A {"kg": ["5"], "date": ["2026-12-14"], "days": ["14"], "goal": ["LOSS"], "count": ["2"], "start": ["NEXT_WEEK"], "window": ["EVENING"], "minutes": ["45"], "location": ["HOME"], "equipment": ["WEIGHTS"], "frequency": ["4"]}
+B 0 Bạn muốn chỉnh giáo án nào?
+spring ready 12544
+B 1 Đổi buổi 2 sang 06:00 nhé?
+ai ready 2544
+B 2 Đổi buổi 2 sang 06:30 nhé?
+B 3 Đổi buổi 2 sang 06:30 nhé?
+state B {"time": ["06:30"], "session": ["2"]}
+C 0 Thứ tư bạn bận. Bạn rảnh hôm nào khác?
+C 1 Bạn rảnh thứ năm. Bạn có muốn chuyển buổi tập sang hôm đó không?
+C 2 Bạn muốn chỉnh giáo án nào?
+C 3 Mình ghi nhận giới hạn này cho đề xuất.
+C resolve Chuyển buổi thứ tư sang thứ năm và giữ nguyên giờ nhé?
+state C {"busy": ["WED"], "free": ["THU"], "weekday": ["THU", "WED"]}
+D 0 Bạn muốn chỉnh giáo án nào?
+D 1 Món thay thế đã rõ. Bạn chọn giáo án nào cho bữa này?
+D 2 Mình ghi nhận giới hạn này cho đề xuất.
+D 3 Mình ghi nhận giới hạn này cho đề xuất.
+D resolve Thay thịt gà bằng 120g đậu phụ trong bữa trưa ngày 4 nhé? Cơm vẫn giữ nguyên.
+state D {"day": ["4"], "food": ["TOFU"], "meal": ["LUNCH"], "grams": ["120"]}
+E 0 Bạn muốn bắt đầu khi nào và tập mấy buổi mỗi tuần?
+E 1 Bạn muốn bắt đầu từ khi nào?
+E 2 Whey là đạm từ sữa. Mình vẫn giữ yêu cầu trước đó.
+E 3 Mình tiếp tục với thông tin trước đó nhé.
+E 4 Bạn muốn bắt đầu từ khi nào?
+state E {"days": ["21"], "goal": ["GAIN"], "equipment": ["WEIGHTS"], "frequency": ["4"]}
+F 0 Bạn muốn chỉnh giáo án nào?
+F 1 Bạn chọn Giảm cân 2 tuần hay Giảm cân 4 tuần?
+F 2 Đổi buổi cuối sang 19:00 nhé?
+F 3 Đổi buổi cuối sang 18:30 nhé?
+state F {"time": ["18:30"], "session": ["LAST"]}
+G 0 Mình ghi nhận các phần cần chỉnh. Bạn muốn ưu tiên phần nào?
+G 1 Mình ghi nhận giới hạn này cho đề xuất.
+G 2 Mình sẽ ưu tiên phần tập trong đề xuất.
+state G {"meal": ["DINNER"], "time": ["18:00"], "weekday": ["MON"]}
+H 0 Bạn muốn tập để đạt mục tiêu gì?
+H 1 Bạn muốn tập để đạt mục tiêu gì?
+H 2 Mình đã dừng yêu cầu này.
+H 3 Bạn muốn tập để đạt mục tiêu gì?
+state H {"days": ["7"]}
+cross-owner 403
+discard allergy
+discard goal
+discard equipment
+discard period
+discard revoke
+discard end
+discard selection
+discard revision
+discard replacement
+discard erase
+barrier PASS
+ai2 ready 35612
+spring2 ready 15364
+two JVM duplicate and cancel PASS
+QA stopped

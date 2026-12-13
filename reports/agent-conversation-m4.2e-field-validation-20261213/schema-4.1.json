@@ -1,0 +1,509 @@
+{
+  "$defs": {
+    "Attribute41": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "EXPLICIT",
+            "NORMALIZED",
+            "CONTEXT",
+            "INFERRED",
+            "UNKNOWN"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "name": {
+          "enum": [
+            "returnToTraining",
+            "intensity",
+            "knowledgeTopic",
+            "knowledgeConcept",
+            "inactivityDuration",
+            "planWeekOrdinal"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "LIGHT",
+                "NUTRITION",
+                "WORKOUT",
+                "MAINTENANCE_ENERGY",
+                "PROTEIN",
+                "UNKNOWN",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/Break"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "evidence",
+        "source",
+        "name",
+        "value"
+      ],
+      "title": "Attribute41",
+      "type": "object"
+    },
+    "Availability": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "EXPLICIT",
+            "NORMALIZED",
+            "CONTEXT",
+            "INFERRED",
+            "UNKNOWN"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "weekday": {
+          "anyOf": [
+            {
+              "enum": [
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Weekday"
+        },
+        "relativeWeek": {
+          "anyOf": [
+            {
+              "enum": [
+                -1,
+                0,
+                1
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relativeweek"
+        },
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "timeWindow": {
+          "anyOf": [
+            {
+              "enum": [
+                "MORNING",
+                "NOON",
+                "AFTERNOON",
+                "EVENING"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timewindow"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "At"
+        },
+        "frequency": {
+          "anyOf": [
+            {
+              "maximum": 31,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Frequency"
+        },
+        "afterWork": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Afterwork"
+        },
+        "inferredConstraint": {
+          "anyOf": [
+            {
+              "enum": [
+                "OVERTIME",
+                "MEETING",
+                "TRAVEL",
+                "LATE_RETURN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Inferredconstraint"
+        }
+      },
+      "required": [
+        "evidence",
+        "source",
+        "weekday",
+        "relativeWeek",
+        "status",
+        "timeWindow",
+        "at",
+        "frequency",
+        "afterWork",
+        "inferredConstraint"
+      ],
+      "title": "Availability",
+      "type": "object"
+    },
+    "Break": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "exclusiveMinimum": 0,
+          "maximum": 3650,
+          "title": "Count",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "DAY",
+            "WEEK",
+            "MONTH"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "unit"
+      ],
+      "title": "Break",
+      "type": "object"
+    },
+    "Value": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "goal",
+            "durationDays",
+            "startDate",
+            "relativeStart",
+            "sessionsPerWeek",
+            "sessionDurationMinutes",
+            "preferredTime",
+            "preferredTimeWindow",
+            "workoutLocation",
+            "equipment",
+            "equipmentQuantity",
+            "equipmentWeight",
+            "mealSlot",
+            "food",
+            "portion",
+            "portionUnit",
+            "exclusion",
+            "allergy",
+            "movementRestriction",
+            "targetReference",
+            "sessionOrdinal",
+            "dayOrdinal"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "PLAN",
+            "WORKOUT",
+            "MEALS",
+            "WEEK",
+            "DAY",
+            "FIRST_SESSION",
+            "SESSION",
+            "EXERCISE",
+            "MEAL",
+            "DISH",
+            "REFERENCE",
+            "UNKNOWN"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "negated": {
+          "title": "Negated",
+          "type": "boolean"
+        },
+        "correction": {
+          "title": "Correction",
+          "type": "boolean"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "requiresClarification": {
+          "title": "Requiresclarification",
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "EXPLICIT",
+            "NORMALIZED"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "evidence",
+        "scope",
+        "negated",
+        "correction",
+        "confidence",
+        "requiresClarification",
+        "source"
+      ],
+      "title": "Value",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "intent": {
+      "enum": [
+        "CREATE",
+        "UPDATE",
+        "RESUME",
+        "CANCEL",
+        "READ",
+        "UNKNOWN"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "WORKOUT",
+        "MEALS",
+        "BOTH",
+        "KNOWLEDGE",
+        "UNKNOWN"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "PLAN",
+        "WORKOUT",
+        "MEALS",
+        "WEEK",
+        "DAY",
+        "FIRST_SESSION",
+        "SESSION",
+        "EXERCISE",
+        "MEAL",
+        "DISH",
+        "REFERENCE",
+        "UNKNOWN"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/Value"
+      },
+      "maxItems": 32,
+      "title": "Slots",
+      "type": "array"
+    },
+    "negated": {
+      "title": "Negated",
+      "type": "boolean"
+    },
+    "correction": {
+      "title": "Correction",
+      "type": "boolean"
+    },
+    "requiresClarification": {
+      "title": "Requiresclarification",
+      "type": "boolean"
+    },
+    "missingInformation": {
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "intent",
+              "domain",
+              "scope",
+              "target",
+              "availability"
+            ],
+            "type": "string"
+          },
+          {
+            "enum": [
+              "goal",
+              "durationDays",
+              "startDate",
+              "relativeStart",
+              "sessionsPerWeek",
+              "sessionDurationMinutes",
+              "preferredTime",
+              "preferredTimeWindow",
+              "workoutLocation",
+              "equipment",
+              "equipmentQuantity",
+              "equipmentWeight",
+              "mealSlot",
+              "food",
+              "portion",
+              "portionUnit",
+              "exclusion",
+              "allergy",
+              "movementRestriction",
+              "targetReference",
+              "sessionOrdinal",
+              "dayOrdinal"
+            ],
+            "type": "string"
+          }
+        ]
+      },
+      "maxItems": 24,
+      "title": "Missinginformation",
+      "type": "array"
+    },
+    "version": {
+      "const": "cv13-v4.1",
+      "title": "Version",
+      "type": "string"
+    },
+    "availability": {
+      "items": {
+        "$ref": "#/$defs/Availability"
+      },
+      "maxItems": 14,
+      "title": "Availability",
+      "type": "array"
+    },
+    "attributes": {
+      "items": {
+        "$ref": "#/$defs/Attribute41"
+      },
+      "maxItems": 12,
+      "title": "Attributes",
+      "type": "array"
+    },
+    "explicitAction": {
+      "title": "Explicitaction",
+      "type": "boolean"
+    },
+    "actionEvidence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Actionevidence"
+    }
+  },
+  "required": [
+    "intent",
+    "domain",
+    "scope",
+    "slots",
+    "negated",
+    "correction",
+    "requiresClarification",
+    "missingInformation",
+    "version",
+    "availability",
+    "attributes",
+    "explicitAction",
+    "actionEvidence"
+  ],
+  "title": "Answer41",
+  "type": "object"
+}

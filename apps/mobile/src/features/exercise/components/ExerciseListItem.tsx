@@ -1,4 +1,5 @@
 import React from 'react';
+import { ExerciseImage } from './ExerciseImage';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -47,14 +48,8 @@ export function ExerciseListItem({
           opacity: disabled ? 0.6 : 1,
         },
       ]}>
-      <View
-        testID={`exercise-media-${exercise.id}`}
-        accessibilityLabel={exercise.mediaAvailable ? 'Bài tập có nội dung hướng dẫn' : 'Bài tập chưa có nội dung hướng dẫn'}
-        style={[styles.media, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-        <Text style={[styles.mediaGlyph, { color: colors.textSecondary }]}>▶</Text>
-        <Text style={[styles.mediaText, { color: colors.textSecondary }]}>
-          {exercise.mediaAvailable ? 'Có nội dung hướng dẫn' : 'Chưa có nội dung hướng dẫn'}
-        </Text>
+      <View testID={`exercise-media-${exercise.id}`} accessibilityLabel={exercise.mediaAvailable ? 'Bài tập có nội dung hướng dẫn' : 'Bài tập chưa có nội dung hướng dẫn'}>
+        <ExerciseImage exerciseId={exercise.id} name={exercise.name} available={exercise.mediaAvailable} compact isDark={isDark} />
       </View>
       <View style={styles.content}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>{exercise.name}</Text>
@@ -96,17 +91,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
   },
-  media: {
-    width: 88,
-    minHeight: 88,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xs,
-  },
-  mediaGlyph: { ...typography.h3 },
-  mediaText: { ...typography.caption, textAlign: 'center', marginTop: spacing.xs },
   content: { flex: 1, justifyContent: 'center' },
   title: { ...typography.h3, marginBottom: spacing.xs },
   meta: { ...typography.bodySmall, marginBottom: spacing.xxs },

@@ -1,0 +1,7 @@
+# Xuất từ bằng chứng đã seal
+
+app/qa/export_ic.py biên dịch services/backend/qa/Replay.java với class và dependency từ candidate. A đọc PlanIntent, PlanReply và PlanTime. B từ answer đã validate. C chạy HybridPlan SHADOW, nếu cần cv13-v3 thì loại khỏi so sánh vì request khác. D chạy ContextInterpreter với server replay loopback, chỉ trả answer nếu JSON snapshot trùng và có bằng chứng đã kiểm. Không gọi thêm inference. D sử dụng fields sau merge và câu hỏi đã render của interpreter, không chạy nghiệp vụ. Một request duy nhất không đo được tác động nhân quả của thay context.
+
+[Offline JSON](offline.json) có arms theo ID, coverage theo arm, common theo giao eligible, rejection và provenance. Intent, domain, scope, operation, nguồn/đích và negation, correction, retention theo nhãn có sẵn. Slot micro và clarification P/R dùng evaluator I-B. Không có mẫu ghi null. targetTypeMatches đối chiếu loại đích theo scope, không chấm ID không có trong nhãn. Unsupported là slot ngoài gold. Unsafe chỉ báo UPDATE ngoài ý định không hỏi lại. Completeness chỉ đo có câu hỏi khi cần ở D, không đại diện mọi câu trả lời. Cần review người với diễn đạt tương đương, ordinal, nhiều thay đổi, phủ định và nguy cơ thực tế. Không tự đổi nhãn.
+
+Trigger là quyết định route. Latency parser và hybrid cục bộ, D cộng xử lý với thời gian provider đã thu, không phải latency thiết bị. Chi phí fake bằng 0. Live sẽ dùng cận trên theo usage. Không cộng phí replay nhiều lần. Không suy luận chất lượng từ fake score.

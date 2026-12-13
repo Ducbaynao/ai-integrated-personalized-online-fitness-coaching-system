@@ -1,0 +1,3 @@
+# Giữ ngữ cảnh
+
+Câu trả lời ngắn trước đây có thể mất scope khi không nêu lại đích. Giữ scope trước cho câu tỉnh lược và dùng trường đã merge khi hỏi tiếp. InteractiveHost lưu từng actor và conversation trên PostgreSQL. Test sáu lượt kiểm LOSS, 14 ngày, NEXT_WEEK và date, 4 buổi, xen câu whey, quay lại, HOME. Hủy xóa lựa chọn. Yêu cầu mới rõ ràng xóa trường cũ. Đổi snapshot draft buộc chọn lại, chỉ xem xét giữ nhóm địa điểm, dụng cụ, cân nặng dụng cụ, số lượng, dị ứng, tránh khi còn liên hệ draft. Cần nguồn theo từng trường trước khi dùng ngoài QA. Không suy từ chuỗi này rằng mọi đính chính ngày, mục tiêu, dụng cụ và dị ứng đều qua API thật.

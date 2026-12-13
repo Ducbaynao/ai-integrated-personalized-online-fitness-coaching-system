@@ -7,6 +7,7 @@ from typing import Any, Protocol
 
 import httpx
 
+from app.core import qa_budget
 from app.core.config import Settings
 from app.schemas.plan_range_generate import (
     GeneratedExerciseItem,
@@ -442,7 +443,7 @@ class OpenAiPlanRangeGenerator:
             }
             try:
                 with httpx.Client(timeout=timeout) as client:
-                    resp = client.post(
+                    resp = qa_budget.post("workout",client,
                         self._settings.openai_api_url,
                         headers={"Authorization": f"Bearer {api_key}"},
                         json=body,

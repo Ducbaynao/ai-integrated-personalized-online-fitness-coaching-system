@@ -1,0 +1,17 @@
+ia-run-e542fc0848 chat-qa-cbaaca2a56d0.jar 18080 18081
+ai ready 20176
+spring ready 26708
+discard allergy
+discard goal
+discard equipment
+discard period
+discard revoke
+discard end
+discard selection
+discard revision
+discard replacement
+discard erase
+barrier PASS
+spring2 ready 4572
+two JVM duplicate and cancel PASS
+QA stopped

@@ -44,7 +44,7 @@ class PlanIntentTest {
             results.add(Map.of("case",row,"action",intent.action(),"scope",intent.scope(),"domain",intent.domain(),
                     "slots",slots,"pass",pass));
         }
-        mapper.writeValue(new java.io.File("target/m2-holdout.json"),results);
+        mapper.writeValue(new java.io.File(System.getProperty("m2-holdout.output","target/m2-holdout.json")),results);
         assertThat(results.stream().filter(x->Boolean.FALSE.equals(x.get("pass"))).toList()).isEmpty();
     }
 }

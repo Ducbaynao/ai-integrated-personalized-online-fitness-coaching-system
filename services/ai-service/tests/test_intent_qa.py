@@ -25,7 +25,7 @@ def configure(folder, set_value):
         "semantic_qa_model": "gpt-4o-mini-2024-07-18",
         "semantic_qa_ledger": str(folder / "quota.sqlite"),
         "semantic_qa_requests": 2,
-        "semantic_qa_budget_micros": 100,
+        "semantic_qa_budget_micros": 4000,
         "semantic_qa_input_micros_per_million": 100,
         "semantic_qa_output_micros_per_million": 200,
         "openai_api_key": intent.settings.openai_api_key.__class__("synthetic-only"),
@@ -193,11 +193,66 @@ if __name__ == "__main__":
         calls = []
         gate = asyncio.Event()
 
+        from smoke_worker import answer
+
+        async def synthetic_interpreter(body):
+            from app.core.smoke_session import MESSAGES
+
+            query = json.loads(body["input"])
+            assert query["message"] == MESSAGES[0]
+            assert set(query) == {"version", "pending", "domain", "message"}
+            return json.dumps(
+                {
+                    **answer(1),
+                    "domain": "BOTH",
+                    "version": "cv13-v3",
+                    "availability": [],
+                    "planWeekOrdinal": None,
+                    "explicitAction": False,
+                }
+            )
+
+        app.state.synthetic_interpreter = synthetic_interpreter
+
         @app.post("/qa/release")
         async def release_late():
             gate.set()
             return True
 
+        from app.api.routes import internal_shadow as shadow
+
+        original_shadow = shadow.analyze
+
+        async def qa_shadow(query):
+            async def fixture(request):
+                assert "tools" not in json.loads(request.content)
+                answer = {
+                    "intent": "UPDATE",
+                    "domain": "MEALS",
+                    "scope": "DISH",
+                    "requiresClarification": True,
+                    "missingInformation": ["targetReference"],
+                    "negated": False,
+                    "correction": False,
+                    "slots": [],
+                }
+                return httpx.Response(
+                    200,
+                    json={
+                        "model": settings.qa_shadow_model,
+                        "usage": {"prompt_tokens": 100, "completion_tokens": 60},
+                        "choices": [
+                            {"finish_reason": "stop", "message": {"content": json.dumps(answer)}}
+                        ],
+                    },
+                )
+
+            return await original_shadow(query, httpx.MockTransport(fixture))
+
+        shadow.analyze = qa_shadow
+        settings.qa_shadow_enabled = True
+        settings.qa_task_limits = {"shadow": 1, "read": 2}
+        settings.semantic_qa_budget_micros = 10000
         received = []
         mode = "read"
         original = intent.OpenAIIntentProvider.__init__

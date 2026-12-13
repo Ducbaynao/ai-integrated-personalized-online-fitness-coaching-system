@@ -1,0 +1,346 @@
+{
+  "IB01": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB02": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB03": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB04": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "session": [
+        "5"
+      ],
+      "time": [
+        "07:00"
+      ]
+    },
+    "target": "SESSION",
+    "scope": "SESSION",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB05": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "MEALS",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "meal": [
+        "BREAKFAST"
+      ],
+      "time": [
+        "08:00"
+      ]
+    },
+    "target": "MEAL",
+    "scope": "MEAL",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB06": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB07": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": "PLAN_CHOICE",
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "MANY",
+    "reference": "UNRESOLVED"
+  },
+  "IB08": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "MEALS",
+    "pending": true,
+    "waiting": "DISH_CHOICE",
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "UNRESOLVED"
+  },
+  "IB09": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB10": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "frequency": [
+        "5"
+      ]
+    },
+    "target": "PLAN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB11": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB12": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB13": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB14": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "days": [
+        "14"
+      ]
+    },
+    "target": "PLAN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB15": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "days": [
+        "21"
+      ]
+    },
+    "target": "PLAN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB16": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB17": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "IB18": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "days": [
+        "10"
+      ]
+    },
+    "target": "PLAN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB19": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "MEALS",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "diet": [
+        "VEG"
+      ],
+      "days": [
+        "7"
+      ]
+    },
+    "target": "PLAN",
+    "scope": "PLAN",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  },
+  "IB20": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "WORKOUT",
+    "pending": true,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {
+      "session": [
+        "3"
+      ],
+      "time": [
+        "16:00"
+      ]
+    },
+    "target": "SESSION",
+    "scope": "SESSION",
+    "drafts": "ONE",
+    "reference": "SELECTED"
+  }
+}

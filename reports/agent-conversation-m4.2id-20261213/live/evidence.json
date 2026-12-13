@@ -1,0 +1,230 @@
+{
+  "session": "cv13-m42id-19",
+  "phase": "sealed",
+  "sha256": "2b2ddfbaa9d116da0fbf90e63bc7f783d72fb325a047fde7046682cd53e67cf0",
+  "calls": [
+    [
+      "IB02.count",
+      "completed",
+      3248000,
+      1797.0
+    ],
+    [
+      "IB02.generation",
+      "completed",
+      0,
+      2156.0
+    ]
+  ],
+  "traces": [
+    {
+      "billing": "FREE",
+      "case": "IB02",
+      "contract": "cv13-r2",
+      "count": 799,
+      "decision": "CONTINUE",
+      "decoder": "NOT_RUN",
+      "delta": null,
+      "digest": "471bc3d605bd800ae29037b88628ef0faea6478892633353bc91e7b715f71317",
+      "dispatch": "COMPLETED",
+      "durationMs": 1843.0,
+      "errorCode": null,
+      "errorType": null,
+      "fields": null,
+      "http": 200,
+      "model": null,
+      "parameter": null,
+      "proposal": "NOT_RUN",
+      "provider": null,
+      "reason": null,
+      "reportedInput": null,
+      "reportedOutput": null,
+      "reportedTotal": null,
+      "request": "count",
+      "schema": "NOT_RUN",
+      "semantic": "NOT_RUN",
+      "session": "cv13-m42id-19",
+      "size": 62,
+      "stage": "DONE",
+      "tier": null,
+      "transport": "SUCCESS",
+      "upperNano": null,
+      "usage": "NOT_APPLICABLE"
+    },
+    {
+      "billing": "USAGE_ESTIMATE",
+      "case": "IB02",
+      "contract": "cv13-r2",
+      "count": 799,
+      "decision": "STOP_PARTIAL",
+      "decoder": "OK",
+      "delta": 0,
+      "digest": "5ce23d737e60a9e11ce0b0df2b4e8316cce2a78f3b6bb1a96437ea4f5889478b",
+      "dispatch": "COMPLETED",
+      "durationMs": 2188.0,
+      "errorCode": null,
+      "errorType": null,
+      "fields": [
+        {
+          "actualType": "STRING",
+          "code": "INVALID_CANONICAL_VALUE",
+          "decision": "FIELD_REJECTED",
+          "evidence": "UNRESOLVED",
+          "expected": "DIET_ENUM",
+          "field": "diet",
+          "index": 0,
+          "normalization": "UNSUPPORTED",
+          "path": "facts[0].value",
+          "stage": "INTERNAL_FACT_VALIDATION"
+        },
+        {
+          "actualType": "STRING",
+          "code": "INVALID_CANONICAL_VALUE",
+          "decision": "FIELD_REJECTED",
+          "evidence": "UNRESOLVED",
+          "expected": "NUMBER_WITH_UNIT",
+          "field": "days",
+          "index": 1,
+          "normalization": "UNSUPPORTED",
+          "path": "facts[1].value",
+          "stage": "INTERNAL_FACT_VALIDATION"
+        }
+      ],
+      "http": 200,
+      "model": "gpt-6-luna",
+      "parameter": null,
+      "proposal": "PARTIAL",
+      "provider": "completed",
+      "reason": null,
+      "reportedInput": 799,
+      "reportedOutput": 182,
+      "reportedTotal": 981,
+      "request": "generation",
+      "schema": "OK",
+      "semantic": "PARTIAL",
+      "session": "cv13-m42id-19",
+      "size": 13031,
+      "stage": "DONE",
+      "tier": "default",
+      "transport": "SUCCESS",
+      "upperNano": 190875,
+      "usage": "VERIFIED"
+    }
+  ],
+  "id": "IB02",
+  "context": {
+    "version": "cv13-context-qa1",
+    "language": "vi",
+    "today": "2026-12-13",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "domain": "UNKNOWN",
+    "pending": false,
+    "waiting": null,
+    "confirmed": {},
+    "temporary": {},
+    "target": "UNKNOWN",
+    "scope": "PLAN",
+    "drafts": "NONE",
+    "reference": "NONE"
+  },
+  "expected": {
+    "intent": "CREATE",
+    "domain": "MEALS",
+    "operation": "CREATE",
+    "scope": "PLAN",
+    "clarify": true,
+    "slots": [
+      "diet=VEG",
+      "days=9"
+    ],
+    "needSemantic": true
+  },
+  "canonical": {
+    "intent": "CREATE",
+    "domain": "MEALS",
+    "scope": "PLAN",
+    "target": "PLAN",
+    "operation": "CREATE",
+    "conflicts": [
+      "days",
+      "diet"
+    ],
+    "decision": "PARTIAL",
+    "executable": false,
+    "clarify": true,
+    "missing": [
+      "validation"
+    ]
+  },
+  "slots": [],
+  "notRun": [
+    "IB03",
+    "IB04",
+    "IB05",
+    "IB06",
+    "IB07",
+    "IB08",
+    "IB09",
+    "IB10",
+    "IB11",
+    "IB12",
+    "IB13",
+    "IB14",
+    "IB15",
+    "IB16",
+    "IB17",
+    "IB18",
+    "IB19",
+    "IB20"
+  ],
+  "replay": {
+    "parser": {
+      "eligible": true,
+      "intent": "UPDATE",
+      "domain": "MEALS",
+      "scope": "MEALS",
+      "operation": "UPDATE",
+      "negation": false,
+      "correction": false,
+      "slots": [
+        "days=9"
+      ],
+      "clarify": false
+    },
+    "historical": {
+      "eligible": true,
+      "intent": "UPDATE",
+      "domain": "MEALS",
+      "scope": "MEALS",
+      "operation": "UPDATE",
+      "negation": false,
+      "correction": false,
+      "slots": [
+        "days=9"
+      ],
+      "clarify": true
+    },
+    "historicalQuestion": "Bạn muốn điều chỉnh giáo án nào?",
+    "historicalReason": "UPDATE_WITHOUT_TARGET",
+    "candidate": {
+      "route": "SEMANTIC_REQUIRED",
+      "mode": "ASK",
+      "candidates": {
+        "days": [
+          "9"
+        ]
+      },
+      "contextFields": {},
+      "nativeDomainMatch": false,
+      "response": "Bạn muốn tạo mới hay chỉnh giáo án hiện tại?",
+      "fields": {},
+      "blocker": "NONE",
+      "executable": false
+    }
+  },
+  "cost": {
+    "baseNano": 170900,
+    "upperNano": 190875,
+    "reservedNano": 3248000
+  }
+}

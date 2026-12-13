@@ -1,0 +1,71 @@
+Tạo giáo án giảm cân trong 2 tuần|days=14 goal=LOSS|frequency
+3 buổi|frequency=3 goal=LOSS|start
+Bắt đầu từ tuần sau|start=NEXT_WEEK days=14|-
+Ở nhà|location=HOME|-
+18h|time=18:00 goal=LOSS|-
+
+Tập hai tuần nghỉ chủ nhật|days=14 rest=SUN|frequency
+ba buổi|frequency=3|start
+tuần tới|start=NEXT_WEEK|-
+đổi ngày bắt đầu sang cuối tháng|start=END_MONTH days=14|date
+ngày 25/12|start=25/12 frequency=3|-
+
+Tôi chỉ tập được ở nhà|location=HOME|-
+Tôi có hai quả tạ 5kg|count=2 kg=5|-
+18h15|time=18:15|-
+chỉ có dây kháng lực, không có tạ|equipment=BAND !kg !count|-
+ở nhà nhé|location=HOME time=18:15 equipment=BAND|-
+
+tap 2 tuan|days=14|frequency
+4 buoi|frequency=4|start
+tuan sau|start=NEXT_WEEK|-
+khong phai 4 buoi, chi 3 buoi|frequency=3|-
+18h|days=14 frequency=3 time=18:00|-
+
+doi gio buoi 2 sang 6h|session=2 time=06:00|target
+@A|session=2 time=06:00|-
+7h30|time=07:30 session=2|-
+Năng lượng duy trì là gì?|concept=MAINTENANCE|-
+quay lại giáo án vừa tạo|session=2 time=07:30|-
+
+Đổi bài squat buổi 3|exercise=squat session=3|target
+@B|exercise=squat|-
+chỉ bài đó|session=3|-
+giảm số hiệp còn 2 hiệp|sets=2 exercise=squat|-
+giữ nguyên bài khác|exercise=squat sets=2|-
+
+đổi trưa ngày 4 sang 120g đậu|day=4 meal=LUNCH grams=120 food=TOFU|target
+@A|day=4 grams=120|-
+giữ nguyên món tối|meal=LUNCH|-
+150g|grams=150 food=TOFU|-
+đổi nó sang 12h35|time=12:35 day=4 meal=LUNCH|-
+
+Thứ tư tăng ca, thứ năm rảnh|busy=WED free=THU|-
+thứ tư rảnh|free=WED !busy|-
+thứ năm bận|busy=THU|-
+không phải thứ ba mà thứ năm|weekday=THU|target
+@A|weekday=THU|-
+
+cho minh an chay 1t|diet=VEG|unit
+1 tuần|days=7|start
+tuần tới|start=NEXT_WEEK|-
+năng lượng duy trì là gì|concept=MAINTENANCE|-
+tiếp tục giáo án|diet=VEG days=7|-
+
+@A||-
+đổi giờ buổi cuối sang 20h|session=LAST|-
+@B||-
+đổi giờ buổi 1 sang 8h|session=1|-
+@A|session=LAST time=20:00|-
+
+đổi buổi 3 sang 8h|session=3|target
+giữ nguyên cả tuần|time=08:00|target
+@B|session=3|-
+@A|!session|-
+@B|time=08:00|-
+
+tạo giáo án tập 2 tuần|days=14|frequency
+tạm dừng||-
+tiếp tục giáo án|days=14|frequency
+hủy|!days|-
+quay lại giáo án|!days|target

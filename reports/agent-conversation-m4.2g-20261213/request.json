@@ -1,0 +1,237 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "cv13-context-qa1",
+      "title": "Version",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "language": {
+      "const": "vi",
+      "title": "Language",
+      "type": "string"
+    },
+    "today": {
+      "title": "Today",
+      "type": "string"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "title": "Timezone",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "WORKOUT",
+        "MEALS",
+        "BOTH",
+        "UNKNOWN",
+        "KNOWLEDGE"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "pending": {
+      "title": "Pending",
+      "type": "boolean"
+    },
+    "waiting": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:./-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Waiting"
+    },
+    "confirmed": {
+      "additionalProperties": {
+        "items": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:./-]+$",
+          "type": "string"
+        },
+        "maxItems": 16,
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "date",
+          "time",
+          "minutes",
+          "goal",
+          "location",
+          "session",
+          "day",
+          "days",
+          "frequency",
+          "start",
+          "window",
+          "equipment",
+          "count",
+          "kg",
+          "meal",
+          "food",
+          "grams",
+          "diet",
+          "return",
+          "avoid",
+          "intensity",
+          "allergy",
+          "exercise",
+          "sets",
+          "weekday",
+          "free",
+          "busy",
+          "rest",
+          "breakMonths",
+          "concept",
+          "available",
+          "afterWork",
+          "overtime",
+          "scope",
+          "activity"
+        ]
+      },
+      "title": "Confirmed",
+      "type": "object"
+    },
+    "temporary": {
+      "additionalProperties": {
+        "items": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:./-]+$",
+          "type": "string"
+        },
+        "maxItems": 16,
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "date",
+          "time",
+          "minutes",
+          "goal",
+          "location",
+          "session",
+          "day",
+          "days",
+          "frequency",
+          "start",
+          "window",
+          "equipment",
+          "count",
+          "kg",
+          "meal",
+          "food",
+          "grams",
+          "diet",
+          "return",
+          "avoid",
+          "intensity",
+          "allergy",
+          "exercise",
+          "sets",
+          "weekday",
+          "free",
+          "busy",
+          "rest",
+          "breakMonths",
+          "concept",
+          "available",
+          "afterWork",
+          "overtime",
+          "scope",
+          "activity"
+        ]
+      },
+      "title": "Temporary",
+      "type": "object"
+    },
+    "target": {
+      "enum": [
+        "PLAN",
+        "WORKOUT",
+        "MEALS",
+        "WEEK",
+        "DAY",
+        "FIRST_SESSION",
+        "SESSION",
+        "EXERCISE",
+        "MEAL",
+        "DISH",
+        "REFERENCE",
+        "UNKNOWN"
+      ],
+      "title": "Target",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "PLAN",
+        "WORKOUT",
+        "MEALS",
+        "WEEK",
+        "DAY",
+        "FIRST_SESSION",
+        "SESSION",
+        "EXERCISE",
+        "MEAL",
+        "DISH",
+        "REFERENCE",
+        "UNKNOWN"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "drafts": {
+      "enum": [
+        "NONE",
+        "ONE",
+        "MANY"
+      ],
+      "title": "Drafts",
+      "type": "string"
+    },
+    "reference": {
+      "enum": [
+        "SELECTED",
+        "NONE",
+        "UNRESOLVED"
+      ],
+      "title": "Reference",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "message",
+    "language",
+    "today",
+    "timezone",
+    "domain",
+    "pending",
+    "waiting",
+    "confirmed",
+    "temporary",
+    "target",
+    "scope",
+    "drafts",
+    "reference"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}
