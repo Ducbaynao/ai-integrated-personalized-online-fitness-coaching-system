@@ -58,7 +58,7 @@ export function CoachProfileModal({ relationship, onClose, onEnded }: { relation
         <View style={styles.card}><Text style={styles.label}>Kinh nghiệm huấn luyện</Text><Text style={styles.body}>{trainer?.yearsExperience === null || trainer?.yearsExperience === undefined ? 'Chưa có thông tin công khai' : trainer.yearsExperience + ' năm'}</Text>{trainer ? <Text style={styles.body}>{verificationLabels[trainer.verificationStatus]}</Text> : null}<Text style={styles.body}>{trainer?.specialties.length ? trainer.specialties.join(' · ') : 'Chưa công bố chuyên môn'}</Text></View>
         <View style={styles.card}><Text style={styles.label}>Thông tin chưa được công bố</Text><Text style={styles.body}>Chưa có thông tin công khai về ảnh đại diện, ngày sinh, mô tả cá nhân, liên hệ hoặc điểm đánh giá.</Text></View>
       </>}
-      <AppButton isDark={false} label="Quan hệ, quyền chia sẻ và lịch sử" variant="secondary" onPress={() => { onClose(); router.push(`/coaching/${relationship.id}` as never); }} />
+      <AppButton isDark={false} label="Quan hệ và lịch sử" variant="secondary" onPress={() => { onClose(); router.push(`/coaching/${relationship.id}` as never); }} />
       {['ACTIVE','PAUSED'].includes(relationship.status) ? <AppButton isDark={false} label="Hủy nhận huấn luyện" variant="danger" onPress={() => { setEnding(true); setError(''); }} /> : null}
     </CoachModal>
     {ending ? <CoachModal title="Hủy nhận huấn luyện?" onClose={() => { if (!busy) setEnding(false); }} busy={busy} testID="coach-end-confirm" footer={<>
@@ -66,7 +66,7 @@ export function CoachProfileModal({ relationship, onClose, onEnded }: { relation
       {reviewRequired ? <AppButton isDark={false} label="Tải lại quan hệ để xem lại" onPress={refresh} /> : null}
       <View style={styles.row}><View style={{ flex: 1 }}><AppButton isDark={false} label="Không" variant="secondary" disabled={busy} onPress={() => setEnding(false)} /></View><View style={{ flex: 1 }}><AppButton isDark={false} testID="coach-end-confirm-yes" label={intent && error ? 'Thử lại' : 'Có, hủy'} variant="danger" loading={busy} disabled={reviewRequired} onPress={end} /></View></View>
     </>}>
-      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? Quyền huấn luyện và chia sẻ theo quan hệ này sẽ dừng. Giáo án, lịch đã nhận, nhật ký tập luyện, ăn uống và lịch sử của bạn vẫn được giữ.</Text>
+      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? HLV sẽ không còn xem được dữ liệu của bạn. Giáo án, lịch đã nhận, nhật ký tập luyện, ăn uống và lịch sử của bạn vẫn được giữ.</Text>
       <Text style={styles.label}>Lý do kết thúc</Text><TextInput testID="coach-end-reason" accessibilityLabel="Lý do kết thúc huấn luyện" maxLength={500} multiline value={reason} editable={!busy && !intent} onChangeText={setReason} style={[styles.input, { minHeight: 88 }]} />
       {intent ? <Text style={styles.body}>Nếu chưa rõ kết quả, Thử lại gửi đúng lý do, phiên bản và mã lệnh đang chờ.</Text> : null}
     </CoachModal> : null}

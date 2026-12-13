@@ -64,8 +64,8 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
       </Pressable>} />
     {showAccess ? <GymStarSheet title="Quyền chương trình" onClose={() => setShowAccess(false)}>
       <View testID="program-authority-card" style={{ gap: 12 }}>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Kế hoạch · {!relationshipCurrent ? 'Tạm dừng' : canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Chưa chia sẻ'}</Text>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch sử · {!relationshipCurrent ? 'Tạm dừng' : canViewHistory ? 'Được xem' : 'Chưa chia sẻ'}</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Kế hoạch · {!relationshipCurrent ? 'Tạm dừng' : canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Không khả dụng'}</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch sử · {!relationshipCurrent ? 'Tạm dừng' : canViewHistory ? 'Được xem' : 'Không khả dụng'}</Text>
       </View>
     </GymStarSheet> : null}
     <CoachingCard>

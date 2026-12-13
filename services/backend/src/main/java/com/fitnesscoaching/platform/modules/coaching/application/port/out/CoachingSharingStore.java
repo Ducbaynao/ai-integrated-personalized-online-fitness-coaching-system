@@ -16,6 +16,8 @@ import java.util.UUID;
 public interface CoachingSharingStore {
     Instant transitionTime();
 
+    Optional<Instant> activePeriodStart(UUID relationshipId, Instant at);
+
     void lockStudent(UUID studentId);
 
     void lockAuthorityBoundary(UUID studentId, UUID trainerId);

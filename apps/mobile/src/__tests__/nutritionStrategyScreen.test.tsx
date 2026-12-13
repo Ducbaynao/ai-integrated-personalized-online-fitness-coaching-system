@@ -96,7 +96,7 @@ describe('B07 nutrition strategy Mobile', () => {
     (useSharingSummary as jest.Mock).mockReturnValue({ isError: true });
     renderer.act(() => tree.update(<NutritionStrategyScreen studentId="two" relationshipId="s" />));
     expect(JSON.stringify(tree.toJSON())).not.toContain('Tên mục tiêu');
-    expect(JSON.stringify(tree.toJSON())).toContain('Không tải được quyền chia sẻ');
+    expect(JSON.stringify(tree.toJSON())).toContain('Không tải được thông tin huấn luyện');
     (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipStatus: 'ACTIVE', items: [
       { dataScope: 'NUTRITION_GOAL', state: 'REVOKED' },
     ] } });

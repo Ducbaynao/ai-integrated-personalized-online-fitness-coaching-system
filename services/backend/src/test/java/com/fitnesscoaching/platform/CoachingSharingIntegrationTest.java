@@ -82,11 +82,14 @@ class CoachingSharingIntegrationTest {
     }
 
     @Test
-    void authorityIsDenyByDefaultHierarchicalAndSeparatesHistoricalWindow() {
+    void activeCoachReadsCurrentPeriodWithoutManagementOrPrivatePhotoAccess() {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
-        assertThat(current(trainer, student, DataAccessLevel.VIEW).reason())
-                .isEqualTo(AuthorityReason.PERMISSION_NOT_GRANTED);
+        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
+        assertThat(current(trainer, student, DataAccessLevel.CONTRIBUTE).allowed()).isFalse();
+        assertThat(historical(trainer, student, Instant.now().minusSeconds(86400)).allowed()).isFalse();
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.PROGRESS_PHOTOS, DataAccessLevel.VIEW)).allowed()).isFalse();
 
         Instant databaseTime = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Instant from = databaseTime.minus(10, ChronoUnit.DAYS);
@@ -160,7 +163,9 @@ class CoachingSharingIntegrationTest {
         Permission revoked = sharing.revoke(student, active.relationship().id(), replacement.id(),
                 1, "student revoked", UUID.randomUUID());
         assertThat(revoked.version()).isEqualTo(2);
-        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isFalse();
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW)).allowed()).isFalse();
+        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
         assertThat(sharing.list(student, active.relationship().id(), 0, 20)).hasSize(2);
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM fitness.audit_logs

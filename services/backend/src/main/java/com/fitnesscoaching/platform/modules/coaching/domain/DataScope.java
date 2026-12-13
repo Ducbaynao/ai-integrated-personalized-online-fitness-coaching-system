@@ -9,5 +9,13 @@ public enum DataScope {
     PROGRESS_PHOTOS,
     NUTRITION_LOGS,
     NUTRITION_GOAL,
-    AI_RECOMMENDATIONS
+    AI_RECOMMENDATIONS;
+
+    public boolean visibleDuringCoaching() {
+        return switch (this) {
+            case FITNESS_GOAL, WORKOUT_PLAN, WORKOUT_HISTORY, WORKOUT_PLAN_HISTORY,
+                    BODY_METRICS, NUTRITION_LOGS, NUTRITION_GOAL -> true;
+            default -> false;
+        };
+    }
 }

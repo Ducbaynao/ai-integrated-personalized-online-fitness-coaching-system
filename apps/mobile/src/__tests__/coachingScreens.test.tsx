@@ -5,12 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CoachingHubScreen } from '@/features/coaching/CoachingHubScreen';
 import { RelationshipDetailScreen } from '@/features/coaching/RelationshipDetailScreen';
-import { SharingPermissionsScreen } from '@/features/coaching/SharingPermissionsScreen';
 import { TrainerDirectoryScreen } from '@/features/coaching/TrainerDirectoryScreen';
 import { StudentLookupScreen } from '@/features/coaching/StudentLookupScreen';
 import { useAuth } from '@/features/auth/AuthContext';
 import { coachingApi } from '@/services/coachingApi';
-import { useRelationshipDetail, useRelationshipHistory, useRelationships, useSharingSummary, useTrainerDirectory } from '@/features/coaching/coachingQueries';
+import { useRelationshipDetail, useRelationshipHistory, useRelationships, useTrainerDirectory } from '@/features/coaching/coachingQueries';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { ApiError } from '@/types/auth';
@@ -237,59 +236,14 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('presents VIEW/CONTRIBUTE/MANAGE and preserves the existing permission windows on replace', async () => {
-    (coachingApi.setSharing as jest.Mock).mockResolvedValue({});
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
-    (useSharingSummary as jest.Mock).mockReturnValue({
-      data: { relationshipId: relationship.id, relationshipStatus: 'ACTIVE', evaluatedAt: '2026-10-06T00:00:00Z', items: [{
-        dataScope: 'WORKOUT_HISTORY', state: 'ALLOWED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'permission-1', version: 4,
-        historyFrom: '2026-01-01T00:00:00Z', historyUntil: '2026-06-01T00:00:00Z', validFrom: '2026-01-01T00:00:00Z', validUntil: '2026-12-01T00:00:00Z',
-      }] }, isPending: false, isError: false, refetch: jest.fn(),
-    });
-    const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
-    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
-    if (permission) renderer.act(() => permission.props.onPress());
-    expect(tree.root.findByProps({ accessibilityLabel: 'Xem' })).toBeTruthy();
-    expect(tree.root.findByProps({ accessibilityLabel: 'Đóng góp' })).toBeTruthy();
-    const manage = tree.root.findByProps({ accessibilityLabel: 'Quản lý' });
-    renderer.act(() => manage.props.onPress());
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Lưu thay đổi' }).props.onPress());
-    expect(tree.root.findByProps({ testID: 'sharing-confirmation-WORKOUT_HISTORY' })).toBeTruthy();
-    await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Xác nhận lưu quyền' }).props.onPress(); await Promise.resolve(); });
-    expect(coachingApi.setSharing).toHaveBeenCalledWith(relationship.id, expect.objectContaining({
-      accessLevel: 'MANAGE', expectedPermissionVersion: 4,
-      historyFrom: '2026-01-01T00:00:00Z', historyUntil: '2026-06-01T00:00:00Z', validUntil: '2026-12-01T00:00:00Z',
-    }), expect.any(String));
-    await renderer.act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); tree.unmount(); });
-  });
-
-  it('keeps expired permission state read-only for a Trainer', () => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: 'trainer-1' }, activeCapability: 'TRAINER' });
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
-    (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipId: relationship.id, relationshipStatus: 'ACTIVE', evaluatedAt: '2026-10-06T00:00:00Z', items: [{ dataScope: 'FITNESS_GOAL', state: 'EXPIRED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'p-1', version: 1, historyFrom: null, historyUntil: null, validFrom: null, validUntil: '2026-01-01T00:00:00Z' }] }, isPending: false, isError: false, refetch: jest.fn() });
-    const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
-    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
-    if (permission) renderer.act(() => permission.props.onPress());
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'Lưu thay đổi' })).toHaveLength(0);
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'Thu hồi' })).toHaveLength(0);
-    renderer.act(() => tree.unmount());
-  });
-  it('time display: relationship history and permission bounds use Vietnam without changing sharing data', async () => {
+  it('time display: relationship history uses Vietnam time', async () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', fromStatus: 'PENDING', toStatus: 'ACTIVE', changedBy: 'student-1', reason: null, changedAt: TIME_BOUNDARY }] }] }, isPending: false, isError: false });
-    (useSharingSummary as jest.Mock).mockReturnValue({ data: { items: [{ dataScope: 'FITNESS_GOAL', state: 'EXPIRED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'p-1', version: 1, historyFrom: TIME_BOUNDARY, historyUntil: '2026-11-26T16:59:00Z', validUntil: TIME_BOUNDARY }] }, isPending: false, isError: false });
     await expectTimeDisplay(() => {
       const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
       renderer.act(() => tree.root.findByProps({ testID: 'toggle-history' }).props.onPress());
       return tree;
     }, [VIETNAM_MOMENT]);
-    await expectTimeDisplay(() => {
-      const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
-      const first = tree.root.findAll(n => String(n.props.testID).startsWith('permission-') && !!n.props.onPress)[0];
-      renderer.act(() => first.props.onPress());
-      return tree;
-    }, [`Phạm vi lịch sử: ${VIETNAM_MOMENT} – 23:59 26 thg 11, 2026`, `Có hiệu lực đến ${VIETNAM_MOMENT}`]);
-    expect(coachingApi.setSharing).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -340,36 +294,6 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('requires a scoped revoke confirmation and preserves exact retry identity after a native press', async () => {
-    const item = { dataScope: 'WORKOUT_HISTORY', state: 'ALLOWED', decision: 'ALLOW', accessLevel: 'VIEW', permissionId: 'permission-1', version: 4, historyFrom: null, historyUntil: null, validFrom: null, validUntil: null };
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
-    (useSharingSummary as jest.Mock).mockReturnValue({ data: { relationshipStatus: 'ACTIVE', items: [item] }, isPending: false, isError: false });
-    let settle!: (value: unknown) => void;
-    (coachingApi.revokeSharing as jest.Mock).mockRejectedValueOnce(new ApiError(0, 'offline')).mockImplementationOnce(() => new Promise(resolve => { settle = resolve; }));
-    const tree = renderWithQueryClient(<SharingPermissionsScreen relationshipId={relationship.id} />);
-    const permission = tree.root.findAllByProps({testID:'permission-WORKOUT_HISTORY'})[0];
-    if (permission) renderer.act(() => permission.props.onPress());
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Thu hồi' }).props.onPress({ nativeEvent: { timestamp: 1 } }));
-    expect(coachingApi.revokeSharing).not.toHaveBeenCalled();
-    const dialog = tree.root.findByProps({ testID: 'sharing-confirmation-WORKOUT_HISTORY' });
-    expect(dialog.props.title).toBe('Xác nhận thu hồi quyền');
-    expect(dialog.findAll(node => node.children.includes('Lịch sử buổi tập'))).not.toHaveLength(0);
-    await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Xác nhận thu hồi' }).props.onPress({ nativeEvent: { timestamp: 2 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
-    const firstCall = (coachingApi.revokeSharing as jest.Mock).mock.calls[0];
-    expect(firstCall).toEqual([relationship.id, 'permission-1', 4, undefined, expect.any(String)]);
-    expect(tree.root.findByProps({ testID: 'sharing-confirmation-WORKOUT_HISTORY' })).toBeTruthy();
-    await renderer.act(async () => { tree.root.findByProps({ accessibilityLabel: 'Xác nhận thu hồi' }).props.onPress({ nativeEvent: { timestamp: 3 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
-    const busy = tree.root.findByProps({ accessibilityLabel: 'Đang thu hồi' });
-    expect(busy.props.accessibilityState).toEqual({ disabled: true, busy: true });
-    renderer.act(() => busy.props.onPress({ nativeEvent: { timestamp: 4 } }));
-    expect(coachingApi.revokeSharing).toHaveBeenCalledTimes(2);
-    expect((coachingApi.revokeSharing as jest.Mock).mock.calls[1]).toEqual(firstCall);
-    expect(coachingApi.setSharing).not.toHaveBeenCalled();
-    await renderer.act(async () => { settle({}); await new Promise(resolve => setTimeout(resolve, 0)); });
-    renderer.act(() => tree.unmount());
-  });
-
-
   it('opens workout history from the selected active student separately from relationship events', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
       user: { ...student, id: 'trainer-1', capabilities: { ...student.capabilities, hasTrainerProfile: true, canCoach: true } } });
@@ -403,7 +327,6 @@ describe('coaching screens', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, currentPeriod: period, resume: null }, isPending: false, isError: false });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
     const destinations: Record<string, string> = {
-      'open-sharing-button': '/coaching/relationship-1/sharing',
       'open-chat-button': '/chat/new?studentId=student-1&origin=student&periodId=period-1',
       'open-appointments-button': '/appointments?studentId=student-1',
       'open-student-nutrition-button': '/coaching/relationship-1/nutrition',
@@ -421,12 +344,14 @@ describe('coaching screens', () => {
       renderer.act(() => action.findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 1 } }));
       expect(mockPush).toHaveBeenLastCalledWith(destination);
     });
-    expect(mockPush).toHaveBeenCalledTimes(12);
+    expect(tree.root.findAllByProps({ testID: 'open-sharing-button' })).toHaveLength(0);
+    expect(mockPush).toHaveBeenCalledTimes(Object.keys(destinations).length);
     renderer.act(() => tree.unmount());
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'PAUSED' }, currentPeriod: null, resume: null }, isPending: false, isError: false });
     const pausedTree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    expect(pausedTree.root.findAllByProps({ testID: 'open-sharing-button' })).toHaveLength(0);
     const visibleEntries = pausedTree.root.findAllByType(NavigationAction).map(node => node.props.testID);
-    expect(visibleEntries).toEqual(['open-sharing-button', 'toggle-history']);
+    expect(visibleEntries).toEqual(['toggle-history']);
     renderer.act(() => pausedTree.unmount());
   });
 

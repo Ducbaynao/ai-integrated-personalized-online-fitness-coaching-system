@@ -5,6 +5,7 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.in.Coachin
 import com.fitnesscoaching.platform.modules.coaching.application.port.out.CoachingSharingStore;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.*;
 import com.fitnesscoaching.platform.modules.coaching.domain.SharingDecision;
+import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.trainer.application.port.in.TrainerCoachingEligibilityQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQuery;
@@ -61,8 +62,9 @@ public class CoachingAuthorityService implements CoachingAuthorityQuery {
             return AuthorityDecision.denied(AuthorityReason.TRAINER_NOT_ELIGIBLE);
         }
 
+        Instant at = Instant.now(clock);
         AuthorityContext context = store.authorityContext(
-                request.actorId(), request.studentId(), request.dataScope(), Instant.now(clock)).orElse(null);
+                request.actorId(), request.studentId(), request.dataScope(), at).orElse(null);
         if (context == null) {
             return AuthorityDecision.denied(AuthorityReason.RELATIONSHIP_NOT_ACTIVE);
         }
@@ -72,6 +74,18 @@ public class CoachingAuthorityService implements CoachingAuthorityQuery {
                     null, -1, null, null, null);
         }
         Permission permission = context.permission();
+        // Never fall back to relationship access after an explicit denial, expiry or revocation.
+        if (permission == null && request.requiredLevel() == DataAccessLevel.VIEW
+                && request.dataScope().visibleDuringCoaching()
+                && store.latestPermissionsAt(context.relationshipId(), at).stream()
+                    .noneMatch(row -> row.dataScope() == request.dataScope())) {
+            Instant start = store.activePeriodStart(context.relationshipId(), at).orElse(null);
+            if (start != null) {
+                return new AuthorityDecision(true, AuthorityReason.ALLOWED, context.relationshipId(),
+                        context.relationshipVersion(), context.periodId(), null, -1, DataAccessLevel.VIEW,
+                        start, null);
+            }
+        }
         if (permission == null || permission.decision() != SharingDecision.ALLOW) {
             return new AuthorityDecision(false, AuthorityReason.PERMISSION_NOT_GRANTED,
                     context.relationshipId(), context.relationshipVersion(), context.periodId(),

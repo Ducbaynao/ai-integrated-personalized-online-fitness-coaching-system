@@ -103,6 +103,18 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
     }
 
     @Override
+    public Optional<Instant> activePeriodStart(UUID relationshipId, Instant at) {
+        return first(jdbc.query("""
+                SELECT p.started_at FROM fitness.coaching_periods p
+                JOIN fitness.coaching_relationships r ON r.id = p.coaching_relationship_id
+                    AND p.student_id = r.student_id AND p.trainer_id = r.trainer_id
+                WHERE r.id = ? AND r.status = 'ACTIVE' AND p.mode = 'HUMAN_COACH'
+                    AND p.started_at <= ? AND (p.ended_at IS NULL OR p.ended_at > ?)
+                ORDER BY p.started_at DESC, p.id DESC LIMIT 1
+                """, (rs, i) -> rs.getTimestamp(1).toInstant(), relationshipId, timestamp(at), timestamp(at)));
+    }
+
+    @Override
     public List<Permission> latestPermissionsAt(UUID relationshipId, Instant at) {
         return jdbc.query("""
                 SELECT DISTINCT ON (data_scope) *

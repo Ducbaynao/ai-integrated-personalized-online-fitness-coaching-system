@@ -32,12 +32,12 @@ const actionIcons: Record<RelationshipAction | ResumeAction | 'request-resume', 
   accept: 'check', reject: 'back', cancel: 'back', pause: 'pause', end: 'logout', 'request-resume': 'play',
 };
 const actionImpacts: Record<RelationshipAction | 'request-resume', string> = {
-  accept: 'Chấp nhận sẽ bắt đầu một kỳ huấn luyện mới với huấn luyện viên. Lịch sử tập luyện được giữ nguyên; quyền dữ liệu vẫn theo từng phạm vi chia sẻ.',
+  accept: 'Trong kỳ huấn luyện, HLV có thể xem mục tiêu, kế hoạch, lịch sử tập, chỉ số và dinh dưỡng của học viên.',
   reject: 'Từ chối sẽ đóng lời mời đang chờ. Lời mời này sẽ không bắt đầu huấn luyện hoặc cấp quyền dữ liệu.',
   cancel: 'Hủy sẽ đóng yêu cầu bạn đã gửi. Đối phương sẽ không thể chấp nhận yêu cầu này.',
   pause: 'Tạm dừng sẽ ngừng quyền huấn luyện của PT và chuyển học viên sang tự tập. Tiếp tục cần sự đồng ý của cả hai bên; lịch sử được giữ nguyên.',
   end: 'Kết thúc sẽ ngừng quyền huấn luyện và quyền truy cập dữ liệu của PT trong quan hệ này. Học viên tiếp tục tự tập; mục tiêu, kế hoạch và lịch sử được giữ nguyên.',
-  'request-resume': 'Quan hệ vẫn tạm dừng cho đến khi đối phương chấp nhận. Yêu cầu này chưa khôi phục quyền huấn luyện hoặc chia sẻ dữ liệu.',
+  'request-resume': 'Quan hệ vẫn tạm dừng cho đến khi đối phương chấp nhận.',
 };
 
 export function RelationshipDetailScreen({ relationshipId }: { relationshipId: string }) {
@@ -199,7 +199,6 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     </> : null}
     <Text accessibilityRole="header" style={[styles.h2, {color: theme.textPrimary}]}>Quản lý</Text>
     <View style={{borderRadius: 18, overflow: 'hidden'}}>
-      <NavigationAction grouped testID="open-sharing-button" title="Quyền chia sẻ dữ liệu" accessibilityLabel="Xem quyền chia sẻ dữ liệu" icon="shield" onPress={() => router.push(`/coaching/${relationship.id}/sharing` as never)} />
       <NavigationAction grouped testID="toggle-history" icon="history" title="Lịch sử quan hệ" accessibilityLabel="Lịch sử quan hệ" onPress={() => setExpanded(v => !v)} />
     </View>
     <View style={{gap: 12}}>

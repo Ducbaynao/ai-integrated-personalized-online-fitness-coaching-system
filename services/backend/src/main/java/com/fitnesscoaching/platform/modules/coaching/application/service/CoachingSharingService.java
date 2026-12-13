@@ -79,8 +79,12 @@ public class CoachingSharingService implements CoachingSharingUseCase {
         Instant evaluatedAt = store.transitionTime();
         Map<DataScope, Permission> latestByScope = store.latestPermissionsAt(relationshipId, evaluatedAt).stream()
                 .collect(Collectors.toMap(Permission::dataScope, Function.identity()));
+        Instant start = store.activePeriodStart(relationshipId, evaluatedAt).orElse(null);
         List<PermissionSummaryItem> items = java.util.Arrays.stream(DataScope.values())
-                .map(scope -> summarize(scope, latestByScope.get(scope), evaluatedAt))
+                .map(scope -> start != null && scope.visibleDuringCoaching() && !latestByScope.containsKey(scope)
+                        ? new PermissionSummaryItem(scope, PermissionPresentationState.ALLOWED,
+                            SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, start, null, start, null)
+                        : summarize(scope, latestByScope.get(scope), evaluatedAt))
                 .toList();
         return new PermissionSummary(relationship.id(), relationship.status(), evaluatedAt, items);
     }

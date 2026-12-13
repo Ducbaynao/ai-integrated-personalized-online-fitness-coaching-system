@@ -1,6 +1,6 @@
 # GymStar v5.7 · PR 230
 
-Tiếp tục từ 1cc27b8e, đã tích hợp main 23b404d6. Giữ nguyên API, dữ liệu Dev A và chính sách truy cập.
+Tiếp tục từ 1cc27b8e, đã tích hợp main 23b404d6. Giữ nguyên đường dẫn API và dữ liệu Dev A. Chính sách xem của HLV được cập nhật theo yêu cầu bổ sung bên dưới.
 
 ## Kiểm tra mã và các thay đổi
 
@@ -35,4 +35,11 @@ Tiếp tục từ 1cc27b8e, đã tích hợp main 23b404d6. Giữ nguyên API, d
 - P03–P05 mở kho cá nhân, đi đến Tin nhắn, chọn người, mở liên kết, xem trước mẫu 30 ngày, chọn lại. Khi thiếu hồ sơ có thể mở form và quay lại đúng chat. Chưa gửi hoặc lưu dữ liệu demo.
 - P06–P07 vùng trống gọn ở 360×540, Ngực có 7 kết quả sau khi quay lại. Checkbox trên Web thiếu aria-checked mặc dù số lượng đúng. Bổ sung thuộc tính cho chip và lựa chọn bài.
 - P08–P10 lịch sử ẩn khi soạn, chu kỳ có hạn riêng, thêm buổi thứ hai tự cuộn tới ngày 2, có xác nhận xóa và bỏ bản nhập. Ô phút rơi xuống dòng ở 360×400. Cho phép ba trường co cùng hàng.
-- Cần kiểm tra lại hai bản sửa sau khi đăng nhập lại. P11 mới kiểm tra một số trạng thái. P12 chưa thực hiện chuỗi ghi liên vai trò qua Browser.
+- Đã kiểm tra lại P07 và P10 trên 23c888e5 ở cả sáu kích thước. Trạng thái chọn đúng và ba trường cùng hàng. Đổi học viên 20 lần, mở lịch đúng người cuối. Bảng chia sẻ giáo án vẫn mở sau gần ba phút và chọn lại được. P11 mới kiểm tra một số trạng thái. P12 chưa thực hiện chuỗi ghi liên vai trò qua Browser.
+
+## Bổ sung sau 23c888e5 · Bỏ màn quản lý chia sẻ
+
+- Bỏ nút ở chi tiết quan hệ và chuyển liên kết cũ về chi tiết. Giữ chia sẻ giáo án, chỉ số trong tin nhắn.
+- Khi chưa có quyết định cho phạm vi tương ứng, HLV đủ điều kiện trong quan hệ đang hoạt động được xem mục tiêu, kế hoạch, lịch sử tập và kế hoạch, số đo, nhật ký và mục tiêu dinh dưỡng. Truy vấn lịch sử mặc định bắt đầu từ kỳ hiện hành.
+- Không cấp thêm quyền sửa, ảnh tiến trình hoặc đề xuất AI. Tôn trọng các quyết định cũ, kể cả từ chối, thu hồi và hết hạn. Dữ liệu và API cũ được giữ để tương thích. Không chạy migration.
+- Kiểm tra lại giao diện của thay đổi bổ sung khi Browser kết nối lại. Cần khởi động backend mới để sử dụng quyền xem tự động.

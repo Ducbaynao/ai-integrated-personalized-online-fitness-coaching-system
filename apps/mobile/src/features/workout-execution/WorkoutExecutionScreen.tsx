@@ -510,7 +510,7 @@ export function WorkoutExecutionDetailScreen({ executionId, scope }: { execution
     return <SafeAreaView style={styles.screen}>
       <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, `/coaching/${scope.relationship}/workout-history` as never)} />
       {allowed && query.isPending ? <AppCard state="loading" title="Đang tải buổi tập" /> :
-        <AppCard state="error" title="Không thể mở buổi tập" message="Hãy kiểm tra quyền chia sẻ và thử lại." onRetry={() => query.refetch()} />}
+        <AppCard state="error" title="Không thể mở buổi tập" message="Vui lòng tải lại buổi tập." onRetry={() => query.refetch()} />}
     </SafeAreaView>;
   }
   if (!allowed) return <AppCard title="Không có quyền truy cập buổi tập" message="Buổi tập chỉ dành cho tài khoản đang hoạt động với hồ sơ Học viên. Hãy kiểm tra tài khoản và hồ sơ hiện tại." state="info" />;

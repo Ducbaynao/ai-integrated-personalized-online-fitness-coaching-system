@@ -377,10 +377,10 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
     return statusView(<WorkoutState title="Không thể mở mục tiêu" message="Hãy kiểm tra lại tài khoản đang sử dụng." />);
   if (trainer && !studentId) return statusView(<WorkoutState title="Không xác định được học viên" message="Hãy mở lại từ danh sách học viên." />);
   if (trainer && sharingQuery.isPending) return statusView(<WorkoutState title="Đang tải mục tiêu" message="Vui lòng chờ." busy />);
-  if (trainer && sharingQuery.isError) return statusView(<WorkoutState title="Không tải được quyền chia sẻ" message="Kiểm tra kết nối rồi thử lại." onRetry={() => sharingQuery.refetch()} />);
+  if (trainer && sharingQuery.isError) return statusView(<WorkoutState title="Không tải được thông tin huấn luyện" message="Kiểm tra kết nối rồi thử lại." onRetry={() => sharingQuery.refetch()} />);
   if (trainer && (permission?.state !== 'ALLOWED' || sharingQuery.data?.relationshipStatus !== 'ACTIVE')) {
     return statusView(<WorkoutState title="Chưa thể xem" message={permission?.state === 'REVOKED' || permission?.state === 'EXPIRED'
-      ? 'Quyền xem không còn hiệu lực.' : 'Học viên chưa chia sẻ thông tin này.'} />);
+      ? 'Quyền xem không còn hiệu lực.' : 'Thông tin này chưa khả dụng.'} />);
   }
   if (stateQuery.isPending || (trainer && stateQuery.isFetching)) return statusView(<WorkoutState title="Đang tải mục tiêu" message="Vui lòng chờ." busy />);
   if (stateQuery.isError || !stateQuery.data) return statusView(<WorkoutState title="Không thể xem mục tiêu" message={concealed ? 'Quyền xem hiện không còn.' : 'Kiểm tra kết nối rồi thử lại.'}
