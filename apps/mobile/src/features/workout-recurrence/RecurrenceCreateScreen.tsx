@@ -172,7 +172,7 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
               secondary onPress={() => select(session)} />}
         {entries.filter(entry => entry.session.id === session.id).map(entry => <View key={session.id}>
           <Text style={[styles.body, { color: theme.textSecondary }]}>Ngày dự kiến theo tọa độ: {suggestedSessionDate(anchor, session) || 'Chọn thứ Hai hợp lệ'}. Chọn ngày và giờ địa phương (HH:mm); không suy kết thúc từ mẫu.</Text>
-          <LocalDateTimeInputField
+          <LocalDateTimeInputField showPicker
             label="Bắt đầu"
             value={entry.firstLocalStart}
             onChange={value => update(session.id, 'firstLocalStart', value)}
@@ -183,7 +183,7 @@ function RecurrenceCreateForm({ studentId, planId, versionId, aggregateVersion, 
             initialBrowseDate={suggestedSessionDate(anchor, session) || anchor || undefined}
             sessionKey={`${planId}:${versionId}:${relationshipId ?? ''}`}
           />
-          <LocalDateTimeInputField
+          <LocalDateTimeInputField showPicker
             label="Kết thúc"
             value={entry.firstLocalEnd}
             onChange={value => update(session.id, 'firstLocalEnd', value)}

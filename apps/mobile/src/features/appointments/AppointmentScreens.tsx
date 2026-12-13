@@ -253,7 +253,7 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
         setTzExpanded(false);
       }}
     />
-    <LocalDateTimeInputField
+    <LocalDateTimeInputField showPicker
       label="Bắt đầu"
       value={localStart}
       onChange={value => { setLocalStart(value); setStartUtcOffset(''); reset(); }}
@@ -275,7 +275,7 @@ function AppointmentForm({ studentId, appointmentId }: { studentId: string; appo
           reset();
         }}><Text style={{ color: theme.primary }}>{minutes} phút</Text></Pressable>)}
     </View>
-    <LocalDateTimeInputField
+    <LocalDateTimeInputField showPicker
       label="Kết thúc"
       value={localEnd}
       onChange={value => { setLocalEnd(value); setEndUtcOffset(''); reset(); }}

@@ -230,7 +230,13 @@ export function PersonalizationTabScreen() {
       } else setEditing(false);
       setSelectedDay(day);
     } };
-  return <SafeAreaView edges={['top']} style={styles.screen}>{recipient ? <Text style={[styles.personName,{flex:0,textAlign:'center',paddingVertical:8}]}>{person}</Text> : null}<ScrollView testID="personalization-tab"  scrollEnabled={!dragging && !flying} contentContainerStyle={styles.scroll}>
+  return <SafeAreaView edges={['top']} style={styles.screen}>
+      {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={'Chọn người sử dụng lịch, ' + person} disabled={dragging || flying || saving || pendingSave}
+        onPress={() => { search(''); pick(true); }} style={[styles.person,{width:'94%',maxWidth:layout.prototypeContentMaxWidth,alignSelf:'center',marginVertical:6}]}>
+        <ChatAvatar name={self ? user?.displayName || person : person} size={38} canCoach={self && !!user?.capabilities?.canCoach} />
+        <Text style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>
+      </Pressable> : null}
+    <ScrollView testID="personalization-tab"  scrollEnabled={!dragging && !flying} contentContainerStyle={styles.scroll}>
     <View ref={containerRef} collapsable={false} style={styles.phone}>
       <View pointerEvents={dragging ? 'none' : 'auto'} style={[styles.header, dragging && styles.dragDimmed]}>
         <Text accessibilityRole="header" style={styles.title}>Cá nhân hóa</Text>
@@ -241,11 +247,6 @@ export function PersonalizationTabScreen() {
           <AppIcon name="knowledge" size={iconSize.medium} color={colors.brand[600]} />
         </Pressable>
       </View>
-      {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={'Chọn người sử dụng lịch, ' + person} disabled={dragging || flying || saving || pendingSave}
-        onPress={() => { search(''); pick(true); }} style={styles.person}>
-        <ChatAvatar name={self ? user?.displayName || person : person} size={38} canCoach={self && !!user?.capabilities?.canCoach} />
-        <Text style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>
-      </Pressable> : null}
       {trainer && picking ? <GymStarSheet title="Chọn người sử dụng lịch" onClose={() => pick(false)}>
         <Pressable style={styles.person} accessibilityRole="button" accessibilityState={{selected:self}} onPress={() => {
           if (user?.capabilities?.hasStudentProfile) choose('');

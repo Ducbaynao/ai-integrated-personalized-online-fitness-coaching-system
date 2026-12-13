@@ -53,6 +53,7 @@ const PERSONAL_EXAMPLE_QUESTIONS = [
 ];
 
 export interface AiKnowledgeScreenProps {
+  studentName?: string;
   studentId?: string;
   relationshipId?: string;
   initialRunId?: string;
@@ -67,6 +68,7 @@ export interface ManagedStudent {
 }
 
 export function AiKnowledgeScreen({
+  studentName,
   studentId: propStudentId,
   relationshipId,
   initialRunId,
@@ -511,7 +513,7 @@ export function AiKnowledgeScreen({
                     testID="ai-knowledge-locked-student-badge"
                     style={[styles.studentLockedBadge, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
                     <Text style={[styles.studentLockedText, { color: theme.textPrimary }]}>
-                      Ngữ cảnh học viên được chọn
+                      {studentName || 'Ngữ cảnh học viên được chọn'}
                     </Text>
                   </View>
                 ) : isLoadingStudents && managedStudents.length === 0 ? (

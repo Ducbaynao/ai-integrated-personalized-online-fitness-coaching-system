@@ -11,7 +11,7 @@
 
 ## Trạng thái kiểm tra
 
-Đã qua 213 test mobile trọng tâm, 13 test Java định tuyến và 6 test Python về thời gian. Kiểm tra giao diện bằng Browser còn bị chặn khi kết nối. Cần kiểm riêng 360, 390, 430, màn thấp và desktop, thiết bị Expo Go, gửi và nhận đề xuất hai chiều, tập đủ buổi, quyền nhật ký theo ngày, Admin duyệt và nâng cấp V93 độc lập.
+Hai lượt test mobile trọng tâm đã qua lần lượt 213 và 137 test, có phần giao nhau. Đã qua 13 test Java định tuyến và 6 test Python về thời gian. Flyway đã nâng một database riêng từ V93 lên V94, giữ tên tùy chỉnh và trạng thái ngừng dùng, đủ sáu mã mục tiêu. Nhóm demo trên bản sao QA vẫn có 5 học viên, 71 buổi và 426 hiệp. Kiểm tra giao diện bằng Browser còn bị chặn khi kết nối. Cần kiểm riêng 360, 390, 430, màn thấp và desktop, thiết bị Expo Go, gửi và nhận đề xuất hai chiều, tập đủ buổi, quyền nhật ký theo ngày, Admin duyệt.
 
 ## Danh mục mã nguồn
 

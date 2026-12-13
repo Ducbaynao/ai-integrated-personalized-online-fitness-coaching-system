@@ -73,13 +73,26 @@ export function HomeMetricDetail({ kind, weight, energy }: { kind: 'weight' | 'e
   const query = kind === 'weight' ? weight : energy;
   const points = kind === 'weight' ? weight.data?.points.map(p => ({ date: p.dateKey, value: p.value, partial: false })) ?? []
     : energy.data?.days.map(p => ({ date: p.dateKey, value: p.intakeKcal, partial: p.intakePartial })) ?? [];
+  const [selectedDate, setSelectedDate] = useState('');
+  const selected = points.find(p => p.date === selectedDate) ?? points[points.length - 1];
   const current = kind === 'weight' ? weight.data?.latestValue : energy.data?.todayIntakeKcal;
   return <MetricState query={query}>
     <Text style={[styles.expandedValue, { color: kind === 'weight' ? colors.dashboard.weight : colors.dashboard.energyText }]}>{current == null ? 'Chưa có dữ liệu' : `${metricNumber(current, kind === 'weight' ? 1 : 0)} ${kind === 'weight' ? 'kg' : 'kcal'}${kind === 'energy' && energy.data?.todayIntakePartial ? '+' : ''}`}</Text>
     <MetricPlot kind={kind} expanded values={points.map(p => p.value)} />
-    <View style={styles.axis}>{points.map(p => <Text key={p.date} style={styles.axisLabel}>{formatIsoDateShort(p.date)}</Text>)}</View>
-    {points.map(p => <Text key={p.date} style={styles.note}>{formatIsoDateShort(p.date)}: {p.value == null ? 'Chưa có dữ liệu' : `${metricNumber(p.value, kind === 'weight' ? 1 : 0)} ${kind === 'weight' ? 'kg' : 'kcal'}${p.partial ? '+ · Chưa đầy đủ' : ''}`}</Text>)}
-    <Text style={styles.note}>{kind === 'weight' ? `Số đo hợp lệ gần nhất${weight.data?.latestObservedDate ? ' ngày ' + formatIsoDateShort(weight.data.latestObservedDate) : ''}. Khoảng trống là ngày chưa đo; một điểm đo chưa đủ xác định xu hướng.` : 'Lượng ăn thực tế đã ghi, không phải kcal của kế hoạch hay mục tiêu. Dấu + là tổng đã biết của ngày chưa đầy đủ. Chưa ghi hoặc khác múi giờ không được coi là 0 kcal.'}</Text>
+    <View style={styles.axis}>{points.map(p => {
+      const active = selected?.date === p.date;
+      return <Pressable key={p.date} accessibilityRole="button" accessibilityLabel={formatIsoDateShort(p.date)}
+        accessibilityState={{selected: active}} onPress={() => setSelectedDate(p.date)}
+        style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10,
+          backgroundColor: active ? colors.brand[50] : undefined }}>
+        <Text style={styles.axisLabel}>{formatIsoDateShort(p.date)}</Text>
+      </Pressable>;
+    })}</View>
+    {selected ? <Text accessibilityLiveRegion="polite" style={styles.note}>
+      {formatIsoDateShort(selected.date)} · {selected.value == null ? (selected.partial ? 'Chưa đủ dữ liệu' : 'Chưa ghi nhận') :
+        metricNumber(selected.value, kind === 'weight' ? 1 : 0) + (kind === 'weight' ? ' kg' : ' kcal') + (selected.partial ? '+ · Chưa đầy đủ' : '')}
+    </Text> : null}
+    {kind === 'energy' && points.some(p => p.partial) ? <Text style={styles.note}>Tổng tạm tính từ nhật ký, không phải kcal của kế hoạch.</Text> : null}
     {kind === 'energy' && energy.data?.todayIntakeState === 'TIMEZONE_CONFLICT' ? <Text accessibilityRole="alert" style={styles.note}>Nhật ký ngày này đang dùng múi giờ khác.</Text> : null}
   </MetricState>;
 }

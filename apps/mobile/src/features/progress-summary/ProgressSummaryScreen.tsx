@@ -40,6 +40,7 @@ import {
 } from '@/types/aiProgressSummary';
 
 export interface ProgressSummaryScreenProps {
+  studentName?: string;
   studentId?: string;
   relationshipId?: string;
   initialRunId?: string;
@@ -49,6 +50,7 @@ export interface ProgressSummaryScreenProps {
 type PresetDays = 7 | 14 | 30 | 'CUSTOM';
 
 export function ProgressSummaryScreen({
+  studentName,
   studentId,
   relationshipId,
   initialRunId,
@@ -485,7 +487,7 @@ export function ProgressSummaryScreen({
         </View>
 
         <ScrollView contentContainerStyle={[styles.scrollContent, {maxWidth: 600, width: '100%', alignSelf: 'center'}]}>
-          {/* Scope & Date Window Card */}
+          {isTrainer && studentName ? <Text style={[styles.cardTitle, {color: theme.textPrimary}]}>{studentName}</Text> : null}
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>
               {isTrainer ? 'Phạm vi phân tích học viên' : 'Chọn khoảng thời gian phân tích'}

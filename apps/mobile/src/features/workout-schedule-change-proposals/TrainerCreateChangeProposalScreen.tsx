@@ -145,7 +145,7 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
             const offset = part === 'Start' ? destination.startUtcOffset : destination.endUtcOffset;
             const choices = validProposalOffsets(destination.timezone, local);
             return <View key={part} style={{ gap: spacing.xs }}>
-              <LocalDateTimeInputField
+              <LocalDateTimeInputField showPicker
                 label={part === 'Start' ? 'Bắt đầu mới' : 'Kết thúc mới'}
                 value={local}
                 onChange={(value) => editDestination(part === 'Start'
