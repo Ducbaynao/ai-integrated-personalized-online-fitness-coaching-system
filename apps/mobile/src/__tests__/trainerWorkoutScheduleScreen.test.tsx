@@ -80,6 +80,7 @@ describe('Trainer read-only Planned Workout calendar', () => {
     expect(tree.root.findByProps({ testID: 'trainer-calendar-empty' })).toBeTruthy();
     expect(tree.root.findByProps({ label: 'Xem tháng sau' })).toBeTruthy();
     expect(tree.root.findByProps({ label: 'Đề xuất lịch tập' })).toBeTruthy();
+    await renderer.act(async () => tree.unmount());
   });
 
   it('VIEW shows sorted API occurrences, legacy nulls and explicit timezone but never execution actions', async () => {
