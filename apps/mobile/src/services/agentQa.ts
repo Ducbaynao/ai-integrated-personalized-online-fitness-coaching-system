@@ -3,7 +3,7 @@ import { ApiError } from '@/types/auth';
 // Replaced by Expo only in the dedicated development bundle.
 const mode = process.env.EXPO_PUBLIC_CHATGIHIHI_QA;
 export const agentQa = __DEV__ && (mode === 'usb-v1' || mode === 'wifi-v1');
-const wifiHost = process.env.EXPO_PUBLIC_CHATGIHIHI_WIFI_HOST ?? '';
+const wifiHost: string = process.env.EXPO_PUBLIC_CHATGIHIHI_WIFI_HOST ?? '';
 const validHost = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(wifiHost)
   && wifiHost.split('.').length === 4
   && wifiHost.split('.').every(part => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255);

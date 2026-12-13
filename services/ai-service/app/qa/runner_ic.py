@@ -160,6 +160,7 @@ def main():
 
 
 if __name__ == "__main__":
-    from app.qa.runner_ic import main as entry
+    # Run under the canonical module so responses_ic checks the same LiveGrant class.
+    from importlib import import_module
 
-    entry()
+    import_module("app.qa.runner_ic").main()
