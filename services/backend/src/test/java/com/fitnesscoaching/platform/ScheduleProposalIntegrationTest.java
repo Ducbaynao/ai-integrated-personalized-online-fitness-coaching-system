@@ -524,6 +524,19 @@ class ScheduleProposalIntegrationTest {
     }
     private record LinkedFixture(Fixture fixture, UUID appointmentId, long appointmentVersion, UUID proposalId) {}
 
+    @Test void coachRequiredReservesSupervisionOnlyAtAcceptance() throws Exception {
+        Fixture f = fixture("COACH_REQUIRED");
+        var proposal = proposals.create(command(f, "reserve-supervision", at(10))).proposal();
+        assertThat(countOccurrences(f)).isZero();
+        var decision = new Decide(f.student(), proposal.proposalId(), 0, "ACCEPT", null, "reserve-accept");
+        var accepted = proposals.decide(decision);
+        var item = accepted.confirmedBatch().items().getFirst();
+        assertThat(item.supervisionRequirement()).isEqualTo("COACH_REQUIRED");
+        assertThat(calendar.detail(f.student(), item.occurrenceId()).linkedAppointmentId()).isNotNull();
+        assertThat(proposals.decide(decision).replayed()).isTrue();
+        assertThat(countOccurrences(f)).isOne();
+    }
+
     @Test void coachRequiredProposalPinsConfirmedAppointmentAndAcceptsAtomically() throws Exception {
         Fixture f = fixture("COACH_REQUIRED");
         var requested = appointments.request(new AppointmentService.RequestCommand(f.student(), f.student(), null,
@@ -633,6 +646,22 @@ class ScheduleProposalIntegrationTest {
         assertThat(appointments.cancel(new AppointmentService.CancelCommand(f.student(),
                 appointment.appointmentId(), version, "Không còn buổi tập", UUID.randomUUID()))
                 .appointment().status()).isEqualTo("CANCELLED");
+    }
+
+    @Test void revisionRetiresOnlyPendingVersionAndReplaysWithoutDuplicating() throws Exception {
+        Fixture f = fixture();
+        UUID old = proposals.create(command(f, "revision-original", at(10))).proposal().proposalId();
+        var update = command(f, "revision-update", at(12));
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_VERSION_CONFLICT", () -> proposals.revise(old, 1, update));
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", proposals.detail(f.trainer(), old).status());
+        var revised = proposals.revise(old, 0, update);
+        org.junit.jupiter.api.Assertions.assertEquals("WITHDRAWN", proposals.detail(f.trainer(), old).status());
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", revised.proposal().status());
+        var replay = proposals.revise(old, 0, update);
+        org.junit.jupiter.api.Assertions.assertTrue(replay.replayed());
+        org.junit.jupiter.api.Assertions.assertEquals(revised.proposal().proposalId(), replay.proposal().proposalId());
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_STATE_CONFLICT", () ->
+                proposals.revise(old, 0, command(f, "revision-stale", at(13))));
     }
 
     @Test void trainerProposalListRequiresCurrentViewAndScopesOwnStudentAndStatus() throws Exception {

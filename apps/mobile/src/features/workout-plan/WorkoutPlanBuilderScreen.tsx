@@ -200,7 +200,7 @@ function WorkoutPlanEditor({ mode, actor, studentName, studentId, relationshipId
   const discard = () => {
     if (mutation.isPending) return;
     if (router.canGoBack?.()) router.back();
-    else router.replace((actor === 'TRAINER' ? `/coaching/${relationshipId}/program` : '/workout-plans') as never);
+    else router.replace((actor === 'TRAINER' ? `/coaching/${relationshipId}/schedule-proposals` : '/workout-plans') as never);
   };
 
   return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={builderScroll} testID="workout-plan-builder-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} keyboardShouldPersistTaps="handled">

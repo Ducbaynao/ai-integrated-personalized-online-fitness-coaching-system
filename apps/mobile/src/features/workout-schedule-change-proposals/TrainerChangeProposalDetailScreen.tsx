@@ -88,9 +88,8 @@ export function TrainerChangeProposalDetailScreen({ relationshipId, proposalId }
         <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất lúc: {formatChangeTime(proposal.proposedAt, proposal.oldTimezone)}</Text>
         {proposal.reason ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do huấn luyện viên nêu: {proposal.reason}</Text> : null}
         {proposal.appointmentId ? <>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Có lịch hẹn liên kết</Text>
-          <WorkoutButton testID="trainer-change-open-appointment" label="Xem lịch hẹn liên kết" secondary onPress={() => router.push(`/appointments/${proposal.appointmentId}` as never)} />
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Đổi lịch phải nằm trọn trong cùng lịch hẹn; hủy buổi tập không hủy lịch hẹn.</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>HLV giám sát</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ có thể đổi giờ trong khoảng HLV đã xác nhận.</Text>
         </> : null}
         {proposal.decidedAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Học viên quyết định lúc: {formatChangeTime(proposal.decidedAt, proposal.oldTimezone)}</Text> : null}
         {proposal.withdrawnAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Đã rút lúc: {formatChangeTime(proposal.withdrawnAt, proposal.oldTimezone)}</Text> : null}

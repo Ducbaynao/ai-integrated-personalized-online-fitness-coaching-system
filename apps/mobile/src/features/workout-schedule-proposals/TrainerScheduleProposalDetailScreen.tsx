@@ -1,5 +1,6 @@
+import { sessionTime } from '../shared/sessionTime';
+import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
-import { screenBack } from '@/features/shared/screenBack';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -14,7 +15,7 @@ import { createCommandKey } from '@/services/coachingApi';
 import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalApi';
 import { ApiError } from '@/types/auth';
 import type { WithdrawWorkoutScheduleProposalRequest } from '@/types/workoutScheduleProposal';
-import { formatProposalInstant, formatProposalLocal, proposalErrorMessage, trainerProposalStatusLabels } from './proposalPresentation';
+import { formatProposalInstant, proposalErrorMessage, trainerProposalStatusLabels } from './proposalPresentation';
 import { useTrainerWorkoutScheduleProposalDetail, workoutScheduleProposalQueryKeys } from './workoutScheduleProposalQueries';
 
 export function TrainerScheduleProposalDetailScreen({ relationshipId, proposalId }: { relationshipId: string; proposalId: string }) {
@@ -82,26 +83,25 @@ export function TrainerScheduleProposalDetailScreen({ relationshipId, proposalId
   if (relationshipQuery.isPending || sharingQuery.isPending) return <WorkoutState busy title="Đang kiểm tra quyền" message="Vui lòng chờ." />;
   if (!canView || relationshipQuery.isError || sharingQuery.isError) return <WorkoutState title="Không thể xem đề xuất" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực." />;
 
-  return <ScrollView testID="trainer-schedule-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>Chi tiết đề xuất lịch</Text>
-    <WorkoutButton label="Quay lại" secondary onPress={() => screenBack(router, '/personalize')} />
+  return <ScrollView testID="trainer-schedule-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
+    <CoachHeading title="Đề xuất lịch tập" name={relationship?.counterparty?.displayName || 'Học viên'} back={'/coaching/' + relationshipId + '/schedule-proposals'} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError || concealed ? <WorkoutState testID="trainer-proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied || concealed ? undefined : () => query.refetch()} /> : null}
     {proposal && !query.isError && !concealed ? <>
       <WorkoutCard>
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
         <Text style={[styles.label, { color: theme.textPrimary }]}>{trainerProposalStatusLabels[proposal.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Phiên bản {proposal.sourcePlanVersionNumber} · {proposal.items.length} buổi · {formatTimezoneDisplay(proposal.timezone)}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.items.length} buổi · {formatTimezoneDisplay(proposal.timezone)}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Đề xuất lúc: {formatProposalInstant(proposal.proposedAt, user?.timezone || 'UTC')}</Text>
       </WorkoutCard>
       {proposal.items.map((item) => <WorkoutCard key={item.clientItemId}>
-        <Text style={[styles.label, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`} · Tuần {item.weekNumber} · Ngày {item.dayNumber}</Text>
+        <Text style={[styles.label, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`}</Text>
         {item.sourceSessionFocus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sourceSessionFocus}</Text> : null}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu: {formatProposalLocal(item.localStart, item.startUtcOffset, proposal.timezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc: {formatProposalLocal(item.localEnd, item.endUtcOffset, proposal.timezone)}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{sessionTime(item.localStart.slice(0,16) + item.startUtcOffset, item.localEnd.slice(0,16) + item.endUtcOffset)}</Text>
       </WorkoutCard>)}
       {proposal.status === 'PENDING' && canWithdraw ? <WorkoutCard>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Rút đề xuất đang chờ. Không có lịch tập nào được tạo từ thao tác này.</Text>
+        {!confirming ? <WorkoutButton label="Chỉnh sửa" disabled={mutation.isPending || !!retryBody}
+          onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new?revise=' + proposalId) as never)} /> : null}
         {!confirming ? <WorkoutButton testID="trainer-proposal-withdraw" label="Rút đề xuất" danger onPress={() => { setConfirming(true); setError(null); }} /> : <>
           <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận rút toàn bộ đề xuất?</Text>
           <WorkoutButton label="Giữ đề xuất" secondary disabled={mutation.isPending} onPress={() => { setConfirming(false); setRetryBody(null); }} />

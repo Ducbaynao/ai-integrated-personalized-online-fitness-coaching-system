@@ -458,10 +458,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
             )}
           </AppCard> : null}
 
-          {/* AI Progress Summary banner (Optional F04 integration) */}
-          <AppCard style={[styles.aiNoticeCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-            <AppButton testID="btn-open-ai-summary" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/progress-summary' : '/(app)/progress-summary') as never)} label="Tóm tắt tiến độ AI" icon="summary" variant="secondary" />
-          </AppCard>
         </ScrollView>
       ) : null}
 

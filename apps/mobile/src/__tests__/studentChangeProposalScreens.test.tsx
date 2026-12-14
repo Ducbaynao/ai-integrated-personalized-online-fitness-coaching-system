@@ -120,8 +120,8 @@ describe('Student change proposal screens', () => {
     });
     const { tree } = render(<StudentChangeProposalDetailScreen proposalId="proposal-1" />);
     expect(JSON.stringify(tree.toJSON())).toContain('Hủy buổi tập không hủy lịch hẹn');
-    renderer.act(() => tree.root.findByProps({ testID: 'student-change-open-appointment' }).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/appointments/appointment-1');
+    expect(tree.root.findAllByProps({testID: 'student-change-open-appointment'})).toHaveLength(0);
+    expect(mockPush).not.toHaveBeenCalledWith('/appointments/appointment-1');
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());
     expect(JSON.stringify(tree.toJSON()))
       .toContain('Lịch hẹn liên kết vẫn được xác nhận');

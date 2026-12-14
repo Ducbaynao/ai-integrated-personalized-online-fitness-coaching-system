@@ -72,7 +72,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         var open = plans.lockOpenVersion(c.planId());
         Instant at = plans.databaseNow();
         checkedVersion(c, plan, open, at);
-        List<ConfirmedItem> inspected = resolveItems(c, open.id(), at, false);
+        List<ConfirmedItem> inspected = resolveItems(c, open.id(), at, false, true);
         validateInternalOverlap(inspected);
         Map<UUID, Item> byId = new HashMap<>();
         c.items().forEach(item -> byId.put(item.clientItemId(), item));
@@ -110,7 +110,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         checkedVersion(c, plan, open, at);
         if (batches.hasScheduledUnknownEnd(student))
             throw fail("WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN", 409);
-        List<ConfirmedItem> created = resolveItems(c, open.id(), at, true);
+        List<ConfirmedItem> created = resolveItems(c, open.id(), at, true, proposalId != null && trainerId != null);
         validateInternalOverlap(created);
         for (ConfirmedItem item : created) {
             if (batches.hasSourceInstant(student, item.planSessionId(), item.plannedStartAt()))
@@ -153,6 +153,11 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
                 throw race;
             }
             UUID appointmentId = sourceItems.get(item.clientItemId()).appointmentId();
+            if (appointmentId == null && "COACH_REQUIRED".equals(item.supervisionRequirement())
+                    && !appointmentLinks.reserveSupervision(student, trainerId, plan.coachingPeriodId(),
+                            item.occurrenceId(), item.plannedStartAt(), item.plannedEndAt(), c.timezone(),
+                            item.localStart(), item.localEnd(), item.startUtcOffset(), item.endUtcOffset()))
+                throw fail("WORKOUT_SCHEDULE_OVERLAP", 409, item.clientItemId());
             if (appointmentId != null && !appointmentLinks.link(appointmentId, item.occurrenceId()))
                 throw fail("WORKOUT_SCHEDULE_APPOINTMENT_NOT_QUALIFYING", 409, item.clientItemId());
         }
@@ -183,7 +188,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
             throw fail("WORKOUT_SCHEDULE_PLAN_VERSION_STALE", 409);
     }
 
-    private List<ConfirmedItem> resolveItems(ConfirmBatch c, UUID versionId, Instant at, boolean enforceFuture) {
+    private List<ConfirmedItem> resolveItems(ConfirmBatch c, UUID versionId, Instant at, boolean enforceFuture, boolean proposal) {
         ZoneId zone = zone(c.timezone());
         if (c.weekAnchorDate().getYear() < 1 || c.weekAnchorDate().getYear() > 9999
                 || c.weekAnchorDate().getDayOfWeek() != DayOfWeek.MONDAY)
@@ -199,7 +204,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
             if (session == null || session.weekNumber() != item.weekNumber()
                     || session.dayNumber() != item.dayNumber() || session.sequenceNumber() != item.sequenceNumber())
                 throw fail("WORKOUT_SCHEDULE_SOURCE_MISMATCH", 409, item.clientItemId());
-            if ("COACH_REQUIRED".equals(session.supervision()) && item.appointmentId() == null)
+            if (!proposal && "COACH_REQUIRED".equals(session.supervision()) && item.appointmentId() == null)
                 throw fail("WORKOUT_SCHEDULE_COACH_REQUIRED_UNSUPPORTED", 409, item.clientItemId());
             if (!"COACH_REQUIRED".equals(session.supervision()) && item.appointmentId() != null)
                 throw fail("VALIDATION_FAILED", 400, item.clientItemId());

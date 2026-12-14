@@ -103,3 +103,9 @@
 - **FR-AD-010** Critical configuration and feature-flag changes must be permission checked, validated, and audited.
 - **FR-AD-011** User deletion must follow disablement, retention, and deletion/anonymization policy instead of immediate uncontrolled hard deletion.
 - **FR-AD-012** Background jobs and integrations must expose operational status and controlled retry/cancel behavior without exposing unrelated personal data.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.

@@ -4,8 +4,10 @@ import { normalizeCoachingId } from '@/services/coachingApi';
 import { TrainerCreateScheduleProposalScreen } from '@/features/workout-schedule-proposals/TrainerCreateScheduleProposalScreen';
 
 export default function TrainerCreateScheduleProposalRoute() {
-  const { date, relationshipId: rawId } = useLocalSearchParams<{ date?: string; relationshipId?: string }>();
+  const { date, revise, relationshipId: rawId } = useLocalSearchParams<{ date?: string; revise?: string; relationshipId?: string }>();
   const relationshipId = normalizeCoachingId(rawId);
   if (!relationshipId) return <Redirect href={'/(app)/coaching' as never} />;
-  return <TrainerCreateScheduleProposalScreen key={JSON.stringify([relationshipId, date])} selectedDate={typeof date === "string" ? date : undefined} relationshipId={relationshipId} />;
+  const revisionId = normalizeCoachingId(revise);
+  if (revise !== undefined && !revisionId) return <Redirect href="/coaching" />;
+  return <TrainerCreateScheduleProposalScreen key={JSON.stringify([relationshipId, date, revisionId])} revisionId={revisionId || undefined} selectedDate={typeof date === "string" ? date : undefined} relationshipId={relationshipId} />;
 }

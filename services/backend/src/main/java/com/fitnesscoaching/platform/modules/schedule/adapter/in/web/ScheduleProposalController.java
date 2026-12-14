@@ -38,6 +38,18 @@ public class ScheduleProposalController {
         return ResponseEntity.status(201).body(presentation.present(result));
     }
 
+    @PostMapping("/api/v1/students/{studentId}/planned-workout-schedule-proposals/{proposalId}/revisions")
+    public ResponseEntity<ScheduleProposalPresentationService.CommandView> revise(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID studentId, @PathVariable UUID proposalId,
+            @org.springframework.web.bind.annotation.RequestParam long expectedVersion, @Valid @RequestBody CreateRequest request) {
+        var result = proposals.revise(proposalId, expectedVersion, new ScheduleProposalUseCase.Create(UUID.fromString(jwt.getSubject()),
+                studentId, request.planId(), request.sourcePlanVersionId(),
+                request.expectedPlanAggregateVersion() == null ? -1 : request.expectedPlanAggregateVersion(),
+                request.weekAnchorDate(), request.timezone(),
+                request.items().stream().map(ProposalItemInput::toCommand).toList(), request.commandKey()));
+        return ResponseEntity.status(201).body(presentation.present(result));
+    }
+
     @GetMapping("/api/v1/students/{studentId}/planned-workout-schedule-proposals")
     public ScheduleProposalPresentationService.PageView listForTrainer(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID studentId, @RequestParam(required = false) String status,

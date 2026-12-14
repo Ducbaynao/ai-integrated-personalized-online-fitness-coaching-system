@@ -60,7 +60,6 @@ export function CoachingHubScreen() {
       {search ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" onPress={() => setSearch('')} style={{padding: 12}}><AppIcon name="close" color={theme.primary} /></Pressable> : null}
       </View>
       {term ? <Text style={[styles.label, {color: theme.textSecondary}]}>Tất cả học viên</Text> : null}
-      <NavigationAction title="Lịch hẹn" icon="calendar" accessibilityLabel="Lịch hẹn" onPress={() => router.push('/appointments' as never)} />
       {!term ? <View style={{ flexDirection: 'row' }}>
         {Object.entries({ ACTIVE: 'Đang tập', PENDING: invitations ? 'Lời mời · ' + invitations : 'Lời mời', HISTORY: 'Lịch sử' }).map(([key, name]) =>
           <Pressable key={key} testID={'hub-' + key} accessibilityRole="tab" accessibilityState={{ selected: filter === key }} onPress={() => setFilter(key)}
@@ -82,8 +81,6 @@ export function CoachingHubScreen() {
       <NavigationAction title="Tin nhắn" icon="chat" tile accessibilityLabel="Tin nhắn" onPress={() => router.push('/chat' as never)} />
       <NavigationAction title="Thông báo" icon="bell" tile accessibilityLabel="Thông báo" onPress={() => router.push('/notifications' as never)} />
     </View>
-      {activeCapability === 'STUDENT' ? <NavigationAction testID="open-attention-button" title="Đánh giá và tín hiệu chú ý" accessibilityLabel="Đánh giá và tín hiệu chú ý" icon="attention"
-        onPress={() => router.push('/attention' as never)} /> : null}
     {activeCapability === 'TRAINER' && !user?.capabilities?.canCoach
       ? <AppCard state="info" testID="trainer-ineligible" title="Chưa thể mời học viên" message="Quyền huấn luyện hiện chưa có hiệu lực. Bạn vẫn có thể xử lý các quan hệ hiện có." />
       : null}

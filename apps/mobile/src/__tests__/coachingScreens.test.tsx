@@ -1,4 +1,4 @@
-import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_MOMENT } from '@/test-utils/timeDisplayRegression';
+import { TIME_BOUNDARY } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -225,25 +225,21 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('renders append-only relationship history with actor, time, and reason', () => {
+  it('keeps historical actor and reason out of the relationship screen', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'ENDED' }, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', relationshipId: relationship.id, fromStatus: 'ACTIVE', toStatus: 'ENDED', changedBy: 'student-1', reason: 'Hoàn tất chương trình', changedAt: '2026-10-06T03:00:00Z' }] }] }, isPending: false, isError: false, hasNextPage: false, refetch: jest.fn() });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    renderer.act(() => tree.root.findByProps({ testID: 'toggle-history' }).props.onPress());
-    const history = tree.root.findByProps({ testID: 'relationship-history' });
-    expect(history.findAll((node) => node.children.includes('Đã kết thúc'))).not.toHaveLength(0);
-    expect(history.findAll((node) => node.children.includes('Lý do: ') || node.children.includes('Hoàn tất chương trình'))).not.toHaveLength(0);
+    expect(tree.root.findAllByProps({testID: 'toggle-history'})).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Hoàn tất chương trình');
     renderer.act(() => tree.unmount());
   });
 
-  it('time display: relationship history uses Vietnam time', async () => {
+  it('does not fetch relationship history', async () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', fromStatus: 'PENDING', toStatus: 'ACTIVE', changedBy: 'student-1', reason: null, changedAt: TIME_BOUNDARY }] }] }, isPending: false, isError: false });
-    await expectTimeDisplay(() => {
-      const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-      renderer.act(() => tree.root.findByProps({ testID: 'toggle-history' }).props.onPress());
-      return tree;
-    }, [VIETNAM_MOMENT]);
+    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    expect(JSON.stringify(tree.toJSON())).not.toContain(TIME_BOUNDARY);
+    expect(useRelationshipHistory).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -294,16 +290,13 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('opens workout history from the selected active student separately from relationship events', () => {
+  it('omits both student workout and relationship history', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
       user: { ...student, id: 'trainer-1', capabilities: { ...student.capabilities, hasTrainerProfile: true, canCoach: true } } });
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship }, isPending: false, isError: false });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    const action = tree.root.findAllByType(NavigationAction).find(node => node.props.testID === 'open-workout-history')!;
-    renderer.act(() => action.props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/workout-history');
-    renderer.act(() => tree.root.findByProps({ testID: 'toggle-history' }).props.onPress());
-    expect(tree.root.findByProps({ testID: 'relationship-history' })).toBeTruthy();
+    expect(tree.root.findAllByProps({testID: 'open-workout-history'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID: 'toggle-history'})).toHaveLength(0);
     renderer.act(() => tree.unmount());
   });
 
@@ -322,22 +315,15 @@ describe('coaching screens', () => {
   });
 
   it('preserves Trainer workspace navigation and removes active-only entries when paused', () => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: 'trainer-1' }, activeCapability: 'TRAINER' });
+    (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: 'trainer-1', capabilities: {canCoach: true} }, activeCapability: 'TRAINER' });
     const period = { id: 'period-1', mode: 'HUMAN_COACH', startedAt: '2026-01-02T00:00:00Z', endedAt: null };
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, currentPeriod: period, resume: null }, isPending: false, isError: false });
     const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
     const destinations: Record<string, string> = {
       'open-chat-button': '/chat/new?studentId=student-1&origin=student&periodId=period-1',
-      'open-appointments-button': '/appointments?studentId=student-1',
-      'open-student-nutrition-button': '/coaching/relationship-1/nutrition',
-      'open-student-goal-button': '/coaching/relationship-1/goal',
-      'open-student-nutrition-strategy-button': '/coaching/relationship-1/nutrition-strategy',
-      'open-program-button': '/coaching/relationship-1/program',
-      'open-recurring-proposals': '/coaching/relationship-1/planned-workout-series',
-      'open-trainer-attention-button': '/coaching/relationship-1/attention',
+    'open-schedule': '/coaching/relationship-1/workout-schedule',
+      'open-proposals': '/coaching/relationship-1/schedule-proposals',
       'open-student-progress-button': '/coaching/relationship-1/progress',
-      'open-student-progress-summary-button': '/coaching/relationship-1/progress-summary',
-      'open-student-ai-knowledge-button': '/coaching/relationship-1/ai-knowledge',
     };
     Object.entries(destinations).forEach(([testID, destination]) => {
       const action = tree.root.findAllByType(NavigationAction).find(node => node.props.testID === testID)!;
@@ -351,7 +337,7 @@ describe('coaching screens', () => {
     const pausedTree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
     expect(pausedTree.root.findAllByProps({ testID: 'open-sharing-button' })).toHaveLength(0);
     const visibleEntries = pausedTree.root.findAllByType(NavigationAction).map(node => node.props.testID);
-    expect(visibleEntries).toEqual(['toggle-history']);
+    expect(visibleEntries).toEqual([]);
     renderer.act(() => pausedTree.unmount());
   });
 

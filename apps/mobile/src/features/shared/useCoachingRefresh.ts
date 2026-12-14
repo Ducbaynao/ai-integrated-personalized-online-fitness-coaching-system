@@ -2,19 +2,18 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
-const schedules = new Set(['appointments', 'workout-schedule-proposals',
+const schedules = new Set(['workout-schedule-proposals',
   'workout-schedule-change-proposals', 'planned-workouts', 'workout-recurrence',
   'planner-proposals', 'planner-trainer-month']);
 
 export function refreshOnRoute(path: string, key: readonly unknown[]) {
   const root = String(key[0]);
-  if (root === 'appointments' && key.includes('participants')) return false;
   if (root === 'daily-diary' && key[1] === 'month-schedule') return path === '/' || path === '/personalize';
-  if (schedules.has(root)) return path === '/' || /series|appointments|schedule|workouts|coaching|calendar|planner|personalize|change-proposals/.test(path);
+  if (schedules.has(root)) return path === '/' || /series|schedule|workouts|coaching|calendar|planner|personalize|change-proposals/.test(path);
   if (root === 'nutrition-strategy') return !key.includes('catalog') && /nutrition|personalize/.test(path);
   if (root === 'workout-plans') return /workout|program/.test(path) && !key.includes('versions');
   return root === 'coaching' && ['relationship', 'relationships', 'sharing'].includes(String(key[1])) &&
-    !key.includes('history') && /coaching|appointments/.test(path);
+    !key.includes('history') && /coaching/.test(path);
 }
 
 export function canRefresh(status: string, error: unknown) {
@@ -32,7 +31,6 @@ export function invalidatePlanner(client: ReturnType<typeof useQueryClient>) {
 export function minimumAge(path: string, key: readonly unknown[]) {
   const root = String(key[0]);
   if ((root === 'planner-proposals' && path === '/personalize') ||
-      (root === 'appointments' && (path === '/' || path.includes('appointments'))) ||
       (root.startsWith('workout-schedule-') && path.includes('proposals')) ||
       (root === 'workout-recurrence' && path.includes('series')) ||
       (root === 'planned-workouts' && path.includes('schedule'))) return 2000;

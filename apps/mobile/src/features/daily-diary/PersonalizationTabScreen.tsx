@@ -142,7 +142,7 @@ export function PersonalizationTabScreen() {
   const draftKey = plannerDraftKey(user?.id ?? '', activeCapability ?? '', binding.authEpoch, binding.capabilityEpoch, subject, selectedDay ?? today);
   const draft = drafts[draftKey] ?? (!monthly.isError ? monthly.data?.days[String(Number((selectedDay ?? today).slice(-2)))] : undefined) ?? emptyPlannerDay();
   const setDraft = (next: PlannerDayDraft) => { if (!saveLock.current && !saveIntent.current) setDrafts(previous => ({ ...previous, [draftKey]: next })); };
-  const manage = () => { setSelectedDay(null); setEditing(false); router.push((self ? '/workouts/schedule' : `/coaching/${recipient?.id}/program`) as never); };
+  const manage = () => { setSelectedDay(null); setEditing(false); router.push((self ? '/workouts/schedule' : `/coaching/${recipient?.id}/schedule-proposals`) as never); };
   const openLibrary = () => { setEditing(false); setSelectedDay(null); router.push('/planner-library' as never); };
   const snapshot = extractPlannerDraftSnapshot(drafts, user?.id ?? '', activeCapability ?? '', binding.authEpoch, binding.capabilityEpoch, subject);
   const monthDays: PlannerDays = { ...monthly.data?.days };

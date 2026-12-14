@@ -132,8 +132,7 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
         <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch ban đầu · {scheduleSummary(proposal.oldPlannedStartAt, proposal.oldPlannedEndAt, proposal.oldTimezone)}</Text>
         <WorkoutButton testID="student-change-open-occurrence" label="Xem buổi tập gốc" secondary onPress={() => router.push(`/workouts/schedule/${proposal.occurrenceId}` as never)} />
         {proposal.appointmentId ? <>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Có lịch hẹn liên kết</Text>
-          <WorkoutButton testID="student-change-open-appointment" label="Xem lịch hẹn liên kết" secondary onPress={() => router.push(`/appointments/${proposal.appointmentId}` as never)} />
+          <Text style={[styles.body, { color: theme.textSecondary }]}>HLV giám sát</Text>
         </> : null}
       </WorkoutCard>
       <WorkoutCard>

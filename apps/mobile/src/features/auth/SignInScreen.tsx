@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -26,6 +27,7 @@ export function SignInScreen() {
   const isDark = useColorScheme() === 'dark';
 
   const [email, setEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -91,10 +93,14 @@ export function SignInScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
+        <View style={{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:6,marginBottom:24}}>
+          <AppIcon name="workout" size={28} color={themeColors.primary} />
+          <Text style={{fontSize:34,fontWeight:'800',letterSpacing:-1,color:textColor}}>GymStar</Text>
+        </View>
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
           <Text style={[styles.title, { color: textColor }]}>Chào mừng bạn trở lại</Text>
           <Text style={[styles.subtitle, { color: subtextColor }]}>
-            Đăng nhập để tiếp tục hành trình tập luyện của bạn
+            Tiếp tục hành trình tập luyện
           </Text>
 
           {sessionNotice && !errorMessage ? (
@@ -150,6 +156,7 @@ export function SignInScreen() {
 
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: textColor }]}>Mật khẩu</Text>
+            <View style={{justifyContent:'center'}}>
             <TextInput
               testID="password-input"
               accessibilityLabel="Mật khẩu"
@@ -157,11 +164,12 @@ export function SignInScreen() {
               aria-invalid={!!fieldErrors.password}
               style={[
                 styles.input,
-                { color: textColor, borderColor: fieldErrors.password ? themeColors.dangerText : borderColor },
+                { paddingRight: 48, color: textColor, borderColor: fieldErrors.password ? themeColors.dangerText : borderColor },
               ]}
               placeholder="••••••••"
               placeholderTextColor={subtextColor}
-              secureTextEntry
+              secureTextEntry={!showPassword}
+              autoComplete="current-password"
               value={password}
               onChangeText={(text) => {
                 setPassword(text);
@@ -171,6 +179,11 @@ export function SignInScreen() {
               }}
               editable={!isSubmitting}
             />
+            <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              onPress={() => setShowPassword(value => !value)} style={{position:'absolute',right:0,width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+              <AppIcon name={showPassword ? 'hidePassword' : 'showPassword'} size={21} color={subtextColor} />
+            </Pressable>
+            </View>
             {!!fieldErrors.password && (
               <Text style={styles.fieldErrorText}>{fieldErrors.password}</Text>
             )}

@@ -55,10 +55,11 @@ describe('Trainer schedule proposals', () => {
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
   it('opens own Student-scoped list and filters without a create action', () => {
+    setup('VIEW');
     const { tree } = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" />);
     expect(JSON.stringify(tree.toJSON())).toContain('Sức mạnh');
-    expect(tree.root.findAllByProps({ testID: 'trainer-create-proposal' })).toHaveLength(0);
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đang chờ' }).props.onPress());
+    expect(tree.root.findAllByProps({ testID: 'open-create-proposal' })).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chờ phản hồi' }).props.onPress());
     expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', 'PENDING', true);
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/proposal-1');
@@ -129,7 +130,7 @@ describe('Trainer schedule proposals', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { studentId: 'student-1', trainerId: 'trainer-1', status: 'ENDED' } }, isPending: false, isError: false });
     const { tree } = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" />);
     expect(JSON.stringify(tree.toJSON())).not.toContain('Sức mạnh');
-    expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', undefined, false);
+    expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', 'PENDING', false);
     renderer.act(() => tree.unmount());
   });
 });

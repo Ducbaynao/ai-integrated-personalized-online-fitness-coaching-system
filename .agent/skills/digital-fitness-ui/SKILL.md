@@ -84,3 +84,9 @@ Mỗi trạng thái và thông tin phụ chỉ xuất hiện một lần trong c
 Giữ người nhận và ngày lịch địa phương khi mở biểu mẫu. Tính tuần đầu từ tuần của buổi, báo ngày khác trước khi chọn. Tham số điều hướng chỉ dùng để gợi ý. Kiểm tra quan hệ và quyền hiện hành khi mở và gửi.
 
 Tách giáo án cá nhân khỏi kế hoạch huấn luyện. Tách lịch sử khỏi màn soạn và xem trước. Khi trống, nêu phạm vi dữ liệu đã tải và đưa ra bước tiếp theo có thể thực hiện. Không dẫn người dùng trở lại chính bộ chọn đang trống. Khi thiếu ảnh, thu gọn vùng thay thế.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.

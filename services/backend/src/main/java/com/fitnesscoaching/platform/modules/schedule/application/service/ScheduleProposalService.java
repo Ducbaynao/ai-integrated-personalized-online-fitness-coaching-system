@@ -51,6 +51,16 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
 
     @Override @Transactional(isolation = Isolation.READ_COMMITTED)
     public CommandResult create(Create c) {
+        return submit(c, null, -1);
+    }
+
+    @Override @Transactional(isolation = Isolation.READ_COMMITTED)
+    public CommandResult revise(UUID proposalId, long expectedVersion, Create c) {
+        if (proposalId == null || expectedVersion < 0) throw fail("WORKOUT_SCHEDULE_VALIDATION_FAILED", 400);
+        return submit(c, proposalId, expectedVersion);
+    }
+
+    private CommandResult submit(Create c, UUID previousId, long expectedVersion) {
         if (c == null || c.trainerId() == null || c.studentId() == null || c.planId() == null
                 || c.sourcePlanVersionId() == null) throw fail("WORKOUT_SCHEDULE_VALIDATION_FAILED", 400);
         key(c.commandKey());
@@ -61,8 +71,16 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         AuthorityDecision authority = trainerAuthority(c.trainerId(), c.studentId(), DataAccessLevel.CONTRIBUTE, false);
         String hash = hash("PROPOSE", c.studentId(), c.planId(), c.sourcePlanVersionId(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(), c.items());
+        if (previousId != null) hash = hash("REVISE", previousId, expectedVersion, hash);
         var prior = store.lockReceipt(c.trainerId(), c.commandKey());
         if (prior.isPresent()) return replay(prior.get(), "PROPOSE", hash, CommandResult.class).asReplay();
+        Proposal previous = null;
+        if (previousId != null) {
+            previous = store.lock(previousId).orElseThrow(ScheduleProposalService::notFound);
+            if (!previous.studentId().equals(c.studentId()) || !previous.trainerId().equals(c.trainerId())
+                    || !previous.coachingPeriodId().equals(authority.periodId())) throw notFound();
+            checkPendingVersion(previous, expectedVersion);
+        }
         ConfirmBatch source = new ConfirmBatch(c.trainerId(), c.planId(), c.sourcePlanVersionId(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(), c.items(), c.commandKey());
         var inspected = workout.inspectProposalSource(source);
@@ -73,6 +91,11 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
                 c.items().stream().map(item -> ProposalItem.fromWorkout(item,
                         inspected.observedAppointmentVersions().get(item.clientItemId()))).toList(), at,
                 null, null, null, null, null);
+        if (previous != null) {
+            Proposal retired = transitioned(previous, "WITHDRAWN", null, null, null, at, c.trainerId());
+            store.transition(retired, "PENDING", c.trainerId(), c.commandKey(), at, null);
+            recordAudit(c.trainerId(), "TRAINER", "WORKOUT_SCHEDULE_PROPOSAL_WITHDRAWN", previousId, at);
+        }
         store.save(proposal, c.commandKey());
         recordAudit(c.trainerId(), "TRAINER", "WORKOUT_SCHEDULE_PROPOSAL_CREATED", proposal.proposalId(), at);
         notice(proposal, "PENDING", c.trainerId(), c.studentId());

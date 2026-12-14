@@ -272,7 +272,7 @@ describe('B08 chat screens', () => {
     expect(chatApi.readNotification).not.toHaveBeenCalled();
   });
 
-  it('opens Attention through an authorized read surface and does not mark a notice READ on GET', async () => {
+  it('omits the retired attention target and does not mark a notice READ on GET', async () => {
     (chatApi.notifications as jest.Mock).mockResolvedValue({ items: [{
       id: 'notice-return', eventType: 'ATTENTION_DETECTED',
       title: 'Thông báo mới', body: 'Bạn có cập nhật mới',
@@ -281,8 +281,8 @@ describe('B08 chat screens', () => {
     }], page: 0, size: 20, hasMore: false });
     const tree = render(<NotificationsScreen />);
     await settle();
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem tín hiệu và đánh giá' }).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/attention');
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Xem tín hiệu và đánh giá' })).toHaveLength(0);
+    expect(mockPush).not.toHaveBeenCalled();
     expect(chatApi.readNotification).not.toHaveBeenCalled();
     expect(JSON.stringify(tree.toJSON())).not.toContain('signal-1');
   });

@@ -15,9 +15,9 @@ it('leaves ambiguous times for selection', () => {
   expect(resolveDestination({...draft, timezone: 'America/New_York', localStart: '2026-11-01T01:30'}).startUtcOffset).toBe('');
 });
 
-it('refreshes calendar and detail together but leaves unrelated chat alone', () => {
-  expect(refreshOnRoute('/appointments/123', ['appointments', 'actor', 'month'])).toBe(true);
-  expect(refreshOnRoute('/appointments/123', ['appointments', 'actor', 'detail'])).toBe(true);
+it('refreshes schedules without polling retired appointments or unrelated chat', () => {
+  expect(refreshOnRoute('/appointments/123', ['appointments', 'actor', 'month'])).toBe(false);
+  expect(refreshOnRoute('/appointments/123', ['appointments', 'actor', 'detail'])).toBe(false);
   expect(refreshOnRoute('/personalize', ['workout-schedule-proposals'])).toBe(true);
   expect(refreshOnRoute('/chat/123', ['appointments'])).toBe(false);
   expect(refreshOnRoute('/workouts/schedule', ['workout-schedule-proposals'])).toBe(true);

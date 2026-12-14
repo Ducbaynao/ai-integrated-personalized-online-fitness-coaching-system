@@ -125,13 +125,6 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
           onPress={() => router.push('/coaching' as never)}
         />
         <NavigationAction isDark={isDark}
-          testID="profile-nav-attention"
-          title="Đánh giá và tín hiệu chú ý"
-          accessibilityLabel="Xem đánh giá và tín hiệu chú ý"
-          icon="attention"
-          onPress={() => router.push('/attention' as never)}
-        />
-        <NavigationAction isDark={isDark}
           testID="profile-nav-notifications"
           title="Thông báo"
           accessibilityLabel="Mở trung tâm thông báo"

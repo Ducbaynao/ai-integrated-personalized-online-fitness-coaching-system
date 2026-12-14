@@ -1,5 +1,4 @@
 import { useProfileReminder } from '@/features/student/useProfileReminder';
-import { useAccountAgenda } from '@/features/appointments/accountAgenda';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -112,14 +111,7 @@ export function StudentDailyDiaryHome() {
   );
   const hasMonthPlan = canReadOwnDiary && !monthly.isError && monthly.data &&
     (isReplacedSelectedDay || Object.hasOwn(monthly.data.days, monthDayStr));
-  const calendarDate = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}-01`;
-  const agenda = useAccountAgenda(user?.id ?? '', timezone, sheet === 'calendar' ? calendarDate : selectedDay, false, true);
-  const coach = agenda.relations?.find(row => row.studentId === user?.id && row.status === 'ACTIVE');
-  const invitations = agenda.requests?.filter(row => row.studentId === user?.id && row.requestedBy !== user?.id).length ?? 0;
-  const meetingDays = new Set(agenda.confirmed.map(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD')));
-  const meetings = agenda.confirmed.filter(row => moment(row.startAt).tz(timezone).format('YYYY-MM-DD') === selectedDay)
-    .map(row => ({ ...row, name: agenda.names.get(row.studentId === user?.id ? row.trainerId ?? '' : row.studentId) || (row.studentId === user?.id ? 'Huấn luyện viên' : 'Học viên') }));
-  const timeline = <HomeScheduleTimeline meetings={meetings} onMeeting={id => router.push(('/appointments/' + id) as never)} key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
+  const timeline = <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
     plannedDay={hasMonthPlan ? plannerDayOrEmpty(monthly.data!.days, monthDay) : undefined}
     occurrences={hasMonthPlan && plannerReplacesWorkouts(monthly.data!, monthDay) ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
     loading={canReadOwnDiary && (schedule.isPending || monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
@@ -147,21 +139,13 @@ export function StudentDailyDiaryHome() {
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
           {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
-          {coach || invitations > 0 ? <Pressable accessibilityRole="button" onPress={() => router.push('/appointments' as never)}
-            style={{flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44}}>
-            <AppIcon name="calendar" color={colors.brand[600]} />
-            <Text style={[styles.date, {flex: 1}]}>Lịch hẹn{invitations ? ' · ' + invitations + ' chờ bạn' : ''}</Text>
-            <AppIcon name="chevron" color={colors.brand[600]} />
-          </Pressable> : null}
-          {agenda.error ? <Pressable accessibilityRole="button" onPress={agenda.retry}><Text style={styles.date}>Thử tải lại lịch hẹn</Text></Pressable> : null}
           {timeline}
         </View>
       </View>
     </ScrollView>
     {sheet ? <GymStarSheet title={sheet === 'calendar' ? 'Chọn ngày' : sheet === 'weight' ? 'Cân nặng' : 'Năng lượng đã ghi'} onClose={close}>
       {sheet === 'calendar' ? <>
-        {agenda.error ? <Pressable accessibilityRole="button" onPress={agenda.retry}><Text style={styles.date}>Thử tải lại lịch hẹn</Text></Pressable> : null}
-        <ReadOnlyScheduleCalendar showLegend={false} meetingDays={meetingDays} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { if (canReadOwnDiary) { void calendar.refetch(); void calendarMonth.refetch(); } }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+        <ReadOnlyScheduleCalendar showLegend={false} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { if (canReadOwnDiary) { void calendar.refetch(); void calendarMonth.refetch(); } }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
       </>
         : <HomeMetricDetail kind={sheet} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} />}
     </GymStarSheet> : null}

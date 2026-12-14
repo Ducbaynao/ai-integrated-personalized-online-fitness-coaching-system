@@ -25,6 +25,7 @@ export interface WorkoutScheduleProposalItem {
   observedAppointmentVersion: number | null;
   sourceSessionName: string | null;
   sourceSessionFocus: string | null;
+  coachRequired?: boolean;
 }
 
 export interface WorkoutScheduleProposal {

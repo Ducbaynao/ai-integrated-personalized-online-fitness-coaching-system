@@ -24,7 +24,6 @@ import { createCommandKey } from '@/services/coachingApi';
 import { chatApi, ChatConversation, ChatMessage, ChatLinkedResource, SendChatBody, SendChatLinkedResource } from '@/services/chatApi';
 import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
-import { appointmentApi } from '@/services/appointmentApi';
 import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
 import { colors, getSemanticColors } from '@/design-system/tokens/colors';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
@@ -251,8 +250,6 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     enabled: linkPage === 'PLANNED_WORKOUT' && !!targetStudent, queryFn: () => role === 'TRAINER'
       ? workoutScheduleApi.listForTrainer(targetStudent!, linkWindow.from, linkWindow.until)
       : workoutScheduleApi.list(linkWindow.from, linkWindow.until) });
-  const appointments = useQuery({ queryKey: linkKey('link-appointments'),
-    enabled: linkPage === 'APPOINTMENT' && !!targetStudent, queryFn: () => appointmentApi.appointments(linkWindow.from, linkWindow.until) });
   type Intent<T> = { body: T; target: string; period?: string; scope: typeof scope; live: () => boolean };
   const makeIntent = <T,>(body: T): Intent<T> => ({ body, target: targetStudent!, period: expectedCoachingPeriodId ?? detail.data?.coachingPeriodId, scope, live: isLive });
   const sent = async (result: ChatMessage, intent: Intent<unknown>) => {
@@ -379,7 +376,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
   const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
     retry={!!pending && send.isError} onEmoji={() => undefined} onSend={() => submit(draft.trim() || '👍')} />;
   const canSendNow = conversationId ? !!detail.data?.sendAllowed : !!targetStudent;
-  const source = linkPage === 'APPOINTMENT' ? appointments : linkPage === 'PLANNED_WORKOUT' ? workouts : plans;
+  const source = linkPage === 'PLANNED_WORKOUT' ? workouts : plans;
   const choices: { icon: 'summary' | 'workout' | 'calendar'; label: string; link: ChatLinkedResource }[] =
     linkPage === 'WORKOUT_PLAN_VERSION' ? (plans.data?.items ?? [])
       .filter(plan => plan.currentVersionId && plan.currentVersionLockedAt && plan.studentId === targetStudent && (!plan.coachingPeriodId || plan.coachingPeriodId === period))
@@ -387,10 +384,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     : linkPage === 'PLANNED_WORKOUT' ? (workouts.data?.items ?? []).filter(item => item.studentId === targetStudent)
       .map(item => ({ icon: 'workout', label: `Gửi lịch tập: ${formatRecordedScheduleTime(item.plannedStartAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
         link: { type: linkPage, resourceId: item.occurrenceId, parentId: null } }))
-    : linkPage === 'APPOINTMENT' ? (appointments.data?.items ?? [])
-      .filter(item => item.studentId === targetStudent && item.coachingPeriodId === period)
-      .map(item => ({ icon: 'calendar', label: `Gửi lịch hẹn: ${formatRecordedScheduleTime(item.startAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
-        link: { type: linkPage, resourceId: item.appointmentId, parentId: null } })) : [];
+    : [];
   const linksTray = linkPage && !concealed && canSendNow ? (
     <GymStarSheet title="Gửi liên kết" onClose={() => setLinkPage(null)}>
       {pendingLink && sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message="Thử lại để gửi cùng liên kết."
@@ -401,14 +395,13 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
         }} /> : linkPage === 'menu' ? <>
         <ActionRow icon="summary" label="Kế hoạch huấn luyện" onPress={() => setLinkPage('WORKOUT_PLAN_VERSION')} />
         <ActionRow divider icon="workout" label="Buổi tập" onPress={() => setLinkPage('PLANNED_WORKOUT')} />
-        <ActionRow divider icon="calendar" label="Lịch hẹn" onPress={() => setLinkPage('APPOINTMENT')} />
       </> : <>
         <ActionRow icon="back" label="Chọn loại khác" onPress={() => setLinkPage('menu')} />
         {source.isPending ? <Text style={{ color: theme.textSecondary }}>Đang tải…</Text>
           : source.isError ? source.error instanceof ApiError && source.error.status === 403
             ? <Text accessibilityRole="alert" style={{ color: theme.textSecondary }}>Bạn chưa có quyền xem nội dung này.</Text>
             : <CoachingState title="Không thể tải nội dung" message="Kiểm tra kết nối và thử lại." onRetry={() => void source.refetch()} />
-          : !choices.length ? <Text style={{ color: theme.textSecondary }}>{linkPage === 'APPOINTMENT' ? 'Chưa có lịch hẹn để chia sẻ.' : linkPage === 'PLANNED_WORKOUT' ? 'Chưa có buổi tập để chia sẻ.' : 'Chưa có kế hoạch huấn luyện để chia sẻ.'}</Text>
+          : !choices.length ? <Text style={{ color: theme.textSecondary }}>{linkPage === 'PLANNED_WORKOUT' ? 'Chưa có buổi tập để chia sẻ.' : 'Chưa có kế hoạch huấn luyện để chia sẻ.'}</Text>
           : choices.map(({ icon, label, link }) => <ActionRow key={link.resourceId} divider icon={icon} label={label}
             disabled={sendLink.isPending} onPress={() => chooseLink(link)} />)}
       </>}
@@ -528,8 +521,7 @@ export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
         const workout = await workoutScheduleApi.detail(item.resourceId);
         return { title: 'Lịch tập', summary: formatRecordedScheduleTime(workout.plannedStartAt, workout.timezone) ?? UNKNOWN_TIME_LABEL };
       }
-      const appointment = await appointmentApi.detail(item.resourceId);
-      return { title: 'Lịch hẹn huấn luyện', summary: formatRecordedScheduleTime(appointment.startAt, appointment.timezone) ?? UNKNOWN_TIME_LABEL };
+      return { title: 'Liên kết cũ', summary: 'Nội dung này không còn được hỗ trợ.' };
     },
   });
   const denied = [link.error, source.error].some(error => error instanceof ApiError && [403, 404].includes(error.status));
@@ -598,7 +590,7 @@ export function NotificationsScreen() {
     {query.isPending ? <AppCard state="loading" title="Đang tải thông báo" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" title="Không thể tải thông báo" message={errorText(query.error)} onRetry={() => query.refetch()} /> : null}
     {deliveryError ? <AppCard state="error" title="Không thể xem trạng thái thông báo đẩy" message={deliveryError} /> : null}
-    {!query.isPending && !query.isError && rows.length === 0 ? <AppCard state="empty" title="Chưa có thông báo" message="Tin nhắn và cập nhật lịch hẹn sẽ xuất hiện ở đây." /> : null}
+    {!query.isPending && !query.isError && rows.length === 0 ? <AppCard state="empty" title="Chưa có thông báo" message="Tin nhắn và cập nhật lịch tập sẽ xuất hiện ở đây." /> : null}
     {!query.isError && rows.map(item => <AppCard key={item.id} title={item.title} icon="bell">
       <Text style={[styles.body, { color: theme.textSecondary }]}>{item.body}</Text>
       <Text style={[styles.label, { color: theme.textSecondary }]}>{formatInstantVietnam(item.createdAt) ?? UNKNOWN_TIME_LABEL}</Text>
@@ -609,10 +601,6 @@ export function NotificationsScreen() {
           DEVICE_ACKNOWLEDGED: 'Ứng dụng trên thiết bị đã xác nhận', FAILED: 'Gửi thất bại', SKIPPED: 'Không gửi do quyền/tùy chọn',
         }[state.status])).join(', ') : 'Không có thiết bị được bật thông báo đẩy khi sự kiện xảy ra.'}
       </Text> : null}
-      {item.relatedEntityType === 'APPOINTMENT_REQUEST' && item.relatedEntityId
-        ? <AppButton label="Xem yêu cầu lịch hẹn" variant="secondary" onPress={() => router.push(`/appointments/requests/${item.relatedEntityId}` as never)} /> : null}
-      {item.relatedEntityType === 'APPOINTMENT' && item.relatedEntityId
-        ? <AppButton label="Xem lịch hẹn" variant="secondary" onPress={() => router.push(`/appointments/${item.relatedEntityId}` as never)} /> : null}
       {role === 'TRAINER' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
         ? <AppButton label="Mở không gian Học viên để xem buổi tập đã hủy" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
       {role === 'STUDENT' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
@@ -629,10 +617,6 @@ export function NotificationsScreen() {
         ? <AppButton label="Xem yêu cầu huấn luyện" variant="secondary" onPress={() => router.push(`/coaching/${item.relatedEntityId}` as never)} /> : null}
       {item.relatedEntityType === 'COACHING_RESUME_REQUEST'
         ? <AppButton label="Xem quan hệ huấn luyện" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
-      {['WORKOUT_ATTENTION_SIGNAL', 'REVIEW_ATTENTION_SIGNAL', 'COACHING_REVIEW_TASK']
-        .includes(item.relatedEntityType ?? '')
-        ? <AppButton label={role === 'STUDENT' ? 'Xem tín hiệu và đánh giá' : 'Mở học viên để xem tín hiệu và đánh giá'}
-          variant="secondary" onPress={() => router.push(role === 'STUDENT' ? '/attention' as never : '/coaching' as never)} /> : null}
       {!item.readAt ? <AppButton icon="check" label="Đánh dấu thông báo đã đọc" variant="ghost" onPress={() => read.mutate(item.id)} /> : null}
     </AppCard>)}
     {query.hasNextPage && !query.isError ? <AppButton label="Tải thêm" variant="secondary" onPress={() => query.fetchNextPage()} /> : null}

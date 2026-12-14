@@ -37,6 +37,8 @@ const symbols = {
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   camera: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
   photo: { ios: 'photo', android: 'image', web: 'image' },
+  showPassword: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  hidePassword: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
   workout: { ios: 'dumbbell', android: 'fitness_center', web: 'fitness_center' },
   goal: { ios: 'target', android: 'flag', web: 'flag' },
   exercise: { ios: 'figure.strengthtraining.traditional', android: 'exercise', web: 'exercise' },

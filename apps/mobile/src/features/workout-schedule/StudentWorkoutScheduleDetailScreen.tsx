@@ -208,8 +208,7 @@ export function StudentWorkoutScheduleDetailScreen({
         {item.rescheduledFromOccurrenceId ? <AppButton testID="schedule-predecessor" label="Xem buổi tập trước khi đổi lịch" onPress={() => router.push(`/workouts/schedule/${item.rescheduledFromOccurrenceId}` as never)} variant="secondary" icon="calendar" /> : null}
         {item.replacementOccurrenceId ? <AppButton testID="schedule-replacement" label="Xem buổi tập thay thế" onPress={() => router.push(`/workouts/schedule/${item.replacementOccurrenceId}` as never)} variant="secondary" /> : null}
         {item.linkedAppointmentId ? <>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi tập đang liên kết với một lịch hẹn riêng. Đổi lịch chỉ hợp lệ khi buổi mới vẫn nằm trọn trong chính lịch hẹn đó.</Text>
-          <AppButton label="Xem lịch hẹn đang liên kết" onPress={() => router.push(`/appointments/${item.linkedAppointmentId}` as never)} variant="secondary" icon="calendar" />
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Chỉ có thể đổi giờ trong khoảng HLV đã xác nhận.</Text>
         </> : null}
       </AppCard>
       {needsReview ? <AppCard testID="schedule-change-review" title="Lịch đã thay đổi" message="Dữ liệu mới đã được tải. Hãy xem lại rồi chọn thao tác và xác nhận lại; lệnh cũ không được gửi lại." onRetry={() => { setNeedsReview(false); setError(''); }} state="error" /> : null}

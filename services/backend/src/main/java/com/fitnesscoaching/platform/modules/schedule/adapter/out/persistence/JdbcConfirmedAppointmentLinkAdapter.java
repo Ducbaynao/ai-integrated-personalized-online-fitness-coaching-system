@@ -19,6 +19,28 @@ public class JdbcConfirmedAppointmentLinkAdapter implements ConfirmedAppointment
         this.trainers = trainers;
     }
 
+    // The trainer proposed this interval and the student has just accepted it.
+    // Use the same calendar locks as the historical booking writer.
+    @Override public boolean reserveSupervision(UUID student, UUID trainer, UUID period, UUID occurrence,
+            Instant start, Instant end, String zone, java.time.LocalDateTime localStart,
+            java.time.LocalDateTime localEnd, String startOffset, String endOffset) {
+        if (trainer == null || period == null) return false;
+        for (String key : java.util.List.of("S:" + student, "T:" + trainer))
+            jdbc.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?::text,46))", Object.class, key);
+        return jdbc.update("""
+                INSERT INTO fitness.appointments
+                (id,student_id,trainer_id,coaching_period_id,planned_workout_id,start_at,end_at,display_timezone,
+                 local_start,local_end,start_utc_offset,end_utc_offset,guarded_v2,status,created_by)
+                SELECT ?,?,?,?,?,?,?,?,?,?,?,?,true,'CONFIRMED',?
+                WHERE NOT EXISTS (SELECT 1 FROM fitness.appointments
+                    WHERE status IN ('SCHEDULED','CONFIRMED') AND (student_id=? OR trainer_id=?)
+                    AND start_at < ? AND end_at > ?)
+                ON CONFLICT DO NOTHING
+                """, UUID.randomUUID(), student, trainer, period, occurrence, Timestamp.from(start),
+                Timestamp.from(end), zone, localStart, localEnd, startOffset, endOffset, trainer,
+                student, trainer, Timestamp.from(end), Timestamp.from(start)) == 1;
+    }
+
     @Override public boolean lockQualifying(UUID appointmentId, UUID studentId, UUID periodId,
                                             Instant start, Instant end) {
         if (appointmentId == null || studentId == null || periodId == null || start == null || end == null

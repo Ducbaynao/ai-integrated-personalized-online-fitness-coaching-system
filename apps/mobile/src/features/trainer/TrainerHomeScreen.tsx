@@ -200,9 +200,6 @@ export function TrainerHomeScreen() {
             <NavigationAction testID="trainer-view-exercise-library-button" title="Thư viện bài tập" icon="exercise"
               description="Tra cứu danh mục bài tập theo nhóm cơ, thiết bị và độ khó."
               accessibilityLabel="Mở thư viện bài tập" onPress={() => router.push('/exercises' as any)} />
-            <NavigationAction testID="trainer-view-ai-knowledge-button" title="Kiến thức thể hình (AI)" icon="knowledge"
-              description="Tra cứu nguyên tắc tập luyện, phục hồi và kỹ thuật từ kho tri thức đã kiểm định."
-              accessibilityLabel="Tra cứu kiến thức thể hình AI" onPress={() => router.push('/ai-knowledge' as any)} />
           </View>
 
           <AppCard title="Hồ sơ nghề nghiệp & xác minh" icon="profile"

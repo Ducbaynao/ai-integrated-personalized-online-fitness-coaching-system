@@ -1,7 +1,8 @@
+import { sessionTime } from '../../shared/sessionTime';
+import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '../useDiaryScope';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -14,7 +15,7 @@ import { nutritionApi, NutritionStrategyProposal } from '@/features/nutrition/nu
 import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { shouldRetryQuery } from '@/services/queryClient';
 import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
-import { formatProposalLocal, proposalErrorMessage } from '@/features/workout-schedule-proposals/proposalPresentation';
+import { proposalErrorMessage } from '@/features/workout-schedule-proposals/proposalPresentation';
 import { coachProposalDates } from '../coachWave5Data';
 import { CoachCalendar, CoachModal, coachPalette as palette, coachStyles as styles } from './CoachUi';
 
@@ -97,14 +98,13 @@ export function CoachProposalModal({ id, kind, relationshipId, periodId, trainer
           const session = source.data?.sessions.find(session => session.id === item.planSessionId);
           return <View key={item.clientItemId} style={styles.card}>
             <Text style={styles.h2}>{item.sourceSessionName || 'Buổi tập được đề xuất'}</Text>
-            <Text style={styles.body}>{formatProposalLocal(item.localStart, item.startUtcOffset, workout.timezone)} → {formatProposalLocal(item.localEnd, item.endUtcOffset, workout.timezone)}</Text>
+            <Text style={styles.body}>{sessionTime(item.localStart.slice(0,16) + item.startUtcOffset, item.localEnd.slice(0,16) + item.endUtcOffset)}{item.coachRequired || item.appointmentId ? " · HLV giám sát" : ""}</Text>
             {item.sourceSessionFocus ? <Text style={styles.body}>{item.sourceSessionFocus}</Text> : null}
             {source.isPending ? <ActivityIndicator color={palette.primary} /> : source.isError ? <><Text style={styles.error}>Chưa tải được bài tập từ phiên bản kế hoạch nguồn.</Text><AppButton isDark={false} label="Thử tải lại bài tập" variant="secondary" onPress={() => { void source.refetch(); }} /></> : !session ? <Text style={styles.body}>Buổi nguồn hiện không khả dụng. Không dùng bài mẫu để thay thế.</Text> : session.prescriptions.map(prescription => <View key={prescription.id} style={{ gap: 4 }}>
               <Text style={styles.label}>{prescription.exercise.exerciseName || prescription.exercise.variationName || 'Bài tập chưa có tên'}</Text>
               <Text style={styles.body}>{prescription.targetSets === null ? 'Chưa kê số set' : prescription.targetSets + ' set'}{prescription.durationSeconds !== null ? ' · ' + prescription.durationSeconds + ' giây' : prescription.targetRepsMin !== null ? ' × ' + prescription.targetRepsMin + (prescription.targetRepsMax !== null && prescription.targetRepsMax !== prescription.targetRepsMin ? '–' + prescription.targetRepsMax : '') + ' lần' : ' · Chưa kê số lần'}{prescription.targetLoad !== null ? ' · Tải kê: ' + prescription.targetLoad + ' (nguồn chưa ghi đơn vị)' : ''}</Text>
               {prescription.exercise.state !== 'ACTIVE' ? <Text style={styles.body}>Bài nguồn hiện không còn trong catalog hoạt động; giữ nguyên tham chiếu lịch sử.</Text> : null}
             </View>)}
-            {item.appointmentId ? <AppButton isDark={false} label="Xem lịch hẹn liên kết" variant="secondary" onPress={() => { onClose(); router.push(`/appointments/${item.appointmentId}` as never); }} /> : null}
           </View>;
         })}
         <View style={styles.card}><Text style={styles.h2}>Thông tin dinh dưỡng</Text><Text style={styles.body}>Chưa có nguồn thực đơn món ăn theo ngày trong đề xuất lịch tập này. Mục tiêu dinh dưỡng dùng đề xuất và quyết định riêng; chấp nhận lịch tập không áp dụng dinh dưỡng.</Text><AppButton isDark={false} label="Xem mục tiêu dinh dưỡng" variant="secondary" onPress={() => { onClose(); router.push('/nutrition/strategy' as never); }} /></View>

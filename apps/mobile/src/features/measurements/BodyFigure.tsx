@@ -51,6 +51,7 @@ const regions = [
 ] as const;
 
 function BodyRegion({
+  surface,
   code,
   d,
   highlighted,
@@ -59,6 +60,7 @@ function BodyRegion({
 }: {
   code: string;
   d: string;
+  surface: string;
   highlighted: boolean;
   onPressChange: (code: string | null) => void;
   onSelect: (code: string) => void;
@@ -99,7 +101,7 @@ function BodyRegion({
   return (
     <Path
       d={d}
-      fill={highlighted ? 'url(#body-surface-active)' : 'url(#body-surface)'}
+      fill={highlighted ? 'url(#' + surface + '-active)' : 'url(#' + surface + ')'}
       stroke={highlighted ? '#6247C8' : '#faf9fd'}
       strokeWidth={highlighted ? 2.4 : 2}
       strokeLinejoin="round"
@@ -116,28 +118,31 @@ export function BodyFigure({
   selectedCode?: string | null;
 }) {
   const [pressedCode, setPressedCode] = useState<string | null>(null);
+  // Tabs can keep multiple figures mounted in the same Web document.
+  const surface = 'body-surface-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const activeCode = selectedCode ?? pressedCode;
 
   return (
     <Svg width="100%" height="100%" viewBox="0 0 340 470" accessibilityLabel="Mô hình cơ thể. Chạm một vùng để nhập số đo.">
       <Defs>
-        <LinearGradient id="body-surface" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={surface} x1="0" y1="0" x2="1" y2="1">
           <Stop stopColor="#e6deee" />
           <Stop offset={0.55} stopColor="#d2c6df" />
           <Stop offset={1} stopColor="#c6b7d5" />
         </LinearGradient>
-        <LinearGradient id="body-surface-active" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={surface + '-active'} x1="0" y1="0" x2="1" y2="1">
           <Stop stopColor="#a78be6" />
           <Stop offset={0.55} stopColor="#896bd6" />
           <Stop offset={1} stopColor="#7253c4" />
         </LinearGradient>
       </Defs>
       <Ellipse cx="170" cy="447" rx="46" ry="4" fill="#dfd6e8" opacity=".35" />
-      <G fill="url(#body-surface)" stroke="#faf9fd" strokeWidth={2} strokeLinejoin="round">
+      <G fill={'url(#' + surface + ')'} stroke="#faf9fd" strokeWidth={2} strokeLinejoin="round">
         <Ellipse cx="170" cy="43" rx="18" ry="24" />
         <Path d="M160 69h20l4 13h-28Z" />
         {regions.map((region, index) => (
           <BodyRegion
+            surface={surface}
             key={index}
             d={region.d}
             code={region.code}

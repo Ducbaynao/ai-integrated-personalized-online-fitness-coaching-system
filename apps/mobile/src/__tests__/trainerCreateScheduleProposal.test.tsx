@@ -103,14 +103,15 @@ describe('Trainer proposal create', () => {
     const text = JSON.stringify(tree.toJSON());
     expect(text).toContain('Chưa có kế hoạch tập luyện');
     expect(text).not.toContain('Cần quyền đóng góp');
-    expect(text.includes('＋ Tạo kế hoạch')).toBe(level === 'MANAGE');
+    expect(text).not.toContain('＋ Tạo kế hoạch');
+    expect(text).toContain('Kho giáo án');
     renderer.act(() => tree.unmount());
   });
 
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
-  it('does not expose submit to VIEW-only Trainer and requires an Appointment for COACH_REQUIRED', async () => {
+  it('does not expose submit to VIEW-only Trainer and allows selecting supervised sessions for contributors', async () => {
     setup('VIEW');
     const denied = render();
     expect(JSON.stringify(denied.toJSON())).toContain('Không thể tạo đề xuất');
@@ -123,36 +124,26 @@ describe('Trainer proposal create', () => {
     renderer.act(() => restricted.unmount());
   });
 
-  it('sends the selected confirmed Appointment ID for a coached proposal item', async () => {
+  it('sends supervised sessions without a separate appointment', async () => {
     setup('CONTRIBUTE', 'COACH_REQUIRED');
-    const monday = moment.utc().add(7, 'days').startOf('isoWeek').format('YYYY-MM-DD');
-    (appointmentApi.appointments as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 1, items: [{
-      appointmentId: 'appointment-1', version: 3, studentId: 'student-1', trainerId: 'trainer-1',
-      coachingPeriodId: 'period-1', plannedWorkoutId: null, status: 'CONFIRMED',
-      startAt: `${monday}T11:00:00Z`, endAt: `${monday}T13:00:00Z`, timezone: 'Asia/Ho_Chi_Minh',
-      localStart: `${monday}T18:00`, localEnd: `${monday}T20:00`,
-    }] });
     (workoutScheduleProposalApi.create as jest.Mock).mockResolvedValue({ proposal: { proposalId: 'proposal-2' } });
     const tree = render();
     await fillValid(tree);
     await renderer.act(async () => { await Promise.resolve(); });
-    await press(tree, 'proposal-appointment-appointment-1');
+    expect(appointmentApi.appointments).not.toHaveBeenCalled();
     await press(tree, 'review-proposal');
     await press(tree, 'confirm-create-proposal');
-    expect((workoutScheduleProposalApi.create as jest.Mock).mock.calls[0][1].items[0].appointmentId).toBe('appointment-1');
+    expect((workoutScheduleProposalApi.create as jest.Mock).mock.calls[0][1].items[0].appointmentId).toBeUndefined();
     renderer.act(() => tree.unmount());
   });
 
-  it('can search older confirmed Appointments instead of silently excluding a long interval', async () => {
+  it('shows supervision confirmation without a booking lookup', async () => {
     setup('CONTRIBUTE', 'COACH_REQUIRED');
     const tree = render();
     await press(tree, 'select-session-session-1');
     await renderer.act(async () => { await Promise.resolve(); });
-    await press(tree, 'proposal-search-earlier-appointments');
-    await renderer.act(async () => { await Promise.resolve(); });
-    expect(appointmentApi.appointments).toHaveBeenCalledWith(
-      '1970-01-01T00:00:00.000Z', expect.any(String), 0,
-    );
+    expect(appointmentApi.appointments).not.toHaveBeenCalled();
+    expect(JSON.stringify(tree.toJSON())).toContain('Bạn sẽ giám sát');
     renderer.act(() => tree.unmount());
   });
 

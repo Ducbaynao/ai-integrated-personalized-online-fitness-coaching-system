@@ -62,7 +62,8 @@ public class ScheduleProposalPresentationService {
                         item.dayNumber(), item.sequenceNumber(), item.localStart(), item.localEnd(),
                         item.startUtcOffset(), item.endUtcOffset(), item.appointmentId(),
                         item.observedAppointmentVersion(),
-                        session == null ? null : session.name(), session == null ? null : session.focus());
+                        session == null ? null : session.name(), session == null ? null : session.focus(),
+                        session != null && session.coachRequired());
             }).toList();
             UserDisplaySummary trainer = names.get(p.trainerId());
             return new ProposalView(p.proposalId(), p.proposalVersion(), p.status(), p.studentId(),
@@ -78,7 +79,7 @@ public class ScheduleProposalPresentationService {
                            int sequenceNumber, LocalDateTime localStart, LocalDateTime localEnd,
                            String startUtcOffset, String endUtcOffset,
                            UUID appointmentId, Long observedAppointmentVersion,
-                           String sourceSessionName, String sourceSessionFocus) {}
+                           String sourceSessionName, String sourceSessionFocus, boolean coachRequired) {}
 
     public record ProposalView(UUID proposalId, long proposalVersion, String status,
                                UUID studentId, UUID trainerId, String trainerDisplayName,

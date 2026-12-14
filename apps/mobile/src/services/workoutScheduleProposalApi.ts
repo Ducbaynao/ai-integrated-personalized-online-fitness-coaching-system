@@ -13,6 +13,10 @@ import type {
 export const WORKOUT_SCHEDULE_PROPOSAL_PAGE_SIZE = 20;
 
 export const workoutScheduleProposalApi = {
+  revise(studentId: string, id: string, expectedVersion: number, body: CreateWorkoutScheduleProposalRequest) {
+    const path = '/students/' + encodeURIComponent(studentId) + '/planned-workout-schedule-proposals/' + encodeURIComponent(id);
+    return request<WorkoutScheduleProposalCommandResult>(path + '/revisions?expectedVersion=' + expectedVersion, { method: 'POST', body });
+  },
   create(studentId: string, body: CreateWorkoutScheduleProposalRequest) {
     return request<WorkoutScheduleProposalCommandResult>(`/students/${encodeURIComponent(studentId)}/planned-workout-schedule-proposals`, { method: 'POST', body });
   },

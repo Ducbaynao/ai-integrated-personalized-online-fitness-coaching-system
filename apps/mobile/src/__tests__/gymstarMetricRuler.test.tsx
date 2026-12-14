@@ -369,17 +369,17 @@ it('each SVG region opens its anatomical metric on single tap rather than a neig
       node => typeof node.props.d === 'string' && node.props.d.startsWith(prefix) && typeof node.props.onPress === 'function',
     )[0];
     renderer.act(() => region.props.onPressIn());
-    const activeRegions = tree.root.findAll(node => node.props.fill === 'url(#body-surface-active)');
+    const activeRegions = tree.root.findAll(node => /^url\(#body-surface-[\w-]+-active\)$/.test(node.props.fill));
     expect(activeRegions.length).toBeGreaterThanOrEqual(1);
     renderer.act(() => region.props.onPress());
     expect(select).toHaveBeenLastCalledWith(code);
   }
   // Bilateral highlight: selecting CALF_CIRCUMFERENCE highlights both left & right calves; closing restores explicit base gradient (never undefined/black)
   renderer.act(() => tree.update(<BodyFigure onSelect={select} selectedCode="CALF_CIRCUMFERENCE" />));
-  expect(tree.root.findAll(node => node.props.fill === 'url(#body-surface-active)')).toHaveLength(2);
+  expect(tree.root.findAll(node => /^url\(#body-surface-[\w-]+-active\)$/.test(node.props.fill))).toHaveLength(2);
   renderer.act(() => tree.update(<BodyFigure onSelect={select} selectedCode={null} />));
-  expect(tree.root.findAll(node => node.props.fill === 'url(#body-surface-active)')).toHaveLength(0);
-  expect(tree.root.findAll(node => typeof node.props.d === 'string' && node.props.fill === 'url(#body-surface)')).toHaveLength(11);
+  expect(tree.root.findAll(node => /^url\(#body-surface-[\w-]+-active\)$/.test(node.props.fill))).toHaveLength(0);
+  expect(tree.root.findAll(node => typeof node.props.d === 'string' && /^url\(#body-surface-\w+\)$/.test(node.props.fill))).toHaveLength(11);
   expect(tree.root.findAll(node => typeof node.props.d === 'string' && node.props.fill === undefined && node.props.onPress)).toHaveLength(0);
   renderer.act(() => tree.unmount());
 });
@@ -400,12 +400,12 @@ it('Web SVG uses pointer single taps and cancels movement/leave without firing d
     renderer.act(() => {
       region.props.onPointerDown(down);
     });
-    expect(tree.root.findAll(node => node.props.fill === 'url(#body-surface-active)')).toHaveLength(1);
+    expect(tree.root.findAll(node => /^url\(#body-surface-[\w-]+-active\)$/.test(node.props.fill))).toHaveLength(1);
     renderer.act(() => {
       region.props.onPointerMove({ clientX: 100, clientY: 120 });
       region.props.onPointerUp();
     });
-    expect(tree.root.findAll(node => node.props.fill === 'url(#body-surface-active)')).toHaveLength(0);
+    expect(tree.root.findAll(node => /^url\(#body-surface-[\w-]+-active\)$/.test(node.props.fill))).toHaveLength(0);
     renderer.act(() => {
       region.props.onPointerDown(down);
       region.props.onPointerCancel();

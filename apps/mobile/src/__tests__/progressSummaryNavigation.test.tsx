@@ -27,7 +27,7 @@ describe('Progress Summary Navigation Entries', () => {
     jest.clearAllMocks();
   });
 
-  it('renders student progress summary navigation entry and navigates to /progress-summary', () => {
+  it('omits the retired AI progress summary', () => {
     (useAuth as jest.Mock).mockReturnValue({
       user: studentUser,
       logout: jest.fn(),
@@ -38,14 +38,7 @@ describe('Progress Summary Navigation Entries', () => {
       tree = renderer.create(<HomeScreen />);
     });
 
-    const button = tree.root.findByProps({ testID: 'view-progress-summary-button' }).findByProps({ accessibilityRole: 'button' });
-    expect(button.props.accessibilityRole).toBe('button');
-    expect(button.props.accessibilityLabel).toBe('Xem tóm tắt tiến độ AI');
-
-    renderer.act(() => {
-      button.props.onPress();
-    });
-
-    expect(mockPush).toHaveBeenCalledWith('/progress-summary');
+    expect(tree.root.findAllByProps({ testID: 'view-progress-summary-button' })).toHaveLength(0);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

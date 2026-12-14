@@ -96,7 +96,6 @@ export function StudentCoachTabScreen() {
         <AppButton isDark={false} testID="coach-tab-relationship-detail" label="Quan hệ và lời mời" variant="secondary" onPress={() => router.push(`/coaching/${rel!.id}` as never)} />
         <AppButton isDark={false} testID="coach-tab-schedule-proposals" label="Lịch sử đề xuất lịch tập" variant="secondary" onPress={() => router.push('/workout-schedule-proposals' as never)} />
         <AppButton isDark={false} testID="coach-tab-change-proposals" label="Đề xuất đổi hoặc hủy buổi tập" variant="secondary" onPress={() => router.push('/workout-change-proposals' as never)} />
-        <AppButton isDark={false} testID="coach-tab-appointments" label="Lịch hẹn với huấn luyện viên" variant="secondary" onPress={() => router.push('/appointments' as never)} />
         <AppButton isDark={false} label="Mục tiêu dinh dưỡng và lịch sử" variant="secondary" onPress={() => router.push('/nutrition/strategy' as never)} />
         <AppButton isDark={false} label="Mã QR của tôi" variant="secondary" onPress={() => router.push('/coaching/my-qr' as never)} />
       </View>
