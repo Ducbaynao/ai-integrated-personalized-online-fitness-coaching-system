@@ -5,7 +5,7 @@ import { ApiError } from '@/types/auth';
 import { request } from '@/services/apiClient';
 import { createCommandKey } from '@/services/coachingApi';
 import { workoutScheduleChangeProposalApi } from '@/services/workoutScheduleChangeProposalApi';
-import { TrainerChangeProposalsScreen } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalsScreen';
+import { TrainerChangeProposalRows } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalRows';
 import { TrainerChangeProposalDetailScreen } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalDetailScreen';
 import { TrainerCreateChangeProposalScreen } from '@/features/workout-schedule-change-proposals/TrainerCreateChangeProposalScreen';
 import { useTrainerChangeProposalAuthority } from '@/features/workout-schedule-change-proposals/useTrainerChangeProposalAuthority';
@@ -105,7 +105,7 @@ describe('Trainer change proposal screens', () => {
 
   it('VIEW can list own proposals and read detail but cannot create or withdraw', () => {
     setup(false);
-    const list = render(<TrainerChangeProposalsScreen relationshipId="relationship-1" />);
+    const list = render(<TrainerChangeProposalRows status="PENDING" relationshipId="relationship-1" />);
     expect(JSON.stringify(list.tree.toJSON())).toContain('Upper body');
     expect(list.tree.root.findAllByProps({ testID: 'change-proposals-open-calendar' })).toHaveLength(0);
     renderer.act(() => list.tree.root.findByProps({ testID: 'open-change-proposal-proposal-1' }).props.onPress());

@@ -42,7 +42,6 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
   const grant = sharingQuery.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
   const allowed = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
-  const canPropose = allowed && ['CONTRIBUTE', 'MANAGE'].includes(grant?.accessLevel ?? '');
   const [status, setStatus] = useState<RecurrenceStatus | undefined>();
   const query = useTrainerSeries(trainerId, studentId, status, allowed);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
@@ -56,7 +55,6 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
     refetch={() => { relationshipQuery.refetch(); sharingQuery.refetch(); query.refetch(); }}
     loadMore={() => query.fetchNextPage()}
     open={series => router.push(`/coaching/${relationshipId}/planned-workout-series/${series.seriesId}` as never)}
-    create={canPropose ? () => router.push(`/coaching/${relationshipId}/planned-workout-series/new` as never) : undefined}
     status={status} setStatus={setStatus} />;
 }
 

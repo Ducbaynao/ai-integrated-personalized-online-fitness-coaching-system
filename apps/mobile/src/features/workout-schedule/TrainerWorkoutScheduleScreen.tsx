@@ -188,7 +188,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       </View>
       {day ? <AppButton label="Tất cả các ngày" variant="ghost" onPress={() => select(null)} /> : null}
     </AppCard>
-    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} title="Đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" /> : null}
+    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="calendar" /> : null}
     {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
     {!query.isPending && !query.isError && !refreshing && items.length === 0 && !query.hasNextPage ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}

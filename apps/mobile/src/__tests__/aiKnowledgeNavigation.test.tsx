@@ -8,7 +8,7 @@ it.each([
   'ai-knowledge/index', 'ai-knowledge/conversation', 'attention/index',
   'appointments/index', 'appointments/new', 'progress-summary/index',
   ...['program', 'nutrition', 'nutrition-strategy', 'goal', 'attention', 'ai-knowledge',
-    'progress-summary', 'workout-history/index', 'planned-workout-series/new']
+    'progress-summary', 'workout-history/index', 'planned-workout-series/new', 'change-proposals/index']
     .map(name => 'coaching/[relationshipId]/' + name),
 ])('retired route %s is absent from the router and stack', route => {
   expect(existsSync(resolve(app, route + '.tsx'))).toBe(false);

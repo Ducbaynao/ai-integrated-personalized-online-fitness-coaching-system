@@ -12,7 +12,11 @@ import { TrainerScheduleProposalDetailScreen } from '@/features/workout-schedule
 import type { WorkoutScheduleProposal } from '@/types/workoutScheduleProposal';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
+jest.mock('@/features/workout-schedule-change-proposals/workoutScheduleChangeProposalQueries', () => ({
+  ...jest.requireActual('@/features/workout-schedule-change-proposals/workoutScheduleChangeProposalQueries'),
+  useTrainerWorkoutScheduleChangeProposals: () => ({ data: {pages: [{items: []}]}, isPending: false }),
+}));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn(), useSharingSummary: jest.fn() }));
 jest.mock('@/services/coachingApi', () => ({ createCommandKey: jest.fn() }));

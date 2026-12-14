@@ -1,6 +1,5 @@
 import moment from 'moment-timezone';
 import { useSharingSummary } from '@/features/coaching/coachingQueries';
-import { useCurrentWorkoutPlan, useWorkoutPlans } from '@/features/workout-plan/workoutPlanQueries';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useMemo, useRef, useState } from 'react';
@@ -319,7 +318,7 @@ const styles = StyleSheet.create({
   calendar: { marginHorizontal: -10, backgroundColor: colors.neutral[0], padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.neutral[200] }, note: { ...typography.bodySmall, color: colors.neutral[900] },
 });
 
-function StudentDayActions({ relationshipId, studentId, selectedDate, onClose }: {
+function StudentDayActions({ relationshipId, selectedDate, onClose }: {
   selectedDate: string;
   relationshipId: string; studentId: string; onClose: () => void;
 }) {
@@ -327,26 +326,14 @@ function StudentDayActions({ relationshipId, studentId, selectedDate, onClose }:
   const sharing = useSharingSummary(relationshipId, true);
   const grant = sharing.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
   const readable = !sharing.isError && grant?.state === 'ALLOWED';
-  const manage = readable && grant.accessLevel === 'MANAGE';
-  const current = useCurrentWorkoutPlan(studentId, readable, studentId);
-  const missing = current.error instanceof ApiError && current.error.status === 404
-    && current.error.errorResponse?.errorCode === 'WORKOUT_PLAN_NOT_FOUND';
-  const plans = useWorkoutPlans(studentId, manage && missing, studentId);
-  const empty = manage && missing && plans.isSuccess && !plans.hasNextPage
-    && plans.data.pages.every(page => page.items.length === 0);
-  const plan = current.data?.plan;
-  const propose = readable && (manage || grant.accessLevel === 'CONTRIBUTE') && current.isSuccess
-    && plan?.studentId === studentId && plan.status === 'ACTIVE' && !!plan.currentVersionLockedAt
-    && plan.currentVersionEffectiveFrom != null;
+  const propose = readable && ['CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const go = (path: string) => {
     onClose();
     router.push((`/coaching/${relationshipId}/` + path) as never);
   };
   if (!readable) return sharing.isError ? <AppButton label="Kiểm tra lại quyền" onPress={() => void sharing.refetch()} /> : null;
   return <>
-    {empty ? <AppButton label="Tạo kế hoạch" onPress={() => go('workout-plans/new')} /> : null}
     {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new?date=' + encodeURIComponent(selectedDate))} /> : null}
-    {propose ? <AppButton variant="secondary" label="Đề xuất lịch tập lặp" onPress={() => go('planned-workout-series/new?date=' + encodeURIComponent(selectedDate))} /> : null}
-    <AppButton label="Xem chương trình tập" variant="secondary" onPress={() => go('program')} />
+    <AppButton label="Xem đề xuất" variant="secondary" onPress={() => go('schedule-proposals')} />
   </>;
 }

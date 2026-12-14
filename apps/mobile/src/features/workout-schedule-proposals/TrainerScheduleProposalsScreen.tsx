@@ -1,3 +1,4 @@
+import { TrainerChangeProposalRows } from '../workout-schedule-change-proposals/TrainerChangeProposalRows';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
@@ -38,7 +39,10 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
     && permission?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(permission.accessLevel ?? '');
   const canCreate = canView && ['CONTRIBUTE', 'MANAGE'].includes(permission?.accessLevel ?? '');
   const query = useTrainerWorkoutScheduleProposals(trainerId, studentId, status, canView && !permissionLost);
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items).filter(row => status ? row.status === status : ['WITHDRAWN','REJECTED'].includes(row.status)) ?? [], [query.data, status]);
+  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items).filter(row =>
+    row.studentId === studentId && row.trainerId === trainerId &&
+    (status ? row.status === status : ['WITHDRAWN', 'REJECTED'].includes(row.status))) ?? [],
+    [query.data, status, studentId, trainerId]);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
 
   useEffect(() => {
@@ -69,9 +73,10 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
         <Text style={{textAlign: 'center', color: status === filter.status ? theme.primary : theme.textSecondary}}>{filter.label}</Text>
       </Pressable>)}
     </View>
+    <TrainerChangeProposalRows relationshipId={relationshipId} status={status} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError ? <WorkoutState testID="trainer-proposals-error" title="Không thể tải đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && items.length === 0 ? <WorkoutState testID="trainer-proposals-empty" title="Không có đề xuất" message={status ? 'Không có đề xuất ở trạng thái này.' : 'Bạn chưa tạo đề xuất lịch tập cho học viên này.'} /> : null}
+    {!query.isPending && !query.isError && items.length === 0 ? <WorkoutState testID="trainer-proposals-empty" title="Chưa có đề xuất lịch mới" message={status ? 'Không có đề xuất ở trạng thái này.' : 'Chưa có lịch đã rút hoặc từ chối.'} /> : null}
     {!query.isError ? items.map((proposal) => <WorkoutCard key={proposal.proposalId} testID={`trainer-proposal-${proposal.proposalId}`}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
       <Text style={[styles.label, { color: theme.textPrimary }]}>{trainerProposalStatusLabels[proposal.status]}</Text>

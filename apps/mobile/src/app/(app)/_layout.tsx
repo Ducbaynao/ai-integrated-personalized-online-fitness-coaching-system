@@ -78,7 +78,6 @@ export default function AppLayout() {
       <Stack.Screen name="coaching/[relationshipId]/schedule-proposals/[proposalId]" />
       <Stack.Screen name="coaching/[relationshipId]/planned-workout-series/index" />
       <Stack.Screen name="coaching/[relationshipId]/planned-workout-series/[seriesId]" />
-      <Stack.Screen name="coaching/[relationshipId]/change-proposals/index" />
       <Stack.Screen name="coaching/[relationshipId]/change-proposals/new" />
       <Stack.Screen name="coaching/[relationshipId]/change-proposals/[proposalId]" />
       <Stack.Screen name="students/[studentId]/workout-plans/[planId]/index" />
