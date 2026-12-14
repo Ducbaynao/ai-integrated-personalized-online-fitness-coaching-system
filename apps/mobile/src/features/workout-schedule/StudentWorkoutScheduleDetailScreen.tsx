@@ -200,6 +200,9 @@ export function StudentWorkoutScheduleDetailScreen({
     {item && !query.isError && !permissionLost ? <>
       <AppCard>
         <SessionOverview item={item} />
+        {mode !== 'RESCHEDULE' && item.timezone && item.timezone !== 'Asia/Ho_Chi_Minh' ? (
+          <Text style={{ color: theme.textSecondary }}>{formatTimezoneDisplay(item.timezone)}</Text>
+        ) : null}
       </AppCard>
       <SessionExercises item={item} />
       <View style={{gap:8}}>

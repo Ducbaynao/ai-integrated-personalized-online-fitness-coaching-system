@@ -89,11 +89,11 @@ describe('draft Back through the real Expo navigator', () => {
       inbody: InbodyScreen, profile: () => <Text testID="profile-content">Profile</Text> });
     await act(async () => { tree = renderer.create(<ExpoRoot context={context} location="/inbody" />); });
     await act(async () => tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.onChangeText('10'));
-    await act(async () => tree.root.findByProps({ label: 'Quay lại' }).props.onPress());
+    await act(async () => tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: 'Quay lại' }).props.onPress());
     expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('10');
     await act(async () => tree.root.findByProps({ label: 'Tiếp tục nhập' }).props.onPress());
     expect(tree.root.findByProps({ accessibilityLabel: 'Tỷ lệ mỡ cơ thể' }).props.value).toBe('10');
-    await act(async () => tree.root.findByProps({ label: 'Quay lại' }).props.onPress());
+    await act(async () => tree.root.findByProps({ accessibilityRole: 'button', accessibilityLabel: 'Quay lại' }).props.onPress());
     await act(async () => tree.root.findByProps({ label: 'Bỏ bản nhập' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'profile-content' })).toBeTruthy();
     expect(tree.root.findAllByProps({ testID: 'inbody-screen' })).toHaveLength(0);

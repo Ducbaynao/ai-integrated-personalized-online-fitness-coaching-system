@@ -40,7 +40,7 @@ describe('actual supplemental forms through the real Expo stack', () => {
   afterEach(async () => { await act(async () => tree?.unmount()); client.clear(); });
   it('uses the real InBody form: fixed header Back, repeat Continue, discarded draft and inert old callbacks', async () => {
     await act(async () => router.push('/inbody'));
-    const back = () => tree.root.findByProps({ testID: 'inbody-fixed-header' }).findByProps({ label: 'Quay lại' }).props.onPress();
+    const back = () => tree.root.findByProps({ testID: 'inbody-fixed-header' }).findByProps({ accessibilityRole: 'button', accessibilityLabel: 'Quay lại' }).props.onPress();
     await act(async () => back());
     expect(tree.root.findByProps({ testID: 'profile-parent' })).toBeTruthy();
     await act(async () => router.push('/inbody'));
