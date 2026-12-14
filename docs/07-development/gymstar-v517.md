@@ -24,7 +24,7 @@ Tháng từ phiên bản 0 lên 1, một selection. Sau đăng nhập lại vẫ
 
 ## F50 · Bằng chứng và giới hạn
 
-- Backend 101/101 qua với PostgreSQL Testcontainers. Mobile 231/231 trong 29 bộ, TypeScript qua. ESLint có hai cảnh báo hook tải lại ảnh. Xem CI đúng HEAD cho bản cuối.
+- Backend 101/101 và 26/26 ca CoachingLifecycleIntegrationTest qua. MockMvc và PostgreSQL xác nhận tạo bản nháp cá nhân trả 201, chủ sở hữu STUDENT, giữ kỳ hiện tại, tài khoản học viên khác nhận 403. Mobile 231/231 trong 29 bộ, TypeScript qua. ESLint có hai cảnh báo hook tải lại ảnh. Thêm 7/7 ca chia sẻ số đo sau khi sửa test thu gọn. Web, Android và iOS trả bundle HTTP 200. Xem CI đúng HEAD cho bản cuối.
 - Browser 390×844 áp dụng, kiểm hai ngày và Trang chủ. 360×400 và 360×540 kiểm preview. 360×400 kéo dài đến 31/12 rồi hủy, lọc Ngực và Tạ đơn còn 2, đặt lại 40, tìm rỗng, mở Bird-dog. 360×780 và 430×932 kiểm preview. 1366×768 kiểm chi tiết đã áp dụng. Mất kết nối Browser khi nạp lại bản bổ sung lịch HLV. Chưa kiểm bằng mắt bản cuối của bộ chọn ngày, chi tiết bài, tiến độ hay giao diện HLV.
 - Chưa chạy trọn ma trận hai phiên, tạm dừng và kết thúc, tài khoản tự tập, đăng ký và duyệt, chat, dinh dưỡng, lỗi scanner, thu hồi ảnh hoặc thiết bị thật. Không gửi tin demo, không đổi môi trường ngoài QA, không xóa ảnh, không reset hay seed.
 - Web http://localhost:18153, Admin http://127.0.0.1:18154, API 18155 và 18152, Expo Go exp://192.168.1.6:18153.

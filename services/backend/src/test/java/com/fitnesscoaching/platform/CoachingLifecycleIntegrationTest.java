@@ -127,8 +127,17 @@ class CoachingLifecycleIntegrationTest {
                 .isInstanceOf(CoachingFailure.class).hasMessageContaining("COACHING_PERIOD_CONFLICT");
         assertThat(lifecycle.current(humanStudent).currentPeriod().id()).isEqualTo(human.currentPeriod().id());
         mvc.perform(post("/api/v1/workout-plans").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"studentId\":\"" + humanStudent + "\",\"name\":\"Unauthorized\",\"sessions\":[],\"commandKey\":\"" + UUID.randomUUID() + "\"}")
+                        .content("{\"studentId\":\"" + humanStudent + "\",\"name\":\"Personal\",\"sessions\":[],\"commandKey\":\"" + UUID.randomUUID() + "\"}")
                         .with(jwt().jwt(j -> j.subject(humanStudent.toString()))))
+                .andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM fitness.workout_plans
+                WHERE student_id=? AND decision_owner_type='STUDENT' AND decision_owner_id=?
+                """, Integer.class, humanStudent, humanStudent)).isEqualTo(1);
+        assertThat(lifecycle.current(humanStudent).currentPeriod().id()).isEqualTo(human.currentPeriod().id());
+        mvc.perform(post("/api/v1/workout-plans").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"studentId\":\"" + humanStudent + "\",\"name\":\"Unauthorized\",\"sessions\":[],\"commandKey\":\"" + UUID.randomUUID() + "\"}")
+                        .with(jwt().jwt(j -> j.subject(futureStudent.toString()))))
                 .andExpect(status().isForbidden());
         lifecycle.relationshipAction(humanStudent, human.relationship().id(), "PAUSE", 1, null, UUID.randomUUID());
         assertThatThrownBy(() -> lifecycle.startSelfDirected(humanStudent, UUID.randomUUID()))
