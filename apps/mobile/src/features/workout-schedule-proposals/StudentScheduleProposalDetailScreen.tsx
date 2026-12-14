@@ -1,3 +1,4 @@
+import { formatTimezoneDisplay } from '../shared/timezoneUtils';
 import { ProposalSummary, ProposalSessions } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
@@ -102,7 +103,10 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
     {query.isError ? <WorkoutState testID="proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {permissionLost ? <WorkoutState testID="proposal-permission-lost" title="Không còn quyền xem đề xuất" message="Đề xuất không còn khả dụng. Hãy quay lại danh sách để tải dữ liệu mới." /> : null}
     {proposal && !query.isError && !permissionLost ? <>
-      <ProposalSummary proposal={proposal} coach={true} name={proposal.trainerDisplayName} status={proposalStatusLabels[proposal.status]} />
+      <ProposalSummary proposal={proposal} coach={true} name={proposal.trainerDisplayName?.trim() || 'Chưa có tên huấn luyện viên'} status={proposalStatusLabels[proposal.status]} />
+      {proposal.timezone !== user?.timezone && <Text style={{color:theme.textSecondary}}>
+        {formatTimezoneDisplay(proposal.timezone)}
+      </Text>}
       <ProposalSessions proposal={proposal} />
       {proposal.status === 'PENDING' ? <WorkoutCard>
         <View style={styles.row}>

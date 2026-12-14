@@ -1,3 +1,4 @@
+import { formatTimezoneDisplay } from '../shared/timezoneUtils';
 import { ProposalSummary, ProposalSessions } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
@@ -88,6 +89,9 @@ export function TrainerScheduleProposalDetailScreen({ relationshipId, proposalId
     {query.isError || concealed ? <WorkoutState testID="trainer-proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied || concealed ? undefined : () => query.refetch()} /> : null}
     {proposal && !query.isError && !concealed ? <>
       <ProposalSummary proposal={proposal} coach={false} name={relationship?.counterparty?.displayName} status={trainerProposalStatusLabels[proposal.status]} />
+      {proposal.timezone !== user?.timezone && <Text style={{color:theme.textSecondary}}>
+        {formatTimezoneDisplay(proposal.timezone)}
+      </Text>}
       <ProposalSessions proposal={proposal} />
       {proposal.status === 'PENDING' && canWithdraw ? <WorkoutCard>
         {!confirming ? <WorkoutButton label="Chỉnh sửa" disabled={mutation.isPending || !!retryBody}
