@@ -44,7 +44,10 @@ export function StudentWorkoutScheduleScreen() {
   const [offset, setOffset] = useState(0);
   const range = useMemo(() => calendarWindow(anchor, offset), [anchor, offset]);
   const query = useWorkoutSchedule(studentId, range.from, range.until, allowed);
-  const items = useMemo(() => {
+  const now = Date.now();
+  const group = (row: PlannedWorkoutOccurrence) => row.status !== 'SCHEDULED' ? 2
+    : Date.parse(row.plannedEndAt || row.plannedStartAt) <= now ? 1 : 0;
+  const items = (() => {
     const latest = new Map<string, PlannedWorkoutOccurrence>();
     for (const page of query.data?.pages ?? []) for (const row of page.items) {
       if (row.studentId !== studentId) continue;
@@ -52,9 +55,9 @@ export function StudentWorkoutScheduleScreen() {
       if (!known || known.occurrenceVersion < row.occurrenceVersion) latest.set(row.occurrenceId,row);
     }
     return Array.from(latest.values()).sort((a,b) =>
-      Number(b.status === 'SCHEDULED') - Number(a.status === 'SCHEDULED') ||
-      Date.parse(a.plannedStartAt) - Date.parse(b.plannedStartAt));
-  }, [query.data, studentId]);
+      group(a) - group(b) ||
+      (group(a) ? -1 : 1) * (Date.parse(a.plannedStartAt) - Date.parse(b.plannedStartAt)));
+  })();
   const [confirmSkip, setConfirmSkip] = useState<PlannedWorkoutOccurrence | null>(null);
   const [failedCommand, setFailedCommand] = useState<Command | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -148,7 +151,11 @@ export function StudentWorkoutScheduleScreen() {
     {query.isError ? <AppCard state="error" testID="schedule-error" title="Không thể tải lịch tập" message={scheduleErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {!query.isPending && !query.isError && items.length === 0 ? <AppCard state="empty" testID="schedule-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem khoảng thời gian khác hoặc quay lại kế hoạch tập luyện." /> : null}
     {actionError ? <AppCard state="error" testID="schedule-action-error" title="Chưa thể cập nhật buổi tập" message={actionError} onRetry={failedCommand ? () => send(failedCommand) : undefined} /> : null}
-    {items.map((item) => <AppCard key={item.occurrenceId} testID={`schedule-occurrence-${item.occurrenceId}`}>
+    {items.map((item,index) => <React.Fragment key={item.occurrenceId}>
+      {(!index || group(items[index-1]) !== group(item)) ? <Text accessibilityRole="header" style={{color:theme.textSecondary,fontSize:16,fontWeight:'600'}}>
+        {['Lịch sắp tới và đang diễn ra','Đã qua giờ','Lịch sử'][group(item)]}
+      </Text> : null}
+      <AppCard testID={`schedule-occurrence-${item.occurrenceId}`}>
       <SessionOverview item={item} onOpen={() => router.push(('/workouts/schedule/' + item.occurrenceId) as never)} />
       <View style={styles.row}>
         {item.availableActions.includes('START') ? <AppButton icon="play" testID={`schedule-start-${item.occurrenceId}`} label="Bắt đầu tập" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'START')} /> : null}
@@ -161,7 +168,7 @@ export function StudentWorkoutScheduleScreen() {
           <AppButton icon="check" testID="schedule-confirm-skip" label="Xác nhận bỏ qua" variant="danger" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'SKIP')} />
         </View>
       </View> : null}
-    </AppCard>)}
+    </AppCard></React.Fragment>)}
     {query.hasNextPage ? <AppButton testID="schedule-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
   </ScrollView>;
 }

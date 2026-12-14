@@ -150,6 +150,8 @@ describe('Student change proposal screens', () => {
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());
     await renderer.act(async () => { tree.root.findByProps({ testID: 'student-change-confirm-decision' }).props.onPress(); await Promise.resolve(); });
     expect(tree.root.findByProps({ testID: 'student-change-review' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ testID: 'student-change-decision-error' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Occurrence,');
     expect(tree.root.findAllByProps({ testID: 'student-change-confirm-decision' })).toHaveLength(0);
     expect(refetch).toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['planned-workouts', 'student', 'student-1'] });

@@ -85,6 +85,8 @@ public class WorkoutScheduleChangeService implements WorkoutScheduleChangeUseCas
             ZoneId zone = zone(destination.timezone());
             Instant start = instant(destination.localStart(), destination.startUtcOffset(), zone);
             Instant end = instant(destination.localEnd(), destination.endUtcOffset(), zone);
+            if (start.equals(old.plannedStartAt()) && end.equals(old.plannedEndAt()))
+                throw fail("WORKOUT_SCHEDULE_NO_CHANGE", 400);
             if (!end.isAfter(start)) throw fail("WORKOUT_SCHEDULE_CHANGE_VALIDATION_FAILED", 400);
             if (!start.isAfter(at) || start.isAfter(at.plus(90, ChronoUnit.DAYS)))
                 throw fail("WORKOUT_SCHEDULE_WINDOW_INVALID", 400);
@@ -138,12 +140,14 @@ public class WorkoutScheduleChangeService implements WorkoutScheduleChangeUseCas
         ZoneId zone = zone(dest.timezone());
         Instant start = instant(dest.localStart(), dest.startUtcOffset(), zone);
         Instant end = instant(dest.localEnd(), dest.endUtcOffset(), zone);
+        if (start.equals(old.plannedStartAt()) && end.equals(old.plannedEndAt()))
+            throw fail("WORKOUT_SCHEDULE_NO_CHANGE", 400);
         if (!end.isAfter(start)) throw fail("WORKOUT_SCHEDULE_CHANGE_VALIDATION_FAILED", 400);
         if (!start.isAfter(at) || start.isAfter(at.plus(90, ChronoUnit.DAYS)))
             throw fail("WORKOUT_SCHEDULE_WINDOW_INVALID", 400);
         if (changes.hasOtherScheduledUnknownEnd(student, old.id()))
             throw fail("WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN", 409);
-        if (changes.hasSourceInstant(student, old.sessionId(), start))
+        if (!start.equals(old.plannedStartAt()) && changes.hasSourceInstant(student, old.sessionId(), start))
             throw fail("WORKOUT_SCHEDULE_DUPLICATE", 409);
         if (changes.hasOtherScheduledOverlap(student, old.id(), start, end))
             throw fail("WORKOUT_SCHEDULE_OVERLAP", 409);

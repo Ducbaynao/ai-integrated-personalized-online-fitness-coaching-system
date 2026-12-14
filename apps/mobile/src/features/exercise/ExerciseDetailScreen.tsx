@@ -63,7 +63,7 @@ function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => v
       <Pressable
         testID="exercise-detail-back"
         accessibilityRole="button"
-        accessibilityLabel="Quay lại thư viện bài tập"
+        accessibilityLabel="Quay lại"
         accessibilityHint="Trở về màn hình trước"
         onPress={onBack}
         style={styles.backButton}>

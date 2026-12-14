@@ -104,3 +104,7 @@ Dùng GymStarLogo từ assets/brand/gymstar-mark.png cho xác thực và trang c
 - Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
 - Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
 - Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+## GymStar v5.14
+
+Một lỗi chỉ hiện tại một vị trí. Điều kiện trong View phải là boolean để tránh chuỗi rỗng trên Web. Đặt lỗi chọn ảnh cạnh footer cố định, kiểm tra ở 360×400. Một mốc đo chỉ hiện giá trị hiện tại, hai mốc so sánh được có delta 0 vẫn phải hiển thị 0.

@@ -29,7 +29,7 @@ export function TrainerProposalHistory({trainer,student,relationshipId,zone}: {
       style={{padding:14, flexDirection:'row',gap:8,alignItems:'center',borderRadius:16,backgroundColor:theme.surface}}>
       <View style={{flex:1,gap:6}}>
         <Text style={{fontSize:16,fontWeight:'600',color:theme.textPrimary}}>{row.title}</Text>
-        <Text style={{color:theme.primary}}>{row.label} · {moment.tz(row.at,zone).format('DD/MM/YYYY')}</Text>
+        <Text style={{color:theme.primary}}>{row.label} · {moment.tz(row.at,zone).format('DD/MM/YYYY · HH:mm')}</Text>
         <Text style={{color:theme.textSecondary}}>{row.time}</Text>
       </View>
       <AppIcon name="chevron" color={theme.textSecondary} />

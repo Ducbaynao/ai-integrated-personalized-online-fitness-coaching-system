@@ -393,7 +393,7 @@ describe('ExerciseDetailScreen', () => {
     const back = renderScreen().root.findByProps({ testID: 'exercise-detail-back' });
 
     expect(back.props.accessibilityRole).toBe('button');
-    expect(back.props.accessibilityLabel).toBe('Quay lại thư viện bài tập');
+    expect(back.props.accessibilityLabel).toBe('Quay lại');
     expect(back.props.accessibilityHint).toBe('Trở về màn hình trước');
     renderer.act(() => back.props.onPress());
     expect(mockBack).toHaveBeenCalled();

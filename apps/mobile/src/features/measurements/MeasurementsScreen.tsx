@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -184,9 +185,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     let label = status;
 
     if (status === 'VALID') {
-      bg = '#DEF7EC';
-      text = '#03543F';
-      label = 'Hợp lệ';
+      return null;
     } else if (status === 'SUSPECT') {
       bg = '#FEF08A';
       text = '#854D0E';
@@ -204,10 +203,14 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     );
   };
 
-  const renderMeasurementItem = ({ item }: { item: Measurement }) => {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const day = (row: Measurement) => formatInstantVietnam(row.measuredAt)?.replace(/\d{2}:\d{2},?/, '').trim() || 'Chưa rõ ngày';
+  const renderMeasurementItem = ({ item, index }: { item: Measurement; index: number }) => {
     const isSuperseded = item.validationStatus === 'SUPERSEDED';
 
     return (
+      <>
+      {(index > 0 && day(measurements[index-1]) !== day(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
       <View
         testID={`measurement-item-${item.id}`}
         style={[
@@ -251,15 +254,16 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
 
         <View style={styles.metaRow}>
           <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
-            {formatInstantVietnam(item.measuredAt) ?? 'Chưa rõ thời điểm'}
+            {expanded === item.id || index === 0 ? formatInstantVietnam(item.measuredAt) ?? 'Chưa rõ thời điểm' : formatInstantVietnam(item.measuredAt)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
           </Text>
           {item.notes ? (
-            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={1}>
+            <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===item.id}} onPress={() => setExpanded(expanded===item.id ? null : item.id)} style={{flex:1}}>
+            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={expanded===item.id ? undefined : 1}>
               {item.notes}
-            </Text>
+            </Text></Pressable>
           ) : null}
         </View>
-      </View>
+      </View></>
     );
   };
 
@@ -273,7 +277,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
   return (
     <SafeAreaView style={[styles.container, { maxWidth: 600, width: '100%', alignSelf: 'center', backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }} />
+        <Pressable accessibilityLabel="Quay lại" accessibilityRole="button" style={{padding:12}} onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }}><AppIcon name="back" color={themeColors.primary}/></Pressable>
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>{headerTitle}</Text>
         {!effectiveReadOnly && (
           <Pressable
@@ -471,9 +475,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   itemCard: {
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
-    padding: spacing.md,
+    padding: spacing.sm,
     marginBottom: spacing.sm,
   },
   itemHeader: {
@@ -507,7 +511,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   itemValue: {
-    ...typography.h1,
+    ...typography.body, fontSize:18,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   btnCorrect: {

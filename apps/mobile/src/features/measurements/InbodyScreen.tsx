@@ -1,3 +1,4 @@
+import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -46,6 +47,9 @@ export function InbodyScreen() {
         {([['weightKg','Cân nặng','kg'], ['heightCm','Chiều cao','cm'], ['bodyFatPercent','Tỷ lệ mỡ','%'], ['skeletalMuscleKg','Cơ xương','kg']] as const).map(([key,label,unit]) =>
           <View key={key} style={{ flexBasis: '45%', flexGrow: 1 }}>
             <Text style={styles.note}>{label}</Text>
+            {!hasReport && saved.values[key] != null ? <Text style={styles.note}>
+              {formatInstantVietnam(saved.sources.find(source => source.label === label)?.measuredAt)}
+            </Text> : null}
             <Text style={styles.heading}>{String(saved.values[key] ?? '—').replace('.', ',')} <Text style={styles.note}>{unit}</Text></Text>
           </View>)}
       </View>

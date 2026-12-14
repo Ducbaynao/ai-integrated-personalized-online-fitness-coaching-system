@@ -219,7 +219,7 @@ describe('Trainer change proposal screens', () => {
       .mockResolvedValue({ proposal: { ...proposal, changeType: 'RESCHEDULE' }, replayed: false } as never);
     const { tree } = render(<TrainerCreateChangeProposalScreen relationshipId="relationship-1" occurrenceId="occurrence-1" />);
     renderer.act(() => tree.root.findByProps({ testID: 'select-change-reschedule' }).props.onPress());
-    expect(JSON.stringify(tree.root.findByProps({ testID: 'change-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
+    expect(tree.root.findAllByProps({ testID: 'change-timezone-display' })).toHaveLength(0);
     pickDate(tree.root, 'change-local-start-date-trigger', '2026-10-21');
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-start-time' }).props.onChangeText('18:00'));
     expect(tree.root.findByProps({testID:'change-local-end-time'}).props.value).toMatch(/^\d{2}:\d{2}$/);
@@ -228,7 +228,7 @@ describe('Trainer change proposal screens', () => {
       .filter((node) => typeof node.props.onPress === 'function');
     expect(offsets).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ testID: 'review-change-proposal' }).props.onPress());
-    expect(JSON.stringify(tree.toJSON())).toContain('Giờ Việt Nam');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Giờ Việt Nam');
     await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-create-change-proposal' }).props.onPress(); await Promise.resolve(); });
     expect(create).toHaveBeenCalledWith('student-1', {
       occurrenceId: 'occurrence-1', expectedOccurrenceVersion: 7, changeType: 'RESCHEDULE',

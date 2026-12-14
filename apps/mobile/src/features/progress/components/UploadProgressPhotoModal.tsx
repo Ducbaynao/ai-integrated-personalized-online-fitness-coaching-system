@@ -105,7 +105,7 @@ export function UploadProgressPhotoModal({
 
     let weightNum: number | undefined = undefined;
     if (weightAtTime.trim()) {
-      const parsed = Number(weightAtTime.trim());
+      const parsed = Number(weightAtTime.trim().replace(',', '.'));
       if (!Number.isFinite(parsed) || parsed <= 0) {
         setValidationError('Cân nặng không hợp lệ');
         return;
@@ -147,14 +147,41 @@ export function UploadProgressPhotoModal({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!isSubmitting && !busy.current && !isPicking) onClose(); }}>
       <KeyboardSafeOverlay style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: themeColors.surface, borderColor: themeColors.border }]}>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>Thêm ảnh tiến độ</Text>
+          <Pressable accessibilityLabel="Đóng" accessibilityRole="button" disabled={isSubmitting || isPicking} onPress={onClose} style={{padding:12}}>
+            <Text style={{color:themeColors.textSecondary,fontSize:22}}>×</Text>
+          </Pressable>
+          </View>
 
           <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {studentName ? <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16}}>
               <ChatAvatar name={studentName} size={40} />
               <Text style={[styles.label, {flex: 1, color: themeColors.textPrimary}]}>{studentName}{'\n'}Học viên</Text>
             </View> : null}
-            <Text style={[styles.label, { color: themeColors.textSecondary }]}>Góc chụp:</Text>
+            <View style={styles.inputGroup}>
+              <Text style={[styles.label, { color: themeColors.textSecondary }]}>JPEG hoặc PNG · Tối đa 10 MB</Text>
+              <Pressable
+                testID="btn-select-photo"
+                accessibilityRole="button"
+                accessibilityLabel="Chọn ảnh từ thiết bị"
+                disabled={isSubmitting || isPicking || isSending}
+                onPress={handlePickPhoto}
+                style={[styles.input, { borderColor: themeColors.border }]}>
+                <Text style={{ color: themeColors.primary }}>
+                  {isPicking ? 'Đang chọn ảnh...' : photo ? 'Chọn ảnh khác' : 'Chọn ảnh từ thiết bị'}
+                </Text>
+              </Pressable>
+              {photo && (
+                <View>
+                  <Pressable accessibilityRole="button" disabled={isSubmitting || isPicking} onPress={() => {setPhoto(null); setValidationError(null);}}>
+                    <Text style={{color:themeColors.dangerText, padding:12}}>Bỏ ảnh</Text>
+                  </Pressable>
+                  <Image source={{ uri: photo.uri }} style={styles.preview} accessibilityLabel="Ảnh tiến độ đã chọn" />
+                </View>
+              )}
+            </View>
+            <Text style={[styles.label, { color: themeColors.textSecondary }]}>Góc chụp</Text>
             <View style={styles.viewTypeGrid}>
               {viewTypeOptions.map(opt => {
                 const isSelected = viewType === opt.type;
@@ -182,29 +209,9 @@ export function UploadProgressPhotoModal({
               })}
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: themeColors.textSecondary }]}>Ảnh tiến độ (JPEG/PNG, tối đa 10 MB):</Text>
-              <Pressable
-                testID="btn-select-photo"
-                accessibilityRole="button"
-                accessibilityLabel="Chọn ảnh từ thiết bị"
-                disabled={isSubmitting || isPicking || isSending}
-                onPress={handlePickPhoto}
-                style={[styles.input, { borderColor: themeColors.border }]}>
-                <Text style={{ color: themeColors.primary }}>
-                  {isPicking ? 'Đang chọn ảnh...' : photo ? 'Chọn ảnh khác' : 'Chọn ảnh từ thiết bị'}
-                </Text>
-              </Pressable>
-              {photo && (
-                <View>
-                  <Text style={{ color: themeColors.textSecondary }}>{photo.name}</Text>
-                  <Image source={{ uri: photo.uri }} style={styles.preview} accessibilityLabel="Ảnh tiến độ đã chọn" />
-                </View>
-              )}
-            </View>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: themeColors.textSecondary }]}>Cân nặng tại thời điểm chụp (kg):</Text>
+              <Text style={[styles.label, { color: themeColors.textSecondary }]}>Cân nặng (kg) · Tùy chọn</Text>
               <TextInput
                 testID="input-photo-weight"
                 style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
@@ -236,12 +243,12 @@ export function UploadProgressPhotoModal({
               </Text>
             </View>
 
+          </ScrollView>
             {validationError && (
               <Text testID="upload-error-text" accessibilityRole="alert" style={[styles.errorText, { color: themeColors.dangerText }]}>
                 {validationError}
               </Text>
             )}
-          </ScrollView>
 
           <View style={styles.buttonRow}>
             <Pressable
@@ -262,7 +269,7 @@ export function UploadProgressPhotoModal({
               {isSubmitting || isSending ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={[styles.btnText, { color: '#FFFFFF' }]}>{uploadFailed ? 'Thử tải lại' : 'Tải ảnh lên'}</Text>
+                <Text style={[styles.btnText, { color: '#FFFFFF' }]}>{uploadFailed ? 'Thử tải lại' : 'Lưu ảnh'}</Text>
               )}
             </Pressable>
           </View>
@@ -288,7 +295,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxHeight: '85%',
+    maxHeight: '96%',
     borderRadius: radius.lg,
     borderWidth: 1,
     padding: spacing.lg,

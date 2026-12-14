@@ -22,6 +22,17 @@ describe('UploadProgressPhotoModal', () => {
     return tree;
   }
 
+  it('keeps missing image validation outside the scrollable fields', async () => {
+    const tree = renderModal();
+    await renderer.act(async () => { await tree.root.findByProps({testID:'btn-submit-upload'}).props.onPress(); });
+    const alert = tree.root.findByProps({testID:'upload-error-text'});
+    expect(alert.props.accessibilityRole).toBe('alert');
+    for (let parent = alert.parent; parent; parent = parent.parent) {
+      expect(parent.type).not.toBe('ScrollView');
+    }
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('requires a real selected image instead of submitting a mock URI', async () => {
     const tree = renderModal();
     await renderer.act(async () => { await tree.root.findByProps({ testID: 'btn-submit-upload' }).props.onPress(); });

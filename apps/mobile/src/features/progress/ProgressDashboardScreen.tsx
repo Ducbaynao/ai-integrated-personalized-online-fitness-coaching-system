@@ -50,6 +50,7 @@ interface ProgressDashboardScreenProps {
   studentId?: string;
   relationshipId?: string;
   studentName?: string;
+  photosOnly?: boolean;
   canViewPhotos?: boolean;
   canUploadPhoto?: boolean;
   readOnly?: boolean;
@@ -62,7 +63,7 @@ export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
   return <ProgressDashboardContent key={key} {...props} />;
 }
 
-function ProgressDashboardContent({ studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
+function ProgressDashboardContent({ photosOnly, studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -163,8 +164,8 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
       color = '#1D4ED8';
       bg = '#EFF6FF';
     } else if (trend.tone === 'down') {
-      color = '#047857';
-      bg = '#ECFDF5';
+      color = '#1D4ED8';
+      bg = '#EFF6FF';
     } else if (trend.tone === 'unknown') {
       color = '#6B7280';
       bg = '#F9FAFB';
@@ -198,10 +199,10 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
           onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')}>
           <AppIcon name="back" color={themeColors.primary} />
         </Pressable>
-        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>Tiến độ</Text>
+        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>{photosOnly ? 'Ảnh tiến độ' : 'Tiến độ'}</Text>
       </View>
       {studentName ? <Text style={[typography.body, {paddingHorizontal: 16, color: themeColors.textSecondary}]}>{studentName}</Text> : null}
-      {/* Scope Selector Bar */}
+      {!photosOnly && (
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
           testID="scope-tab-current-goal" accessibilityRole="tab" accessibilityState={{ selected: scope === 'CURRENT_GOAL' }}
@@ -234,7 +235,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
             Toàn bộ thời gian
           </Text>
         </Pressable>
-      </View>
+      </View>)}
 
       {/* Main Content Area */}
       {isLoading ? (
@@ -261,6 +262,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
               tintColor={themeColors.primary}
             />
           }>
+          {!photosOnly && <>
           {/* Goal Info Card (when in CURRENT_GOAL scope) */}
           {scope === 'CURRENT_GOAL' && summary.goal && (
             <AppCard
@@ -328,7 +330,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                           {metricLabel(delta.metricCode)}
                         </Text>
                         <Text style={[styles.baselineLatestText, { color: themeColors.textSecondary }]}>
-                          Ban đầu: {formatValue(delta.baselineValue)} → Hiện tại:{' '}
+                          {delta.deltaValue != null && delta.baselineValue != null ? 'Ban đầu: ' + formatValue(delta.baselineValue) + ' → ' : ''}Hiện tại:{' '}
                           {formatWithUnit(delta.latestValue, delta.unitCode, delta.metricCode)}
                         </Text>
                       </View>
@@ -336,14 +338,14 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                       <View style={styles.deltaRight}>
                         {delta.deltaValue !== null && delta.deltaValue !== undefined ? (
                           <Text style={[styles.deltaValueText, { color: themeColors.textPrimary }]}>
-                            {withUnit((delta.deltaValue > 0 ? '+' : '') + formatValue(delta.deltaValue), delta.unitCode, {
+                            {delta.unitCode === 'PERCENT' || delta.unitCode === '%' ? formatValue(delta.deltaValue) + ' điểm phần trăm' : withUnit((delta.deltaValue > 0 ? '+' : '') + formatValue(delta.deltaValue), delta.unitCode, {
                               metricCode: delta.metricCode,
                             })}
                           </Text>
                         ) : (
                           <Text style={[styles.deltaValueText, { color: themeColors.textSecondary }]}>—</Text>
                         )}
-                        {renderTrendChip(delta.trendDirection)}
+                        {renderTrendChip(delta.deltaValue === 0 ? 'STABLE' : delta.trendDirection)}
                       </View>
                     </View>
                   );
@@ -385,7 +387,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                   <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
                     {summary.workout.volumeAndIntensity?.knownVolumeKg !== null &&
                     summary.workout.volumeAndIntensity?.knownVolumeKg !== undefined
-                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString()} kg`
+                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString('vi-VN')} kg`
                       : '—'}
                   </Text>
                   <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Tổng khối lượng</Text>
@@ -416,6 +418,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
             </Text>
           </AppCard>
 
+          </>}
           {/* Progress Photos Gallery */}
           {canViewPhotos ? <AppCard
             testID="photos-gallery-card"

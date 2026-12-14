@@ -197,3 +197,7 @@ HLV → Học viên → Đề xuất lịch tập → Chờ phản hồi, Đã x
 - Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
 
 HLV mở lịch từ hồ sơ học viên. Đã bỏ đường dẫn danh sách coaching/[relationshipId]/planned-workout-series và lối tắt từ giáo án. Giữ đường dẫn theo ID cho dữ liệu cũ. Từ đề xuất đã chỉnh sửa, mở thẳng phiên bản mới nhất cùng quan hệ.
+
+## GymStar v5.14
+
+Cá nhân → Ảnh tiến độ → Xem tất cả dùng /progress?section=photos. Giữ quyền đọc ảnh và stack hiện tại. /progress vẫn mở toàn bộ dashboard.

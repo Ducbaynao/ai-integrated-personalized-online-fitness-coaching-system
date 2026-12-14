@@ -1,3 +1,4 @@
+import { ApiError } from '@/types/auth';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -27,7 +28,7 @@ export function ExerciseImage({ exerciseId, name, mediaId, available = true, com
   const session = useSyncExternalStore(subscribeAuthSession, sessionKey, sessionKey);
   const [attempt, retry] = useState(0);
   const [foreground, setForeground] = useState(AppState.currentState !== 'background');
-  const [result, setResult] = useState<{ key: string; uri?: string; error?: boolean }>({ key: '' });
+  const [result, setResult] = useState<{ key: string; uri?: string; missing?: boolean; error?: boolean }>({ key: '' });
   const key = `${exerciseId}:${mediaId ?? 'thumbnail'}:${session}:${attempt}:${foreground}`;
   const current = result.key === key ? result : undefined;
   useEffect(() => {
@@ -44,20 +45,22 @@ export function ExerciseImage({ exerciseId, name, mediaId, available = true, com
       if (!live()) { releaseExerciseImage(uri); return; }
       local = uri;
       setResult({ key, uri });
-    }).catch(() => { if (live()) setResult({ key, error: true }); });
+    }).catch(error => {
+      if (live()) setResult(error instanceof ApiError && error.status === 404 ? {key, missing:true} : {key, error:true});
+    });
     return () => { mounted = false; abort.abort(); if (local) releaseExerciseImage(local); };
   }, [available, foreground, exerciseId, mediaId, session, attempt, key]);
 
   return (
     <View testID={`exercise-image-${mediaId ?? exerciseId}`} style={[
-      styles.frame, compact ? styles.compact : tile ? styles.tile : !available || current?.error ? styles.missing : styles.large,
+      styles.frame, compact ? styles.compact : tile ? styles.tile : !available || current?.missing || current?.error ? styles.missing : styles.large,
       { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
     ]}>
       {available && foreground && current?.uri && !current.error ? (
         <Image source={{ uri: current.uri }} style={[StyleSheet.absoluteFill, tile && styles.tileInset]} contentFit="contain"
           cachePolicy="none" recyclingKey={key} accessible accessibilityLabel={`Ảnh minh họa ${name}`}
           onError={() => setResult({ key, error: true })} />
-      ) : !available ? (
+      ) : !available || current?.missing ? (
         <Text style={[styles.copy, { color: colors.textSecondary }]}>Chưa có ảnh minh họa</Text>
       ) : current?.error ? (
         compact ? <Text style={[styles.copy, { color: colors.textSecondary }]}>Không tải được ảnh</Text> :

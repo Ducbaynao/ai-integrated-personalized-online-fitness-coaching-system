@@ -326,6 +326,17 @@ describe('ProgressDashboardScreen', () => {
       expect(tree.root.findByProps({ testID: 'delta-row-WEIGHT' })).toBeDefined();
     });
 
+    it('shows one observation once even when the server echoes it as baseline', async () => {
+      const tree = await renderWith({...sampleSummaryCurrentGoal, measurement: {
+        availability:'AVAILABLE', metricDeltas:[{metricCode:'HEIGHT', baselineValue:175,latestValue:175,
+          unitCode:'CM', deltaValue:null, trendDirection:'INSUFFICIENT_DATA'}],
+      }});
+      const row = textIn(tree.root.findByProps({testID:'delta-row-HEIGHT'}));
+      expect(row.match(/175/g)).toHaveLength(1);
+      expect(row).not.toContain('Ban đầu');
+      expect(row).toContain('Chưa đủ dữ liệu');
+    });
+
     it('does not show an unknown or missing trend as stable', async () => {
       const tree = await renderWith({
         ...sampleSummaryCurrentGoal,

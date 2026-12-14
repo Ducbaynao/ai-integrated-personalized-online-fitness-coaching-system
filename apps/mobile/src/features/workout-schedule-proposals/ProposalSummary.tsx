@@ -30,18 +30,18 @@ export function ProposalSummary({proposal, name, coach, status}: {
     <Text style={{color:theme.primary, alignSelf:'flex-start', padding: 6, borderRadius: 8, backgroundColor:theme.brandSoft}}>{status}</Text>
     {change ? <>
       <Text style={[styles.label, {color:theme.textPrimary}]}>{change.sourceSessionName === change.sourcePlanName ? 'Buổi tập' : change.sourceSessionName || 'Buổi tập theo lịch'}</Text>
-      <Text style={body}>Lịch ban đầu · {scheduleSummary(change.oldPlannedStartAt, change.oldPlannedEndAt, zone)}</Text>
+      <Text style={body}>Lịch hiện tại · {scheduleSummary(change.oldPlannedStartAt, change.oldPlannedEndAt, zone)}</Text>
       {change.changeType === 'RESCHEDULE' && (dest ? <>
-        <Text style={{color:theme.textPrimary}}>Lịch đề xuất · {sessionTime(dest.localStart.slice(0,16)+dest.startUtcOffset, dest.localEnd.slice(0,16)+dest.endUtcOffset)}</Text>
+        <Text style={{color:theme.textPrimary}}>Lịch mới · {sessionTime(dest.localStart.slice(0,16)+dest.startUtcOffset, dest.localEnd.slice(0,16)+dest.endUtcOffset)}</Text>
         {dest.timezone !== zone && <Text style={body}>{formatTimezoneDisplay(dest.timezone)}</Text>}
       </> : <Text style={body}>Thiếu thời gian đề xuất. Hãy tải lại trước khi quyết định.</Text>)}
-      {change.reason && <Text style={body}>{change.reason}</Text>}
-      {change.appointmentId && <Text style={body}>{change.changeType === 'CANCEL' ? 'Hủy buổi tập không hủy lịch hẹn giám sát.' : 'Chỉ có thể đổi giờ trong khoảng HLV đã xác nhận.'}</Text>}
+      {!!change.reason && <Text style={body}>Lý do · {change.reason}</Text>}
+      {!!change.appointmentId && <Text style={body}>{change.changeType === 'CANCEL' ? 'Hủy buổi tập không hủy lịch hẹn giám sát.' : 'Chỉ có thể đổi giờ trong khoảng HLV đã xác nhận.'}</Text>}
     </> : 'items' in proposal && <>
       <Text style={body}>{proposal.items.length} buổi</Text>
-      {proposal.decisionNote && <Text style={body}>{proposal.decisionNote}</Text>}
+      {!!proposal.decisionNote && <Text style={body}>{proposal.decisionNote}</Text>}
     </>}
-    {stamp && <Text style={body}>Đã xử lý · {moment.tz(stamp, zone || "UTC").format('DD/MM/YYYY · HH:mm')}</Text>}
+    {!!stamp && <Text style={body}>Đã xử lý · {moment.tz(stamp, zone || "UTC").format('DD/MM/YYYY · HH:mm')}</Text>}
   </WorkoutCard>;
 }
 

@@ -211,7 +211,7 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
               editDestination({localEnd:end.format('YYYY-MM-DDTHH:mm'),endUtcOffset:end.format('Z')});
             }} />
           </View>
-          <Text testID="change-timezone-display" style={{color:theme.textSecondary}}>{formatTimezoneDisplay(destination.timezone)}</Text>
+          {destination.timezone !== 'Asia/Ho_Chi_Minh' ? <Text testID="change-timezone-display" style={{color:theme.textSecondary}}>{formatTimezoneDisplay(destination.timezone)}</Text> : null}
           {(['Start', 'End'] as const).map((part) => {
             const local = part === 'Start' ? destination.localStart : destination.localEnd;
             const offset = part === 'Start' ? destination.startUtcOffset : destination.endUtcOffset;
@@ -237,7 +237,7 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
         {preview && changeType && canSelect ? <WorkoutCard testID="change-proposal-preview">
           <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name || item.planSummary?.planName || 'Buổi tập'}</Text>
           <Text style={{color:theme.textSecondary}}>{changeTypeLabels[changeType]} · {scheduleSummary(item.plannedStartAt,item.plannedEndAt,item.timezone)}</Text>
-          {changeType === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textPrimary }]}>Giờ đề xuất: {moment.utc(destination.localStart).format('DD/MM/YYYY · HH:mm')} – {moment.utc(destination.localEnd).format(destination.localEnd.slice(0,10) === destination.localStart.slice(0,10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · {moment.parseZone(destination.localEnd + destination.endUtcOffset).diff(moment.parseZone(destination.localStart + destination.startUtcOffset), 'minutes')} phút · {formatTimezoneDisplay(destination.timezone)}</Text> : null}
+          {changeType === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textPrimary }]}>Giờ đề xuất: {moment.utc(destination.localStart).format('DD/MM/YYYY · HH:mm')} – {moment.utc(destination.localEnd).format(destination.localEnd.slice(0,10) === destination.localStart.slice(0,10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · {moment.parseZone(destination.localEnd + destination.endUtcOffset).diff(moment.parseZone(destination.localStart + destination.startUtcOffset), 'minutes')} phút{destination.timezone !== 'Asia/Ho_Chi_Minh' ? ' · ' + formatTimezoneDisplay(destination.timezone) : ''}</Text> : null}
           {reason.trim() ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {reason.trim()}</Text> : null}
           <WorkoutButton secondary label="Chỉnh sửa" disabled={mutation.isPending || !!pending} onPress={resetReview} />
           <WorkoutButton testID="confirm-create-change-proposal"  label="Gửi đề xuất cho Học viên" busy={mutation.isPending} disabled={mutation.isPending || needsReview || !!stale} onPress={send} />

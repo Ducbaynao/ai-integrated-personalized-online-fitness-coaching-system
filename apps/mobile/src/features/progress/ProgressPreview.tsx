@@ -63,7 +63,7 @@ export function ProgressPreview({ actor }: { actor: string }) {
     return () => { live = false; active.current = false; setIds(undefined); show(false); };
   }, [actor, version]));
   return <View style={{padding:16,gap:12,backgroundColor:'white',borderRadius:18}}>
-    <Pressable accessibilityRole="button" onPress={() => router.push('/progress' as never)} style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',minHeight:44}}>
+    <Pressable accessibilityRole="button" onPress={() => router.push('/progress?section=photos' as never)} style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',minHeight:44}}>
       <Text style={{fontWeight:'700',fontSize:17}}>Ảnh tiến độ</Text><Text>Xem tất cả ›</Text>
     </Pressable>
     <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:10}}>

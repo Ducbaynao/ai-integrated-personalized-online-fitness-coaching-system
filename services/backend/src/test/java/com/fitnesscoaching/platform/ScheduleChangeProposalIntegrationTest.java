@@ -443,6 +443,29 @@ class ScheduleChangeProposalIntegrationTest {
         assertThatThrownBy(action::run).isInstanceOf(WorkoutScheduleFailure.class)
                 .extracting("code").isEqualTo(code);
     }
+    @Test void durationOnlyChain() {
+        Fixture f = fixture();
+        UUID source = occurrence(f);
+        UUID first = source;
+        assertCode("WORKOUT_SCHEDULE_NO_CHANGE", () -> proposals.create(new Create(f.trainer(), f.student(),
+                first, 0, "RESCHEDULE", destination(start()), null, "same-" + first)));
+        for (int minutes : new int[]{30,45,60}) {
+            var slot = new Destination(start(), start().plusMinutes(minutes), "Etc/UTC", "+00:00", "+00:00");
+            var p = proposals.create(new Create(f.trainer(), f.student(), source, 0, "RESCHEDULE",
+                    slot, null, "propose-" + source)).proposal();
+            var result = acceptHttp(f.student(), p.proposalId(), "accept-" + source);
+            assertThat(result.status()).as(result.body()).isEqualTo(200);
+            assertThat(acceptHttp(f.student(), p.proposalId(), "accept-" + source).status()).isEqualTo(200);
+            assertThat(jdbc.queryForObject("SELECT status::text FROM fitness.planned_workouts WHERE id=?",
+                    String.class, source)).isEqualTo("RESCHEDULED");
+            source = jdbc.queryForObject("""
+                    SELECT id FROM fitness.planned_workouts WHERE rescheduled_from_id=? AND status='SCHEDULED'
+                    AND planned_start_at=original_planned_start_at
+                    AND planned_end_at-planned_start_at = ? * interval '1 minute'
+                    """, UUID.class, source, minutes);
+        }
+    }
+
     private UUID occurrence(Fixture f) {
         return batches.confirmDirect(new ConfirmBatch(f.student(), f.plan(), f.version(), 1, anchor(),
                 "Etc/UTC", List.of(new Item(UUID.randomUUID(), f.session(), 1, 1, 1,
