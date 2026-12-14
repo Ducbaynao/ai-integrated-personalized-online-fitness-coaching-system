@@ -151,3 +151,9 @@ Nguồn duy nhất là apps/mobile/assets/brand/gymstar-mark.png. GymStarLogo c�
 ## GymStar v5.15
 
 Kho giáo án dùng dấu cộng trên thanh tiêu đề và thẻ mở chi tiết. Hiển thị đầy đủ tên ở chi tiết. Nội dung cuộn độc lập với nút Lưu hoặc Áp dụng. Dùng lịch chung, phân biệt ngày bắt đầu với ngày tập đầu. Tên bài đã chọn được xuống dòng. Hiện số bộ lọc nhất quán và đường đặt lại khi rỗng. Dùng tiếng Việt cho nhãn, giữ nguyên dữ liệu người dùng.
+
+## GymStar v5.16
+
+- Student và Coach chỉ lọc bài tập theo nhóm cơ và thiết bị. Loại điều kiện cũ trước khi đếm, hiển thị và truy vấn. Không hiển thị độ khó hay bộ lọc nâng cao. Thẻ ưu tiên ảnh, tên, nhóm cơ và thiết bị. Hiển thị tổng kết quả chính xác, ẩn tiến trình phân trang kỹ thuật.
+- Xem trước áp dụng phải dùng cùng mốc với dữ liệu ghi. Giữ ngày gốc, yêu cầu chọn lại nếu ngày không hợp lệ. Dịch từng ngày theo độ lệch so với đầu kỳ, gồm ngày nghỉ. Hiện phạm vi thay thế và ngày xung đột trước khi xác nhận.
+- So sánh ngày nguồn, yêu cầu, PostgreSQL, API tháng, Trang chủ, Cá nhân hóa và chi tiết từng ngày. Kiểm riêng lịch qua năm, nháp ngoài phạm vi, tài khoản, vai trò và gửi lại cùng lệnh. Ghi rõ bằng chứng theo từng tầng.

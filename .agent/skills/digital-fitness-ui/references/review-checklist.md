@@ -125,3 +125,9 @@ Một lỗi chỉ hiện tại một vị trí. Điều kiện trong View phải
 - [ ] Số điều kiện khớp giữa các nơi. Khi không có kết quả vẫn sửa và đặt lại được.
 - [ ] Ghi rõ ngày bắt đầu và buổi đầu nếu khác nhau. Ngôn ngữ tiếng Việt tự nhiên, giữ nguyên nội dung người dùng, tránh mã nội bộ.
 - [ ] Kiểm riêng ảnh giao diện và luồng ghi, quyền từng vai trò. Không đưa lại tính năng đã loại bỏ.
+
+## GymStar v5.16
+
+- Student và Coach chỉ lọc bài tập theo nhóm cơ và thiết bị. Loại điều kiện cũ trước khi đếm, hiển thị và truy vấn. Không hiển thị độ khó hay bộ lọc nâng cao. Thẻ ưu tiên ảnh, tên, nhóm cơ và thiết bị. Hiển thị tổng kết quả chính xác, ẩn tiến trình phân trang kỹ thuật.
+- Xem trước áp dụng phải dùng cùng mốc với dữ liệu ghi. Giữ ngày gốc, yêu cầu chọn lại nếu ngày không hợp lệ. Dịch từng ngày theo độ lệch so với đầu kỳ, gồm ngày nghỉ. Hiện phạm vi thay thế và ngày xung đột trước khi xác nhận.
+- So sánh ngày nguồn, yêu cầu, PostgreSQL, API tháng, Trang chủ, Cá nhân hóa và chi tiết từng ngày. Kiểm riêng lịch qua năm, nháp ngoài phạm vi, tài khoản, vai trò và gửi lại cùng lệnh. Ghi rõ bằng chứng theo từng tầng.
