@@ -205,3 +205,8 @@ Cá nhân → Ảnh tiến độ → Xem tất cả dùng /progress?section=phot
 ## GymStar v5.15
 
 Cá nhân hóa → Kho giáo án → thẻ → Chi tiết → Áp dụng → xác nhận. Dấu cộng mở bản nháp mới. Chỉnh sửa mở bản nháp từ chi tiết. Quay lại khi có thay đổi cần xác nhận. Chỉ chủ sở hữu được sửa. Bản chia sẻ giữ nguyên nội dung tại thời điểm gửi.
+
+
+## GymStar v5.17
+
+Cá nhân hóa → Kho giáo án → Áp dụng → ngày có hoạt động đầu tiên. HLV chọn học viên để xem lịch tập, không ghi trực tiếp. Tách ngày khỏi tên học viên trong tiêu đề. Ưu tiên hiển thị tên bài tập khi thiếu ảnh. Với giáo án đã bắt đầu, phân biệt giữ lịch còn lại và dời lịch. Thước cân chỉ xem trước đến khi bấm Lưu số đo.

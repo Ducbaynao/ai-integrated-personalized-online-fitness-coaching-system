@@ -11,7 +11,7 @@ Read `digital-fitness-core` first.
 
 Use `WorkoutPlan -> WorkoutPlanVersion -> Week -> WorkoutSession -> Exercise`. Use canonical Exercise and Exercise Variation references rather than duplicated names.
 
-Decision authority follows Coaching Mode. Trainer owns plan decisions in `HUMAN_COACH`; Student owns them in `SELF_DIRECTED`. Self-directed Students may create manually, use a template, or accept an AI-generated proposal. Backend validation and the authorized human decision are mandatory before activation.
+Students own their personal calendar and self-authored plans in both coaching modes. Trainers retain authority over their own coached plans, with student confirmation for proposed sessions. Self-directed Students may create manually, use a template, or accept an AI-generated proposal. Backend validation and the authorized human decision are mandatory before activation.
 
 ## Plan continuity and versioning
 

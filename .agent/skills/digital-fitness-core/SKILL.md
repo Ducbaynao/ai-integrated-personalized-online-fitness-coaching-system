@@ -71,3 +71,8 @@ Phân biệt trạng thái đề xuất và hiệu lực của buổi. Khi sửa
 - Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
 - Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
 - Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+
+## GymStar v5.17
+
+Học viên có hồ sơ hợp lệ được tự quản lý lịch và giáo án cá nhân trong cả SELF_DIRECTED và HUMAN_COACH. Không cần HLV duyệt. HLV chỉ xem lịch tập theo quyền hiện hành, thay đổi qua đề xuất. Giữ buổi đã xác nhận và lịch sử, kiểm tra trùng giờ khi áp dụng và khi nhận đề xuất. Không đổi quyền AI hoặc mục tiêu chiến lược.
