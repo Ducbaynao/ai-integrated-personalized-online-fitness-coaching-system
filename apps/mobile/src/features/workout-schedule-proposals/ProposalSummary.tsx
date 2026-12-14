@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import { Text, View, Pressable } from 'react-native';
 import moment from 'moment-timezone';
@@ -23,6 +24,10 @@ export function ProposalSummary({proposal, name, coach, status}: {
   const dest = change?.destination;
   const stamp = proposal.decidedAt || proposal.withdrawnAt;
   const zone = 'timezone' in proposal ? proposal.timezone : proposal.oldTimezone;
+  const current = change && scheduleSummary(change.oldPlannedStartAt,change.oldPlannedEndAt,zone);
+  const nextRange = dest && sessionTime(dest.localStart.slice(0,16)+dest.startUtcOffset,dest.localEnd.slice(0,16)+dest.endUtcOffset);
+  const nextTime = dest && zone === dest.timezone && change && moment.tz(change.oldPlannedStartAt,zone).format('YYYY-MM-DD') === dest.localStart.slice(0,10)
+    ? nextRange?.replace(/^.*? · /,'') : nextRange;
   const body = {color: theme.textSecondary};
   return <WorkoutCard>
     <SchedulePerson name={name} coach={coach} />
@@ -30,9 +35,17 @@ export function ProposalSummary({proposal, name, coach, status}: {
     <Text style={{color:theme.primary, alignSelf:'flex-start', padding: 6, borderRadius: 8, backgroundColor:theme.brandSoft}}>{status}</Text>
     {change ? <>
       <Text style={[styles.label, {color:theme.textPrimary}]}>{change.sourceSessionName === change.sourcePlanName ? 'Buổi tập' : change.sourceSessionName || 'Buổi tập theo lịch'}</Text>
-      <Text style={body}>Lịch hiện tại · {scheduleSummary(change.oldPlannedStartAt, change.oldPlannedEndAt, zone)}</Text>
+      <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
+        <AppIcon name="calendar" color={theme.primary} />
+        <Text style={body}>{zone && moment.tz.zone(zone) ? moment.tz(change.oldPlannedStartAt,zone).format('DD/MM/YYYY') : 'Giờ UTC'}</Text>
+      </View>
+      <Text style={body}>Lịch hiện tại</Text>
+      <Text style={{color:theme.textPrimary}}>{current?.replace(/^[0-9/]+ · /,'').replace(' phút','\u00a0phút')}</Text>
       {change.changeType === 'RESCHEDULE' && (dest ? <>
-        <Text style={{color:theme.textPrimary}}>Lịch mới · {sessionTime(dest.localStart.slice(0,16)+dest.startUtcOffset, dest.localEnd.slice(0,16)+dest.endUtcOffset)}</Text>
+        <View style={{backgroundColor:theme.brandSoft,padding:10,borderRadius:12,gap:4}}>
+          <Text style={body}>Lịch mới</Text>
+          <Text style={{color:theme.primary,fontSize:16,fontWeight:'600'}}>{nextTime?.replace(' phút','\u00a0phút')}</Text>
+        </View>
         {dest.timezone !== zone && <Text style={body}>{formatTimezoneDisplay(dest.timezone)}</Text>}
       </> : <Text style={body}>Thiếu thời gian đề xuất. Hãy tải lại trước khi quyết định.</Text>)}
       {!!change.reason && <Text style={body}>Lý do · {change.reason}</Text>}

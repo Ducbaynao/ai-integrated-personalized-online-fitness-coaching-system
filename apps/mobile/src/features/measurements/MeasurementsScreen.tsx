@@ -210,7 +210,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
 
     return (
       <>
-      {(index > 0 && day(measurements[index-1]) !== day(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
+      {(!index || day(measurements[index-1]) !== day(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
       <View
         testID={`measurement-item-${item.id}`}
         style={[
@@ -221,6 +221,8 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
             opacity: isSuperseded ? 0.6 : 1,
           },
         ]}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+        <View style={{flex:1}}>
         <View style={styles.itemHeader}>
           <Text style={[styles.metricTitle, { color: themeColors.textPrimary }]}>
             {metricLabel(item.metricCode, item.metricDisplayName)}
@@ -228,7 +230,19 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           {renderStatusBadge(item.validationStatus)}
         </View>
 
-        <View style={styles.valueRow}>
+        <View style={styles.metaRow}>
+          <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
+            {formatInstantVietnam(item.measuredAt)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
+          </Text>
+          {item.notes ? (
+            <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===item.id}} onPress={() => setExpanded(expanded===item.id ? null : item.id)} style={{flex:1}}>
+            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={expanded===item.id ? undefined : 1}>
+              {item.notes}
+            </Text></Pressable>
+          ) : null}
+        </View>
+        </View>
+        <View style={[styles.valueRow, {maxWidth:'55%',marginVertical:0}]}>
           <Text
             style={[
               styles.itemValue,
@@ -252,16 +266,6 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           )}
         </View>
 
-        <View style={styles.metaRow}>
-          <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
-            {expanded === item.id || index === 0 ? formatInstantVietnam(item.measuredAt) ?? 'Chưa rõ thời điểm' : formatInstantVietnam(item.measuredAt)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
-          </Text>
-          {item.notes ? (
-            <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===item.id}} onPress={() => setExpanded(expanded===item.id ? null : item.id)} style={{flex:1}}>
-            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={expanded===item.id ? undefined : 1}>
-              {item.notes}
-            </Text></Pressable>
-          ) : null}
         </View>
       </View></>
     );
@@ -430,6 +434,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   screenTitle: {
+    flex: 1,
     ...typography.h3,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
@@ -511,7 +516,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   itemValue: {
-    ...typography.body, fontSize:18,
+    ...typography.body, fontSize:16,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   btnCorrect: {

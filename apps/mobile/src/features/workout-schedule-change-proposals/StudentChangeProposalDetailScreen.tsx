@@ -131,8 +131,17 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
       {confirmation && proposal.status === 'PENDING' && !needsReview ? <GymStarSheet title={confirmation === 'REJECT' ? 'Từ chối đề xuất?' : proposal.changeType === 'CANCEL' ? 'Đồng ý hủy buổi tập?' : 'Đồng ý đổi lịch?'}
         onClose={() => {if (!mutation.isPending) {setConfirmation(null); setRetryCommand(null); setError('');}}}>
         <View testID="student-change-confirmation" style={{gap: 12}}>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Buổi hiện tại: {scheduleSummary(proposal.oldPlannedStartAt, proposal.oldPlannedEndAt, proposal.oldTimezone)}</Text>
-        {confirmation === 'ACCEPT' && proposal.changeType === 'RESCHEDULE' && proposal.destination ? <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch đề xuất · {localRange(proposal.destination.localStart, proposal.destination.localEnd)}{proposal.destination.timezone !== proposal.oldTimezone ? ' · ' + formatTimezoneDisplay(proposal.destination.timezone) : ''}</Text> : null}
+        <Text style={[styles.body, {color:theme.textPrimary}]}>{proposal.sourcePlanName || 'Buổi tập'}</Text>
+        <Text style={[styles.body, {color:theme.textPrimary}]}>{scheduleSummary(proposal.oldPlannedStartAt, proposal.oldPlannedEndAt, proposal.oldTimezone).replace(' phút','\u00a0phút')}</Text>
+        {confirmation === 'ACCEPT' && proposal.changeType === 'RESCHEDULE' && proposal.destination ? (
+          <Text style={[styles.body, {color:theme.primary}]}>→ {proposal.destination.timezone === proposal.oldTimezone
+            && proposal.oldLocalStart?.slice(0,10) === proposal.destination.localStart.slice(0,10)
+            ? localRange(proposal.destination.localStart, proposal.destination.localEnd).replace(/^.*? · /,'')
+            : localRange(proposal.destination.localStart, proposal.destination.localEnd)}
+            {proposal.destination.timezone !== proposal.oldTimezone ? ' · ' + formatTimezoneDisplay(proposal.destination.timezone) : ''}
+            {proposal.destination.startUtcOffset !== proposal.destination.endUtcOffset ? ' · UTC' + proposal.destination.startUtcOffset + ' → UTC' + proposal.destination.endUtcOffset : ''}
+          </Text>
+        ) : null}
         {confirmation === 'ACCEPT' && proposal.changeType === 'CANCEL' ? <>
           {proposal.appointmentId ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Lịch hẹn liên kết vẫn được xác nhận.</Text> : null}
           {reasonRequired && <TextInput testID="student-change-decision-reason"  accessibilityLabel="Lý do của học viên khi chấp nhận hủy" placeholder="Nhập lý do nếu buổi đã qua giờ bắt đầu" multiline maxLength={1000}

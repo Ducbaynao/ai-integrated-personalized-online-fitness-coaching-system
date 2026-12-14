@@ -307,7 +307,11 @@ describe('MeasurementsScreen', () => {
     await expectTimeDisplay(async () => {
       let tree!: renderer.ReactTestRenderer;
       await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
-      expect(tree.root.findByProps({ testID: 'measurement-item-m-1' }).findAll((node) => (node.type as unknown) === 'Text').map((node) => node.children.join('')).join(' ')).toContain(expected);
+      const row = tree.root.findByProps({testID:'measurement-item-m-1'});
+      const clock = expected.match(/\d{2}:\d{2}/)?.[0];
+      const date = expected.replace(/\d{2}:\d{2},?/, '').trim();
+      expect(row.findAll(node => node.type as unknown === 'Text').map(node => node.children.join(''))).toContain(clock ?? expected);
+      if (clock) expect(tree.root.findAll(node => node.type as unknown === 'Text').map(node => node.children.join(''))).toContain(date);
       await renderer.act(async () => { tree.root.findByProps({ testID: 'btn-correct-m-1' }).props.onPress(); });
       return tree;
     }, [`Thời điểm đo: ${expected}`]);
