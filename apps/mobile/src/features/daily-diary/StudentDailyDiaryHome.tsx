@@ -1,3 +1,4 @@
+import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import { useProfileReminder } from '@/features/student/useProfileReminder';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -123,7 +124,7 @@ export function StudentDailyDiaryHome() {
       <View style={styles.phone}>
         <View pointerEvents="none" style={styles.gradient} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text testID="home-greeting" accessibilityRole="header" style={styles.brand}>GymStar</Text>
+        <View style={{ marginBottom: 25 }}><GymStarLogo testID="home-greeting" tone="white" /></View>
         {user?.capabilities?.canCoach ? <Pressable accessibilityRole="button" accessibilityLabel="Học viên của tôi"
           onPress={() => router.push('/coaching' as never)} style={styles.arrow}><AppIcon name="coaching" size={24} color={colors.brand[600]} /></Pressable> : null}
         </View>

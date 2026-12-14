@@ -2,7 +2,6 @@ import { LibraryProposal } from '@/features/workout-schedule-proposals/LibraryPr
 import React from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { normalizeCoachingId } from '@/services/coachingApi';
-import { TrainerCreateScheduleProposalScreen } from '@/features/workout-schedule-proposals/TrainerCreateScheduleProposalScreen';
 
 export default function TrainerCreateScheduleProposalRoute() {
   const { date, revise, relationshipId: rawId } = useLocalSearchParams<{ date?: string; revise?: string; relationshipId?: string }>();
@@ -10,6 +9,5 @@ export default function TrainerCreateScheduleProposalRoute() {
   if (!relationshipId) return <Redirect href={'/(app)/coaching' as never} />;
   const revisionId = normalizeCoachingId(revise);
   if (revise !== undefined && !revisionId) return <Redirect href="/coaching" />;
-  if (!revisionId) return <LibraryProposal key={relationshipId} relationshipId={relationshipId} date={typeof date === "string" ? date : undefined} />;
-  return <TrainerCreateScheduleProposalScreen key={JSON.stringify([relationshipId, date, revisionId])} revisionId={revisionId || undefined} selectedDate={typeof date === "string" ? date : undefined} relationshipId={relationshipId} />;
+  return <LibraryProposal key={JSON.stringify([relationshipId, revisionId])} revisionId={revisionId || undefined} relationshipId={relationshipId} date={typeof date === "string" ? date : undefined} />;
 }

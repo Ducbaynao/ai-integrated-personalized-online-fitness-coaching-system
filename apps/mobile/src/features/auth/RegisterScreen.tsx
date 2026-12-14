@@ -1,3 +1,4 @@
+import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -102,6 +103,7 @@ export function RegisterScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
+          <GymStarLogo />
           <Text style={[styles.title, { color: textColor }]}>Tạo tài khoản</Text>
           <Text style={[styles.subtitle, { color: subtextColor }]}>
             Bắt đầu trải nghiệm tập luyện phù hợp với mục tiêu của bạn

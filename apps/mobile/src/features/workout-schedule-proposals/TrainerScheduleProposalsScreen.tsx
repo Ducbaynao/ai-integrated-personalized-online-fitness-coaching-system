@@ -1,3 +1,6 @@
+import { ProposalDate } from '../workout-schedule-proposals/ProposalDate';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { TrainerWorkoutScheduleScreen } from '../workout-schedule/TrainerWorkoutScheduleScreen';
 import { TrainerChangeProposalRows } from '../workout-schedule-change-proposals/TrainerChangeProposalRows';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -10,7 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { getSemanticColors } from '@/design-system/tokens/colors';
-import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
+import { WorkoutButton, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { ApiError } from '@/types/auth';
 import type { WorkoutScheduleProposalStatus } from '@/types/workoutScheduleProposal';
 import { proposalErrorMessage, trainerProposalStatusLabels } from './proposalPresentation';
@@ -38,7 +41,7 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
   const canView = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && permission?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(permission.accessLevel ?? '');
   const canCreate = canView && ['CONTRIBUTE', 'MANAGE'].includes(permission?.accessLevel ?? '');
-  const query = useTrainerWorkoutScheduleProposals(trainerId, studentId, status, canView && !permissionLost);
+  const query = useTrainerWorkoutScheduleProposals(trainerId, studentId, status, status !== 'ACCEPTED' && canView && !permissionLost);
   const items = useMemo(() => query.data?.pages.flatMap((page) => page.items).filter(row =>
     row.studentId === studentId && row.trainerId === trainerId &&
     (status ? row.status === status : ['WITHDRAWN', 'REJECTED'].includes(row.status))) ?? [],
@@ -73,17 +76,23 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
         <Text style={{textAlign: 'center', color: status === filter.status ? theme.primary : theme.textSecondary}}>{filter.label}</Text>
       </Pressable>)}
     </View>
-    <TrainerChangeProposalRows relationshipId={relationshipId} status={status} />
+    {status === 'ACCEPTED' ? <TrainerWorkoutScheduleScreen relationshipId={relationshipId} embedded pickChange /> : <>
+    <TrainerChangeProposalRows relationshipId={relationshipId} status={status}
+      empty={query.isSuccess && !query.hasNextPage && !items.length} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError ? <WorkoutState testID="trainer-proposals-error" title="Không thể tải đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && items.length === 0 ? <WorkoutState testID="trainer-proposals-empty" title="Chưa có đề xuất lịch mới" message={status ? 'Không có đề xuất ở trạng thái này.' : 'Chưa có lịch đã rút hoặc từ chối.'} /> : null}
-    {!query.isError ? items.map((proposal) => <WorkoutCard key={proposal.proposalId} testID={`trainer-proposal-${proposal.proposalId}`}>
+
+    {!query.isError ? items.map((proposal) => <Pressable key={proposal.proposalId} testID={`trainer-proposal-${proposal.proposalId}`} accessibilityRole="button" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals/${proposal.proposalId}` as never)}
+      style={({pressed}) => ({borderRadius: 16, padding: 16, backgroundColor: pressed ? theme.surfaceSubtle : theme.surface, flexDirection: 'row', alignItems: 'center', gap: 8})}>
+      <ProposalDate start={proposal.items[0]?.localStart} />
+      <View style={{flex: 1, gap: 5}}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{trainerProposalStatusLabels[proposal.status]}</Text>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.status === 'PENDING' ? 'Chờ phản hồi' : trainerProposalStatusLabels[proposal.status]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.items.length} buổi</Text>
       {proposal.items[0] ? <Text style={[styles.body, { color: theme.textSecondary }]}>{sessionTime(proposal.items[0].localStart.slice(0,16) + proposal.items[0].startUtcOffset, proposal.items[0].localEnd.slice(0,16) + proposal.items[0].endUtcOffset)}</Text> : null}
-      <WorkoutButton label="Xem chi tiết" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals/${proposal.proposalId}` as never)} />
-    </WorkoutCard>) : null}
+      </View><AppIcon name="chevron" color={theme.textSecondary} />
+    </Pressable>) : null}
     {query.hasNextPage ? <WorkoutButton label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm'} secondary busy={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
+    </>}
   </ScrollView>;
 }

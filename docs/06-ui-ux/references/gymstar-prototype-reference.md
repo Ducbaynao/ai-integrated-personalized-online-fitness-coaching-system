@@ -133,3 +133,7 @@ Từ hồ sơ học viên, giữ tên người nhận ở bước xác nhận. K
 Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
 
 HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
+
+## GymStar v5.12
+
+Nguồn duy nhất là apps/mobile/assets/brand/gymstar-mark.png. GymStarLogo có mark, horizontal, stacked. Trên nền sáng dùng biểu tượng gốc với Gym #25223A và Star #7055DB, chữ đậm 700. Trên nền tím dùng màu trắng. Giới hạn ở xác thực, trang chủ, icon, splash, favicon và nhận diện Admin. Thẻ đề xuất mở bằng cả hàng. Chi tiết dùng mũi tên quay lại và chỉ giải thích múi giờ khi cần.

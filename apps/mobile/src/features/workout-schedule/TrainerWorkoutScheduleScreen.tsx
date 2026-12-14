@@ -44,7 +44,7 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: 
   </AppCard>;
 }
 
-export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = false }: { relationshipId: string; pickChange?: boolean }) {
+export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = false, embedded = false }: { embedded?: boolean; relationshipId: string; pickChange?: boolean }) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
   const client = useQueryClient();
@@ -88,7 +88,8 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
   const verified = verifiedScope === scope && canView && deniedScope !== scope;
   const query = useTrainerWorkoutSchedule(trainerId, studentId, range.from, range.until, verified);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const loaded = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const loaded = Array.from(new Map((query.data?.pages.flatMap(page => page.items) ?? [])
+    .map(item => [item.occurrenceId, item])).values());
   const items = pickChange ? loaded.filter(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) : loaded;
   const total = query.data?.pages[0]?.totalItems ?? 0;
 
@@ -143,7 +144,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       </Pressable>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>{pickChange ? 'Chọn buổi để đổi hoặc hủy' : 'Lịch tập đã xác nhận'}</Text>
     </View>;
-  const state = (body: React.ReactNode) => <ScrollView contentContainerStyle={styles.content}>{header}{body}</ScrollView>;
+  const state = (body: React.ReactNode) => embedded ? <View>{body}</View> : <ScrollView contentContainerStyle={styles.content}>{header}{body}</ScrollView>;
   if (activeCapability !== 'TRAINER') return state(<AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." />);
   if (relationshipQuery.isPending || sharingQuery.isPending || (!verified && deniedScope !== scope && canView))
     return state(<AppCard state="loading" title="Đang kiểm tra quyền xem lịch" message="Vui lòng chờ." />);
@@ -155,9 +156,10 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
 
   const month = moment(range.from).tz(zone);
   const scheduled = new Set(query.isError || refreshing ? [] : items.map(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD')));
-  return <ScrollView testID="trainer-workout-schedule-screen"  style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    {header}
-    <Text style={[styles.body, {color: theme.textSecondary}]}>{relationship?.counterparty.displayName}</Text>
+  const Container = embedded ? View : ScrollView;
+  return <Container testID="trainer-workout-schedule-screen"  style={[embedded ? {gap: 12} : styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={embedded ? undefined : [styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
+    {!embedded && header}
+    {!embedded && <Text style={[styles.body, {color: theme.textSecondary}]}>{relationship?.counterparty.displayName}</Text>}
     <AppCard>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
         <Pressable testID="trainer-calendar-previous" accessibilityRole="button" accessibilityLabel="Tháng trước"
@@ -207,5 +209,5 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       {query.hasNextPage ? <AppButton testID="trainer-calendar-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
     </> : null}
 
-  </ScrollView>;
+  </Container>;
 }

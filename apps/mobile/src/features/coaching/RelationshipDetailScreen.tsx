@@ -127,7 +127,7 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
     {query.data?.resume?.status === 'PENDING' ? <AppCard testID="pending-resume-card" title="Yêu cầu tiếp tục đang chờ" icon="pause"><Text style={[styles.body, { color: theme.textSecondary }]}>{query.data.resume.requestedBy === user?.id ? 'Bạn đã gửi yêu cầu.' : 'Đối phương đang chờ quyết định của bạn.'}</Text></AppCard> : null}
     {mutation.isError ? <AppCard state="error" testID="lifecycle-error" title="Chưa thể cập nhật quan hệ" message={coachingErrorMessage(mutation.error)} /> : null}
     {inPeriod ? <View style={{flexDirection: 'row', gap: 8}}>
-      <View style={{flex: 1}}><NavigationAction tile testID="open-chat-button" title="Nhắn tin" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
+      <View style={{flex: 1}}><NavigationAction primary testID="open-chat-button" title="Nhắn tin" accessibilityLabel="Nhắn tin trong kỳ huấn luyện" icon="chat"
           onPress={() => router.push(`/chat/new?studentId=${relationship.studentId}&origin=student&periodId=${query.data?.currentPeriod?.id}` as never)} /></View>
     </View> : null}
     {canManage || (inPeriod && activeCapability === 'STUDENT' && relationship.studentId === user?.id) ? <>

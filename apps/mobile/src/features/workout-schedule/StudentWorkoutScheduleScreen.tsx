@@ -134,14 +134,6 @@ export function StudentWorkoutScheduleScreen() {
         <AppIcon name="arrow" color={theme.primary} />
       </Pressable>
     </View>
-    <View style={{ flexDirection:'row', gap:spacing.md, flexWrap:'wrap' }}>
-      <Pressable accessibilityRole="button" testID="open-student-change-proposals" style={{paddingVertical:12}} onPress={() => router.push('/workout-change-proposals' as never)}>
-        <Text style={{color:theme.primary}}>Đề xuất đổi, hủy</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" testID="open-student-recurrence" style={{paddingVertical:12}} onPress={() => router.push('/planned-workout-series' as never)}>
-        <Text style={{color:theme.primary}}>Lịch tập định kỳ</Text>
-      </Pressable>
-    </View>
     {query.isPending ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <AppCard state="error" testID="schedule-error" title="Không thể tải lịch tập" message={scheduleErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {!query.isPending && !query.isError && items.length === 0 ? <AppCard state="empty" testID="schedule-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem khoảng thời gian khác hoặc quay lại kế hoạch tập luyện." /> : null}

@@ -1,7 +1,7 @@
+import { ProposalSummary, ProposalSessions } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { sessionTime } from '../shared/sessionTime';
-import { ChatAvatar } from '../chat/ConversationUi';
 import React, { useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -13,10 +13,9 @@ import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalAp
 import { workoutScheduleQueryKeys } from '@/features/workout-schedule/workoutScheduleQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
-import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
 import type { DecideWorkoutScheduleProposalRequest, WorkoutScheduleDecision } from '@/types/workoutScheduleProposal';
-import { formatProposalInstant, proposalErrorMessage, proposalStatusLabels } from './proposalPresentation';
+import { proposalErrorMessage, proposalStatusLabels } from './proposalPresentation';
 import { useWorkoutScheduleProposalDetail, workoutScheduleProposalQueryKeys } from './workoutScheduleProposalQueries';
 
 type Command = { proposalId: string; body: DecideWorkoutScheduleProposalRequest };
@@ -98,23 +97,13 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
   if (!allowed) return <WorkoutState title="Chỉ dành cho Học viên" message="Hãy chuyển sang hồ sơ Học viên để xem đề xuất." />;
 
   return <ScrollView testID="student-schedule-proposal-detail" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
-    <CoachHeading title="Đề xuất lịch tập" back="/personalize" />
+    <CoachHeading title="Chi tiết đề xuất" back="/personalize" />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <WorkoutState testID="proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {permissionLost ? <WorkoutState testID="proposal-permission-lost" title="Không còn quyền xem đề xuất" message="Đề xuất không còn khả dụng. Hãy quay lại danh sách để tải dữ liệu mới." /> : null}
     {proposal && !query.isError && !permissionLost ? <>
-      <WorkoutCard>
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposalStatusLabels[proposal.status]}</Text>
-        <View style={styles.row}>
-          <ChatAvatar canCoach name={proposal.trainerDisplayName?.trim() || 'Chưa có tên huấn luyện viên'} />
-          <Text style={[styles.label, { flex: 1, color: theme.textPrimary }]}>{proposal.trainerDisplayName?.trim() || 'Chưa có tên huấn luyện viên'}</Text>
-        </View>
-        <Text style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName || 'Chưa có tên kế hoạch'}</Text>
-        {proposal.timezone !== user?.timezone ? <Text>{formatTimezoneDisplay(proposal.timezone)}</Text> : null}
-        {proposal.decidedAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Đã quyết định lúc: {formatProposalInstant(proposal.decidedAt, user?.timezone || 'UTC')}</Text> : null}
-        {proposal.decisionNote ? <Text style={[styles.body, { color: theme.textSecondary }]}>Ghi chú quyết định: {proposal.decisionNote}</Text> : null}
-        {proposal.status === 'WITHDRAWN' && proposal.withdrawnAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Đã rút lúc: {formatProposalInstant(proposal.withdrawnAt, user?.timezone || 'UTC')}</Text> : null}
-      </WorkoutCard>
+      <ProposalSummary proposal={proposal} coach={true} name={proposal.trainerDisplayName} status={proposalStatusLabels[proposal.status]} />
+      <ProposalSessions proposal={proposal} />
       {proposal.status === 'PENDING' ? <WorkoutCard>
         <View style={styles.row}>
           <WorkoutButton testID="proposal-accept" label="Chấp nhận đề xuất" disabled={mutation.isPending || query.isFetching || refreshingConflict} onPress={() => openConfirmation('ACCEPT')} />
@@ -124,7 +113,6 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
       {confirmation && proposal.status === 'PENDING' ? <WorkoutCard testID="proposal-confirmation">
         <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>{confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận toàn bộ lịch?' : 'Xác nhận từ chối toàn bộ đề xuất?'}</Text>
         {confirmation === 'ACCEPT' ? <>
-          <Text style={[styles.body, { color: theme.textPrimary }]}>Múi giờ: {formatTimezoneDisplay(proposal.timezone)}</Text>
           {proposal.items.map((item) => <Text key={item.clientItemId} style={[styles.body, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`}: {sessionTime(item.localStart.slice(0, 16) + item.startUtcOffset, item.localEnd.slice(0, 16) + item.endUtcOffset)}{item.coachRequired || item.appointmentId ? ' · HLV giám sát' : ''}</Text>)}
         </> : null}
         <Text style={[styles.body, { color: theme.textSecondary }]}>{confirmation === 'ACCEPT'
@@ -137,12 +125,6 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
         </View>
       </WorkoutCard> : null}
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Các buổi trong đề xuất ({proposal.items.length})</Text>
-      {proposal.items.map((item) => <WorkoutCard key={item.clientItemId} testID={`proposal-item-${item.clientItemId}`}>
-        <Text style={[styles.label, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`}</Text>
-        {item.sourceSessionFocus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sourceSessionFocus}</Text> : null}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{sessionTime(item.localStart.slice(0, 16) + item.startUtcOffset, item.localEnd.slice(0, 16) + item.endUtcOffset)}</Text>
-        {item.coachRequired || item.appointmentId ? <Text style={{color:theme.textSecondary}}>HLV giám sát</Text> : null}
-      </WorkoutCard>)}
       {proposal.status === 'ACCEPTED' ? <WorkoutButton testID="proposal-open-calendar" label="Xem lịch tập đã xác nhận" onPress={() => router.push('/workouts/schedule' as never)} /> : null}
     </> : null}
     {decisionError ? <WorkoutState testID="proposal-decision-error" title="Chưa thể xử lý đề xuất" message={decisionError}

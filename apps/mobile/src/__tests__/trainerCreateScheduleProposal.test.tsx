@@ -20,7 +20,7 @@ jest.mock('@/features/workout-plan/workoutPlanQueries', () => ({
   useWorkoutPlans: jest.fn(() => ({data:{pages:[{items:[]}]}})), useCurrentWorkoutPlan: jest.fn(), useWorkoutPlanVersion: jest.fn(),
   workoutPlanQueryKeys: { student: (id: string) => ['workout-plans', 'student', id] },
 }));
-jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { fromTemplate: jest.fn(), create: jest.fn() } }));
+jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { revise: jest.fn(), fromTemplate: jest.fn(), create: jest.fn() } }));
 jest.mock('@/services/appointmentApi', () => ({ appointmentApi: { appointments: jest.fn() } }));
 
 const plan = { id: 'plan-1', studentId: 'student-1', name: 'Sức mạnh', status: 'ACTIVE', aggregateVersion: 7,
@@ -110,6 +110,34 @@ describe('Trainer proposal create', () => {
   });
 
   beforeEach(() => { jest.clearAllMocks(); setup(); });
+
+  it('edits the locked session in place, previews before sending and replaces the editor', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    clients.push(client);
+    const date = moment.utc().add(2,'weeks').startOf('isoWeek').format('YYYY-MM-DD');
+    const item = { clientItemId: 'row-1', planSessionId: session.id, weekNumber: 1, dayNumber: 1,
+      sequenceNumber: 1, localStart: date + 'T09:15', localEnd: date + 'T10:05',
+      startUtcOffset: '+07:00', endUtcOffset: '+07:00', sourceSessionName: session.name };
+    client.setQueryData(['edit-proposal','trainer-1','student-1','relationship-1','old'], {
+      proposalId: 'old', status: 'PENDING', proposalVersion: 4, planId: plan.id, sourcePlanVersionId: version.id,
+      observedPlanAggregateVersion: 7, trainerId: 'trainer-1', studentId: 'student-1',
+      timezone: 'Asia/Ho_Chi_Minh', items: [item],
+    });
+    (workoutScheduleProposalApi.revise as jest.Mock).mockResolvedValue({proposal: {proposalId: 'updated'}});
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => {tree = renderer.create(<QueryClientProvider client={client}>
+      <LibraryProposal revisionId="old" relationshipId="relationship-1" />
+    </QueryClientProvider>);});
+    expect(JSON.stringify(tree.toJSON())).toContain('10:05');
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.revise).not.toHaveBeenCalled();
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.revise).toHaveBeenCalledWith('student-1', 'old', 4,
+      expect.objectContaining({weekAnchorDate: date, expectedPlanAggregateVersion: 7,
+        items: [expect.objectContaining({clientItemId: 'row-1', localEnd: item.localEnd})]}));
+    expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/updated');
+    renderer.act(() => tree.unmount());
+  });
 
   it('uses the trainer library without requiring an active plan and sends only one request', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

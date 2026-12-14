@@ -118,7 +118,7 @@ describe('Trainer change proposal screens', () => {
 
   it('shows supervision constraints without a separate booking link', () => {
     (useTrainerWorkoutScheduleChangeProposalDetail as jest.Mock).mockReturnValue({
-      data: { ...proposal, appointmentId: 'appointment-1', observedAppointmentVersion: 3 },
+      data: { ...proposal, changeType: 'RESCHEDULE', appointmentId: 'appointment-1', observedAppointmentVersion: 3 },
       isPending: false, isError: false, isFetching: false, refetch: jest.fn(),
     });
     const { tree } = render(<TrainerChangeProposalDetailScreen relationshipId="relationship-1" proposalId="proposal-1" />);

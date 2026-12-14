@@ -65,7 +65,7 @@ describe('Trainer schedule proposals', () => {
     expect(tree.root.findAllByProps({ testID: 'open-create-proposal' })).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chờ phản hồi' }).props.onPress());
     expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', 'PENDING', true);
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'trainer-proposal-proposal-1' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/proposal-1');
     renderer.act(() => tree.unmount());
   });

@@ -87,9 +87,7 @@ export default function AppLayout() {
       <Stack.Screen name="workouts/schedule/[occurrenceId]" />
       <Stack.Screen name="workout-schedule-proposals/index" />
       <Stack.Screen name="workout-schedule-proposals/[proposalId]" />
-      <Stack.Screen name="planned-workout-series/index" />
       <Stack.Screen name="planned-workout-series/[seriesId]" />
-      <Stack.Screen name="workout-change-proposals/index" />
       <Stack.Screen name="workout-change-proposals/[proposalId]" />
       <Stack.Screen name="workouts/history" />
       <Stack.Screen name="workouts/[executionId]" />

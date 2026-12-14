@@ -11,6 +11,6 @@ export default function WorkoutChangeProposalDetailRoute() {
   if (isLoading) return null;
   if (!canAccessWorkoutPlans(user)) return <Redirect href="/(app)/(tabs)" />;
   const normalized = normalizeCoachingId(proposalId);
-  if (!normalized) return <Redirect href="/(app)/workout-change-proposals" />;
+  if (!normalized) return <Redirect href="/" />;
   return <StudentChangeProposalDetailScreen key={`${user?.id}:${normalized}`} proposalId={normalized} />;
 }

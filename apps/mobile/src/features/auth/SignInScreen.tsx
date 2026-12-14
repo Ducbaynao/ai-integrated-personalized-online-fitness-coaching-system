@@ -1,6 +1,8 @@
+import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import {
+  useWindowDimensions,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +24,7 @@ import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 export function SignInScreen() {
+  const compact = useWindowDimensions().height < 700;
   const router = useRouter();
   const { login, sessionNotice } = useAuth();
   const isDark = useColorScheme() === 'dark';
@@ -91,15 +94,14 @@ export function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, compact && {paddingVertical: 8}]}
         keyboardShouldPersistTaps="handled">
-        <View style={{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:6,marginBottom:24}}>
-          <AppIcon name="workout" size={28} color={themeColors.primary} />
-          <Text style={{fontSize:34,fontWeight:'800',letterSpacing:-1,color:textColor}}>GymStar</Text>
+        <View style={{ alignItems: 'center', marginBottom: compact ? 10 : 24 }}>
+          <GymStarLogo variant={compact ? 'horizontal' : 'stacked'} size={compact ? 32 : 78} />
         </View>
-        <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
+        <View style={[styles.card, { backgroundColor: cardBg, borderColor }, compact && {paddingVertical: 12}]}>
           <Text style={[styles.title, { color: textColor }]}>Chào mừng bạn trở lại</Text>
-          <Text style={[styles.subtitle, { color: subtextColor }]}>
+          <Text style={[styles.subtitle, { color: subtextColor }, compact && {marginBottom: 10}]}>
             Tiếp tục hành trình tập luyện
           </Text>
 
