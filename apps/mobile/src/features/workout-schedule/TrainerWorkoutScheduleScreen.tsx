@@ -33,7 +33,8 @@ function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: 
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'}</Text>
     <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
     <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName}</Text>
+    {item.planSummary?.planName && item.planSummary.planName.trim() !== item.sessionSummary?.name?.trim() &&
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary.planName}</Text>}
     {item.sessionSummary?.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sessionSummary.focus}</Text> : null}
     {item.status === 'SCHEDULED' ? <View style={styles.row}>
 
@@ -88,7 +89,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
   const verified = verifiedScope === scope && canView && deniedScope !== scope;
   const query = useTrainerWorkoutSchedule(trainerId, studentId, range.from, range.until, verified);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const loaded = Array.from(new Map((query.data?.pages.flatMap(page => page.items) ?? [])
+  const loaded = Array.from(new Map((query.data?.pages.flatMap(page => page.items).filter(item => item.studentId === studentId) ?? [])
     .map(item => [item.occurrenceId, item])).values());
   const items = pickChange ? loaded.filter(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) : loaded;
   const total = query.data?.pages[0]?.totalItems ?? 0;

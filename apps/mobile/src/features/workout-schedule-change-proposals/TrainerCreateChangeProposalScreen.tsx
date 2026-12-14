@@ -1,3 +1,6 @@
+import { SchedulePerson } from '../workout-recurrence/SchedulePerson';
+import { ScheduleTime, DurationChips } from '../workout-schedule-proposals/ScheduleTime';
+import { DateInputField } from '@/components/ui/DateInputField';
 import { scheduleSummary } from '../workout-schedule/scheduleSummary';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
@@ -11,7 +14,6 @@ import { createCommandKey } from '@/services/coachingApi';
 import { workoutScheduleChangeProposalApi } from '@/services/workoutScheduleChangeProposalApi';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
 import { getSemanticColors } from '@/design-system/tokens/colors';
-import { LocalDateTimeInputField } from '@/components/ui/LocalDateTimeInputField';
 import { spacing } from '@/design-system/tokens/spacing';
 import { formatTimezoneDisplay, resolveExistingRecordTimezone } from '@/features/shared/timezoneUtils';
 import { ApiError } from '@/types/auth';
@@ -99,6 +101,7 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
     const issue = validate();
     setError(issue ?? '');
     setPreview(!issue);
+    if (!issue) form.current?.scrollTo?.({y:0, animated:false});
     setPending(null);
     if (issue) inputs.current[invalidPart(issue)]?.measureInWindow((_x, y) =>
       form.current?.scrollTo({ y: Math.max(0, scrollY.current + y - 60), animated: true }));
@@ -138,7 +141,7 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
     submitting.current = true; setPending(command); setError(''); mutation.mutate(command);
   };
 
-  const heading = <CoachHeading title="Đổi hoặc hủy buổi tập" name={authority.relationship?.counterparty.displayName} back={'/coaching/' + relationshipId + '/workout-schedule'} />;
+  const heading = <CoachHeading title={preview ? 'Xem trước' : changeType === 'CANCEL' ? 'Hủy buổi tập' : 'Đổi lịch tập'} back={'/coaching/' + relationshipId + '/workout-schedule'} />;
   const state = (content: React.ReactNode) => <ScrollView contentContainerStyle={[styles.content, coachFrame]}>{heading}{content}</ScrollView>;
   if (authority.activeCapability !== 'TRAINER') return state(<WorkoutState title="Chỉ dành cho huấn luyện viên" message="Hãy chuyển sang hồ sơ huấn luyện viên." />);
   if (authority.relationshipQuery.isPending || authority.sharingQuery.isPending || authority.verifying)
@@ -151,10 +154,11 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
     {query.isPending ? <WorkoutState busy title="Đang tải buổi tập" message="Vui lòng chờ." /> : null}
     {query.isError && !denied ? <WorkoutState testID="create-change-error" title="Không thể tải buổi tập" message={changeProposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {item && !query.isError ? <>
+      <SchedulePerson coach={false} name={authority.relationship?.counterparty?.displayName} />
+      {!preview && <>
       <WorkoutCard>
         <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'}</Text>
         <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>Kế hoạch: {item.planSummary?.planName?.trim() || 'Chưa có tên kế hoạch'}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch hiện tại · {scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch chỉ thay đổi khi học viên đồng ý.</Text>
       </WorkoutCard>
@@ -180,32 +184,40 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
             : 'Buổi tập thiếu thông tin để đổi lịch.'}
         </Text> : null}
         {changeType === 'RESCHEDULE' && rescheduleSourceReady ? <WorkoutCard testID="create-change-reschedule-form">
-          <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Giờ thay thế</Text>
-          {item.linkedAppointmentId ? <Text style={[styles.body, { color: theme.textSecondary }]}>Buổi mới cần nằm trong lịch hẹn đã xác nhận.</Text> : null}
-          {stale ? <Text accessibilityRole="alert">Lịch đã thay đổi. Chọn lại thao tác để xem giờ mới.</Text> : null}
-          <View style={styles.row}>{[30,45,60].map(value => <WorkoutButton key={value} secondary label={value + ' phút'} onPress={() => {
-            const start = validProposalOffsets(destination.timezone, destination.localStart).find(c => c.offset === destination.startUtcOffset);
-            minutes.current = value;
-            if (start) editDestination(endAfter(start.instant, destination.timezone, value));
-          }} />)}</View>
-          <Text testID="change-timezone-display"  style={[styles.label, { color: theme.textPrimary }]}>Khung giờ áp dụng: {formatTimezoneDisplay(destination.timezone)}</Text>
+          <Text style={[styles.h2,{color:theme.textPrimary}]}>Lịch mới</Text>
+          {item.linkedAppointmentId && <Text>Chọn giờ trong khoảng HLV đã xác nhận.</Text>}
+          {stale && <Text accessibilityRole="alert">Lịch đã thay đổi. Chọn lại thao tác.</Text>}
+          <DateInputField label="Ngày tập" testID="change-local-start-date" value={destination.localStart.slice(0,10)}
+            onChange={date => editDestination({localStart:date + destination.localStart.slice(10),startUtcOffset:''})} />
+          {destination.localEnd.slice(0,10) !== destination.localStart.slice(0,10) &&
+            <DateInputField label="Ngày kết thúc" testID="change-local-end-date" value={destination.localEnd.slice(0,10)}
+              onChange={date => editDestination({localEnd:date + destination.localEnd.slice(10),endUtcOffset:''})} />}
+          <View style={{flexDirection:'row',gap:12}}>
+            <ScheduleTime testID="change-local-start-time" label="Bắt đầu" value={destination.localStart.slice(11,16)}
+              onChangeText={time => editDestination({localStart:destination.localStart.slice(0,11)+time,startUtcOffset:''})} />
+            <ScheduleTime testID="change-local-end-time" label="Kết thúc" value={destination.localEnd.slice(11,16)}
+              onChangeText={time => {
+                const day = moment.utc(destination.localStart.slice(0,10)).add(time < destination.localStart.slice(11,16) ? 1 : 0,'day');
+                editDestination({localEnd:day.format('YYYY-MM-DD')+'T'+time,endUtcOffset:''});
+              }} />
+          </View>
+          <View style={{flexDirection:'row'}}>
+            <DurationChips minutes={moment.parseZone(destination.localEnd + destination.endUtcOffset)
+              .diff(moment.parseZone(destination.localStart + destination.startUtcOffset),'minutes')} onSelect={value => {
+              const start = validProposalOffsets(destination.timezone,destination.localStart).find(c => c.offset === destination.startUtcOffset);
+              if (!start) {setError('Chọn giờ bắt đầu hợp lệ.');return;}
+              const end = moment.tz(start.instant,destination.timezone).add(value,'minutes');
+              minutes.current = value;
+              editDestination({localEnd:end.format('YYYY-MM-DDTHH:mm'),endUtcOffset:end.format('Z')});
+            }} />
+          </View>
+          <Text testID="change-timezone-display" style={{color:theme.textSecondary}}>{formatTimezoneDisplay(destination.timezone)}</Text>
           {(['Start', 'End'] as const).map((part) => {
             const local = part === 'Start' ? destination.localStart : destination.localEnd;
             const offset = part === 'Start' ? destination.startUtcOffset : destination.endUtcOffset;
             const choices = validProposalOffsets(destination.timezone, local);
             return <View key={part} ref={el => { inputs.current[part] = el; }} style={{ gap: spacing.xs }}>
               {error && !needsReview && invalidPart(error) === part && !pending ? <Text accessibilityRole="alert">{error}</Text> : null}
-              <LocalDateTimeInputField showPicker
-                label={part === 'Start' ? 'Bắt đầu mới' : 'Kết thúc mới'}
-                value={local}
-                onChange={(value) => editDestination(part === 'Start'
-                  ? { localStart: value, startUtcOffset: '' } : { localEnd: value, endUtcOffset: '' })}
-                dateTestID={`change-local-${part.toLowerCase()}-date`}
-                timeTestID={`change-local-${part.toLowerCase()}-time`}
-                dateAccessibilityLabel={`Ngày ${part === 'Start' ? 'bắt đầu' : 'kết thúc'} địa phương`}
-                timeAccessibilityLabel={`Giờ ${part === 'Start' ? 'bắt đầu' : 'kết thúc'} địa phương (HH:mm)`}
-                sessionKey={`${relationshipId}:${occurrenceId}:${changeType ?? ''}`}
-              />
               {!error && local && !choices.length ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Giờ không tồn tại trong múi giờ này hoặc sai định dạng.</Text> : null}
               {choices.length > 1 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Giờ lặp khi đổi giờ mùa hè. Hãy chọn một trong hai mốc giờ.</Text> : null}
               <View style={styles.row}>{choices.length > 1 && choices.map((choice) => <WorkoutButton key={choice.offset} label={`UTC${choice.offset}`} secondary={offset !== choice.offset}
@@ -219,17 +231,19 @@ export function TrainerCreateChangeProposalScreen({ relationshipId, occurrenceId
             onChangeText={(value) => { setReason(value); resetReview(); }} style={[styles.input, { borderColor: theme.border, color: theme.textPrimary }]} />
           <WorkoutButton testID="review-change-proposal" label="Xem trước đề xuất" disabled={mutation.isPending} onPress={review} />
         </WorkoutCard> : null}
-        {preview && changeType ? <WorkoutCard testID="change-proposal-preview">
-          <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận gửi {changeTypeLabels[changeType].toLowerCase()}</Text>
-          <Text style={[styles.body, { color: theme.textPrimary }]}>Buổi hiện tại: {item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'} · {scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
-          {changeType === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textPrimary }]}>Giờ đề xuất: {moment.utc(destination.localStart).format('DD/MM/YYYY · HH:mm')} – {moment.utc(destination.localEnd).format(destination.localEnd.slice(0,10) === destination.localStart.slice(0,10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · {moment.parseZone(destination.localEnd + destination.endUtcOffset).diff(moment.parseZone(destination.localStart + destination.startUtcOffset), 'minutes')} phút · {formatTimezoneDisplay(destination.timezone)}</Text> : null}
-          {item.linkedAppointmentId ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lịch hẹn hiện có là một lifecycle riêng. Đề xuất hủy buổi tập không hủy lịch hẹn; đề xuất đổi lịch không tự dời lịch hẹn.</Text> : null}
-          {reason.trim() ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {reason.trim()}</Text> : null}
-          <WorkoutButton testID="confirm-create-change-proposal" label="Gửi đề xuất cho Học viên" busy={mutation.isPending} disabled={mutation.isPending || needsReview || !!stale} onPress={send} />
-        </WorkoutCard> : null}
       </>}
+      </>}
+        {preview && !canSelect && <WorkoutState title="Buổi tập đã thay đổi" message="Hãy mở lại lịch tập." />}
+        {preview && changeType && canSelect ? <WorkoutCard testID="change-proposal-preview">
+          <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name || item.planSummary?.planName || 'Buổi tập'}</Text>
+          <Text style={{color:theme.textSecondary}}>{changeTypeLabels[changeType]} · {scheduleSummary(item.plannedStartAt,item.plannedEndAt,item.timezone)}</Text>
+          {changeType === 'RESCHEDULE' ? <Text style={[styles.body, { color: theme.textPrimary }]}>Giờ đề xuất: {moment.utc(destination.localStart).format('DD/MM/YYYY · HH:mm')} – {moment.utc(destination.localEnd).format(destination.localEnd.slice(0,10) === destination.localStart.slice(0,10) ? 'HH:mm' : 'DD/MM/YYYY HH:mm')} · {moment.parseZone(destination.localEnd + destination.endUtcOffset).diff(moment.parseZone(destination.localStart + destination.startUtcOffset), 'minutes')} phút · {formatTimezoneDisplay(destination.timezone)}</Text> : null}
+          {reason.trim() ? <Text style={[styles.body, { color: theme.textSecondary }]}>Lý do: {reason.trim()}</Text> : null}
+          <WorkoutButton secondary label="Chỉnh sửa" disabled={mutation.isPending || !!pending} onPress={resetReview} />
+          <WorkoutButton testID="confirm-create-change-proposal"  label="Gửi đề xuất cho Học viên" busy={mutation.isPending} disabled={mutation.isPending || needsReview || !!stale} onPress={send} />
+        </WorkoutCard> : null}
       {needsReview ? <WorkoutState testID="create-change-review" title="Dữ liệu đã thay đổi" message="Buổi tập đã thay đổi. Kiểm tra lại trước khi gửi đề xuất." onRetry={() => { setNeedsReview(false); resetReview(); }} /> : null}
-      {error && (changeType !== 'RESCHEDULE' || pending || needsReview || !rescheduleSourceReady) ? <WorkoutState testID="create-change-action-error" title="Chưa thể tạo đề xuất" message={error} onRetry={pending && !needsReview ? send : undefined} /> : null}
+      {error && (changeType !== 'RESCHEDULE' || pending || preview || needsReview || !rescheduleSourceReady) ? <WorkoutState testID="create-change-action-error" title="Chưa thể tạo đề xuất" message={error} onRetry={pending && !needsReview ? send : undefined} /> : null}
     </> : null}
   </ScrollView>;
 }

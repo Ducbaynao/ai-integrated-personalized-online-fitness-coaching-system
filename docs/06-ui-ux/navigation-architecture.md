@@ -185,3 +185,15 @@ HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề x
 ## GymStar v5.12
 
 HLV → Học viên → Đề xuất lịch tập → Chờ phản hồi, Đã xác nhận hoặc Lịch sử. Chi tiết → sửa qua LibraryProposal → xem trước → thay màn sửa bằng chi tiết mới. Học viên dùng Cá nhân hóa → Đề xuất từ HLV. Không thêm lại danh sách riêng /workout-change-proposals hay /planned-workout-series. Giữ các đường dẫn có mã để xử lý yêu cầu cũ và liên kết trong tin nhắn.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+HLV mở lịch từ hồ sơ học viên. Đã bỏ đường dẫn danh sách coaching/[relationshipId]/planned-workout-series và lối tắt từ giáo án. Giữ đường dẫn theo ID cho dữ liệu cũ. Từ đề xuất đã chỉnh sửa, mở thẳng phiên bản mới nhất cùng quan hệ.

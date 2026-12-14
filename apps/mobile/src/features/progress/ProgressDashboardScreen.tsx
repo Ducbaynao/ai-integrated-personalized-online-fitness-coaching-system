@@ -193,7 +193,12 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại"
+          style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}
+          onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')}>
+          <AppIcon name="back" color={themeColors.primary} />
+        </Pressable>
+        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>Tiến độ</Text>
       </View>
       {studentName ? <Text style={[typography.body, {paddingHorizontal: 16, color: themeColors.textSecondary}]}>{studentName}</Text> : null}
       {/* Scope Selector Bar */}

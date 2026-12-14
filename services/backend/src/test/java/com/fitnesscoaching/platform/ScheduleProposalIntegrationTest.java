@@ -75,6 +75,7 @@ class ScheduleProposalIntegrationTest {
     }
 
     @Autowired ScheduleProposalUseCase proposals;
+    @Autowired com.fitnesscoaching.platform.modules.schedule.application.service.ScheduleProposalPresentationService presentation;
     @Autowired CoachingLifecycleUseCase lifecycle;
     @Autowired CoachingSharingUseCase sharing;
     @Autowired JdbcTemplate jdbc;
@@ -688,11 +689,47 @@ class ScheduleProposalIntegrationTest {
         var revised = proposals.revise(old, 0, update);
         org.junit.jupiter.api.Assertions.assertEquals("WITHDRAWN", proposals.detail(f.trainer(), old).status());
         org.junit.jupiter.api.Assertions.assertEquals("PENDING", revised.proposal().status());
+        var first = presentation.present(proposals.detail(f.student(), old));
+        assertThat(first.supersededByProposalId()).isEqualTo(revised.proposal().proposalId());
+        assertThat(first.latestProposalStatus()).isEqualTo("PENDING");
         var replay = proposals.revise(old, 0, update);
         org.junit.jupiter.api.Assertions.assertTrue(replay.replayed());
         org.junit.jupiter.api.Assertions.assertEquals(revised.proposal().proposalId(), replay.proposal().proposalId());
         assertFailure("WORKOUT_SCHEDULE_PROPOSAL_STATE_CONFLICT", () ->
                 proposals.revise(old, 0, command(f, "revision-stale", at(13))));
+        var latest = proposals.revise(revised.proposal().proposalId(), 0, command(f, "revision-third", at(13))).proposal();
+        assertThat(presentation.present(proposals.detail(f.student(), old)).supersededByProposalId())
+                .isEqualTo(latest.proposalId());
+        assertThat(presentation.present(latest).supersededByProposalId()).isNull();
+        proposals.withdraw(new Withdraw(f.trainer(), latest.proposalId(), 0, "last-withdraw"));
+        assertThat(presentation.present(proposals.detail(f.student(), old)).latestProposalStatus()).isEqualTo("WITHDRAWN");
+        assertThat(presentation.present(proposals.detail(f.student(), latest.proposalId())).supersededByProposalId()).isNull();
+    }
+
+    @Test void revisionAndAcceptanceCannotBothCommit() throws Exception {
+        Fixture f = fixture();
+        UUID old = proposals.create(command(f, "race-original", at(10))).proposal().proposalId();
+        var update = command(f, "race-update", at(12));
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var edit = pool.submit(() -> { await(gate); return proposals.revise(old, 0, update); });
+            var accept = pool.submit(() -> { await(gate); return proposals.decide(
+                    new Decide(f.student(), old, 0, "ACCEPT", null, "race-accept")); });
+            gate.countDown();
+            int success = 0;
+            for (Future<?> task : java.util.List.of(edit, accept)) {
+                try { task.get(20, TimeUnit.SECONDS); success++; }
+                catch (java.util.concurrent.ExecutionException failure) {
+                    assertThat(failure.getCause()).isInstanceOf(WorkoutScheduleFailure.class);
+                }
+            }
+            assertThat(success).isOne();
+            var view = presentation.present(proposals.detail(f.student(), old));
+            assertThat(view.status()).isIn("WITHDRAWN", "ACCEPTED");
+            assertThat(view.supersededByProposalId() != null).isEqualTo("WITHDRAWN".equals(view.status()));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.workout_schedule_batches WHERE source_proposal_id=?",
+                    Integer.class, old)).isEqualTo("ACCEPTED".equals(view.status()) ? 1 : 0);
+        }
     }
 
     @Test void trainerProposalListRequiresCurrentViewAndScopesOwnStudentAndStatus() throws Exception {

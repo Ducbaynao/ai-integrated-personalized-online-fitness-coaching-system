@@ -1,3 +1,4 @@
+import { GymStarSheet } from '../daily-diary/components/GymStarSheet';
 import { ProposalSummary } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '../coaching/CoachHeading';
 import { localRange } from '@/features/workout-schedule/scheduleSummary';
@@ -37,6 +38,7 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
   const [decisionReason, setDecisionReason] = useState('');
   const [retryCommand, setRetryCommand] = useState<Command | null>(null);
   const [needsReview, setNeedsReview] = useState(false);
+  const [reasonRequired, setReasonRequired] = useState(false);
   const [error, setError] = useState('');
   const [appliedChange, setAppliedChange] = useState<PlannedWorkoutChangeResult | null>(null);
   const submitting = useRef(false);
@@ -88,6 +90,7 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
   const openConfirmation = (decision: WorkoutScheduleChangeProposalDecision) => {
     if (!proposal || proposal.status !== 'PENDING' || !allowed || permissionLost || needsReview
       || submitting.current || mutation.isPending || query.isFetching || query.isError) return;
+    setReasonRequired(!!proposal && Date.parse(proposal.oldPlannedStartAt) <= Date.now());
     setConfirmation(decision); setRetryCommand(null); setError('');
   };
   const send = () => {
@@ -96,6 +99,7 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
     const reason = confirmation === 'ACCEPT' && proposal.changeType === 'CANCEL' ? decisionReason.trim() : '';
     if (confirmation === 'ACCEPT' && proposal.changeType === 'CANCEL'
       && new Date(proposal.oldPlannedStartAt).getTime() <= Date.now() && !reason) {
+      setReasonRequired(true);
       setError('Buổi tập đã qua giờ bắt đầu. Hãy nhập lý do của bạn trước khi chấp nhận hủy.');
       return;
     }
@@ -126,22 +130,24 @@ export function StudentChangeProposalDetailScreen({ proposalId }: { proposalId: 
           <WorkoutButton testID="student-change-reject" label="Từ chối đề xuất" secondary disabled={mutation.isPending || query.isFetching} onPress={() => openConfirmation('REJECT')} />
         </View>
       </WorkoutCard> : null}
-      {confirmation && proposal.status === 'PENDING' && !needsReview ? <WorkoutCard testID="student-change-confirmation">
-        <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>{confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận thay đổi buổi tập?' : 'Xác nhận từ chối đề xuất?'}</Text>
+      {confirmation && proposal.status === 'PENDING' && !needsReview ? <GymStarSheet title={confirmation === 'REJECT' ? 'Từ chối đề xuất?' : proposal.changeType === 'CANCEL' ? 'Đồng ý hủy buổi tập?' : 'Đồng ý đổi lịch?'}
+        onClose={() => {if (!mutation.isPending) {setConfirmation(null); setRetryCommand(null); setError('');}}}>
+        <View testID="student-change-confirmation" style={{gap: 12}}>
         <Text style={[styles.body, { color: theme.textPrimary }]}>Buổi hiện tại: {formatChangeTime(proposal.oldPlannedStartAt, proposal.oldTimezone)}</Text>
         {confirmation === 'ACCEPT' && proposal.changeType === 'RESCHEDULE' && proposal.destination ? <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch đề xuất · {localRange(proposal.destination.localStart, proposal.destination.localEnd)}{proposal.destination.timezone !== proposal.oldTimezone ? ' · ' + formatTimezoneDisplay(proposal.destination.timezone) : ''}</Text> : null}
         {confirmation === 'ACCEPT' && proposal.changeType === 'CANCEL' ? <>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Nếu đã qua giờ bắt đầu, hãy nhập lý do hủy.</Text>
           {proposal.appointmentId ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Lịch hẹn liên kết vẫn được xác nhận.</Text> : null}
-          <TextInput testID="student-change-decision-reason" accessibilityLabel="Lý do của học viên khi chấp nhận hủy" placeholder="Nhập lý do nếu buổi đã qua giờ bắt đầu" multiline maxLength={1000}
-            value={decisionReason} onChangeText={(value) => { setDecisionReason(value); setRetryCommand(null); setError(''); }} style={[styles.input, { borderColor: theme.border, color: theme.textPrimary }]} />
+          {reasonRequired && <TextInput testID="student-change-decision-reason"  accessibilityLabel="Lý do của học viên khi chấp nhận hủy" placeholder="Nhập lý do nếu buổi đã qua giờ bắt đầu" multiline maxLength={1000}
+            value={decisionReason} onChangeText={(value) => { setDecisionReason(value); setRetryCommand(null); setError(''); }} style={[styles.input, { borderColor: theme.border, color: theme.textPrimary }]} />}
         </> : null}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{confirmation === 'ACCEPT' ? 'Xác nhận thay đổi lịch tập?' : 'Từ chối không thay đổi buổi tập.'}</Text>
+        {confirmation === 'REJECT' && <Text>Lịch hiện tại sẽ được giữ nguyên.</Text>}
+        {error && <Text accessibilityRole="alert">{error}</Text>}
         <View style={styles.row}>
-          <WorkoutButton label="Xem lại" secondary disabled={mutation.isPending} onPress={() => { setConfirmation(null); setRetryCommand(null); setError(''); }} />
-          <WorkoutButton testID="student-change-confirm-decision" label={confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận' : 'Xác nhận từ chối'} danger={confirmation === 'REJECT'} busy={mutation.isPending} disabled={mutation.isPending} onPress={send} />
+          <WorkoutButton label="Quay lại" secondary disabled={mutation.isPending} onPress={() => { setConfirmation(null); setRetryCommand(null); setError(''); }} />
+          <WorkoutButton testID="student-change-confirm-decision" label={confirmation === 'ACCEPT' ? 'Đồng ý' : 'Từ chối'} danger={confirmation === 'REJECT'} busy={mutation.isPending} disabled={mutation.isPending} onPress={send} />
         </View>
-      </WorkoutCard> : null}
+              </View>
+      </GymStarSheet> : null}
       {appliedChange?.replacementOccurrenceId ? <WorkoutButton testID="student-change-open-replacement" label="Xem buổi tập thay thế" onPress={() => router.push(`/workouts/schedule/${appliedChange.replacementOccurrenceId}` as never)} /> : null}
       {proposal.status === 'ACCEPTED' && !appliedChange?.replacementOccurrenceId ? <WorkoutButton label="Xem lịch tập" onPress={() => router.push('/workouts/schedule' as never)} /> : null}
     </> : null}

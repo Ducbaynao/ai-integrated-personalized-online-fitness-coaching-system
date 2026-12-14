@@ -111,26 +111,24 @@ class AppointmentHttpIntegrationTest {
                 .andExpect(jsonPath("$.requestId").value(created.request().requestId().toString()));
     }
 
-    @Test void httpCreateAndRejectReturnContractShapeWithoutAppointment() throws Exception {
+    @Test void retiredHttpWritesCannotCreateOrRescheduleAppointments() throws Exception {
         Fixture f = fixture();
         LocalDate day = futureDate();
         String body = """
                 {"localStart":"%sT10:00:00","localEnd":"%sT11:00:00", "timezone":"Etc/UTC",
                  "startUtcOffset":"+00:00","endUtcOffset":"+00:00","commandKey":"%s"}
                 """.formatted(day, day, UUID.randomUUID());
-        var response = mvc.perform(post("/api/v1/students/{studentId}/appointment-requests", f.student())
-                        .with(jwt().jwt(token -> token.subject(f.student().toString())))
-                        .contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.request.status").value("PENDING"))
-                .andReturn().getResponse().getContentAsString();
-        UUID requestId = UUID.fromString(response.split("\\\"requestId\\\":\\\"")[1].split("\\\"")[0]);
-        mvc.perform(post("/api/v1/appointment-requests/{requestId}/decisions", requestId)
-                        .with(jwt().jwt(token -> token.subject(f.trainer().toString())))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"REJECT\",\"expectedRequestVersion\":0,\"commandKey\":\""
-                                + UUID.randomUUID() + "\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.request.status").value("REJECTED"))
-                .andExpect(jsonPath("$.appointment").value(org.hamcrest.Matchers.nullValue()));
+        for (String path : java.util.List.of(
+                "/api/v1/students/" + f.student() + "/appointment-requests",
+                "/api/v1/appointment-requests/" + UUID.randomUUID() + "/decisions",
+                "/api/v1/appointments/" + UUID.randomUUID() + "/reschedule-requests",
+                "/api/v1/appointment-reschedule-requests/" + UUID.randomUUID() + "/decisions")) {
+            mvc.perform(post(path).with(jwt().jwt(token -> token.subject(f.student().toString())))
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.appointment_requests_v2 WHERE student_id=?",
+                Integer.class, f.student())).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.appointments WHERE student_id=?",
                 Integer.class, f.student())).isZero();
     }

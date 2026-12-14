@@ -1,3 +1,4 @@
+import { GymStarSheet } from '../daily-diary/components/GymStarSheet';
 import { formatTimezoneDisplay } from '../shared/timezoneUtils';
 import { ProposalSummary, ProposalSessions } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
@@ -24,6 +25,7 @@ type Command = { proposalId: string; body: DecideWorkoutScheduleProposalRequest 
 export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId: string }) {
   const { user, activeCapability } = useAuth();
   const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const studentId = user?.id ?? '';
@@ -103,7 +105,11 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
     {query.isError ? <WorkoutState testID="proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {permissionLost ? <WorkoutState testID="proposal-permission-lost" title="Không còn quyền xem đề xuất" message="Đề xuất không còn khả dụng. Hãy quay lại danh sách để tải dữ liệu mới." /> : null}
     {proposal && !query.isError && !permissionLost ? <>
-      <ProposalSummary proposal={proposal} coach={true} name={proposal.trainerDisplayName?.trim() || 'Chưa có tên huấn luyện viên'} status={proposalStatusLabels[proposal.status]} />
+      <ProposalSummary proposal={proposal} coach={true} name={proposal.trainerDisplayName?.trim() || 'Chưa có tên huấn luyện viên'} status={proposal.supersededByProposalId ? 'Đề xuất đã được cập nhật' : proposalStatusLabels[proposal.status]} />
+      {proposal.supersededByProposalId && proposal.supersededByProposalId !== proposal.proposalId &&
+        (proposal.latestProposalStatus === 'WITHDRAWN' ?
+          <Text style={{color:theme.textSecondary}}>Bản mới nhất đã được HLV rút.</Text> :
+          <WorkoutButton secondary label="Xem đề xuất mới" onPress={() => router.replace(('/workout-schedule-proposals/' + proposal.supersededByProposalId) as never)} />)}
       {proposal.timezone !== user?.timezone && <Text style={{color:theme.textSecondary}}>
         {formatTimezoneDisplay(proposal.timezone)}
       </Text>}
@@ -114,21 +120,24 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
           <WorkoutButton testID="proposal-reject" label="Từ chối đề xuất" secondary disabled={mutation.isPending || query.isFetching || refreshingConflict} onPress={() => openConfirmation('REJECT')} />
         </View>
       </WorkoutCard> : null}
-      {confirmation && proposal.status === 'PENDING' ? <WorkoutCard testID="proposal-confirmation">
-        <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>{confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận toàn bộ lịch?' : 'Xác nhận từ chối toàn bộ đề xuất?'}</Text>
-        {confirmation === 'ACCEPT' ? <>
-          {proposal.items.map((item) => <Text key={item.clientItemId} style={[styles.body, { color: theme.textPrimary }]}>{item.sourceSessionName?.trim() || `Buổi ${item.sequenceNumber}`}: {sessionTime(item.localStart.slice(0, 16) + item.startUtcOffset, item.localEnd.slice(0, 16) + item.endUtcOffset)}{item.coachRequired || item.appointmentId ? ' · HLV giám sát' : ''}</Text>)}
-        </> : null}
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{confirmation === 'ACCEPT'
-          ? `Nếu hợp lệ, cả ${proposal.items.length} buổi sẽ được tạo cùng lúc; nếu có xung đột, không buổi nào được tạo.`
-          : 'Không buổi tập nào được tạo từ đề xuất này.'}</Text>
+      {confirmation && proposal.status === 'PENDING' ? <GymStarSheet title={confirmation === 'REJECT' ? 'Từ chối đề xuất?' : 'Đồng ý lịch tập?'}
+        onClose={() => {if (!mutation.isPending) {setConfirmation(null); setRetryCommand(null); setDecisionError('');}}}>
+        <View testID="proposal-confirmation" style={{gap: 12}}>
+        <Text style={[styles.label, {color:theme.textPrimary}]}>{proposal.sourcePlanName || 'Giáo án'} · {proposal.items.length} buổi</Text>
+        {confirmation === 'REJECT' ? <Text>Không thêm buổi tập nào vào lịch.</Text> :
+          <Text>Nếu trùng lịch, không buổi nào được tạo.</Text>}
+        {proposal.items.length > 1 && <WorkoutButton secondary label={expanded ? 'Thu gọn' : 'Xem danh sách buổi tập'}
+          onPress={() => setExpanded(value => !value)} />}
+        {(expanded || proposal.items.length === 1) && proposal.items.map(item =>
+          <Text key={item.clientItemId}>{sessionTime(item.localStart.slice(0,16) + item.startUtcOffset, item.localEnd.slice(0,16) + item.endUtcOffset)}</Text>)}
+        {decisionError && <Text accessibilityRole="alert">{decisionError}</Text>}
         <View style={styles.row}>
-          <WorkoutButton label="Xem lại" secondary disabled={mutation.isPending} onPress={() => { setConfirmation(null); setRetryCommand(null); setDecisionError(null); }} />
-          <WorkoutButton testID="proposal-confirm-decision" label={confirmation === 'ACCEPT' ? 'Xác nhận chấp nhận' : 'Xác nhận từ chối'}
+          <WorkoutButton label="Quay lại" secondary disabled={mutation.isPending} onPress={() => { setConfirmation(null); setRetryCommand(null); setDecisionError(null); }} />
+          <WorkoutButton testID="proposal-confirm-decision" label={confirmation === 'ACCEPT' ? 'Đồng ý' : 'Từ chối'}
             danger={confirmation === 'REJECT'} busy={mutation.isPending} disabled={mutation.isPending || query.isFetching} onPress={sendDecision} />
         </View>
-      </WorkoutCard> : null}
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Các buổi trong đề xuất ({proposal.items.length})</Text>
+              </View>
+      </GymStarSheet> : null}
       {proposal.status === 'ACCEPTED' ? <WorkoutButton testID="proposal-open-calendar" label="Xem lịch tập đã xác nhận" onPress={() => router.push('/workouts/schedule' as never)} /> : null}
     </> : null}
     {decisionError ? <WorkoutState testID="proposal-decision-error" title="Chưa thể xử lý đề xuất" message={decisionError}

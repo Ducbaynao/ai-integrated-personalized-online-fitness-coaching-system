@@ -23,10 +23,10 @@ export function TrainerChangeProposalRows({ relationshipId, status, empty }: {
   const authority = useTrainerChangeProposalAuthority(relationshipId);
   const query = useTrainerWorkoutScheduleChangeProposals(authority.trainerId, authority.studentId, status, authority.canView);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items).filter(
+  const items = useMemo(() => Array.from(new Map(query.data?.pages.flatMap(page => page.items).map(row => [row.proposalId,row])).values()).filter(
     (item) => item.trainerId === authority.trainerId && item.studentId === authority.studentId &&
       (status ? item.status === status : item.status !== 'PENDING'),
-  ) ?? [], [authority.studentId, authority.trainerId, query.data, status]);
+  ), [authority.studentId, authority.trainerId, query.data, status]);
 
   useEffect(() => {
     if (denied) queueMicrotask(authority.deny);

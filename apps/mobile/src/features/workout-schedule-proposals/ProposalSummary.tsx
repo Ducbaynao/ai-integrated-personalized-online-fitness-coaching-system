@@ -61,12 +61,12 @@ function Exercises({proposal, sessionId}: {proposal: WorkoutScheduleProposal; se
 export function ProposalSessions({proposal}: {proposal: WorkoutScheduleProposal}) {
   const [open, setOpen] = useState<string>();
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  return <>{proposal.items.map(item => {
+  return <>{proposal.items.slice().sort((a,b) => a.localStart.localeCompare(b.localStart)).map((item,index) => {
     const expanded = open === item.clientItemId;
     return <WorkoutCard key={item.clientItemId} testID={'proposal-item-' + item.clientItemId}>
       <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={{gap: 6, minHeight: 44}}
         onPress={() => setOpen(expanded ? undefined : item.clientItemId)}>
-        <Text style={[styles.label, {color: theme.textPrimary}]}>{item.sourceSessionName?.trim() !== proposal.sourcePlanName?.trim() && item.sourceSessionName?.trim() || 'Buổi ' + item.sequenceNumber} {expanded ? '−' : '+'}</Text>
+        <Text style={[styles.label, {color: theme.textPrimary}]}>{item.sourceSessionName?.trim() !== proposal.sourcePlanName?.trim() && item.sourceSessionName?.trim() || 'Buổi ' + (index + 1)} {expanded ? '−' : '+'}</Text>
         <Text style={{color:theme.textSecondary}}>{sessionTime(item.localStart.slice(0,16)+item.startUtcOffset, item.localEnd.slice(0,16)+item.endUtcOffset)}</Text>
         {item.coachRequired || item.appointmentId ? <Text style={{color:theme.textSecondary}}>HLV giám sát</Text> : null}
       </Pressable>

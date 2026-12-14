@@ -65,7 +65,7 @@ export async function readCoachInbox(actor: string, binding: AuthSessionBinding,
     add({key:p.proposalId, route:'/workout-schedule-proposals/'+p.proposalId, title:'Lịch tập mới',
       name:first?.sourceSessionName || p.sourcePlanName || 'Buổi tập', coach,
       time:first ? localRange(first.localStart,first.localEnd) + (p.items.length > 1 ? ' · '+p.items.length+' buổi' : '') : '',
-      pending:p.status === 'PENDING', status:proposalStatusLabels[p.status]});
+      pending:p.status === 'PENDING', status:p.supersededByProposalId ? 'Đã cập nhật' : proposalStatusLabels[p.status]});
   }
   for (const p of changes) {
     if (p.studentId !== actor || p.coachingPeriodId !== period.id || p.trainerId !== rel.trainerId) continue;

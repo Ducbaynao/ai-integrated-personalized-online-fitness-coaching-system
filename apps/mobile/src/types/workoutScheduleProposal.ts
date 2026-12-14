@@ -29,6 +29,12 @@ export interface WorkoutScheduleProposalItem {
 }
 
 export interface WorkoutScheduleProposal {
+  endedSessions?: {
+    occurrenceId: string; clientItemId: string; occurredAt: string;
+    status: 'MISSED' | 'COMPLETED' | 'SKIPPED' | 'ATTEMPTED' | 'RESCHEDULED' | 'CANCELLED';
+  }[];
+  supersededByProposalId?: string | null;
+  latestProposalStatus?: WorkoutScheduleProposalStatus | null;
   proposalId: string;
   proposalVersion: number;
   status: WorkoutScheduleProposalStatus;

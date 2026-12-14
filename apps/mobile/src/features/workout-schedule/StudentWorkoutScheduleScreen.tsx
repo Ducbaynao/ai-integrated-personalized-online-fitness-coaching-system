@@ -1,4 +1,4 @@
-import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
+import { SessionOverview } from './SessionOverview';
 import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -21,7 +21,7 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { ApiError } from '@/types/auth';
 import type { PlannedWorkoutOccurrence, SkipPlannedWorkoutResponse } from '@/types/workoutSchedule';
 import type { WorkoutExecutionDetail } from '@/types/workoutExecution';
-import { calendarWindow, plannedWorkoutStatusLabels } from './scheduleDisplay';
+import { calendarWindow } from './scheduleDisplay';
 export { calendarWindow, formatScheduleTime } from './scheduleDisplay';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -44,7 +44,17 @@ export function StudentWorkoutScheduleScreen() {
   const [offset, setOffset] = useState(0);
   const range = useMemo(() => calendarWindow(anchor, offset), [anchor, offset]);
   const query = useWorkoutSchedule(studentId, range.from, range.until, allowed);
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
+  const items = useMemo(() => {
+    const latest = new Map<string, PlannedWorkoutOccurrence>();
+    for (const page of query.data?.pages ?? []) for (const row of page.items) {
+      if (row.studentId !== studentId) continue;
+      const known = latest.get(row.occurrenceId);
+      if (!known || known.occurrenceVersion < row.occurrenceVersion) latest.set(row.occurrenceId,row);
+    }
+    return Array.from(latest.values()).sort((a,b) =>
+      Number(b.status === 'SCHEDULED') - Number(a.status === 'SCHEDULED') ||
+      Date.parse(a.plannedStartAt) - Date.parse(b.plannedStartAt));
+  }, [query.data, studentId]);
   const [confirmSkip, setConfirmSkip] = useState<PlannedWorkoutOccurrence | null>(null);
   const [failedCommand, setFailedCommand] = useState<Command | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -139,12 +149,8 @@ export function StudentWorkoutScheduleScreen() {
     {!query.isPending && !query.isError && items.length === 0 ? <AppCard state="empty" testID="schedule-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem khoảng thời gian khác hoặc quay lại kế hoạch tập luyện." /> : null}
     {actionError ? <AppCard state="error" testID="schedule-action-error" title="Chưa thể cập nhật buổi tập" message={actionError} onRetry={failedCommand ? () => send(failedCommand) : undefined} /> : null}
     {items.map((item) => <AppCard key={item.occurrenceId} testID={`schedule-occurrence-${item.occurrenceId}`}>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name || 'Buổi tập theo lịch'}</Text>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName}</Text>
+      <SessionOverview item={item} onOpen={() => router.push(('/workouts/schedule/' + item.occurrenceId) as never)} />
       <View style={styles.row}>
-        <AppButton icon="calendar" testID={`schedule-detail-${item.occurrenceId}`} label="Xem chi tiết lịch tập" variant="secondary" onPress={() => router.push(`/workouts/schedule/${item.occurrenceId}` as never)} />
         {item.availableActions.includes('START') ? <AppButton icon="play" testID={`schedule-start-${item.occurrenceId}`} label="Bắt đầu tập" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'START')} /> : null}
         {item.availableActions.includes('SKIP') ? <AppButton testID={`schedule-skip-${item.occurrenceId}`} label="Bỏ qua buổi này" variant="secondary" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => { setConfirmSkip(item); setActionError(null); }} /> : null}
       </View>

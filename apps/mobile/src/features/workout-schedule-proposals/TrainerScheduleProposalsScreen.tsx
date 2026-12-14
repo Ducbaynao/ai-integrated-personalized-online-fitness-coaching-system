@@ -1,3 +1,4 @@
+import { TrainerProposalHistory } from './TrainerProposalHistory';
 import { ProposalDate } from '../workout-schedule-proposals/ProposalDate';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { TrainerWorkoutScheduleScreen } from '../workout-schedule/TrainerWorkoutScheduleScreen';
@@ -41,10 +42,10 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
   const canView = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && permission?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(permission.accessLevel ?? '');
   const canCreate = canView && ['CONTRIBUTE', 'MANAGE'].includes(permission?.accessLevel ?? '');
-  const query = useTrainerWorkoutScheduleProposals(trainerId, studentId, status, status !== 'ACCEPTED' && canView && !permissionLost);
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items).filter(row =>
+  const query = useTrainerWorkoutScheduleProposals(trainerId, studentId, status, status === 'PENDING' && canView && !permissionLost);
+  const items = useMemo(() => Array.from(new Map(query.data?.pages.flatMap(page => page.items).map(row => [row.proposalId,row])).values()).filter(row =>
     row.studentId === studentId && row.trainerId === trainerId &&
-    (status ? row.status === status : ['WITHDRAWN', 'REJECTED'].includes(row.status))) ?? [],
+    row.status === status),
     [query.data, status, studentId, trainerId]);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
 
@@ -76,7 +77,9 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
         <Text style={{textAlign: 'center', color: status === filter.status ? theme.primary : theme.textSecondary}}>{filter.label}</Text>
       </Pressable>)}
     </View>
-    {status === 'ACCEPTED' ? <TrainerWorkoutScheduleScreen relationshipId={relationshipId} embedded pickChange /> : <>
+    {status === 'ACCEPTED' ? <TrainerWorkoutScheduleScreen relationshipId={relationshipId} embedded pickChange /> :
+      !status ? <TrainerProposalHistory trainer={trainerId} student={studentId} relationshipId={relationshipId}
+        zone={user?.timezone || 'Asia/Ho_Chi_Minh'} /> : <>
     <TrainerChangeProposalRows relationshipId={relationshipId} status={status}
       empty={query.isSuccess && !query.hasNextPage && !items.length} />
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
@@ -87,7 +90,7 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
       <ProposalDate start={proposal.items[0]?.localStart} />
       <View style={{flex: 1, gap: 5}}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.status === 'PENDING' ? 'Chờ phản hồi' : trainerProposalStatusLabels[proposal.status]}</Text>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.supersededByProposalId ? 'Đã cập nhật' : proposal.status === 'PENDING' ? 'Chờ phản hồi' : trainerProposalStatusLabels[proposal.status]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.items.length} buổi</Text>
       {proposal.items[0] ? <Text style={[styles.body, { color: theme.textSecondary }]}>{sessionTime(proposal.items[0].localStart.slice(0,16) + proposal.items[0].startUtcOffset, proposal.items[0].localEnd.slice(0,16) + proposal.items[0].endUtcOffset)}</Text> : null}
       </View><AppIcon name="chevron" color={theme.textSecondary} />

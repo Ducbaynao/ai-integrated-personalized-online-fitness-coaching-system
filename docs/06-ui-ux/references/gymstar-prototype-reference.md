@@ -137,3 +137,13 @@ HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề x
 ## GymStar v5.12
 
 Nguồn duy nhất là apps/mobile/assets/brand/gymstar-mark.png. GymStarLogo có mark, horizontal, stacked. Trên nền sáng dùng biểu tượng gốc với Gym #25223A và Star #7055DB, chữ đậm 700. Trên nền tím dùng màu trắng. Giới hạn ở xác thực, trang chủ, icon, splash, favicon và nhận diện Admin. Thẻ đề xuất mở bằng cả hàng. Chi tiết dùng mũi tên quay lại và chỉ giải thích múi giờ khi cần.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.

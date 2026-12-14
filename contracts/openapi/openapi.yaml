@@ -8077,31 +8077,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/KnowledgeQueryApiResponse' }
 
-  /students/{studentId}/appointment-requests:
-    post:
-      tags: [Coaching Appointment]
-      operationId: requestCoachingAppointment
-      summary: Student or current Trainer requests one Appointment
-      description: >-
-        The path identifies the Student. The authenticated Student or the
-        currently authorized Trainer in that Student's active HUMAN_COACH period
-        submits a request; the other party decides. A request does not reserve
-        either calendar and does not create a Planned Workout. Same actor/key/body
-        replays the original result only after current read authority succeeds;
-        same key with a different body conflicts.
-      parameters: [{ $ref: '#/components/parameters/AppointmentStudentId' }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/AppointmentCreateRequest' }
-      responses:
-        '201': { description: Pending request, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRequestCommandResult' } } } }
-        '400': { $ref: '#/components/responses/AppointmentInvalid' }
-        '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
-        '403': { $ref: '#/components/responses/AppointmentForbidden' }
-        '404': { $ref: '#/components/responses/AppointmentConcealed' }
-        '409': { $ref: '#/components/responses/AppointmentConflict' }
   /appointment-requests/me:
     get:
       tags: [Coaching Appointment]
@@ -8129,30 +8104,6 @@ paths:
         '200': { description: Authorized request, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRequest' } } } }
         '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
         '404': { $ref: '#/components/responses/AppointmentConcealed' }
-  /appointment-requests/{requestId}/decisions:
-    post:
-      tags: [Coaching Appointment]
-      operationId: decideAppointmentRequest
-      description: >-
-        Only the counterparty may ACCEPT or REJECT a PENDING request. ACCEPT
-        obtains PostgreSQL time, rechecks actor/period/version, IANA local time
-        and supplied offset mapping, then both Student and Trainer half-open
-        interval conflicts inside one transaction. It creates an independent
-        CONFIRMED Appointment; no occurrence is created. If a real
-        plannedWorkoutId was explicitly requested, lock and validate the
-        occurrence, pair, period and contained interval before linking it;
-        neither lifecycle mutates the other implicitly. REJECT has no calendar
-        conflict check. Domain fact, audit, receipt and eligible-recipient
-        notification commit atomically; exact replay emits no new notification.
-      parameters: [{ $ref: '#/components/parameters/AppointmentRequestId' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentDecisionInput' } } } }
-      responses:
-        '200': { description: Decided request or authorized replay, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRequestCommandResult' } } } }
-        '400': { $ref: '#/components/responses/AppointmentInvalid' }
-        '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
-        '403': { $ref: '#/components/responses/AppointmentForbidden' }
-        '404': { $ref: '#/components/responses/AppointmentConcealed' }
-        '409': { $ref: '#/components/responses/AppointmentConflict' }
   /appointments/me:
     get:
       tags: [Coaching Appointment]
@@ -8194,43 +8145,6 @@ paths:
         '400': { $ref: '#/components/responses/AppointmentInvalid' }
         '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
         '404': { $ref: '#/components/responses/AppointmentConcealed' }
-  /appointments/{appointmentId}/reschedule-requests:
-    post:
-      tags: [Coaching Appointment]
-      operationId: requestAppointmentReschedule
-      description: >-
-        Either current party proposes a new interval for one CONFIRMED
-        Appointment; the other decides. Creation and acceptance both require
-        PostgreSQL time strictly before the existing startAt. No occurrence
-        is moved. Any dependent COACH_REQUIRED occurrence must remain qualifying
-        after acceptance; otherwise reject without partial writes.
-      parameters: [{ $ref: '#/components/parameters/AppointmentAppointmentId' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRescheduleInput' } } } }
-      responses:
-        '201': { description: Pending reschedule request, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRequestCommandResult' } } } }
-        '400': { $ref: '#/components/responses/AppointmentInvalid' }
-        '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
-        '403': { $ref: '#/components/responses/AppointmentForbidden' }
-        '404': { $ref: '#/components/responses/AppointmentConcealed' }
-        '409': { $ref: '#/components/responses/AppointmentConflict' }
-  /appointment-reschedule-requests/{requestId}/decisions:
-    post:
-      tags: [Coaching Appointment]
-      operationId: decideAppointmentReschedule
-      description: >-
-        Counterparty ACCEPT/REJECT with expected request and Appointment
-        versions. ACCEPT rechecks both calendars, current-period authority,
-        interval/DST and dependent COACH_REQUIRED occurrence; REJECT never
-        changes Appointment or occurrence. The operation is one transaction.
-      parameters: [{ $ref: '#/components/parameters/AppointmentRequestId' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRescheduleDecisionInput' } } } }
-      responses:
-        '200': { description: Decided request, content: { application/json: { schema: { $ref: '#/components/schemas/AppointmentRequestCommandResult' } } } }
-        '400': { $ref: '#/components/responses/AppointmentInvalid' }
-        '401': { $ref: '#/components/responses/AppointmentUnauthenticated' }
-        '403': { $ref: '#/components/responses/AppointmentForbidden' }
-        '404': { $ref: '#/components/responses/AppointmentConcealed' }
-        '409': { $ref: '#/components/responses/AppointmentConflict' }
   /appointments/{appointmentId}/cancel:
     post:
       tags: [Coaching Appointment]
@@ -11550,6 +11464,24 @@ components:
           type: [string, 'null']
           description: Published source plan name; null if the exact source cannot be presented.
         sourcePlanVersionId: { type: string, format: uuid }
+        endedSessions:
+          type: array
+          description: Terminal original occurrences only, as recorded by the server. No client-side expiry inference.
+          items:
+            type: object
+            required: [occurrenceId, clientItemId, status, occurredAt]
+            properties:
+              occurrenceId: {type: string, format: uuid}
+              clientItemId: {type: string, format: uuid}
+              status: {type: string, enum: [CANCELLED, RESCHEDULED, MISSED, SKIPPED, COMPLETED, ATTEMPTED]}
+              occurredAt: {type: string, format: date-time}
+        supersededByProposalId:
+          type: [string, 'null']
+          format: uuid
+          description: Latest replacement in the same student, trainer and coaching period, linked by the revision command. Null on direct withdrawal.
+        latestProposalStatus:
+          type: [string, 'null']
+          enum: [PENDING, ACCEPTED, REJECTED, WITHDRAWN, null]
         sourcePlanVersionNumber: { type: integer, minimum: 1 }
         observedPlanAggregateVersion: { type: integer, format: int64, minimum: 0 }
         weekAnchorDate: { type: string, format: date }

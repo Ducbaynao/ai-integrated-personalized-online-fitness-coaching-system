@@ -8,6 +8,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ScheduleProposalStore {
+    record EndedSession(UUID occurrenceId, UUID clientItemId, String status, java.time.Instant occurredAt) {}
+    java.util.Map<UUID, List<EndedSession>> endedSessions(List<UUID> authorizedIds);
+    record Replacement(UUID id, String status) {}
+    java.util.Map<UUID, Replacement> latestReplacements(List<UUID> authorizedIds);
     Instant databaseNow();
     Optional<Proposal> find(UUID proposalId);
     Optional<Proposal> lock(UUID proposalId);

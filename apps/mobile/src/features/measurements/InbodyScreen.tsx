@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,7 +30,13 @@ export function InbodyScreen() {
   const failed = Boolean(report?.isError) || (!hasReport && (snapshot.catalog.isError || snapshot.queries.some(query => query.isError)));
   const values = { ...Object.fromEntries(inbodyFields.map(field => [field.key, saved.values[field.key] == null ? '' : String(saved.values[field.key])])), ...draft };
   const leave = () => { Keyboard.dismiss(); discardGuard.request(() => { if (router.canGoBack()) router.back(); else router.replace('/profile' as never); }); };
-  return <SafeAreaView style={styles.root}><View testID="inbody-fixed-header" style={styles.header}><AppButton label="Quay lại" icon="back" variant="ghost" onPress={leave} /></View><ScrollView testID="inbody-screen" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets><Text accessibilityRole="header" style={styles.title}>Chỉ số InBody</Text>
+  return <SafeAreaView style={styles.root}><View testID="inbody-fixed-header" style={styles.header}><View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={leave}
+      style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+      <AppIcon name="back" color={palette.primary} />
+    </Pressable>
+    <Text accessibilityRole="header" style={{flex:1,fontSize:20,fontWeight:'700',color:palette.textPrimary}}>Chỉ số InBody</Text>
+  </View></View><ScrollView testID="inbody-screen" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {!loading && !failed ? <View style={[styles.card, { backgroundColor: palette.brandSoft }]}>
       <Text style={styles.label}>Số đo đã lưu</Text>
       {hasReport && report?.data?.fields.measuredAt ? <Text style={styles.note}>

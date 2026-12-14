@@ -88,7 +88,11 @@ export function TrainerScheduleProposalDetailScreen({ relationshipId, proposalId
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError || concealed ? <WorkoutState testID="trainer-proposal-detail-error" title="Không thể xem đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied || concealed ? undefined : () => query.refetch()} /> : null}
     {proposal && !query.isError && !concealed ? <>
-      <ProposalSummary proposal={proposal} coach={false} name={relationship?.counterparty?.displayName} status={trainerProposalStatusLabels[proposal.status]} />
+      <ProposalSummary proposal={proposal} coach={false} name={relationship?.counterparty?.displayName} status={proposal.supersededByProposalId ? 'Đề xuất đã được cập nhật' : trainerProposalStatusLabels[proposal.status]} />
+      {proposal.supersededByProposalId && proposal.supersededByProposalId !== proposal.proposalId &&
+        (proposal.latestProposalStatus === 'WITHDRAWN' ?
+          <Text style={{color:theme.textSecondary}}>Bản mới nhất đã được HLV rút.</Text> :
+          <WorkoutButton secondary label="Xem đề xuất mới" onPress={() => router.replace(('/coaching/' + relationshipId + '/schedule-proposals/' + proposal.supersededByProposalId) as never)} />)}
       {proposal.timezone !== user?.timezone && <Text style={{color:theme.textSecondary}}>
         {formatTimezoneDisplay(proposal.timezone)}
       </Text>}

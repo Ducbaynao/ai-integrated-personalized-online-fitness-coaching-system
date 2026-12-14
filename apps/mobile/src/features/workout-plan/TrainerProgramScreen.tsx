@@ -101,7 +101,6 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
         <CoachingCard>
           <ActionRow icon="calendar" testID="open-trainer-workout-schedule" label="Lịch đã xác nhận" onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} />
           <ActionRow divider icon="calendarAdd" testID="open-trainer-schedule-proposals" label="Đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} />
-          <ActionRow divider icon="calendar" label="Lịch tập lặp" onPress={() => router.push(`/coaching/${relationshipId}/planned-workout-series` as never)} />
           <ActionRow divider icon="edit"  testID="open-trainer-change-proposals" label="Đổi hoặc hủy lịch" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} />
         </CoachingCard>
 

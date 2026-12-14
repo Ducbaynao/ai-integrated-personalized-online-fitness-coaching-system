@@ -103,3 +103,13 @@ HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề x
 
 - [ ] Kiểm tra logo sáng và trắng, chiều cao 400 px, nút quay lại dạng biểu tượng, chạm cả thẻ, trạng thái giám sát, giờ qua ngày, không lặp múi giờ hay thông tin kỹ thuật.
 - [ ] Tạo và sửa dùng chung trình soạn. Mở lại sau khi gửi, kiểm tra quyền và buổi thực tế ở cả hai vai trò. Không phục hồi các màn đã gỡ.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.

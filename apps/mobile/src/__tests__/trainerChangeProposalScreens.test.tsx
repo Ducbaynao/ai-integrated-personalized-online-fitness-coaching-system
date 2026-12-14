@@ -222,7 +222,7 @@ describe('Trainer change proposal screens', () => {
     expect(JSON.stringify(tree.root.findByProps({ testID: 'change-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
     pickDate(tree.root, 'change-local-start-date-trigger', '2026-10-21');
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-start-time' }).props.onChangeText('18:00'));
-    pickDate(tree.root, 'change-local-end-date-trigger', '2026-10-21');
+    expect(tree.root.findByProps({testID:'change-local-end-time'}).props.value).toMatch(/^\d{2}:\d{2}$/);
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-end-time' }).props.onChangeText('19:00'));
     const offsets = tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })
       .filter((node) => typeof node.props.onPress === 'function');

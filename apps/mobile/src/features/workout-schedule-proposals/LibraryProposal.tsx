@@ -1,3 +1,4 @@
+import { ScheduleTime, DurationChips } from './ScheduleTime';
 import { useWorkoutPlanVersion } from '../workout-plan/workoutPlanQueries';
 import { ChatAvatar } from '../chat/ConversationUi';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -5,8 +6,6 @@ import React, { useRef, useState } from 'react';
 import { TextInput, Pressable, ScrollView, Text, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DateInputField } from '@/components/ui/DateInputField';
-import { GymStarSheet } from '../daily-diary/components/GymStarSheet';
-import { PlannerTimeSelector } from '../daily-diary/components/PlannerTimePicker';
 import { useRouter } from 'expo-router';
 import moment from 'moment-timezone';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -63,13 +62,12 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
   const [rows, setRows] = useState<Row[]>([]);
   const [preview, setPreview] = useState<Command>();
   const [error, setError] = useState('');
-  const [clock, setClock] = useState<{day: string; part: 'start' | 'end'; value: string}>();
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const positions = useRef<Record<string, number>>({});
   const scroll = useRef<React.ElementRef<typeof ScrollView>>(null);
   if (editable && original && loaded === undefined) {
-    setRows(original.items.map(item => ({
+    setRows(original.items.slice().sort((a,b) => a.localStart.localeCompare(b.localStart)).map(item => ({
       day: item.clientItemId, date: moment.utc(item.localStart.slice(0,10)).format('DD/MM/YYYY'),
       start: item.localStart.slice(11,16), end: item.localEnd.slice(11,16),
     })));
@@ -84,12 +82,6 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
       <ChatAvatar canCoach={false} name={person?.counterparty.displayName || 'Học viên'} />
       <Text style={{color:theme.textPrimary,flex:1}}>{person?.counterparty.displayName || 'Học viên'}</Text>
     </View>}
-    {allowed && clock ? <GymStarSheet title="Chọn giờ" onClose={() => setClock(undefined)}>
-      <PlannerTimeSelector initialValue={clock.value} onCommit={() => {}} onDone={value => {
-        setRows(current => current.map(r => r.day === clock.day ? {...r, [clock.part]: value} : r));
-        setClock(undefined);
-      }} />
-    </GymStarSheet> : null}
     {content}
   </ScrollView>{footer && <View style={[coachFrame, {padding: 12, gap: 6}]}>{footer}</View>}</View>;
   if (relationship.isPending || sharing.isPending) return frame(<WorkoutState busy title="Đang tải" message="" />);
@@ -110,14 +102,6 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
     return <DateInputField label={label} value={day.isValid() ? day.format('YYYY-MM-DD') : ''}
       onChange={iso => update(iso ? moment.utc(iso).format('DD/MM/YYYY') : '')} />;
   };
-  const time = (label: string, row: Row, part: 'start' | 'end') => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label + ' ' + row[part]}
-      style={{flex: 1, minHeight: 44, justifyContent: 'center'}}
-      onPress={() => setClock({day: row.day, part, value: row[part]})}>
-      <Text style={{color: theme.textSecondary}}>{label}</Text>
-      <Text style={[styles.label, {color: theme.primary}]}>{row[part]}</Text>
-    </Pressable>
-  );
   const libraryError = (message: string) => {
     scroll.current?.scrollTo?.({y: 0});
     setError(message);
@@ -218,17 +202,16 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
       const change = (patch: Partial<Row>) => setRows(current => current.map(r => r.day === row.day ? {...r, ...patch} : r));
       const duration = (moment.utc(row.end, 'HH:mm').diff(moment.utc(row.start, 'HH:mm'), 'minutes') + 1440) % 1440;
       return <View key={row.day} onLayout={e => {positions.current[row.day] = e.nativeEvent.layout.y;}}><WorkoutCard>
-        <Text style={[styles.label, {color: theme.textPrimary}]}>{day.title || 'Buổi ' + (i + 1)}</Text>
+        <Text style={[styles.label, {color: theme.textPrimary}]}>{day.title?.trim() && day.title.trim() !== (chosen?.name ?? original?.sourcePlanName)?.trim() ? day.title : 'Buổi ' + (i + 1)}</Text>
         {slot ? <Text style={{color: theme.textPrimary}}>{sessionTime(slot.localStart + slot.startUtcOffset, slot.localEnd + slot.endUtcOffset)}</Text> : <>
           {input('Ngày tập', row.date, date => change({date}))}
           <View style={{flexDirection: 'row', gap: 12}}>
-            {time('Bắt đầu', row, 'start')}
-            {time('Kết thúc', row, 'end')}
+            <ScheduleTime label="Bắt đầu" value={row.start} onChangeText={start => change({start})} />
+            <ScheduleTime label="Kết thúc" value={row.end} onChangeText={end => change({end})} />
           </View>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            {[30,45,60].map(minutes => <Pressable key={minutes} accessibilityRole="button" accessibilityState={{selected:duration === minutes}} style={{flex: 1, paddingVertical: 12, marginRight: 4, borderRadius: 10, backgroundColor:duration === minutes ? theme.primary : theme.surfaceSubtle}}
-              onPress={() => change({end: moment.utc(row.start,'HH:mm').add(minutes,'minutes').format('HH:mm')})}>
-              <Text style={{textAlign:'center', color: duration === minutes ? '#fff' : theme.primary}}>{minutes} phút</Text></Pressable>)}
+            <DurationChips minutes={duration} onSelect={minutes =>
+              change({end: moment.utc(row.start,'HH:mm').add(minutes,'minutes').format('HH:mm')})} />
             {rows.length > 1 && <Pressable accessibilityRole="button" accessibilityLabel={'Bỏ buổi ' + (i+1)}
               style={{padding: 12}} onPress={() => setRows(current => current.filter(entry => entry.day !== row.day))}>
               <Text style={{color:theme.primary, fontSize:20}}>×</Text></Pressable>}
