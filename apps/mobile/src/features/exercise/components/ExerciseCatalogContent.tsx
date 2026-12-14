@@ -1,5 +1,5 @@
 import { MuscleStrip } from './MuscleStrip';
-import { movementLabel } from '../filterLabels';
+import { visibleExerciseFilters } from '../filterLabels';
 import React, { ReactElement, ReactNode, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -21,36 +21,18 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ExerciseCatalogFilters, ExerciseCatalogItem, ExerciseFilterMetadata } from '@/types/exercise';
 import { useExerciseCatalog, useExerciseFilterMetadata } from '../exerciseQueries';
 import {
-  EXERCISE_DIFFICULTY_LABELS,
   getExerciseCatalogErrorCopy,
   isExerciseAccessError,
 } from '../exerciseMessages';
 import { ExerciseFilterModal } from './ExerciseFilterModal';
 import { SearchAndFilterBar } from './SearchAndFilterBar';
 
-type ArrayFilterKey = Exclude<keyof ExerciseCatalogFilters, 'query'>;
-
-const FILTER_LABELS: Record<ArrayFilterKey, string> = {
-  categoryCodes: 'Danh mục',
-  muscleGroupCodes: 'Nhóm cơ',
-  equipmentCodes: 'Thiết bị',
-  tagCodes: 'Nhãn',
-  difficulties: 'Độ khó',
-  movementPatterns: 'Kiểu chuyển động',
-};
+type ArrayFilterKey = 'muscleGroupCodes' | 'equipmentCodes';
+const FILTER_LABELS = { muscleGroupCodes: 'Nhóm cơ', equipmentCodes: 'Thiết bị' };
 
 function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilterKey, code: string) {
-  if (key === 'difficulties') {
-    return EXERCISE_DIFFICULTY_LABELS[code as keyof typeof EXERCISE_DIFFICULTY_LABELS] ?? code;
-  }
-  if (key === 'movementPatterns') return movementLabel(code);
-  const metadataKey = {
-    categoryCodes: 'categories',
-    muscleGroupCodes: 'muscleGroups',
-    equipmentCodes: 'equipment',
-    tagCodes: 'tags',
-  }[key] as 'categories' | 'muscleGroups' | 'equipment' | 'tags';
-  return metadata?.[metadataKey].find((option) => option.code === code)?.name ?? code;
+  const options = key === 'equipmentCodes' ? metadata?.equipment : metadata?.muscleGroups;
+  return options?.find(option => option.code === code)?.name ?? code;
 }
 
 function hasFilters(filters: ExerciseCatalogFilters): boolean {
@@ -106,7 +88,8 @@ export function ExerciseCatalogContent({
   const isDark = useColorScheme() === 'dark';
   const colors = getSemanticColors(isDark);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const [storedFilters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const filters = useMemo(() => visibleExerciseFilters(storedFilters), [storedFilters]);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const debouncedSearch = useDebouncedValue(search, 350);
   const queryFilters = useMemo(

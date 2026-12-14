@@ -1,3 +1,14 @@
+import type { ExerciseCatalogFilters } from '@/types/exercise';
+
+// Persisted selections from older clients can contain retired dimensions.
+export function visibleExerciseFilters(filters: ExerciseCatalogFilters): ExerciseCatalogFilters {
+  const { muscleGroupCodes, equipmentCodes } = filters;
+  return {
+    ...(muscleGroupCodes && { muscleGroupCodes: [...new Set(muscleGroupCodes)] }),
+    ...(equipmentCodes && { equipmentCodes: [...new Set(equipmentCodes)] }),
+  };
+}
+
 const patterns: Record<string,string> = {
   PUSH:'Đẩy', PULL:'Kéo', SQUAT:'Ngồi xổm', HINGE:'Gập hông', LUNGE:'Chùng chân',
   CARRY:'Mang tạ', CORE_STABILITY:'Ổn định thân giữa', ISOLATION:'Cô lập nhóm cơ',

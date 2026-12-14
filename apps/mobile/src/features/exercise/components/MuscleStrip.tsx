@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { colors } from '@/design-system/tokens/colors';
 import type { ExerciseCatalogFilters, ExerciseFilterMetadata } from '@/types/exercise';
 import { uniqueOptions } from '../filterLabels';
@@ -11,10 +11,19 @@ export function MuscleStrip({groups, filters, onChange}: {
   filters: ExerciseCatalogFilters;
   onChange: (filters: ExerciseCatalogFilters) => void;
 }) {
+  const strip = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [width, setWidth] = React.useState(0);
+  const [content, setContent] = React.useState(0);
+  const [offset, setOffset] = React.useState(0);
   if (!groups?.length) return null;
   const options = uniqueOptions(groups).sort((a,b) => rank(a.name) - rank(b.name));
   const selected = filters.muscleGroupCodes ?? [];
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+  const overflow = width > 0 && content > width + 1;
+  const atEnd = offset + width >= content - 2;
+  return <View style={{flexDirection:'row',alignItems:'center'}}>
+    <ScrollView ref={strip} style={{flex:1}} onLayout={e => setWidth(e.nativeEvent.layout.width)}
+      onContentSizeChange={value => setContent(value)} scrollEventThrottle={64}
+      onScroll={e => setOffset(e.nativeEvent.contentOffset.x)} horizontal showsHorizontalScrollIndicator accessibilityLabel="Nhóm cơ, cuộn ngang để xem thêm" keyboardShouldPersistTaps="handled"
     contentContainerStyle={{gap:8}}>
     {[{code:'',name:'Tất cả'}, ...options].map(group => {
       const active = group.code ? selected.includes(group.code) : selected.length === 0;
@@ -26,5 +35,11 @@ export function MuscleStrip({groups, filters, onChange}: {
         <Text style={{color:active ? colors.neutral[0] : colors.neutral[900]}}>{group.name}</Text>
       </Pressable>;
     })}
-  </ScrollView>;
+    </ScrollView>
+    {overflow && <Pressable accessibilityRole="button" accessibilityLabel={atEnd ? 'Về nhóm cơ đầu tiên' : 'Xem thêm nhóm cơ'}
+      onPress={() => strip.current?.scrollTo({x:atEnd ? 0 : offset + width * 0.8, animated:true})}
+      style={{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'}}>
+      <Text style={{color:colors.brand[600],fontSize:22}}>{atEnd ? '‹' : '›'}</Text>
+    </Pressable>}
+  </View>;
 }

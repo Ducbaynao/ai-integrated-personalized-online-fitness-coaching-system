@@ -212,7 +212,7 @@ describe('ExerciseDetailScreen', () => {
       variation.findAllByType(Text).some((node) =>
         JSON.stringify(node.props.children).includes('Độ khó')
       )
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('keeps variation description accessible as visible text', () => {
@@ -250,7 +250,7 @@ describe('ExerciseDetailScreen', () => {
     expect(variation.props.accessibilityLabel).toBeUndefined();
     expect(readableContent).toContain('High Bar Squat');
     expect(readableContent).toContain('Mặc định');
-    expect(readableContent).toContain('Độ khó');
+    expect(readableContent).not.toContain('Độ khó');
     expect(readableContent).toContain('Bar rests high on the upper back.');
     expect(readableContent).toContain('Keep the chest tall.');
     expect(readableContent).not.toContain('undefined');

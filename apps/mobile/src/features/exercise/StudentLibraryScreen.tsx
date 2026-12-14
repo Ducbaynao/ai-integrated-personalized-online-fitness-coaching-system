@@ -1,6 +1,6 @@
 import { ExerciseImage } from './components/ExerciseImage';
 import { MuscleStrip } from './components/MuscleStrip';
-import { movementLabel } from './filterLabels';
+import { visibleExerciseFilters } from './filterLabels';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,7 +23,8 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const tabShell = useStudentTabShell();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const [storedFilters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const filters = useMemo(() => visibleExerciseFilters(storedFilters), [storedFilters]);
   const [filterOpen, setFilterOpen] = useState(false);
   useEffect(() => {
     if (!tabShell) return;
@@ -42,12 +43,11 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const items = useMemo(() => [...new Map((catalog.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.id, item])).values()], [catalog.data]);
   const total = catalog.data?.pages[0]?.totalItems;
   const blocked = catalog.isError && isExerciseAccessError(catalog.error);
-  const chips = Object.entries(filters).filter(([key, values]) =>
-    key !== 'muscleGroupCodes' || (values?.length ?? 0) > 1).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
-    const names = [...(metadata.data?.muscleGroups ?? []),...(metadata.data?.equipment ?? []),...(metadata.data?.categories ?? []),...(metadata.data?.tags ?? [])];
-    const label = key === 'movementPatterns' ? movementLabel(value) : names.find(row => row.code === value)?.name ?? ({BEGINNER:'Cơ bản',INTERMEDIATE:'Trung cấp',ADVANCED:'Nâng cao'} as Record<string,string>)[value] ?? 'Khác';
-    return {key,value,label,values};
-  }) : []);
+  const chips = (['muscleGroupCodes', 'equipmentCodes'] as const).flatMap(key => {
+    const names = key === 'equipmentCodes' ? metadata.data?.equipment : metadata.data?.muscleGroups;
+    const values = filters[key] ?? [];
+    return values.map(value => ({key, value, values, label: names?.find(row => row.code === value)?.name ?? 'Khác'}));
+  });
   const error = catalog.isError ? getExerciseCatalogErrorCopy(catalog.error) : null;
   const action = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}><Text style={styles.link}>{label}</Text></Pressable>;
   const header = <View style={styles.header}>
@@ -60,7 +60,12 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
         <TextInput ref={searchInput} testID="library-search" accessibilityLabel="Tìm bài tập" placeholder="Tìm tên bài tập…" value={input} maxLength={120} onChangeText={setInput} onSubmitEditing={() => setQuery(input.trim())} returnKeyType="search" style={styles.input} />
         {input ? <Pressable testID="library-clear" accessibilityRole="button" accessibilityLabel="Xóa từ khóa" style={styles.clear} onPress={() => { setInput(''); setQuery(''); searchInput.current?.focus(); }}><AppIcon name="close" color={palette.textSecondary} size={19} /></Pressable> : null}
       </View>
-      {action('Bộ lọc khác', () => setFilterOpen(true))}
+      <Pressable testID="library-filter" accessibilityRole="button" accessibilityLabel="Bộ lọc bài tập"
+        accessibilityState={{expanded:filterOpen}} accessibilityValue={{text:chips.length + ' điều kiện'}}
+        onPress={() => setFilterOpen(true)} style={styles.filter}>
+        <AppIcon name="filter" color={palette.primary} />
+        {chips.length > 0 && <Text style={styles.count}>{chips.length}</Text>}
+      </Pressable>
     </View>
 
     <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
@@ -71,7 +76,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
     </ScrollView> : null}
     {metadata.isPending ? <Text style={styles.muted}>Đang tải nhóm cơ…</Text> : null}
     {metadata.isError ? action('Không tải được nhóm cơ. Thử lại', () => { void metadata.refetch(); }) : null}
-    <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `Đã tải ${items.length} / ${total} bài tập`}</Text>
+    <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `${total} bài tập`}</Text>
     {error ? <View accessibilityRole="alert"><Text style={styles.error}>{error.title}. {error.message}</Text>{!blocked ? action('Thử tải lại', () => { void catalog.refetch(); }) : null}</View> : null}
   </View>;
   return <SafeAreaView edges={['top']} style={styles.root}>
@@ -79,7 +84,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
       renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
         <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} tile /></View>
-        <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
+        <View style={styles.tileCopy}><Text numberOfLines={2} style={styles.tileName}>{item.name}</Text><Text numberOfLines={2} style={styles.muted}>{[...item.primaryMuscles, ...(item.equipment ?? [])].map(row => row.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
       </Pressable>}
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
       onEndReachedThreshold={0.4} onEndReached={() => { if (!blocked && catalog.hasNextPage && !catalog.isFetching && !catalog.isFetchNextPageError) void catalog.fetchNextPage(); }}
@@ -89,6 +94,8 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
 }
 
 const styles = StyleSheet.create({
+  filter: {minWidth:48,minHeight:48,borderRadius:16,backgroundColor:palette.surface,alignItems:'center',justifyContent:'center'},
+  count: {position:'absolute',top:0,right:0,minWidth:18,borderRadius:10,textAlign:'center',fontSize:12,color:palette.surface,backgroundColor:palette.primary},
   root: { flex: 1, backgroundColor: palette.canvas }, content: { paddingHorizontal: layout.mobileScreenPadding },
   header: { gap: 8, paddingVertical: 8 },
   eyebrow: { ...typography.caption, color: palette.textSecondary, letterSpacing: 1.6 }, title: { ...typography.h2, flex: 1, color: palette.textPrimary },

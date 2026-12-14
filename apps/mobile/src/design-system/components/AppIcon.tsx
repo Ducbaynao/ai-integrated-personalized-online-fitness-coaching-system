@@ -5,6 +5,7 @@ import { iconSize } from '../tokens/spacing';
 import { colors } from '../tokens/colors';
 
 const symbols = {
+  filter: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
   more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
   compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },

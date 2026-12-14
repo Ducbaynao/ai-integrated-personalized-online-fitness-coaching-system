@@ -22,7 +22,6 @@ import { normalizeExerciseId } from '@/services/exerciseApi';
 import { ExerciseDetail, ExerciseEquipment, ExerciseMuscle } from '@/types/exercise';
 import { useExerciseDetail } from './exerciseQueries';
 import {
-  EXERCISE_DIFFICULTY_LABELS,
   EXERCISE_EQUIPMENT_REQUIREMENT_LABELS,
   EXERCISE_GUIDANCE_TYPE_LABELS,
   EXERCISE_MUSCLE_INVOLVEMENT_LABELS,
@@ -234,8 +233,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   const variations = detail.variations.filter(item =>
     !item.defaultVariation || item.name.trim() !== detail.name.trim() ||
     (item.description && item.description !== detail.description) ||
-    (item.instructions && item.instructions !== detail.instructions) ||
-    (item.difficulty && item.difficulty !== detail.difficulty));
+    (item.instructions && item.instructions !== detail.instructions));
   const equipment = uniqueEquipment(detail);
 
   return (
@@ -284,11 +282,6 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             {detail.category && (
               <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textPrimary }]}>
                 {detail.category.name}
-              </Text>
-            )}
-            {detail.difficulty && (
-              <Text style={[styles.badge, { backgroundColor: colors.brandSoft, color: colors.primary }]}>
-                {EXERCISE_DIFFICULTY_LABELS[detail.difficulty]}
               </Text>
             )}
             {detail.movementPattern && (
@@ -406,11 +399,6 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                       </Text>
                     )}
                   </View>
-                  {variation.difficulty && (variation.name !== detail.name || variation.difficulty !== detail.difficulty) && (
-                    <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
-                      Độ khó: {EXERCISE_DIFFICULTY_LABELS[variation.difficulty]}
-                    </Text>
-                  )}
                   {variation.description && variation.description !== detail.description && (
                     <Text style={[styles.body, { color: colors.textSecondary }]}>{variation.description}</Text>
                   )}

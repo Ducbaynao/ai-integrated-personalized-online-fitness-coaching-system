@@ -20,9 +20,9 @@ const muscleOptions = Array.from(
 );
 
 const metadata: ExerciseFilterMetadata = {
-  categories: categoryOptions,
+  categories: [],
   muscleGroups: muscleOptions,
-  equipment: [],
+  equipment: categoryOptions,
   tags: [],
   difficulties: [],
   movementPatterns: [],
@@ -48,7 +48,7 @@ function renderModal(filters: ExerciseCatalogFilters = {}) {
     );
   });
   expect(tree!.root.findAllByProps({testID:'filter-option-categoryCodes-CATEGORY_1'})).toHaveLength(0);
-  renderer.act(() => tree!.root.findByProps({testID:'advanced-filters'}).props.onPress());
+  expect(tree!.root.findAllByProps({testID:'advanced-filters'})).toHaveLength(0);
   mountedTrees.push(tree!);
   return { root: tree!.root, onApply };
 }
@@ -65,26 +65,26 @@ describe('ExerciseFilterModal filter limits', () => {
 
     renderer.act(() => {
       categoryOptions.slice(0, EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION).forEach((option) => {
-        root.findByProps({ testID: `filter-option-categoryCodes-${option.code}` }).props.onPress();
+        root.findByProps({ testID: `filter-option-equipmentCodes-${option.code}` }).props.onPress();
       });
     });
 
     const twentyFirst = root.findByProps({
-      testID: 'filter-option-categoryCodes-CATEGORY_21',
+      testID: 'filter-option-equipmentCodes-CATEGORY_21',
     });
     expect(twentyFirst.props.disabled).toBe(true);
     expect(twentyFirst.props['aria-checked']).toBe(false);
-    expect(root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_20' }).props['aria-checked']).toBe(true);
+    expect(root.findByProps({ testID: 'filter-option-equipmentCodes-CATEGORY_20' }).props['aria-checked']).toBe(true);
     expect(twentyFirst.props.accessibilityState).toEqual({ checked: false, disabled: true });
     expect(
-      root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_20' }).props
+      root.findByProps({ testID: 'filter-option-equipmentCodes-CATEGORY_20' }).props
         .accessibilityState
     ).toEqual({ checked: true, disabled: false });
 
     renderer.act(() => root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());
     expect(onApply).toHaveBeenCalledWith(
       expect.objectContaining({
-        categoryCodes: categoryOptions
+        equipmentCodes: categoryOptions
           .slice(0, EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION)
           .map((option) => option.code),
       })
@@ -95,28 +95,28 @@ describe('ExerciseFilterModal filter limits', () => {
     const initialCodes = categoryOptions
       .slice(0, EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION)
       .map((option) => option.code);
-    const { root, onApply } = renderModal({ categoryCodes: initialCodes });
+    const { root, onApply } = renderModal({ equipmentCodes: initialCodes });
 
     expect(
-      root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_1' }).props
+      root.findByProps({ testID: 'filter-option-equipmentCodes-CATEGORY_1' }).props
         .accessibilityState
     ).toEqual({ checked: true, disabled: false });
     expect(
-      root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_21' }).props.disabled
+      root.findByProps({ testID: 'filter-option-equipmentCodes-CATEGORY_21' }).props.disabled
     ).toBe(true);
 
     renderer.act(() =>
-      root.findByProps({ testID: 'filter-option-categoryCodes-CATEGORY_1' }).props.onPress()
+      root.findByProps({ testID: 'filter-option-equipmentCodes-CATEGORY_1' }).props.onPress()
     );
     const newlyAvailable = root.findByProps({
-      testID: 'filter-option-categoryCodes-CATEGORY_21',
+      testID: 'filter-option-equipmentCodes-CATEGORY_21',
     });
     expect(newlyAvailable.props.disabled).toBe(false);
 
     renderer.act(() => newlyAvailable.props.onPress());
     renderer.act(() => root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());
 
-    const applied = onApply.mock.calls[0][0].categoryCodes;
+    const applied = onApply.mock.calls[0][0].equipmentCodes;
     expect(applied).toHaveLength(EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION);
     expect(applied).not.toContain('CATEGORY_1');
     expect(applied).toContain('CATEGORY_21');
@@ -124,7 +124,7 @@ describe('ExerciseFilterModal filter limits', () => {
 
   it('applies the limit independently to each filter dimension', () => {
     const { root, onApply } = renderModal({
-      categoryCodes: categoryOptions
+      equipmentCodes: categoryOptions
         .slice(0, EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION)
         .map((option) => option.code),
     });
@@ -138,7 +138,7 @@ describe('ExerciseFilterModal filter limits', () => {
 
     expect(onApply).toHaveBeenCalledWith(
       expect.objectContaining({
-        categoryCodes: expect.arrayContaining(['CATEGORY_20']),
+        equipmentCodes: expect.arrayContaining(['CATEGORY_20']),
         muscleGroupCodes: ['MUSCLE_1'],
       })
     );
@@ -146,11 +146,11 @@ describe('ExerciseFilterModal filter limits', () => {
 
   it('shows the Vietnamese limit message as a live alert', () => {
     const { root } = renderModal({
-      categoryCodes: categoryOptions
+      equipmentCodes: categoryOptions
         .slice(0, EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION)
         .map((option) => option.code),
     });
-    const message = root.findByProps({ testID: 'filter-limit-message-categoryCodes' });
+    const message = root.findByProps({ testID: 'filter-limit-message-equipmentCodes' });
 
     expect(message.props.accessibilityRole).toBe('alert');
     expect(message.props.accessibilityLiveRegion).toBe('polite');
@@ -159,7 +159,7 @@ describe('ExerciseFilterModal filter limits', () => {
 
   it('does not apply an externally supplied over-limit draft', () => {
     const { root, onApply } = renderModal({
-      categoryCodes: categoryOptions.map((option) => option.code),
+      equipmentCodes: categoryOptions.map((option) => option.code),
     });
     const applyButton = root.findByProps({ testID: 'apply-exercise-filters' });
 
@@ -168,4 +168,10 @@ describe('ExerciseFilterModal filter limits', () => {
     renderer.act(() => applyButton.props.onPress());
     expect(onApply).not.toHaveBeenCalled();
   });
+});
+
+it('drops retired selections before counting or submitting filters', () => {
+  const { root, onApply } = renderModal({ categoryCodes: ['OLD'], tagCodes:['OLD'], difficulties:['BEGINNER'], equipmentCodes:['CATEGORY_1'] });
+  renderer.act(() => root.findByProps({testID:'apply-exercise-filters'}).props.onPress());
+  expect(onApply).toHaveBeenCalledWith({equipmentCodes:['CATEGORY_1']});
 });

@@ -32,7 +32,7 @@ describe('Student Library browse presentation', () => {
   it('renders all server identities, reports loaded versus total and keeps missing media', () => {
     const root = mount();
     expect(root.findByType(FlatList).props.numColumns).toBe(2);
-    expect(root.findByProps({ testID: 'library-count' }).props.children).toBe('Đã tải 1 / 41 bài tập');
+    expect(root.findByProps({ testID: 'library-count' }).props.children).toBe('41 bài tập');
     expect(root.findByProps({ testID: 'library-media-uuid-server' }).props.accessibilityLabel).toContain('chưa khả dụng');
     renderer.act(() => root.findByProps({ testID: 'library-item-uuid-server' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: 'uuid-server' } });
