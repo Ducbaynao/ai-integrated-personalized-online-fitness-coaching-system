@@ -1,3 +1,5 @@
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { queryReadScope } from '../shared/queryReadScope';
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { workoutScheduleApi, WORKOUT_SCHEDULE_PAGE_SIZE } from '@/services/workoutScheduleApi';
 
@@ -36,19 +38,21 @@ export const useWorkoutScheduleDetail = (studentId: string, occurrenceId: string
     refetchOnMount: 'always',
   }));
 
-export const trainerWorkoutScheduleOptions = (trainerId: string, studentId: string, from: string, until: string, enabled = true) =>
-  infiniteQueryOptions({
-    queryKey: workoutScheduleQueryKeys.trainerWindow(trainerId, studentId, from, until),
-    queryFn: ({ pageParam }) => workoutScheduleApi.listForTrainer(studentId, from, until, pageParam, WORKOUT_SCHEDULE_PAGE_SIZE),
+export function trainerWorkoutScheduleOptions(trainerId: string, studentId: string, from: string, until: string, enabled = true, scope = '') {
+  const binding = getAuthSessionBinding();
+  return infiniteQueryOptions({
+    queryKey: [...workoutScheduleQueryKeys.trainerWindow(trainerId, studentId, from, until), scope, binding.authEpoch, binding.capabilityEpoch] as const,
+    queryFn: ({ pageParam, signal }) => workoutScheduleApi.listForTrainer(
+      studentId, from, until, pageParam, WORKOUT_SCHEDULE_PAGE_SIZE, queryReadScope(binding, signal)),
     initialPageParam: 0,
     getNextPageParam: (page) => page.page + 1 < page.totalPages ? page.page + 1 : undefined,
     enabled: Boolean(trainerId && studentId && from && until) && enabled,
-    staleTime: 0,
-    refetchOnMount: 'always' as const,
+    gcTime: 0, retry: false, staleTime: 0, refetchOnMount: 'always',
   });
+}
 
-export const useTrainerWorkoutSchedule = (trainerId: string, studentId: string, from: string, until: string, enabled = true) =>
-  useInfiniteQuery(trainerWorkoutScheduleOptions(trainerId, studentId, from, until, enabled));
+export const useTrainerWorkoutSchedule = (trainerId: string, studentId: string, from: string, until: string, enabled = true, scope = '') =>
+  useInfiniteQuery(trainerWorkoutScheduleOptions(trainerId, studentId, from, until, enabled, scope));
 
 export const useTrainerWorkoutScheduleDetail = (trainerId: string, studentId: string, occurrenceId: string, enabled = true) =>
   useQuery(queryOptions({

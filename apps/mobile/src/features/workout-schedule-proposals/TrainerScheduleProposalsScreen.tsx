@@ -26,7 +26,7 @@ const filters: { label: string; status?: WorkoutScheduleProposalStatus }[] = [
   { label: 'Lịch sử' },
 ];
 
-export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshipId: string }) {
+export function TrainerScheduleProposalsScreen({ relationshipId, date }: { relationshipId: string; date?: string }) {
   const { activeCapability, user } = useAuth();
   const router = useRouter();
   const client = useQueryClient();
@@ -63,7 +63,7 @@ export function TrainerScheduleProposalsScreen({ relationshipId }: { relationshi
   return <ScrollView testID="trainer-schedule-proposals" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, coachFrame]}>
     <CoachHeading title="Đề xuất lịch tập" back={'/coaching/' + relationshipId}
       action={canCreate ? <Pressable testID="open-create-proposal" accessibilityLabel="Tạo đề xuất lịch tập" accessibilityRole="button"
-        onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new') as never)}
+        onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new' + (date ? '?date=' + encodeURIComponent(date) : '')) as never)}
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{fontSize: 26, color: theme.primary}}>＋</Text></Pressable> : null} />
     <View style={{flexDirection: 'row', gap: 10, alignItems: 'center'}}>

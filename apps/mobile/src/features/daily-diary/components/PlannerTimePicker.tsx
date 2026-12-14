@@ -338,50 +338,52 @@ export function PlannerTimeSelector({
 
   return (
     <View testID="planner-time-selector" style={styles.selector}>
-      <View style={styles.previewBox}>
-        <Text style={styles.previewLabel}>Giờ đã chọn (24 giờ)</Text>
-        <Text testID="planner-time-preview" style={styles.previewValue}>{formatted}</Text>
-      </View>
+      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={{gap: spacing.xs}}>
+        <View style={styles.previewBox}>
+          <Text style={styles.previewLabel}>Giờ đã chọn (24 giờ)</Text>
+          <Text testID="planner-time-preview" style={styles.previewValue}>{formatted}</Text>
+        </View>
 
-      <View testID="planner-time-columns" style={styles.columns}>
-        <TimeWheelColumn
-          column="hour"
-          title="Giờ"
-          columnTestID="time-hour-column"
-          bandTestID="time-hour-selection-band"
-          itemTestPrefix="time-hour"
-          itemUnitLabel="giờ"
-          values={HOURS}
-          selectedValue={hour}
-          initialValue={initial.hour}
-          onLayoutIndex={onLayoutIndex}
-          onScrollIndex={onScrollIndex}
-          onBeginDrag={onBeginDrag}
-          onEndDrag={onEndDrag}
-          onMomentumBegin={onMomentumBegin}
-          onMomentumEnd={onMomentumEnd}
-          onPressItem={onPressItem}
-        />
-        <TimeWheelColumn
-          column="minute"
-          title="Phút"
-          columnTestID="time-minute-column"
-          bandTestID="time-minute-selection-band"
-          itemTestPrefix="time-minute"
-          itemUnitLabel="phút"
-          values={MINUTES}
-          selectedValue={minute}
-          initialValue={initial.minute}
-          onLayoutIndex={onLayoutIndex}
-          onScrollIndex={onScrollIndex}
-          onBeginDrag={onBeginDrag}
-          onEndDrag={onEndDrag}
-          onMomentumBegin={onMomentumBegin}
-          onMomentumEnd={onMomentumEnd}
-          onPressItem={onPressItem}
-        />
-      </View>
+        <View testID="planner-time-columns" style={styles.columns}>
+          <TimeWheelColumn
+            column="hour"
+            title="Giờ"
+            columnTestID="time-hour-column"
+            bandTestID="time-hour-selection-band"
+            itemTestPrefix="time-hour"
+            itemUnitLabel="giờ"
+            values={HOURS}
+            selectedValue={hour}
+            initialValue={initial.hour}
+            onLayoutIndex={onLayoutIndex}
+            onScrollIndex={onScrollIndex}
+            onBeginDrag={onBeginDrag}
+            onEndDrag={onEndDrag}
+            onMomentumBegin={onMomentumBegin}
+            onMomentumEnd={onMomentumEnd}
+            onPressItem={onPressItem}
+          />
+          <TimeWheelColumn
+            column="minute"
+            title="Phút"
+            columnTestID="time-minute-column"
+            bandTestID="time-minute-selection-band"
+            itemTestPrefix="time-minute"
+            itemUnitLabel="phút"
+            values={MINUTES}
+            selectedValue={minute}
+            initialValue={initial.minute}
+            onLayoutIndex={onLayoutIndex}
+            onScrollIndex={onScrollIndex}
+            onBeginDrag={onBeginDrag}
+            onEndDrag={onEndDrag}
+            onMomentumBegin={onMomentumBegin}
+            onMomentumEnd={onMomentumEnd}
+            onPressItem={onPressItem}
+          />
+        </View>
 
+      </ScrollView>
       {conflictError ? (
         <Text testID="time-picker-conflict" accessibilityRole="alert" style={styles.conflictText}>
           {conflictError}
@@ -429,15 +431,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selector: { gap: spacing.md, padding: spacing.xs },
+  selector: { flexShrink: 1, gap: spacing.xs, padding: spacing.sm },
   previewBox: {
+    flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: spacing.sm,
     borderRadius: radius.lg,
     backgroundColor: palette.brandSoft,
     borderWidth: 1,
     borderColor: palette.border,
-    gap: spacing.xxs,
+    gap: spacing.sm,
   },
   previewLabel: { ...typography.caption, color: palette.textSecondary },
   previewValue: { fontFamily: fontFamily.bold, fontWeight: '700', fontSize: 28, lineHeight: 34, color: palette.primary },

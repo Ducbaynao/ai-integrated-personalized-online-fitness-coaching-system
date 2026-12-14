@@ -58,6 +58,13 @@ describe('Trainer schedule proposals', () => {
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
+  it('forwards the selected civil date only to creation', () => {
+    const {tree} = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" date="2027-01-03" />);
+    renderer.act(() => tree.root.findByProps({testID:'open-create-proposal'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/new?date=2027-01-03');
+    renderer.act(() => tree.unmount());
+  });
+
   it('opens own Student-scoped list and filters without a create action', () => {
     setup('VIEW');
     const { tree } = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" />);

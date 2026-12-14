@@ -40,3 +40,19 @@ Màn soạn và xem trước lấy thời điểm địa phương hợp lệ s�
 - Browser 390×844, quay lại sửa giữ ngày, 28/12 bị khóa, 29/12 chọn được. Hai buổi trùng giờ bị chặn. 360×400, bỏ buổi 16/01 còn 17/01 và 19 ngày nghỉ. Bộ chọn vẫn khóa 28/12, cuộn tới 29/12 và xác nhận được, không còn dòng ngày nghỉ khi tập ngay ngày đầu. Quay lại đúng học viên.
 - Cá nhân hóa đọc thêm lịch cá nhân qua studentWorkouts nên thấy cả hai bài QA516. Lịch tập đã xác nhận chỉ đọc các buổi huấn luyện qua listForTrainer. Sau khi tải đủ 24 buổi, 29/12 trống, 30/12 có hai buổi đã đổi và hai buổi đã hủy. Giữ nguyên hai phạm vi và quyền.
 - Không áp dụng lại QA516, không gửi thật, không kiểm Expo Go trên thiết bị trong lượt này.
+
+## Sau F44 · QA Web 15/12/2026 · thay phạm vi màn lịch HLV ở trên
+
+Mốc đối chiếu a36739f4. Chủ dự án đã duyệt lịch học viên thống nhất.
+
+- Từ Học viên của tôi, Lịch tập học viên đọc các trang huấn luyện và tháng cá nhân qua studentWorkouts như Cá nhân hóa. Cần kỳ HUMAN_COACH đang hoạt động, quan hệ và quyền WORKOUT_PLAN. Khóa truy vấn phân biệt phiên, vai trò, quan hệ, kỳ, quyền, học viên, tháng và múi giờ. Kiểm tra lại khi quay về. Khi một nguồn lỗi, ẩn kết quả và cho thử lại.
+- Đếm bản ghi huấn luyện theo tổng API, ngày tập cá nhân theo ngày dân sự có bài. Dấu lịch xét buổi còn hiệu lực trong các trang đã tải và ngày cá nhân. Đã đổi và đã hủy vẫn xem được. Chỉ hiển thị giờ bắt đầu và thông số bài cá nhân. Bộ chọn đổi hoặc hủy vẫn chỉ có buổi huấn luyện hợp lệ.
+- Ngày đi từ lịch qua danh sách đến màn tạo trong cùng quan hệ. Chỉ khởi tạo một lần theo ngày ISO hợp lệ. Giữ kiểm tra thời điểm tương lai, 90 ngày và quy tắc sửa đề xuất cũ.
+- Preview áp dụng dùng readOnlyTimeline như chi tiết. Giờ gợi ý chỉ dùng hiển thị. Không thay thứ tự nguồn hay lệnh ghi. Bộ chọn giờ có nút xác nhận ngoài vùng cuộn.
+- Chat tính số ẩn sau khi giữ các lần đo đã chọn. InBody kiểm tra dữ liệu nhập mới và lịch sử nháp, mở nhóm có lỗi đầu tiên và cuộn tới phản hồi. Sửa dữ liệu sẽ xóa phản hồi cũ. PDF vẫn dùng số đo đã lưu.
+
+### Bằng chứng
+
+Trước sửa, 7 ca thất bại trên 6 bộ gồm lịch và quyền đọc nguồn thứ hai, ngày tạo, thứ tự preview, số ẩn, bản nhập trống và vị trí nút giờ. Sau sửa, Jest trọng tâm 99/99 trên 14 bộ. Có kiểm tra ca qua đêm 31/12, tải lỗi và thử lại, lịch sử InBody thu gọn, giữ lựa chọn cũ, giờ trùng và thiếu giờ. Không thay backend, hợp đồng hoặc dữ liệu mẫu.
+
+Web localhost:18153, API loopback 18155 trên gymstar_qa58_matrix, Admin loopback 18154. Sau khi dịch vụ bị gián đoạn đã chạy lại PostgreSQL, storage và scanner QA với volume hiện có, API health UP. Browser mở được màn đăng nhập. Chưa có phiên HLV nên chưa nghiệm thu các luồng sau đăng nhập ở 360×400, 360×540, 390×844, 430×932 và desktop. Chưa kiểm thiết bị thật, hai phiên, thu hồi quyền thực tế hoặc thao tác ghi. Không gửi tin, gửi đề xuất hay áp lại mẫu.

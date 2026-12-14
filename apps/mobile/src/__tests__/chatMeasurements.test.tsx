@@ -163,3 +163,15 @@ it('does not query personal measurements without a student profile', async () =>
   expect(list).not.toHaveBeenCalled();
   expect(output()).not.toContain('Thử lại');
 });
+
+it('counts only readings still hidden after collapse and restores expansion on deselection', async () => {
+  await renderPicker();
+  expand(1);
+  check(0);
+  act(() => tree.root.find(n => !!n.props.onPress && n.props.accessibilityState?.expanded === true && typeof n.type !== 'string').props.onPress());
+  expect(output()).toContain('07:30');
+  expect(output()).not.toContain('lần đo khác');
+  check(0);
+  expect(output()).not.toContain('07:30');
+  expand(1);
+});

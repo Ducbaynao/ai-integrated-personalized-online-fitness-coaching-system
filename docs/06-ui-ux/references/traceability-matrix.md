@@ -94,3 +94,7 @@ Meal-hour preservation correction (12/12/2026): shared library time-only edit fo
 ## GymStar v5.3 · Lịch cá nhân và huấn luyện
 
 Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.
+
+### GymStar · Lịch học viên và phản hồi trên Web · 15/12/2026
+
+Từ Học viên của tôi, TrainerWorkoutScheduleScreen hiển thị lịch tập cá nhân chỉ đọc cùng buổi huấn luyện theo quyền. Ngày được chọn đi qua TrainerScheduleProposalsScreen đến LibraryProposal khi tạo mới. Bộ chọn đổi hoặc hủy chỉ dùng nguồn huấn luyện. Preview dùng dòng thời gian chung, bộ chọn giờ giữ nút xác nhận bên ngoài nội dung cuộn. Chat đếm số đo thực sự ẩn và InBody hiển thị phản hồi tại trường hoặc nút kiểm tra. Xem [phạm vi và bằng chứng](../../07-development/gymstar-v517.md).

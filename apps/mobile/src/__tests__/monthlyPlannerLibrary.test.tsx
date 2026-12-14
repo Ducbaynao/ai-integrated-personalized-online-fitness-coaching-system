@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -129,4 +130,22 @@ it('converts calendar dates to day numbers without including day 31 and marks me
   const days = plannerDaysFromDates({ '2026-12-01': meal, '2026-12-31': meal });
   expect(Object.keys(days)).toEqual(['1']);
   expect(plannerCalendarBuckets(days, 2026, 11)['2026-12-01'].hasPlanned).toBe(true);
+});
+
+it('interleaves preview by effective time without rewriting the template', async () => {
+  const date = '2090-01-01';
+  const day = {...emptyPlannerDay(), exercises:[
+    {name:'Midday',sets:'2',count:'10',load:'',time:'12:00',order:1},
+    {name:'Untimed',sets:'',count:'',load:'',time:''},
+    {name:'Same time',sets:'',count:'',load:'',time:'12:00',order:2}],
+    meals: ['18:00','07:09','15:00'].map(time => ({name:'Meal',food:'QA',time:time === '07:09' ? '' : time,suggestedTime:time,kcal:''}))};
+  const source = {...template, templateKind:'DATED_RANGE', schemaVersion:2, startDate:date, endExclusive:'2090-01-03', days:{[date]:day}};
+  const before = JSON.stringify(source);
+  (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([source]);
+  await mount();
+  await act(async () => { tree.root.findByProps({testID:'template-open-template-one'}).props.onPress(); });
+  await act(async () => { tree.root.findByProps({label:'Áp dụng'}).props.onPress(); });
+  const text = tree.root.findByProps({testID:'apply-preview-' + date}).findAllByType(Text).map(n => [n.props.children].flat().join('')).join(' ');
+  expect(text).toMatch(/Gợi ý 07:09.*Midday.*Same time.*15:00.*18:00.*Chưa chọn giờ.*Untimed/);
+  expect(JSON.stringify(source)).toBe(before);
 });

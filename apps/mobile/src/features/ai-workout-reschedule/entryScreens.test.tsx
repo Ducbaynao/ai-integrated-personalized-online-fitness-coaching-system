@@ -8,6 +8,7 @@ import { useWorkoutPlan, useWorkoutPlanVersion } from '@/features/workout-plan/w
 import { StudentWorkoutScheduleDetailScreen } from '@/features/workout-schedule/StudentWorkoutScheduleDetailScreen';
 import { TrainerWorkoutScheduleScreen } from '@/features/workout-schedule/TrainerWorkoutScheduleScreen';
 
+jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({useStudentWorkoutMonth: () => ({data:{days:{}}})}));
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: mockReplace }),
@@ -71,10 +72,10 @@ describe('F05 entry screens', () => {
   it('keeps F05 out of both trainer schedules', async () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-1' }, activeCapability: 'TRAINER' });
     let level = 'VIEW';
-    const relation = { data: { relationship: { studentId: 'student-1', trainerId: 'trainer-1', status: 'ACTIVE', counterparty: { displayName: 'An' } },
-      currentPeriod: { mode: 'HUMAN_COACH' } }, isPending: false, isError: false, refetch: jest.fn() };
+    const relation = { data: { relationship: { id: 'rel-1', studentId: 'student-1', trainerId: 'trainer-1', status: 'ACTIVE', counterparty: { displayName: 'An' } },
+      currentPeriod: { id: 'period', relationshipId: 'rel-1', trainerId:'trainer-1', mode: 'HUMAN_COACH' } }, isPending: false, isError: false, refetch: jest.fn() };
     relation.refetch.mockResolvedValue(relation);
-    const sharing = { data: { items: [{ dataScope: 'WORKOUT_PLAN', state: 'ALLOWED', accessLevel: level }] },
+    const sharing = { data: { relationshipId: 'rel-1', relationshipStatus: 'ACTIVE', items: [{ dataScope: 'WORKOUT_PLAN', state: 'ALLOWED', accessLevel: level }] },
       isPending: false, isError: false, refetch: jest.fn() };
     sharing.refetch.mockResolvedValue(sharing);
     (useRelationshipDetail as jest.Mock).mockReturnValue(relation);

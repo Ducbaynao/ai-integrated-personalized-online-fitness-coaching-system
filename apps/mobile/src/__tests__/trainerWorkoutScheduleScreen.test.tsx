@@ -7,6 +7,10 @@ import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/co
 import { useTrainerWorkoutSchedule, workoutScheduleQueryKeys } from '@/features/workout-schedule/workoutScheduleQueries';
 import { TrainerWorkoutScheduleScreen, trainerMonth } from '@/features/workout-schedule/TrainerWorkoutScheduleScreen';
 
+const mockMonth = jest.fn();
+jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({
+  useStudentWorkoutMonth: (...args: unknown[]) => mockMonth(...args),
+}));
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -42,10 +46,10 @@ const clients: QueryClient[] = [];
 
 function setup(level = 'VIEW') {
   (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-1' }, activeCapability: 'TRAINER' });
-  relationshipResult = { data: { relationship: { studentId: 'student-1', trainerId: 'trainer-1', status: 'ACTIVE', counterparty: { displayName: 'An' } }, currentPeriod: { mode: 'HUMAN_COACH' } },
+  relationshipResult = { data: { relationship: { id: 'relationship-1', studentId: 'student-1', trainerId: 'trainer-1', status: 'ACTIVE', counterparty: { displayName: 'An' } }, currentPeriod: { id: 'period', relationshipId: 'relationship-1', trainerId:'trainer-1', mode: 'HUMAN_COACH' } },
     isPending: false, isError: false, refetch: jest.fn() };
   relationshipResult.refetch.mockResolvedValue(relationshipResult);
-  sharingResult = { data: { items: [{ dataScope: 'WORKOUT_PLAN', state: 'ALLOWED', accessLevel: level }] },
+  sharingResult = { data: { relationshipId: 'relationship-1', relationshipStatus: 'ACTIVE', items: [{ dataScope: 'WORKOUT_PLAN', state: 'ALLOWED', accessLevel: level }] },
     isPending: false, isError: false, refetch: jest.fn() };
   sharingResult.refetch.mockResolvedValue(sharingResult);
   calendarResult = { data: { pages: [{ items: [legacy, detailed], page: 0, size: 20, totalItems: 2, totalPages: 1 }] },
@@ -69,13 +73,69 @@ async function render(pickChange = false) {
 }
 
 describe('Trainer read-only Planned Workout calendar', () => {
-  beforeEach(() => { jest.clearAllMocks(); setup(); });
+  beforeEach(() => { jest.clearAllMocks(); setup(); mockMonth.mockReturnValue({data:{days:{}}}); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
+
+  it('shows a civil workout day once alongside history and carries it into proposals', async () => {
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-15T08:00Z'));
+    const exercise = { name: 'Bird-dog', time: '07:00', sets: '2', count: '10', load: '', restSeconds: 45 };
+    mockMonth.mockReturnValue({ data: { days: { 29: { title: 'PRIVATE', exercises: [exercise, {...exercise, name:'Second'}], meals: [] } } } });
+    calendarResult.data.pages[0].items = [{...legacy,status:'CANCELLED',plannedStartAt:'2026-12-30T03:00Z'}];
+    const {tree} = await render();
+    clock.mockRestore();
+    const output = JSON.stringify(tree.toJSON());
+    expect(output).toContain('Lịch tập học viên');
+    expect(output).toContain('Bird-dog');
+    expect(output).toContain('2 hiệp × 10 lần · Nghỉ 45 giây');
+    expect(output).not.toContain('PRIVATE');
+    expect(output).toContain('1 ngày tập cá nhân');
+    expect(output).toContain('Đã hủy');
+    expect(output).not.toContain('30/12/2026, có lịch');
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'29/12/2026, có lịch'}).props.onPress());
+    renderer.act(() => tree.root.findByProps({testID:'open-trainer-change-proposals'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals?date=2026-12-29');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('marks the local start of an overnight session and retains the next date in the summary', async () => {
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-15T08:00Z'));
+    calendarResult.data.pages[0].items = [{...detailed, plannedStartAt:'2026-12-31T16:30Z',plannedEndAt:'2026-12-31T17:30Z'}];
+    const {tree} = await render();
+    clock.mockRestore();
+    const output = JSON.stringify(tree.toJSON());
+    expect(output).toContain('31/12/2026, có lịch');
+    expect(output).toContain('31/12/2026 · 23:30 – 01/01/2027 00:30');
+    renderer.act(() => tree.root.findByProps({testID:'open-trainer-change-proposals'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('fails closed on a denied second source', async () => {
+    mockMonth.mockReturnValue({isError:true, error:new ApiError(403,'revoked')});
+    const {tree} = await render();
+    expect(JSON.stringify(tree.toJSON())).not.toContain('occurrence-new');
+    renderer.act(() => tree.unmount());
+  });
+
+  it('does not report empty until both sources resolve and offers retry', async () => {
+    calendarResult.data.pages = [{items: [], totalItems: 0}];
+    mockMonth.mockReturnValue({isPending:true});
+    const {tree} = await render();
+    expect(JSON.stringify(tree.toJSON())).toContain('Đang tải lịch tập');
+    expect(tree.root.findAllByProps({testID:'trainer-calendar-empty'})).toHaveLength(0);
+    const refetch = jest.fn();
+    mockMonth.mockReturnValue({isError:true, refetch});
+    await renderer.act(async () => { tree.update(<QueryClientProvider client={clients.at(-1)!}><TrainerWorkoutScheduleScreen relationshipId="relationship-1" /></QueryClientProvider>); });
+    renderer.act(() => tree.root.findByProps({testID:'trainer-calendar-error'}).props.onRetry());
+    expect(refetch).toHaveBeenCalledTimes(1);
+    renderer.act(() => tree.unmount());
+  });
 
   it('keeps an empty change picker out of the proposal list loop', async () => {
     setup('CONTRIBUTE');
     Object.assign(calendarResult, { isSuccess: true, data: { pages: [{ items: [], totalItems: 0 }] } });
     const { tree } = await render(true);
+    expect(mockMonth.mock.calls.at(-1)[4]).toBe(false);
     expect(tree.root.findAllByProps({ testID: 'open-trainer-change-proposals' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'trainer-calendar-empty' })).toBeTruthy();
     expect(tree.root.findByProps({ label: 'Xem tháng sau' })).toBeTruthy();
@@ -97,7 +157,7 @@ describe('Trainer read-only Planned Workout calendar', () => {
     expect(output).not.toContain('Bắt đầu tập');
     expect(output).not.toContain('Bỏ qua buổi này');
     expect(tree.root.findAllByProps({ testID: 'schedule-start-occurrence-legacy' })).toHaveLength(0);
-    expect(useTrainerWorkoutSchedule).toHaveBeenLastCalledWith('trainer-1', 'student-1', expect.any(String), expect.any(String), true);
+    expect(useTrainerWorkoutSchedule).toHaveBeenLastCalledWith('trainer-1', 'student-1', expect.any(String), expect.any(String), true, expect.any(String));
     renderer.act(() => tree.unmount());
   });
 

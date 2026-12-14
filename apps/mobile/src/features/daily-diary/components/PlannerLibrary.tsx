@@ -20,7 +20,7 @@ import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { spacing, layout, iconSize } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
-import { normalizeTemplateDay, richPlannerMeal, withPlannerMealTimes, type PlannerDayDraft } from '../plannerDraft';
+import { normalizeTemplateDay, readOnlyTimeline, richPlannerMeal, withPlannerMealTimes, type PlannerDayDraft } from '../plannerDraft';
 import {
   hasPlannerContent,
   plannerTemplateDaysError,
@@ -1279,9 +1279,12 @@ function ApplyDays({plan}: {plan: PlannerTemplate}) {
       const day = plan.days[date];
       return <View key={date} testID={'apply-preview-' + date}>
         <Text style={styles.name}>{formatDisplayDateVi(date)} {day.title}</Text>
-        {day.exercises.map((item, index) => <Text key={index} style={styles.note}>{item.time || day.workoutTime} · {item.name}</Text>)}
-        {day.meals.filter(meal => meal.food || meal.time || meal.kcal || day.nutritionDay).map((meal, index) =>
-          <Text key={index} style={styles.note}>{meal.time || meal.suggestedTime || richPlannerMeal(day, meal.itemId)?.suggestedTime} · {meal.name} {meal.food}</Text>)}
+        {readOnlyTimeline(day).map(item => (
+          <Text key={item.kind + item.itemId} style={styles.note}>
+            {item.kind === 'meal' && !item.meal.time && item.time ? 'Gợi ý ' : ''}
+            {item.time || 'Chưa chọn giờ'} · {item.kind === 'exercise' ? item.exercise.name : [item.meal.name, item.meal.food].filter(Boolean).join(' ')}
+          </Text>
+        ))}
       </View>;
     })}
   </View>;

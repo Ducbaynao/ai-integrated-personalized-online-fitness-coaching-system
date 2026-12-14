@@ -868,9 +868,9 @@ function TemplateDayEditor({
                 aria-modal
                 role="dialog"
                 accessibilityLabel={itemForm.kind === 'exercise' ? 'Chọn giờ tập' : 'Chọn giờ ăn'}
-                style={styles.floatingCard}
+                style={[styles.floatingCard, {maxHeight:'100%'}]}
               >
-                <View style={styles.sheetHeader}>
+                <View style={[styles.sheetHeader, {paddingVertical: 4}]}>
                   <Text accessibilityRole="header" style={styles.sheetTitle}>
                     {itemForm.kind === 'exercise' ? 'Chọn giờ tập' : 'Chọn giờ ăn'}
                   </Text>
@@ -885,20 +885,18 @@ function TemplateDayEditor({
                   </Pressable>
                 </View>
 
-                <ScrollView contentContainerStyle={styles.floatingBody} keyboardShouldPersistTaps="handled">
-                  <PlannerTimeSelector
-                    initialValue={itemForm.draft.time}
-                    getConflict={candidate => findDuplicateTimeConflict(draft, candidate, itemForm.itemId)}
-                    onCommit={nextTime => {
-                      if (itemForm.kind === 'exercise') {
-                        updateExerciseForm({ time: nextTime });
-                      } else {
-                        updateMealForm({ time: nextTime });
-                      }
-                    }}
-                    onDone={() => setSubView(null)}
-                  />
-                </ScrollView>
+                <PlannerTimeSelector
+                  initialValue={itemForm.draft.time}
+                  getConflict={candidate => findDuplicateTimeConflict(draft, candidate, itemForm.itemId)}
+                  onCommit={nextTime => {
+                    if (itemForm.kind === 'exercise') {
+                      updateExerciseForm({ time: nextTime });
+                    } else {
+                      updateMealForm({ time: nextTime });
+                    }
+                  }}
+                  onDone={() => setSubView(null)}
+                />
               </View>
             </SafeAreaView>
           </View>

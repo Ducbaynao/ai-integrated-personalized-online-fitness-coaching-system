@@ -75,8 +75,9 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
     const previous = latest.get(row.metricCode);
     if (!previous || Date.parse(row.measuredAt) > Date.parse(previous.measuredAt)) latest.set(row.metricCode, row);
   }
-  const otherCount = rows.length - latest.size;
   const ids = selected.filter(id => rows.some(row => row.id === id));
+  const collapsed = rows.filter(row => latest.get(row.metricCode)?.id === row.id || ids.includes(row.id));
+  const otherCount = rows.length - collapsed.length;
   const toggle = (id: string) => {
     if (lock.current || !live()) return;
     setError('');
@@ -144,9 +145,9 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
           <AppButton label="Thử lại" variant="secondary" onPress={() => void (query.isFetchNextPageError ? query.fetchNextPage({ cancelRefetch: false }) : query.refetch())} /></>
         : <>
           {!rows.length && !query.hasNextPage ? <Text style={s.note}>Chưa có số đo trong ngày.</Text> : null}
-          {rows.filter(row => expanded || latest.get(row.metricCode)?.id === row.id || ids.includes(row.id)).map(row => <ReadingRow key={row.id} reading={measurementReading(row, timezone)}
+          {(expanded ? rows : collapsed).map(row => <ReadingRow key={row.id} reading={measurementReading(row, timezone)}
             checked={ids.includes(row.id)} onPress={() => toggle(row.id)} disabled={busy} />)}
-          {otherCount > 0 && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={s.more}
+          {(expanded || otherCount > 0) && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={s.more}
             onPress={() => setExpanded(value => !value)}><Text style={s.note}>{expanded ? 'Thu gọn' : 'Xem ' + otherCount + ' lần đo khác'}</Text></Pressable>}
           {query.hasNextPage ? <Pressable accessibilityRole="button" accessibilityLabel="Xem thêm" disabled={busy || query.isFetching}
             style={s.more} onPress={() => void query.fetchNextPage({ cancelRefetch: false })}>

@@ -43,20 +43,27 @@ export function savedInbodyData(name: string, rows: Record<string, Measurement |
   }
   return { name, values, sources };
 }
+type Issue = { group: string; key: string; message: string };
+
 export function validateInbodyDraft(values: Record<string, string>): string | null {
+  return fieldIssue(values)?.message ?? null;
+}
+
+function fieldIssue(values: Record<string, string>): Issue | null {
   for (const field of inbodyFields) {
+    const issue = (message: string) => ({ group: field.group, key: field.key, message });
     const value = values[field.key]?.trim();
     if (!value) continue;
     if (field.type === 'number') {
       const number = Number(value.replace(',', '.'));
-      if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(value) || !Number.isFinite(number) || (!field.signed && number < 0) || (field.positive && number <= 0) || (field.max != null && number > field.max)) return `${field.label}: giá trị chưa hợp lệ.`;
-    } else if (field.type === 'select' && !field.options?.some(option => option[0] === value)) return `${field.label}: chọn trong danh sách.`;
-    else if (field.type === 'datetime-local') { const parsed = new Date(value); if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.getFullYear() !== Number(value.slice(0, 4)) || parsed.getMonth() + 1 !== Number(value.slice(5, 7)) || parsed.getDate() !== Number(value.slice(8, 10)) || parsed.getHours() !== Number(value.slice(11, 13)) || parsed.getMinutes() !== Number(value.slice(14, 16))) return `${field.label}: nhập ngày giờ hợp lệ theo dạng YYYY-MM-DDTHH:mm.`; }
-    else if (value.length > (field.maxLength ?? 100)) return `${field.label}: nội dung quá dài.`;
+      if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(value) || !Number.isFinite(number) || (!field.signed && number < 0) || (field.positive && number <= 0) || (field.max != null && number > field.max)) return issue(`${field.label}: giá trị chưa hợp lệ.`);
+    } else if (field.type === 'select' && !field.options?.some(option => option[0] === value)) return issue(`${field.label}: chọn trong danh sách.`);
+    else if (field.type === 'datetime-local') { const parsed = new Date(value); if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.getFullYear() !== Number(value.slice(0, 4)) || parsed.getMonth() + 1 !== Number(value.slice(5, 7)) || parsed.getDate() !== Number(value.slice(8, 10)) || parsed.getHours() !== Number(value.slice(11, 13)) || parsed.getMinutes() !== Number(value.slice(14, 16))) return issue(`${field.label}: nhập ngày giờ hợp lệ theo dạng YYYY-MM-DDTHH:mm.`); }
+    else if (value.length > (field.maxLength ?? 100)) return issue(`${field.label}: nội dung quá dài.`);
   }
   for (const field of inbodyFields.filter(field => field.key.startsWith('ref_') && field.key.endsWith('_low'))) {
     const lower = values[field.key], upper = values[field.key.replace(/_low$/, '_high')];
-    if (lower?.trim() && upper?.trim() && Number(lower.replace(',', '.')) > Number(upper.replace(',', '.'))) return 'Khoảng tham chiếu thấp không được lớn hơn khoảng cao.';
+    if (lower?.trim() && upper?.trim() && Number(lower.replace(',', '.')) > Number(upper.replace(',', '.'))) return { group: field.group, key: field.key, message: 'Khoảng tham chiếu thấp không được lớn hơn khoảng cao.' };
   }
   return null;
 }
@@ -64,16 +71,30 @@ export function validateInbodyDraft(values: Record<string, string>): string | nu
 export type InbodyHistoryDraft = { at: string; weightKg: string; smmKg: string; pbf: string };
 /** Draft-only history validation; these rows never become saved measurement provenance. */
 export function validateInbodyHistory(rows: InbodyHistoryDraft[]): string | null {
-  if (rows.length > 8) return 'Lịch sử bản nhập tối đa 8 lần đo.';
+  return historyIssue(rows)?.message ?? null;
+}
+
+function historyIssue(rows: InbodyHistoryDraft[]): Issue | null {
+  if (rows.length > 8) return { group: 'history', key: '0-at', message: 'Lịch sử bản nhập tối đa 8 lần đo.' };
   for (const [index, row] of rows.entries()) {
-    if (!row.at && !row.weightKg && !row.smmKg && !row.pbf) continue;
-    if (!row.at || validateInbodyDraft({ measuredAt: row.at })) return `Lần ${index + 1}: chọn đủ ngày giờ đo hợp lệ.`;
+    if (!Object.values(row).some(value => value.trim())) continue;
+    if (!row.at.trim() || validateInbodyDraft({ measuredAt: row.at })) return { group: 'history', key: index + '-at', message: `Lần ${index + 1}: chọn đủ ngày giờ đo hợp lệ.` };
     for (const [key, value] of Object.entries(row)) {
       if (key === 'at' || !value.trim()) continue;
       const number = Number(value.replace(',', '.'));
       if (!/^[+]?\d+(?:[.,]\d+)?$/.test(value.trim()) || !Number.isFinite(number) || (key === 'pbf' ? number < 0 || number > 100 : number <= 0))
-        return `Lần ${index + 1}: kiểm tra số đo và đơn vị.`;
+        return { group: 'history', key: index + '-' + key, message: `Lần ${index + 1}: kiểm tra số đo và đơn vị.` };
     }
   }
   return null;
+}
+
+export function checkInbodyInput(draft: Record<string, string>, history: InbodyHistoryDraft[]) {
+  const issue = fieldIssue(draft) ?? historyIssue(history);
+  if (issue) return issue;
+  const entered = Object.values(draft).some(value => value.trim()) ||
+    history.some(row => Object.values(row).some(value => value.trim()));
+  return { group: '', key: '', message: entered
+    ? 'Thông tin nhập hợp lệ. Chưa hỗ trợ lưu toàn phiếu.'
+    : 'Hãy nhập thông tin hoặc thêm lần đo để kiểm tra.' };
 }

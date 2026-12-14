@@ -57,7 +57,10 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
   const [loaded, setLoaded] = useState<number>();
   const [search, setSearch] = useState('');
   const zone = original?.timezone ?? resolveNewRecordDefaultTimezone();
-  const [start, setStart] = useState(() => (date ? moment.utc(date) : moment.tz(zone).add(1, 'day')).format('DD/MM/YYYY'));
+  const [start, setStart] = useState(() => {
+    const selected = moment.utc(date ?? '', 'YYYY-MM-DD', true);
+    return (!revisionId && selected.isValid() ? selected : moment.tz(zone).add(1, 'day')).format('DD/MM/YYYY');
+  });
   const [chosen, setChosen] = useState<PlannerTemplate>();
   const [rows, setRows] = useState<Row[]>([]);
   const [preview, setPreview] = useState<Command>();

@@ -1,8 +1,12 @@
+import { getAuthSessionBinding } from '@/services/apiClient';
+import { useStudentWorkoutMonth } from '../daily-diary/monthlyPlannerQueries';
+import { isActivePlannedStatus } from '../daily-diary/dailyDiaryCalendar';
+import { formatTemplateExerciseMeta, readOnlyTimeline } from '../daily-diary/plannerDraft';
 import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
 import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
-import { layout } from '@/design-system/tokens/spacing';
+import { layout, spacing } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -26,13 +30,13 @@ export function trainerMonth(anchor: number, offset: number, zone: string) {
   return { from: start.toISOString(), until: start.clone().add(1, 'month').toISOString() };
 }
 
-function TrainerOccurrenceCard({ item, relationshipId, canContribute }: { item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean }) {
+function TrainerOccurrenceCard({ item, relationshipId, canContribute, zone }: { zone: string; item: PlannedWorkoutOccurrence; relationshipId: string; canContribute: boolean }) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const router = useRouter();
   return <AppCard testID={`trainer-calendar-occurrence-${item.occurrenceId}`}>
     <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name?.trim() || 'Buổi tập theo lịch'}</Text>
-    <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-    <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone)}</Text>
+    <Text style={[styles.label, { color: theme.textPrimary }]}>Huấn luyện · {item.status === 'SCHEDULED' ? 'Đã xác nhận' : plannedWorkoutStatusLabels[item.status]}</Text>
+    <Text style={[styles.body, { color: theme.textSecondary }]}>{scheduleSummary(item.plannedStartAt, item.plannedEndAt, item.timezone ? zone : null)}</Text>
     {item.planSummary?.planName && item.planSummary.planName.trim() !== item.sessionSummary?.name?.trim() &&
       <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary.planName}</Text>}
     {item.sessionSummary?.focus ? <Text style={[styles.body, { color: theme.textSecondary }]}>Trọng tâm: {item.sessionSummary.focus}</Text> : null}
@@ -51,18 +55,25 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const trainerId = user?.id ?? '';
-  const scope = `${trainerId}:${relationshipId}`;
-  const relationshipQuery = useRelationshipDetail(relationshipId);
-  const sharingQuery = useSharingSummary(relationshipId);
+  const binding = getAuthSessionBinding();
+  const relationshipQuery = useRelationshipDetail(relationshipId, true);
+  const sharingQuery = useSharingSummary(relationshipId, true);
   const refetchRelationship = relationshipQuery.refetch;
   const refetchSharing = sharingQuery.refetch;
   const relationship = relationshipQuery.data?.relationship;
   const studentId = relationship?.studentId ?? '';
   const grant = sharingQuery.data?.items.find((item) => item.dataScope === 'WORKOUT_PLAN');
-  const canView = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
+  const period = relationshipQuery.data?.currentPeriod;
+  const scope = [trainerId, activeCapability, binding.authEpoch, binding.capabilityEpoch,
+    relationshipId, studentId, period?.id, grant?.permissionId, grant?.version].join(':');
+  const canView = relationship?.id === relationshipId && period?.mode === 'HUMAN_COACH' &&
+    !!studentId && !!period.id && period.relationshipId === relationshipId && period.trainerId === trainerId && !period.endedAt &&
+    sharingQuery.data?.relationshipId === relationshipId && sharingQuery.data.relationshipStatus === 'ACTIVE' &&
+    !relationshipQuery.isError && !sharingQuery.isError && activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const canContribute = canView && ['CONTRIBUTE', 'MANAGE'].includes(grant?.accessLevel ?? '');
   const [verifiedScope, setVerifiedScope] = useState('');
+  const focused = React.useRef(false);
   const [deniedScope, setDeniedScope] = useState('');
   const [anchor] = useState(() => Date.now());
   const [now, setNow] = useState(anchor);
@@ -72,7 +83,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     return () => clearInterval(tick);
   }, [pickChange]);
   const [offset, setOffset] = useState(0);
-  const zone = user?.timezone || 'Asia/Ho_Chi_Minh';
+  const zone = user?.timezone && moment.tz.zone(user.timezone) ? user.timezone : 'Asia/Ho_Chi_Minh';
   const range = useMemo(() => trainerMonth(anchor, offset, zone), [anchor, offset, zone]);
   const [selected, select] = useState<{scope:string; date:string} | null>(null);
   const calendarKey = JSON.stringify([scope, range.from, zone]);
@@ -87,8 +98,10 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     return days;
   }, [range,zone]);
   const verified = verifiedScope === scope && canView && deniedScope !== scope;
-  const query = useTrainerWorkoutSchedule(trainerId, studentId, range.from, range.until, verified);
-  const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
+  const query = useTrainerWorkoutSchedule(trainerId, studentId, range.from, range.until, verified, scope + '|' + zone);
+  const month = moment(range.from).tz(zone);
+  const personal = useStudentWorkoutMonth(scope, studentId, month.format('YYYY-MM'), zone, verified && !pickChange);
+  const denied = [query.error, !pickChange && personal.error].some(error => error instanceof ApiError && [401, 403, 404].includes(error.status));
   const loaded = Array.from(new Map((query.data?.pages.flatMap(page => page.items).filter(item => item.studentId === studentId) ?? [])
     .map(item => [item.occurrenceId, item])).values());
   const items = pickChange ? loaded.filter(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) : loaded;
@@ -96,10 +109,11 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
 
   const clearCalendar = useCallback((subjectId: string) => {
     if (trainerId && subjectId) {
+      client.removeQueries({ queryKey: ['planner-student-workouts', scope, subjectId] });
       client.removeQueries({ queryKey: workoutScheduleQueryKeys.trainer(trainerId, subjectId) });
       client.removeQueries({ queryKey: rescheduleQueryKeys.scope(trainerId, 'TRAINER', subjectId) });
     }
-  }, [client, trainerId]);
+  }, [client, trainerId, scope]);
 
   const verifyAuthority = useCallback(async (isActive: () => boolean) => {
     setVerifiedScope('');
@@ -121,14 +135,15 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
   // Recheck the current Coaching/Sharing boundary on every navigation focus. Cached grants do not authorize a read.
   useFocusEffect(useCallback(() => {
     let active = true;
+    focused.current = true;
     void verifyAuthority(() => active);
-    return () => { active = false; clearCalendar(studentId); };
+    return () => { active = false; focused.current = false; setVerifiedScope(''); clearCalendar(studentId); };
   }, [clearCalendar, studentId, verifyAuthority]));
 
   useEffect(() => {
-    if (!studentId || (canView && !denied)) return;
+    if (!studentId || (canView && deniedScope !== scope)) return;
     clearCalendar(studentId);
-  }, [canView, clearCalendar, denied, studentId]);
+  }, [canView, clearCalendar, deniedScope, scope, studentId]);
 
   useEffect(() => {
     if (!denied || deniedScope === scope) return;
@@ -143,7 +158,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
         onPress={() => screenBack(router, ('/coaching/' + relationshipId) as never)}>
         <AppIcon name="back" color={theme.primary} />
       </Pressable>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>{pickChange ? 'Chọn buổi để đổi hoặc hủy' : 'Lịch tập đã xác nhận'}</Text>
+      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>{pickChange ? 'Chọn buổi để đổi hoặc hủy' : 'Lịch tập học viên'}</Text>
     </View>;
   const state = (body: React.ReactNode) => embedded ? <View>{body}</View> : <ScrollView contentContainerStyle={styles.content}>{header}{body}</ScrollView>;
   if (activeCapability !== 'TRAINER') return state(<AppCard state="info" icon="shield" title="Chỉ dành cho huấn luyện viên" message="Bạn chưa có quyền thực hiện thao tác này." />);
@@ -151,17 +166,29 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     return state(<AppCard state="loading" title="Đang kiểm tra quyền xem lịch" message="Vui lòng chờ." />);
   if (!verified || denied || relationshipQuery.isError || sharingQuery.isError)
     return state(<AppCard state="error" testID="trainer-calendar-denied" title="Không thể xem lịch tập" message="Quan hệ hoặc quyền xem kế hoạch không còn hiệu lực. Không hiển thị dữ liệu lịch đã lưu trước đó."
-      onRetry={() => { setDeniedScope(''); void verifyAuthority(() => true); }} />);
+      onRetry={() => { setDeniedScope(''); void verifyAuthority(() => focused.current); }} />);
 
-  const refreshing = query.isFetching && !query.data;
-
-  const month = moment(range.from).tz(zone);
-  const scheduled = new Set(query.isError || refreshing ? [] : items.map(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD')));
+  const failed = query.isError || (!pickChange && personal.isError);
+  const refreshing = query.isPending || (query.isFetching && !query.data) || (!pickChange && personal.isPending);
+  const localDate = (item: PlannedWorkoutOccurrence) => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD');
+  const personalDays = pickChange || failed || refreshing ? [] : dates.flatMap(date => {
+    const plan = personal.data?.days[Number(date.slice(-2))];
+    if (!plan?.exercises.length) return [];
+    const exercises = readOnlyTimeline({title: '', workoutTime: plan.workoutTime, exercises: plan.exercises, meals: []})
+      .filter(entry => entry.kind === 'exercise');
+    return [{date, exercises}];
+  });
+  const scheduled = new Set(failed || refreshing ? [] : items.filter(item => isActivePlannedStatus(item.status)).map(localDate));
+  personalDays.forEach(entry => scheduled.add(entry.date));
+  const rows = [
+    ...personalDays.map(entry => ({date: entry.date, time: entry.exercises[0]?.time || '', entry})),
+    ...items.map(item => ({date: localDate(item), time: moment(item.plannedStartAt).tz(zone).format('HH:mm'), item})),
+  ].filter(row => !day || row.date === day).sort((a,b) => a.date.localeCompare(b.date) || Number(!a.time) - Number(!b.time) || a.time.localeCompare(b.time));
   const Container = embedded ? View : ScrollView;
   return <Container testID="trainer-workout-schedule-screen"  style={[embedded ? {gap: 12} : styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={embedded ? undefined : [styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     {!embedded && header}
     {!embedded && <Text style={[styles.body, {color: theme.textSecondary}]}>{relationship?.counterparty.displayName}</Text>}
-    <AppCard>
+    <AppCard style={{paddingHorizontal: spacing.sm}}>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
         <Pressable testID="trainer-calendar-previous" accessibilityRole="button" accessibilityLabel="Tháng trước"
           style={{padding:12,minHeight:44,minWidth:44}} onPress={() => setOffset(value => value - 1)}>
@@ -191,22 +218,35 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       </View>
       {day ? <AppButton label="Tất cả các ngày" variant="ghost" onPress={() => select(null)} /> : null}
     </AppCard>
-    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="calendar" /> : null}
-    {query.isPending || refreshing ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
-    {query.isError ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={denied ? undefined : () => query.refetch()} /> : null}
-    {!query.isPending && !query.isError && !refreshing && items.length === 0 && !query.hasNextPage ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
+    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push((`/coaching/${relationshipId}/schedule-proposals` + (day ? '?date=' + day : '')) as never)} title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="calendar" /> : null}
+    {refreshing && !failed ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
+    {failed ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={() => { void query.refetch(); if (!pickChange) void personal.refetch(); }} /> : null}
+    {!failed && !refreshing && !day && !personalDays.length && items.length === 0 && !query.hasNextPage ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
     {pickChange && canContribute && query.isSuccess && !refreshing && !query.hasNextPage &&
       !items.some(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) ? <>
       {items.length ? <AppCard state="empty" title="Không còn buổi sắp tới để thay đổi trong tháng này" /> : null}
       <AppButton variant="secondary" label="Xem tháng sau" onPress={() => setOffset(value => value + 1)} />
       <AppButton label="Đề xuất lịch tập" onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new') as never)} />
     </> : null}
-    {!query.isError && !refreshing && !query.isPending ? <>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{pickChange ? items.length + ' buổi có thể thay đổi' + (query.hasNextPage ? ' đã tải' : '') : total ? total + ' buổi trong tháng' : ''}</Text>
-      {day && !items.some(item => moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day) ?
-        <Text style={[styles.body,{color:theme.textSecondary}]}>{query.hasNextPage ? 'Tải thêm để tìm buổi trong ngày.' : 'Chưa có buổi trong khoảng đã chọn.'}</Text> : null}
-      {items.filter(item => !day || moment(item.plannedStartAt).tz(zone).format('YYYY-MM-DD') === day).map((item) => <TrainerOccurrenceCard key={item.occurrenceId} item={item} relationshipId={relationshipId}
-        canContribute={canContribute && (!pickChange || Date.parse(item.plannedStartAt) > now)} />)}
+    {!failed && !refreshing ? <>
+      <Text style={[styles.body, { color: theme.textSecondary }]}>{pickChange ? items.length + ' buổi có thể thay đổi' + (query.hasNextPage ? ' đã tải' : '') :
+        total + ' bản ghi huấn luyện · ' + personalDays.length + ' ngày tập cá nhân'}</Text>
+      {query.hasNextPage && !pickChange && <Text style={[styles.body,{color:theme.textSecondary}]}>Dấu lịch chỉ gồm các buổi đã tải.</Text>}
+      {day && !rows.length && <Text style={[styles.body,{color:theme.textSecondary}]}>
+        {query.hasNextPage ? 'Tải thêm để tìm buổi trong ngày.' : 'Chưa có buổi trong khoảng đã chọn.'}
+      </Text>}
+      {rows.map(row => 'entry' in row ? (
+        <AppCard key={row.date} testID={'trainer-personal-' + row.date}>
+          <Text accessibilityRole="header" style={[styles.h2,{color:theme.textPrimary}]}>Tập cá nhân · {moment.utc(row.date).format('DD/MM/YYYY')}</Text>
+          {row.entry.exercises.map(({itemId, exercise, time}) => (
+            <View key={itemId}>
+              <Text style={[styles.label,{color:theme.textPrimary}]}>{time || 'Chưa chọn giờ'} · {exercise.name}</Text>
+              <Text style={[styles.body,{color:theme.textSecondary}]}>{formatTemplateExerciseMeta(exercise)}</Text>
+            </View>
+          ))}
+        </AppCard>
+      ) : <TrainerOccurrenceCard key={row.item.occurrenceId} item={row.item} zone={zone} relationshipId={relationshipId}
+        canContribute={canContribute && (!pickChange || Date.parse(row.item.plannedStartAt) > now)} />)}
       {query.hasNextPage ? <AppButton testID="trainer-calendar-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
     </> : null}
 

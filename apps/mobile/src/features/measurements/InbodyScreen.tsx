@@ -12,7 +12,7 @@ import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { layout } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { inbodyFields, inbodyGroups } from './inbodySchema';
-import { InbodyHistoryDraft, savedInbodyData, validateInbodyDraft, validateInbodyHistory } from './inbodySavedData';
+import { InbodyHistoryDraft, savedInbodyData, checkInbodyInput } from './inbodySavedData';
 import { useBodySnapshot } from './useBodySnapshot';
 import { SavedInbodyExport } from './SavedInbodyExport';
 
@@ -23,7 +23,30 @@ export function InbodyScreen() {
   const [history, setHistory] = useState<InbodyHistoryDraft[]>([]);
   const [group, setGroup] = useState('composition');
   const discardGuard = useDraftDiscard(Object.keys(draft).length > 0 || history.length > 0, () => { setDraft({}); setHistory([]); }, `inbody-draft:${user?.id ?? ''}`);
-  const [notice, setNotice] = useState('');
+  const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [result, setResult] = useState<ReturnType<typeof checkInbodyInput> | null>(null);
+  const check = () => {
+    Keyboard.dismiss();
+    const next = checkInbodyInput(draft, history);
+    if (next.group) setGroup(next.group);
+    setResult(next);
+  };
+  const feedback = (key: string) => result?.key === key ? (
+    <View ref={target} collapsable={false}>
+      <Text accessibilityRole="alert" style={[styles.note, key ? {color: palette.dangerText} : null]}>{result.message}</Text>
+    </View>
+  ) : null;
+  const target = React.useRef<React.ComponentRef<typeof View>>(null);
+  React.useEffect(() => {
+    if (!result) return;
+    const frame = requestAnimationFrame(() => {
+      const container = scroll.current?.getInnerViewRef?.();
+      if (container) target.current?.measureLayout(container, (_, y) => {
+        scroll.current?.scrollTo({ y: Math.max(0, y - 80), animated: false });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [result]);
   const report = snapshot.report;
   const saved = savedInbodyData(user?.displayName ?? '', snapshot.rows, report?.isError ? null : report?.data);
   const hasReport = Boolean(report?.data?.id);
@@ -37,7 +60,7 @@ export function InbodyScreen() {
       <AppIcon name="back" color={palette.primary} />
     </Pressable>
     <Text accessibilityRole="header" style={{flex:1,fontSize:20,fontWeight:'700',color:palette.textPrimary}}>Chỉ số InBody</Text>
-  </View></View><ScrollView testID="inbody-screen" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+  </View></View><ScrollView ref={scroll} testID="inbody-screen" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {!loading && !failed ? <View style={[styles.card, { backgroundColor: palette.brandSoft }]}>
       <Text style={styles.label}>Số đo đã lưu</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -53,22 +76,23 @@ export function InbodyScreen() {
     </View> : null}
     <Text style={styles.note}>PDF chỉ gồm số đo đã xác nhận.</Text>
     {loading ? <Text style={styles.note}>Đang tải số đo đã lưu…</Text> : failed ? <><Text accessibilityRole="alert" style={styles.note}>Chưa tải đủ số đo để xuất PDF.</Text><AppButton label="Thử tải lại" variant="secondary" onPress={() => { void report?.refetch(); void snapshot.catalog.refetch(); snapshot.queries.forEach(query => void query.refetch()); }} /></> : null}
-    {inbodyGroups.map(([id, title, description]) => <View key={id} style={styles.card}><Pressable accessibilityRole="button" accessibilityState={{ expanded: group === id }} onPress={() => setGroup(previous => previous === id ? '' : id)} style={styles.group}><Text style={styles.heading}>{title}</Text><Text style={styles.note}>{group === id ? '−' : '+'}</Text></Pressable>{group === id ? <><Text style={styles.note}>{description}</Text><View style={styles.fields}>{inbodyFields.filter(field => field.group === id).map(field => <View key={field.key} style={[styles.field, field.type === 'datetime-local' || field.type === 'select' ? styles.wideField : styles.halfField]}>{field.type !== 'datetime-local' ? <Text style={styles.label}>{field.label}{field.unit ? ` (${field.unit})` : ''}</Text> : null}{field.type === 'select' ? <View style={styles.choices}>{field.options?.map(([value, label]) => <AppButton key={value} label={label} variant={values[field.key] === value ? 'primary' : 'secondary'} onPress={() => setDraft(previous => ({ ...previous, [field.key]: value }))} />)}</View> : field.type === 'datetime-local' ? <DraftDateTime label={field.label} value={values[field.key] ?? ''} onChange={value => setDraft(previous => ({ ...previous, [field.key]: value }))} /> : <TextInput accessibilityLabel={field.label} keyboardType={field.type === 'number' ? 'decimal-pad' : 'default'} value={field.type === 'number' ? (values[field.key] ?? '').replace('.', ',') : values[field.key] ?? ''} onChangeText={value => setDraft(previous => ({ ...previous, [field.key]: value }))} maxLength={field.maxLength ?? 100} placeholder="—" placeholderTextColor={palette.textSecondary} style={styles.input} />}</View>)}</View></> : null}</View>)}
+    {inbodyGroups.map(([id, title, description]) => <View key={id} style={styles.card}><Pressable accessibilityRole="button" accessibilityState={{ expanded: group === id }} onPress={() => setGroup(previous => previous === id ? '' : id)} style={styles.group}><Text style={styles.heading}>{title}</Text><Text style={styles.note}>{group === id ? '−' : '+'}</Text></Pressable>{group === id ? <><Text style={styles.note}>{description}</Text><View style={styles.fields}>{inbodyFields.filter(field => field.group === id).map(field => <View key={field.key} style={[styles.field, field.type === 'datetime-local' || field.type === 'select' ? styles.wideField : styles.halfField]}>{field.type !== 'datetime-local' ? <Text style={styles.label}>{field.label}{field.unit ? ` (${field.unit})` : ''}</Text> : null}{field.type === 'select' ? <View style={styles.choices}>{field.options?.map(([value, label]) => <AppButton key={value} label={label} variant={values[field.key] === value ? 'primary' : 'secondary'} onPress={() => { setResult(null); setDraft(previous => ({ ...previous, [field.key]: value })); }} />)}</View> : field.type === 'datetime-local' ? <DraftDateTime label={field.label} value={values[field.key] ?? ''} onChange={value => { setResult(null); setDraft(previous => ({ ...previous, [field.key]: value })); }} /> : <TextInput accessibilityLabel={field.label} keyboardType={field.type === 'number' ? 'decimal-pad' : 'default'} value={field.type === 'number' ? (values[field.key] ?? '').replace('.', ',') : values[field.key] ?? ''} onChangeText={value => { setResult(null); setDraft(previous => ({ ...previous, [field.key]: value })); }} maxLength={field.maxLength ?? 100} placeholder="—" placeholderTextColor={palette.textSecondary} style={styles.input} />}{feedback(field.key)}</View>)}</View></> : null}</View>)}
     <View style={styles.card}><Pressable accessibilityRole="button" accessibilityLabel="Lịch sử thành phần cơ thể" accessibilityState={{ expanded: group === 'history' }} style={styles.group} onPress={() => setGroup(previous => previous === 'history' ? '' : 'history')}><Text style={styles.heading}>Lịch sử thành phần cơ thể</Text><Text style={styles.note}>{group === 'history' ? '−' : '+'}</Text></Pressable>
       {group === 'history' ? <><Text style={styles.note}>Tối đa 8 lần đo. Đây là bản nhập chưa lưu, không đưa vào PDF và không thay lịch sử số đo đã lưu.</Text>
         {history.map((row, index) => <View key={index} style={styles.card}><Text style={styles.label}>Lần đo {index + 1} · Bản nhập chưa lưu</Text>
-          <DraftDateTime label={`Lần ${index + 1} · Ngày giờ đo`} value={row.at} onChange={at => setHistory(previous => previous.map((item, i) => i === index ? { ...item, at } : item))} />
-          {([['weightKg', 'Cân nặng (kg)'], ['smmKg', 'Cơ xương (kg)'], ['pbf', 'Tỷ lệ mỡ (%)']] as const).map(([key, label]) => <View key={key} style={styles.field}><Text style={styles.label}>{label}</Text><TextInput accessibilityLabel={`Lần ${index + 1} · ${label}`} keyboardType="decimal-pad" style={styles.input} value={row[key]} onChangeText={value => setHistory(previous => previous.map((item, i) => i === index ? { ...item, [key]: value } : item))} /></View>)}
-          <AppButton label={`Bỏ dòng bản nhập ${index + 1}`} variant="secondary" onPress={() => setHistory(previous => previous.filter((_, i) => i !== index))} />
+          <DraftDateTime label={`Lần ${index + 1} · Ngày giờ đo`} value={row.at} onChange={at => { setResult(null); setHistory(previous => previous.map((item, i) => i === index ? { ...item, at } : item)); }} />
+          {feedback(index + '-at')}
+          {([['weightKg', 'Cân nặng (kg)'], ['smmKg', 'Cơ xương (kg)'], ['pbf', 'Tỷ lệ mỡ (%)']] as const).map(([key, label]) => <View key={key} style={styles.field}><Text style={styles.label}>{label}</Text><TextInput accessibilityLabel={`Lần ${index + 1} · ${label}`} keyboardType="decimal-pad" style={styles.input} value={row[key]} onChangeText={value => { setResult(null); setHistory(previous => previous.map((item, i) => i === index ? { ...item, [key]: value } : item)); }} />{feedback(index + '-' + key)}</View>)}
+          <AppButton label={`Bỏ dòng bản nhập ${index + 1}`} variant="secondary" onPress={() => { setResult(null); setHistory(previous => previous.filter((_, i) => i !== index)); }} />
         </View>)}
-        <AppButton label="+ Thêm lần đo vào bản nhập" variant="secondary" disabled={history.length >= 8} onPress={() => setHistory(previous => previous.length < 8 ? [...previous, { at: '', weightKg: '', smmKg: '', pbf: '' }] : previous)} />
+        <AppButton label="+ Thêm lần đo vào bản nhập" variant="secondary" disabled={history.length >= 8} onPress={() => { setResult(null); setHistory(previous => previous.length < 8 ? [...previous, { at: '', weightKg: '', smmKg: '', pbf: '' }] : previous); }} />
       </> : null}
     </View>
-    <AppButton label="Kiểm tra thông tin" variant="secondary" onPress={() => setNotice(validateInbodyDraft(values) ?? validateInbodyHistory(history) ?? 'Thông tin nhập hợp lệ. Chưa hỗ trợ lưu toàn phiếu.')} />
+    <AppButton label="Kiểm tra thông tin" variant="secondary" onPress={check} />
+    {feedback('')}
     <AppButton label="Lưu toàn phiếu" disabled onPress={() => undefined} /><AppButton label="Hủy bản nhập" variant="secondary" onPress={leave} />
     <SavedInbodyExport data={saved} loading={loading} failed={failed} />
     <AppButton label="Lịch sử số đo đã lưu" variant="secondary" onPress={() => router.push('/measurements' as never)} />
-    {notice ? <Text accessibilityRole="alert" style={styles.note}>{notice}</Text> : null}
   </ScrollView><DraftDiscardSheet guard={discardGuard} /></SafeAreaView>;
 }
 

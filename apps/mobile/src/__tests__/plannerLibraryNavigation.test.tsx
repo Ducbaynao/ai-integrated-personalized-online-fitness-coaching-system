@@ -489,6 +489,9 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
     expect(tree.root.findByProps({ testID: 'time-hour-selection-band' })).toBeTruthy();
     expect(tree.root.findByProps({ testID: 'confirm-time-picker' })).toBeTruthy();
+    for (const scroll of tree.root.findByProps({testID:'template-time-overlay'}).findAllByType(ScrollView)) {
+      expect(scroll.findAllByProps({testID:'confirm-time-picker'}).length).toBe(0);
+    }
     expect(tree.root.findAllByProps({ label: 'Hủy' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ label: 'Xóa giờ' })).toHaveLength(0);
 

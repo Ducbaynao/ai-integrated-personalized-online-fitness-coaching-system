@@ -34,7 +34,7 @@ import { PlannerDayEditor } from './components/PlannerDayEditor';
 import { PlannerProposals } from './components/PlannerProposals';
 import { usePlannerSession } from './PlannerSession';
 import { useStudentTabShell } from './StudentTabShellContext';
-import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
+import { useMonthlyPlannerMonth, useStudentWorkoutMonth } from './monthlyPlannerQueries';
 import { extractPlannerDraftSnapshot, plannerReplacesWorkouts, plannerCalendarBuckets, plannerDaysError, plannerTemplateDaysError, hasPlannerContent } from './monthlyPlanner';
 import { monthlyPlannerErrorMessage } from './monthlyPlannerErrors';
 import { PersonalPlannerCalendar } from './components/PersonalPlannerCalendar';
@@ -109,11 +109,7 @@ export function PersonalizationTabScreen() {
   const setBrowse = session ? session.setBrowse : setLocalBrowse;
   const monthKey = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}`;
   const personalMonth = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
-  const studentMonth = useQuery({
-    queryKey: ['planner-student-workouts', owner, monthKey], enabled: !!recipient, gcTime: 0, retry: false,
-    refetchInterval: 20000,
-    queryFn: ({signal}) => monthlyPlannerApi.studentWorkouts(subject, monthKey, queryReadScope(binding, signal)),
-  });
+  const studentMonth = useStudentWorkoutMonth(owner, subject, monthKey, timezone, !!recipient);
   const monthly = self ? personalMonth : studentMonth;
   useFocusEffect(React.useCallback(() => {
     setViewingSession(false);
