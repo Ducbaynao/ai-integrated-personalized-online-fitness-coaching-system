@@ -14,11 +14,17 @@ HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề x
 - Buổi bắt buộc giám sát giữ COACH_REQUIRED. Khi học viên nhận đề xuất, hệ thống khóa lịch hai bên và ghi khoảng giám sát nội bộ trong giao dịch xác nhận. Giữ kiểm tra liên kết đã lưu của đề xuất lịch sử. Không thay migration cũ.
 - Mỗi BodyFigure có mã gradient riêng. Cần tái hiện lỗi HLV trong Browser trước khi kết luận nguyên nhân.
 
+## Tạo lịch từ Kho
+
+Mở Học viên của tôi → chọn học viên → Đề xuất lịch tập → ＋. Chọn ngày bắt đầu và giáo án. Điều chỉnh ngày, giờ từng buổi. Xem trước, sau đó gửi. Chọn Chờ phản hồi → Xem chi tiết → Chỉnh sửa để thay đổi giờ một đề xuất đã gửi. Buổi đã xác nhận dùng quy trình đổi hoặc hủy và cần học viên phản hồi.
+
+POST /api/v1/students/{studentId}/planned-workout-schedule-proposals/from-template nhận mã và phiên bản giáo án cùng các ngày đã chọn và thời gian địa phương. Máy chủ đọc nội dung thuộc đúng HLV, khóa tham chiếu bài tập, lưu phiên bản riêng đã khóa ngoài danh sách kế hoạch cá nhân. Chỉ khi chấp nhận mới tạo buổi. Bài tự nhập thiếu mã biến thể chưa chuyển được thành bài tập có cấu trúc. Mỗi ngày có bài tập được đề xuất dưới dạng một buổi. Bữa ăn không được sao chép.
+
 ## Phụ thuộc cần kiểm tiếp
 
 | Phạm vi | Phụ thuộc còn lại |
 | --- | --- |
-| Mobile HLV và học viên | Form vẫn cần phiên bản kế hoạch đang hiệu lực. Nút Kho mới mở thư viện. Cần nối ảnh chụp giáo án vào luồng đề xuất và kiểm tra lại điều chỉnh lịch đã nhận. |
+| Mobile HLV và học viên | Tạo đề xuất từ giáo án có bài liên kết danh mục trong Kho của HLV. Cần kiểm tra đồng bộ hai tài khoản trên thiết bị. |
 | Lịch và workout | Lịch sử, xung đột, buổi giám sát và đổi giờ còn dùng bản ghi appointments. |
 | Chat, thông báo và tác vụ nền | Giữ giải mã tin cũ. Cần kiểm tra các tác vụ nhắc lịch, push và truy vấn lịch còn lại. |
 | Admin, chatbot, audit, báo cáo và tích hợp | Chưa xác minh hết consumer. Chưa xóa controller, endpoint hoặc bảng. |

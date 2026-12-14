@@ -32,6 +32,20 @@ public class JdbcExerciseReferenceQuery implements ExerciseReferenceQuery {
     }
 
     @Override
+    public Optional<UUID> plannerVariation(UUID exerciseId) {
+        // Legacy planner rows carry the exercise id, not a variation id.
+        var candidates = jdbc.queryForList("""
+                SELECT v.id FROM fitness.exercise_variations v
+                WHERE v.exercise_id=? AND v.is_active
+                  AND (v.is_default OR NOT EXISTS (
+                      SELECT 1 FROM fitness.exercise_variations other
+                      WHERE other.exercise_id=v.exercise_id AND other.is_active AND other.id<>v.id))
+                LIMIT 2
+                """, UUID.class, exerciseId);
+        return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : Optional.empty();
+    }
+
+    @Override
     public Optional<HistoricalReference> resolveHistorical(UUID variationId) {
         return jdbc.query("""
                 SELECT v.id variation_id, e.id exercise_id, e.name exercise_name, v.name variation_name,

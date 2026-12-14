@@ -1,3 +1,4 @@
+import { LibraryProposal } from '@/features/workout-schedule-proposals/LibraryProposal';
 import { calendarSession, moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import React from 'react';
 import renderer from 'react-test-renderer';
@@ -19,7 +20,7 @@ jest.mock('@/features/workout-plan/workoutPlanQueries', () => ({
   useWorkoutPlans: jest.fn(() => ({data:{pages:[{items:[]}]}})), useCurrentWorkoutPlan: jest.fn(), useWorkoutPlanVersion: jest.fn(),
   workoutPlanQueryKeys: { student: (id: string) => ['workout-plans', 'student', id] },
 }));
-jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { create: jest.fn() } }));
+jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { fromTemplate: jest.fn(), create: jest.fn() } }));
 jest.mock('@/services/appointmentApi', () => ({ appointmentApi: { appointments: jest.fn() } }));
 
 const plan = { id: 'plan-1', studentId: 'student-1', name: 'Sức mạnh', status: 'ACTIVE', aggregateVersion: 7,
@@ -109,6 +110,34 @@ describe('Trainer proposal create', () => {
   });
 
   beforeEach(() => { jest.clearAllMocks(); setup(); });
+
+  it('uses the trainer library without requiring an active plan and sends only one request', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    clients.push(client);
+    client.setQueryData(['proposal-library', 'trainer-1', 'TRAINER', 'relationship-1'], [{
+      id: 'tpl', version: 3, name: 'Giáo án A', days: {'1': {title: 'Buổi A', workoutTime: '18:00',
+        exercises: [{ id: 'ex', name: 'Press', source: 'CATALOG' }]}},
+    }]);
+    client.setQueryDefaults(['proposal-library'], {staleTime: Infinity});
+    (workoutScheduleProposalApi.fromTemplate as jest.Mock).mockResolvedValue({proposal: {proposalId: 'new-id'}});
+    let tree!: renderer.ReactTestRenderer;
+    const date = moment.utc().add(7, 'days').format('YYYY-MM-DD');
+    renderer.act(() => {tree = renderer.create(<QueryClientProvider client={client}>
+      <LibraryProposal date={date} relationshipId="relationship-1" />
+    </QueryClientProvider>);});
+    await press(tree, 'template-tpl');
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.fromTemplate).not.toHaveBeenCalled();
+    const submit = tree.root.findByProps({testID: 'library-proposal-submit'}).props.onPress;
+    await renderer.act(async () => {submit(); submit();});
+    expect(useCurrentWorkoutPlan).not.toHaveBeenCalled();
+    expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledTimes(1);
+    expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledWith('student-1', expect.objectContaining({
+      templateId: 'tpl', templateVersion: 3, slots: [expect.objectContaining({day: '1', localStart: date + 'T18:00'})],
+    }));
+    expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/new-id');
+    renderer.act(() => tree.unmount());
+  });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
   it('does not expose submit to VIEW-only Trainer and allows selecting supervised sessions for contributors', async () => {

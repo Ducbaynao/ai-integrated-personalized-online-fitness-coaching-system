@@ -1,6 +1,11 @@
 package com.fitnesscoaching.platform.modules.workout.application.service;
 
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
+import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseReferenceQuery;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort;
+import com.fitnesscoaching.platform.modules.workout.domain.DecisionOwnerType;
+import com.fitnesscoaching.platform.modules.workout.domain.ExercisePrescription;
+import com.fitnesscoaching.platform.modules.workout.domain.WorkoutSessionTemplate;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.schedule.application.port.in.ConfirmedAppointmentLinkPort;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleBatchUseCase;
@@ -29,9 +34,15 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
     private final ObjectMapper mapper;
     private final ConfirmedAppointmentLinkPort appointmentLinks;
 
+    private final MonthlyPlannerReadPort library;
+    private final ExerciseReferenceQuery exercises;
+
     public WorkoutScheduleBatchService(WorkoutPlanPersistencePort plans, WorkoutScheduleBatchPersistencePort batches,
                                        AuditService audit, ObjectMapper mapper,
-                                       ConfirmedAppointmentLinkPort appointmentLinks) {
+                                       ConfirmedAppointmentLinkPort appointmentLinks,
+                                       MonthlyPlannerReadPort library, ExerciseReferenceQuery exercises) {
+        this.library = library;
+        this.exercises = exercises;
         this.plans = plans; this.batches = batches; this.audit = audit; this.mapper = mapper;
         this.appointmentLinks = appointmentLinks;
     }
@@ -71,7 +82,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         var plan = plans.lockPlan(c.planId());
         var open = plans.lockOpenVersion(c.planId());
         Instant at = plans.databaseNow();
-        checkedVersion(c, plan, open, at);
+        checkedVersion(c, plan, open, at, c.actorId());
         List<ConfirmedItem> inspected = resolveItems(c, open.id(), at, false, true);
         validateInternalOverlap(inspected);
         Map<UUID, Item> byId = new HashMap<>();
@@ -107,7 +118,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         var plan = plans.lockPlan(c.planId());
         var open = plans.lockOpenVersion(c.planId());
         Instant at = plans.databaseNow();
-        checkedVersion(c, plan, open, at);
+        checkedVersion(c, plan, open, at, trainerId);
         if (batches.hasScheduledUnknownEnd(student))
             throw fail("WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN", 409);
         List<ConfirmedItem> created = resolveItems(c, open.id(), at, true, proposalId != null && trainerId != null);
@@ -176,10 +187,79 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
                 throw fail("WORKOUT_SCHEDULE_OVERLAP", 409, ordered.get(i).clientItemId());
     }
 
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public ConfirmBatch snapshot(UUID actor, UUID student, UUID period, UUID templateId, long version,
+                                 String timezone, List<TemplateSlot> slots, String key) {
+        var template = library.findOwnedTemplate(actor, templateId)
+                .orElseThrow(() -> fail("WORKOUT_PLAN_NOT_FOUND", 404));
+        if (template.version() != version) throw fail("WORKOUT_SCHEDULE_PLAN_VERSION_STALE", 409);
+        if (slots == null || slots.isEmpty() || slots.stream().anyMatch(slot -> slot == null ||
+                slot.day() == null || slot.localStart() == null || slot.localEnd() == null) ||
+                slots.stream().map(TemplateSlot::day).distinct().count() != slots.size())
+            throw fail("VALIDATION_FAILED", 400);
+        var anchor = slots.stream().map(slot -> slot.localStart().toLocalDate()).min(LocalDate::compareTo)
+                .orElseThrow().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        List<WorkoutSessionTemplate> sessions = new ArrayList<>();
+        Set<UUID> variations = new LinkedHashSet<>();
+        Map<UUID, UUID> defaults = new HashMap<>();
+        for (var slot : slots) {
+            var day = template.days().get(slot.day());
+            if (day == null || day.exercises().isEmpty()) throw fail("VALIDATION_FAILED", 400);
+            List<ExercisePrescription> targets = new ArrayList<>();
+            for (var exercise : day.exercises()) {
+                UUID variation;
+                try {
+                    if ("CUSTOM".equals(exercise.source())) throw fail("WORKOUT_PLAN_EXERCISE_UNAVAILABLE", 409);
+                    variation = exercise.catalogVariationId() != null ? UUID.fromString(exercise.catalogVariationId())
+                            : defaults.computeIfAbsent(UUID.fromString(Objects.toString(exercise.id(), "")),
+                                id -> exercises.plannerVariation(id)
+                                    .orElseThrow(() -> fail("WORKOUT_PLAN_EXERCISE_UNAVAILABLE", 409)));
+                }
+                catch (IllegalArgumentException e) { throw fail("WORKOUT_PLAN_EXERCISE_UNAVAILABLE", 409); }
+                variations.add(variation);
+                String instructions = java.util.stream.Stream.of(exercise.name(), exercise.variantLabel(),
+                        exercise.sets() == null || exercise.sets().isBlank() ? null : exercise.sets() + " hiệp",
+                        exercise.count(), exercise.time(), exercise.load(), exercise.loadUnit(),
+                        exercise.loadGuidance(), exercise.notes()).filter(v -> v != null && !v.isBlank())
+                        .collect(java.util.stream.Collectors.joining(" · "));
+                boolean timed = "seconds".equals(exercise.kind());
+                Integer reps = timed ? null : positiveInteger(exercise.count());
+                targets.add(new ExercisePrescription(null, variation, targets.size() + 1,
+                        positiveInteger(exercise.sets()), reps, reps, null, exercise.restSeconds(),
+                        timed ? positiveInteger(exercise.count()) : null, instructions));
+            }
+            LocalDate date = slot.localStart().toLocalDate();
+            String title = day.title() == null || day.title().isBlank() ? template.name() : day.title();
+            sessions.add(new WorkoutSessionTemplate(null, 1 + Math.toIntExact(ChronoUnit.WEEKS.between(anchor, date)),
+                    date.getDayOfWeek().getValue(), sessions.size() + 1, title, null, null, null, targets));
+        }
+        if (exercises.lockAuthoringReferences(List.copyOf(variations)).size() != variations.size())
+            throw fail("WORKOUT_PLAN_EXERCISE_UNAVAILABLE", 409);
+        Instant now = plans.databaseNow();
+        var source = plans.createDraft(student, period, actor, DecisionOwnerType.TRAINER,
+                template.name(), null, now, sessions);
+        var ids = plans.sealProposalSource(source, actor, now);
+        List<Item> items = new ArrayList<>();
+        for (int i = 0; i < slots.size(); i++) {
+            var slot = slots.get(i);
+            var session = sessions.get(i);
+            items.add(new Item(UUID.randomUUID(), ids.get(i), session.weekNumber(), session.dayNumber(),
+                    session.sequenceNumber(), slot.localStart(), slot.localEnd(),
+                    slot.startUtcOffset(), slot.endUtcOffset(), null));
+        }
+        return new ConfirmBatch(actor, source.planId(), source.versionId(), 1, anchor, timezone, items, key);
+    }
+
+    private static Integer positiveInteger(String value) {
+        return value != null && value.matches("[1-9][0-9]{0,4}") ? Integer.valueOf(value) : null;
+    }
+
     private void checkedVersion(ConfirmBatch c,
             com.fitnesscoaching.platform.modules.workout.domain.WorkoutPlan plan,
-            WorkoutPlanPersistencePort.OpenVersion open, Instant at) {
-        if (plan.status() != WorkoutPlanStatus.ACTIVE)
+            WorkoutPlanPersistencePort.OpenVersion open, Instant at, UUID trainerId) {
+        if (plan.status() != WorkoutPlanStatus.ACTIVE && (trainerId == null ||
+                !plans.isProposalSource(open.id(), trainerId, plan.coachingPeriodId())))
             throw fail("WORKOUT_SCHEDULE_SOURCE_MISMATCH", 409);
         if (plan.version() != c.expectedPlanAggregateVersion())
             throw fail("WORKOUT_SCHEDULE_PLAN_VERSION_STALE", 409);

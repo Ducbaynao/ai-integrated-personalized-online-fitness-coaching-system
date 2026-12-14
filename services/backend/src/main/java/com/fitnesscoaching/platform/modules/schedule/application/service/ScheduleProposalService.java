@@ -51,16 +51,31 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
 
     @Override @Transactional(isolation = Isolation.READ_COMMITTED)
     public CommandResult create(Create c) {
-        return submit(c, null, -1);
+        return submit(c, null, -1, null);
     }
 
     @Override @Transactional(isolation = Isolation.READ_COMMITTED)
     public CommandResult revise(UUID proposalId, long expectedVersion, Create c) {
         if (proposalId == null || expectedVersion < 0) throw fail("WORKOUT_SCHEDULE_VALIDATION_FAILED", 400);
-        return submit(c, proposalId, expectedVersion);
+        return submit(c, proposalId, expectedVersion, null);
     }
 
-    private CommandResult submit(Create c, UUID previousId, long expectedVersion) {
+    @Override @Transactional(isolation = Isolation.READ_COMMITTED)
+    public CommandResult fromTemplate(FromTemplate input) {
+        key(input.commandKey());
+        workout.lockStudentAndActor(input.studentId(), input.trainerId());
+        var authority = trainerAuthority(input.trainerId(), input.studentId(), DataAccessLevel.CONTRIBUTE, false);
+        String fingerprint = hash("TEMPLATE", input);
+        var prior = store.lockReceipt(input.trainerId(), input.commandKey());
+        if (prior.isPresent()) return replay(prior.get(), "PROPOSE", fingerprint, CommandResult.class).asReplay();
+        var source = workout.snapshot(input.trainerId(), input.studentId(), authority.periodId(), input.templateId(),
+                input.templateVersion(), input.timezone(), input.slots(), input.commandKey());
+        return submit(new Create(input.trainerId(), input.studentId(), source.planId(), source.sourcePlanVersionId(),
+                source.expectedPlanAggregateVersion(), source.weekAnchorDate(), input.timezone(), source.items(),
+                input.commandKey()), null, -1, fingerprint);
+    }
+
+    private CommandResult submit(Create c, UUID previousId, long expectedVersion, String fingerprint) {
         if (c == null || c.trainerId() == null || c.studentId() == null || c.planId() == null
                 || c.sourcePlanVersionId() == null) throw fail("WORKOUT_SCHEDULE_VALIDATION_FAILED", 400);
         key(c.commandKey());
@@ -69,7 +84,7 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         // The Student boundary is always first; Coaching locks Trainer/period/permission next.
         workout.lockStudentAndActor(c.studentId(), c.trainerId());
         AuthorityDecision authority = trainerAuthority(c.trainerId(), c.studentId(), DataAccessLevel.CONTRIBUTE, false);
-        String hash = hash("PROPOSE", c.studentId(), c.planId(), c.sourcePlanVersionId(),
+        String hash = fingerprint != null ? fingerprint : hash("PROPOSE", c.studentId(), c.planId(), c.sourcePlanVersionId(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(), c.items());
         if (previousId != null) hash = hash("REVISE", previousId, expectedVersion, hash);
         var prior = store.lockReceipt(c.trainerId(), c.commandKey());

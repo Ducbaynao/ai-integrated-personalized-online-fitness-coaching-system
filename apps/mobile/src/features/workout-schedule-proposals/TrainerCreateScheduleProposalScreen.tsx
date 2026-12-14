@@ -58,17 +58,27 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDa
   const allowed = !relationshipQuery.isError && !sharingQuery.isError && activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const [concealed, setConcealed] = useState(false);
-  const planQuery = useCurrentWorkoutPlan(studentId, allowed && !concealed, studentId);
-  const missing = planQuery.error instanceof ApiError && planQuery.error.status === 404 &&
+  const revision = useQuery({
+    queryKey: ['proposal-revision', trainerId, studentId, relationshipId, revisionId],
+    enabled: !!revisionId && allowed && !concealed,
+    queryFn: () => workoutScheduleProposalApi.detail(revisionId!),
+    gcTime: 0,
+  });
+  const original = revision.data;
+  const planQuery = useCurrentWorkoutPlan(studentId, !revisionId && allowed && !concealed, studentId);
+  const missing = !revisionId && planQuery.error instanceof ApiError && planQuery.error.status === 404 &&
     planQuery.error.errorResponse?.errorCode === 'WORKOUT_PLAN_NOT_FOUND';
-  const plan = planQuery.isError ? undefined : planQuery.data?.plan;
+  const plan = revisionId ? (original && original.studentId === studentId && original.trainerId === trainerId ?
+    { id: original.planId, name: original.sourcePlanName, currentVersionId: original.sourcePlanVersionId,
+      aggregateVersion: original.observedPlanAggregateVersion, status: undefined, currentVersionLockedAt: undefined } : undefined)
+    : planQuery.isError ? undefined : planQuery.data?.plan;
   const [clock, setClock] = useState<{id:string; start:boolean; local:string} | null>(null);
   const versionId = plan?.currentVersionId ?? '';
-  const versionQuery = useWorkoutPlanVersion(studentId, plan?.id ?? '', versionId, allowed && !concealed && plan?.status === 'ACTIVE' && !!versionId);
+  const versionQuery = useWorkoutPlanVersion(studentId, plan?.id ?? '', versionId, allowed && !concealed && (!!revisionId || plan?.status === 'ACTIVE') && !!versionId);
   const version = versionQuery.data?.version;
   const sessions = useMemo(() => versionQuery.data?.sessions ?? [], [versionQuery.data]);
-  const sourceReady = plan?.status === 'ACTIVE' && plan.currentVersionLockedAt && version?.id === versionId
-    && version.current && version.lockedAt && version.effectiveUntil === null;
+  const sourceReady = (!!revisionId || (plan?.status === 'ACTIVE' && plan.currentVersionLockedAt && version?.current))
+    && version?.id === versionId && version.lockedAt && version.effectiveUntil === null;
   const [timezone, setTimezone] = useState(() => resolveNewRecordDefaultTimezone());
   const [tzExpanded, setTzExpanded] = useState(false);
   const initialAnchor = calendarSession(selectedDate)?.anchor ?? '';
@@ -80,13 +90,6 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDa
     return day && day !== selectedDate ? label + ' vào ' + day.split('-').reverse().join('/') + ' (khác ngày đã chọn)' : label;
   };
   const [entries, setEntries] = useState<Entry[]>([]);
-  const revision = useQuery({
-    queryKey: ['proposal-revision', trainerId, studentId, relationshipId, revisionId],
-    enabled: !!revisionId && allowed && !concealed,
-    queryFn: () => workoutScheduleProposalApi.detail(revisionId!),
-    gcTime: 0,
-  });
-  const original = revision.data;
   const editable = original?.status === 'PENDING' && original.studentId === studentId &&
     original.trainerId === trainerId && original.sourcePlanVersionId === versionId &&
     original.items.every(item => sessions.some(session => session.id === item.planSessionId));
@@ -101,7 +104,7 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDa
       setManualWeek(true);
       setEntries(original.items.map(item => ({
         session: sessions.find(session => session.id === item.planSessionId)!,
-        localStart: item.localStart, localEnd: item.localEnd,
+        localStart: item.localStart.slice(0,16), localEnd: item.localEnd.slice(0,16),
         startOffset: item.startUtcOffset, endOffset: item.endUtcOffset,
         appointmentId: item.appointmentId ?? undefined,
       })));
@@ -241,8 +244,10 @@ export function TrainerCreateScheduleProposalScreen({ relationshipId, selectedDa
   if (relationshipQuery.isError || sharingQuery.isError) return frame(<WorkoutState title="Không thể kiểm tra quan hệ" message={proposalErrorMessage(relationshipQuery.error ?? sharingQuery.error)} onRetry={retry} />);
   if (!allowed || concealed) return frame(<WorkoutState title="Không thể tạo đề xuất" message={relationship?.status !== 'ACTIVE' ? 'Quan hệ huấn luyện không còn hoạt động.' : 'Cần quyền đóng góp kế hoạch trong kỳ huấn luyện hiện tại.'} onRetry={retry} />);
   if (missing) return frame(<PlanAvailability student={studentId} relationshipId={relationshipId} manage={grant?.accessLevel === 'MANAGE'} />);
-  if (planQuery.isError || versionQuery.isError) return frame(<WorkoutState title="Không thể tải kế hoạch" message={proposalErrorMessage(planQuery.error ?? versionQuery.error)} onRetry={() => { void planQuery.refetch(); if (versionId) void versionQuery.refetch(); }} />);
-  if (planQuery.isPending || (plan?.status === 'ACTIVE' && versionId && versionQuery.isPending)) return frame(<WorkoutState busy title="Đang tải kế hoạch" message="" />);
+  if (revisionId && revision.isPending) return frame(<WorkoutState busy title="Đang mở đề xuất" message="" />);
+  if (revisionId && (revision.isError || !plan)) return frame(<WorkoutState title="Không thể mở đề xuất" message="Hãy kiểm tra lại quyền truy cập." />);
+  if ((!revisionId && planQuery.isError) || versionQuery.isError) return frame(<WorkoutState title="Không thể tải kế hoạch" message={proposalErrorMessage(planQuery.error ?? versionQuery.error)} onRetry={() => { void planQuery.refetch(); if (versionId) void versionQuery.refetch(); }} />);
+  if ((!revisionId && planQuery.isPending) || ((revisionId || plan?.status === 'ACTIVE') && versionId && versionQuery.isPending)) return frame(<WorkoutState busy title="Đang tải kế hoạch" message="" />);
   if (revisionId && sourceReady) {
     if (revision.isPending) return frame(<WorkoutState busy title="Đang mở đề xuất" message="" />);
     if (revision.isError || !editable || (loadedVersion !== null && original?.proposalVersion !== loadedVersion))

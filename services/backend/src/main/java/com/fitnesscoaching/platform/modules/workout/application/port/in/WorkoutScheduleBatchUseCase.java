@@ -13,6 +13,10 @@ public interface WorkoutScheduleBatchUseCase {
     /** Schedule collaboration uses this boundary; it never reads Workout persistence itself. */
     UUID studentForPlan(UUID planId);
     void lockStudentAndActor(UUID studentId, UUID actorId);
+    record TemplateSlot(String day, LocalDateTime localStart, LocalDateTime localEnd,
+                        String startUtcOffset, String endUtcOffset) {}
+    ConfirmBatch snapshot(UUID actor, UUID student, UUID period, UUID template, long version,
+                          String timezone, List<TemplateSlot> slots, String commandKey);
     Source inspectProposalSource(ConfirmBatch proposed);
     ConfirmedBatch confirmProposal(ConfirmBatch proposed, UUID proposalId, UUID trainerId);
 

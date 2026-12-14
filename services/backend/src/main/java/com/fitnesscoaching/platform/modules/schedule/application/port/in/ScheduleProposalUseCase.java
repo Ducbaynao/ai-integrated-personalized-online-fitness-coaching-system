@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ScheduleProposalUseCase {
+    record FromTemplate(UUID trainerId, UUID studentId, UUID templateId, long templateVersion,
+                        String timezone, List<com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleBatchUseCase.TemplateSlot> slots,
+                        String commandKey) {}
+    CommandResult fromTemplate(FromTemplate command);
     CommandResult create(Create command);
     CommandResult revise(UUID proposalId, long expectedVersion, Create command);
     Page listMine(UUID studentId, String status, int page, int size);

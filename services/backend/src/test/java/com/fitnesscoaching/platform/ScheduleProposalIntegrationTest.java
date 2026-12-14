@@ -524,6 +524,37 @@ class ScheduleProposalIntegrationTest {
     }
     private record LinkedFixture(Fixture fixture, UUID appointmentId, long appointmentVersion, UUID proposalId) {}
 
+    @Test void templateSnapshotSurvivesEditsAndLeavesCurrentPlanUntouched() throws Exception {
+        Fixture f = fixture();
+        UUID template = UUID.randomUUID(), variation = UUID.randomUUID(), exercise = UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?)",
+                exercise, "ex-" + exercise, "Press", f.trainer());
+        jdbc.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_active) VALUES (?,?,?,?,true)",
+                variation, exercise, "var-" + variation, "Press");
+        jdbc.update("""
+                INSERT INTO fitness.monthly_planner_templates(id,owner_id,name,version,days)
+                VALUES (?,?,'Coach template',1,?::jsonb)
+                """, template, f.trainer(), """
+                {"days":{"1":{"title":"Press","workoutTime":"10:00","meals":[],"exercises":[
+                {"id":"1","name":"Press","source":"CATALOG","sets":"3","count":"8","catalogVariationId":"%s"},
+                {"id":"%s","name":"Press","source":"CATALOG","sets":"2","kind":"seconds","count":"30"}]}}}
+                """.formatted(variation, exercise));
+        var slot = new com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleBatchUseCase.TemplateSlot(
+                "1", at(10), at(11), "+00:00", "+00:00");
+        var input = new ScheduleProposalUseCase.FromTemplate(f.trainer(), f.student(), template, 1, "Etc/UTC", List.of(slot), "template-1");
+        var proposal = proposals.fromTemplate(input).proposal();
+        assertThat(proposal.planId()).isNotEqualTo(f.plan());
+        assertThat(countOccurrences(f)).isZero();
+        jdbc.update("UPDATE fitness.monthly_planner_templates SET days=jsonb_build_object('days','{}'::jsonb), version=2 WHERE id=?", template);
+        assertThat(proposals.fromTemplate(input).replayed()).isTrue();
+        var decision = new Decide(f.student(), proposal.proposalId(), 0, "ACCEPT", null, "template-decision");
+        var accepted = proposals.decide(decision);
+        assertThat(accepted.confirmedBatch().items()).hasSize(1);
+        assertThat(proposals.decide(decision).replayed()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT id FROM fitness.workout_plans WHERE student_id=? AND status='ACTIVE'",
+                UUID.class, f.student())).isEqualTo(f.plan());
+    }
+
     @Test void coachRequiredReservesSupervisionOnlyAtAcceptance() throws Exception {
         Fixture f = fixture("COACH_REQUIRED");
         var proposal = proposals.create(command(f, "reserve-supervision", at(10))).proposal();
