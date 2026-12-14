@@ -44,7 +44,7 @@ export function StudentWorkoutScheduleScreen() {
   const [offset, setOffset] = useState(0);
   const range = useMemo(() => calendarWindow(anchor, offset), [anchor, offset]);
   const query = useWorkoutSchedule(studentId, range.from, range.until, allowed);
-  const now = Date.now();
+  const now = Math.max(anchor + 7 * DAY, query.dataUpdatedAt || 0);
   const group = (row: PlannedWorkoutOccurrence) => row.status !== 'SCHEDULED' ? 2
     : Date.parse(row.plannedEndAt || row.plannedStartAt) <= now ? 1 : 0;
   const items = (() => {
