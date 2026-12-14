@@ -70,7 +70,8 @@ import { useStudentTabShell } from './StudentTabShellContext';
 
 const suggestions = [
   'Nên phân bổ ngày tập và ngày nghỉ trong tuần như thế nào?',
-  'WHO khuyến nghị hoạt động thể chất hàng tuần cho người lớn ra sao?',
+  'Tôi nên khởi động thế nào trước khi tập sức mạnh?',
+  'Tôi nên ăn gì trước buổi tập?',
 ];
 
 type ChatbotImageAttachment = MediaDraft & {
@@ -224,6 +225,7 @@ function ChatbotContent() {
   const suppressAutoBadge = useRef(false);
 
   const [newMessages, setNewMessages] = useState(false);
+  const [draftFocused, setDraftFocused] = useState(false);
   const [inputHeight, setInputHeight] = useState(44);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -1236,7 +1238,7 @@ function ChatbotContent() {
               </View>
             ) : !state.turns.length ? (
               <Text style={styles.note}>
-                {agentQa ? 'Dữ liệu mẫu · Chỉ lưu và áp dụng trong QA.' : 'Hỏi ChatGiHiHi về kiến thức thể hình, tập luyện và dinh dưỡng. Các cuộc trò chuyện được lưu trong tài khoản của bạn.'}
+                {agentQa ? 'Dữ liệu mẫu · Chỉ lưu và áp dụng trong QA.' : 'Hôm nay bạn muốn làm gì?'}
               </Text>
             ) : null}
 
@@ -1500,7 +1502,7 @@ function ChatbotContent() {
                       { ...typography.bodySmall, flex: 1, color: palette.textPrimary },
                     ]}
                   >
-                    {question}
+                    {['Sắp xếp lịch tập', 'Hướng dẫn tập luyện', 'Hỏi đáp dinh dưỡng'][index]}
                   </Text>
                 </Pressable>
               ))}
@@ -1639,9 +1641,10 @@ function ChatbotContent() {
                 maxLength={2000}
                 onFocus={() => {
                   setPlusMenuOpen(false);
+                  setDraftFocused(true);
                   tabShell?.acquireSwipeLock('chatbot-input');
                 }}
-                onBlur={() => tabShell?.releaseSwipeLock('chatbot-input')}
+                onBlur={() => { setDraftFocused(false); tabShell?.releaseSwipeLock('chatbot-input'); }}
                 onChangeText={(draft) => {
                   if (live()) {
                     setState((previous) => ({ ...previous, draft }));
@@ -1665,7 +1668,8 @@ function ChatbotContent() {
                     submit();
                   }
                 }}
-                style={[styles.input, { height: state.draft ? inputHeight : 44 }]}
+                scrollEnabled={inputHeight >= 120}
+                style={[styles.input, { height: state.draft ? inputHeight : 44 }, draftFocused && Platform.OS === 'web' && { outlineColor: palette.primary, outlineWidth: 2, outlineStyle: 'solid' }]}
               />
               <IconAction
                 name="microphone"

@@ -145,9 +145,9 @@ function MessengerSession() {
     {panel ? <GymStarSheet footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2 || selected.some(id => !accepted.some(row => row.person.id === id))} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'menu' ? 'Kết nối' : panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : panel === 'friends' ? 'Bạn bè' : 'Chọn người trò chuyện'} onClose={() => { if (!action.locked) setPanel(null); }}>
       {panel === 'menu' ? <><AppButton label="Quét QR" icon="qr" onPress={() => setPanel('qr')} /><AppButton label="Tạo nhóm chat" icon="coaching" variant="secondary" onPress={() => { setMemberSearch(''); setPanel('group'); }} /><AppButton label="Chọn người trò chuyện" icon="chat" variant="secondary" onPress={() => setPanel('choose')} /><AppButton label="Bạn bè và lời mời" variant="ghost" onPress={() => setPanel('friends')} /></> : null}
       {panel === 'qr' ? <SocialQr actor={actor} live={live} onPerson={person => request(person)} disabled={action.locked} /> : null}
-      {panel === 'group' ? <><TextInput accessibilityLabel="Tên nhóm chat" placeholder="Tên nhóm" value={groupTitle} onChangeText={setGroupTitle} maxLength={100} editable={!action.locked} style={s.input} /><Text style={s.preview}>Chọn ít nhất 2 người bạn.</Text>
+      {panel === 'group' ? <><TextInput accessibilityLabel="Tên nhóm chat" placeholder="Tên nhóm" value={groupTitle} onChangeText={setGroupTitle} maxLength={100} editable={!action.locked} style={s.input} />
         <View style={{flexDirection:'row',alignItems:'center'}}>
-          <TextInput accessibilityLabel="Tìm thành viên" placeholder="Tìm bạn bè" value={memberSearch} onChangeText={setMemberSearch} style={[s.input,{flex:1}]} />
+          <TextInput accessibilityLabel="Tìm thành viên" placeholder="Chọn 2–19 bạn" value={memberSearch} onChangeText={setMemberSearch} style={[s.input,{flex:1}]} />
           {memberSearch ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm thành viên" style={{padding:14,minWidth:44,minHeight:44}} onPress={() => setMemberSearch('')}><Text style={s.name}>×</Text></Pressable> : null}
         </View>
         {selected.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:8}}>
@@ -161,6 +161,8 @@ function MessengerSession() {
             </Pressable>;
           })}
         </ScrollView> : null}
+        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{maxHeight: 300}}>
+        {!accepted.some(({ person }) => normalizeSearch(pickerLabel(person)).includes(normalizeSearch(memberSearch))) && <Text style={s.preview}>Không tìm thấy bạn bè phù hợp.</Text>}
         {accepted.filter(({ person }) => normalizeSearch(pickerLabel(person)).includes(normalizeSearch(memberSearch))).map(({person}) => {
         const display = pickerLabel(person);
         const checked = selected.includes(person.id);
@@ -171,7 +173,7 @@ function MessengerSession() {
           <input type="checkbox" style={{width:22,height:22,accentColor:'#7054DD'}} aria-label={display} checked={checked} disabled={disabled} onChange={() => toggleMember(person.id)}
             onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (!event.repeat && !disabled) toggleMember(person.id); } }} />
         </label> : <Pressable key={person.id} accessibilityRole="checkbox" accessibilityLabel={display} aria-checked={checked} accessibilityState={{checked,disabled}} disabled={disabled} onPress={() => toggleMember(person.id)} style={s.row}><Avatar name={person.displayName} canCoach={person.canCoach === true} /><Text style={[s.name,s.grow]}>{display}</Text><Text>{checked ? '✓' : '○'}</Text></Pressable>;
-      })}</> : null}
+      })}</ScrollView></> : null}
       {panel === 'choose' ? <>
         {currentCoach && coach.data?.relationship && coach.data.currentPeriod ? <Pressable accessibilityRole="button" accessibilityLabel={`Nhắn tin với huấn luyện viên ${coachPerson ? pickerLabel(coachPerson) : currentCoach.displayName}`} style={s.row} onPress={() => { const value = coach.data!; if (live()) { setPanel(null); router.push(`/chat/new?studentId=${actor}&periodId=${value.currentPeriod!.id}` as never); } }}><Avatar name={coach.data.relationship.counterparty.displayName} canCoach={currentCoach?.canCoach === true} /><View style={s.grow}><Text style={s.name}>{coach.data.relationship.counterparty.displayName}</Text><Text style={s.preview}>Huấn luyện viên</Text></View></Pressable> : null}
         {accepted.map(row => <Pressable accessibilityRole="button" key={row.id} disabled={action.locked} onPress={() => open(row.person)} style={s.row}><Avatar name={row.person.displayName} canCoach={row.person.canCoach === true} /><Text style={s.name}>{pickerLabel(row.person)}</Text></Pressable>)}

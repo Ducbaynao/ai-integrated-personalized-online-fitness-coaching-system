@@ -2,7 +2,7 @@ import { usePlannerSession } from '../PlannerSession';
 import { templateSubtitle } from '../templatePeriod';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, AppState, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
@@ -29,6 +29,7 @@ import {
 import { monthlyPlannerErrorMessage, plannerOperationErrorMessage } from '../monthlyPlannerErrors';
 import { getTodayInTimezone, resolveDiaryTimezone } from '../dailyDiaryCalendar';
 import {
+  addDaysIso,
   enumerateIsoRange,
   formatDisplayDateVi,
   inclusiveEndFromExclusive,
@@ -180,6 +181,7 @@ export function usePlannerLibrary({
 
   const hasUnsavedChanges = useMemo(() => {
     if (!detail || !savedSnapshot) return false;
+    if (!detail.version && detail.templateKind === "DATED_RANGE") return true;
     return JSON.stringify({ name: detail.name, days: detail.days }) !== savedSnapshot;
   }, [detail, savedSnapshot]);
 
@@ -364,6 +366,9 @@ export function usePlannerLibrary({
   const canClose = () => !lock.current && !pendingRef.current;
   const frozen = busy || Boolean(pending);
 
+  const [queryText, setQueryText] = useState({ owner, value: '' });
+  const search = queryText.owner === owner ? queryText.value : '';
+  const setSearch = (value: string) => setQueryText({ owner, value });
   const createTemplate = () => {
     detailRequest.current++;
     setLoadingOwner(null);
@@ -378,7 +383,7 @@ export function usePlannerLibrary({
     setMessage(null);
   };
 
-  const openTemplate = async (template: PlannerTemplate) => {
+  const openTemplate = async (template: PlannerTemplate, edit = false) => {
     const requestId = ++detailRequest.current;
     setLoadingOwner(owner);
     setMessage(null);
@@ -389,7 +394,7 @@ export function usePlannerLibrary({
       setDetailOwner(owner);
       viewedKey.current = null; setDiscard(false);
       setDetail(cloned);
-      setEditing(false);
+      setEditing(edit);
       setSavedSnapshot(JSON.stringify({ name: cloned.name, days: cloned.days }));
       setSelectedKey(null);
       setDayDraft(null);
@@ -673,9 +678,11 @@ export function usePlannerLibrary({
     run,
     canClose,
     createTemplate,
+    search, setSearch,
     openTemplate,
     backToList,
     closeDayEditor,
+    setMessage,
     retryPending,
     savedNotice: savedNotice?.owner === owner ? savedNotice : null,
     isScopeLive: live,
@@ -725,7 +732,6 @@ export function PlannerLibraryContent({
     cancelSwap,
     applyConfirm,
     useSuggestedTimes, setUseSuggestedTimes, applyStartDate, setApplyStartDate, startPickerOpen, setStartPickerOpen, applyPreview, applyPreviewError, setApplyAttempt, startValid, shiftedApply, applySignature,
-    requestApply,
     confirmApply,
     cancelApply,
     getApplyBlockedReason,
@@ -734,8 +740,7 @@ export function PlannerLibraryContent({
     busy,
     pending,
     frozen,
-    run,
-    createTemplate,
+    search, setSearch,
     openTemplate,
     retryPending,
   } = controller;
@@ -753,6 +758,10 @@ export function PlannerLibraryContent({
   const [dragController] = useState(() => new TemplateDragController());
   const [dragState, setDragState] = useState<TemplateDragState | null>(null);
   const { height: windowHeight, width: windowWidth, fontScale } = useWindowDimensions();
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const menuItem = query.data?.find(item => item.id === menuId);
+  const term = normalizeSearch(search);
+  const results = query.data?.filter(item => normalizeSearch(plannerDisplayName(item)).includes(term));
   const stackedCards = fontScale > 1.3 || windowWidth < 360;
   const [trashTop, setTrashTop] = useState(Math.max(0, windowHeight - 104));
 
@@ -909,7 +918,7 @@ export function PlannerLibraryContent({
       {message && !detail && !applyConfirm ? <Text accessibilityRole="alert" style={styles.note}>{message}</Text> : null}
       {loadingDetail ? <ActivityIndicator accessibilityLabel="Đang tải giáo án" /> : null}
       {pending && !busy && !applyConfirm && !editing ? <AppButton label="Thử lại" onPress={retryPending} /> : null}
-      {detail ? <LibraryDetailShell editing={editing || Boolean(applyConfirm) || embeddedInSheet} title={plannerDisplayName(detail)} action={<EditAction controller={controller} />} onClose={controller.back}>
+      {detail ? <LibraryDetailShell footer={<LibraryFooter controller={controller} dragging={Boolean(dragState)} />} editing={editing || Boolean(applyConfirm) || embeddedInSheet} title="Chi tiết giáo án" action={<EditAction controller={controller} />} onClose={controller.back}>
         {toast}
         {message && !editing && !applyConfirm ? <Text testID="planner-detail-error" accessibilityRole="alert" style={styles.note}>{message}</Text> : null}
         <View pointerEvents={frozen ? 'none' : 'auto'} style={styles.detailForm}>
@@ -918,14 +927,16 @@ export function PlannerLibraryContent({
             labelStyle={styles.templateNameLabel}
             value={detail.name}
             editable={!frozen}
-            onChange={name => { if (!frozen) setDetail({ ...detail, name }); }}
-          /> : plannerDisplayName(detail).length > 38 ? <Text accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text> : null}
+            onChange={name => { if (!frozen) { controller.setMessage(null); setDetail({ ...detail, name }); } }}
+          /> : <Text accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text>}
+          {editing && !detail.version && <TemplatePeriod controller={controller} detail={detail} />}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' || Object.values(detail.days).some(day => day.nutritionDay?.validationStatus === 'UNVERIFIED') ? <Text style={styles.note}>Dinh dưỡng chưa xác minh</Text> : null}
-          {isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
+          {Boolean(detail.version) && isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
             <Text testID="planner-dated-range-period" style={styles.note}>
               {`${formatDisplayDateVi(detail.startDate)} → ${formatDisplayDateVi(inclusiveEndFromExclusive(detail.endExclusive) ?? detail.endExclusive)} (${datedRangeDates.length} ngày)`}
             </Text>
           ) : null}
+          {editing && <Text style={styles.note}>Chọn ngày để thêm bài tập hoặc bữa ăn.</Text>}
           {dragState ? <View testID="template-drag-shade" pointerEvents="none" style={styles.dragShade} /> : null}
           {isDetailDatedRange && datedStart && datedEnd ? (
             <DatedRangeCalendar
@@ -996,10 +1007,7 @@ export function PlannerLibraryContent({
           <AppIcon name="trash" color={dragState.overTrash ? palette.surface : palette.dangerText} size={iconSize.medium} />
           <Text style={[styles.trashLabel, dragState.overTrash && styles.trashLabelActive]}>{dragState.overTrash ? 'Thả tay để xác nhận xóa' : 'Kéo vào đây để xóa ngày'}</Text>
         </View> : null}
-        {editing && message && !applyConfirm ? <Text testID="planner-save-error" accessibilityRole="alert" style={styles.saveError}>{message}</Text> : null}
-        {editing && pending?.kind === 'save' && !busy ? <AppButton label="Thử lại" onPress={retryPending} /> : null}
-        {editing ? <AppButton label={busy && pending?.kind !== 'apply' ? 'Đang lưu…' : 'Lưu giáo án'} loading={busy && pending?.kind !== 'apply'} disabled={frozen || Boolean(dragState)} onPress={() => void run('save', detail)} /> : null}
-        {detailSelectionMatch.isSelected && detailSelectionMatch.inSync && !hasUnsavedChanges ? (
+        {editing ? null : detailSelectionMatch.isSelected && detailSelectionMatch.inSync && !hasUnsavedChanges ? (
           <View
             testID={`template-detail-applied-${detail.id}`}
             accessibilityRole="text"
@@ -1016,14 +1024,6 @@ export function PlannerLibraryContent({
                 {detailSelectionMatch.statusNote}
               </Text>
             ) : null}
-            {!personalOnly && <AppButton
-              testID={`template-detail-apply-${detail.id}`}
-              label={busy && pending?.kind === 'apply' && pending?.id === detail.id ? 'Đang áp dụng…' : 'Áp dụng'}
-              variant="secondary"
-              disabled={frozen || Boolean(dragState) || Boolean(detailApplyReason)}
-              loading={busy && pending?.kind === 'apply' && pending?.id === detail.id}
-              onPress={() => requestApply(detail, true)}
-            />}
             {detailApplyReason ? (
               <Text testID={`template-detail-apply-reason-${detail.id}`} style={styles.disabledReason}>
                 {detailApplyReason}
@@ -1043,7 +1043,14 @@ export function PlannerLibraryContent({
         </GymStarSheet> : null}
       </LibraryDetailShell> : <>
         {personalOnly ? <Text testID="personal-library-context" style={styles.note}>{selectedStudent ? 'Chọn Lịch của tôi để áp dụng cho bạn.' : 'Hoàn thiện hồ sơ cá nhân để áp dụng.'}</Text> : null}
-        <AppButton label="Tạo giáo án" icon="knowledge" variant="secondary" disabled={frozen} onPress={createTemplate} />
+        <View style={styles.rangeButton}>
+          <AppIcon name="search" color={palette.primary} />
+          <TextInput accessibilityLabel="Tìm giáo án" placeholder="Tìm giáo án" value={search} onChangeText={setSearch}
+            style={{flex: 1, minWidth: 0, color: palette.textPrimary, minHeight: 44}} />
+          {search.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" style={styles.iconButton} onPress={() => setSearch('')}>
+            <AppIcon name="close" color={palette.primary} />
+          </Pressable>}
+        </View>
         {activeCapability === 'STUDENT' && activeSelectionQuery.isError ? (
           <View testID="planner-active-selection-error" style={styles.selectionErrorBanner}>
             <Text accessibilityRole="alert" style={styles.note}>
@@ -1059,28 +1066,26 @@ export function PlannerLibraryContent({
           <AppButton label="Tải lại kho" onPress={() => void query.refetch()} />
         </> : query.data?.length === 0 ? (
           <View testID="planner-library-empty" style={styles.emptyState}>
-            <Text style={styles.emptyText}>Chưa có giáo án đã lưu</Text>
+            <AppIcon name="calendar" color={palette.primary} />
+            <Text style={styles.emptyText}>Chưa có giáo án</Text>
           </View>
-        ) : query.data?.length ? query.data.map(template => {
+        ) : query.data?.length && !results?.length ? <Text style={styles.note}>Không tìm thấy giáo án phù hợp.</Text> : results?.length ? results.map(template => {
           const isDatedRange = template.templateKind === 'DATED_RANGE';
           const selectionMatch = selectionReady
             ? resolveTemplateSelectionState(template, activeSelectionQuery.data)
             : { isSelected: false, inSync: false, statusNote: null };
           const isAppliedInSync = selectionMatch.isSelected && selectionMatch.inSync;
-          const isApplyingThis = busy && pending?.kind === 'apply' && pending?.id === template.id;
-          const disabledReason = getApplyBlockedReason(template, false);
-          const applyBlocked = frozen || Boolean(disabledReason);
           return (
-            <View key={template.id} testID={`template-row-${template.id}`} style={styles.rowCard}>
-              <View style={[styles.rowTop, stackedCards && styles.rowTopStacked]}>
+            <View key={template.id} style={styles.rowCard}>
                 <Pressable
                   testID={`template-open-${template.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Xem giáo án ${plannerDisplayName(template)}`}
                   disabled={frozen}
                   onPress={() => { void openTemplate(template); }}
-                  style={styles.rowBody}
-                >
+                  style={{flex:1, minWidth:0, padding:spacing.sm}}>
+              <View testID={`template-row-${template.id}`} style={[styles.rowTop, (stackedCards || isAppliedInSync) && styles.rowTopStacked]}>
+                <View style={[styles.rowBody, (stackedCards || isAppliedInSync) && {flex: 0, flexBasis: "auto"}]}>
                   <AppIcon name="calendar" color={palette.primary} />
                   <View style={styles.text}>
                     <Text numberOfLines={2} style={styles.name}>{plannerDisplayName(template)}</Text>
@@ -1088,8 +1093,8 @@ export function PlannerLibraryContent({
                       <Text style={styles.note}>{templateSubtitle({ ...template, name: plannerDisplayName(template) })}</Text>
                     ) : !isDatedRange ? <Text style={styles.note}>30 ngày</Text> : null}
                   </View>
-                  {personalOnly && <AppIcon name="chevron" color={palette.primary} />}
-                </Pressable>
+
+                </View>
                 {personalOnly ? null : isAppliedInSync ? (
                   <View
                     testID={`template-applied-${template.id}`}
@@ -1100,16 +1105,7 @@ export function PlannerLibraryContent({
                     <AppIcon name="check" size={iconSize.small} color={palette.primary} />
                     <Text style={styles.appliedBadgeText}>{`Đang sử dụng · ${applyContentScope(template)}`}</Text>
                   </View>
-                ) : (
-                  <AppButton
-                    testID={`template-apply-${template.id}`}
-                    label={isApplyingThis ? 'Đang áp dụng…' : 'Áp dụng'}
-                    disabled={applyBlocked}
-                    loading={isApplyingThis}
-                    onPress={() => requestApply(template, false)}
-                    style={styles.apply}
-                  />
-                )}
+                ) : null}
               </View>
               {selectionMatch.isSelected && !selectionMatch.inSync ? (
                 <View testID={`template-applied-out-of-sync-${template.id}`} style={styles.outOfSyncRow}>
@@ -1117,18 +1113,36 @@ export function PlannerLibraryContent({
 
                 </View>
               ) : null}
-              {!personalOnly && !isAppliedInSync && disabledReason ? (
-                <Text testID={`template-apply-reason-${template.id}`} style={styles.disabledReason}>
-                  {disabledReason}
-                </Text>
-              ) : null}
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={'Tùy chọn ' + plannerDisplayName(template)}
+                  disabled={frozen || loadingDetail} onPress={() => setMenuId(template.id)} style={styles.iconButton}>
+                  <AppIcon name="more" color={palette.primary} />
+                </Pressable>
             </View>
           );
         }) : null}
+        {menuItem && <GymStarSheet title="Tùy chọn giáo án" onClose={() => setMenuId(null)}>
+          <Text style={styles.name}>{plannerDisplayName(menuItem)}</Text>
+          <AppButton label="Chỉnh sửa giáo án" icon="edit" onPress={() => {
+            setMenuId(null);
+            void openTemplate(menuItem, true);
+          }} />
+        </GymStarSheet>}
       </>}
       {applyConfirm ? (() => {
         return (
-          <GymStarSheet title="Áp dụng giáo án" onClose={cancelApply}>
+          <GymStarSheet title="Áp dụng giáo án" onClose={cancelApply} footer={
+              <View style={[styles.swapActions, {padding: spacing.md}]}>
+                <AppButton style={styles.halfButton} label="Hủy" variant="secondary" disabled={busy} onPress={cancelApply} />
+                <AppButton style={styles.halfButton}
+                  testID="planner-confirm-apply-btn"
+                  label={busy ? 'Đang áp dụng…' : 'Áp dụng'}
+                  loading={busy}
+                  disabled={busy || Boolean(pending) || Boolean(applyPreview?.needsTimes && !useSuggestedTimes) || !startValid || applyPreview?.signature !== applySignature}
+                  onPress={confirmApply}
+                />
+              </View>
+          }>
             <View testID="planner-apply-confirm-sheet" style={styles.confirmContent}>
               <Text numberOfLines={2} style={styles.name}>{plannerDisplayName(applyConfirm)}</Text>
               {message ? <Text testID="planner-apply-error" accessibilityRole="alert" style={styles.disabledReason}>{message}</Text> : null}
@@ -1156,16 +1170,6 @@ export function PlannerLibraryContent({
                 onPress={() => setUseSuggestedTimes(value => !value)}>
                 <Text style={styles.syncNote}>Dùng giờ gợi ý</Text><Text style={styles.name}>{useSuggestedTimes ? '☑' : '☐'}</Text>
               </Pressable> : null}
-              <View style={styles.swapActions}>
-                <AppButton style={styles.halfButton} label="Hủy" variant="secondary" disabled={busy} onPress={cancelApply} />
-                <AppButton style={styles.halfButton}
-                  testID="planner-confirm-apply-btn"
-                  label={busy ? 'Đang áp dụng…' : 'Áp dụng'}
-                  loading={busy}
-                  disabled={busy || Boolean(pending) || Boolean(applyPreview?.needsTimes && !useSuggestedTimes) || !startValid || applyPreview?.signature !== applySignature}
-                  onPress={confirmApply}
-                />
-              </View>
             </View>
           </GymStarSheet>
         );
@@ -1221,8 +1225,9 @@ export function PlannerLibrary({ onClose, onApplied }: {
   if (controller.editorProps) return <PlannerDayEditor {...controller.editorProps} />;
   return (
     <GymStarSheet
-      title={controller.detail && !controller.editing ? plannerDisplayName(controller.detail) : controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : 'Kho giáo án'}
-      headerAction={controller.detail && !controller.editing ? <EditAction controller={controller} /> : undefined}
+      title={controller.detail && !controller.editing ? 'Chi tiết giáo án' : controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : 'Kho giáo án'}
+      footer={<LibraryFooter controller={controller} dragging={dragging} />}
+      headerAction={controller.detail && !controller.editing ? <EditAction controller={controller} /> : <CreateAction controller={controller} />}
       onClose={close}
       scrollEnabled={!dragging}
     >
@@ -1237,6 +1242,78 @@ export function PlannerLibrary({ onClose, onApplied }: {
   );
 }
 
+function TemplatePeriod({ controller, detail }: { controller: PlannerLibraryController; detail: PlannerTemplate }) {
+  const [picker, setPicker] = useState<'start' | 'end' | null>(null);
+  const dated = detail.templateKind === 'DATED_RANGE';
+  const locked = controller.frozen || Object.keys(detail.days).length > 0;
+  const start = detail.startDate ?? getTodayInTimezone(controller.timezone);
+  const end = inclusiveEndFromExclusive(detail.endExclusive) ?? addDaysIso(start, 29) ?? start;
+  const update = (first: string, last: string) => {
+    const exclusive = addDaysIso(last, 1);
+    if (locked || !exclusive || last < first || last > (addDaysIso(first, 89) ?? first)) return;
+    controller.setDetail({ ...detail, templateKind: 'DATED_RANGE', schemaVersion: 2,
+      startDate: first, endExclusive: exclusive, timezone: controller.timezone });
+  };
+  return <View style={{gap: spacing.sm}}>
+    <View style={styles.swapActions}>
+      <AppButton style={styles.halfButton} label="30 ngày" disabled={locked || !dated}
+        variant={dated ? 'secondary' : 'primary'} onPress={() => controller.setDetail({ id: detail.id, name: detail.name, version: 0, days: {} })} />
+      <AppButton style={styles.halfButton} label="Khoảng ngày" disabled={locked || dated}
+        variant={dated ? 'primary' : 'secondary'} onPress={() => update(start, end)} />
+    </View>
+    {dated && <View style={styles.swapActions}>
+      <AppButton style={styles.halfButton} variant="secondary" label={formatDisplayDateVi(start)} disabled={locked} onPress={() => setPicker('start')} />
+      <AppButton style={styles.halfButton} variant="secondary" label={formatDisplayDateVi(end)} disabled={locked} onPress={() => setPicker('end')} />
+    </View>}
+    {locked && !controller.frozen && <Text style={styles.note}>Đã có hoạt động nên không thể đổi khoảng ngày.</Text>}
+    {picker && <DatePickerModal visible title={picker === 'start' ? 'Ngày bắt đầu' : 'Ngày kết thúc'}
+      value={picker === 'start' ? start : end} sessionKey={detail.id + picker}
+      minDate={picker === 'start' ? '2000-01-01' : start}
+      maxDate={picker === 'start' ? '2100-12-31' : addDaysIso(start, 89) ?? start}
+      onCancel={() => setPicker(null)} onConfirm={date => {
+        if (picker === 'start') update(date, date > end || end > (addDaysIso(date, 89) ?? date) ? date : end);
+        else update(start, date);
+        setPicker(null);
+      }} />}
+  </View>;
+}
+
+function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd').trim().replace(/\s+/g, ' ');
+}
+
+export function CreateAction({ controller }: { controller: PlannerLibraryController }) {
+  if (controller.detail) return null;
+  return <Pressable accessibilityRole="button" accessibilityLabel="Tạo giáo án" style={styles.iconButton}
+    disabled={controller.frozen} onPress={controller.createTemplate}>
+    <AppIcon name="plus" color={palette.primary} />
+  </Pressable>;
+}
+
+export function LibraryFooter({ controller, dragging }: { controller: PlannerLibraryController; dragging: boolean }) {
+  const { detail, editing, activeCapability, selectedStudent, activeSelectionQuery, frozen, busy, pending, run, requestApply } = controller;
+  if (!detail || controller.editorProps || controller.applyConfirm) return null;
+  const personalOnly = selectedStudent || activeCapability !== 'STUDENT';
+  const selectionReady = !selectedStudent && activeCapability === 'STUDENT' && !activeSelectionQuery.isPending && !activeSelectionQuery.isError && Boolean(activeSelectionQuery.data);
+  const detailSelectionMatch =
+    detail && selectionReady ? resolveTemplateSelectionState(detail, activeSelectionQuery.data) : { isSelected: false, inSync: false, statusNote: null };
+  if (!editing && (personalOnly || (detailSelectionMatch.isSelected && detailSelectionMatch.inSync))) return null;
+  const detailApplyReason = controller.getApplyBlockedReason(detail, true);
+  return <View style={{paddingHorizontal: spacing.md, paddingVertical: spacing.sm}}>
+        {editing && controller.message ? <Text testID="planner-save-error" accessibilityRole="alert" style={styles.saveError}>{controller.message}</Text> : null}
+        {editing && pending?.kind === 'save' && !busy ? <AppButton label="Thử lại" onPress={controller.retryPending} /> : null}
+        {editing ? <AppButton label={busy && pending?.kind !== 'apply' ? 'Đang lưu…' : 'Lưu giáo án'} loading={busy && pending?.kind !== 'apply'} disabled={frozen || dragging} onPress={() => void run('save', detail)} /> : null}
+            {!editing && <AppButton
+              testID={`template-detail-apply-${detail.id}`}
+              label={busy && pending?.kind === 'apply' && pending?.id === detail.id ? 'Đang áp dụng…' : 'Áp dụng'}
+              variant="secondary"
+              disabled={frozen || dragging || Boolean(detailApplyReason)}
+              loading={busy && pending?.kind === 'apply' && pending?.id === detail.id}
+              onPress={() => requestApply(detail, true)}
+            />}
+  </View>;
+}
+
 function EditAction({ controller }: { controller: PlannerLibraryController }) {
   return <Pressable testID="planner-library-edit" accessibilityRole="button" accessibilityLabel="Chỉnh sửa giáo án"
     disabled={controller.frozen} onPress={controller.beginEdit}
@@ -1246,11 +1323,12 @@ function EditAction({ controller }: { controller: PlannerLibraryController }) {
   </Pressable>;
 }
 
-function LibraryDetailShell({ editing, title, action, onClose, children }: { action: React.ReactNode; editing: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
-  return editing ? <>{children}</> : <GymStarSheet title={title} headerAction={action} onClose={onClose}>{children}</GymStarSheet>;
+function LibraryDetailShell({ footer, editing, title, action, onClose, children }: { footer: React.ReactNode; action: React.ReactNode; editing: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+  return editing ? <>{children}</> : <GymStarSheet title={title} footer={footer} headerAction={action} onClose={onClose}>{children}</GymStarSheet>;
 }
 
 const styles = StyleSheet.create({
+  iconButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   root: { flexGrow: 1, gap: spacing.md },
   detailHeading: { ...typography.h2, color: palette.textPrimary },
   detailForm: { gap: spacing.md },
@@ -1310,7 +1388,7 @@ const styles = StyleSheet.create({
   note: { ...typography.bodySmall, color: palette.textSecondary },
   emptyState: { flex: 1, minHeight: 160, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xl },
   emptyText: { ...typography.bodySmall, color: palette.textSecondary, textAlign: 'center' },
-  rowCard: { gap: spacing.xs, padding: spacing.sm, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, backgroundColor: palette.surface },
+  rowCard: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, backgroundColor: palette.surface },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rowTopStacked: { flexDirection: 'column', alignItems: 'stretch' },
   rowBody: { flex: 1, minHeight: layout.minimumTouchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

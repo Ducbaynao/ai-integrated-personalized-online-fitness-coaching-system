@@ -62,7 +62,26 @@ function SummarySlotCard({
     >
       <View style={styles.slotHeader}>
         <Text style={styles.slotTitle}>{title}</Text>
-        {slot.uploading ? (
+      {editable && !lockedReason && !slot.uploading && onActionPress && actionLabel ? (
+        <View>
+          <Pressable
+            testID={actionButtonTestID}
+            accessibilityRole="button"
+            accessibilityLabel={actionLabel}
+            disabled={disabled || slot.uploading}
+            onPress={onActionPress}
+            style={({ pressed }) => [
+              slot.mediaId ? styles.slotBtnSecondary : styles.slotBtnPrimary,
+              pressed && { opacity: 0.85 },
+              (disabled || slot.uploading) && { opacity: 0.55 },
+            ]}
+          >
+            <Text style={slot.mediaId ? styles.slotBtnSecondaryText : styles.slotBtnPrimaryText}>
+              {slot.mediaId ? 'Chụp lại' : 'Chụp'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : slot.uploading ? (
           <View style={styles.badgeUploading}>
             <Text style={styles.badgeUploadingText}>Đang tải lên…</Text>
           </View>
@@ -110,35 +129,13 @@ function SummarySlotCard({
           <Text style={styles.fileMeta}>{formatDocumentSize(slot.sizeBytes)}</Text>
         </View>
       ) : (
-        <Text style={styles.slotHint}>
-          Ảnh chụp trực tiếp · tối đa 10 MB
-        </Text>
+        null
       )}
 
       {effectiveError ? (
         <Text style={styles.slotErrorText}>{effectiveError}</Text>
       ) : null}
 
-      {editable && !lockedReason && onActionPress && actionLabel ? (
-        <View style={styles.slotActions}>
-          <Pressable
-            testID={actionButtonTestID}
-            accessibilityRole="button"
-            accessibilityLabel={actionLabel}
-            disabled={disabled || slot.uploading}
-            onPress={onActionPress}
-            style={({ pressed }) => [
-              slot.mediaId ? styles.slotBtnSecondary : styles.slotBtnPrimary,
-              pressed && { opacity: 0.85 },
-              (disabled || slot.uploading) && { opacity: 0.55 },
-            ]}
-          >
-            <Text style={slot.mediaId ? styles.slotBtnSecondaryText : styles.slotBtnPrimaryText}>
-              {actionLabel}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -166,27 +163,22 @@ export function CoachIdentityVerificationSection({
   onRetakeBackCamera: () => void;
   onRetakeFaceCamera: () => void;
 }) {
+  const [privacy, setPrivacy] = React.useState(false);
+  const [guide, setGuide] = React.useState(false);
   const frontReady = Boolean(bundle.front.mediaId);
   const backReady = Boolean(bundle.back.mediaId);
   const allReady = Boolean(frontReady && backReady && bundle.face.mediaId);
 
   return (
     <View style={styles.container}>
-      <View testID="coach-app-privacy-notice" style={styles.privacyNotice}>
-        <Text style={styles.privacyTitle}>Quyền riêng tư</Text>
-        <Text style={styles.privacyBody}>
-          Ảnh được lưu riêng tư, chỉ dùng để quản trị viên duyệt hồ sơ HLV. Bạn có thể yêu cầu xóa dữ liệu hoặc tài khoản theo chính sách nền tảng.
-        </Text>
-      </View>
-
       {editable ? (
         <View testID="coach-app-guided-banner" style={styles.guidedBanner}>
           <Text style={styles.guidedBannerTitle}>
             {[frontReady, backReady, Boolean(bundle.face.mediaId)].filter(Boolean).length}/3 ảnh
           </Text>
-          <Text style={styles.guidedBannerSub}>
+          {guide && <Text style={styles.guidedBannerSub}>
             {!frontReady ? 'Chụp mặt trước căn cước để bắt đầu.' : !backReady ? 'Tiếp theo, chụp mặt sau.' : !allReady ? 'Chụp khuôn mặt để hoàn tất.' : 'Đã đủ ảnh để gửi xét duyệt.'}
-          </Text>
+          </Text>}
         </View>
       ) : null}
 
@@ -240,11 +232,25 @@ export function CoachIdentityVerificationSection({
         actionLabel={bundle.face.mediaId ? 'Chụp lại khuôn mặt' : 'Mở camera trước'}
         onActionPress={onRetakeFaceCamera}
       />
+      {editable && <Pressable accessibilityRole="button" accessibilityState={{expanded:guide}} onPress={() => setGuide(!guide)} style={styles.toggle}>
+        <Text style={styles.privacyTitle}>Hướng dẫn chụp ảnh {guide ? '−' : '+'}</Text>
+      </Pressable>}
+      {guide && <Text style={styles.privacyBody}>Ảnh chụp trực tiếp, tối đa 10 MB. Đặt thẻ trong khung, tránh ánh sáng phản chiếu. Khi chụp khuôn mặt, nhìn thẳng vào camera.</Text>}
+      <Pressable accessibilityRole="button" accessibilityState={{expanded:privacy}} onPress={() => setPrivacy(!privacy)} style={styles.toggle}>
+        <Text style={styles.privacyTitle}>Thông tin và quyền riêng tư {privacy ? '−' : '+'}</Text>
+      </Pressable>
+      {privacy && (<View testID="coach-app-privacy-notice" style={styles.privacyNotice}>
+        <Text style={styles.privacyTitle}>Quyền riêng tư</Text>
+        <Text style={styles.privacyBody}>
+          Ảnh được lưu riêng tư, chỉ dùng để quản trị viên duyệt hồ sơ HLV. Bạn có thể yêu cầu xóa dữ liệu hoặc tài khoản theo chính sách nền tảng.
+        </Text>
+      </View>)}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  toggle: { minHeight: 44, justifyContent: "center" },
   container: {
     marginTop: 8,
   },
@@ -304,8 +310,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COACH_INPUT_BORDER,
     borderRadius: 14,
-    padding: 14,
-    marginBottom: 12,
+    padding: 8,
+    marginBottom: 8,
   },
   slotCardError: {
     borderColor: COACH_ERROR_TEXT,
@@ -319,6 +325,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   slotTitle: {
+    flexShrink: 1,
     color: COACH_INK,
     fontSize: 14,
     fontWeight: '700',
@@ -412,7 +419,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   slotBtnPrimary: {
-    flex: 1,
+    minWidth: 72,
     minHeight: 44,
     borderRadius: 11,
     backgroundColor: COACH_PURPLE,
@@ -426,7 +433,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   slotBtnSecondary: {
-    flex: 1,
+    minWidth: 72,
     minHeight: 44,
     borderRadius: 11,
     borderWidth: 1,

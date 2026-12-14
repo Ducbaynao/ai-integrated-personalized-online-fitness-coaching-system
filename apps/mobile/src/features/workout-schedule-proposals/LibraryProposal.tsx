@@ -191,8 +191,9 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
   return frame(<>
     <Text style={[styles.h2, {color: theme.textPrimary}]}>{chosen?.name ?? original?.sourcePlanName}</Text>
 
-    {chosen && rows.length > 0 && rows[0].date !== start &&
-      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {rows[0].date}</Text>}
+    {chosen && rows.length > 0 && <View style={{gap:4}}>
+      {rows[0].date !== start ? <Text style={{color:theme.textSecondary}}>Bắt đầu giáo án: {start}</Text> : null}
+      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {rows[0].date}</Text></View>}
     {rows.map((row, i) => {
       const item = original?.items.find(entry => entry.clientItemId === row.day);
       const session = snapshot.data?.sessions.find(entry => entry.id === item?.planSessionId);

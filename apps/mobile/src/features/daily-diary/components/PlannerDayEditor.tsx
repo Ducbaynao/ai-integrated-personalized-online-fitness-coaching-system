@@ -1,3 +1,4 @@
+import { ExerciseImage } from '@/features/exercise/components/ExerciseImage';
 import { MealPlanMealContent } from '@/features/chatbot/MealPlanDayTimeline';
 import React, { useState } from 'react';
 import {
@@ -143,6 +144,7 @@ function TemplateDayEditor({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmClearDay, setConfirmClearDay] = useState(false);
+  const foodOffsets = React.useRef<Record<string, number>>({});
   const formScroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const revealFood = React.useRef(false);
   const [foods, setFoods] = useState<FoodEdit[]>([]);
@@ -359,6 +361,12 @@ function TemplateDayEditor({
   };
 
   const timeline = buildTemplateTimeline(draft);
+  React.useEffect(() => {
+    if (!formError?.startsWith('Nhập tên')) return;
+    const invalid = foods.find(row => !row.name.trim());
+    const y = itemForm?.kind === 'meal' && invalid ? foodOffsets.current[invalid.itemId] : 0;
+    formScroll.current?.scrollTo?.({ y: y ?? 0, animated: false });
+  }, [formError, foods, itemForm]);
   const errors = validateTemplateDayDetails(draft);
   const legacyTimeWarning = findFirstDuplicateTimeError(draft);
   const overlayOpen = Boolean(itemForm || subView || confirmClearDay);
@@ -657,7 +665,16 @@ function TemplateDayEditor({
                   }} contentContainerStyle={styles.floatingBody} keyboardShouldPersistTaps="handled">
                     {itemForm.kind === 'exercise' ? (
                       <>
-                        <View style={styles.nameWithLibraryRow}>
+                        {itemForm.draft.source === 'CATALOG' && itemForm.draft.id ? (
+                          <View style={{flexDirection:'row',alignItems:'center',gap:10,padding:8,borderRadius:14,backgroundColor:colors.neutral[100]}}>
+                            <ExerciseImage compact exerciseId={itemForm.draft.id} name={itemForm.draft.name} />
+                            <View style={{flex:1,gap:6}}>
+                              <Text style={{fontSize:16,fontWeight:'600'}}>{itemForm.draft.name}</Text>
+                              <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:"center"}} accessibilityLabel="Nhập bài tập thủ công" onPress={() => updateExerciseFormName('')}><Text>Nhập thủ công</Text></Pressable>
+                            </View>
+                            <AppButton testID="form-exercise-pick-catalog" label="Đổi" variant="secondary" onPress={() => setSubView('catalog')} />
+                          </View>
+                        ) : <View style={styles.nameWithLibraryRow}>
                           <PlannerField
                             label="Tên bài tập"
                             accessibilityLabel="Tên bài tập trong form"
@@ -673,7 +690,7 @@ function TemplateDayEditor({
                             onPress={() => setSubView('catalog')}
                             style={styles.libraryPickBtn}
                           />
-                        </View>
+                        </View>}
 
                         <PlannerTimeTrigger
                           testID="form-time-trigger"
@@ -787,9 +804,9 @@ function TemplateDayEditor({
                         />
 
                         {foods.map((field, index) => {
-                          const change = (patch: Partial<FoodEdit>) => setFoods(rows => rows.map(row =>
-                            row.itemId === field.itemId ? { ...row, ...patch } : row));
-                          return <View key={field.itemId} style={{borderWidth:1,borderColor:palette.border,borderRadius:radius.md,padding:12,gap:8}}>
+                          const change = (patch: Partial<FoodEdit>) => { setFormError(null); setFoods(rows => rows.map(row =>
+                            row.itemId === field.itemId ? { ...row, ...patch } : row)); };
+                          return <View key={field.itemId} onLayout={event => { foodOffsets.current[field.itemId] = event.nativeEvent.layout.y; }} style={{borderWidth:1,borderColor:palette.border,borderRadius:radius.md,padding:12,gap:8}}>
                             <View style={styles.row}>
                               <View style={{ flex: 1 }}>
                                 <PlannerField label="Tên món" accessibilityLabel={index ? `Tên món ${index + 1}` : 'Món ăn dự kiến trong form'}
@@ -815,14 +832,15 @@ function TemplateDayEditor({
                       </>
                     )}
 
+                  </ScrollView>
+                  <View style={{paddingHorizontal:16,paddingVertical:8}}>
                     {formError ? (
                       <Text testID="item-form-error" accessibilityRole="alert" style={styles.errorText}>
                         {formError}
                       </Text>
                     ) : null}
 
-                    </ScrollView>
-                <View style={{paddingHorizontal:16,paddingVertical:8}}><AppButton
+                    <AppButton
                       testID="confirm-item-form"
                       label={itemForm.kind === 'meal' ? 'Lưu bữa ăn' : itemForm.mode === 'add' ? 'Thêm' : 'Lưu thay đổi'}
                       onPress={submitItemForm}

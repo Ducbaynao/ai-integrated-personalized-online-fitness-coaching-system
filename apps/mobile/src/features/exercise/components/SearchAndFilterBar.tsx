@@ -16,6 +16,7 @@ interface SearchAndFilterBarProps {
   onOpenFilters: () => void;
   filtersExpanded: boolean;
   chips: ActiveFilterChip[];
+  filterCount?: number;
   onRemoveChip: (key: string) => void;
   colors: SemanticColorScheme;
 }
@@ -26,6 +27,7 @@ export function SearchAndFilterBar({
   onOpenFilters,
   filtersExpanded,
   chips,
+  filterCount = chips.length,
   onRemoveChip,
   colors,
 }: SearchAndFilterBarProps) {
@@ -71,9 +73,9 @@ export function SearchAndFilterBar({
             { backgroundColor: pressed ? colors.primaryPressed : colors.primary },
           ]}>
           <Text style={[styles.filterButtonText, { color: colors.textOnPrimary }]}>Bộ lọc</Text>
-          {chips.length > 0 && (
+          {filterCount > 0 && (
             <View style={[styles.countBadge, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.countText, { color: colors.primary }]}>{chips.length}</Text>
+              <Text style={[styles.countText, { color: colors.primary }]}>{filterCount}</Text>
             </View>
           )}
         </Pressable>

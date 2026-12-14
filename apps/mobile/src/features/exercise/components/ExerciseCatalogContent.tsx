@@ -189,6 +189,7 @@ export function ExerciseCatalogContent({
         onChangeText={setSearch}
         onOpenFilters={() => setFilterModalVisible(true)}
         filtersExpanded={filterModalVisible}
+        filterCount={chips.length}
         chips={chips.filter(chip => !chip.key.startsWith('muscleGroupCodes:'))}
         onRemoveChip={removeChip}
         colors={colors}

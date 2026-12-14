@@ -10,7 +10,7 @@ import { typography } from '@/design-system/tokens/typography';
 import { screenBack } from '@/features/shared/screenBack';
 import { usePlannerSession } from './PlannerSession';
 import { PlannerDayEditor } from './components/PlannerDayEditor';
-import { PlannerLibraryContent, usePlannerLibrary } from './components/PlannerLibrary';
+import { LibraryFooter, CreateAction, PlannerLibraryContent, usePlannerLibrary } from './components/PlannerLibrary';
 
 const PERSONALIZE_ROUTE = '/(app)/(tabs)/personalize' as Href;
 
@@ -28,10 +28,12 @@ export function PlannerLibraryScreen() {
   const [dragging, setDragging] = useState(false);
   const cancelDragRef = useRef<(() => void) | null>(null);
 
+  const listOffset = useRef(0);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
-    if (controller.savedNotice && !controller.detail) scroll.current?.scrollTo?.({ y: 0, animated: false });
-  }, [controller.savedNotice, controller.detail]);
+    if (controller.savedNotice) listOffset.current = 0;
+    scroll.current?.scrollTo?.({ y: controller.detail?.id ? 0 : listOffset.current, animated: false });
+  }, [controller.savedNotice, controller.detail?.id]);
   const hasDetail = Boolean(controller.detail);
   const hasDayEditor = Boolean(controller.editorProps);
   const { back, isScopeLive } = controller;
@@ -87,10 +89,13 @@ export function PlannerLibraryScreen() {
           <AppIcon name="back" size={iconSize.medium} color={palette.textPrimary} />
         </Pressable>
         <Text accessibilityRole="header" style={styles.title}>{controller.editing ? (controller.detail?.version === 0 ? 'Tạo giáo án' : 'Chỉnh sửa giáo án') : controller.selectedStudent || controller.activeCapability === 'TRAINER' ? 'Kho giáo án cá nhân' : 'Kho giáo án'}</Text>
+        <CreateAction controller={controller} />
         {dragging ? <View testID="planner-library-header-shade" pointerEvents="none" style={styles.headerShade} /> : null}
       </View>
       <ScrollView
         ref={scroll}
+        onScroll={event => { if (!hasDetail) listOffset.current = event.nativeEvent.contentOffset.y; }}
+        scrollEventThrottle={32}
         testID="planner-library-screen"
         scrollEnabled={!dragging}
         style={styles.scrollView}
@@ -105,6 +110,7 @@ export function PlannerLibraryScreen() {
           />
         </View>
       </ScrollView>
+      {controller.editing && <LibraryFooter controller={controller} dragging={dragging} />}
       {controller.editorProps ? <PlannerDayEditor {...controller.editorProps} /> : null}
     </SafeAreaView>
   );

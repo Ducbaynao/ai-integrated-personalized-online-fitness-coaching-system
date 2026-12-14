@@ -219,7 +219,8 @@ it('prevents confirming untimed meals against a server without suggestion suppor
     '2026-12-31': { meals: [{ ...detail.days['2026-12-31'].meals[0], suggestedTime: undefined }] },
   } } as never);
   await mount();
-  await act(async () => tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.onPress());
+  await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress());
   await settle();
   expect(text(tree)).toContain('Chưa có giờ gợi ý');
   const confirm = tree.root.findByProps({ testID: 'planner-confirm-apply-btn' });
@@ -233,7 +234,8 @@ it('shows the overlap warning only for the affected dates and lanes', async () =
     '15': { title: '', exercises: [], workoutTime: '', meals: [{ name: 'A', food: 'Rice', time: '11:20', kcal: '' }] },
   } }));
   await mount();
-  await act(async () => tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.onPress());
+  await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress());
   await settle();
   expect(text(tree)).not.toContain('Lịch trùng');
   await act(async () => tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress());
@@ -247,7 +249,8 @@ it('shows the overlap warning only for the affected dates and lanes', async () =
 
 it('applies meals only after date/scope confirmation, blocks double tap and invalidates backend calendar cache', async () => {
   await mount();
-  await act(async () => { tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => { tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress(); }); await settle();
   expect(planner.applyNutrition).not.toHaveBeenCalled();
   await act(async () => { tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress(); });
   expect(tree.root.findByType(DatePickerModal).props.visible).toBe(true);
@@ -274,7 +277,8 @@ it('applies meals only after date/scope confirmation, blocks double tap and inva
 it('retries an uncertain nutrition apply with the identical command and does not report success on 409', async () => {
   planner.applyNutrition.mockRejectedValueOnce(new Error('connection lost'));
   await mount();
-  await act(async () => { tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
+  await act(async () => { tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress(); }); await settle();
   await act(async () => tree.root.findByProps({ testID: 'planner-use-suggestions' }).props.onPress());
   await act(async () => { tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress(); });
   const body = planner.applyNutrition.mock.calls[0][1];

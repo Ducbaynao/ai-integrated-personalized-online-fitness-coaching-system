@@ -7,7 +7,7 @@ import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
 import { rangeDraftMessage } from '@/features/chatbot/rangeClarification';
 import { turnPresentation } from '@/features/chatbot/chatbotPresentation';
 import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
-import { PlannerLibrary, PlannerLibraryContent, usePlannerLibrary } from '@/features/daily-diary/components/PlannerLibrary';
+import { LibraryFooter, PlannerLibrary, PlannerLibraryContent, usePlannerLibrary } from '@/features/daily-diary/components/PlannerLibrary';
 import {
   getDatedDropStatus,
   moveDatedDayPlan,
@@ -557,18 +557,15 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     // Same editor as normal templates: editable Name input + calendar + Lưu giáo án + Apply (FROM_TODAY since 2026-12-09..11 still includes 2026-12-10)
     expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
     expect(tree.root.findByProps({ testID: 'planner-dated-range-period' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-dated-preserve' }).props.disabled).toBe(false);
+    expect(tree.root.findAllByProps({ testID: 'template-detail-apply-tpl-dated-preserve' })).toHaveLength(0);
     expect(allText(tree)).not.toContain('WF-24');
 
-    // Rename template -> unsaved edit disables Áp dụng with unsaved-edit reason
+    // Rename template -> keep apply hidden throughout editing
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Tên giáo án' }).props.onChangeText('Giáo án đẩy kéo đã sửa');
     });
     expect(tree.root.findByProps({ testID: 'planner-unsaved-notice' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-dated-preserve' }).props.disabled).toBe(true);
-    expect(
-      tree.root.findByProps({ testID: 'template-detail-apply-reason-tpl-dated-preserve' }).props.children,
-    ).toContain('Lưu giáo án');
+    expect(tree.root.findAllByProps({ testID: 'template-detail-apply-tpl-dated-preserve' })).toHaveLength(0);
 
     // Tap in-range date -> opens shared PlannerDayEditor with full timeline & params
     await act(async () => {
@@ -731,7 +728,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     function Harness() {
       const controller = usePlannerLibrary({ onApplied: jest.fn() });
       capturedCtrl = controller;
-      return <PlannerLibraryContent controller={controller} showBackToList />;
+      return <><PlannerLibraryContent controller={controller} showBackToList /><LibraryFooter controller={controller} dragging={false} /></>;
     }
 
     let tree!: renderer.ReactTestRenderer;
@@ -1061,11 +1058,12 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
 
     // Initially only A shows Đang sử dụng; B shows Áp dụng
     expect(tree.root.findByProps({ testID: 'template-applied-tpl-a' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'template-apply-tpl-b' })).toBeTruthy();
+    await act(async () => { tree.root.findByProps({ testID: 'template-open-tpl-b' }).props.onPress(); });
+    expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-b' })).toBeTruthy();
 
     // Tapping B's Áp dụng opens confirmation sheet without calling API yet
     await act(async () => {
-      tree.root.findByProps({ testID: 'template-apply-tpl-b' }).props.onPress();
+      tree.root.findByProps({ testID: 'template-detail-apply-tpl-b' }).props.onPress();
     });
     expect(mockedPlannerApi.apply).not.toHaveBeenCalled();
     expect(tree.root.findByProps({ testID: 'planner-apply-confirm-sheet' })).toBeTruthy();
@@ -1078,7 +1076,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     });
     await flush(10);
     expect(onApplied).not.toHaveBeenCalled();
-    expect(tree.root.findByProps({ testID: 'template-applied-tpl-a' })).toBeTruthy();
+    expect(qc.getQueriesData({ queryKey: ['monthly-planner-active-selection'] })[0][1]).toMatchObject({templateId: 'tpl-a'});
 
     // Retry succeeds -> updates activeSelection cleanly so ONLY B is Đang sử dụng
     const activeB = {
@@ -1237,13 +1235,14 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await flush(30);
 
     // Expired template is disabled with clear reason; mid-month template is enabled
-    expect(tree.root.findByProps({ testID: 'template-apply-tpl-expired' }).props.disabled).toBe(false);
+    expect(tree.root.findByProps({ testID: 'template-open-tpl-expired' }).props.disabled).toBe(false);
     expect(tree.root.findAllByProps({ testID: 'template-apply-reason-tpl-expired' })).toHaveLength(0);
-    expect(tree.root.findByProps({ testID: 'template-apply-tpl-mid-month' }).props.disabled).toBe(false);
+    await act(async () => { tree.root.findByProps({ testID: 'template-open-tpl-mid-month' }).props.onPress(); });
+    expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.disabled).toBe(false);
 
     // Press Áp dụng -> confirmation sheet shows FROM_TODAY mode & preserved past range
     await act(async () => {
-      tree.root.findByProps({ testID: 'template-apply-tpl-mid-month' }).props.onPress();
+      tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.onPress();
     });
     await flush(20);
     expect(tree.root.findByProps({ testID: 'planner-apply-confirm-scope' })).toBeTruthy();

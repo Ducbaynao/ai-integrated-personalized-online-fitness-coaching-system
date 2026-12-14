@@ -38,7 +38,7 @@ function PreviewCount({draft, search}:{draft: ExerciseCatalogFilters; search:str
   const settled = useDebouncedValue(filters,350);
   const result = useExerciseCatalog(settled);
   const total = result.data?.pages[0]?.totalItems;
-  return <>{settled !== filters || result.isError || result.isFetching || total === undefined ? 'Áp dụng' : 'Xem ' + total + ' bài tập'}</>;
+  return <>{settled !== filters || result.isError || result.isFetching || total == null ? 'Áp dụng bộ lọc' : total === 0 ? 'Không có bài phù hợp' : 'Xem ' + total + ' bài tập'}</>;
 }
 
 export function ExerciseFilterModal({

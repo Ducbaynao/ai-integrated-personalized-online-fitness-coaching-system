@@ -44,6 +44,7 @@ jest.mock('@/features/auth/AuthContext', () => ({
 }));
 
 jest.mock('@/services/apiClient', () => ({
+  subscribeAuthSession: () => () => {},
   getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }),
 }));
 
@@ -222,7 +223,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     const json = JSON.stringify(tree.toJSON());
     expect(json).toContain('Kho giáo án');
     expect(json).not.toContain('Áp dụng thay lịch kế hoạch');
-    expect(json).not.toContain('Chưa có giáo án đã lưu');
+    expect(json).not.toContain('Chưa có giáo án');
     const backButton = tree.root.findByProps({ testID: 'planner-library-back' });
     expect(backButton.props.accessibilityLabel).toBe('Quay lại Cá nhân hóa');
     expect(backButton.props.accessibilityRole).toBe('button');
@@ -233,7 +234,14 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findByProps({ testID: 'template-row-template-one' })).toBeTruthy();
     expect(json).not.toContain('Mẫu 30 ngày');
     expect(json).not.toContain('ngày có kế hoạch');
-    expect(tree.root.findByProps({ label: 'Áp dụng' }).props.disabled).toBe(false);
+    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(0);
+    const search = tree.root.findByProps({ accessibilityLabel: 'Tìm giáo án' });
+    await act(async () => search.props.onChangeText(' GIAO   an CHUAN '));
+    expect(tree.root.findByProps({ testID: 'template-open-template-one' })).toBeTruthy();
+    await act(async () => search.props.onChangeText('xyz-no-match'));
+    expect(tree.root.findAllByProps({ testID: 'template-open-template-one' })).toHaveLength(0);
+    await act(async () => tree.root.findByProps({ accessibilityLabel: 'Xóa tìm kiếm' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'template-open-template-one' }).props.disabled).toBe(false);
 
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-library-back' }).props.onPress();
@@ -270,7 +278,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
 
     // Tạo giáo án starts completely empty (does NOT copy Cá nhân hóa day 2 saved or day 5 draft)
     await act(async () => {
-      tree.root.findByProps({ label: 'Tạo giáo án' }).props.onPress();
+      tree.root.findByProps({ accessibilityLabel: 'Tạo giáo án' }).props.onPress();
     });
     return day05;
   }
@@ -318,6 +326,20 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
   };
 
+
+  it('creates a dated draft and includes the last selected day across years', async () => {
+    await startEmptyTemplateWithPersonalDraft();
+    await act(async () => { tree.root.findByProps({ label: 'Khoảng ngày' }).props.onPress(); });
+    expect(tree.root.findByProps({testID: 'planner-dated-calendar'})).toBeTruthy();
+    await act(async () => { tree.root.findByProps({label: '30/12/2026'}).props.onPress(); });
+    const end = tree.root.findByProps({title: 'Ngày kết thúc'});
+    await act(async () => { end.props.onConfirm('2027-01-02'); });
+    expect(tree.root.findByProps({label: '02/01/2027'})).toBeTruthy();
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-next-month' }).props.onPress(); });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2027-01-02' }).props.onPress(); });
+    expect(tree.root.findByType(PlannerDayEditor)).toBeTruthy();
+    expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  });
 
   it('creates an independent empty 1-30 template even when Cá nhân hóa has saved/drafted plans, opens day popup directly, updates red highlight on confirm and clears on empty', async () => {
     await startEmptyTemplateWithPersonalDraft();
@@ -436,7 +458,9 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ testID: 'mock-pick-catalog-exercise' }).props.onPress();
     });
-    expect(findTextInput('Tên bài tập trong form').props.value).toBe('Squat thư viện');
+    expect(JSON.stringify(tree.toJSON())).toContain('Squat thư viện');
+    await act(async () => { tree.root.findByProps({ accessibilityLabel: 'Nhập bài tập thủ công' }).props.onPress(); });
+    expect(findTextInput('Tên bài tập trong form').props.value).toBe('');
     await act(async () => {
       changeTextField('Tên bài tập trong form', 'Squat tự đổi tên');
     });
@@ -678,6 +702,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ testID: 'confirm-time-picker' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ accessibilityLabel: 'Nhập bài tập thủ công' }).props.onPress(); });
     await act(async () => {
       changeTextField('Tên bài tập trong form', 'Squat tự do');
     });
@@ -1074,7 +1099,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findByProps({ testID: 'template-row-template-one' })).toBeTruthy();
 
     await act(async () => {
-      tree.root.findByProps({ label: 'Tạo giáo án' }).props.onPress();
+      tree.root.findByProps({ accessibilityLabel: 'Tạo giáo án' }).props.onPress();
     });
     expect(tree.root.findAllByProps({ testID: 'template-row-template-one' })).toHaveLength(0);
     expect(tree.root.findByProps({ accessibilityLabel: 'Tên giáo án' })).toBeTruthy();
@@ -1117,6 +1142,9 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress();
     });
     await act(async () => {
       tree.root.findByProps({ label: 'Áp dụng' }).props.onPress();
@@ -1196,7 +1224,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     );
     await mount('/planner-library');
     expect(tree.root.findByProps({ accessibilityLabel: 'Đang tải kho giáo án' })).toBeTruthy();
-    expect(JSON.stringify(tree.toJSON())).not.toContain('Chưa có giáo án đã lưu');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Chưa có giáo án');
 
     await act(async () => {
       resolveTemplates([]);
@@ -1211,10 +1239,10 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(emptyStyle.justifyContent).toBe('center');
     expect(emptyStyle.flex).toBe(1);
     const emptyJson = JSON.stringify(tree.toJSON());
-    expect(emptyJson).toContain('Chưa có giáo án đã lưu');
+    expect(emptyJson).toContain('Chưa có giáo án');
     expect(emptyJson).not.toContain('Tạo giáo án để thiết kế lịch 30 ngày');
     expect(emptyJson).not.toContain('Áp dụng thay lịch kế hoạch');
-    expect(tree.root.findByProps({ label: 'Tạo giáo án' })).toBeTruthy();
+    expect(tree.root.findByProps({ accessibilityLabel: 'Tạo giáo án' })).toBeTruthy();
 
     (monthlyPlannerApi.templates as jest.Mock).mockRejectedValueOnce(new Error('network error'));
     await act(async () => {
@@ -1223,7 +1251,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
     const errorJson = JSON.stringify(tree.toJSON());
     expect(errorJson).toContain('Chưa tải được giáo án.');
-    expect(errorJson).not.toContain('Chưa có giáo án đã lưu');
+    expect(errorJson).not.toContain('Chưa có giáo án');
     expect(tree.root.findByProps({ label: 'Tải lại kho' })).toBeTruthy();
 
     await act(async () => tree.unmount());
@@ -1274,12 +1302,12 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     (monthlyPlannerApi.activeSelection as jest.Mock).mockResolvedValue(activeSelection);
 
     await mount('/planner-library');
-    // Applied template shows non-interactive Đang sử dụng badge; identical clone NOT applied still shows "Áp dụng"
+    // Applied template shows non-interactive Đang sử dụng badge; identical clone NOT applied remains available in detail
     const badge = tree.root.findByProps({ testID: 'template-applied-template-one' });
     expect(badge.props.accessibilityRole).toBe('text');
     expect(badge.props.onPress).toBeUndefined();
     expect(badge.findByType(Text).props.children).toBe('Đang sử dụng · lịch tập');
-    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(1);
+    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-clone' })).toHaveLength(0);
 
     // Leave Kho giáo án and reopen -> still shows "Đang sử dụng" from backend activeSelection
@@ -1304,7 +1332,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-one' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'template-applied-out-of-sync-template-one' })).toBeTruthy();
-    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(2);
+    expect(tree.root.findAllByProps({ label: 'Áp dụng' })).toHaveLength(0);
 
     // When activeSelection fails, NEVER show "Đang sử dụng", show error alert, and disable "Áp dụng" with readable reason
     (monthlyPlannerApi.activeSelection as jest.Mock).mockRejectedValueOnce(new Error('selection fetch failed'));
@@ -1314,9 +1342,8 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     });
     expect(tree.root.findAllByProps({ testID: 'template-applied-template-one' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'planner-active-selection-error' })).toBeTruthy();
-    tree.root.findAllByProps({ label: 'Áp dụng' }).forEach((btn) => {
-      expect(btn.props.disabled).toBe(true);
-    });
+    await act(async () => { tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress(); });
+    expect(tree.root.findByProps({ label: 'Áp dụng' }).props.disabled).toBe(true);
   });
 
   it('redirects away when actor lacks both Student profile and Trainer coaching authority', async () => {
