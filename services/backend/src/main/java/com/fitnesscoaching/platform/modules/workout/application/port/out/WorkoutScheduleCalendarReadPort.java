@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public interface WorkoutScheduleCalendarReadPort {
     Page findStudentWindow(UUID studentId, Instant from, Instant until, int page, int size);
+    boolean isCoachConfirmed(UUID occurrenceId);
     Row findOccurrence(UUID occurrenceId);
     boolean hasInProgressExecution(UUID studentId);
 

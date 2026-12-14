@@ -42,3 +42,11 @@ it('collects all pages of existing sessions in local dates and excludes cancelle
   expect(list).toHaveBeenCalledTimes(2);
   expect(list).toHaveBeenLastCalledWith('2026-12-27T17:00:00.000Z','2027-01-03T17:00:00.000Z',1,100,scope);
 });
+
+it('keeps absolute future days only when the student explicitly keeps the remaining schedule', () => {
+  const december = { ...plan, startDate: '2026-12-01', days: { ...plan.days, '2026-12-02': day('Đã qua') } };
+  expect(Object.keys(applyRangeAt(december, '2026-12-14', true)!.days)).toEqual(['2026-12-29','2026-12-30','2027-01-01']);
+  expect(applyRangeAt(december, '2026-12-14')!.days['2027-01-11'].title).toBe('Tập ngực');
+  expect(applyRangeAt(december, '2027-01-05', true)).toBeNull();
+  expect(december.days['2026-12-02']).toBeDefined();
+});

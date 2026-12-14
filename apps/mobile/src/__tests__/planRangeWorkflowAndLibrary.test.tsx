@@ -557,7 +557,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
 
     // Same editor as normal templates: editable Name input + calendar + Lưu giáo án + Apply (FROM_TODAY since 2026-12-09..11 still includes 2026-12-10)
     expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'planner-dated-range-period' })).toBeTruthy();
+    expect(tree.root.findByProps({ label: 'Từ 09/12/2026' }).props.disabled).toBe(true);
+    expect(tree.root.findByProps({ label: 'Đến 10/12/2026' }).props.disabled).toBe(false);
     expect(tree.root.findAllByProps({ testID: 'template-detail-apply-tpl-dated-preserve' })).toHaveLength(0);
     expect(allText(tree)).not.toContain('WF-24');
 
@@ -1248,7 +1249,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     });
     await flush(20);
     expect(tree.root.findByProps({ testID: 'planner-apply-confirm-scope' })).toBeTruthy();
-    expect(allText(tree)).toContain('Thay toàn bộ lịch tập và ăn');
+    expect(allText(tree)).toContain('Giữ bữa ăn và buổi đã xác nhận với HLV');
+    expect(allText(tree)).toContain('Giữ lịch còn lại');
 
     expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBe(true);
     expect(mockedPlannerApi.apply).not.toHaveBeenCalled();

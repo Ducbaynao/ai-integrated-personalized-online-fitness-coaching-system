@@ -21,3 +21,13 @@ it('distinguishes missing backend, conflict, connectivity and system error witho
   const message = plannerOperationErrorMessage(new ApiError(500, 'SQL secret stack'), 'apply');
   expect(message).toContain('Máy chủ gặp lỗi'); expect(message).not.toContain('SQL');
 });
+
+it('keeps ownership, account, access and confirmed session conflicts distinct', () => {
+  const message = (status: number, code: string, detail = 'raw stack') =>
+    plannerOperationErrorMessage(new ApiError(status, 'private', response(code, detail)), 'apply');
+  expect(message(404,'MONTHLY_PLANNER_404')).toContain('kho của bạn');
+  expect(message(403,'ACCOUNT_SUSPENDED')).toContain('không hoạt động');
+  expect(message(403,'ACCESS_DENIED')).toContain('truy cập');
+  expect(message(403,'MONTHLY_PLANNER_403')).not.toContain('raw stack');
+  expect(message(409,'MONTHLY_PLANNER_409','Trùng buổi đã xác nhận với HLV lúc 10:00 28/12/2026. Stack')).toContain('10:00 28/12/2026');
+});

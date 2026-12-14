@@ -99,7 +99,7 @@ export function StudentDailyDiaryHome() {
         plannerReplacesWorkouts(calendarMonth.data!, day);
       const replaced = replacedByApplied || Object.hasOwn(calendarMonth.data!.days, String(day));
       if (!replaced) return [date, bucket];
-      return [date, replacedByApplied ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
+      return [date, replacedByApplied && !bucket.plannedOccurrences.length ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
         : { ...bucket, hasPlanned: bucket.hasPlanned || Boolean(planned[date]) }];
     }));
   }, [browse, calendar.data, timezone, calendarMonth.data, calendarMonth.isError]);
@@ -114,7 +114,7 @@ export function StudentDailyDiaryHome() {
     (isReplacedSelectedDay || Object.hasOwn(monthly.data.days, monthDayStr));
   const timeline = <HomeScheduleTimeline key={selectedDay} actor={user?.id ?? ''} timezone={timezone} date={selectedDay} now={now}
     plannedDay={hasMonthPlan ? plannerDayOrEmpty(monthly.data!.days, monthDay) : undefined}
-    occurrences={hasMonthPlan && plannerReplacesWorkouts(monthly.data!, monthDay) ? [] : buckets[selectedDay]?.plannedOccurrences ?? []}
+    occurrences={buckets[selectedDay]?.plannedOccurrences ?? []}
     loading={canReadOwnDiary && (schedule.isPending || monthly.isPending)} error={schedule.isError || (canReadOwnDiary && monthly.isError)} enabled={canReadOwnDiary} onRetry={() => { void schedule.refetch(); void monthly.refetch(); }} />;
   // Disabled queries are not loading forever on Trainer-only accounts.
   const unavailable = { data: undefined, isPending: false, isError: false, refetch: () => {} };

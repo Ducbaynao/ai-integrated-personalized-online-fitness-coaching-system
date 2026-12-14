@@ -1,6 +1,7 @@
 package com.fitnesscoaching.platform.modules.workout.adapter.out.persistence;
 
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutScheduleCalendarReadPort;
+import com.fitnesscoaching.platform.modules.schedule.application.port.in.LinkedWorkoutAppointmentQuery;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -13,7 +14,25 @@ import java.util.UUID;
 @Repository
 public class JdbcWorkoutScheduleCalendarReadAdapter implements WorkoutScheduleCalendarReadPort {
     private final JdbcTemplate jdbc;
-    public JdbcWorkoutScheduleCalendarReadAdapter(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final LinkedWorkoutAppointmentQuery links;
+    public JdbcWorkoutScheduleCalendarReadAdapter(JdbcTemplate jdbc, LinkedWorkoutAppointmentQuery links) {
+        this.jdbc = jdbc;
+        this.links = links;
+    }
+
+    @Override public boolean isCoachConfirmed(UUID occurrenceId) {
+        // A reschedule can retain the agreement through its predecessor.
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                WITH RECURSIVE lineage AS (
+                    SELECT id, rescheduled_from_id, schedule_batch_id FROM fitness.planned_workouts WHERE id=?
+                    UNION
+                    SELECT p.id, p.rescheduled_from_id, p.schedule_batch_id
+                    FROM fitness.planned_workouts p JOIN lineage l ON p.id=l.rescheduled_from_id
+                )
+                SELECT EXISTS (SELECT 1 FROM lineage l JOIN fitness.workout_schedule_batches b
+                    ON b.id=l.schedule_batch_id WHERE b.confirmation_source <> 'STUDENT_DIRECT')
+                """, Boolean.class, occurrenceId)) || !links.findActiveLinks(occurrenceId).isEmpty();
+    }
 
     @Override public Page findStudentWindow(UUID studentId, Instant from, Instant until, int page, int size) {
         long total = jdbc.queryForObject("""

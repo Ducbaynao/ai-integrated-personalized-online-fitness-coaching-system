@@ -124,6 +124,8 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         List<ConfirmedItem> created = resolveItems(c, open.id(), at, true, proposalId != null && trainerId != null);
         validateInternalOverlap(created);
         for (ConfirmedItem item : created) {
+            if (proposalId != null && library.hasPersonalWorkoutStart(student, item.plannedStartAt(), item.plannedEndAt()))
+                throw fail("WORKOUT_SCHEDULE_OVERLAP", 409, item.clientItemId());
             if (batches.hasSourceInstant(student, item.planSessionId(), item.plannedStartAt()))
                 throw fail("WORKOUT_SCHEDULE_DUPLICATE", 409, item.clientItemId());
             if (batches.hasScheduledOverlap(student, item.plannedStartAt(), item.plannedEndAt()))

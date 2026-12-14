@@ -83,6 +83,8 @@ paths:
     $ref: './monthly-planner.yaml#/paths/templates'
   /planner/templates/{id}:
     $ref: './monthly-planner.yaml#/paths/template'
+  /planner/students/{studentId}/workouts/{month}:
+    $ref: './monthly-planner.yaml#/paths/studentWorkouts'
   /planner/months/{month}:
     $ref: './monthly-planner.yaml#/paths/month'
   /planner/calendars:

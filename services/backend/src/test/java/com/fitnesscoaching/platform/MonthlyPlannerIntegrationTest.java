@@ -257,13 +257,71 @@ class MonthlyPlannerIntegrationTest {
         assertThat(service.month(actor,"2026-12").version()).isZero();
         assertThat(service.templates(other)).hasSize(1);
     }
-    @Test void humanCoachMonthCannotBeReplacedByStudent() {
+    @Test void coachProjectionRequiresViewAndOnlyReturnsExercises() {
+        UUID trainer = account();
+        var policy = mock(com.fitnesscoaching.platform.modules.workout.application.service.WorkoutPlanAccessPolicy.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "plannerAccess", policy);
+        var mixed = new Day("Private title", "08:00", List.of(new Exercise("", "Plank", "", "seconds", "45", "", "08:00", "CUSTOM")),
+                List.of(new Meal("Snack", "Apple", "10:00", "")));
+        write(() -> service.saveMonth(actor, "2026-12", new SaveMonth(0, Map.of("29", mixed, "30", day("Meals")), "coach-view")));
+        var projected = service.studentWorkouts(trainer,actor,"2026-12");
+        var view = com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel.VIEW;
+        verify(policy).verifyCurrentTrainer(trainer,actor,view);
+        assertThat(projected.days()).containsOnlyKeys("29");
+        assertThat(projected.days().get("29").exercises()).isEqualTo(mixed.exercises());
+        assertThat(projected.days().get("29").meals()).isEmpty();
+        assertThat(projected.days().get("29").title()).isEmpty();
+        doThrow(new IllegalStateException("revoked")).when(policy).verifyCurrentTrainer(trainer, actor, view);
+        assertThatThrownBy(() -> service.studentWorkouts(trainer, actor,"2026-12")).hasMessage("revoked");
+    }
+
+    @Test void humanCoachCanApplyOwnCalendarAndEditItWithoutChangingPeriod() {
         Template template = template(Map.of("1",day("A")));
         when(contexts.findEffectiveContext(eq(actor),eq(true))).thenReturn(Optional.of(new CurrentCoachingContextQuery.CurrentCoachingContext(UUID.randomUUID(),CurrentCoachingContextQuery.Mode.HUMAN_COACH,UUID.randomUUID(),UUID.randomUUID(),Instant.EPOCH,null)));
-        assertThatThrownBy(() -> write(() -> service.apply(actor,template.id(),new Apply(0,1,"2026-12","Asia/Ho_Chi_Minh","denied")))).isInstanceOf(ResponseStatusException.class);
-        assertThatThrownBy(() -> write(() -> service.saveCalendars(actor, new SaveCalendars(List.of(
-                new CalendarChange("2026-12", 0, Map.of("31", day("denied")))), "batch-denied")))).isInstanceOf(ResponseStatusException.class);
+        var command = new Apply(0,1,"2026-12","Asia/Ho_Chi_Minh","own-calendar",0L,
+                Map.of("2026-12",0L,"2027-01",0L),"REPLACE_ALL",LocalDate.parse("2026-12-29"),true);
+        var applied = write(() -> service.applyRange(actor,template.id(),command));
+        assertThat(applied.days().get("29").title()).isEqualTo("A");
+        assertThat(write(() -> service.applyRange(actor,template.id(),command)).version()).isEqualTo(1);
+        write(() -> service.saveCalendars(actor, new SaveCalendars(List.of(
+                new CalendarChange("2026-12", 1, Map.of("31", day("Edited")))), "batch-own")));
+        assertThat(service.month(actor,"2026-12").version()).isEqualTo(2);
+        assertThat(contexts.findEffectiveContext(actor,true).orElseThrow().mode()).isEqualTo(CurrentCoachingContextQuery.Mode.HUMAN_COACH);
+    }
+
+    @Test void confirmedCoachSlotSurvivesPersonalApplyAndRejectsOverlappingStart() {
+        UUID occId = UUID.randomUUID();
+        when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
+                new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
+                        occId, 1L, actor, "SCHEDULED",
+                        Instant.parse("2026-12-28T03:00:00Z"), Instant.parse("2026-12-28T03:00:00Z"),
+                        null, null, Instant.parse("2026-12-28T04:00:00Z"),
+                        "Asia/Ho_Chi_Minh", "2026-12-28T10:00", "2026-12-28T11:00", "+07:00", "+07:00",
+                        null, null, null, "SELF_ALLOWED", false
+                )), 1L));
+        when(calendar.isCoachConfirmed(occId)).thenReturn(true);
+        var workout = new Day("Training","10:15",List.of(new Exercise("","Squat","3","reps","10","","10:15","CUSTOM")),List.of());
+        var plan = write(() -> service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("December",0,
+                Map.of("2026-12-28",workout),"save-coached",2,"DATED_RANGE",
+                LocalDate.parse("2026-12-01"),LocalDate.parse("2026-12-31"),"Asia/Ho_Chi_Minh",null)));
+        var keep = new Apply(0,1,"2026-12","Asia/Ho_Chi_Minh","keep-remaining",0L,
+                Map.of("2026-12",0L),"FROM_TODAY",LocalDate.parse("2026-12-04"),true);
+        assertThatThrownBy(() -> write(() -> service.applyRange(actor, plan.id(), keep)))
+                .isInstanceOf(ResponseStatusException.class).hasMessageContaining("10:00 28/12/2026");
         assertThat(service.month(actor,"2026-12").version()).isZero();
+        var later = new Day("Training","11:00",List.of(new Exercise("","Squat","3","reps","10","","11:00","CUSTOM")),List.of());
+        var next = write(() -> service.saveTemplate(actor,plan.id(),new SaveTemplate("December",1,
+                Map.of("2026-12-28",later),"edit-coached",2,"DATED_RANGE",
+                LocalDate.parse("2026-12-01"),LocalDate.parse("2027-01-01"),"Asia/Ho_Chi_Minh",null)));
+        var retry = new Apply(0,2,"2026-12","Asia/Ho_Chi_Minh","keep-later",0L,
+                Map.of("2026-12",0L),"FROM_TODAY",LocalDate.parse("2026-12-04"),true);
+        var saved = write(() -> service.applyRange(actor, next.id(), retry));
+        assertThat(saved.days()).containsOnlyKeys("28");
+        assertThat(saved.days().get("28").workoutTime()).isEqualTo("11:00");
+        Instant at = Instant.parse("2026-12-28T04:00:00Z");
+        assertThat(service.hasPersonalWorkoutStart(actor, at.minusSeconds(1200), at)).isFalse();
+        assertThat(service.hasPersonalWorkoutStart(actor, at, at.plusSeconds(1800))).isTrue();
+        verifyNoInteractions(changes);
     }
     @Test void concurrentAppliesWithSameObservedVersionHaveOnlyOneWinner() throws Exception {
         Template template = template(Map.of("1",day("A")));
@@ -869,7 +927,7 @@ class MonthlyPlannerIntegrationTest {
         assertThat(service.activeSelection(actor).syncStatus()).isEqualTo("IN_SYNC");
     }
 
-    @Test void chosenStartReplacesBothLanesIncludingEmptyDays() {
+    @Test void workoutOnlyPreservesMealsAndExplicitMealReplacementIncludesRestDays() {
         var existingMeal=new Meal("Breakfast","Eggs","07:00","");
         write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",new Day("","",List.of(),List.of(existingMeal))),"existing-meal")));
         var workout=new Day("Training","18:00",List.of(new Exercise("","Squat","3","reps","10","","18:00","CUSTOM")),List.of());
@@ -878,7 +936,7 @@ class MonthlyPlannerIntegrationTest {
         write(()->service.apply(actor,template.id(),command));
         var result=service.month(actor,"2026-12").days().get("10");
         assertThat(result.exercises()).isEqualTo(workout.exercises());
-        assertThat(result.meals()).isEmpty();
+        assertThat(result.meals()).isEqualTo(List.of(existingMeal));
         assertThat(service.month(actor,"2026-12").replacedWorkoutDays()).containsExactly("10");
         var food = new Day("", "", List.of(), List.of(new Meal("Dinner", "Rice", "", "")));
         var dinner = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
@@ -939,7 +997,7 @@ class MonthlyPlannerIntegrationTest {
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
         assertThat(service.activeSelection(actor).active()).isFalse();
 
-        // Cross-user blocked (404), HUMAN_COACH blocked (403), revoked capability blocked (403)
+        // Cross-user blocked (404), HUMAN_COACH cannot overwrite completed workouts, revoked capability blocked (403)
         UUID other = account();
         assertThatThrownBy(() -> write(() -> service.apply(other, futureTpl.id(),
                 new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-cross", 0L, Map.of("2026-12", 0L)))))
@@ -951,7 +1009,7 @@ class MonthlyPlannerIntegrationTest {
         assertThatThrownBy(() -> write(() -> service.apply(actor, futureTpl.id(),
                 new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-hc", 0L, Map.of("2026-12", 0L)))))
                 .isInstanceOf(ResponseStatusException.class)
-                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(403));
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
 
         when(contexts.findEffectiveContext(eq(actor), eq(true))).thenReturn(Optional.empty());
         when(users.findCurrentUserById(actor)).thenReturn(Optional.of(new CurrentUserView(

@@ -17,7 +17,11 @@ public class JdbcWorkoutDayStore implements WorkoutDayStore {
   var rows=db.query("""
    SELECT p.id,p.version,s.name,to_char(p.planned_start_at AT TIME ZONE ?,'YYYY-MM-DD"T"HH24:MI'),to_char(p.planned_end_at AT TIME ZONE ?,'YYYY-MM-DD"T"HH24:MI'),v.id AS vid,s.id AS sid,
     p.execution_started_at,p.supervision_requirement::text,
-    EXISTS(SELECT 1 FROM fitness.workout_session_adjustments a WHERE a.planned_workout_id=p.id) AS adjusted
+    EXISTS(SELECT 1 FROM fitness.workout_session_adjustments a WHERE a.planned_workout_id=p.id) OR EXISTS (WITH RECURSIVE lineage AS (
+     SELECT id,rescheduled_from_id,schedule_batch_id FROM fitness.planned_workouts WHERE id=p.id
+     UNION SELECT w.id,w.rescheduled_from_id,w.schedule_batch_id FROM fitness.planned_workouts w JOIN lineage l ON w.id=l.rescheduled_from_id)
+     SELECT 1 FROM lineage l JOIN fitness.workout_schedule_batches b ON b.id=l.schedule_batch_id
+     WHERE b.confirmation_source<>'STUDENT_DIRECT') AS adjusted
    FROM fitness.planned_workouts p LEFT JOIN fitness.workout_plan_sessions s ON s.id=p.workout_plan_session_id
    LEFT JOIN fitness.workout_plan_versions v ON v.id=s.workout_plan_version_id
    WHERE p.student_id=? AND p.planned_start_at>=? AND p.planned_start_at<? AND p.status='SCHEDULED'

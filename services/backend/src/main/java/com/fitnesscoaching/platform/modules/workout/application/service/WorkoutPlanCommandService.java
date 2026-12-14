@@ -304,8 +304,7 @@ public class WorkoutPlanCommandService implements WorkoutPlanCommandUseCase {
                                     CurrentCoachingContextQuery.CurrentCoachingContext context) {
         if (actor.equals(plan.studentId())) {
             if (plan.requiresStudentSuccessor(actor)) throw failure(WorkoutPlanError.WORKOUT_PLAN_SUCCESSOR_REQUIRED);
-            if (plan.decisionOwnerType() != DecisionOwnerType.STUDENT
-                    || context.mode() != CurrentCoachingContextQuery.Mode.SELF_DIRECTED)
+            if (plan.decisionOwnerType() != DecisionOwnerType.STUDENT || !actor.equals(plan.decisionOwnerId()))
                 throw failure(WorkoutPlanError.WORKOUT_PLAN_ACCESS_DENIED);
             return;
         }
@@ -316,10 +315,9 @@ public class WorkoutPlanCommandService implements WorkoutPlanCommandUseCase {
 
     private DecisionOwnerType authorizeDraftOwner(UUID student, UUID actor,
                                                    CurrentCoachingContextQuery.CurrentCoachingContext context) {
-        if (context.mode() == CurrentCoachingContextQuery.Mode.SELF_DIRECTED) {
-            if (!actor.equals(student)) throw failure(WorkoutPlanError.WORKOUT_PLAN_ACCESS_DENIED);
-            return DecisionOwnerType.STUDENT;
-        }
+        if (actor.equals(student)) return DecisionOwnerType.STUDENT;
+        if (context.mode() != CurrentCoachingContextQuery.Mode.HUMAN_COACH)
+            throw failure(WorkoutPlanError.WORKOUT_PLAN_ACCESS_DENIED);
         if (context.trainerId() == null || !actor.equals(context.trainerId()))
             throw failure(WorkoutPlanError.WORKOUT_PLAN_ACCESS_DENIED);
         trainerAuthority(actor, student, DataAccessLevel.MANAGE);

@@ -23,13 +23,12 @@ public class PlannerService {
   String mode=context.map(c->c.mode().name()).orElse("NO_PERIOD");
   String token=hash(encode(Arrays.asList(student,date,timezone,context.orElse(null),meta,w,m)));
   boolean past = date.isBefore(LocalDate.now(ZoneId.of(timezone)));
-  boolean edit=actor.equals(student)&&mode.equals("SELF_DIRECTED")&&!past;
+  boolean edit=actor.equals(student)&&context.isPresent()&&!past;
   boolean propose=!actor.equals(student)&&context.map(c->c.mode()==CurrentCoachingContextQuery.Mode.HUMAN_COACH&&actor.equals(c.trainerId())).orElse(false)&&!past;
   if(propose)for(var scope:List.of(DataScope.WORKOUT_PLAN,DataScope.NUTRITION_GOAL))propose=propose&&authority.evaluateCurrent(new CoachingSharing.AuthorityRequest(actor,student,scope,DataAccessLevel.MANAGE)).allowed();
   String lockReason = null;
   if (!edit && !propose) {
    if (past) lockReason = "PAST_DATE";
-   else if (actor.equals(student) && mode.equals("HUMAN_COACH")) lockReason = "COACH_MANAGED";
    else lockReason = "NO_EDIT_AUTHORITY";
   }
   return new PlannerDay(date,timezone,meta.title(),token,edit,propose,mode,lockReason,w.workouts(),m);

@@ -11,13 +11,18 @@ export function plannerDisplayName(plan: PlannerTemplate): string {
   return `${meals && !exercises ? 'Thực đơn' : exercises && !meals ? 'Lịch tập' : 'Giáo án'} ${days} ngày`;
 }
 
-export function applyRangeAt(plan: PlannerTemplate, start: string): PlannerTemplate | null {
+export function applyRangeAt(plan: PlannerTemplate, start: string, keepRemaining = false): PlannerTemplate | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
   const instant = new Date(`${start}T00:00:00Z`);
   if (!Number.isFinite(instant.getTime()) || instant.toISOString().slice(0, 10) !== start) return null;
   const dated = plan.templateKind === 'DATED_RANGE';
   if (dated && (!plan.startDate || !plan.endExclusive)) return null;
   const dates = dated ? enumerateIsoRange(plan.startDate!, plan.endExclusive!) : [];
+  if (keepRemaining) {
+    if (!dated || !dates.includes(start)) return null;
+    const days = Object.fromEntries(Object.entries(plan.days).filter(([date]) => date >= start && dates.includes(date)));
+    return Object.keys(days).length ? { ...plan, startDate: start, days } : null;
+  }
   const span = dated ? dates.length : 30;
   const endExclusive = addDaysIso(start, span);
   if (span < 1 || span > 90 || start < '2000-01-01' || !endExclusive || endExclusive > '2101-01-01') return null;

@@ -332,10 +332,10 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await startEmptyTemplateWithPersonalDraft();
     await act(async () => { tree.root.findByProps({ label: 'Khoảng ngày' }).props.onPress(); });
     expect(tree.root.findByProps({testID: 'planner-dated-calendar'})).toBeTruthy();
-    await act(async () => { tree.root.findByProps({label: '30/12/2026'}).props.onPress(); });
+    await act(async () => { tree.root.findByProps({label: 'Đến 30/12/2026'}).props.onPress(); });
     const end = tree.root.findByProps({title: 'Ngày kết thúc'});
     await act(async () => { end.props.onConfirm('2027-01-02'); });
-    expect(tree.root.findByProps({label: '02/01/2027'})).toBeTruthy();
+    expect(tree.root.findByProps({label: 'Đến 02/01/2027'})).toBeTruthy();
     await act(async () => { tree.root.findByProps({ testID: 'planner-dated-next-month' }).props.onPress(); });
     await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2027-01-02' }).props.onPress(); });
     expect(tree.root.findByType(PlannerDayEditor)).toBeTruthy();
