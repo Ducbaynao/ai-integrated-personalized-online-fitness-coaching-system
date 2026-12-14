@@ -15,9 +15,9 @@ jest.mock('@/services/chatContentApi', () => ({ contentApi: { preview: jest.fn()
 const list = measurementApi.getMeasurements as jest.Mock;
 const target = { channel: 'SOCIAL' as const, thread: 'thread', live: () => true };
 const timezone = 'Asia/Ho_Chi_Minh';
-const row = { id: 'a', validationStatus: 'VALID', metricDisplayName: 'Cân nặng', numericValue: 76.6, unitSymbol: 'kg', measuredAt: '2026-12-12T00:30:00Z' };
+const row = { id: 'a', metricCode: 'WEIGHT', validationStatus: 'VALID', metricDisplayName: 'Cân nặng', numericValue: 76.6, unitSymbol: 'kg', measuredAt: '2026-12-12T00:30:00Z' };
 const page = { content: [row, { ...row, id: 'b', measuredAt: '2026-12-12T02:30:00Z' },
-  { ...row, id: 'c', metricDisplayName: 'Vòng eo' }, { ...row, id: 'd', validationStatus: 'REJECTED' }], page: 0, hasMore: false };
+  { ...row, id: 'c', metricCode: 'WAIST_CIRCUMFERENCE', measuredAt: '2026-12-12T03:30:00Z', metricDisplayName: 'Vòng eo' }, { ...row, id: 'd', validationStatus: 'REJECTED' }], page: 0, hasMore: false };
 const snapshot = { kind: 'METRICS' as const, timezone, sections: [
   { heading: 'Cân nặng', items: ['76,6 · kg', '12/12/2026 07:30 +07:00 · Thiết bị · Measurement'] },
 ] };
@@ -32,6 +32,11 @@ const renderPicker = async (hasStudentProfile = true) => {
 const press = async (label: string) => {
   await act(async () => { tree.root.find(n => n.props.onPress && (n.props.label === label || n.props.accessibilityLabel === label)).props.onPress(); });
   await wait();
+};
+const expand = (count: number) => {
+  const button = tree.root.find(n => !!n.props.onPress && n.props.accessibilityState?.expanded === false && typeof n.type !== 'string');
+  expect(JSON.stringify(button.props.children.props.children)).toContain(`Xem ${count} lần đo khác`);
+  act(() => button.props.onPress());
 };
 const check = (index: number) => act(() => {
   tree.root.findAll(n => n.props.accessibilityRole === 'checkbox' && !!n.props.onPress && typeof n.type !== 'string')[index].props.onPress();
@@ -50,8 +55,11 @@ it('loads automatically, keeps same-metric readings separate and sends only expl
   await renderPicker();
   expect(list).toHaveBeenCalledTimes(1);
   expect(output()).not.toMatch(/Người nhận|YYYY-MM-DD|Tải lần đo/);
-  expect(output()).toContain('07:30');
+  expect(output()).not.toContain('07:30');
   expect(output()).toContain('09:30');
+  expect(output()).toContain('Vòng eo');
+  expand(1);
+  expect(output()).toContain('07:30');
   expect(output()).toContain('76,6');
   expect(tree.root.findByProps({ label: 'Xem trước' }).props.disabled).toBe(true);
   check(0); check(1); check(1); check(1);
@@ -104,6 +112,7 @@ it('limits explicit sharing to 16 and deduplicates only repeated IDs across page
     .mockResolvedValueOnce({ content: [row, ...Array.from({ length: 16 }, (_, i) => ({ ...row, id: String(i) }))], hasMore: false, page: 1 });
   await renderPicker();
   await press('Xem thêm');
+  expand(16);
   for (let i = 0; i < 17; i++) check(i);
   expect(output()).toContain('Chọn tối đa 16 lần đo.');
   await press('Xem trước (16)');
@@ -138,6 +147,7 @@ it('keeps actions outside long lists and caps explicit selections at 16', async 
   list.mockResolvedValueOnce({ ...page, content: Array.from({ length: 20 }, (_, i) =>
     ({ ...row, metricCode: 'WEIGHT', metricDisplayName: 'Weight', id: String(i) })) });
   await renderPicker();
+  expand(19);
   for (let i = 0; i < 17; i++) check(i);
   expect(output()).toContain('Chọn tối đa 16');
   expect(output()).not.toMatch(/\bWeight\b/);
