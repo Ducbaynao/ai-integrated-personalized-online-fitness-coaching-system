@@ -8,9 +8,9 @@ export const workoutScheduleApi = {
   confirmBatch(body: ConfirmWorkoutScheduleBatchRequest) {
     return request<ConfirmedWorkoutScheduleBatch>('/planned-workout-batches', { method: 'POST', body });
   },
-  list(from: string, until: string, page = 0, size = WORKOUT_SCHEDULE_PAGE_SIZE) {
+  list(from: string, until: string, page = 0, size = WORKOUT_SCHEDULE_PAGE_SIZE, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
     const params = new URLSearchParams({ from, until, page: String(page), size: String(size) });
-    return request<PlannedWorkoutOccurrencePage>(`/planned-workouts?${params}`, { method: 'GET' });
+    return request<PlannedWorkoutOccurrencePage>(`/planned-workouts?${params}`, { method: 'GET', ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {}) });
   },
   listForTrainer(studentId: string, from: string, until: string, page = 0, size = WORKOUT_SCHEDULE_PAGE_SIZE, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
     const params = new URLSearchParams({ from, until, page: String(page), size: String(size) });

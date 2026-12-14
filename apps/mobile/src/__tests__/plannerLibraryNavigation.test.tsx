@@ -17,6 +17,7 @@ import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { emptyPlannerDay } from '@/features/daily-diary/plannerDraft';
 import { monthlyPlannerApi } from '@/services/monthlyPlannerApi';
 import { coachingApi } from '@/services/coachingApi';
+jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: jest.fn(async () => ({items: [], totalPages: 0})) } }));
 jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.unmock('expo-router');

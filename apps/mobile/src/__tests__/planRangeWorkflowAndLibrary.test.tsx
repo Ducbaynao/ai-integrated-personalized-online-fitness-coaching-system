@@ -28,6 +28,7 @@ let mockAuthState = {
   activeCapability: 'STUDENT',
 };
 
+jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: jest.fn(async () => ({items: [], totalPages: 0})) } }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
 }));
@@ -1146,6 +1147,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
   });
 
   it('rebases saved DATED_RANGE templates onto the chosen start date, including expired templates', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-10T03:00:00Z'), advanceTimers: true });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplMidMonth = {
       id: 'tpl-mid-month',
@@ -1190,17 +1192,17 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       days: {},
     };
     mockedPlannerApi.templates.mockResolvedValue([tplMidMonth, tplExpired]);
-    mockedPlannerApi.month.mockResolvedValue({
-      month: '2026-12',
-      version: 4,
+    mockedPlannerApi.month.mockImplementation(async month => ({
+      month,
+      version: month === '2026-12' ? 4 : 0,
       days: {},
       replacesMonth: false,
       sourceTemplateId: null,
-    });
+    }));
     const afterApply = {
       month: '2026-12',
       version: 5,
-      days: { '11': tplMidMonth.days['2026-12-11'] },
+      days: { '20': tplMidMonth.days['2026-12-11'] },
       replacesMonth: false,
       sourceTemplateId: 'tpl-mid-month',
       activeSelection: {
@@ -1234,13 +1236,13 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     });
     await flush(30);
 
-    // Expired template is disabled with clear reason; mid-month template is enabled
+    // Past templates remain readable. Applying requires an explicit future date.
     expect(tree.root.findByProps({ testID: 'template-open-tpl-expired' }).props.disabled).toBe(false);
     expect(tree.root.findAllByProps({ testID: 'template-apply-reason-tpl-expired' })).toHaveLength(0);
     await act(async () => { tree.root.findByProps({ testID: 'template-open-tpl-mid-month' }).props.onPress(); });
     expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.disabled).toBe(false);
 
-    // Press Áp dụng -> confirmation sheet shows FROM_TODAY mode & preserved past range
+    // Preview keeps the original start until the user changes it.
     await act(async () => {
       tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.onPress();
     });
@@ -1248,7 +1250,12 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     expect(tree.root.findByProps({ testID: 'planner-apply-confirm-scope' })).toBeTruthy();
     expect(allText(tree)).toContain('Thay toàn bộ lịch tập và ăn');
 
-    // Confirm apply -> sends scopeMode: 'FROM_TODAY'
+    expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBe(true);
+    expect(mockedPlannerApi.apply).not.toHaveBeenCalled();
+    await act(async () => { tree.root.findByProps({testID: 'planner-apply-start-date'}).props.onPress(); });
+    await act(async () => { tree.root.findByProps({title: 'Ngày bắt đầu'}).props.onConfirm('2026-12-10'); });
+    await flush(20);
+    expect(tree.root.findByProps({testID: 'apply-preview-2026-12-20'})).toBeTruthy();
     await act(async () => {
       await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress();
     });
@@ -1258,7 +1265,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       expect.objectContaining({
         templateVersion: 2,
         scopeMode: 'REPLACE_ALL', startDate: getTodayInTimezone('Asia/Ho_Chi_Minh'), replaceConfirmed: true,
-        expectedMonthVersions: { '2026-12': 4 },
+        expectedMonthVersions: { '2026-12': 4, '2027-01': 0 },
       }),
     );
     expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12'], '2026-12-10');

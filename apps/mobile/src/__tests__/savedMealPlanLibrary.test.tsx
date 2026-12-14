@@ -15,6 +15,7 @@ import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
 import type { WorkflowDraftView, WorkflowCapabilitiesView } from '@/types/aiAgent';
 
 let mockActor = 'student-a';
+jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: async () => ({items: [], totalPages: 0}) } }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: mockActor }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
@@ -237,12 +238,12 @@ it('shows the overlap warning only for the affected dates and lanes', async () =
   await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
   await act(async () => tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress());
   await settle();
-  expect(text(tree)).not.toContain('Lịch trùng');
+  expect(text(tree)).not.toContain('Ngày có lịch sẽ bị thay thế');
   await act(async () => tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress());
   await act(async () => tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-15'));
   await settle();
-  expect(text(tree)).toContain('Lịch trùng sẽ bị thay thế, kể cả vào ngày nghỉ.');
-  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn.');
+  expect(text(tree)).toContain('Ngày có lịch sẽ bị thay thế · 15/01/2027');
+  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn trong khoảng đã chọn');
   expect(text(tree)).not.toContain('Xác nhận áp dụng');
   expect(planner.applyNutrition).not.toHaveBeenCalled();
 });

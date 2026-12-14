@@ -8,6 +8,7 @@ import { emptyPlannerDay } from '@/features/daily-diary/plannerDraft';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { plannerDaysFromDates, plannerCalendarBuckets } from '@/features/daily-diary/monthlyPlanner';
 import { ApiError } from '@/types/auth';
+jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: jest.fn(async () => ({items: [], totalPages: 0})) } }));
 jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 const mockBinding = { authEpoch: 1, capabilityEpoch: 1 };

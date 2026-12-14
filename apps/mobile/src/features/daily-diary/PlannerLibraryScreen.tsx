@@ -19,6 +19,10 @@ export function PlannerLibraryScreen() {
   const session = usePlannerSession();
 
   const controller = usePlannerLibrary({
+    onRangeCommitted: (start, end, first, months) => {
+      session?.applyCompleted(first.slice(0, 7), months, start, end, first);
+      screenBack(router, PERSONALIZE_ROUTE);
+    },
     onApplied: (month, affectedMonths, appliedStartDate) => {
       session?.applyCompleted(month, affectedMonths, appliedStartDate);
       screenBack(router, PERSONALIZE_ROUTE);

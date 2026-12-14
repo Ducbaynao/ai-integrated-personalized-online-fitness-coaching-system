@@ -790,6 +790,57 @@ class MonthlyPlannerIntegrationTest {
         }
     }
 
+    @Test void qa516AppliesSparseDaysWithRestStartAndReadsExactDates() throws Exception {
+        for (String mode : List.of("original", "shifted", "legacy")) {
+            actor = account();
+            boolean legacy = mode.equals("legacy");
+            var original = LocalDate.parse(legacy ? "2026-12-04" : "2026-12-28");
+            var start = mode.equals("shifted") ? LocalDate.parse("2027-01-04") : original;
+            var days = new java.util.TreeMap<String, Day>();
+            var offsets = legacy ? List.of(28, 29) : List.of(1, 2, 4);
+            for (int offset : offsets) {
+                var title = switch (offset) { case 1, 28 -> "Tập ngực"; case 2, 29 -> "Tập chân"; default -> "Tập lưng"; };
+                days.put(legacy ? Integer.toString(offset + 1) : original.plusDays(offset).toString(),
+                    new Day(title, "18:00", List.of(new Exercise("", title, "3", "reps", "10", "", "18:00", "CUSTOM")), List.of()));
+            }
+            var title = "QA516 — Kiểm tra áp dụng giáo án";
+            var save = legacy ? new SaveTemplate(title, 0, days, "save-" + mode)
+                : new SaveTemplate(title, 0, days, "save-" + mode, 2, "DATED_RANGE", original, original.plusDays(7), "Asia/Ho_Chi_Minh", null);
+            var plan = write(() -> service.saveTemplate(actor, UUID.randomUUID(), save));
+            var source = service.templates(actor, true).getFirst();
+            assertThat(source.days().keySet()).isEqualTo(days.keySet());
+            var versions = mode.equals("shifted") ? Map.of("2027-01", 0L) : Map.of("2026-12", 0L, "2027-01", 0L);
+            var cmd = new Apply(0, 1, start.toString().substring(0, 7), "Asia/Ho_Chi_Minh", "apply-" + mode,
+                0L, versions, "REPLACE_ALL", start, true);
+            var mapper = new ObjectMapper();
+            var api = mvc();
+            var path = "/api/v1/planner/templates/" + plan.id() + "/apply-range";
+            for (int attempt = 0; attempt < 2; attempt++) {
+                api.perform(post(path).contentType("application/json").content(mapper.writeValueAsBytes(cmd)))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.activeSelection.appliedStartDate").value(start.toString()));
+            }
+            for (var month : versions.keySet()) {
+                var read = api.perform(get("/api/v1/planner/months/" + month)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.version").value(1)).andReturn();
+                var actual = mapper.readTree(read.getResponse().getContentAsByteArray()).get("days");
+                var db = mapper.readTree(jdbc.queryForObject("select days->>'days' from fitness.monthly_planner_revisions where student_id=? and month=? and version=1",
+                    String.class, actor, LocalDate.parse(month + "-01")));
+                for (int n = 0; n < (legacy ? 30 : 7); n++) {
+                    var date = start.plusDays(n);
+                    if (!date.toString().startsWith(month)) continue;
+                    var key = Integer.toString(date.getDayOfMonth());
+                    var expected = days.get(legacy ? Integer.toString(n + 1) : original.plusDays(n).toString());
+                    for (var result : List.of(db, actual)) {
+                        var exercises = result.path(key).path("exercises");
+                        assertThat(exercises.size()).as("%s %s", mode, date).isEqualTo(expected == null ? 0 : 1);
+                        if (expected != null) assertThat(exercises.get(0).get("name").asText()).isEqualTo(expected.title());
+                    }
+                }
+            }
+            assertThat(service.templates(actor, true).getFirst()).isEqualTo(source);
+        }
+    }
+
     @Test void chosenStartShiftsMixedPlanAndWritesAllMonthsAtomicallyWithConflictGuard() {
         var mixed = new Day("Training and food", "18:00", List.of(new Exercise("", "Squat", "3", "reps", "10", "", "18:00", "CUSTOM")),
                 List.of(new Meal("Lunch", "Rice", "", "")));

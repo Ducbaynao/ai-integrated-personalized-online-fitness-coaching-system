@@ -1,5 +1,5 @@
 import type { PlannerTemplate } from '@/services/monthlyPlannerApi';
-import { enumerateIsoRange } from '../chatbot/planRangeDateUtils';
+import { addDaysIso, enumerateIsoRange } from '../chatbot/planRangeDateUtils';
 
 export function plannerDisplayName(plan: PlannerTemplate): string {
   const name = plan.name.trim();
@@ -15,10 +15,21 @@ export function applyRangeAt(plan: PlannerTemplate, start: string): PlannerTempl
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
   const instant = new Date(`${start}T00:00:00Z`);
   if (!Number.isFinite(instant.getTime()) || instant.toISOString().slice(0, 10) !== start) return null;
-  const span = plan.startDate && plan.endExclusive ? enumerateIsoRange(plan.startDate, plan.endExclusive).length : 30;
-  if (span < 1 || span > 365) return null;
-  return { ...plan, templateKind: 'DATED_RANGE', startDate: start,
-    endExclusive: new Date(instant.getTime() + span * 86400000).toISOString().slice(0, 10) };
+  const dated = plan.templateKind === 'DATED_RANGE';
+  if (dated && (!plan.startDate || !plan.endExclusive)) return null;
+  const dates = dated ? enumerateIsoRange(plan.startDate!, plan.endExclusive!) : [];
+  const span = dated ? dates.length : 30;
+  const endExclusive = addDaysIso(start, span);
+  if (span < 1 || span > 90 || start < '2000-01-01' || !endExclusive || endExclusive > '2101-01-01') return null;
+  const days: PlannerTemplate['days'] = {};
+  for (const [key, day] of Object.entries(plan.days)) {
+    const offset = dated ? dates.indexOf(key) : Number(key) - 1;
+    if (!Number.isInteger(offset) || offset < 0 || offset >= span) return null;
+    const date = addDaysIso(start, offset);
+    if (!date || days[date]) return null;
+    days[date] = day;
+  }
+  return { ...plan, templateKind: 'DATED_RANGE', days, startDate: start, endExclusive };
 }
 
 export function applyContentScope(plan: PlannerTemplate): string {
