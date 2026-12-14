@@ -97,9 +97,9 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
   }
   if (!revisionId && library.isPending) return frame(<WorkoutState busy title="Đang mở Kho giáo án" message="" />);
   if (library.isError && !chosen) return frame(<WorkoutState title="Chưa tải được Kho giáo án" message="" onRetry={() => void library.refetch()} />);
-  const input = (label: string, value: string, update: (s: string) => void) => {
+  const input = (label: string, value: string, update: (s: string) => void, minDate?: string, dateError?: string) => {
     const day = moment.utc(value, 'DD/MM/YYYY', true);
-    return <DateInputField label={label} value={day.isValid() ? day.format('YYYY-MM-DD') : ''}
+    return <DateInputField label={label} minDate={minDate} error={dateError} value={day.isValid() ? day.format('YYYY-MM-DD') : ''}
       onChange={iso => update(iso ? moment.utc(iso).format('DD/MM/YYYY') : '')} />;
   };
   const libraryError = (message: string) => {
@@ -129,14 +129,29 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
       <AppIcon name="chevron" color={theme.textSecondary} /></View></WorkoutCard></Pressable>)}
     <WorkoutButton label="Tạo giáo án" secondary onPress={() => router.push('/personalize' as never)} />
   </>);
+  // Keep source order for preview and submission. Compare local ISO times, not display dates.
+  const origin = chosen ? moment.utc(start, 'DD/MM/YYYY', true) : undefined;
+  const minDate = origin?.format('YYYY-MM-DD');
+  const beforeStart = rows.map(row => !!origin && moment.utc(row.date, 'DD/MM/YYYY', true).isBefore(origin, 'day'));
+  const candidates = templateSlots(rows, zone);
+  const earliest = origin && !beforeStart.includes(true) ? candidates.reduce<string | undefined>(
+    (first, slot) => slot && (!first || slot.localStart < first) ? slot.localStart : first, undefined,
+  ) : undefined;
+  const firstDate = earliest ? moment.utc(earliest.slice(0, 10), 'YYYY-MM-DD', true) : undefined;
+  const restDays = firstDate && origin ? firstDate.diff(origin, 'days') : 0;
   const review = () => {
     if (!rows.length) return setError('Cần ít nhất một buổi tập.');
-    const invalid = templateSlots(rows, zone).findIndex(slot =>
+    const early = beforeStart.indexOf(true);
+    if (early >= 0) {
+      scroll.current?.scrollTo?.({y: positions.current[rows[early].day] ?? 0});
+      return setError('');
+    }
+    const invalid = candidates.findIndex(slot =>
       !slot || Date.parse(slot.localStart + slot.startUtcOffset) <= Date.now());
     if (invalid >= 0) scroll.current?.scrollTo?.({y: positions.current[rows[invalid].day] ?? 0});
     if (chosen && rows.some(r => chosen.days[r.day].exercises.some(e => e.source === 'CUSTOM' || (!e.catalogVariationId && !e.id))))
       return setError('Có bài tự nhập chưa liên kết với thư viện bài tập. Hãy chọn bài trong thư viện trước khi gửi.');
-    const slots = templateSlots(rows, zone).filter(slot => slot !== null);
+    const slots = candidates.filter(slot => slot !== null);
     if (slots.length !== rows.length) return setError('Kiểm tra ngày và giờ. Hãy chọn khung giờ hợp lệ, không trùng giờ đổi mùa.');
     if (slots.some(slot => moment.parseZone(slot.localStart + slot.startUtcOffset).valueOf() <= Date.now()))
       return setError('Chọn giờ bắt đầu trong tương lai.');
@@ -191,11 +206,11 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
   return frame(<>
     <Text style={[styles.h2, {color: theme.textPrimary}]}>{chosen?.name ?? original?.sourcePlanName}</Text>
 
-    {chosen && rows.length > 0 && <View style={{gap:4}}>
-      {rows[0].date !== start ? <Text style={{color:theme.textSecondary}}>Bắt đầu giáo án: {start}</Text> : null}
-      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {rows[0].date}</Text>
-      {moment.utc(rows[0].date,'DD/MM/YYYY',true).isAfter(moment.utc(start,'DD/MM/YYYY',true)) &&
-        <Text style={{color:theme.textSecondary}}>{moment.utc(rows[0].date,'DD/MM/YYYY').diff(moment.utc(start,'DD/MM/YYYY'),'days')} ngày đầu chưa có buổi tập.</Text>}</View>}
+    {firstDate && <View style={{gap:4}}>
+      {restDays > 0 && <Text style={{color:theme.textSecondary}}>Bắt đầu giáo án: {start}</Text>}
+      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {firstDate.format('DD/MM/YYYY')}</Text>
+      {restDays > 0 && <Text style={{color:theme.textSecondary}}>{restDays} ngày đầu chưa có buổi tập.</Text>}
+    </View>}
     {rows.map((row, i) => {
       const item = original?.items.find(entry => entry.clientItemId === row.day);
       const session = snapshot.data?.sessions.find(entry => entry.id === item?.planSessionId);
@@ -207,7 +222,8 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
       return <View key={row.day} onLayout={e => {positions.current[row.day] = e.nativeEvent.layout.y;}}><WorkoutCard>
         <Text style={[styles.label, {color: theme.textPrimary}]}>{day.title?.trim() && day.title.trim() !== (chosen?.name ?? original?.sourcePlanName)?.trim() ? day.title : 'Buổi ' + (i + 1)}</Text>
         {slot ? <Text style={{color: theme.textPrimary}}>{sessionTime(slot.localStart + slot.startUtcOffset, slot.localEnd + slot.endUtcOffset)}</Text> : <>
-          {input('Ngày tập', row.date, date => change({date}))}
+          {input('Ngày tập', row.date, date => change({date}), minDate,
+            beforeStart[i] ? 'Chọn ngày tập từ ' + start + ' trở đi hoặc đổi ngày bắt đầu giáo án.' : undefined)}
           <View style={{flexDirection: 'row', gap: 12}}>
             <ScheduleTime label="Bắt đầu" value={row.start} onChangeText={start => change({start})} />
             <ScheduleTime label="Kết thúc" value={row.end} onChangeText={end => change({end})} />

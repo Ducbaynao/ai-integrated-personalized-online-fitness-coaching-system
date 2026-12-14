@@ -1,3 +1,5 @@
+import { Text } from 'react-native';
+import { DateInputField } from '@/components/ui/DateInputField';
 import { LibraryProposal } from '@/features/workout-schedule-proposals/LibraryProposal';
 import { calendarSession, moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import React from 'react';
@@ -126,8 +128,9 @@ describe('Trainer proposal create', () => {
     (workoutScheduleProposalApi.revise as jest.Mock).mockResolvedValue({proposal: {proposalId: 'updated'}});
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {tree = renderer.create(<QueryClientProvider client={client}>
-      <LibraryProposal revisionId="old" relationshipId="relationship-1" />
+      <LibraryProposal date={moment.utc(date).add(1, 'month').format('YYYY-MM-DD')} revisionId="old" relationshipId="relationship-1" />
     </QueryClientProvider>);});
+    expect(tree.root.findByType(DateInputField).props.minDate).toBeUndefined();
     expect(JSON.stringify(tree.toJSON())).toContain('10:05');
     await press(tree, 'library-proposal-submit');
     expect(workoutScheduleProposalApi.revise).not.toHaveBeenCalled();
@@ -137,6 +140,96 @@ describe('Trainer proposal create', () => {
         items: [expect.objectContaining({clientItemId: 'row-1', localEnd: item.localEnd})]}));
     expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/updated');
     renderer.act(() => tree.unmount());
+  });
+
+  describe('F44 · dated library proposal', () => {
+    let tree: renderer.ReactTestRenderer;
+    const fields = () => tree.root.findAllByType(DateInputField);
+    const changeDate = (i: number, iso: string) => renderer.act(() => { fields()[i].props.onChange(iso); });
+    const action = (label: string) => renderer.act(() => {
+      tree.root.findByProps({label}).props.onPress();
+    });
+    const remove = (i: number) => renderer.act(() => {
+      tree.root.findByProps({accessibilityLabel: 'Bỏ buổi ' + i}).props.onPress();
+    });
+    const summary = () => tree.root.findAllByType(Text).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
+    const submit = () => press(tree, 'library-proposal-submit');
+    beforeEach(async () => {
+      jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-14T00:00:00Z'));
+      const client = new QueryClient({defaultOptions: {queries: {staleTime: Infinity}}});
+      clients.push(client);
+      client.setQueryData(['proposal-library', 'trainer-1', 'TRAINER', 'relationship-1'], [{
+        id: 'hhh', version: 3, name: 'hhh', templateKind: 'DATED_RANGE', startDate: '2026-12-01',
+        days: {
+          '2026-12-10': {workoutTime: '07:00', exercises: [{id: 'bird', name: 'Bird-dog'}]},
+          '2026-12-19': {workoutTime: '07:00', exercises: [{id: 'push', name: 'Chống đẩy quỳ gối'}]},
+        },
+      }]);
+      (workoutScheduleProposalApi.fromTemplate as jest.Mock).mockResolvedValue({proposal: {proposalId: 'new-id'}});
+      renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}>
+        <LibraryProposal date="2026-12-29" relationshipId="relationship-1" />
+      </QueryClientProvider>); });
+      await press(tree, 'template-hhh');
+    });
+    afterEach(() => { renderer.act(() => tree.unmount()); jest.restoreAllMocks(); });
+
+    it('recomputes the earliest day across New Year without moving source slots on preview or edit', async () => {
+      expect(summary()).toContain('9 ngày đầu');
+      changeDate(0, '2027-01-17');
+      expect(summary()).toContain('Buổi đầu tiên: 16/01/2027');
+      await submit();
+      expect(summary()).toContain('18 ngày đầu');
+      expect(summary()).toContain('Buổi đầu tiên: 16/01/2027');
+      action('Chỉnh sửa');
+      expect(fields().map(f => f.props.value)).toEqual(['2027-01-17', '2027-01-16']);
+      await submit();
+      expect(workoutScheduleProposalApi.fromTemplate).not.toHaveBeenCalled();
+      await submit();
+      expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledWith('student-1', {
+        templateId: 'hhh', templateVersion: 3, timezone: 'Asia/Ho_Chi_Minh', commandKey: expect.any(String),
+        slots: [
+          {day: '2026-12-10', localStart: '2027-01-17T07:00', localEnd: '2027-01-17T08:00', startUtcOffset: '+07:00', endUtcOffset: '+07:00'},
+          {day: '2026-12-19', localStart: '2027-01-16T07:00', localEnd: '2027-01-16T08:00', startUtcOffset: '+07:00', endUtcOffset: '+07:00'},
+        ],
+      });
+    });
+    it('removes the earliest row and accepts the exact start date', async () => {
+      changeDate(0, '2027-01-17');
+      remove(2);
+      expect(summary()).toContain('19 ngày đầu');
+      changeDate(0, '2026-12-29');
+      await submit();
+      expect(summary()).not.toContain('ngày đầu');
+      expect(summary()).toContain('Gửi đề xuất');
+    });
+    it('bounds each picker to the selected start', async () => {
+      expect(fields().map(f => f.props.minDate)).toEqual(['2026-12-29', '2026-12-29']);
+      renderer.act(() => { fields()[0].findByProps({accessibilityLabel: 'Ngày tập'}).props.onPress(); });
+      await press(tree, 'date-picker-prev-month');
+      expect(tree.root.findByProps({testID: 'date-picker-day-2026-12-28'}).props.disabled).toBe(true);
+      expect(tree.root.findByProps({testID: 'date-picker-day-2026-12-29'}).props.disabled).toBe(false);
+      await press(tree, 'date-picker-day-2026-12-29');
+      await press(tree, 'date-picker-confirm-button');
+      expect(fields()[0].props.value).toBe('2026-12-29');
+    });
+    it.each([1, 2])('rejects a stale date before start with %i sessions and allows correction', async count => {
+      if (count === 1) remove(2);
+      changeDate(count - 1, '2026-12-28');
+      await submit();
+      expect(summary()).not.toContain('Gửi đề xuất');
+      expect(fields()[count - 1].props.error).toContain('29/12/2026');
+      expect(fields()[count - 1].props.value).toBe('2026-12-28');
+      changeDate(count - 1, '2026-12-29');
+      expect(fields()[count - 1].props.error).toBeFalsy();
+      await submit();
+      expect(summary()).toContain('Gửi đề xuất');
+    });
+    it('still rejects overlapping times', async () => {
+      changeDate(0, '2027-01-16');
+      await submit();
+      expect(summary()).toContain('trùng giờ');
+      expect(summary()).not.toContain('Gửi đề xuất');
+    });
   });
 
   it('uses the trainer library without requiring an active plan and sends only one request', async () => {

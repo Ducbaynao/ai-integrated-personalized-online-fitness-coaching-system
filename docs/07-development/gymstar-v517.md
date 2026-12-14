@@ -28,3 +28,15 @@ Tháng từ phiên bản 0 lên 1, một selection. Sau đăng nhập lại vẫ
 - Browser 390×844 áp dụng, kiểm hai ngày và Trang chủ. 360×400 và 360×540 kiểm preview. 360×400 kéo dài đến 31/12 rồi hủy, lọc Ngực và Tạ đơn còn 2, đặt lại 40, tìm rỗng, mở Bird-dog. 360×780 và 430×932 kiểm preview. 1366×768 kiểm chi tiết đã áp dụng. Mất kết nối Browser khi nạp lại bản bổ sung lịch HLV. Chưa kiểm bằng mắt bản cuối của bộ chọn ngày, chi tiết bài, tiến độ hay giao diện HLV.
 - Chưa chạy trọn ma trận hai phiên, tạm dừng và kết thúc, tài khoản tự tập, đăng ký và duyệt, chat, dinh dưỡng, lỗi scanner, thu hồi ảnh hoặc thiết bị thật. Không gửi tin demo, không đổi môi trường ngoài QA, không xóa ảnh, không reset hay seed.
 - Web http://localhost:18153, Admin http://127.0.0.1:18154, API 18155 và 18152, Expo Go exp://192.168.1.6:18153.
+
+## Kiểm tra bổ sung F44 sau mốc 26d1670d
+
+Với đề xuất tạo từ Kho, ngày bắt đầu là giới hạn dưới của từng buổi. Bộ chọn khóa các ngày trước mốc. Nếu nháp chứa ngày sớm hơn, màn soạn giữ giá trị, báo lỗi tại ngày sai và chặn xem trước. Đề xuất cũ vẫn dùng quy tắc tuần của phiên bản gốc.
+
+Màn soạn và xem trước lấy thời điểm địa phương hợp lệ sớm nhất, đếm ngày theo lịch. Danh sách giữ thứ tự nguồn để mỗi khóa ngày của mẫu luôn đi cùng bài và giờ đã chọn. API nhận mã và phiên bản mẫu cùng các khung giờ, không nhận mốc bắt đầu riêng.
+
+- Trước sửa có 4 ca thất bại. Sau sửa, 71/71 test trong 10 bộ qua, gồm kiểm tra payload bằng mock, nháp sai mốc một và hai buổi, quay lại sửa và cập nhật đề xuất cũ. TypeScript và ESLint theo phạm vi qua.
+- Browser 430×932, mẫu hhh bắt đầu 29/12/2026. Sau khi đổi Bird-dog sang 17/01/2027, Chống đẩy quỳ gối vẫn ở 16/01. Cả hai giữ 07:00–08:00. Soạn và xem trước báo 16/01, nghỉ 18 ngày.
+- Browser 390×844, quay lại sửa giữ ngày, 28/12 bị khóa, 29/12 chọn được. Hai buổi trùng giờ bị chặn. 360×400, bỏ buổi 16/01 còn 17/01 và 19 ngày nghỉ. Bộ chọn vẫn khóa 28/12, cuộn tới 29/12 và xác nhận được, không còn dòng ngày nghỉ khi tập ngay ngày đầu. Quay lại đúng học viên.
+- Cá nhân hóa đọc thêm lịch cá nhân qua studentWorkouts nên thấy cả hai bài QA516. Lịch tập đã xác nhận chỉ đọc các buổi huấn luyện qua listForTrainer. Sau khi tải đủ 24 buổi, 29/12 trống, 30/12 có hai buổi đã đổi và hai buổi đã hủy. Giữ nguyên hai phạm vi và quyền.
+- Không áp dụng lại QA516, không gửi thật, không kiểm Expo Go trên thiết bị trong lượt này.
