@@ -119,7 +119,7 @@ class WorkflowRangeContextIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO fitness.fitness_goal_versions
                   (id, fitness_goal_id, version_number, title, start_date, effective_from, created_by, created_at, locked_at, locked_by, lock_reason)
-                VALUES (?, ?, 1, ?, CURRENT_DATE - 10, CURRENT_DATE - 10, ?, clock_timestamp(), clock_timestamp(), ?, 'APPROVED')
+                VALUES (?, ?, 1, ?, DATE '2026-12-08' - 10, DATE '2026-12-08' - 10, ?, clock_timestamp(), clock_timestamp(), ?, 'APPROVED')
                 """, versionId, goalId, title, studentId, studentId);
         jdbcTemplate.update("""
                 UPDATE fitness.fitness_goals SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = clock_timestamp()
@@ -128,6 +128,7 @@ class WorkflowRangeContextIntegrationTest {
         return goalId;
     }
 
+    // Eligibility is evaluated at the fixed AgentTimeContext, independent of the CI runner date.
     private void seedActiveNutritionGoal(UUID studentId, BigDecimal kcalTarget) {
         UUID goalId = UUID.randomUUID();
         UUID versionId = UUID.randomUUID();
@@ -149,7 +150,7 @@ class WorkflowRangeContextIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO fitness.nutrition_goal_versions
                   (id, nutrition_goal_id, version_number, nutrition_goal_type_id, effective_from, calendar_timezone, created_by)
-                VALUES (?, ?, 1, ?, CURRENT_DATE - 5, 'Asia/Ho_Chi_Minh', ?)
+                VALUES (?, ?, 1, ?, DATE '2026-12-08' - 5, 'Asia/Ho_Chi_Minh', ?)
                 """, versionId, goalId, goalTypeId, studentId);
         jdbcTemplate.update("""
                 INSERT INTO fitness.daily_nutrition_targets (nutrition_goal_version_id, nutrient_id, unit_id, day_type, target_amount)
