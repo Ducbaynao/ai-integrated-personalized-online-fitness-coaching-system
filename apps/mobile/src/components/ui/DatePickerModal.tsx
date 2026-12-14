@@ -351,7 +351,7 @@ export function DatePickerModal({
               borderColor: theme.border,
             },
           ]}>
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.dialogScrollContent}>
+          <ScrollView style={{flexShrink:1}} bounces={false} contentContainerStyle={styles.dialogScrollContent}>
             <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary }]}>
               {title}
             </Text>
@@ -589,6 +589,7 @@ export function DatePickerModal({
               </ScrollView>
             ) : null}
 
+          </ScrollView>
             {/* Action Footer */}
             <View style={styles.footer}>
               {allowClear && onClear && (value || draftDate) ? (
@@ -626,7 +627,6 @@ export function DatePickerModal({
                 <Text style={[styles.footerBtnText, { color: theme.textOnPrimary }]}>Xác nhận</Text>
               </Pressable>
             </View>
-          </ScrollView>
         </View>
       </SafeAreaView>
     </Modal>

@@ -1,4 +1,4 @@
-import { formatInstantVietnam } from '@/localization/instantDisplay';
+import moment from 'moment-timezone';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -40,15 +40,12 @@ export function InbodyScreen() {
   </View></View><ScrollView testID="inbody-screen" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     {!loading && !failed ? <View style={[styles.card, { backgroundColor: palette.brandSoft }]}>
       <Text style={styles.label}>Số đo đã lưu</Text>
-      {hasReport && report?.data?.fields.measuredAt ? <Text style={styles.note}>
-        {report.data.fields.measuredAt.slice(0, 10).split('-').reverse().join('/')} · {report.data.fields.measuredAt.slice(11, 16)}
-      </Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {([['weightKg','Cân nặng','kg'], ['heightCm','Chiều cao','cm'], ['bodyFatPercent','Tỷ lệ mỡ','%'], ['skeletalMuscleKg','Cơ xương','kg']] as const).map(([key,label,unit]) =>
           <View key={key} style={{ flexBasis: '45%', flexGrow: 1 }}>
             <Text style={styles.note}>{label}</Text>
-            {!hasReport && saved.values[key] != null ? <Text style={styles.note}>
-              {formatInstantVietnam(saved.sources.find(source => source.label === label)?.measuredAt)}
+            {saved.values[key] != null ? <Text style={styles.note}>
+              {readingTime(saved.sources.find(source => source.label === label)?.measuredAt, user?.timezone)}
             </Text> : null}
             <Text style={styles.heading}>{String(saved.values[key] ?? '—').replace('.', ',')} <Text style={styles.note}>{unit}</Text></Text>
           </View>)}
@@ -80,3 +77,12 @@ function DraftDateTime({ label, value, onChange }: { label: string; value: strin
     timeAccessibilityLabel={label + ' · Giờ đo'} onChange={onChange} /></View>;
 }
 const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: palette.canvas }, header: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 4, alignItems: 'flex-start' }, content: { padding: 22, paddingBottom: 40, gap: 16, width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center' }, title: { ...typography.h1, color: palette.textPrimary }, note: { ...typography.bodySmall, color: palette.textSecondary }, heading: { ...typography.h3, flex: 1, color: palette.textPrimary }, card: { padding: 16, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: 18, gap: 14 }, group: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, halfField: { width: '47%', flexGrow: 1 }, wideField: { width: '100%' }, field: { gap: 6 }, label: { ...typography.label, color: palette.textPrimary }, input: { ...typography.body, borderWidth: 1, borderColor: palette.border, borderRadius: 12, minHeight: 48, padding: 12, color: palette.textPrimary, backgroundColor: palette.canvas }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });
+
+function readingTime(value?: string, zone?: string | null) {
+  if (!value) return '—';
+  const timezone = zone && moment.tz.zone(zone) ? zone : 'Asia/Ho_Chi_Minh';
+  const reading = moment.tz(value, moment.ISO_8601, true, timezone);
+  if (!reading.isValid()) return '—';
+  const date = reading.year() === moment.tz(timezone).year() ? 'DD/MM' : 'DD/MM/YYYY';
+  return reading.format(value.includes('T') ? date + ' · HH:mm' : date);
+}

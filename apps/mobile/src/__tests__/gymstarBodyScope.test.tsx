@@ -28,6 +28,8 @@ it('settles a single write after leaving the retained tab and does not leave the
   let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(<Surface active="profile" />); });
   renderer.act(() => tree.root.findAllByType(MetricRuler).find(node => !node.props.vertical)!.props.onCommit(72));
+  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
+  renderer.act(() => tree.root.findByProps({ label: 'Lưu số đo' }).props.onPress());
   renderer.act(() => tree.update(<Surface active="home" />));
   await renderer.act(async () => { resolve({}); await Promise.resolve(); });
   renderer.act(() => tree.update(<Surface active="profile" />));
@@ -71,7 +73,7 @@ it('does not request another history page or retry under a new session', async (
   expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(1);
 });
 
-it('a failed release writes once, restores the server reading and never claims success', async () => {
+it('release previews only and a failed confirmation writes once, restores the server reading and never claims success', async () => {
   (measurementApi.recordMeasurement as jest.Mock).mockClear().mockRejectedValueOnce(new Error('synthetic timeout'));
   const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
@@ -81,6 +83,8 @@ it('a failed release writes once, restores the server reading and never claims s
   expect(ruler().props.accessibilityValue.now).toBe(73);
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
   await renderer.act(async () => { weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); });
+  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
+  await renderer.act(async () => tree.root.findByProps({ label: 'Lưu số đo' }).props.onPress());
   expect(measurementApi.recordMeasurement).toHaveBeenCalledTimes(1);
   expect(ruler().props.accessibilityValue.text).toBe('72 kg');
   expect(JSON.stringify(tree.toJSON())).toContain('Chưa xác định được kết quả lưu');

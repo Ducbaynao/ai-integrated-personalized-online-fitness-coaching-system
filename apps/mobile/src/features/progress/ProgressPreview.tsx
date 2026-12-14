@@ -6,7 +6,7 @@ import { measurementApi } from '@/services/measurementApi';
 import { localCopy, releaseLocal } from '../chat/chatMediaFiles';
 import { UploadProgressPhotoModal } from './components/UploadProgressPhotoModal';
 
-export function ProgressThumbnail({ id }: { id: string }) {
+export function ProgressThumbnail({ id, large: gallery }: { id: string; large?: boolean }) {
   const [uri, setUri] = useState('');
   const [large, enlarge] = useState(false);
   const [failed, fail] = useState(false);
@@ -33,8 +33,8 @@ export function ProgressThumbnail({ id }: { id: string }) {
   if (failed) return <Pressable accessibilityRole="button" onPress={() => retry(v => v + 1)} style={{padding:12}}><Text>Thử lại</Text></Pressable>;
   if (!uri) return <ActivityIndicator />;
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="Phóng to ảnh tiến độ" onPress={() => enlarge(true)}>
-      <Image source={{uri}} onError={() => fail(true)} style={{width:76,height:76,borderRadius:12}} />
+    <Pressable accessibilityRole="button" style={gallery ? {width:'100%'} : undefined} accessibilityLabel="Phóng to ảnh tiến độ"  onPress={() => enlarge(true)}>
+      <Image source={{uri}} onError={() => fail(true)} style={gallery ? {width:'100%',aspectRatio:1,borderRadius:12} : {width:76,height:76,borderRadius:12}} />
     </Pressable>
     {large && <Modal visible onRequestClose={() => enlarge(false)}>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng ảnh" onPress={() => enlarge(false)} style={{flex:1,backgroundColor:'#111'}}>

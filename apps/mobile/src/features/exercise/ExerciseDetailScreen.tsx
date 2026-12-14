@@ -279,7 +279,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             {detail.name}
           </Text>
           <View style={styles.badges}>
-            {detail.category && (
+            {detail.category && !muscles.some(m => m.name.toLowerCase().replace(/^cơ /,'') === detail.category?.name.toLowerCase()) && (
               <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textPrimary }]}>
                 {detail.category.name}
               </Text>
@@ -316,8 +316,10 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </Section>
         )}
 
+        {(muscles.length > 0 || equipment.length > 0) && <View style={[styles.section,{backgroundColor:colors.surface}]}>
         {muscles.length > 0 && (
-          <Section title="Nhóm cơ" colors={colors} testID="exercise-detail-muscles">
+          <View testID="exercise-detail-muscles">
+            <Text style={[styles.itemMeta,{color:colors.textSecondary}]}>Nhóm cơ</Text>
             <View style={styles.itemList}>
               {muscles.map((muscle) => (
                 <View key={`${muscle.code}:${muscle.involvement}`} style={styles.detailRow}>
@@ -328,23 +330,24 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                 </View>
               ))}
             </View>
-          </Section>
+          </View>
         )}
 
         {equipment.length > 0 && (
-          <Section title="Thiết bị" colors={colors} testID="exercise-detail-equipment">
+          <View testID="exercise-detail-equipment">
+            <Text style={[styles.itemMeta,{color:colors.textSecondary}]}>Thiết bị</Text>
             <View style={styles.itemList}>
               {equipment.map((item) => (
                 <View key={`${item.code}:${item.requirement}`} style={styles.detailRow}>
                   <Text style={[styles.itemName, { color: colors.textPrimary }]}>{item.name}</Text>
-                  <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
-                    {EXERCISE_EQUIPMENT_REQUIREMENT_LABELS[item.requirement]}
-                  </Text>
+                  {!/trọng lượng cơ thể|bodyweight|không dụng cụ/i.test(item.name) &&
+                    <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>{EXERCISE_EQUIPMENT_REQUIREMENT_LABELS[item.requirement]}</Text>}
                 </View>
               ))}
             </View>
-          </Section>
+          </View>
         )}
+        </View>}
 
         {detail.tags.length > 0 && (
           <Section title="Nhãn" colors={colors} testID="exercise-detail-tags">
@@ -451,10 +454,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  section: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  section: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   sectionTitle: { ...typography.h2 },
   itemList: { gap: spacing.md },
-  detailRow: { gap: spacing.xxs },
+  detailRow: { flexDirection:'row', flexWrap:'wrap', justifyContent:'space-between', gap: spacing.xs },
   itemName: { ...typography.h3, flexShrink: 1 },
   itemMeta: { ...typography.bodySmall },
   guidanceCard: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

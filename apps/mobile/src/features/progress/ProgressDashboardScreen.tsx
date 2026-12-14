@@ -22,7 +22,9 @@ import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { UploadProgressPhotoModal } from '@/features/progress/components/UploadProgressPhotoModal';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiErrorMessage, goalStatusLabels } from '@/localization/displayLabels';
-import { formatContextFreeInstant } from '@/localization/instantDisplay';
+import moment from 'moment-timezone';
+import { parseExactInstant } from '@/localization/instantDisplay';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
 import {
   CONTINUITY_SECTION_TITLE,
   continuityExplanation,
@@ -64,6 +66,7 @@ export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
 }
 
 function ProgressDashboardContent({ photosOnly, studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
+  const { user } = useAuth();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
@@ -110,6 +113,11 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
       })
       .catch((err: any) => {
         if (!active || !isCurrentContext()) return;
+        if ([401, 403, 404].includes(err?.status)) {
+          setPhotos([]);
+          setSummary(null);
+          setIsUploadModalOpen(false);
+        }
         setErrorMessage(apiErrorMessage(err, 'Không thể tải bảng tiến độ. Vui lòng thử lại.'));
       })
       .finally(() => {
@@ -146,13 +154,19 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
     }
   };
 
+  const [photoMenu, setPhotoMenu] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const handleDeletePhoto = async (photoId: string) => {
     try {
+      if (readOnly || deleting || !confirmDelete || photoMenu !== photoId) return;
+      setDeleting(true);
       await measurementApi.deleteProgressPhoto(photoId);
+      setPhotoMenu(null);
       setPhotos(prev => prev.filter(p => p.id !== photoId));
     } catch (err: any) {
       alert(apiErrorMessage(err, 'Không thể xóa ảnh. Vui lòng thử lại.'));
-    }
+    } finally { setDeleting(false); setConfirmDelete(false); }
   };
 
   const renderTrendChip = (direction?: string) => {
@@ -200,8 +214,11 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
           <AppIcon name="back" color={themeColors.primary} />
         </Pressable>
         <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>{photosOnly ? 'Ảnh tiến độ' : 'Tiến độ'}</Text>
+        {photosOnly && canViewPhotos && (!readOnly || canUploadPhoto) && <Pressable testID="upload-photo-btn" accessibilityRole="button" accessibilityLabel="Thêm ảnh"
+          style={{width:44,height:44,alignItems:'center',justifyContent:'center'}} onPress={() => setIsUploadModalOpen(true)}>
+          <AppIcon name="plus" color={themeColors.primary}/></Pressable>}
       </View>
-      {studentName ? <Text style={[typography.body, {paddingHorizontal: 16, color: themeColors.textSecondary}]}>{studentName}</Text> : null}
+      {studentName ? <View style={{flexDirection:'row',paddingHorizontal:16,alignItems:'center',gap:10}}><ChatAvatar name={studentName} size={36} canCoach={false}/><Text numberOfLines={2} style={[typography.body, {flex:1, color: themeColors.textPrimary}]}>{studentName}</Text></View> : null}
       {!photosOnly && (
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
@@ -308,7 +325,7 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
             <View style={styles.cardHeader}>
               <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể</Text>
             </View><View>
-              {(!relationshipId || summary.measurement.availability !== 'RESTRICTED') ? <AppButton testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} label="Chi tiết số đo" icon="measurement" variant="secondary" /> : null}
+              {(!relationshipId || summary.measurement.availability !== 'RESTRICTED') ? <Pressable accessibilityRole="button" style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8}} testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} ><AppIcon name="measurement" color={themeColors.primary}/><Text style={{flex:1,color:themeColors.textPrimary}}>Chi tiết số đo</Text><Text style={{fontSize:22,color:themeColors.primary}}>›</Text></Pressable> : null}
             </View>
 
             {measurementNotice || !summary.measurement.metricDeltas ? (
@@ -345,7 +362,9 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
                         ) : (
                           <Text style={[styles.deltaValueText, { color: themeColors.textSecondary }]}>—</Text>
                         )}
-                        {renderTrendChip(delta.deltaValue === 0 ? 'STABLE' : delta.trendDirection)}
+                        {renderTrendChip(delta.deltaValue == null || delta.baselineValue == null || delta.latestValue == null
+                          ? (delta.trendDirection === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT_DATA' : undefined)
+                          : delta.deltaValue === 0 ? 'STABLE' : delta.trendDirection)}
                       </View>
                     </View>
                   );
@@ -374,6 +393,10 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
                       : '—'}
                   </Text>
                   <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Tỷ lệ hoàn thành</Text>
+                  {summary.workout.adherence?.rawCompletionRate != null && <View style={{marginTop:6,height:5,width:'85%',borderRadius:3,backgroundColor:themeColors.border}}>
+                    <View style={{height:5,borderRadius:3,backgroundColor:themeColors.primary,
+                      width:`${Math.min(100,Math.max(0,summary.workout.adherence.rawCompletionRate*100))}%`}} />
+                  </View>}
                 </View>
 
                 <View style={styles.statCol}>
@@ -387,7 +410,7 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
                   <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
                     {summary.workout.volumeAndIntensity?.knownVolumeKg !== null &&
                     summary.workout.volumeAndIntensity?.knownVolumeKg !== undefined
-                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString('vi-VN')} kg`
+                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString('vi-VN')}\u00a0kg`
                       : '—'}
                   </Text>
                   <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Tổng khối lượng</Text>
@@ -424,8 +447,8 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
             testID="photos-gallery-card"
             style={{ marginBottom: spacing.md }}>
             <View style={styles.cardHeader}>
-              <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Hình ảnh tiến độ</Text>
-              {(!readOnly || canUploadPhoto) && (
+              <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>{photosOnly ? 'Thư viện' : 'Ảnh tiến độ'}</Text>
+              {!photosOnly && (!readOnly || canUploadPhoto) && (
                 <AppButton testID="upload-photo-btn" onPress={() => setIsUploadModalOpen(true)} label="Thêm ảnh" icon="plus" variant="secondary" />
               )}
             </View>
@@ -437,13 +460,13 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
                 </Text>
               </View>
             ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosScroll}>
+              <View style={styles.photosScroll}>
                 {photos.map(p => (
                   <View
                     key={p.id}
                     testID={`photo-card-${p.id}`}
                     style={[styles.photoCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-                    <ProgressThumbnail id={p.id} />
+                    <ProgressThumbnail id={p.id} large />
                     <View>
                       <Text style={[styles.photoViewTypeText, { color: themeColors.textSecondary }]}>
                         {photoViewLabel(p.viewType)}
@@ -455,14 +478,30 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
                       ) : null}
                     </View>
                     <Text testID={`photo-taken-at-${p.id}`} style={[styles.photoDateText, { color: themeColors.textSecondary }]}>
-                      {formatContextFreeInstant(p.takenAt) ?? 'Chưa rõ thời điểm chụp'}
+                      {parseExactInstant(p.takenAt) !== null ? moment(p.takenAt).tz(user?.timezone && moment.tz.zone(user.timezone) ? user.timezone : 'Asia/Ho_Chi_Minh').format('DD/MM/YY · HH:mm') : 'Chưa rõ thời điểm chụp'}
                     </Text>
                     {!readOnly && (
-                      <AppButton testID={`btn-delete-photo-${p.id}`} onPress={() => handleDeletePhoto(p.id)} label="Xóa" icon="trash" variant="danger" />
+                      <View style={{alignSelf:'stretch'}}>
+                        <Pressable accessibilityRole="button" testID={`photo-menu-${p.id}`} accessibilityLabel="Thao tác ảnh" disabled={deleting}
+                          style={{minHeight:44,alignItems:'center',justifyContent:'center'}}
+                          onPress={() => { setConfirmDelete(false); setPhotoMenu(photoMenu === p.id ? null : p.id); }}>
+                          <Text style={{color:themeColors.primary}}>•••</Text>
+                        </Pressable>
+                        {photoMenu === p.id && <>
+                          {confirmDelete && <Text style={{color:themeColors.textPrimary}}>Xóa ảnh này?</Text>}
+                          <Pressable accessibilityRole="button" testID={`btn-delete-photo-${p.id}`} disabled={deleting}
+                            style={{minHeight:44,justifyContent:'center'}} onPress={() => confirmDelete ? void handleDeletePhoto(p.id) : setConfirmDelete(true)}>
+                            <Text style={{color:'#B42318'}}>{confirmDelete ? 'Xác nhận xóa' : 'Xóa ảnh'}</Text>
+                          </Pressable>
+                          <Pressable accessibilityRole="button" disabled={deleting} style={{minHeight:44}} onPress={() => {setPhotoMenu(null); setConfirmDelete(false);}}>
+                            <Text style={{color:themeColors.primary}}>Hủy</Text>
+                          </Pressable>
+                        </>}
+                      </View>
                     )}
                   </View>
                 ))}
-              </ScrollView>
+              </View>
             )}
           </AppCard> : null}
 
@@ -601,16 +640,16 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statsGrid: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap:'wrap', rowGap:10,
     justifyContent: 'space-between',
     marginTop: spacing.sm,
   },
   statCol: {
-    flex: 1,
+    flexGrow: 1, flexBasis: 108,
     alignItems: 'center',
   },
   statValue: {
-    ...typography.h2,
+    ...typography.h2, fontSize: 18,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statLabel: {
@@ -633,15 +672,14 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.regular, fontWeight: '400',
   },
   photosScroll: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap:'wrap', justifyContent:'space-between', rowGap:12,
     marginTop: spacing.xs,
   },
   photoCard: {
-    width: 110,
+    width: '48%',
     borderWidth: 1,
     borderRadius: radius.md,
     padding: spacing.xs,
-    marginRight: spacing.sm,
     alignItems: 'center',
   },
   photoPlaceholder: {

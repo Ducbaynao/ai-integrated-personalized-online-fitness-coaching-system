@@ -9,7 +9,7 @@ import { progressDashboardApi } from '@/services/progressDashboardApi';
 import { ProgressDashboardSummary } from '@/types/measurement';
 
 jest.mock('@/features/auth/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'viewer' }, activeCapability: 'STUDENT' }),
+  useAuth: () => ({ user: { id: 'viewer', timezone: 'Asia/Ho_Chi_Minh' }, activeCapability: 'STUDENT' }),
 }));
 
 jest.mock('expo-router', () => ({
@@ -231,6 +231,9 @@ describe('ProgressDashboardScreen', () => {
 
     await settle();
 
+    renderer.act(() => tree.root.findByProps({testID: 'photo-menu-p-1'}).props.onPress());
+    renderer.act(() => tree.root.findByProps({testID: 'btn-delete-photo-p-1'}).props.onPress());
+    expect(measurementApi.deleteProgressPhoto).not.toHaveBeenCalled();
     const deleteBtn = tree.root.findByProps({ testID: 'btn-delete-photo-p-1' });
     await renderer.act(async () => {
       deleteBtn.props.onPress();
@@ -442,7 +445,7 @@ describe('ProgressDashboardScreen', () => {
       expect(textOf(unknown)).not.toContain('FUTURE_STATE');
     });
 
-    it('P7-016: shows photo takenAt as a labelled UTC instant, never raw ISO or a guessed local time', async () => {
+    it('P7-016: converts exact photo instants to the account timezone and rejects date-only input', async () => {
       const photos = [
         { ...samplePhotos[0], id: 'p-utc', takenAt: '2026-11-01T23:30:00Z' },
         { ...samplePhotos[0], id: 'p-date-only', takenAt: '2026-11-01' },
@@ -454,8 +457,8 @@ describe('ProgressDashboardScreen', () => {
         const c = node.props.children;
         return Array.isArray(c) ? c.join('') : String(c);
       };
-      expect(takenAt('p-utc')).toMatch(/23:30.*· UTC$/);
-      expect(takenAt('p-utc')).not.toContain('06:30'); // not shifted to Asia/Ho_Chi_Minh
+      expect(takenAt('p-utc')).toBe('02/11/26 · 06:30');
+      expect(takenAt('p-utc')).not.toContain('UTC');
       expect(takenAt('p-utc')).not.toContain('T23:30:00Z');
       expect(takenAt('p-date-only')).toBe('Chưa rõ thời điểm chụp');
       expect(takenAt('p-missing')).toBe('Chưa rõ thời điểm chụp');

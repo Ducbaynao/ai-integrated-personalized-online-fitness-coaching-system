@@ -193,7 +193,9 @@ export function LibraryProposal({relationshipId, date, revisionId}: {revisionId?
 
     {chosen && rows.length > 0 && <View style={{gap:4}}>
       {rows[0].date !== start ? <Text style={{color:theme.textSecondary}}>Bắt đầu giáo án: {start}</Text> : null}
-      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {rows[0].date}</Text></View>}
+      <Text style={{color:theme.textSecondary}}>Buổi đầu tiên: {rows[0].date}</Text>
+      {moment.utc(rows[0].date,'DD/MM/YYYY',true).isAfter(moment.utc(start,'DD/MM/YYYY',true)) &&
+        <Text style={{color:theme.textSecondary}}>{moment.utc(rows[0].date,'DD/MM/YYYY').diff(moment.utc(start,'DD/MM/YYYY'),'days')} ngày đầu chưa có buổi tập.</Text>}</View>}
     {rows.map((row, i) => {
       const item = original?.items.find(entry => entry.clientItemId === row.day);
       const session = snapshot.data?.sessions.find(entry => entry.id === item?.planSessionId);
