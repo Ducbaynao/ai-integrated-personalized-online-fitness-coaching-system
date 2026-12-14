@@ -22,7 +22,7 @@ const studentUser = {
   capabilities: { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false },
 };
 
-describe('Progress Summary Navigation Entries', () => {
+describe('Legacy home compatibility · Progress Summary Navigation Entries', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });

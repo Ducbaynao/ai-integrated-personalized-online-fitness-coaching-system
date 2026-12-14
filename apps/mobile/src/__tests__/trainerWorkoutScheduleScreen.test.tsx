@@ -131,6 +131,21 @@ describe('Trainer read-only Planned Workout calendar', () => {
     renderer.act(() => tree.unmount());
   });
 
+  it('preserves the selected day on the direct proposal link from an empty change picker', async () => {
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-15T08:00Z'));
+    setup('CONTRIBUTE');
+    Object.assign(calendarResult, { isSuccess: true, data: { pages: [{ items: [], totalItems: 0 }] } });
+    const { tree } = await render(true);
+    try {
+      renderer.act(() => tree.root.findByProps({ accessibilityLabel: '29/12/2026' }).props.onPress());
+      renderer.act(() => tree.root.findByProps({ label: 'Đề xuất lịch tập' }).props.onPress());
+      expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/new?date=2026-12-29');
+    } finally {
+      clock.mockRestore();
+      renderer.act(() => tree.unmount());
+    }
+  });
+
   it('keeps an empty change picker out of the proposal list loop', async () => {
     setup('CONTRIBUTE');
     Object.assign(calendarResult, { isSuccess: true, data: { pages: [{ items: [], totalItems: 0 }] } });

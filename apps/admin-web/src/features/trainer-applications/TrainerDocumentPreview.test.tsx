@@ -1,5 +1,6 @@
+import { ApiError } from '../../services/apiClient.ts'
 import { useState } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { TrainerDocumentPreview } from './TrainerDocumentPreview.tsx'
@@ -38,4 +39,16 @@ it('discards a late download after the preview has closed', async () => {
   resolve(new Blob(['%PDF-1.4'], { type: 'application/pdf' }))
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Xem tài liệu' })).not.toBeInTheDocument())
   expect(URL.createObjectURL).not.toHaveBeenCalled()
+})
+
+it('distinguishes unavailable files from unreadable images and retries safely', async () => {
+  vi.mocked(trainerApplicationApi.downloadDocument)
+    .mockRejectedValueOnce(new ApiError(404, 'NOT_FOUND'))
+    .mockResolvedValue(new Blob(['broken'], { type: 'image/png' }))
+  render(<TrainerDocumentPreview applicationId="app-1" document={document} onClose={() => {}} />)
+  await screen.findByText(/Tệp xác minh hiện không khả dụng/)
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  fireEvent.error(await screen.findByRole('img'))
+  await screen.findByText(/Không đọc được ảnh xác minh/)
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })

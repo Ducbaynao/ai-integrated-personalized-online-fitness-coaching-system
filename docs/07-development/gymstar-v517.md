@@ -56,3 +56,9 @@ Mốc đối chiếu a36739f4. Chủ dự án đã duyệt lịch học viên th
 Trước sửa, 7 ca thất bại trên 6 bộ gồm lịch và quyền đọc nguồn thứ hai, ngày tạo, thứ tự preview, số ẩn, bản nhập trống và vị trí nút giờ. Sau sửa, Jest trọng tâm 99/99 trên 14 bộ. Có kiểm tra ca qua đêm 31/12, tải lỗi và thử lại, lịch sử InBody thu gọn, giữ lựa chọn cũ, giờ trùng và thiếu giờ. Không thay backend, hợp đồng hoặc dữ liệu mẫu.
 
 Web localhost:18153, API loopback 18155 trên gymstar_qa58_matrix, Admin loopback 18154. Sau khi dịch vụ bị gián đoạn đã chạy lại PostgreSQL, storage và scanner QA với volume hiện có, API health UP. Browser mở được màn đăng nhập. Chưa có phiên HLV nên chưa nghiệm thu các luồng sau đăng nhập ở 360×400, 360×540, 390×844, 430×932 và desktop. Chưa kiểm thiết bị thật, hai phiên, thu hồi quyền thực tế hoặc thao tác ghi. Không gửi tin, gửi đề xuất hay áp lại mẫu.
+
+## Admin, kiểm kê ảnh và rà màn cũ · 15/12/2026
+
+Xem [ma trận theo vai trò, bằng chứng QA và phương án khôi phục](gymstar-v517-admin-media.md).
+Admin còn tối đa năm mục theo quyền. Sáu tệp cũ còn ở kho cũ, chưa di chuyển.
+Giữ tính năng mobile chờ duyệt và bổ sung truyền ngày ở lối tạo đề xuất trực tiếp từ bộ chọn đổi hoặc hủy.

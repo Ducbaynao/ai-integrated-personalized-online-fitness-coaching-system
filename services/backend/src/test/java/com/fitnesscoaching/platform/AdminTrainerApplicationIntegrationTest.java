@@ -910,7 +910,17 @@ class AdminTrainerApplicationIntegrationTest {
                         .with(adminJwt(adminId)))
                 .andExpect(status().isOk());
 
-        // canCoach is now TRUE!
+        // Verify the capability issued on a fresh login, independently of the mocked JWT below.
+        String loginPassword = UUID.randomUUID().toString();
+        jdbcTemplate.update("UPDATE fitness.users SET password_hash = ? WHERE id = ?",
+                passwordEncoder.encode(loginPassword), trainerId);
+        mockMvc.perform(post("/api/v1/auth/sessions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "trainer-verified@example.com", "password", loginPassword))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.capabilities.canCoach", is(true)));
+
         mockMvc.perform(get("/api/v1/users/me")
                         .with(trainerJwt(trainerId)))
                 .andExpect(status().isOk())

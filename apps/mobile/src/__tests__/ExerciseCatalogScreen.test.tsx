@@ -8,9 +8,11 @@ import { ApiError } from '@/types/auth';
 import { layout } from '@/design-system/tokens/spacing';
 
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
+const mockCanGoBack = jest.fn(() => true);
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: mockCanGoBack, replace: mockReplace, back: mockBack, push: mockPush }),
 }));
 jest.mock('@/hooks/use-debounced-value', () => ({ useDebouncedValue: (value: string) => value }));
 jest.mock('@/features/exercise/exerciseQueries', () => ({
@@ -96,6 +98,15 @@ describe('ExerciseCatalogScreen', () => {
     (useExerciseCatalog as jest.Mock).mockReturnValue(catalogState({ data: undefined, isPending: true }));
     const root = renderScreen().root;
     expect(root.findByProps({ testID: 'exercise-catalog-loading' }).props.accessibilityRole).toBe('progressbar');
+  });
+
+  it('returns to the actual calling screen or Personalize on a cold link', () => {
+    const back = renderScreen().root.findByProps({ accessibilityLabel: 'Quay lại' });
+    renderer.act(() => back.props.onPress());
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    mockCanGoBack.mockReturnValueOnce(false);
+    renderer.act(() => back.props.onPress());
+    expect(mockReplace).toHaveBeenCalledWith('/personalize');
   });
 
   it('renders catalog content and the unavailable-media placeholder', () => {

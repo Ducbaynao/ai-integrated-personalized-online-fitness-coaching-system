@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { ApiError } from '@/types/auth';
 import { downloadAuthenticated } from '@/services/apiClient';
 import { measurementApi } from '@/services/measurementApi';
 import { localCopy, releaseLocal } from '../chat/chatMediaFiles';
@@ -9,20 +10,20 @@ import { UploadProgressPhotoModal } from './components/UploadProgressPhotoModal'
 export function ProgressThumbnail({ id, large: gallery }: { id: string; large?: boolean }) {
   const [uri, setUri] = useState('');
   const [large, enlarge] = useState(false);
-  const [failed, fail] = useState(false);
+  const [failure, fail] = useState<number | 'decode'>();
   const [attempt, retry] = useState(0);
   useFocusEffect(useCallback(() => {
     let resource = '';
     const controller = new AbortController();
     const live = () => !controller.signal.aborted;
-    fail(false);
+    fail(undefined);
     void downloadAuthenticated('/measurements/progress-photos/' + encodeURIComponent(id) + '/file', false, live, controller.signal)
       .then(bytes => {
         if (!live()) return;
         const mime = bytes[0] === 137 ? 'image/png' : bytes[0] === 255 ? 'image/jpeg' : 'image/webp';
         resource = localCopy(bytes, mime, id);
         setUri(resource);
-      }).catch(() => { if (live()) fail(true); });
+      }).catch(error => { if (live()) fail(error instanceof ApiError ? error.status : 500); });
     return () => {
       controller.abort();
       if (resource) releaseLocal(resource);
@@ -30,15 +31,29 @@ export function ProgressThumbnail({ id, large: gallery }: { id: string; large?: 
       setUri('');
     };
   }, [id, attempt]));
-  if (failed) return <Pressable accessibilityRole="button" onPress={() => retry(v => v + 1)} style={{padding:12}}><Text>Thử lại</Text></Pressable>;
+  if (failure !== undefined) {
+    const denied = failure === 403 || failure === 401;
+    const message = denied ? 'Bạn không có quyền xem ảnh này.'
+      : failure === 404 ? 'Ảnh hiện không khả dụng.'
+      : failure === 0 ? 'Không thể kết nối để tải ảnh.'
+      : failure === 'decode' ? 'Không đọc được ảnh.' : 'Chưa tải được ảnh.';
+    return <View style={{ maxWidth: gallery ? '100%' : 150, padding: 8 }}>
+      <Text accessibilityRole="alert">{message}</Text>
+      {!denied && <Pressable accessibilityRole="button" accessibilityLabel="Thử lại tải ảnh"
+        onPress={() => retry(v => v + 1)} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={{ color: '#5439b4' }}>Thử lại</Text>
+      </Pressable>}
+    </View>;
+  }
+  const onImageError = () => { enlarge(false); fail('decode'); };
   if (!uri) return <ActivityIndicator />;
   return <>
     <Pressable accessibilityRole="button" style={gallery ? {width:'100%'} : undefined} accessibilityLabel="Phóng to ảnh tiến độ"  onPress={() => enlarge(true)}>
-      <Image source={{uri}} onError={() => fail(true)} style={gallery ? {width:'100%',aspectRatio:1,borderRadius:12} : {width:76,height:76,borderRadius:12}} />
+      <Image source={{uri}} onError={onImageError} style={gallery ? {width:'100%',aspectRatio:1,borderRadius:12} : {width:76,height:76,borderRadius:12}} />
     </Pressable>
     {large && <Modal visible onRequestClose={() => enlarge(false)}>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng ảnh" onPress={() => enlarge(false)} style={{flex:1,backgroundColor:'#111'}}>
-        <Image source={{uri}} resizeMode="contain" style={{flex:1}} />
+        <Image source={{uri}} onError={onImageError} resizeMode="contain" style={{flex:1}} />
         <Text style={{color:'white',alignSelf:'center',padding:28}}>Đóng</Text>
       </Pressable>
     </Modal>}
@@ -70,7 +85,7 @@ export function ProgressPreview({ actor }: { actor: string }) {
       <Pressable accessibilityRole="button" onPress={() => show(true)} style={{padding:12,backgroundColor:'#f2efff',borderRadius:12}}>
         <Text style={{color:'#5439b4'}}>＋ Thêm ảnh</Text>
       </Pressable>
-      {error ? <Text accessibilityRole="button" onPress={() => refresh(v => v+1)}>Thử lại</Text> : !ids ? <ActivityIndicator /> : ids.length ? ids.map(id => <ProgressThumbnail key={id} id={id}/>) : <Text>Chưa có ảnh</Text>}
+      {error ? <Text accessibilityRole="button" onPress={() => refresh(v => v+1)}>Chưa tải được danh sách ảnh. Thử lại</Text> : !ids ? <ActivityIndicator /> : ids.length ? ids.map(id => <ProgressThumbnail key={id} id={id}/>) : <Text>Chưa có ảnh</Text>}
     </View>
     {open && <UploadProgressPhotoModal visible isDark={false} isSubmitting={busy} onClose={() => show(false)} onSubmit={async params => {
       uploading(true);

@@ -19,7 +19,7 @@ const baseUser = {
   capabilities: { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false },
 };
 
-describe('exercise catalog navigation access', () => {
+describe('Legacy home compatibility · exercise catalog navigation access', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useAuth as jest.Mock).mockReturnValue({ user: baseUser, logout: jest.fn() });

@@ -184,6 +184,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
     ...personalDays.map(entry => ({date: entry.date, time: entry.exercises[0]?.time || '', entry})),
     ...items.map(item => ({date: localDate(item), time: moment(item.plannedStartAt).tz(zone).format('HH:mm'), item})),
   ].filter(row => !day || row.date === day).sort((a,b) => a.date.localeCompare(b.date) || Number(!a.time) - Number(!b.time) || a.time.localeCompare(b.time));
+  const proposalDate = day ? '?date=' + day : '';
   const Container = embedded ? View : ScrollView;
   return <Container testID="trainer-workout-schedule-screen"  style={[embedded ? {gap: 12} : styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={embedded ? undefined : [styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
     {!embedded && header}
@@ -218,7 +219,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       </View>
       {day ? <AppButton label="Tất cả các ngày" variant="ghost" onPress={() => select(null)} /> : null}
     </AppCard>
-    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push((`/coaching/${relationshipId}/schedule-proposals` + (day ? '?date=' + day : '')) as never)} title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="calendar" /> : null}
+    {!pickChange ? <NavigationAction testID="open-trainer-change-proposals" onPress={() => router.push((`/coaching/${relationshipId}/schedule-proposals` + proposalDate) as never)} title="Đề xuất lịch tập" accessibilityLabel="Đề xuất lịch tập" icon="calendar" /> : null}
     {refreshing && !failed ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ." /> : null}
     {failed ? <AppCard state="error" testID="trainer-calendar-error" title="Không thể tải lịch tập" message="Không thể kết nối hoặc máy chủ đang gặp sự cố. Hãy thử lại." onRetry={() => { void query.refetch(); if (!pickChange) void personal.refetch(); }} /> : null}
     {!failed && !refreshing && !day && !personalDays.length && items.length === 0 && !query.hasNextPage ? <AppCard state="empty" testID="trainer-calendar-empty" title={pickChange ? "Tháng này chưa có buổi để đổi hoặc hủy" : "Chưa có buổi tập trong khoảng này"} /> : null}
@@ -226,7 +227,7 @@ export function TrainerWorkoutScheduleScreen({ relationshipId, pickChange = fals
       !items.some(item => item.status === 'SCHEDULED' && Date.parse(item.plannedStartAt) > now) ? <>
       {items.length ? <AppCard state="empty" title="Không còn buổi sắp tới để thay đổi trong tháng này" /> : null}
       <AppButton variant="secondary" label="Xem tháng sau" onPress={() => setOffset(value => value + 1)} />
-      <AppButton label="Đề xuất lịch tập" onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new') as never)} />
+      <AppButton label="Đề xuất lịch tập" onPress={() => router.push(('/coaching/' + relationshipId + '/schedule-proposals/new' + proposalDate) as never)} />
     </> : null}
     {!failed && !refreshing ? <>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{pickChange ? items.length + ' buổi có thể thay đổi' + (query.hasNextPage ? ' đã tải' : '') :

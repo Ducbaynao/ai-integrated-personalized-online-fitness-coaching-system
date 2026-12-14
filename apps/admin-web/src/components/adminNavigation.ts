@@ -29,71 +29,7 @@ export const navigation: {
         icon: 'exercise',
         permission: 'CATALOG_MANAGE',
       },
-      {
-        to: '/nutrition/catalog',
-        label: 'Danh mục thực phẩm',
-        icon: 'food',
-        permission: 'CATALOG_MANAGE',
-      },
       { to: '/knowledge', label: 'Cơ sở tri thức', icon: 'book' },
-    ],
-  },
-  {
-    label: 'Hỗ trợ & Kiểm duyệt',
-    items: [
-      {
-        to: '/support-cases',
-        label: 'Hỗ trợ',
-        icon: 'support',
-        permission: 'SUPPORT_MANAGE',
-      },
-      {
-        to: '/moderation-cases',
-        label: 'Kiểm duyệt',
-        icon: 'shield',
-        permission: 'MODERATION_MANAGE',
-      },
-      {
-        to: '/data-corrections',
-        label: 'Hiệu chỉnh dữ liệu',
-        icon: 'correction',
-        permission: 'DATA_CORRECTION_EXECUTE',
-      },
-    ],
-  },
-  {
-    label: 'Vận hành',
-    items: [
-      { to: '/ai/operations', label: 'Vận hành AI', icon: 'ai' },
-      {
-        to: '/operations',
-        label: 'Hạ tầng & tác vụ',
-        icon: 'jobs',
-        permission: 'SYSTEM_CONFIG_MANAGE',
-      },
-    ],
-  },
-  {
-    label: 'Bảo mật & Cấu hình',
-    items: [
-      {
-        to: '/privileged-access',
-        label: 'Truy cập đặc quyền',
-        icon: 'shield',
-        permission: 'PRIVILEGED_ACCESS_MANAGE',
-      },
-      {
-        to: '/audit-logs',
-        label: 'Nhật ký kiểm toán',
-        icon: 'audit',
-        permission: 'AUDIT_VIEW',
-      },
-      {
-        to: '/configuration',
-        label: 'Cấu hình AI',
-        icon: 'settings',
-        permission: 'SYSTEM_CONFIG_MANAGE',
-      },
     ],
   },
 ]
