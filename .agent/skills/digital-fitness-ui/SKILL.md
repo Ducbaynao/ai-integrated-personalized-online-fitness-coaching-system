@@ -108,3 +108,7 @@ Dùng GymStarLogo từ assets/brand/gymstar-mark.png cho xác thực và trang c
 ## GymStar v5.14
 
 Một lỗi chỉ hiện tại một vị trí. Điều kiện trong View phải là boolean để tránh chuỗi rỗng trên Web. Đặt lỗi chọn ảnh cạnh footer cố định, kiểm tra ở 360×400. Một mốc đo chỉ hiện giá trị hiện tại, hai mốc so sánh được có delta 0 vẫn phải hiển thị 0.
+
+## GymStar v5.15
+
+Ưu tiên thẻ có tìm kiếm trong kho giáo án. Đặt hành động chính ở chi tiết, giữ footer ngoài vùng cuộn. Dùng tiêu đề chức năng riêng với tên dữ liệu. Đưa lỗi đầu tiên vào vùng nhìn thấy. Đối chiếu checklist trên màn thấp, bàn phím mở và tên dài. Tách bằng chứng hiển thị khỏi kết quả ghi dữ liệu.

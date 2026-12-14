@@ -117,3 +117,11 @@ HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề x
 ## GymStar v5.14
 
 Một lỗi chỉ hiện tại một vị trí. Điều kiện trong View phải là boolean để tránh chuỗi rỗng trên Web. Đặt lỗi chọn ảnh cạnh footer cố định, kiểm tra ở 360×400. Một mốc đo chỉ hiện giá trị hiện tại, hai mốc so sánh được có delta 0 vẫn phải hiển thị 0.
+
+## GymStar v5.15
+
+- [ ] Tìm không dấu, xóa từ khóa, trở về đúng vị trí. Không lặp tiêu đề và nút lớn trên thẻ.
+- [ ] Footer cố định, lỗi đầu tiên nhìn thấy, bàn phím không che thao tác ở 360×400. Tên bài dài đọc được.
+- [ ] Số điều kiện khớp giữa các nơi. Khi không có kết quả vẫn sửa và đặt lại được.
+- [ ] Ghi rõ ngày bắt đầu và buổi đầu nếu khác nhau. Ngôn ngữ tiếng Việt tự nhiên, giữ nguyên nội dung người dùng, tránh mã nội bộ.
+- [ ] Kiểm riêng ảnh giao diện và luồng ghi, quyền từng vai trò. Không đưa lại tính năng đã loại bỏ.

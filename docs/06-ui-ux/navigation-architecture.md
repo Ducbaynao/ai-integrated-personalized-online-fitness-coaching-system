@@ -201,3 +201,7 @@ HLV mở lịch từ hồ sơ học viên. Đã bỏ đường dẫn danh sách 
 ## GymStar v5.14
 
 Cá nhân → Ảnh tiến độ → Xem tất cả dùng /progress?section=photos. Giữ quyền đọc ảnh và stack hiện tại. /progress vẫn mở toàn bộ dashboard.
+
+## GymStar v5.15
+
+Cá nhân hóa → Kho giáo án → thẻ → Chi tiết → Áp dụng → xác nhận. Dấu cộng mở bản nháp mới. Chỉnh sửa mở bản nháp từ chi tiết. Quay lại khi có thay đổi cần xác nhận. Chỉ chủ sở hữu được sửa. Bản chia sẻ giữ nguyên nội dung tại thời điểm gửi.

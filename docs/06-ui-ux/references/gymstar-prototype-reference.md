@@ -147,3 +147,7 @@ Nguồn duy nhất là apps/mobile/assets/brand/gymstar-mark.png. GymStarLogo c�
 - Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
 - Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
 - Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+## GymStar v5.15
+
+Kho giáo án dùng dấu cộng trên thanh tiêu đề và thẻ mở chi tiết. Hiển thị đầy đủ tên ở chi tiết. Nội dung cuộn độc lập với nút Lưu hoặc Áp dụng. Dùng lịch chung, phân biệt ngày bắt đầu với ngày tập đầu. Tên bài đã chọn được xuống dòng. Hiện số bộ lọc nhất quán và đường đặt lại khi rỗng. Dùng tiếng Việt cho nhãn, giữ nguyên dữ liệu người dùng.
