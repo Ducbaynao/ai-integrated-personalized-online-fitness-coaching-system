@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.common.exception.AccountUnavailableException
 import com.fitnesscoaching.platform.common.exception.StudentCapabilityUnavailableException;
 import com.fitnesscoaching.platform.common.exception.TrainerCapabilityUnavailableException;
 import com.fitnesscoaching.platform.modules.audit.AuditRecord;
+import com.fitnesscoaching.platform.modules.chat.FriendshipQuery;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.notification.LifecycleNotificationWriter;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
@@ -35,6 +36,7 @@ import java.util.function.Supplier;
 @Service
 public class CoachingLifecycleService implements CoachingLifecycleUseCase {
     private final CoachingStore store;
+    private final FriendshipQuery friends;
     private final UserAccountStatusQuery accounts;
     private final UserRoleQuery roles;
     private final StudentCapabilityQuery students;
@@ -49,7 +51,8 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
                                     StudentCapabilityQuery students, TrainerCoachingEligibilityQuery trainers,
                                     TrainerAvailabilityQuery availability, AuditService audit,
                                     ObjectMapper mapper, Clock clock,
-                                    LifecycleNotificationWriter notifications) {
+                                    LifecycleNotificationWriter notifications, FriendshipQuery friends) {
+        this.friends = friends;
         this.store = store; this.accounts = accounts; this.roles = roles; this.students = students;
         this.trainers = trainers; this.availability = availability; this.audit = audit;
         this.mapper = mapper; this.clock = clock;
@@ -93,6 +96,39 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
 
     @Override @Transactional
     public Outcome initiate(UUID actor, UUID studentId, UUID trainerId, UUID key) {
+        return initiate(actor, studentId, trainerId, key, false);
+    }
+
+    private void requireFriend(UUID actor, UUID peer, boolean lock) {
+        if (!friends.accepted(actor, peer, lock)) {
+            throw failure(HttpStatus.NOT_FOUND, "COACHING_COUNTERPARTY_NOT_FOUND");
+        }
+    }
+
+    @Override @Transactional(readOnly = true)
+    public FriendOptions friendOptions(UUID actor, UUID peer, boolean asTrainer) {
+        requireFriend(actor, peer, false);
+        if (asTrainer) verifyTrainer(actor);
+        else verifyStudent(actor);
+        boolean student = roles.hasActiveRole(peer, "STUDENT") && students.hasProfile(peer);
+        boolean trainer = roles.hasActiveRole(peer, "TRAINER") && trainers.canCoach(peer);
+        UUID studentId = asTrainer ? peer : actor;
+        UUID trainerId = asTrainer ? actor : peer;
+        Relationship pair = store.currentPairRelationship(studentId, trainerId).orElse(null);
+        if (pair != null) {
+            return new FriendOptions(peer, student, trainer, pair.status(), pair.id(), pair.directionFor(actor));
+        }
+        String state = "READY";
+        if (!(asTrainer ? student : trainer) || !availability.isAcceptingStudents(trainerId)) {
+            state = "UNAVAILABLE";
+        } else if (store.currentRelationship(studentId).isPresent()) {
+            state = "ASSIGNED";
+        }
+        return new FriendOptions(peer, student, trainer, state, null, null);
+    }
+
+    @Override @Transactional
+    public Outcome initiate(UUID actor, UUID studentId, UUID trainerId, UUID key, boolean fromFriend) {
         requireKey(key);
         if (studentId == null || trainerId == null || studentId.equals(trainerId)) {
             throw failure(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
@@ -105,9 +141,14 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
         } else {
             verifyTrainerCapability(actor);
         }
+        if (fromFriend) requireFriend(actor, actor.equals(studentId) ? trainerId : studentId, true);
         store.lockStudent(studentId);
         String command = actor.equals(studentId) ? "REQUEST" : "INVITE";
-        return projectCommand(actor, replay(actor, key, command, studentId + ":" + trainerId, () -> {
+        return projectCommand(actor, replay(actor, key, command, studentId + ":" + trainerId + (fromFriend ? ":FRIEND" : ""), () -> {
+            if (fromFriend && store.currentRelationship(studentId).isPresent()) {
+                throw failure(HttpStatus.CONFLICT, "COACHING_STUDENT_ALREADY_ASSIGNED");
+            }
+            if (fromFriend) availability.lockForCoachingDecision(trainerId);
             if (actor.equals(studentId)) { verifyTargetTrainer(trainerId); }
             else { verifyTrainer(actor); verifyTargetStudent(studentId); }
             if (!availability.isAcceptingStudents(trainerId)) {

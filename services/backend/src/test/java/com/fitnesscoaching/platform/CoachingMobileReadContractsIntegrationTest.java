@@ -311,6 +311,54 @@ class CoachingMobileReadContractsIntegrationTest {
                 0, null, UUID.randomUUID());
     }
 
+    @Test
+    void friendOptionsArePairScopedAndWritesRecheckAvailabilityAndAssignment() throws Exception {
+        UUID student = person("STUDENT", "Student", "friend-s@example.invalid");
+        UUID trainer = person("TRAINER", "Trainer", "friend-t@example.invalid");
+        UUID another = person("TRAINER", "Other", "friend-other@example.invalid");
+        UUID peer = person("STUDENT", "Peer", "friend-peer@example.invalid");
+        String endpoint = "/api/v1/coaching/friends/{id}?role=STUDENT";
+        for (UUID id : java.util.List.of(trainer, another, peer)) {
+            jdbc.update("""
+                    INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+                    VALUES (?,least(?,?),greatest(?,?),?,'PENDING')
+                    """, UUID.randomUUID(), student, id, student, id, student);
+            mvc.perform(get(endpoint, id).with(jwtFor(student))).andExpect(status().isNotFound());
+        }
+        jdbc.update("UPDATE fitness.social_connections SET status='ACCEPTED' WHERE requested_by=?", student);
+        mvc.perform(get(endpoint, peer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("UNAVAILABLE"));
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(trainer.toString()))
+                .andExpect(jsonPath("$.trainer").value(true))
+                .andExpect(jsonPath("$.state").value("READY"))
+                .andExpect(jsonPath("$.email").doesNotExist());
+        jdbc.update("UPDATE fitness.trainer_profiles SET is_accepting_students=false WHERE user_id=?", trainer);
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("UNAVAILABLE"));
+        postFriendCommand(student, trainer, "requests").andExpect(status().isForbidden());
+        jdbc.update("UPDATE fitness.trainer_profiles SET is_accepting_students=true WHERE user_id=?", trainer);
+        postFriendCommand(trainer, student, "invitations").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.relationship.direction").value("OUTGOING"));
+        var pending = lifecycle.friendOptions(student, trainer, false);
+        lifecycle.relationshipAction(student, pending.relationshipId(), "ACCEPT", 0, null, UUID.randomUUID());
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("ACTIVE"))
+                .andExpect(jsonPath("$.relationshipId").value(pending.relationshipId().toString()));
+        mvc.perform(get(endpoint, another).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("ASSIGNED")).andExpect(jsonPath("$.relationshipId").doesNotExist());
+        postFriendCommand(student, another, "requests").andExpect(status().isConflict());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions postFriendCommand(UUID actor, UUID peer, String path)
+            throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                "/api/v1/coaching/relationships/" + path).with(jwtFor(actor)).contentType("application/json")
+                .content("""
+                        {"counterpartyId":"%s","commandKey":"%s","fromFriend":true}
+                        """.formatted(peer, UUID.randomUUID())));
+    }
+
     private UUID person(String role, String displayName, String email) {
         UUID id = UUID.randomUUID();
         jdbc.update("""

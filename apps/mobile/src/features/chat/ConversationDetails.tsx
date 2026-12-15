@@ -1,3 +1,4 @@
+import { FriendCoachingSheet } from './FriendCoachingSheet';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { ChatAvatar } from './ConversationUi';
 import React, { useState } from 'react';
@@ -24,15 +25,18 @@ function DetailRow({ label, icon, onPress }: { label: string; icon: React.Compon
     <AppIcon name="chevron" color={colors.neutral[500]} size={18} />
   </Pressable>;
 }
-export function ConversationDetails({ canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
+export function ConversationDetails({ friend, canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
   canCoach?: boolean; target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
-  group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
+  friend?: { id: string; displayName: string }; group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
   const [category, setCategory] = useState<Kind | null>(null);
+  const [showFriend, setShowFriend] = useState(false);
+  if (friend && !group && showFriend) return <FriendCoachingSheet person={friend} back={() => setShowFriend(false)} dismiss={onClose} />;
   if (category) return <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} />;
   return <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={onClose}>
     <View style={s.identity}><ChatAvatar name={title} size={64} canCoach={canCoach} />
       <Text style={s.name}>{title}</Text><Text style={s.meta}>{relationship}</Text></View>
+    {friend && !group ? <DetailRow label="Thông tin bạn bè" icon="profile" onPress={() => setShowFriend(true)} /> : null}
     {profile ? <DetailRow label="Xem hồ sơ" icon="profile" onPress={profile} /> : null}
     {group ? <><Text style={s.name}>{members.length} thành viên</Text>{members.map(m => <Text key={m.id} style={s.meta}>{m.displayName}{m.id === actor ? ' · Bạn' : ''}</Text>)}</> : null}
     <Text style={s.name}>Nội dung đã chia sẻ</Text>

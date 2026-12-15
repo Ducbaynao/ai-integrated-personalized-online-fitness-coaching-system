@@ -50,7 +50,15 @@ public class CoachingController {
         this.chatIdentities = chatIdentities;
     }
 
-    public record InitiateRequest(@NotNull UUID counterpartyId, @NotNull UUID commandKey) {}
+    public record InitiateRequest(@NotNull UUID counterpartyId, @NotNull UUID commandKey, Boolean fromFriend) {}
+
+    public enum FriendRole { STUDENT, TRAINER }
+
+    @GetMapping("/friends/{peerId}")
+    public CoachingLifecycleUseCase.FriendOptions friendOptions(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID peerId, @RequestParam FriendRole role) {
+        return lifecycle.friendOptions(actor(jwt), peerId, role == FriendRole.TRAINER);
+    }
     public record SelfDirectedRequest(@NotNull UUID commandKey) {}
     public record ActionRequest(@NotNull @Min(0) Long expectedVersion, @NotNull UUID commandKey,
                                 @Size(max = 500) String reason) {}
@@ -252,7 +260,7 @@ public class CoachingController {
     public ResponseEntity<OutcomeDto> request(@AuthenticationPrincipal Jwt jwt,
                                                @Valid @RequestBody InitiateRequest body) {
         UUID actor = actor(jwt);
-        Outcome result = lifecycle.initiate(actor, actor, body.counterpartyId(), body.commandKey());
+        Outcome result = lifecycle.initiate(actor, actor, body.counterpartyId(), body.commandKey(), Boolean.TRUE.equals(body.fromFriend()));
         return ResponseEntity.created(URI.create("/api/v1/coaching/relationships/" + result.relationship().id()))
                 .body(outcomeDto(result, actor));
     }
@@ -261,7 +269,7 @@ public class CoachingController {
     public ResponseEntity<OutcomeDto> invite(@AuthenticationPrincipal Jwt jwt,
                                               @Valid @RequestBody InitiateRequest body) {
         UUID actor = actor(jwt);
-        Outcome result = lifecycle.initiate(actor, body.counterpartyId(), actor, body.commandKey());
+        Outcome result = lifecycle.initiate(actor, body.counterpartyId(), actor, body.commandKey(), Boolean.TRUE.equals(body.fromFriend()));
         return ResponseEntity.created(URI.create("/api/v1/coaching/relationships/" + result.relationship().id()))
                 .body(outcomeDto(result, actor));
     }

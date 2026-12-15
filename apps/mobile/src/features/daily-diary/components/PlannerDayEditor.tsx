@@ -39,6 +39,7 @@ import {
   validatePlannerExercise,
   validatePlannerMeal,
   validateTemplateDayDetails,
+  formatPlannedKcal,
 } from '../plannerDraft';
 import { hasPlannerContent } from '../monthlyPlanner';
 import { GymStarSheet } from './GymStarSheet';
@@ -588,7 +589,7 @@ function TemplateDayEditor({
                                       showTitle={false} findings={draft.nutritionDay?.findings} />
                                   ) : <Text style={styles.cardMeta}>
                                     {entry.meal.food.trim() || 'Món ăn: Chưa nhập'}
-                                    {entry.meal.kcal ? ` · ${entry.meal.kcal} kcal dự kiến` : ''}
+                                    {entry.meal.kcal ? ` · ${formatPlannedKcal(entry.meal.kcal)} kcal dự kiến` : ''}
                                   </Text>}
                                   {cardError ? (
                                     <Text testID={`item-error-${entry.itemId}`} accessibilityRole="alert" style={styles.errorText}>

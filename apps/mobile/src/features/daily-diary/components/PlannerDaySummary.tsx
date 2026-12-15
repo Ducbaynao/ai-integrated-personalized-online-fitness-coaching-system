@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { formatTemplateExerciseMeta, readOnlyTimeline, richPlannerMeal, type TemplateTimelineEntry, type PlannerDayDraft } from '../plannerDraft';
+import { formatTemplateExerciseMeta, readOnlyTimeline, richPlannerMeal, type TemplateTimelineEntry, type PlannerDayDraft, formatPlannedKcal } from '../plannerDraft';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -56,7 +56,7 @@ export function PlannerEvent({ day, item, last }: { day: PlannerDayDraft; item: 
     {rich ? <MealPlanMealContent meal={rich} findings={day.nutritionDay?.findings} /> : <>
       <Text style={styles.title}>{item.meal.name}</Text>
       <Text style={styles.note}>{item.meal.food || 'Chưa có món ăn'}</Text>
-      {item.meal.kcal ? <Text style={styles.note}>{item.meal.kcal} kcal dự kiến</Text> : null}
+      {item.meal.kcal ? <Text style={styles.note}>{formatPlannedKcal(item.meal.kcal)} kcal dự kiến</Text> : null}
     </>}
   </TimelineRow>;
 }

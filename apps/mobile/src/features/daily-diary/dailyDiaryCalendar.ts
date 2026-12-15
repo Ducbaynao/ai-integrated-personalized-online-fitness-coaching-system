@@ -143,9 +143,10 @@ export function buildWeightSevenDaySummary(
   const validWeightObs = observations
     .filter((m) => Number.isFinite(m.numericValue) && factors[m.unitCode?.toUpperCase() ?? ''] !== undefined)
     .map((m) => ({ ...m, numericValue: m.numericValue! * factors[m.unitCode!.toUpperCase()], unitSymbol: 'kg' }))
-    .filter((m) => m.metricCode === 'WEIGHT' && m.validationStatus === 'VALID' && typeof m.numericValue === 'number')
+    .filter((m) => m.metricCode === 'WEIGHT' && m.validationStatus === 'VALID' && !m.supersededById && typeof m.numericValue === 'number')
     .slice()
-    .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt));
+    .sort((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt)
+      || Date.parse(a.createdAt) - Date.parse(b.createdAt));
 
   const byDay = new Map<string, Measurement>();
   for (const obs of validWeightObs) {

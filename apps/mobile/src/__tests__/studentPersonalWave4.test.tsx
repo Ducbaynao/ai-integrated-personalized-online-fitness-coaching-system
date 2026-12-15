@@ -30,7 +30,7 @@ function mount() { act(() => { tree = renderer.create(<StudentPersonalScreen />)
 describe('personal modal and retained hub', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (useAuth as jest.Mock).mockReturnValue({ user: { id: 'student-a', displayName: 'Ngọc Anh', capabilities: { hasStudentProfile: true } }, refreshUser, logout });
+    (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'STUDENT', user: { id: 'student-a', displayName: 'Ngọc Anh', capabilities: { hasStudentProfile: true } }, refreshUser, logout });
     (useQuery as jest.Mock).mockImplementation(({ queryKey }) => queryKey[0] === 'personal-profile' ? { data: profile, refetch } : { data: { title: 'Mục tiêu thật', status: 'PAUSED' }, refetch });
   });
   afterEach(() => act(() => tree?.unmount()));
@@ -73,6 +73,8 @@ describe('personal modal and retained hub', () => {
   });
   it('removes legacy functional hub from StudentPersonalScreen while keeping Goal lifecycle and contextual profile details reachable', () => {
     const root = mount();
+    act(() => root.findByProps({ testID: 'personal-coaching' }).props.onPress());
+    expect(mockPush).toHaveBeenLastCalledWith('/coaching');
     act(() => root.findByProps({ testID: 'personal-goals' }).props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/goals');
     expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
@@ -181,6 +183,13 @@ describe('personal modal and retained hub', () => {
       expect.any(Function),
     );
     uploadSpy.mockRestore();
+  });
+
+  it('does not send a trainer with a personal profile to the student hub', () => {
+    (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'STUDENT', sessionCapability: 'TRAINER',
+      user: { id: 'trainer', capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } },
+      refreshUser, logout });
+    expect(mount().findAllByProps({ testID: 'personal-coaching' })).toHaveLength(0);
   });
 
   it('offers activation without fetching a missing personal profile or exposing goals', () => {

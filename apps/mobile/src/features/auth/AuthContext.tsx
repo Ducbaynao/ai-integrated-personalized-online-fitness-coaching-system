@@ -29,6 +29,8 @@ export interface AuthContextType {
   status: AuthStatus;
   user: CurrentUserResponse | null;
   activeCapability: ActiveCapability | null;
+  /** Original role for social/coaching navigation inside a personal data scope. */
+  sessionCapability?: ActiveCapability;
   isLoading: boolean;
   restoreError: string | null;
   sessionNotice: string | null;
@@ -414,7 +416,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function PersonalScope({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   if (auth.activeCapability !== 'TRAINER' || !auth.user?.capabilities?.hasStudentProfile) return <>{children}</>;
-  return <AuthContext.Provider value={{ ...auth, activeCapability: 'STUDENT' }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, sessionCapability: auth.activeCapability, activeCapability: 'STUDENT' }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {

@@ -16,7 +16,7 @@ import { ApiError } from '@/types/auth';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush, replace: mockReplace }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => {
   const actual = jest.requireActual('@/features/coaching/coachingQueries');

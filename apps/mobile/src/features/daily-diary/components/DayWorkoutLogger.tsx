@@ -17,7 +17,7 @@ import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { ExercisePicker } from '@/features/exercise/ExercisePicker';
 import { exerciseApi } from '@/services/exerciseApi';
 import { createCommandKey } from '@/services/coachingApi';
-import { formatScheduleTime, plannedWorkoutStatusLabels } from '@/features/workout-schedule/scheduleDisplay';
+import { formatRecordedScheduleTime, plannedWorkoutStatusLabels } from '@/features/workout-schedule/scheduleDisplay';
 import {
   workoutExecutionErrorMessage,
   workoutExecutionStatusLabels,
@@ -157,7 +157,6 @@ export function DayWorkoutLogger({
   todayKey,
   studentId,
   timezone,
-  userTimezone,
   plannedOccurrences,
   actualExecutions,
   onOpenOccurrence,
@@ -850,7 +849,7 @@ export function DayWorkoutLogger({
                 </Text>
                 <Text style={styles.mutedText}>
                   {plannedWorkoutStatusLabels[occ.status]} ·{' '}
-                  {formatScheduleTime(occ.plannedStartAt, occ.timezone, userTimezone)}
+                  {formatRecordedScheduleTime(occ.plannedStartAt, occ.timezone) ?? 'Chưa rõ giờ dự kiến'}
                 </Text>
 
                 {isFutureDay ? (

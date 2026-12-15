@@ -15,7 +15,17 @@ import java.util.function.Supplier;
 
 /** Social membership grants chat only; it never grants coaching or health-data access. */
 @Service
-public class SocialChatService {
+public class SocialChatService implements FriendshipQuery {
+ @Override
+ public boolean accepted(UUID actor, UUID peer, boolean lock) {
+   if (actor == null || peer == null || actor.equals(peer)) return false;
+   var users = pair(actor, peer);
+   if (lock) lockUsers(users);
+   if (!active(actor) || !active(peer)) return false;
+   return !db.queryForList("SELECT id FROM fitness.social_connections WHERE user_low=? AND user_high=? AND status='ACCEPTED'"
+           + (lock ? " FOR UPDATE" : ""), UUID.class, users.getFirst(), users.getLast()).isEmpty();
+ }
+
  public record Connection(UUID id,SocialIdentityQuery.Person person,String status,boolean incoming,boolean blockedByMe,long version) {}
  public record Contact(UUID userId,String commandKey) {}
  public record Decision(String action,long expectedVersion,String commandKey) {}

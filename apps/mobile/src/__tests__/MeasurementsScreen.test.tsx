@@ -1,6 +1,6 @@
 import { expectTimeDisplay, TIME_BOUNDARY, VIETNAM_MOMENT } from '@/test-utils/timeDisplayRegression';
 import React from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import renderer from 'react-test-renderer';
 import { MeasurementsScreen } from '@/features/measurements/MeasurementsScreen';
 import { measurementApi } from '@/services/measurementApi';
@@ -105,6 +105,31 @@ describe('MeasurementsScreen', () => {
     const item2 = tree.root.findByProps({ testID: 'measurement-item-m-2' });
     expect(item1).toBeDefined();
     expect(item2).toBeDefined();
+  });
+
+  it('separates time and expandable Vietnamese notes without reserving a blank note', async () => {
+    const notes = 'DEMO · Cân sau khi thức dậy, trước bữa sáng. Tôi sẽ đo lại vào cùng thời điểm tuần sau.';
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({
+      content: [sampleMeasurements[0], { ...sampleMeasurements[1], notes }], totalElements: 2,
+    });
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<MeasurementsScreen studentId="student-1" />); });
+    await settle();
+    const meta = (id: string) => tree.root.findByProps({testID: 'measurement-item-' + id})
+      .findByProps({children: '14:00'}).parent!;
+    expect(meta('m-1').findAllByProps({accessibilityRole: 'button'})).toHaveLength(0);
+    const row = meta('m-2');
+    expect(StyleSheet.flatten(row.props.style).columnGap).toBe(8);
+    const note = () => row.findByProps({children: notes});
+    const toggle = () => renderer.act(() => row.findByProps({accessibilityRole: 'button'}).props.onPress());
+    expect(note().props.numberOfLines).toBe(1);
+    toggle();
+    expect(note().props.numberOfLines).toBeUndefined();
+    expect(tree.root.findByProps({testID: 'measurement-item-m-2'}).findByProps({children: '95 kg'})).toBeDefined();
+    toggle();
+    expect(note().props.numberOfLines).toBe(1);
+    renderer.act(() => tree.unmount());
   });
 
   it('P7-016: labels units by metric — bare BMI, "điểm" for other SCORE, neutral COUNT', async () => {
@@ -275,6 +300,146 @@ describe('MeasurementsScreen', () => {
     expect(tree.root.findAllByProps({ testID: 'measurement-item-m-1' })).toHaveLength(0);
     renderer.act(() => tree.unmount());
   });
+  const corrected: Measurement = { ...sampleMeasurements[0], id: 'old', validationStatus: 'SUPERSEDED', supersededById: 'm-1' };
+  const deleted: Measurement = { ...corrected, id: 'removed', validationStatus: 'REJECTED', supersededById: null };
+  const toggleHistory = (tree: renderer.ReactTestRenderer) => renderer.act(async () => {
+    tree.root.findByProps({ accessibilityLabel: 'Hiện số đo đã sửa' }).props.onPress();
+  });
+  const ids = (tree: renderer.ReactTestRenderer) => tree.root.findByType(FlatList).props.data.map((row: Measurement) => row.id);
+
+  it('shows both independent readings and warnings, but only reveals corrected rows on request', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({
+      content: [deleted, corrected, { ...corrected, validationStatus: 'VALID', id: 'linked' },
+        sampleMeasurements[0], { ...sampleMeasurements[0], id: 'same' }, sampleMeasurements[1]],
+    });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen initialMetricCode="WEIGHT" metricLocked />); });
+    expect(ids(tree)).toEqual(['m-1', 'same', 'm-2']);
+    const checked = () => tree.root.findByProps({ accessibilityLabel: 'Hiện số đo đã sửa' }).props['aria-checked'];
+    expect(checked()).toBe(false);
+    expect(tree.root.findByProps({ children: 'Cần kiểm tra (Nghi ngờ)' })).toBeDefined();
+    await toggleHistory(tree);
+    expect(checked()).toBe(true);
+    expect(ids(tree)).toEqual(['old', 'linked', 'm-1', 'same', 'm-2']);
+    expect(tree.root.findAllByProps({ testID: 'btn-correct-old' })).toHaveLength(0);
+    await toggleHistory(tree);
+    expect(checked()).toBe(false);
+    expect(ids(tree)).toEqual(['m-1', 'same', 'm-2']);
+    renderer.act(() => tree.unmount());
+  });
+
+  it('skips hidden pages before and between visible readings and groups only visible dates', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    const pages = [[corrected], [deleted], [sampleMeasurements[0]], [corrected], [deleted], [sampleMeasurements[1]]];
+    (measurementApi.getMeasurements as jest.Mock).mockImplementation(async ({ page }) => ({
+      content: pages[page], hasMore: page < pages.length - 1,
+    }));
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen readOnly />); });
+    expect(ids(tree)).toEqual(['m-1']);
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(ids(tree)).toEqual(['m-1', 'm-2']);
+    expect(tree.root.findAllByProps({ label: 'Xem số đo cũ hơn' })).toHaveLength(0);
+    expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(6);
+    renderer.act(() => tree.unmount());
+  });
+
+  it('keeps an empty journal reversible without exposing deleted records or enabling correction', async () => {
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [deleted, corrected] });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen />); });
+    expect(tree.root.findByProps({ testID: 'measurements-empty' })).toBeDefined();
+    await toggleHistory(tree);
+    expect(ids(tree)).toEqual(['old']);
+    expect(tree.root.findAllByProps({ testID: 'btn-correct-old' })).toHaveLength(0);
+    await toggleHistory(tree);
+    expect(tree.root.findByProps({ testID: 'measurements-empty' })).toBeDefined();
+    renderer.act(() => tree.unmount());
+  });
+
+  it('stops an old hidden-page traversal on a new relationship', async () => {
+    let finish!: (page: object) => void;
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock)
+      .mockResolvedValueOnce({ content: [deleted], hasMore: true })
+      .mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce({ content: [sampleMeasurements[1]] });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen studentId="student-1" relationshipId="first" />); });
+    await renderer.act(async () => tree.update(<MeasurementsScreen studentId="student-1" relationshipId="second" />));
+    await renderer.act(async () => finish({ content: [corrected], hasMore: true }));
+    expect(ids(tree)).toEqual(['m-2']);
+    expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(3);
+    renderer.act(() => tree.unmount());
+  });
+
+  it('drops late corrected rows when the switch is turned off before the response', async () => {
+    let finish!: (page: object) => void;
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock)
+      .mockResolvedValueOnce({ content: sampleMeasurements })
+      .mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce({ content: [sampleMeasurements[0]] });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen />); });
+    await toggleHistory(tree);
+    await toggleHistory(tree);
+    await renderer.act(async () => finish({ content: [corrected], hasMore: true }));
+    expect(ids(tree)).toEqual(['m-1']);
+    expect(tree.root.findAllByProps({ label: 'Xem số đo cũ hơn' })).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+  });
+
+  it('keeps the December weight groups across a page boundary and never groups hidden-only dates', async () => {
+    const row = (day: string, kg: number, id = day) => ({
+      ...sampleMeasurements[0], id, measuredAt: `2026-12-${day}T00:00:00Z`, numericValue: kg,
+    });
+    const old = Array.from({ length: 39 }, (_, i) => ({
+      ...corrected, id: 'old-' + i, measuredAt: '2026-12-12T09:00:00Z', numericValue: 206.6,
+    }));
+    const pages = [[{ ...deleted, measuredAt: '2026-12-13T09:00:00Z' }, ...old, row('12', 76.6)],
+      ['09','08','07','06'].map(day => row(day, 76.5))];
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockImplementation(async ({ page }) => ({
+      content: pages[page], hasMore: page === 0,
+    }));
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen initialMetricCode="WEIGHT" metricLocked />); });
+    expect(ids(tree)).toEqual(['12']);
+    expect(tree.root.findByProps({ children: '76,6 kg' })).toBeDefined();
+    expect(tree.root.findAllByProps({ children: '13 thg 12, 2026' })).toHaveLength(0);
+    expect(tree.root.findByProps({ children: '12 thg 12, 2026' })).toBeDefined();
+    await renderer.act(async () => tree.root.findByProps({ label: 'Xem số đo cũ hơn' }).props.onPress());
+    expect(ids(tree)).toEqual(['12','09','08','07','06']);
+    await toggleHistory(tree);
+    expect(ids(tree)).toHaveLength(40);
+    await toggleHistory(tree);
+    expect(ids(tree)).toEqual(['12']);
+    renderer.act(() => tree.unmount());
+  });
+
+  it('retains both current weights and the current hip reading in the combined journal', async () => {
+    const weight = { ...sampleMeasurements[0], numericValue: 68.1, measuredAt: '2026-12-15T04:00:00Z' };
+    const hip = { ...weight, id: 'hip', metricCode: 'HIP_CIRCUMFERENCE', unitCode: 'CM', unitSymbol: 'cm', numericValue: 94 };
+    (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
+    (measurementApi.getMeasurements as jest.Mock).mockResolvedValue({ content: [
+      weight, { ...weight, id: 'second', measuredAt: '2026-12-15T01:00:00Z' },
+      hip, { ...hip, id: 'hip-old', numericValue: 30, validationStatus: 'SUPERSEDED' },
+      { ...weight, id: 'prior', numericValue: 68, measuredAt: '2026-12-14T01:00:00Z' },
+    ] });
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => { tree = renderer.create(<MeasurementsScreen />); });
+    expect(ids(tree)).toEqual(['m-1', 'second', 'hip', 'prior']);
+    expect(tree.root.findByProps({ children: '94 cm' })).toBeDefined();
+    expect(tree.root.findAllByProps({ children: '30 cm' })).toHaveLength(0);
+    await toggleHistory(tree);
+    expect(tree.root.findByProps({ children: '30 cm' })).toBeDefined();
+    expect(tree.root.findAllByProps({ testID: 'btn-correct-hip-old' })).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+  });
+
   it('pages through older history without replacing newer readings', async () => {
     (measurementApi.getMetricDefinitions as jest.Mock).mockResolvedValue(sampleMetrics);
     (measurementApi.getMeasurements as jest.Mock).mockResolvedValueOnce({ content: [sampleMeasurements[0]], hasMore: true })

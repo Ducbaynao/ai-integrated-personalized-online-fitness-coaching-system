@@ -638,7 +638,7 @@ function trainerEntryCopy(
 }
 
 export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, activeCapability, sessionCapability } = useAuth();
   const router = useRouter();
   const tabShell = useStudentTabShell();
   const [editing, setEditing] = useState(false);
@@ -1007,6 +1007,18 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
           {switchError ? <Text accessibilityRole="alert" style={styles.errorText}>Chưa cập nhật được. Vui lòng thử lại.</Text> : null}
         </View> : null}
+        {(sessionCapability ?? activeCapability) === 'STUDENT' && user?.capabilities?.hasStudentProfile ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Huấn luyện viên của tôi" testID="personal-coaching"
+            onPress={() => router.push('/coaching' as never)}
+            style={({ pressed }) => [styles.coachEntryCard, pressed && { opacity: 0.9 }]}>
+            <View style={styles.coachEntryIconBox}><AppIcon name="coaching" color={palette.primary} /></View>
+            <View style={styles.coachEntryText}>
+              <Text style={styles.coachEntryTitle}>Huấn luyện viên của tôi</Text>
+              <Text style={styles.coachEntryCaption}>Lời mời, quan hệ hiện tại và lịch sử</Text>
+            </View>
+            <AppIcon name="chevron" color={palette.primary} />
+          </Pressable>
+        ) : null}
         {canCrossActivateTrainer || hasTrainerProfile ? (
           <Pressable
             testID={canCrossActivateTrainer ? 'personal-activate-trainer' : 'personal-trainer-application'}

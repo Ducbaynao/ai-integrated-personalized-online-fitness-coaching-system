@@ -1,5 +1,13 @@
 # GymStar v5.17 · PR #230
 
+## Từ bạn bè đến huấn luyện · 15/12/2026
+
+- Học viên vào Cá nhân → Huấn luyện viên của tôi. HLV vào Trang chủ → Học viên của tôi → Lời mời. Vai trò đang dùng quyết định chiều thao tác, kể cả khi tài khoản có hai vai trò.
+- Tin nhắn → Bạn bè và lời mời → chọn tên bạn đã kết nối. Với chat SOCIAL trực tiếp, mở Chi tiết cuộc trò chuyện → Thông tin bạn bè. Xem hồ sơ không tạo hội thoại. Nhóm và chat huấn luyện không có lối vào này.
+- GET /api/v1/coaching/friends/{peerId}?role=STUDENT hoặc TRAINER chỉ đọc một cặp bạn hợp lệ, trả vai trò, trạng thái và ID quan hệ của cặp nếu có. READY cho phép xác nhận gửi. UNAVAILABLE và ASSIGNED không cho gửi. PENDING mở yêu cầu, ACTIVE và PAUSED mở chi tiết. Không trả thông tin HLV khác hoặc số đo.
+- Client dùng ID tài khoản, commandKey và fromFriend=true với hai lệnh B03 hiện có. Backend kiểm tra lại kết bạn và trạng thái trước khi ghi. Khi kết quả chưa rõ, nút thử lại dùng cùng lệnh. Quyết định chấp nhận, từ chối, hủy và cấp quyền vẫn theo B03. QR F12/D08 giữ hợp đồng cũ. Bộ đếm trong Tin nhắn chỉ tính lời mời kết bạn đến.
+- Nghiệm thu hai chiều cần tài khoản thử độc lập và hai phiên đăng nhập. Không thay HLV hiện có để thử. Chạy chiều HLV mời và từ chối hoặc hủy trước khi chấp nhận chiều học viên gửi nếu dùng chung một cặp.
+
 ## Bỏ ảnh tiến độ theo quyết định ngày 15/12/2026
 
 Cá nhân bỏ thẻ ảnh sau BMI. Học viên và HLV dùng bảng tiến độ chung cho mục tiêu, số đo, biểu đồ và lịch sử. Liên kết cũ /progress?section=photos mở bảng chung sau đăng nhập. Không còn thao tác ảnh hay mục chia sẻ ảnh.

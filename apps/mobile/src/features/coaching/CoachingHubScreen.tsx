@@ -4,7 +4,7 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { ActivityIndicator, RefreshControl, Pressable, TextInput, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationships } from './coachingQueries';
 import { coachingErrorMessage, coachingStatusLabels } from './coachingMessages';
@@ -29,6 +29,13 @@ export function CoachingHubScreen() {
     return () => clearTimeout(timer);
   }, [term]);
   const query = useRelationships(term ? debounced : '', managing ? user?.id : undefined);
+  const { refetch } = query;
+  useFocusEffect(React.useCallback(() => {
+    const refresh = () => { void refetch({ cancelRefetch: false }); };
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    return () => clearInterval(timer);
+  }, [refetch]));
   const waiting = Boolean(term && term !== debounced);
   const rows = waiting || query.isError ? [] : query.data?.pages.flatMap(page => page.items) ?? [];
   const own = rows.filter(row => activeCapability === 'TRAINER' ? row.trainerId === user?.id : row.studentId === user?.id);
@@ -68,7 +75,15 @@ export function CoachingHubScreen() {
           </Pressable>)}
       </View> : null}
     </> : <>
-    <Text accessibilityRole="header" aria-level={1} style={[styles.title, { color: theme.textPrimary }]}>Huấn luyện cá nhân</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ padding: 11 }}
+        onPress={() => router.canGoBack?.() ? router.back() : router.replace('/profile' as never)}>
+        <AppIcon name="back" size={22} color={theme.primary} />
+      </Pressable>
+      <Text accessibilityRole="header" aria-level={1} style={[styles.title, { flex: 1, color: theme.textPrimary }]}>
+        {activeCapability === 'STUDENT' ? 'Huấn luyện viên của tôi' : 'Huấn luyện cá nhân'}
+      </Text>
+    </View>
     <AppCard title="Kết nối huấn luyện" icon="coaching">
       {activeCapability === 'STUDENT' || user?.capabilities?.canCoach ? (
         <AppButton testID="open-qr-scanner-button" icon="coaching" label={activeCapability === 'TRAINER' ? 'Tìm học viên qua QR' : 'Tìm huấn luyện viên qua QR'}

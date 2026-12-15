@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CoachingLifecycleUseCase {
+    record FriendOptions(UUID userId, boolean student, boolean trainer, String state,
+                         UUID relationshipId, String direction) {}
+    FriendOptions friendOptions(UUID actor, UUID peer, boolean asTrainer);
+    Outcome initiate(UUID actor, UUID studentId, UUID trainerId, UUID commandKey, boolean fromFriend);
     Outcome startSelfDirected(UUID actor, UUID commandKey);
     Outcome initiate(UUID actor, UUID studentId, UUID trainerId, UUID commandKey);
     Outcome relationshipAction(UUID actor, UUID relationshipId, String action, long expectedVersion,

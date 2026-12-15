@@ -2,6 +2,7 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { AppState, Platform, StyleSheet, Text } from 'react-native';
 import { MetricRuler } from '@/features/measurements/MetricRuler';
+import { bodyMetrics, bodyValueLabel } from '@/features/measurements/bodyMetricData';
 import { BodyFigure } from '@/features/measurements/BodyFigure';
 import { StudentTabShellProvider } from '@/features/daily-diary/StudentTabShellContext';
 
@@ -351,6 +352,11 @@ it('each SVG region opens its anatomical metric on single tap rather than a neig
   renderer.act(() => {
     tree = renderer.create(<BodyFigure onSelect={select} />);
   });
+  const connector = tree.root.find(node => node.props.stroke === '#c6bbd4' && node.props.d?.includes('244 110H334'));
+  // At y=123 the right upper arm spans approximately x=214..235 in the 340×470 viewBox.
+  expect(connector.props.d).toContain('M226 123 244 110H334');
+  expect(bodyMetrics.find(field => field.label === 'Vòng tay')?.code).toBe('ARM_CIRCUMFERENCE');
+  expect(bodyMetrics.find(field => field.label === 'Cẳng tay')?.code).toBe('FOREARM_CIRCUMFERENCE');
   const expected = [
     ['M153 85', 'CHEST_CIRCUMFERENCE'],
     ['M136 148', 'WAIST_CIRCUMFERENCE'],
@@ -382,6 +388,12 @@ it('each SVG region opens its anatomical metric on single tap rather than a neig
   expect(tree.root.findAll(node => typeof node.props.d === 'string' && /^url\(#body-surface-\w+\)$/.test(node.props.fill))).toHaveLength(11);
   expect(tree.root.findAll(node => typeof node.props.d === 'string' && node.props.fill === undefined && node.props.onPress)).toHaveLength(0);
   renderer.act(() => tree.unmount());
+});
+
+it('distinguishes a missing body reading from zero and preserves decimal commas', () => {
+  expect(bodyValueLabel(null)).toBe('—');
+  expect(bodyValueLabel(0)).toBe('0');
+  expect(bodyValueLabel(33.5)).toBe('33,5');
 });
 
 it('Web SVG uses pointer single taps and cancels movement/leave without firing during scroll', () => {

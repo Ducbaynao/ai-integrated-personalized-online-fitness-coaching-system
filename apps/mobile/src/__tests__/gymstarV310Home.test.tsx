@@ -180,12 +180,12 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     (useMonthlyPlannerMonth as jest.Mock).mockReturnValue({ ...empty(), data: { month: today.slice(0, 7), version: 1, replacesMonth: false,
       days: { [Number(today.slice(-2))]: { title: '', workoutTime: '', exercises: [
         { id: '', itemId: 'plank', name: 'Plank tự nhập', source: 'CUSTOM', time: '08:00', sets: '', kind: 'seconds', count: '45', load: '' },
-      ], meals: [{ name: 'Bữa phụ', food: 'Chuối và sữa', time: '07:00', kcal: '250', itemId: 'snack' }] } } } });
+      ], meals: [{ name: 'Bữa phụ', food: 'Chuối và sữa', time: '07:00', kcal: '250.5', itemId: 'snack' }] } } } });
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
     expect(tree.root.findAllByType(HomeScheduleTimeline)).toHaveLength(1);
     const json = text(tree);
     expect(json.indexOf('Chuối và sữa')).toBeLessThan(json.indexOf('Plank tự nhập'));
-    expect(json).toContain('250'); expect(json).toContain('kcal dự kiến');
+    expect(json).toContain('250,5'); expect(json).toContain('kcal dự kiến');
     expect(tree.root.findByProps({ testID: 'home-calorie-in-value' }).props.children[0]).toBe('—');
     expect(mockPush).not.toHaveBeenCalled();
   });

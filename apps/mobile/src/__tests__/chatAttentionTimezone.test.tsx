@@ -303,8 +303,8 @@ describe('Chat and notifications are independent of the device timezone', () => 
     const [winter, summer, legacy] = labels;
     expect(winter).toMatch(/^Gửi lịch tập: .*10:00.*\(UTC-05:00\)$/);
     expect(summer).toMatch(/^Gửi lịch tập: .*11:00.*\(UTC-04:00\)$/);
-    expect(legacy).toMatch(/00:30 · UTC|17:30/);
-    expect(legacy).toContain('chưa xác định');
+    expect(legacy).toContain('17:30 26 thg 11, 2026 UTC · Thiếu múi giờ gốc');
+    expect(legacy.match(/UTC/g)).toHaveLength(1);
     expect(appointmentApi.appointments).not.toHaveBeenCalled();
   });
 

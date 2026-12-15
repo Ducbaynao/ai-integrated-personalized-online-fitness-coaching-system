@@ -73,7 +73,9 @@ export function HomeScheduleTimeline({ occurrences, plannedDay, actor, timezone,
                     return <DashboardPhase.Provider key={o.occurrenceId} value={phase}>
                       <TimelineRow workout time={row.time} last={last} testID={`home-planned-${o.occurrenceId}`}>
                         <Text style={styles.planTitle}>{o.sessionSummary?.name || o.planSummary?.planName || 'Tập luyện'}</Text>
-                        {o.timezone !== timezone ? <Text style={styles.meta}>{formatRecordedScheduleTime(o.plannedStartAt, o.timezone) ?? 'Chưa rõ giờ dự kiến'}</Text> : null}
+                        {o.timezone !== timezone ? <Text style={styles.meta}>
+                          {o.timezone ? 'Giờ gốc: ' : ''}{formatRecordedScheduleTime(o.plannedStartAt, o.timezone, date) ?? 'Chưa rõ giờ dự kiến'}
+                        </Text> : null}
                         {version?.isPending && o.planSummary ? <ActivityIndicator accessibilityLabel="Đang tải bài tập" color={colors.brand[600]} /> : version?.isError ? <View><Text style={styles.note}>Chưa tải được bài tập của phiên bản này.</Text><Pressable accessibilityRole="button" onPress={() => void version.refetch()} style={styles.retry}><Text style={styles.link}>Thử lại bài tập</Text></Pressable></View> : session?.prescriptions.length ? session.prescriptions.slice().sort((a, b) => a.sequenceNumber - b.sequenceNumber).map((p, index) => <View key={p.id} style={styles.exercise}>
                           <Text style={styles.badge}>{index + 1}</Text><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.exerciseName}>{p.exercise.exerciseName || p.exercise.variationName || 'Bài tập chưa có tên'}</Text>
                             <Text style={styles.meta}>{p.targetSets ?? '—'} hiệp · {p.durationSeconds != null ? `${p.durationSeconds} giây` : `${p.targetRepsMin ?? '—'}${p.targetRepsMax != null && p.targetRepsMax !== p.targetRepsMin ? '–' + p.targetRepsMax : ''} lần`}{p.targetLoad != null ? ` · ${p.targetLoad} kg` : ''}</Text></View>

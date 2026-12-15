@@ -357,6 +357,34 @@ class CoachingSharingIntegrationTest {
                 .isInstanceOf(WorkoutExecutionFailure.class);
     }
 
+    @Test
+    void friendsRequireCurrentConsentInBothDirectionsAndPreserveB03() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER"), other = person("STUDENT");
+        assertThatThrownBy(() -> lifecycle.friendOptions(student, trainer, false)).isInstanceOf(CoachingFailure.class);
+        UUID pair = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+                VALUES (?,least(?,?),greatest(?,?),?,'ACCEPTED')
+                """, pair, student, trainer, student, trainer, student);
+        assertThatThrownBy(() -> lifecycle.friendOptions(other, student, false)).isInstanceOf(CoachingFailure.class);
+        assertThat(lifecycle.friendOptions(student, trainer, false).state()).isEqualTo("READY");
+        assertThat(lifecycle.friendOptions(trainer, student, true).state()).isEqualTo("READY");
+        UUID key = UUID.randomUUID();
+        var first = lifecycle.initiate(student, student, trainer, key, true).relationship();
+        assertThat(lifecycle.initiate(student, student, trainer, key, true).relationship().id()).isEqualTo(first.id());
+        assertThat(lifecycle.friendOptions(trainer, student, true).direction()).isEqualTo("INCOMING");
+        assertThatThrownBy(() -> lifecycle.initiate(trainer, student, trainer, UUID.randomUUID(), true))
+                .isInstanceOf(CoachingFailure.class);
+        lifecycle.relationshipAction(trainer, first.id(), "REJECT", first.version(), null, UUID.randomUUID());
+        var invitation = lifecycle.initiate(trainer, student, trainer, UUID.randomUUID(), true).relationship();
+        assertThat(lifecycle.friendOptions(student, trainer, false).relationshipId()).isEqualTo(invitation.id());
+        lifecycle.relationshipAction(trainer, invitation.id(), "CANCEL", invitation.version(), null, UUID.randomUUID());
+        jdbc.update("UPDATE fitness.social_connections SET status='BLOCKED', blocked_by=? WHERE id=?", trainer, pair);
+        assertThatThrownBy(() -> lifecycle.initiate(student, student, trainer, UUID.randomUUID(), true))
+                .isInstanceOf(CoachingFailure.class);
+        assertThatThrownBy(() -> lifecycle.friendOptions(trainer, student, true)).isInstanceOf(CoachingFailure.class);
+    }
+
     private Outcome accepted(UUID student, UUID trainer) {
         Outcome pending = lifecycle.initiate(student, student, trainer, UUID.randomUUID());
         return lifecycle.relationshipAction(trainer, pending.relationship().id(), "ACCEPT",

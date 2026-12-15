@@ -82,3 +82,16 @@ it('does not dispatch remaining calendar reads after the actor session changes',
   expect(nutritionApi.day).toHaveBeenCalledTimes(1);
   expect((nutritionApi.day as jest.Mock).mock.calls[0][2].shouldContinue()).toBe(false);
 });
+
+it('orders same-day weights by instant and creation time, excluding future and replaced readings',()=>{
+  const row = (time:string,value:number,createdAt:string=time)=>({...obs(String(value),'2026-12-12',value),measuredAt:time,createdAt});
+  const result = buildWeightSevenDaySummary(['2026-12-12','2026-12-13'],[
+    row('2026-12-12T09:25:00Z',72,'2026-12-12T09:26:00Z'),
+    row('2026-12-12T09:25:00Z',71),
+    row('2026-12-12T16:00:00+07:00',70),
+    {...row('2026-12-12T10:00:00Z',95),supersededById:'new'},
+    row('2026-12-13T17:00:00Z',99),
+  ],'Asia/Ho_Chi_Minh');
+  expect(result.latestValue).toBe(72);
+  expect(result.points.map(p=>p.value)).toEqual([72,null]);
+});

@@ -124,6 +124,9 @@ function RelationshipDetailContent({ relationshipId }: { relationshipId: string 
       <Text style={[styles.title, { color: theme.textPrimary, textAlign: 'center' }]}>{relationship.counterparty.displayName}</Text>
       <Text style={[styles.label, { color: theme.primary }]}>{coachingStatusLabels[relationship.status]}</Text>
     </View>
+    {relationship.status === 'PENDING' ? <Text style={[styles.body, { color: theme.textSecondary }]}>
+      {relationship.direction === 'INCOMING' ? relationship.counterparty.displayName + ' đã gửi yêu cầu huấn luyện.' : 'Bạn đã gửi yêu cầu huấn luyện.'}
+    </Text> : null}
     {query.data?.resume?.status === 'PENDING' ? <AppCard testID="pending-resume-card" title="Yêu cầu tiếp tục đang chờ" icon="pause"><Text style={[styles.body, { color: theme.textSecondary }]}>{query.data.resume.requestedBy === user?.id ? 'Bạn đã gửi yêu cầu.' : 'Đối phương đang chờ quyết định của bạn.'}</Text></AppCard> : null}
     {mutation.isError ? <AppCard state="error" testID="lifecycle-error" title="Chưa thể cập nhật quan hệ" message={coachingErrorMessage(mutation.error)} /> : null}
     {inPeriod ? <View style={{flexDirection: 'row', gap: 8}}>

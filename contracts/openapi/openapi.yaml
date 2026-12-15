@@ -2651,6 +2651,33 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/CoachingForbidden' }
         '409': { $ref: '#/components/responses/CoachingConflict' }
+  /coaching/friends/{peerId}:
+    get:
+      tags: [Coaching Lifecycle]
+      operationId: getFriendCoachingOptions
+      summary: Check coaching options for one accepted friend in the selected role
+      parameters:
+        - { name: peerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: role, in: query, required: true, schema: { type: string, enum: [STUDENT, TRAINER] } }
+      responses:
+        '200':
+          description: Public capabilities and current pair only. No assignment identities or private profile data.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, student, trainer, state]
+                properties:
+                  userId: { type: string, format: uuid }
+                  student: { type: boolean }
+                  trainer: { type: boolean }
+                  state: { type: string, enum: [READY, UNAVAILABLE, ASSIGNED, PENDING, ACTIVE, PAUSED] }
+                  relationshipId: { type: [string, 'null'], format: uuid }
+                  direction: { type: [string, 'null'], enum: [INCOMING, OUTGOING, null] }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/CoachingForbidden' }
+        '404': { $ref: '#/components/responses/CoachingConcealed' }
   /coaching/relationships/requests:
     post:
       tags: [Coaching Lifecycle]
@@ -11972,6 +11999,10 @@ components:
       properties:
         counterpartyId: { type: string, format: uuid }
         commandKey: { type: string, format: uuid }
+        fromFriend:
+          type: boolean
+          default: false
+          description: Require a current accepted friendship and unassigned student for new commands. Omit for QR.
     CoachingActionRequest:
       type: object
       additionalProperties: false
