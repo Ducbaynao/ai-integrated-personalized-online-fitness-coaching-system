@@ -76,41 +76,6 @@ export interface CorrectMeasurementRequest {
   reason: string;
 }
 
-export type PhotoViewType = 'FRONT' | 'BACK' | 'SIDE_LEFT' | 'SIDE_RIGHT' | 'OTHER';
-
-export interface ProgressPhoto {
-  id: string;
-  studentId: string;
-  mediaFileId: string;
-  takenAt: string;
-  viewType: PhotoViewType;
-  weightAtTime?: number | null;
-  weightUnitCode?: string | null;
-  notes?: string | null;
-  createdAt: string;
-}
-
-export interface ProgressPhotoPageResponse {
-  content: ProgressPhoto[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  hasMore: boolean;
-}
-
-export interface UploadProgressPhotoParams {
-  studentId?: string;
-  fileUri: string;
-  fileName: string;
-  mimeType: string;
-  viewType?: PhotoViewType;
-  weightAtTime?: number;
-  weightUnitCode?: string;
-  takenAt?: string;
-  notes?: string;
-}
-
 export type ProgressScope = 'CURRENT_GOAL' | 'LIFETIME';
 
 export interface MetricDelta {

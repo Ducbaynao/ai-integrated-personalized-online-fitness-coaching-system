@@ -52,7 +52,7 @@ Bottom navigation gồm năm destination:
 
 1. `Home`: hôm nay, action required và tóm tắt. Cung cấp lối vào trực tiếp quản lý mục tiêu (`Manage Fitness Goals →`).
 2. `Plan`: workout plan, schedule và workout execution.
-3. `Progress`: current goal, lifetime, measurement và progress photo.
+3. `Progress`: mục tiêu hiện tại, toàn bộ lịch sử, số đo và biểu đồ.
 4. `Nutrition`: daily target, food log và nutrition progress.
 5. `Profile`: account, coaching, data sharing và preferences.
 
@@ -200,7 +200,7 @@ HLV mở lịch từ hồ sơ học viên. Đã bỏ đường dẫn danh sách 
 
 ## GymStar v5.14
 
-Cá nhân → Ảnh tiến độ → Xem tất cả dùng /progress?section=photos. Giữ quyền đọc ảnh và stack hiện tại. /progress vẫn mở toàn bộ dashboard.
+Sau BMI, Cá nhân hiển thị hồ sơ đăng ký HLV theo trạng thái và nút đăng xuất. /progress mở bảng tiến độ chung, kể cả khi liên kết cũ có tham số section.
 
 ## GymStar v5.15
 

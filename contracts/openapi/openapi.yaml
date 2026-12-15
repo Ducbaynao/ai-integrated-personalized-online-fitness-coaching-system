@@ -70,8 +70,6 @@ tags:
       Supports readback with real-time authority revalidation and source watermark freshness detection.
   - name: Measurements
     description: Student and Trainer manual measurements, canonical metrics catalog, and correction history.
-  - name: Progress Photos
-    description: Student progress photos upload, list, download, and soft deletion.
   - name: Progress Dashboard
     description: Deterministic multi-dimensional progress tracking (Current Goal and Lifetime) independent from AI.
 
@@ -7571,126 +7569,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
 
-  /measurements/progress-photos:
-    get:
-      tags: [Progress Photos]
-      operationId: listProgressPhotos
-      summary: Query paginated progress photo metadata
-      parameters:
-        - name: studentId
-          in: query
-          required: false
-          schema: { type: string, format: uuid }
-        - name: fromDate
-          in: query
-          required: false
-          schema: { type: string, format: date }
-        - name: toDate
-          in: query
-          required: false
-          schema: { type: string, format: date }
-        - name: viewType
-          in: query
-          required: false
-          schema: { type: string, enum: [FRONT, BACK, SIDE_LEFT, SIDE_RIGHT, OTHER] }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer, default: 0 }
-        - name: size
-          in: query
-          required: false
-          schema: { type: integer, default: 20 }
-      responses:
-        '200':
-          description: Paginated progress photos
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ProgressPhotoPageResponse' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/MeasurementForbidden' }
-
-    post:
-      tags: [Progress Photos]
-      operationId: uploadProgressPhoto
-      summary: Upload a new progress photo with antivirus scan and validation
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                viewType:
-                  type: string
-                  enum: [FRONT, BACK, SIDE_LEFT, SIDE_RIGHT, OTHER]
-                weightAtTime:
-                  type: number
-                weightUnitCode:
-                  type: string
-                takenAt:
-                  type: string
-                  format: date-time
-                notes:
-                  type: string
-      responses:
-        '201':
-          description: Photo uploaded successfully
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ProgressPhotoResponse' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/MeasurementForbidden' }
-        '503':
-          description: Antivirus scanner or object storage unavailable
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
-  /measurements/progress-photos/{id}:
-    delete:
-      tags: [Progress Photos]
-      operationId: deleteProgressPhoto
-      summary: Soft-delete progress photo
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '204':
-          description: Photo deleted
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/MeasurementForbidden' }
-        '404': { $ref: '#/components/responses/MeasurementNotFound' }
-
-  /measurements/progress-photos/{id}/file:
-    get:
-      tags: [Progress Photos]
-      operationId: downloadProgressPhotoFile
-      summary: Stream authorized progress photo binary
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Photo binary stream
-          content:
-            image/jpeg:
-              schema: { type: string, format: binary }
-            image/png:
-              schema: { type: string, format: binary }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/MeasurementForbidden' }
-        '404': { $ref: '#/components/responses/MeasurementNotFound' }
-
   /progress/summary:
     get:
       tags: [Progress Dashboard]
@@ -8798,7 +8676,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
     MeasurementNotFound:
-      description: Measurement, metric, or progress photo not found
+      description: Measurement or metric not found
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -11977,7 +11855,7 @@ components:
       enum: [HUMAN_COACH, SELF_DIRECTED]
     CoachingDataScope:
       type: string
-      enum: [FITNESS_GOAL, WORKOUT_PLAN, WORKOUT_HISTORY, WORKOUT_PLAN_HISTORY, BODY_METRICS, PROGRESS_PHOTOS, NUTRITION_LOGS, NUTRITION_GOAL, AI_RECOMMENDATIONS]
+      enum: [FITNESS_GOAL, WORKOUT_PLAN, WORKOUT_HISTORY, WORKOUT_PLAN_HISTORY, BODY_METRICS, NUTRITION_LOGS, NUTRITION_GOAL, AI_RECOMMENDATIONS]
     CoachingSharingDecision:
       type: string
       enum: [ALLOW, DENY]
@@ -15640,33 +15518,6 @@ components:
         content:
           type: array
           items: { $ref: '#/components/schemas/MeasurementResponse' }
-        page: { type: integer }
-        size: { type: integer }
-        totalElements: { type: integer }
-        totalPages: { type: integer }
-        hasMore: { type: boolean }
-
-    ProgressPhotoResponse:
-      type: object
-      required: [id, studentId, mediaFileId, takenAt, viewType, createdAt]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        mediaFileId: { type: string, format: uuid }
-        takenAt: { type: string, format: date }
-        viewType: { type: string, enum: [FRONT, BACK, SIDE_LEFT, SIDE_RIGHT, OTHER] }
-        weightAtTime: { type: number, nullable: true }
-        weightUnitCode: { type: string, nullable: true }
-        notes: { type: string, nullable: true }
-        createdAt: { type: string, format: date-time }
-
-    ProgressPhotoPageResponse:
-      type: object
-      required: [content, page, size, totalElements, totalPages, hasMore]
-      properties:
-        content:
-          type: array
-          items: { $ref: '#/components/schemas/ProgressPhotoResponse' }
         page: { type: integer }
         size: { type: integer }
         totalElements: { type: integer }

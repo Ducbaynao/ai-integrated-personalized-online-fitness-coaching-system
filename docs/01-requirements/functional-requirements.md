@@ -35,7 +35,7 @@
 - **FR-MP-007** A long inactivity period must trigger return-to-training and nutrition-review logic before old progression assumptions are reused.
 - **FR-MP-008** Progress Engine must calculate evidence-backed trends, adherence, completion, schedule adherence, continuity, and Goal progress before AI context is built.
 - **FR-MP-009** Current Goal Progress and Historical/Lifetime Progress must remain separate views.
-- **FR-MP-010** Progress Photos must use object storage with ownership, capture/upload time, visibility, and access metadata in PostgreSQL.
+- **FR-MP-010** Retired in v5.17. Existing private media remain subject to retention and account erasure controls.
 
 ## Workout and schedule
 

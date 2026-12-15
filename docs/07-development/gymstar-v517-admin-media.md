@@ -1,5 +1,7 @@
 # GymStar v5.17 · Admin, ảnh và màn hình cũ · 15/12/2026
 
+> **Quyết định ngày 15/12/2026** · Đã bỏ ảnh tiến độ. Mọi hướng dẫn kiểm tra, khôi phục ảnh này hoặc chạy kịch bản restart qua API ảnh bên dưới chỉ còn giá trị lịch sử. Ảnh xác minh HLV là vấn đề riêng, vẫn mở.
+
 Mốc đối chiếu `a959540a`. Phạm vi đã duyệt là thu gọn Admin. Mọi đề xuất đóng tính năng mobile dưới đây đều chờ Plan và owner. Không đổi dữ liệu, API, quyền, F38, F44, mẫu cá nhân hoặc lịch đã xác nhận.
 
 ## Admin

@@ -1,4 +1,3 @@
-import { ProgressThumbnail } from './ProgressPreview';
 import { screenBack } from '@/features/shared/screenBack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -19,11 +18,8 @@ import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
-import { UploadProgressPhotoModal } from '@/features/progress/components/UploadProgressPhotoModal';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiErrorMessage, goalStatusLabels } from '@/localization/displayLabels';
-import moment from 'moment-timezone';
-import { parseExactInstant } from '@/localization/instantDisplay';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import {
   CONTINUITY_SECTION_TITLE,
@@ -31,57 +27,43 @@ import {
   continuityStateLabel,
   daysSinceLastWorkoutText,
   metricLabel,
-  photoViewLabel,
   sectionNotice,
   trendLabel,
-  unitLabel,
   withUnit,
 } from '@/localization/progressLabels';
-import { measurementApi } from '@/services/measurementApi';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import {
   MetricDelta,
   ProgressDashboardSummary,
-  ProgressPhoto,
   ProgressScope,
-  UploadProgressPhotoParams,
 } from '@/types/measurement';
 
 interface ProgressDashboardScreenProps {
   studentId?: string;
   relationshipId?: string;
   studentName?: string;
-  photosOnly?: boolean;
-  canViewPhotos?: boolean;
-  canUploadPhoto?: boolean;
-  readOnly?: boolean;
 }
 
 export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
-  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.relationshipId ?? 'self'}:${props.studentId ?? 'me'}:${props.readOnly ?? false}:${props.canUploadPhoto}:${props.canViewPhotos}`;
+  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.relationshipId ?? 'self'}:${props.studentId ?? 'me'}`;
   return <ProgressDashboardContent key={key} {...props} />;
 }
 
-function ProgressDashboardContent({ photosOnly, studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
-  const { user } = useAuth();
+function ProgressDashboardContent({ studentId, relationshipId, studentName }: ProgressDashboardScreenProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
 
   const [scope, setScope] = useState<ProgressScope>('CURRENT_GOAL');
   const [summary, setSummary] = useState<ProgressDashboardSummary | null>(null);
-  const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const binding = getAuthSessionBinding();
-  const contextKey = `${binding.authEpoch}:${binding.capabilityEpoch}:${studentId ?? 'me'}:${readOnly}`;
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -95,28 +77,16 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
 
   const loadData = useCallback(() => {
     let active = true;
-    Promise.all([
-      progressDashboardApi.getSummary({
-        studentId,
-        scope,
-      }),
-      canViewPhotos ? measurementApi.listProgressPhotos({
-        studentId,
-        size: 20,
-      }) : Promise.resolve({content: []}),
-    ])
-      .then(([sum, photoPage]) => {
+    progressDashboardApi.getSummary({ studentId, scope })
+      .then(sum => {
         if (!active || !isCurrentContext()) return;
         setErrorMessage(null);
         setSummary(sum);
-        setPhotos(photoPage.content);
       })
       .catch((err: any) => {
         if (!active || !isCurrentContext()) return;
         if ([401, 403, 404].includes(err?.status)) {
-          setPhotos([]);
           setSummary(null);
-          setIsUploadModalOpen(false);
         }
         setErrorMessage(apiErrorMessage(err, 'Không thể tải bảng tiến độ. Vui lòng thử lại.'));
       })
@@ -129,7 +99,7 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
     return () => {
       active = false;
     };
-  }, [studentId, scope, isCurrentContext, canViewPhotos]);
+  }, [studentId, scope, isCurrentContext]);
 
   useEffect(() => {
     return loadData();
@@ -138,35 +108,6 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
   const handleRefresh = () => {
     setIsRefreshing(true);
     loadData();
-  };
-
-  const handleUploadPhoto = async (params: UploadProgressPhotoParams) => {
-    if ((readOnly && (!canUploadPhoto || !studentId || !relationshipId)) || !isCurrentContext()) return;
-    setIsUploadingPhoto(true);
-    try {
-      await measurementApi.uploadProgressPhoto({
-        ...params,
-        studentId,
-      }, isCurrentContext);
-      if (isCurrentContext()) loadData();
-    } finally {
-      if (isCurrentContext()) setIsUploadingPhoto(false);
-    }
-  };
-
-  const [photoMenu, setPhotoMenu] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const handleDeletePhoto = async (photoId: string) => {
-    try {
-      if (readOnly || deleting || !confirmDelete || photoMenu !== photoId) return;
-      setDeleting(true);
-      await measurementApi.deleteProgressPhoto(photoId);
-      setPhotoMenu(null);
-      setPhotos(prev => prev.filter(p => p.id !== photoId));
-    } catch (err: any) {
-      alert(apiErrorMessage(err, 'Không thể xóa ảnh. Vui lòng thử lại.'));
-    } finally { setDeleting(false); setConfirmDelete(false); }
   };
 
   const renderTrendChip = (direction?: string) => {
@@ -213,13 +154,9 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
           onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')}>
           <AppIcon name="back" color={themeColors.primary} />
         </Pressable>
-        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>{photosOnly ? 'Ảnh tiến độ' : 'Tiến độ'}</Text>
-        {photosOnly && canViewPhotos && (!readOnly || canUploadPhoto) && <Pressable testID="upload-photo-btn" accessibilityRole="button" accessibilityLabel="Thêm ảnh"
-          style={{width:44,height:44,alignItems:'center',justifyContent:'center'}} onPress={() => setIsUploadModalOpen(true)}>
-          <AppIcon name="plus" color={themeColors.primary}/></Pressable>}
+        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>Tiến độ</Text>
       </View>
       {studentName ? <View style={{flexDirection:'row',paddingHorizontal:16,alignItems:'center',gap:10}}><ChatAvatar name={studentName} size={36} canCoach={false}/><Text numberOfLines={2} style={[typography.body, {flex:1, color: themeColors.textPrimary}]}>{studentName}</Text></View> : null}
-      {!photosOnly && (
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
           testID="scope-tab-current-goal" accessibilityRole="tab" accessibilityState={{ selected: scope === 'CURRENT_GOAL' }}
@@ -252,7 +189,7 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
             Toàn bộ thời gian
           </Text>
         </Pressable>
-      </View>)}
+      </View>
 
       {/* Main Content Area */}
       {isLoading ? (
@@ -279,7 +216,6 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
               tintColor={themeColors.primary}
             />
           }>
-          {!photosOnly && <>
           {/* Goal Info Card (when in CURRENT_GOAL scope) */}
           {scope === 'CURRENT_GOAL' && summary.goal && (
             <AppCard
@@ -440,82 +376,8 @@ function ProgressDashboardContent({ photosOnly, studentId, relationshipId, stude
               {continuityExplanation(summary.continuity)}
             </Text>
           </AppCard>
-
-          </>}
-          {/* Progress Photos Gallery */}
-          {canViewPhotos ? <AppCard
-            testID="photos-gallery-card"
-            style={{ marginBottom: spacing.md }}>
-            <View style={styles.cardHeader}>
-              <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>{photosOnly ? 'Thư viện' : 'Ảnh tiến độ'}</Text>
-              {!photosOnly && (!readOnly || canUploadPhoto) && (
-                <AppButton testID="upload-photo-btn" onPress={() => setIsUploadModalOpen(true)} label="Thêm ảnh" icon="plus" variant="secondary" />
-              )}
-            </View>
-
-            {photos.length === 0 ? (
-              <View style={styles.emptyMetricBox}>
-                <Text style={[styles.emptySubText, { color: themeColors.textSecondary }]}>
-                  Chưa có ảnh tiến độ nào được tải lên.
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.photosScroll}>
-                {photos.map(p => (
-                  <View
-                    key={p.id}
-                    testID={`photo-card-${p.id}`}
-                    style={[styles.photoCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-                    <ProgressThumbnail id={p.id} large />
-                    <View>
-                      <Text style={[styles.photoViewTypeText, { color: themeColors.textSecondary }]}>
-                        {photoViewLabel(p.viewType)}
-                      </Text>
-                      {p.weightAtTime ? (
-                        <Text style={[styles.photoWeightText, { color: themeColors.textPrimary }]}>
-                          {formatValue(p.weightAtTime)} {unitLabel(p.weightUnitCode) || 'kg'}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <Text testID={`photo-taken-at-${p.id}`} style={[styles.photoDateText, { color: themeColors.textSecondary }]}>
-                      {parseExactInstant(p.takenAt) !== null ? moment(p.takenAt).tz(user?.timezone && moment.tz.zone(user.timezone) ? user.timezone : 'Asia/Ho_Chi_Minh').format('DD/MM/YY · HH:mm') : 'Chưa rõ thời điểm chụp'}
-                    </Text>
-                    {!readOnly && (
-                      <View style={{alignSelf:'stretch'}}>
-                        <Pressable accessibilityRole="button" testID={`photo-menu-${p.id}`} accessibilityLabel="Thao tác ảnh" disabled={deleting}
-                          style={{minHeight:44,alignItems:'center',justifyContent:'center'}}
-                          onPress={() => { setConfirmDelete(false); setPhotoMenu(photoMenu === p.id ? null : p.id); }}>
-                          <Text style={{color:themeColors.primary}}>•••</Text>
-                        </Pressable>
-                        {photoMenu === p.id && <>
-                          {confirmDelete && <Text style={{color:themeColors.textPrimary}}>Xóa ảnh này?</Text>}
-                          <Pressable accessibilityRole="button" testID={`btn-delete-photo-${p.id}`} disabled={deleting}
-                            style={{minHeight:44,justifyContent:'center'}} onPress={() => confirmDelete ? void handleDeletePhoto(p.id) : setConfirmDelete(true)}>
-                            <Text style={{color:'#B42318'}}>{confirmDelete ? 'Xác nhận xóa' : 'Xóa ảnh'}</Text>
-                          </Pressable>
-                          <Pressable accessibilityRole="button" disabled={deleting} style={{minHeight:44}} onPress={() => {setPhotoMenu(null); setConfirmDelete(false);}}>
-                            <Text style={{color:themeColors.primary}}>Hủy</Text>
-                          </Pressable>
-                        </>}
-                      </View>
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
-          </AppCard> : null}
-
         </ScrollView>
       ) : null}
-
-      {isUploadModalOpen && <UploadProgressPhotoModal studentName={readOnly ? studentName : undefined}
-        key={contextKey}
-        visible={isUploadModalOpen}
-        isSubmitting={isUploadingPhoto}
-        isDark={isDark}
-        onClose={() => setIsUploadModalOpen(false)}
-        onSubmit={handleUploadPhoto}
-      />}
     </SafeAreaView>
   );
 }
@@ -670,47 +532,6 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     marginTop: spacing.xs,
     fontFamily: fontFamily.regular, fontWeight: '400',
-  },
-  photosScroll: {
-    flexDirection: 'row', flexWrap:'wrap', justifyContent:'space-between', rowGap:12,
-    marginTop: spacing.xs,
-  },
-  photoCard: {
-    width: '48%',
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.xs,
-    alignItems: 'center',
-  },
-  photoPlaceholder: {
-    width: '100%',
-    height: 90,
-    backgroundColor: '#E5E7EB',
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  photoViewTypeText: {
-    ...typography.caption,
-    fontFamily: fontFamily.bold, fontWeight: '700',
-  },
-  photoWeightText: {
-    ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold, fontWeight: '600',
-    marginTop: 2,
-  },
-  photoDateText: {
-    ...typography.caption,
-  },
-  btnDeletePhoto: {
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  deletePhotoText: {
-    ...typography.caption,
-    color: '#EF4444',
   },
   aiNoticeCard: {
     borderRadius: radius.lg,

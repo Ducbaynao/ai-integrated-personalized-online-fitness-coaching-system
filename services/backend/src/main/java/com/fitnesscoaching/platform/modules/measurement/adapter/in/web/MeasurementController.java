@@ -20,6 +20,9 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/measurements")
 public class MeasurementController {
+    private static final String MEASUREMENT_PATH =
+            "/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}";
+
 
     private final MeasurementService measurementService;
 
@@ -68,7 +71,7 @@ public class MeasurementController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(MEASUREMENT_PATH)
     public ResponseEntity<MeasurementResponse> getMeasurementById(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID id
@@ -78,7 +81,7 @@ public class MeasurementController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping(MEASUREMENT_PATH)
     public ResponseEntity<MeasurementResponse> deleteMeasurement(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID id

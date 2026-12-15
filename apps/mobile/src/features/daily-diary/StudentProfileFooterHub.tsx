@@ -109,8 +109,8 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
         />
         <NavigationAction isDark={isDark}
           testID="profile-nav-progress"
-          title="Bảng tiến độ & ảnh tiến độ"
-          accessibilityLabel="Xem bảng điều khiển tiến độ và ảnh tiến độ"
+          title="Bảng tiến độ"
+          accessibilityLabel="Xem bảng điều khiển tiến độ"
           icon="progress"
           onPress={() => router.push('/progress' as never)}
         />

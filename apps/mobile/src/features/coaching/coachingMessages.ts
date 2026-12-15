@@ -13,7 +13,7 @@ export const permissionStateLabels: Record<PermissionState, string> = {
 export const dataScopeLabels: Record<DataScope, string> = {
   FITNESS_GOAL: 'Mục tiêu thể chất', WORKOUT_PLAN: 'Kế hoạch tập luyện',
   WORKOUT_HISTORY: 'Lịch sử buổi tập', WORKOUT_PLAN_HISTORY: 'Lịch sử kế hoạch',
-  BODY_METRICS: 'Chỉ số cơ thể', PROGRESS_PHOTOS: 'Ảnh tiến trình',
+  BODY_METRICS: 'Chỉ số cơ thể',
   NUTRITION_LOGS: 'Nhật ký dinh dưỡng', AI_RECOMMENDATIONS: 'Đề xuất AI',
   NUTRITION_GOAL: 'Mục tiêu dinh dưỡng',
 };

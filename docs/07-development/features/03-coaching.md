@@ -188,12 +188,13 @@ Therefore a pre-coaching record needs both a currently effective authorization c
 | Read historical plan versions | Trainer | `WORKOUT_PLAN_HISTORY` + `VIEW` | Does not grant current plan editing. |
 | Create/publish/manage the current plan in human coaching | Trainer | proposed `WORKOUT_PLAN` + `MANAGE` | B04 validates Trainer plan authority and version/lifecycle rules. The new scope is justified by the confirmed B04 consumer and must not be inferred from `WORKOUT_PLAN_HISTORY`. |
 | Read body measurements | Trainer | `BODY_METRICS` + `VIEW` | Measurement module applies metric sensitivity and history window. |
-| Read progress photos | Trainer | `PROGRESS_PHOTOS` + `VIEW` | Explicit scope only; media authorization remains separate. |
 | Read nutrition logs | Trainer | `NUTRITION_LOGS` + `VIEW` | `Not shared` and `No data` remain distinct. B07 strategic Goal has a separate `NUTRITION_GOAL` scope. |
 | Read authorized AI recommendations | Trainer | `AI_RECOMMENDATIONS` + `VIEW` | AI output remains assistance; owning business data policy still applies. |
 | Appointment collaboration | Student/Trainer party | No new data scope in this checkpoint | B06 uses relationship/party/object authority; appointment is not a blanket Student-data grant. |
 | Chat membership/send/read | Student/Trainer member | No new data scope in this checkpoint | B08 owns retention and conversation policy; membership never implies access to linked live domain resources. |
 | Coaching or Student-data operation | Administrator/support | Never satisfied by Trainer sharing | Requires a separate privileged platform workflow with purpose, scope, expiry, step-up where required, and immutable audit. |
+
+Since v5.17, retired permissions are excluded before pagination, summary and individual lookup. Historical configuration still prevents fallback access. BODY_METRICS retains its own permission and expiry checks.
 
 No scopes are added for modules without a confirmed consumer. V27 introduces `WORKOUT_PLAN` for B04; B07's approved strategic Goal flow adds distinct `NUTRITION_GOAL` in forward V40. `NUTRITION_LOGS` does not authorize strategic proposals.
 

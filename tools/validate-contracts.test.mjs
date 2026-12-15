@@ -21,6 +21,13 @@ function setupAjv() {
 }
 
 const ajv = setupAjv();
+test('measurement contract retains summaries and excludes retired photo paths, operations and scopes', () => {
+  const spec = fs.readFileSync(path.join(root, 'contracts/openapi/openapi.yaml'), 'utf8');
+  assert.match(spec, /operationId: getProgressDashboardSummary/);
+  assert.match(spec, /BODY_METRICS/);
+  assert.doesNotMatch(spec, /progress-photos|ProgressPhoto|Progress Photos|PROGRESS_PHOTOS/);
+});
+
 test('F06 estimate enforces item limit, candidate bounds and unique missing data', () => {
   const validate = ajv.getSchema('https://fitness-coaching.local/schemas/ai/f06-food-text-estimate.schema.json');
   const item = { detectedName: 'oats', candidateNames: ['a'.repeat(200)], quantity: null,

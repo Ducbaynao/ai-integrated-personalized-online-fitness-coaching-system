@@ -2,12 +2,9 @@ package com.fitnesscoaching.platform;
 
 import tools.jackson.databind.ObjectMapper;
 import com.fitnesscoaching.platform.common.config.JwtProperties;
-import com.fitnesscoaching.platform.common.exception.ScannerUnavailableException;
-import com.fitnesscoaching.platform.common.exception.StorageUnavailableException;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.measurement.adapter.in.web.dto.CorrectMeasurementRequest;
 import com.fitnesscoaching.platform.modules.measurement.adapter.in.web.dto.RecordMeasurementRequest;
-import com.fitnesscoaching.platform.modules.measurement.application.service.ProgressPhotoStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -42,7 +38,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -50,14 +45,11 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -105,9 +97,6 @@ class MeasurementApiIntegrationTest {
     private JwtProperties jwtProperties;
 
     @MockitoSpyBean
-    private ProgressPhotoStorageService photoStorageService;
-
-    @MockitoSpyBean
     private AuditService auditService;
 
     private UUID studentId;
@@ -119,8 +108,8 @@ class MeasurementApiIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        jdbcTemplate.execute("TRUNCATE TABLE fitness.measurement_validation_events, fitness.progress_photos, " +
-                "fitness.measurements, fitness.media_files, fitness.goal_targets, fitness.fitness_goal_versions, " +
+        jdbcTemplate.execute("TRUNCATE TABLE fitness.measurement_validation_events, " +
+                "fitness.measurements, fitness.goal_targets, fitness.fitness_goal_versions, " +
                 "fitness.fitness_goals, fitness.coaching_relationships, fitness.student_profiles, " +
                 "fitness.trainer_profiles, fitness.user_roles, fitness.users CASCADE");
 
@@ -462,53 +451,15 @@ class MeasurementApiIntegrationTest {
                 .andExpect(jsonPath("$.content[1].numericValue").value(75.00));
     }
 
-    // --- Progress Photos Tests ---
-
     @Test
-    @DisplayName("POST /api/v1/measurements/progress-photos uploads valid PNG photo")
-    void uploadProgressPhoto_validPng_success() throws Exception {
-        // Valid 1x1 PNG header bytes
-        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00};
-        MockMultipartFile file = new MockMultipartFile("file", "front.png", "image/png", pngBytes);
-
-        // Mock scanner and storage so integration test passes without running clamd/S3 daemons
-        doReturn("CLEAN").when(photoStorageService).scanAndVerifyClean(any());
-        doAnswer(invocation -> null).when(photoStorageService).storeFile(any(), any(), any());
-
-        mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken)
-                        .param("viewType", "FRONT")
-                        .param("weightAtTime", "75.0")
-                        .param("weightUnitCode", "KG")
-                        .param("notes", "Front pose"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id", notNullValue()))
-                .andExpect(jsonPath("$.studentId").value(studentId.toString()))
-                .andExpect(jsonPath("$.viewType").value("FRONT"))
-                .andExpect(jsonPath("$.weightAtTime").value(75.0))
-                .andExpect(jsonPath("$.weightUnitCode").value("KG"));
-
-        mockMvc.perform(get("/api/v1/measurements/progress-photos")
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].weightAtTime").value(75.0))
-                .andExpect(jsonPath("$.content[0].weightUnitId", notNullValue()))
-                .andExpect(jsonPath("$.content[0].weightUnitCode").value("KG"));
-    }
-
-    @Test
-    @DisplayName("POST /api/v1/measurements/progress-photos rejects unsupported file type")
-    void uploadProgressPhoto_unsupportedType_rejected() throws Exception {
-        byte[] textBytes = "Just plain text, not an image".getBytes();
-        MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", textBytes);
-
-        mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"));
+    void retiredPhotoPathsHaveNoControllerForAuthenticatedStudents() throws Exception {
+        String base = "/api/v1/measurements/progress-photos";
+        String item = base + "/" + UUID.randomUUID();
+        for (var request : java.util.List.of(get(base), multipart(base), delete(item), get(item + "/file"))) {
+            var result = mockMvc.perform(request.header("Authorization", "Bearer " + studentToken)).andReturn();
+            assertThat(result.getHandler()).isNotInstanceOf(org.springframework.web.method.HandlerMethod.class);
+            assertThat(result.getResponse().getStatus()).isEqualTo(404);
+        }
     }
 
     // --- Progress Dashboard Tests ---
@@ -637,64 +588,22 @@ class MeasurementApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/v1/measurements/progress-photos/{id}/file enforces sharing window boundaries and cross-student denial")
-    void getPhotoFile_sharingWindowAndPrivacyRules() throws Exception {
-        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00};
-        MockMultipartFile file1 = new MockMultipartFile("file", "old.png", "image/png", pngBytes);
-        MockMultipartFile file2 = new MockMultipartFile("file", "recent.png", "image/png", pngBytes);
-
-        doReturn("CLEAN").when(photoStorageService).scanAndVerifyClean(any());
-        doAnswer(invocation -> null).when(photoStorageService).storeFile(any(), any(), any());
-        doReturn(pngBytes).when(photoStorageService).loadFile(any());
-
-        Instant photoTimeOld = Instant.now().minus(5, ChronoUnit.DAYS);
-        Instant photoTimeRecent = Instant.now().minus(1, ChronoUnit.DAYS);
-
-        String uploadOldJson = mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file1)
-                        .header("Authorization", "Bearer " + studentToken)
-                        .param("viewType", "FRONT")
-                        .param("takenAt", photoTimeOld.toString()))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        UUID photoOldId = UUID.fromString(objectMapper.readTree(uploadOldJson).get("id").asText());
-
-        String uploadRecentJson = mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file2)
-                        .header("Authorization", "Bearer " + studentToken)
-                        .param("viewType", "FRONT")
-                        .param("takenAt", photoTimeRecent.toString()))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        UUID photoRecentId = UUID.fromString(objectMapper.readTree(uploadRecentJson).get("id").asText());
-
-        // 1. Unrelated student -> 403 MEASUREMENT_ACCESS_DENIED
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoRecentId + "/file")
-                        .header("Authorization", "Bearer " + otherStudentToken))
+    void expiredBodyMetricsDoesNotPermitReadingMeasurements() throws Exception {
+        grantCoachingAccess(trainerId, studentId, "FITNESS_GOAL", "VIEW", null, null);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                    (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level,
+                     valid_from, valid_until, granted_by, created_at, updated_at)
+                SELECT gen_random_uuid(), id, student_id, trainer_id, 'BODY_METRICS', 'ALLOW', 'VIEW',
+                       now() - interval '30 minutes', now() - interval '1 minute', student_id, now(), now()
+                FROM fitness.coaching_relationships
+                WHERE student_id = ? AND trainer_id = ? AND status = 'ACTIVE'
+                """, studentId, trainerId);
+        mockMvc.perform(get("/api/v1/measurements")
+                        .header("Authorization", "Bearer " + trainerToken)
+                        .param("studentId", studentId.toString()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
-
-        // 2. Trainer without PROGRESS_PHOTOS scope -> 403 MEASUREMENT_ACCESS_DENIED
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoRecentId + "/file")
-                        .header("Authorization", "Bearer " + trainerToken))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
-
-        // 3. Grant trainer PROGRESS_PHOTOS scope with historyFrom = 2 days ago
-        grantCoachingAccess(trainerId, studentId, "PROGRESS_PHOTOS", "VIEW",
-                Instant.now().minus(2, ChronoUnit.DAYS), Instant.now());
-
-        // Photo taken 5 days ago is before window -> 403 MEASUREMENT_ACCESS_DENIED
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoOldId + "/file")
-                        .header("Authorization", "Bearer " + trainerToken))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
-
-        // Photo taken 1 day ago is within window -> 200 OK
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoRecentId + "/file")
-                        .header("Authorization", "Bearer " + trainerToken))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "image/png"));
     }
 
     @Test
@@ -1027,117 +936,6 @@ class MeasurementApiIntegrationTest {
                 .isEqualTo(treeB_life.get("measurement").get("availability").asText());
         assertThat(treeA_life.get("measurement").get("sourceWatermark").asText())
                 .isEqualTo(treeB_life.get("measurement").get("sourceWatermark").asText());
-    }
-
-    // --- Photo Lifecycle, Permissions & Failures ---
-
-    @Test
-    @DisplayName("Progress photo soft-delete removes photo from list and returns 404 on download")
-    void progressPhotos_softDelete_cannotBeListedOrDownloaded() throws Exception {
-        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00};
-        MockMultipartFile file = new MockMultipartFile("file", "to-delete.png", "image/png", pngBytes);
-
-        doReturn("CLEAN").when(photoStorageService).scanAndVerifyClean(any());
-        doAnswer(invocation -> null).when(photoStorageService).storeFile(any(), any(), any());
-        doReturn(pngBytes).when(photoStorageService).loadFile(any());
-
-        String uploadJson = mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        UUID photoId = UUID.fromString(objectMapper.readTree(uploadJson).get("id").asText());
-
-        // Verify photo is visible
-        mockMvc.perform(get("/api/v1/measurements/progress-photos")
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(1));
-
-        // Soft-delete photo
-        mockMvc.perform(delete("/api/v1/measurements/progress-photos/" + photoId)
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isNoContent());
-
-        // Verify list returns 0 items
-        mockMvc.perform(get("/api/v1/measurements/progress-photos")
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));
-
-        // Verify download returns 404 PHOTO_NOT_FOUND
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoId + "/file")
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.errorCode").value("PHOTO_NOT_FOUND"));
-    }
-
-    @Test
-    @DisplayName("Revoking PROGRESS_PHOTOS permission immediately denies file download")
-    void progressPhotos_permissionRevocation_deniesDownloadImmediately() throws Exception {
-        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00};
-        MockMultipartFile file = new MockMultipartFile("file", "test.png", "image/png", pngBytes);
-
-        doReturn("CLEAN").when(photoStorageService).scanAndVerifyClean(any());
-        doAnswer(invocation -> null).when(photoStorageService).storeFile(any(), any(), any());
-        doReturn(pngBytes).when(photoStorageService).loadFile(any());
-
-        String uploadJson = mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken)
-                        .param("takenAt", Instant.now().minusSeconds(60).toString()))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        UUID photoId = UUID.fromString(objectMapper.readTree(uploadJson).get("id").asText());
-
-        // Grant trainer PROGRESS_PHOTOS scope
-        grantCoachingAccess(trainerId, studentId, "PROGRESS_PHOTOS", "VIEW", null, null);
-
-        // Download succeeds
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoId + "/file")
-                        .header("Authorization", "Bearer " + trainerToken))
-                .andExpect(status().isOk());
-
-        // Revoke data sharing permission in compliance with protect_data_sharing_permission_history guard
-        jdbcTemplate.update("""
-                UPDATE fitness.data_sharing_permissions
-                SET revoked_at = now(), version = version + 1
-                WHERE trainer_id = ? AND student_id = ? AND data_scope = 'PROGRESS_PHOTOS'
-                """, trainerId, studentId);
-
-        // Download is immediately rejected with 403 MEASUREMENT_ACCESS_DENIED
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/" + photoId + "/file")
-                        .header("Authorization", "Bearer " + trainerToken))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
-    }
-
-    @Test
-    @DisplayName("Progress photo upload fail-closed: scanner failure (503) and storage failure (503)")
-    void progressPhotos_scannerAndStorageFailures_failClosed() throws Exception {
-        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00};
-        MockMultipartFile file = new MockMultipartFile("file", "fail.png", "image/png", pngBytes);
-
-        // 1. Scanner unavailable -> 503
-        doThrow(new ScannerUnavailableException("Antivirus daemon unreachable"))
-                .when(photoStorageService).scanAndVerifyClean(any());
-
-        mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.errorCode").value("SCANNER_UNAVAILABLE"));
-
-        // 2. Scanner clean, but S3 storage unavailable -> 503
-        doReturn("CLEAN").when(photoStorageService).scanAndVerifyClean(any());
-        doThrow(new StorageUnavailableException("S3 connection timed out"))
-                .when(photoStorageService).storeFile(any(), any(), any());
-
-        mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .file(file)
-                        .header("Authorization", "Bearer " + studentToken))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.errorCode").value("STORAGE_UNAVAILABLE"));
     }
 
     @Test

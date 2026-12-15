@@ -49,7 +49,7 @@ Permission checks are server-side. Client navigation and hidden controls improve
 
 Administrator roles are permission bundles such as `USER_ADMIN`, `TRAINER_VERIFICATION_ADMIN`, `CONTENT_ADMIN`, `AI_ADMIN`, `SUPPORT_ADMIN`, or `AUDIT_VIEWER`. Sensitive permissions may include `USER_SUSPEND`, `TRAINER_VERIFY`, `KNOWLEDGE_PUBLISH`, `AI_RUN_VIEW`, `AUDIT_VIEW`, and `SYSTEM_CONFIG_MANAGE`.
 
-Private chat, Progress Photos, detailed Nutrition, Measurements, or other sensitive resources require an explicit permitted purpose. When policy requires privileged access, record Admin identity, reason, target, exact scope, open/expiry time, and resulting audit events.
+Private chat, detailed Nutrition, Measurements, or other sensitive resources require an explicit permitted purpose. When policy requires privileged access, record Admin identity, reason, target, exact scope, open/expiry time, and resulting audit events.
 
 High-risk operations such as changing Admin permissions, suspending accounts, revoking Trainer verification, publishing Knowledge, deleting/anonymizing a User, or changing critical configuration require step-up authentication under the security policy.
 

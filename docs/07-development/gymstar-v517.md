@@ -1,5 +1,13 @@
 # GymStar v5.17 · PR #230
 
+## Bỏ ảnh tiến độ theo quyết định ngày 15/12/2026
+
+Cá nhân bỏ thẻ ảnh sau BMI. Học viên và HLV dùng bảng tiến độ chung cho mục tiêu, số đo, biểu đồ và lịch sử. Liên kết cũ /progress?section=photos mở bảng chung sau đăng nhập. Không còn thao tác ảnh hay mục chia sẻ ảnh.
+
+Đã gỡ GET danh sách, POST tải lên, DELETE theo ID và GET tệp dưới /api/v1/measurements/progress-photos khỏi Spring và OpenAPI. GET và DELETE số đo theo ID chỉ nhận đường dẫn UUID. JDBC loại quyền ảnh cũ trước khi phân trang, tổng hợp hoặc tra theo ID. Lịch sử đã cấu hình vẫn ngăn cấp quyền xem mặc định, kể cả khi chỉ có quyền ảnh. BODY_METRICS giữ kiểm tra riêng và thời hạn.
+
+Giữ nguyên V1, V6, bản ghi, tệp và quyền lịch sử. Khi xóa tài khoản, hệ thống vẫn xử lý trường số đo cũ và kiểm tra tham chiếu chéo trước khi xóa phương tiện. Không khôi phục ảnh cũ. Vấn đề ba ảnh xác minh HLV trong [bàn giao Admin](gymstar-v517-admin-media.md) vẫn mở.
+
 Mốc trước 68291f34. Thay đổi lịch d2bef40f, giao diện d7a5457d. Giữ Draft.
 
 ## F38–39 · Lịch cá nhân

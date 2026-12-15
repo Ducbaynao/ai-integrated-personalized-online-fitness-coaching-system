@@ -36,6 +36,9 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
             instant(rs.getTimestamp("accepted_at")), instant(rs.getTimestamp("started_at")),
             instant(rs.getTimestamp("ended_at")), rs.getLong("version"));
 
+    // Legacy rows stay in PostgreSQL. Exclude them before pagination and enum conversion.
+    private static final String CURRENT_SCOPE = "data_scope <> 'PROGRESS_PHOTOS'";
+
     private static final RowMapper<Permission> PERMISSION = (rs, ignored) -> new Permission(
             rs.getObject("id", UUID.class), rs.getObject("relationship_id", UUID.class),
             rs.getObject("student_id", UUID.class), rs.getObject("trainer_id", UUID.class),
@@ -96,10 +99,10 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
     public List<Permission> permissions(UUID relationshipId, int limit, int offset) {
         return jdbc.query("""
                 SELECT * FROM fitness.data_sharing_permissions
-                WHERE relationship_id = ?
+                WHERE relationship_id = ? AND %s
                 ORDER BY valid_from DESC, created_at DESC, id DESC
                 LIMIT ? OFFSET ?
-                """, PERMISSION, relationshipId, limit, offset);
+                """.formatted(CURRENT_SCOPE), PERMISSION, relationshipId, limit, offset);
     }
 
     @Override
@@ -115,18 +118,26 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
     }
 
     @Override
+    public boolean hasPermissionHistoryAt(UUID relationshipId, Instant at) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM fitness.data_sharing_permissions
+                               WHERE relationship_id = ? AND valid_from <= ?)
+                """, Boolean.class, relationshipId, timestamp(at)));
+    }
+
+    @Override
     public List<Permission> latestPermissionsAt(UUID relationshipId, Instant at) {
         return jdbc.query("""
                 SELECT DISTINCT ON (data_scope) *
                 FROM fitness.data_sharing_permissions
-                WHERE relationship_id = ? AND valid_from <= ?
+                WHERE relationship_id = ? AND valid_from <= ? AND %s
                 ORDER BY data_scope, valid_from DESC, created_at DESC, id DESC
-                """, PERMISSION, relationshipId, timestamp(at));
+                """.formatted(CURRENT_SCOPE), PERMISSION, relationshipId, timestamp(at));
     }
 
     @Override
     public Optional<Permission> permission(UUID permissionId) {
-        return first(jdbc.query("SELECT * FROM fitness.data_sharing_permissions WHERE id = ?",
+        return first(jdbc.query("SELECT * FROM fitness.data_sharing_permissions WHERE id = ? AND " + CURRENT_SCOPE,
                 PERMISSION, permissionId));
     }
 

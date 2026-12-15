@@ -75,6 +75,9 @@ describe('personal modal and retained hub', () => {
     const root = mount();
     act(() => root.findByProps({ testID: 'personal-goals' }).props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith('/goals');
+    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
+    expect(request).not.toHaveBeenCalled();
+    expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);
     expect(root.findAllByProps({ testID: 'student-profile-hub' })).toHaveLength(0);
     for (const entry of ['workout-plans', 'workout-schedule', 'workout-current', 'workout-history', 'goals', 'nutrition', 'measurements', 'progress', 'coaching', 'attention', 'notifications', 'push']) {
       expect(root.findAllByProps({ testID: 'profile-nav-' + entry })).toHaveLength(0);
@@ -197,6 +200,9 @@ describe('personal modal and retained hub', () => {
     const root = mount();
     expect(root.findAllByProps({ testID: 'personal-goals' })).toHaveLength(0);
     expect(personalFetch).not.toHaveBeenCalled();
+    expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
+    expect(request).not.toHaveBeenCalled();
+    expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);
     act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
     expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
     expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);

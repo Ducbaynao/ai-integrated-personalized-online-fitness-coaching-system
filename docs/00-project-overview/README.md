@@ -26,13 +26,13 @@ The platform provides a single, traceable system for:
 - Coaching Relationships, Coaching Periods, and scoped data sharing;
 - Exercise content, Workout Plans, Planned Workouts, and Actual Workouts;
 - appointments, recurrence, conflicts, and reschedule requests;
-- time-series measurements, progress photos, and training continuity;
+- time-series measurements and training continuity;
 - nutrition targets, meal logs, AI-assisted food entry, and data completeness;
 - chat, notifications, review tasks, and attention signals;
 - AI context, rules, RAG, recommendations, validation, and audit;
 - administration, moderation, support, content governance, and platform operations.
 
-Progress Photos and other private media are stored in object storage, referenced by PostgreSQL metadata, and protected by the same ownership, sharing, and privileged-access rules as their parent domain.
+Private media are stored in object storage, referenced by PostgreSQL metadata, and protected by the same ownership, sharing, and privileged-access rules as their parent domain.
 
 ## Product difference
 

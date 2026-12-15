@@ -1,14 +1,10 @@
-import { API_BASE_URL } from '@/config/env';
-import { getAuthSessionBinding, request } from '@/services/apiClient';
+import { request } from '@/services/apiClient';
 import {
   CorrectMeasurementRequest,
   Measurement,
   MeasurementPageResponse,
   MetricDefinition,
-  ProgressPhoto,
-  ProgressPhotoPageResponse,
   RecordMeasurementRequest,
-  UploadProgressPhotoParams,
 } from '@/types/measurement';
 
 export const measurementApi = {
@@ -102,79 +98,5 @@ export const measurementApi = {
       requiresAuth: true,
       ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue, retryOn401: false } : {}),
     });
-  },
-
-  /**
-   * List paginated progress photos with date/viewType filters.
-   */
-  async listProgressPhotos(params?: {
-    studentId?: string;
-    fromDate?: string;
-    toDate?: string;
-    viewType?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ProgressPhotoPageResponse> {
-    const query = new URLSearchParams();
-    if (params?.studentId) query.set('studentId', params.studentId);
-    if (params?.fromDate) query.set('fromDate', params.fromDate);
-    if (params?.toDate) query.set('toDate', params.toDate);
-    if (params?.viewType) query.set('viewType', params.viewType);
-    if (params?.page !== undefined) query.set('page', params.page.toString());
-    if (params?.size !== undefined) query.set('size', params.size.toString());
-
-    const queryString = query.toString();
-    const path = queryString ? `/measurements/progress-photos?${queryString}` : '/measurements/progress-photos';
-    return request<ProgressPhotoPageResponse>(path, {
-      method: 'GET',
-      requiresAuth: true,
-    });
-  },
-
-  /**
-   * Upload a new progress photo with antivirus scan and validation.
-   */
-  async uploadProgressPhoto(params: UploadProgressPhotoParams, shouldContinue?: () => boolean): Promise<ProgressPhoto> {
-    const binding = getAuthSessionBinding();
-    const formData = new FormData();
-    // Expo SDK 57 fetch serializes Blob bytes, not React Native's legacy URI object.
-    const localResponse = await fetch(params.fileUri);
-    if (!localResponse.ok) throw new Error('Không thể đọc ảnh đã chọn. Vui lòng chọn lại ảnh.');
-    const localBlob = await localResponse.blob();
-    formData.append('file', localBlob.slice(0, localBlob.size, params.mimeType), params.fileName);
-
-    if (params.studentId) formData.append('studentId', params.studentId);
-    if (params.viewType) formData.append('viewType', params.viewType);
-    if (params.weightAtTime !== undefined) formData.append('weightAtTime', params.weightAtTime.toString());
-    if (params.weightUnitCode) formData.append('weightUnitCode', params.weightUnitCode);
-    if (params.takenAt) formData.append('takenAt', params.takenAt);
-    if (params.notes) formData.append('notes', params.notes);
-
-    return request<ProgressPhoto>('/measurements/progress-photos', {
-      method: 'POST',
-      requiresAuth: true,
-      expectedAuthEpoch: binding.authEpoch,
-      expectedCapabilityEpoch: binding.capabilityEpoch,
-      shouldContinue,
-      retryOn401: false,
-      body: formData,
-    });
-  },
-
-  /**
-   * Soft-delete a progress photo.
-   */
-  async deleteProgressPhoto(id: string): Promise<void> {
-    return request<void>(`/measurements/progress-photos/${id}`, {
-      method: 'DELETE',
-      requiresAuth: true,
-    });
-  },
-
-  /**
-   * Helper to construct authorized photo streaming URL.
-   */
-  getProgressPhotoFileUrl(id: string): string {
-    return `${API_BASE_URL}/measurements/progress-photos/${id}/file`;
   },
 };

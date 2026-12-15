@@ -47,7 +47,7 @@ Mobile dùng card, khoảng trắng và hành động theo ngữ cảnh. Admin W
 
 ## 9. An toàn và riêng tư mặc định
 
-Thông tin nhạy cảm như Progress Photo, chat, nutrition và body metric chỉ hiển thị khi actor có scope phù hợp. Không dùng nội dung nhạy cảm trong notification preview nếu người dùng chưa cho phép.
+Thông tin nhạy cảm như chat, nutrition và body metric chỉ hiển thị khi actor có scope phù hợp. Không dùng nội dung nhạy cảm trong notification preview nếu người dùng chưa cho phép.
 
 ## 10. Visual GymStar hiện hành
 

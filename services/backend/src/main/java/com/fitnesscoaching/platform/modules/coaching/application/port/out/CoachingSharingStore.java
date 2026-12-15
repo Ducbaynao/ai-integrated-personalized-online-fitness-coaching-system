@@ -26,6 +26,9 @@ public interface CoachingSharingStore {
 
     List<Permission> permissions(UUID relationshipId, int limit, int offset);
 
+    /** Includes retired scopes so existing restrictions never turn into default grants. */
+    boolean hasPermissionHistoryAt(UUID relationshipId, Instant at);
+
     List<Permission> latestPermissionsAt(UUID relationshipId, Instant at);
 
     Optional<Permission> permission(UUID permissionId);

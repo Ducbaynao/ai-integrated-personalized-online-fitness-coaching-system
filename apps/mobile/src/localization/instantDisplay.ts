@@ -2,7 +2,7 @@ import { DEFAULT_APP_TIMEZONE } from '@/features/shared/timezoneUtils';
 
 /**
  * Display for an exact instant (Backend `Instant`, e.g. "2026-11-01T08:00:00Z") that carries no timezone
- * context of its own, such as a progress photo's takenAt or an AI run's completedAt.
+ * context of its own, such as an AI run's completedAt.
  *
  * The record does not say which local clock it belongs to, so it is shown in UTC with an explicit "UTC"
  * label — the same convention as formatProposalInstant's fallback — instead of being reinterpreted in

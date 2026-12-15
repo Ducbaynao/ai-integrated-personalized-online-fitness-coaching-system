@@ -189,7 +189,6 @@ class CoachingMobileReadContractsIntegrationTest {
             assertThat(read.historyFrom()).isEqualTo(active.currentPeriod().startedAt());
             assertThat(read.validFrom()).isEqualTo(read.historyFrom());
         }
-        assertThat(item(summary, DataScope.PROGRESS_PHOTOS).state().name()).isEqualTo("NOT_CONFIGURED");
         mvc.perform(get("/api/v1/coaching/relationships/{relationshipId}/sharing-permissions/summary", id)
                         .with(jwtFor(trainer)))
                 .andExpect(status().isOk())
@@ -224,7 +223,7 @@ class CoachingMobileReadContractsIntegrationTest {
                 (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
                  valid_from,valid_until,granted_by,version,created_at,updated_at)
                 VALUES (?,?,?,?,?::fitness.data_scope_code,'ALLOW','VIEW',?,?,?,?,?,?)
-                """, UUID.randomUUID(), relationshipId, student, trainer, DataScope.PROGRESS_PHOTOS.name(),
+                """, UUID.randomUUID(), relationshipId, student, trainer, "PROGRESS_PHOTOS",
                 Timestamp.from(now.minus(2, ChronoUnit.DAYS)), Timestamp.from(now.minus(1, ChronoUnit.DAYS)),
                 student, 0L, Timestamp.from(now.minus(2, ChronoUnit.DAYS)),
                 Timestamp.from(now.minus(2, ChronoUnit.DAYS)));
@@ -247,8 +246,26 @@ class CoachingMobileReadContractsIntegrationTest {
             assertThat(item.permissionId()).isNull();
             assertThat(item.version()).isNull();
         });
-        assertThat(item(summary, DataScope.PROGRESS_PHOTOS).state().name()).isEqualTo("EXPIRED");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                        "/api/v1/coaching/relationships/{id}/sharing-permissions", relationshipId)
+                        .with(jwtFor(student)).contentType("application/json")
+                        .content("""
+                                {"dataScope":"PROGRESS_PHOTOS","decision":"ALLOW","accessLevel":"VIEW","commandKey":"%s"}
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+        assertThat(summary.items()).noneMatch(row -> row.dataScope().name().equals("PROGRESS_PHOTOS"));
+        assertThat(sharing.list(student, relationshipId, 0, 20))
+                .noneMatch(row -> row.dataScope().name().equals("PROGRESS_PHOTOS"));
         assertThat(item(summary, DataScope.AI_RECOMMENDATIONS).state().name()).isEqualTo("NOT_CONFIGURED");
+        jdbc.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
+                 valid_from,valid_until,granted_by,version,created_at,updated_at)
+                VALUES (?,?,?,?,'NUTRITION_GOAL','ALLOW','VIEW',now()-interval '2 days',
+                        now()-interval '1 day',?,0,now(),now())
+                """, UUID.randomUUID(), relationshipId, student, trainer, student);
+        assertThat(item(sharing.summary(student, relationshipId), DataScope.NUTRITION_GOAL)
+                .state().name()).isEqualTo("EXPIRED");
         assertThat(summary.items()).hasSize(DataScope.values().length);
 
         lifecycle.relationshipAction(student, relationshipId, "END", 1, "finished", UUID.randomUUID());

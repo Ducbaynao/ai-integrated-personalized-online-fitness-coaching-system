@@ -82,14 +82,34 @@ class CoachingSharingIntegrationTest {
     }
 
     @Test
-    void activeCoachReadsCurrentPeriodWithoutManagementOrPrivatePhotoAccess() {
+    void historicalScopeAloneNeverEnablesDefaultMetricsAccess() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER");
+        UUID relationship = accepted(student, trainer).relationship().id();
+        UUID retiredId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
+                 valid_from,granted_by,version,created_at,updated_at)
+                VALUES (?,?,?,?,'PROGRESS_PHOTOS','ALLOW','VIEW',now(),?,0,now(),now())
+                """, retiredId, relationship, student, trainer, student);
+        assertThatThrownBy(() -> sharing.revoke(student, relationship, retiredId, 0, null, UUID.randomUUID()))
+                .isInstanceOf(CoachingFailure.class).extracting("code")
+                .isEqualTo("DATA_SHARING_PERMISSION_NOT_FOUND");
+        assertThat(sharing.list(student, relationship, 0, 10)).isEmpty();
+        assertThat(sharing.summary(trainer, relationship).items())
+                .filteredOn(row -> row.dataScope() == DataScope.BODY_METRICS)
+                .singleElement().satisfies(row -> assertThat(row.state().name()).isEqualTo("NOT_CONFIGURED"));
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.BODY_METRICS, DataAccessLevel.VIEW)).allowed()).isFalse();
+    }
+
+    @Test
+    void activeCoachReadsCurrentPeriodWithoutManagement() {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
         assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
         assertThat(current(trainer, student, DataAccessLevel.CONTRIBUTE).allowed()).isFalse();
         assertThat(historical(trainer, student, Instant.now().minusSeconds(86400)).allowed()).isFalse();
-        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
-                DataScope.PROGRESS_PHOTOS, DataAccessLevel.VIEW)).allowed()).isFalse();
 
         Instant databaseTime = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Instant from = databaseTime.minus(10, ChronoUnit.DAYS);

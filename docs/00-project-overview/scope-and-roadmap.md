@@ -14,7 +14,7 @@ The first usable product must work without AI. It includes:
 - self-directed plan creation or templates;
 - Workout Plan, significant versioning, Planned Workout, Actual Workout, and logging;
 - appointments, recurrence, conflict detection, changes, and supervision requirements;
-- Measurements, Progress Photos, training continuity, and basic Progress Engine signals;
+- Measurements, training continuity, and basic Progress Engine signals;
 - chat and notifications;
 - Nutrition Goal/Target foundations and basic food logging;
 - audit and minimum Admin governance.

@@ -80,8 +80,10 @@ public class CoachingSharingService implements CoachingSharingUseCase {
         Map<DataScope, Permission> latestByScope = store.latestPermissionsAt(relationshipId, evaluatedAt).stream()
                 .collect(Collectors.toMap(Permission::dataScope, Function.identity()));
         Instant start = store.activePeriodStart(relationshipId, evaluatedAt).orElse(null);
+        boolean useDefaults = start != null && latestByScope.isEmpty()
+                && !store.hasPermissionHistoryAt(relationshipId, evaluatedAt);
         List<PermissionSummaryItem> items = java.util.Arrays.stream(DataScope.values())
-                .map(scope -> start != null && scope.visibleDuringCoaching() && latestByScope.isEmpty()
+                .map(scope -> useDefaults && scope.visibleDuringCoaching()
                         ? new PermissionSummaryItem(scope, PermissionPresentationState.ALLOWED,
                             SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, start, null, start, null)
                         : summarize(scope, latestByScope.get(scope), evaluatedAt))
@@ -170,11 +172,12 @@ public class CoachingSharingService implements CoachingSharingUseCase {
         studentOwned(actorId, relationshipId);
         String payload = relationshipId + ":" + permissionId + ":" + expectedPermissionVersion + ":"
                 + normalized(reason);
+        // Check visibility before deserializing a receipt that may refer to a retired scope.
+        Permission permission = store.permission(permissionId)
+                .filter(value -> value.relationshipId().equals(relationshipId)
+                        && value.studentId().equals(actorId))
+                .orElseThrow(() -> failure(HttpStatus.NOT_FOUND, "DATA_SHARING_PERMISSION_NOT_FOUND"));
         return replay(actorId, commandKey, "SHARING_REVOKE", payload, () -> {
-            Permission permission = store.permission(permissionId)
-                    .filter(value -> value.relationshipId().equals(relationshipId)
-                            && value.studentId().equals(actorId))
-                    .orElseThrow(() -> failure(HttpStatus.NOT_FOUND, "DATA_SHARING_PERMISSION_NOT_FOUND"));
             if (permission.version() != expectedPermissionVersion || permission.revokedAt() != null) {
                 throw failure(HttpStatus.CONFLICT, "DATA_SHARING_PERMISSION_CONFLICT");
             }

@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -22,7 +21,6 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,31 +72,6 @@ class InputErrorHandlingIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode", is("VALIDATION_FAILED")))
                 .andExpect(jsonPath("$.message", notNullValue()));
-    }
-
-    @Test
-    @DisplayName("Missing multipart file in progress photo upload returns 400 VALIDATION_FAILED, not 500")
-    void uploadProgressPhoto_missingFilePart_returns400ValidationFailed() throws Exception {
-        UUID studentId = UUID.randomUUID();
-
-        mockMvc.perform(multipart("/api/v1/measurements/progress-photos")
-                        .with(jwt().jwt(j -> j.subject(studentId.toString()))
-                                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT")))
-                        .param("viewType", "FRONT"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode", is("VALIDATION_FAILED")));
-    }
-
-    @Test
-    @DisplayName("Invalid UUID path variable in photo download returns 400 VALIDATION_FAILED, not 500")
-    void getProgressPhotoFile_invalidUuidPathVariable_returns400ValidationFailed() throws Exception {
-        UUID studentId = UUID.randomUUID();
-
-        mockMvc.perform(get("/api/v1/measurements/progress-photos/{id}/file", "not-a-valid-uuid")
-                        .with(jwt().jwt(j -> j.subject(studentId.toString()))
-                                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode", is("VALIDATION_FAILED")));
     }
 
     @Test
