@@ -370,14 +370,13 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
         accessibilityLabel="Hiện số đo đã sửa"
         aria-checked={showCorrected}
         accessibilityState={{ checked: showCorrected }}
-        {...(Platform.OS === 'web' && {
-          // React Native Web handles Enter for switches, but Space only for buttons.
-          onKeyDown: (event: React.KeyboardEvent) => {
-            if (event.key !== ' ') return;
-            event.preventDefault();
-            if (!event.repeat) changeFilter(selectedMetricCode, !showCorrected);
-          },
-        })}
+        // React Native Web handles Enter for switches, but Space only for buttons.
+        onKeyDown={Platform.OS === 'web' ? event => {
+          const key = event.nativeEvent;
+          if (key.key !== ' ') return;
+          event.preventDefault();
+          if (!('repeat' in key && key.repeat)) changeFilter(selectedMetricCode, !showCorrected);
+        } : undefined}
         onPress={() => changeFilter(selectedMetricCode, !showCorrected)}
         style={styles.historyToggle}>
         <Text style={[styles.filterChipText, { color: themeColors.textSecondary }]}>Hiện số đo đã sửa</Text>

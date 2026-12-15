@@ -71,10 +71,13 @@ it.each(['disabled', 'unavailable'])('keeps saved meals readable and blocks appl
   }
   await mount();
   expect(api.getWorkflowCapabilities).toHaveBeenCalled();
-  expect(tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.disabled).toBe(true);
+  // The list only opens the plan. Applying is restricted to the detail screen.
+  expect(tree.root.findAllByProps({ testID: 'template-apply-saved-1' })).toHaveLength(0);
   await act(async () => { await tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); });
   expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
   expect(tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.disabled).toBe(true);
+  expect(tree.root.findByProps({ testID: 'template-detail-apply-reason-saved-1' }).props.children)
+    .toContain('Chưa thể áp dụng giáo án theo khoảng ngày');
   expect(planner.applyNutrition).not.toHaveBeenCalled();
   expect(planner.apply).not.toHaveBeenCalled();
 });
