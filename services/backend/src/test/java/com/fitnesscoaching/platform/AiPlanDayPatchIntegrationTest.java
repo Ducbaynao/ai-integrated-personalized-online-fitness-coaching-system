@@ -5,18 +5,21 @@ import com.fitnesscoaching.platform.modules.ai.adapter.out.client.AiServicePrope
 import com.fitnesscoaching.platform.modules.ai.application.port.in.AiRunF01UseCase;
 import com.fitnesscoaching.platform.modules.ai.application.port.out.AiRunRepository;
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentCitationValidator;
+import com.fitnesscoaching.platform.modules.ai.application.service.AgentResolvedPeriod;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiAgentConversationService.TurnView;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandModels.ClarifyWorkflowDraftRequest;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandModels.PatchWorkflowDraftRequest;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandModels.WorkflowCommandResponse;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowCommandService;
+import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDraftModels;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDraftModels.WorkflowDraftStatus;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDraftModels.WorkflowDraftView;
 import com.fitnesscoaching.platform.modules.ai.application.service.AiWorkflowDraftService;
 import com.fitnesscoaching.platform.modules.ai.application.service.ExerciseCatalogMatcherService;
 import com.fitnesscoaching.platform.modules.ai.application.service.ExerciseRecognitionContextService;
 import com.fitnesscoaching.platform.modules.ai.application.service.PlanDayPatchService;
+import com.fitnesscoaching.platform.modules.ai.application.service.PlannerWritePolicy;
 import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowIntentFallbackClassifier;
 import com.fitnesscoaching.platform.modules.ai.application.service.WorkflowRangeContextBuilder;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
@@ -66,6 +69,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @TestPropertySource(properties = {
         "ai.service.mode=http",
         "ai.exercise-image.enabled=true",
+        "ai.workflow.dated-planner-enabled=true",
+        "ai.workflow.plan-range-generate-enabled=false",
         "account.erasure.worker-enabled=false",
         "account.erasure.request-enabled=true",
         "app.scheduling.enabled=false"
@@ -115,6 +120,7 @@ class AiPlanDayPatchIntegrationTest {
     @Autowired private ObjectProvider<ExerciseRecognitionContextService> recognitionContextServiceProvider;
     @Autowired private ObjectProvider<ExerciseCatalogMatcherService> catalogMatcherProvider;
     @Autowired private AiWorkflowDraftService workflowDraftService;
+    @Autowired private PlannerWritePolicy plannerWrites;
     @Autowired private ObjectProvider<AiWorkflowDraftService> workflowDraftServiceProvider;
     @Autowired private ObjectProvider<PlanDayPatchService> planDayPatchServiceProvider;
     @Autowired private ObjectProvider<WorkflowRangeContextBuilder> rangeContextBuilderProvider;
@@ -134,6 +140,7 @@ class AiPlanDayPatchIntegrationTest {
         );
         org.springframework.test.util.ReflectionTestUtils.setField(
                 svc, "rangeContextBuilderProvider", rangeContextBuilderProvider);
+        org.springframework.test.util.ReflectionTestUtils.setField(svc, "plannerWrites", plannerWrites);
         return svc;
     }
 
@@ -566,10 +573,23 @@ class AiPlanDayPatchIntegrationTest {
                     .isEqualTo(revAfterContinue);
             assertThat(visionCalls.get()).isEqualTo(visionCallsBeforeFollowUps);
 
-            // Range generation disabled: backend rejects requireGeneration=true with WF_FEATURE_DISABLED while keeping draft
-            TurnView rangeTurn = svc.sendTurn(student, conv2.conversationId(),
-                    "Lập giáo án 7 ngày từ ngày mai", UUID.randomUUID(), "uat2-range", null);
-            UUID rangeDraftId = rangeTurn.workflowDraftSummary().draftId();
+            // A disabled generator must not create a new draft, even for an explicit workout request.
+            var rangeConv = svc.createConversation(student, "STUDENT", student, "Range rollback");
+            TurnView rangeTurn = svc.sendTurn(student, rangeConv.conversationId(),
+                    "Lập giáo án chỉ tập 7 ngày từ ngày mai", UUID.randomUUID(), "uat2-range", null);
+            assertThat(rangeTurn.reasonCode()).isEqualTo("WF_FEATURE_DISABLED");
+            assertThat(rangeTurn.workflowDraftSummary()).isNull();
+
+            // Model a draft created before rollback. It must remain readable but cannot generate.
+            var time = rangeTurn.timeContext();
+            var start = time.localToday().plusDays(1);
+            var period = AgentResolvedPeriod.resolved(start, start.plusDays(7), time, "7 ngày từ ngày mai", "TEST");
+            UUID rangeDraftId = workflowDraftService.createDraft(student, new AiWorkflowDraftModels.CreateWorkflowDraftCommand(
+                    rangeConv.conversationId(), AiWorkflowDraftModels.WorkflowType.PLAN_RANGE_CREATE,
+                    WorkflowDraftStatus.NEEDS_INPUT, "uat2-pre-rollback", null, null, time, period,
+                    Map.of(), Map.of(), "Missing equipment", List.of("equipment"),
+                    Map.of("type", "PROVIDE_RANGE_PREFERENCES"), List.of(), Map.of(), null
+            )).draftId();
             assertThatThrownBy(() -> workflowCommandService.clarifyDraft(student, rangeDraftId,
                     new ClarifyWorkflowDraftRequest(1, "uat2-range-gen", "PROVIDE_RANGE_PREFERENCES",
                             Map.of("equipment", List.of("DUMBBELL"), "requireGeneration", true))))

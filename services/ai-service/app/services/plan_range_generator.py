@@ -7,7 +7,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.core import qa_budget
+from app.core import qa_budget, qa_pilot
 from app.core.config import Settings
 from app.schemas.plan_range_generate import (
     GeneratedExerciseItem,
@@ -153,8 +153,6 @@ class SimulatedPlanRangeGenerator:
         if not isinstance(session_minutes, int) or session_minutes < 15:
             session_minutes = 45
         continuity = ctx.get("continuityState")
-        if continuity == "PROLONGED_INACTIVITY":
-            days_per_week = min(days_per_week, 3)
 
         workout_patterns: dict[int, set[int]] = {
             1: {0},
@@ -166,6 +164,19 @@ class SimulatedPlanRangeGenerator:
             7: {0, 1, 2, 3, 4, 5, 6},
         }
         active_offsets = workout_patterns.get(days_per_week, {0, 2, 4})
+        blocked = set(ctx.get("unavailableWeekdays") or [])
+        weekdays = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+        first = date.fromisoformat(dates[0]).weekday()
+        available = [i for i in range(7) if weekdays[(first + i) % 7] not in blocked]
+        if len(available) < days_per_week or (continuity == "PROLONGED_INACTIVITY" and days_per_week > 3):
+            return PlanRangeGenerateResponse(
+                status="INSUFFICIENT_DATA", providerSource="SIMULATED", model="simulated-plan-range-v1",
+                days=[], summary="Vui lòng xác nhận lại số buổi tập hoặc ngày nghỉ.",
+                missingData=["preferredDaysPerWeek"],
+                usage=PlanRangeUsageMetrics(modelCalls=0, providerAttempts=0, retryCount=0, tokensComplete=True),
+            )
+        ranked = sorted(available, key=lambda i: i not in active_offsets)
+        active_offsets = set(ranked[:days_per_week])
         candidate_by_key = {c.candidateKey: c for c in candidates}
         distinct_muscles = {m for c in candidates for m in c.muscleGroups}
 
@@ -326,11 +337,12 @@ class OpenAiPlanRangeGenerator:
         self._settings = settings
 
     def generate(self, request: PlanRangeGenerateRequest) -> PlanRangeGenerateResponse:
+        pilot = qa_pilot.current.get()
         api_key = self._settings.openai_api_key.get_secret_value().strip()
         if not api_key:
             return PlanRangeGenerateResponse(
                 status="PROVIDER_ERROR",
-                providerSource="OPENAI",
+                providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
                 model=self._settings.plan_range_model,
                 days=[],
                 summary="OpenAI API key is missing.",
@@ -342,7 +354,7 @@ class OpenAiPlanRangeGenerator:
         if request.budget.maxModelCalls <= 0:
             return PlanRangeGenerateResponse(
                 status="PROVIDER_ERROR",
-                providerSource="OPENAI",
+                providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
                 model=self._settings.plan_range_model,
                 days=[],
                 summary="Generation budget exhausted.",
@@ -355,7 +367,7 @@ class OpenAiPlanRangeGenerator:
         if deadline_s <= 0.0:
             return PlanRangeGenerateResponse(
                 status="PROVIDER_ERROR",
-                providerSource="OPENAI",
+                providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
                 model=self._settings.plan_range_model,
                 days=[],
                 summary="Operation deadline already elapsed.",
@@ -371,7 +383,7 @@ class OpenAiPlanRangeGenerator:
         if initial_effective_cap < MIN_VIABLE_COMPLETION_TOKENS:
             return PlanRangeGenerateResponse(
                 status="PROVIDER_ERROR",
-                providerSource="OPENAI",
+                providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
                 model=self._settings.plan_range_model,
                 days=[],
                 summary="Insufficient completion token budget.",
@@ -421,10 +433,10 @@ class OpenAiPlanRangeGenerator:
                 tokens_complete = False
                 break
 
-            if attempt_idx > 0:
-                retries += 1
-
-            attempts += 1
+            def dispatched():
+                nonlocal attempts, retries
+                retries += int(attempts > 0)
+                attempts += 1
             timeout = httpx.Timeout(
                 connect=min(self._settings.openai_connect_timeout_seconds, remaining),
                 read=remaining,
@@ -442,12 +454,16 @@ class OpenAiPlanRangeGenerator:
                 ],
             }
             try:
-                with httpx.Client(timeout=timeout) as client:
-                    resp = qa_budget.post("workout",client,
-                        self._settings.openai_api_url,
-                        headers={"Authorization": f"Bearer {api_key}"},
-                        json=body,
-                    )
+                if pilot is not None:
+                    resp = pilot.send("workout", self._settings.openai_api_url, body, remaining, dispatched)
+                else:
+                    dispatched()
+                    with httpx.Client(timeout=timeout) as client:
+                        resp = qa_budget.post("workout",client,
+                            self._settings.openai_api_url,
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            json=body,
+                        )
                 if resp.status_code == 429 or resp.status_code >= 500:
                     last_err_code = "WF_PROVIDER_RATE_LIMITED" if resp.status_code == 429 else "WF_PROVIDER_HTTP_ERROR"
                     last_err_msg = f"HTTP {resp.status_code}"
@@ -500,7 +516,7 @@ class OpenAiPlanRangeGenerator:
                 validated = OpenAiPlanRangeRawOutput.model_validate(parsed)
                 return PlanRangeGenerateResponse(
                     status="GENERATED",
-                    providerSource="OPENAI",
+                    providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
                     model=self._settings.plan_range_model,
                     days=validated.days,
                     summary=validated.summary,
@@ -519,7 +535,17 @@ class OpenAiPlanRangeGenerator:
                         tokensComplete=tokens_complete,
                     ),
                 )
+            except qa_pilot.Denied:
+                last_err_code = "WF_PROVIDER_ERROR"
+                last_err_msg = "QA policy denied the request."
+                tokens_complete = False
+                break
             except httpx.TimeoutException:
+                if pilot is not None:
+                    last_err_code = "WF_PROVIDER_TIMEOUT"
+                    last_err_msg = "No verified usage after dispatch."
+                    tokens_complete = False
+                    break
                 last_err_code = "WF_PROVIDER_TIMEOUT"
                 last_err_msg = "Provider HTTP timeout."
                 tokens_complete = False
@@ -532,7 +558,7 @@ class OpenAiPlanRangeGenerator:
 
         return PlanRangeGenerateResponse(
             status="PROVIDER_ERROR",
-            providerSource="OPENAI",
+            providerSource="SIMULATED" if pilot is not None and pilot.simulated else "OPENAI",
             model=self._settings.plan_range_model,
             days=[],
             summary=f"Generation failed: {last_err_msg}",

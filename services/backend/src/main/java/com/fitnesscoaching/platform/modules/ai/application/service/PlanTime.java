@@ -13,9 +13,9 @@ record PlanTime(Integer days, Integer months, LocalDate start, Map<String,Object
     private static final Pattern FREQUENCY = Pattern.compile(NUMBER+" *(?:buổi(?: *(?:mỗi|một|/) *tuần)?|ngày *(?:mỗi|một|/) *tuần)\\b");
     private static final Pattern LENGTH = Pattern.compile("(?<!thứ )"+NUMBER+" *(ngày|tuần|tháng)\\b");
     private static final Pattern MINUTES = Pattern.compile(NUMBER+" *(?:phút|min|p)\\b");
-    private static final Pattern TIME = Pattern.compile("(?U)(?<![\\d:/])(\\d{1,2}) *(?:giờ|h|:)(?: *(\\d{1,2}))? *(sáng|trưa|chiều|tối)?\\b");
+    static final Pattern TIME = Pattern.compile("(?U)(?<![\\d:/])(\\d{1,2}) *(?:giờ|h|:)(?: *(\\d{1,2}))? *(sáng|trưa|chiều|tối)?\\b");
     private static final Pattern WEEK = Pattern.compile("\\b(?:đầu )?tuần (sau|tới|này)\\b");
-    private static final Pattern WEEKDAY = Pattern.compile("\\b(?:thứ (hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật)\\b(?! tuần (?:này|sau|tới))");
+    private static final Pattern WEEKDAY = Pattern.compile("(?U)\\b(?:thứ (hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật|cn|t([2-7]))\\b(?! tuần (?:này|sau|tới))");
     static int number(String s) {
         if (s.startsWith("mười")) return s.length()==4 ? 10 : 10 + UNITS.indexOf(s.substring(5).replace("lăm","năm"));
         if (Character.isDigit(s.charAt(0))) return s.length()>4 ? 10000 : Integer.parseInt(s);
@@ -51,17 +51,24 @@ record PlanTime(Integer days, Integer months, LocalDate start, Map<String,Object
         // Ordinals identify a proposal object, never a recurring weekday or calendar anchor.
         rest=rest.replaceAll("(?U)\\b(?:buổi(?: tập)?|tuần|ngày|giáo án|thực đơn) thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])\\b(?! tuần (?:này|sau|tới))"," ");
         // A bare weekday following a start verb is an anchor, not a recurring constraint.
+        rest=rest.replaceAll("(trừ|nghỉ|bận|không tập) (?:ngày )?cuối tuần","$1 thứ bảy và chủ nhật");
         var weekdays=WEEKDAY.matcher(rest);
         var unconsumed=new StringBuilder();
+        boolean excluding=false;
+        int cursor=0;
         while (weekdays.find()) {
             if (rest.substring(0,weekdays.start()).matches(".*(?:bắt đầu|từ|kể từ) *$")) continue;
             weekdays.appendReplacement(unconsumed," ");
-            String token=weekdays.group(1);
+            String token=weekdays.group(1)!=null ? weekdays.group(1) : weekdays.group(2);
             int day=token==null?7:token.equals("tư")?3:number(token)-1;
-            String key=rest.substring(0,weekdays.start()).matches(".*(?:không (?:thể )?tập|bận|nghỉ)[^,.]*") ?
-                    "unavailableWeekdays":"preferredWeekdays";
+            String link=rest.substring(cursor,weekdays.start());
+            cursor=weekdays.end();
+            if (!link.matches("(?:[, /&]|và|hoặc)*")) {
+                excluding=link.matches("(?U).*\\b(?:trừ|ngoại trừ|không (?:thể )?(?:tập|rảnh)|bận|nghỉ)\\b[^,;.]*");
+            }
+            String key=excluding ? "unavailableWeekdays":"preferredWeekdays";
             List<Object> names=new ArrayList<>((List<?>)slots.getOrDefault(key,List.of()));
-            names.add(DayOfWeek.of(day).name());
+            if (!names.contains(DayOfWeek.of(day).name())) names.add(DayOfWeek.of(day).name());
             slots.put(key,names);
         }
         rest=weekdays.appendTail(unconsumed).toString();

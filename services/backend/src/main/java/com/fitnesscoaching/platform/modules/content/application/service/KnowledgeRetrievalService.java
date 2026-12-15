@@ -45,6 +45,27 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
     private final EmbeddingModelPort embeddingModelPort;
     @org.springframework.beans.factory.annotation.Value("${ai.retrieval.hybrid-enabled:false}")
     private boolean hybridEnabled;
+
+    // Only for an isolated Pilot with an already published, indexed snapshot.
+    @org.springframework.beans.factory.annotation.Value("${ai.internal-pilot.enabled:false}")
+    private boolean internalPilot;
+    @org.springframework.beans.factory.annotation.Value("${ai.internal-pilot.lexical-only:false}")
+    private boolean lexicalOnly;
+    private static final UUID SNAPSHOT_INDEX = UUID.fromString("e1000000-0000-0000-0000-000000000002");
+
+    private UUID indexVersion() {
+        return internalPilot && lexicalOnly ? SNAPSHOT_INDEX : embeddingModelPort.modelVersionId();
+    }
+
+    static String pilotQuery(String query) {
+        var stop = Set.of("toi", "cho", "hoi", "xin", "gi", "la", "nao", "the", "nhu",
+                "giup", "ve", "co", "khong", "den", "cua", "va", "cac", "nhung", "hay", "minh",
+                "giai", "thich", "theo", "who", "niddk", "biet", "tai", "sao");
+        var terms = java.util.Arrays.stream(buildFoldedLexicalTsQuery(query).split(" [|] "))
+                .filter(t -> !t.isBlank() && !stop.contains(t)).toList();
+        return terms.size() < 2 ? "" : String.join(" & ", terms);
+    }
+
     private final org.springframework.transaction.support.TransactionTemplate notSupportedTxTemplate;
     private final org.springframework.transaction.support.TransactionTemplate readOnlyTxTemplate;
 
@@ -94,6 +115,23 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
 
         int effectiveLimit = Math.min(Math.max(limit, 1), 50);
         int candidateLimit = hybridEnabled ? Math.max(effectiveLimit, 30) : effectiveLimit;
+
+        if (internalPilot && lexicalOnly) {
+            String terms = pilotQuery(effectiveQuery);
+            if (terms.isEmpty()) return List.of();
+            String placeholders = String.join(",", Collections.nCopies(authorizedSourceIds.size(), "?"));
+            List<Object> params = new ArrayList<>();
+            params.add(terms);
+            params.addAll(authorizedSourceIds);
+            params.add(indexVersion());
+            params.add(terms);
+            params.add(indexVersion());
+            params.add(indexVersion());
+            params.add(terms);
+            params.add(effectiveLimit);
+            return readOnlyTxTemplate.execute(status ->
+                    executeRetrievalQuery(buildRetrievalSql(placeholders, true), params));
+        }
 
         // Boundary: Remote embedding generation executed OUTSIDE database transaction.
         // Suspends any caller transaction using PROPAGATION_NOT_SUPPORTED.
@@ -174,6 +212,10 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
     }
 
     private String buildRetrievalSql(String inSql, boolean lexicalBranch) {
+        // Lexical mode reports normalized full-text rank, never a fabricated cosine.
+        String score = internalPilot && lexicalOnly && lexicalBranch
+                ? "ts_rank_cd(c.search_vector_folded, to_tsquery('simple'::regconfig, ?), 32)"
+                : "(1.0 - (e.embedding <=> ?::vector))";
         String branchPredicate = lexicalBranch
                 ? "AND c.search_vector_folded @@ to_tsquery('simple'::regconfig, ?)"
                 : "AND (1.0 - (e.embedding <=> ?::vector)) > ?";
@@ -192,7 +234,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
                     d.title AS document_title,
                     v.version_label,
                     v.content_path,
-                    (1.0 - (e.embedding <=> ?::vector)) AS similarity
+                    %s AS similarity
                 FROM fitness.knowledge_chunks c
                 JOIN fitness.knowledge_embeddings e ON e.knowledge_chunk_id = c.id
                 JOIN fitness.knowledge_versions v ON v.id = c.knowledge_version_id
@@ -212,7 +254,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
                   )
                 %s
                 LIMIT ?
-                """.formatted(inSql, branchPredicate, orderByClause);
+                """.formatted(score, inSql, branchPredicate, orderByClause);
     }
 
     private List<RetrievedKnowledgeChunk> executeRetrievalQuery(String sql, List<Object> params) {
@@ -262,7 +304,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalUseCase {
                 documentCode,
                 versionLabel,
                 sectionIndex,
-                embeddingModelPort.modelVersionId()
+                indexVersion()
         );
         return count != null && count > 0;
     }

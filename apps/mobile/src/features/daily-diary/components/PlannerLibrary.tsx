@@ -1,3 +1,4 @@
+import { aiAgentApi } from '@/services/aiAgentApi';
 import { usePlannerSession } from '../PlannerSession';
 import { templateSubtitle } from '../templatePeriod';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -68,6 +69,15 @@ export function usePlannerLibrary({
   const live = useDiaryScope(`${user?.id}:${activeCapability}:library`);
   const key = ['monthly-planner-templates', user?.id, binding.authEpoch, binding.capabilityEpoch, 'unified'];
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => plannerLibraryApi.list(binding, activeCapability === 'STUDENT', signal), gcTime: 0 });
+  const capabilities = useQuery({
+    queryKey: [...key, 'workflow-capabilities'],
+    queryFn: ({ signal }) => aiAgentApi.getWorkflowCapabilities({ scope: binding, signal }),
+    enabled: activeCapability === 'STUDENT' && !!user?.id,
+    gcTime: 0,
+    retry: false,
+  });
+  const datedApply = capabilities.isSuccess && !capabilities.isFetching &&
+    capabilities.data?.datedPlannerApplyEnabled === true;
   const timezone = resolveDiaryTimezone(user?.timezone);
   const currentMonth = getTodayInTimezone(timezone).slice(0, 7);
   const activeSelectionQuery = useActivePlannerSelection(user?.id ?? '', activeCapability === 'STUDENT');
@@ -183,6 +193,7 @@ export function usePlannerLibrary({
   }, [detail, savedSnapshot]);
 
   const getApplyBlockedReason = useCallback((template: PlannerTemplate, fromDetail = false): string | null => {
+    if (template.templateKind === 'DATED_RANGE' && !datedApply) return 'Chưa thể áp dụng giáo án theo khoảng ngày.';
     if (selectedStudent) return 'Chọn Lịch của tôi trong Cá nhân hóa để áp dụng giáo án cá nhân.';
     if (activeCapability !== 'STUDENT') {
       return 'Hoàn thiện hồ sơ cá nhân để áp dụng giáo án.';
@@ -200,7 +211,7 @@ export function usePlannerLibrary({
       return 'Giáo án có thay đổi chưa lưu — hãy bấm Lưu giáo án trước khi áp dụng.';
     }
     return null;
-  }, [selectedStudent, activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
+  }, [datedApply, selectedStudent, activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
 
   const requestApply = useCallback((template: PlannerTemplate, fromDetail = false) => {
     if (lock.current || pendingRef.current || !live()) return;
@@ -218,6 +229,7 @@ export function usePlannerLibrary({
 
   const run = async (action: 'save' | 'apply', template: PlannerTemplate) => {
     if (lock.current || !live()) return;
+    if (action === 'apply' && template.templateKind === 'DATED_RANGE' && !datedApply) return;
     if (!pendingRef.current && action === 'save') {
       const error = plannerTemplateDaysError(template.days, template.templateKind === 'DATED_RANGE');
       if (!template.name.trim() || error) { setMessage(error ?? 'Nhập tên giáo án.'); return; }
@@ -1152,7 +1164,7 @@ export function PlannerLibraryContent({
                   testID="planner-confirm-apply-btn"
                   label={busy ? 'Đang áp dụng…' : 'Áp dụng'}
                   loading={busy}
-                  disabled={busy || Boolean(pending) || Boolean(applyPreview?.needsTimes && !useSuggestedTimes) || !startValid || applyPreview?.signature !== applySignature}
+                  disabled={busy || !!getApplyBlockedReason(applyConfirm) || Boolean(pending) || Boolean(applyPreview?.needsTimes && !useSuggestedTimes) || !startValid || applyPreview?.signature !== applySignature}
                   onPress={confirmApply}
                 />
               </View>

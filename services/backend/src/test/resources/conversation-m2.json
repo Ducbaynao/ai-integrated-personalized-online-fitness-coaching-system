@@ -157,7 +157,7 @@
     "intent": "UPDATE",
     "scope": "",
     "semanticCalls": 0,
-    "slot": "weightPerDumbbellKg=4"
+    "slot": "dumbbellQuantity=3"
   },
   {
     "group": 3,

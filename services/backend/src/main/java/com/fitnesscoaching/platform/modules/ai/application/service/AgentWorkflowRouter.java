@@ -87,11 +87,22 @@ public class AgentWorkflowRouter {
         return PlanTime.parse(message,clock,dateResolver).resolve(clock,null);
     }
 
+    private static boolean dayPatchIntent(String text) {
+        String lower=text.toLowerCase(java.util.Locale.ROOT);
+        if (lower.matches("(?sU).*\\b(?:buổi|bữa|thực đơn|ngày thứ|bận|trừ|không rảnh|không tập)\\b.*")
+                || lower.matches("(?sU).*(?:mỗi|một|/) *tuần\\b.*")) return false;
+        var action=PLAN_DAY_PATCH_PATTERN.matcher(lower);
+        if (!action.find()) return false;
+        // A named exercise or a reference to an existing exercise is required.
+        if (lower.matches("(?sU).*\\b(?:bài|động tác)\\b.*")) return true;
+        String target=lower.substring(action.end()).strip();
+        return target.matches("(?sU)\\p{L}.*")
+                && !target.matches("(?sU)^(?:tại|ở|vào|lúc|trong|ngày|mai|thứ|hôm|với|bằng|để|giảm cân|tăng cơ)\\b.*");
+    }
+
     static boolean explicitDayPatch(String lower) {
-        return !createsPlan(lower) && PLAN_DAY_PATCH_PATTERN.matcher(lower).find()
-                && lower.matches("(?s).*\\b(?:bài|động tác|muốn tập)\\b.*")
-                && !lower.matches("(?s).*\\b(?:tuần|buổi|bữa|thực đơn|ngày thứ)\\b.*")
-                && lower.matches("(?s).*\\b(?:mai|hôm nay|ngày kia|thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật|[0-9]{1,2}/[0-9]{1,2})\\b.*");
+        return !createsPlan(lower) && dayPatchIntent(lower)
+                && lower.matches("(?sU).*\\b(?:mai|hôm nay|ngày kia|thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật|[0-9]{1,2}/[0-9]{1,2})\\b.*");
     }
 
     static boolean createsPlan(String text) {
@@ -104,10 +115,28 @@ public class AgentWorkflowRouter {
 
     enum PlanContent { WORKOUT, MEALS, BOTH }
 
+    // Scope selection is a complete reply. A location, a question or a cancellation is not a choice.
+    static java.util.Optional<PlanContent> scopeChoice(String message) {
+        String text = message.toLowerCase(java.util.Locale.ROOT).strip()
+                .replaceAll("\\s+", " ")
+                .replaceFirst("[.!]+$", "")
+                .replaceFirst("^(?:tôi |mình )?(?:muốn |chọn )?", "")
+                .replaceFirst("(?: (?:thôi|nhé|nha|ạ)){1,2}$", "");
+        if (text.matches("chỉ tập(?:,? không (?:cần )?(?:ăn uống|thực đơn))?")) {
+            return java.util.Optional.of(PlanContent.WORKOUT);
+        }
+        if (text.matches("tập (?:và ăn|kèm thực đơn)")) {
+            return java.util.Optional.of(PlanContent.BOTH);
+        }
+        return java.util.Optional.empty();
+    }
+
     static PlanContent planContent(String message) {
+        var choice = scopeChoice(message);
+        if (choice.isPresent()) return choice.get();
         String text = message.toLowerCase(java.util.Locale.ROOT);
-        boolean meals = text.matches("(?s).*(thực đơn|ăn uống|bữa ăn|chế độ ăn|meal plan|dinh dưỡng).*");
-        boolean workout = text.matches("(?s).*(lịch tập|tập luyện|bài tập|gym).*");
+        boolean meals = text.matches("(?s).*(tập và ăn|thực đơn|ăn uống|bữa ăn|chế độ ăn|meal plan|dinh dưỡng).*");
+        boolean workout = text.matches("(?s).*(giáo án kèm thực đơn|tập và ăn|lịch tập|tập luyện|bài tập|gym).*");
         if (text.matches("(?s).*(chỉ tập(?! ở| được| tại)|không (cần )?(thực đơn|ăn uống|bữa ăn)).*")) return PlanContent.WORKOUT;
         if (text.matches("(?s).*(chỉ (cần )?(thực đơn|ăn uống|chế độ ăn)|không (cần )?(lịch tập|tập luyện)).*")) return PlanContent.MEALS;
         if (meals && workout) return PlanContent.BOTH;
@@ -330,7 +359,7 @@ public class AgentWorkflowRouter {
         // 5. Scheduling / Plan patch or range creation (reuses WF-06 AgentDateResolver, 0 LLM calls)
         if (schedulingIntent || createPlan || requestMeals) {
             AgentResolvedPeriod period = createPlan || requestMeals ? proposalPeriod(msg, timeContext) : dateResolver.resolve(msg, timeContext);
-            boolean isPatch = !createPlan && PLAN_DAY_PATCH_PATTERN.matcher(msg).find();
+            boolean isPatch = !createPlan && !requestMeals && dayPatchIntent(msg);
             boolean isCreate = createPlan || requestMeals;
             WorkflowRoute targetRoute = isPatch
                     ? WorkflowRoute.PLAN_DAY_PATCH

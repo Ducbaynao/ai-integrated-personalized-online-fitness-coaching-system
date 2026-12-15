@@ -76,7 +76,13 @@ paths:
               properties:
                 name: { type: string, minLength: 1, maxLength: 160 }
                 expectedVersion: { type: integer, minimum: 0 }
-                days: { $ref: '#/components/schemas/Days' }
+                days: { $ref: '#/components/schemas/TemplateDays' }
+                schemaVersion: { type: [integer, 'null'], enum: [1, 2, null] }
+                templateKind: { type: [string, 'null'], enum: [LEGACY_30_DAY, DATED_RANGE, null] }
+                startDate: { type: [string, 'null'], format: date }
+                endExclusive: { type: [string, 'null'], format: date }
+                timezone: { type: [string, 'null'] }
+                sourceMetadata: { type: [object, 'null'] }
                 commandKey: { type: string, minLength: 1, maxLength: 120 }
       responses:
         '200':
@@ -239,6 +245,14 @@ components:
         startDate: { type: string, format: date, description: 'Optional chosen start; mandatory for nutrition reference Apply. Preserve source offsets.' }
         useSuggestedTimes: { type: boolean, description: 'Explicit consent to confirm missing meal times from the preview. Saved clocks take precedence.' }
         replaceConfirmed: { type: boolean, description: 'Must be true for chosen-start Apply after previewing the replacement scope.' }
+    TemplateDays:
+      type: object
+      maxProperties: 90
+      description: One key family per template. Spring verifies the owned template kind, calendar dates and exact range.
+      anyOf:
+        - propertyNames: { pattern: '^([1-9]|[12][0-9]|30)$' }
+        - propertyNames: { type: string, format: date, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }
+      additionalProperties: { $ref: '#/components/schemas/Day' }
     Days:
       type: object
       description: Day numbers as keys. Templates accept 1-30; monthly calendars accept only days existing in that month.
@@ -310,6 +324,7 @@ components:
           description: Day number keys for legacy plans, ISO source dates for DATED_RANGE.
           additionalProperties: { $ref: '#/components/schemas/Day' }
         schemaVersion: { type: integer, enum: [1, 2] }
+        librarySource: { type: [string, 'null'] }
         templateKind: { type: string, enum: [LEGACY_30_DAY, DATED_RANGE] }
         startDate: { type: string, format: date, nullable: true }
         endExclusive: { type: string, format: date, nullable: true }

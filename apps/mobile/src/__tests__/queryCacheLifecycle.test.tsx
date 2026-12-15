@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { AppState, Pressable, Text } from 'react-native';
 import renderer from 'react-test-renderer';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { authApi, registerSessionExpiredHandler } from '@/services/apiClient';
@@ -50,10 +50,12 @@ const exerciseDetailKey = [
 ] as const;
 
 function Consumer() {
-  const { user: currentUser, logout, refreshUser } = useAuth();
+  const { user: currentUser, privateGate, login, logout, refreshUser } = useAuth();
   return (
     <>
       <Text testID="user-id">{currentUser?.id ?? 'NONE'}</Text>
+      <Text testID="gate">{privateGate ?? 'open'}</Text>
+      <Pressable testID="login" onPress={() => login({ email: 'user-2@example.com', password: 'test' })} />
       <Pressable testID="logout" onPress={() => logout()} />
       <Pressable testID="refresh" onPress={() => refreshUser()} />
     </>
@@ -61,7 +63,11 @@ function Consumer() {
 }
 
 describe('authenticated query cache lifecycle', () => {
+  const initialAppState = AppState.currentState;
+  afterAll(() => { AppState.currentState = initialAppState; });
+
   beforeEach(async () => {
+    AppState.currentState = 'active';
     jest.clearAllMocks();
     sessionExpiredHandler = null;
     queryClient.clear();
@@ -83,7 +89,7 @@ describe('authenticated query cache lifecycle', () => {
     expect(queryClient.getQueryData(exerciseDetailKey)).toBeUndefined();
   });
 
-  it('clears server state when the authenticated identity changes', async () => {
+  it('rejects an identity mismatch on refresh and clears private cache without adopting the other user', async () => {
     (authApi.getCurrentUser as jest.Mock)
       .mockResolvedValueOnce(user('user-1'))
       .mockResolvedValueOnce(user('user-2'));
@@ -94,8 +100,28 @@ describe('authenticated query cache lifecycle', () => {
     queryClient.setQueryData(['exercise-catalog'], { private: true });
     queryClient.setQueryData(exerciseDetailKey, { privateDetail: true });
 
-    await renderer.act(async () => tree!.root.findByProps({ testID: 'refresh' }).props.onPress());
+    await renderer.act(async () => {
+      await expect(tree!.root.findByProps({ testID: 'refresh' }).props.onPress()).rejects.toMatchObject({ status: 403 });
+    });
+    expect(tree!.root.findByProps({ testID: 'user-id' }).props.children).toBe('user-1');
+    expect(tree!.root.findByProps({ testID: 'gate' }).props.children).toBe('denied');
+    expect(queryClient.getQueryData(['exercise-catalog'])).toBeUndefined();
+    expect(queryClient.getQueryData(exerciseDetailKey)).toBeUndefined();
+  });
+
+  it('clears server state when an explicit login changes the authenticated identity', async () => {
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(user('user-1'));
+    (authApi.login as jest.Mock).mockResolvedValueOnce({ user: user('user-2') });
+    let tree: renderer.ReactTestRenderer;
+    await renderer.act(async () => {
+      tree = renderer.create(<AuthProvider><Consumer /></AuthProvider>);
+    });
+    queryClient.setQueryData(['exercise-catalog'], { private: true });
+    queryClient.setQueryData(exerciseDetailKey, { privateDetail: true });
+
+    await renderer.act(async () => { await tree!.root.findByProps({ testID: 'login' }).props.onPress(); });
     expect(tree!.root.findByProps({ testID: 'user-id' }).props.children).toBe('user-2');
+    expect(tree!.root.findByProps({ testID: 'gate' }).props.children).toBe('open');
     expect(queryClient.getQueryData(['exercise-catalog'])).toBeUndefined();
     expect(queryClient.getQueryData(exerciseDetailKey)).toBeUndefined();
   });

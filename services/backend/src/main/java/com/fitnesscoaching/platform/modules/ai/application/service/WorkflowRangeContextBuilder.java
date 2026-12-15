@@ -362,6 +362,12 @@ public class WorkflowRangeContextBuilder {
                     "Trình độ tập luyện hiện tại của bạn là gì (ví dụ: BEGINNER, INTERMEDIATE, ADVANCED)?"));
         }
 
+        boolean confirm=Boolean.TRUE.equals(prefs.get("confirmSchedule"));
+        if (prefs.containsKey("pendingExclusions")) {
+            missingData.add(new MissingDataItem("scheduleResolution","REQUIRED","AMBIGUOUS_EXCLUSIONS"));
+            clarifications.add(new ClarificationPrompt("scheduleResolution","AMBIGUOUS_EXCLUSIONS",
+                    "Bạn muốn thay ngày nghỉ cũ hay thêm ngày nghỉ mới?"));
+        }
         Integer daysPerWeek = parsePositiveInt(prefs.get("preferredDaysPerWeek"));
         if (daysPerWeek == null) {
             daysPerWeek = parsePositiveInt(prefs.get("daysPerWeek"));
@@ -369,9 +375,15 @@ public class WorkflowRangeContextBuilder {
         ValueSource daysSource = ValueSource.UNKNOWN;
         if (daysPerWeek != null) {
             daysSource = ValueSource.REQUEST_PROVIDED;
-        } else if (profile != null && profile.availableDaysPerWeek() != null) {
+        } else if (!confirm && profile != null && profile.availableDaysPerWeek() != null) {
             daysPerWeek = profile.availableDaysPerWeek();
             daysSource = ValueSource.DOMAIN_PROFILE;
+        }
+        if (daysPerWeek!=null && prefs.get("unavailableWeekdays") instanceof List<?> unavailable
+                && !prefs.containsKey("pendingExclusions") && daysPerWeek>7-unavailable.size()) {
+            missingData.add(new MissingDataItem("preferredDaysPerWeek","REQUIRED","INFEASIBLE_SCHEDULE"));
+            clarifications.add(new ClarificationPrompt("preferredDaysPerWeek","INFEASIBLE_SCHEDULE",
+                    "Chỉ còn "+(7-unavailable.size())+" ngày trống. Hãy chọn số buổi khác hoặc đổi ngày nghỉ."));
         }
         if (daysPerWeek == null || daysPerWeek < 1 || daysPerWeek > 7) {
             daysPerWeek = null;
@@ -380,6 +392,8 @@ public class WorkflowRangeContextBuilder {
             clarifications.add(new ClarificationPrompt(
                     "preferredDaysPerWeek",
                     "MISSING_DAYS_PER_WEEK",
+                    (confirm && profile!=null && profile.availableDaysPerWeek()!=null ?
+                        "Hồ sơ ghi bạn rảnh "+profile.availableDaysPerWeek()+" ngày/tuần. " : "") +
                     "Bạn dự kiến tập bao nhiêu buổi mỗi tuần (1–7 buổi)?"));
         }
 
@@ -390,7 +404,7 @@ public class WorkflowRangeContextBuilder {
         ValueSource minutesSource = ValueSource.UNKNOWN;
         if (sessionMinutes != null) {
             minutesSource = ValueSource.REQUEST_PROVIDED;
-        } else if (profile != null && profile.preferredSessionMinutes() != null) {
+        } else if (!confirm && profile != null && profile.preferredSessionMinutes() != null) {
             sessionMinutes = profile.preferredSessionMinutes();
             minutesSource = ValueSource.DOMAIN_PROFILE;
         }
@@ -401,6 +415,8 @@ public class WorkflowRangeContextBuilder {
             clarifications.add(new ClarificationPrompt(
                     "preferredSessionMinutes",
                     "MISSING_SESSION_MINUTES",
+                    (confirm && profile!=null && profile.preferredSessionMinutes()!=null ?
+                        "Hồ sơ gợi ý "+profile.preferredSessionMinutes()+" phút. " : "") +
                     "Mỗi buổi tập bạn có thể dành khoảng bao nhiêu phút (15–180 phút)?"));
         }
 

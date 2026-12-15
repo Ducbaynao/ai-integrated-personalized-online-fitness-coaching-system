@@ -84,6 +84,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {
         "account.erasure.worker-enabled=false",
         "account.erasure.request-enabled=true",
+        "ai.workflow.dated-planner-enabled=true",
+        "ai.workflow.plan-range-generate-enabled=true",
         "app.scheduling.enabled=false"
 })
 class AiWorkflowDraftIntegrationTest {
@@ -198,7 +200,7 @@ class AiWorkflowDraftIntegrationTest {
     }
 
     private AiWorkflowDraftService newServiceInstance(Clock clock) {
-        return new AiWorkflowDraftService(
+        var restarted = new AiWorkflowDraftService(
                 jdbcTemplate,
                 transactionManager,
                 objectMapper,
@@ -213,6 +215,9 @@ class AiWorkflowDraftIntegrationTest {
                 auditServiceProvider,
                 0L
         );
+        org.springframework.test.util.ReflectionTestUtils.setField(restarted,"plannerWrites",
+                new com.fitnesscoaching.platform.modules.ai.application.service.PlannerWritePolicy(true,true));
+        return restarted;
     }
 
     private static String newStatusKey() {

@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 final class ScopedPlanEdit {
     private ScopedPlanEdit() {}
     private static final Pattern DAY=Pattern.compile("ngày (?:thứ )?([1-9][0-9]?|hai|ba|tư|năm|sáu|bảy)\\b");
-    private static final Pattern SESSION=Pattern.compile("buổi (?:tập )?(đầu(?: tiên)?|thứ (?:[1-9][0-9]?|hai|ba|tư|năm|sáu|bảy))\\b");
+    static final Pattern SESSION=Pattern.compile("buổi (?:tập )?(đầu(?: tiên)?|thứ (?:[1-9][0-9]?|hai|ba|tư|năm|sáu|bảy))\\b");
     private static final Pattern MEAL=Pattern.compile("bữa (sáng|trưa|tối|phụ)");
     private static final Pattern WEEK=Pattern.compile("tuần thứ ([1-9]|hai|ba|tư)\\b");
 
@@ -56,6 +56,7 @@ final class ScopedPlanEdit {
     }
 
     static boolean requested(String text) {
+        if (SessionReschedule.parse(text) != null) return true;
         String clean = text.replaceFirst("[.!]+$", "");
         if (clean.startsWith("giảm thời gian ") || SWAP.matcher(clean).matches() || MOVE.matcher(clean).matches()) return true;
         return text.matches("(?:thôi )?(?:chuyển nó sang .+|đổi lại như cũ|hoàn tác thao tác vừa rồi|giữ lại món cũ đi|mỗi hiệp .*|(?:cho tôi )?nghỉ giữa hiệp .*|thay .+ bằng .+)[.!]?")
@@ -168,7 +169,8 @@ final class ScopedPlanEdit {
             if (exercise.get("sessionId")!=null) reference.put("session",exercise.get("sessionId"));
             return true;
         }
-        var ordinal=SESSION.matcher(text);
+        var reschedule = SessionReschedule.parse(text);
+        var ordinal=SESSION.matcher(reschedule == null ? text : reschedule.target());
         List<Session> targets;
         boolean follow=text.matches(".*(?:chuyển nó|bài đó|bài này|bài cuối cùng|mỗi hiệp|nghỉ giữa hiệp).*");
         if (follow && previous.get("session")!=null && !SESSION.matcher(text).find()) {
@@ -292,7 +294,8 @@ final class ScopedPlanEdit {
             days.put(date,Map.of("date",date,"isRestDay",true,"exercises",List.of()));
             return true;
         }
-        if (time==null || !(text.matches("(?:thôi )?chuyển nó sang .*") || text.matches("^(?:chỉ )?(?:chuyển|dời|đổi|sửa) (?:giờ )?(?:tất cả |mọi )?(?:buổi|giờ tập|tuần thứ).*"))) return false;
+        if (time != null && SESSION.matcher(text).find() && reschedule == null) return false;
+        if (time==null || !(reschedule != null || text.matches("(?:thôi )?chuyển nó sang .*") || text.matches("^(?:chỉ )?(?:chuyển|dời|đổi|sửa) (?:giờ )?(?:tất cả |mọi )?(?:buổi|giờ tập|tuần thứ).*"))) return false;
         int from=minute(time);
         for (var session:targets) {
             int end=from+session.duration();

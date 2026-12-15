@@ -3,7 +3,7 @@ import { queryClient } from '@/services/queryClient';
 import { rangePreferenceField, rangeDraftMessage, rangeCommandError } from './rangeClarification';
 import { EquipmentChoices } from './EquipmentChoices';
 import { LimitationsChoices } from './LimitationsChoices';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -109,6 +109,13 @@ type QuickChip = {
   focusHint?: string;
 };
 
+function dayNames(value: unknown) {
+  const days: Record<string, string> = {
+    MONDAY: 'T2', TUESDAY: 'T3', WEDNESDAY: 'T4', THURSDAY: 'T5', FRIDAY: 'T6', SATURDAY: 'T7', SUNDAY: 'CN',
+  };
+  return Array.isArray(value) ? value.map(day => days[day]).join(', ') : '';
+}
+
 function buildQuickChips(
   draft: WorkflowDraftView,
   capabilities: WorkflowCapabilitiesView | null,
@@ -197,9 +204,28 @@ function buildQuickChips(
   }
 
   if (clarType === 'PROVIDE_RANGE_PREFERENCES' && capabilities?.planRangeCreateEnabled) {
+    const prefs = draft.payload?.preferences as Record<string, unknown> | undefined;
+    if (Array.isArray(prefs?.pendingExclusions)) {
+      const prior = Array.isArray(prefs.unavailableWeekdays) ? prefs.unavailableWeekdays : [];
+      const next = prefs.pendingExclusions;
+      return ['ADD', 'REPLACE'].flatMap(action => {
+        const blocked = action === 'ADD' ? Array.from(new Set([...prior, ...next])) : next;
+        const capacity = 7 - blocked.length;
+        if (capacity < 1) return [];
+        const reduce = Number(prefs.preferredDaysPerWeek) > capacity;
+        const label = action === 'ADD' ? 'Thêm' : 'Thay';
+        return [{
+          kind: 'clarify' as const, key: action,
+          label: label + ' · nghỉ ' + dayNames(blocked) + (reduce ? ', giảm còn ' + capacity + ' buổi/tuần' : ''),
+          clarificationType: 'PROVIDE_RANGE_PREFERENCES',
+          selection: { scheduleResolution: action, ...(reduce ? { preferredDaysPerWeek: capacity } : {}) },
+        }];
+      });
+    }
     const field = rangePreferenceField(draft);
     if (field === 'preferredDaysPerWeek') {
-      return [3, 4, 5].map((d) => ({
+      const available = 7 - (Array.isArray(prefs?.unavailableWeekdays) ? prefs.unavailableWeekdays.length : 0);
+      return [3, 4, 5, 1, 2, 6, 7].filter(d => d <= available).map((d) => ({
         key: `days-${d}`,
         label: `${d} buổi/tuần`,
         kind: 'clarify' as const,
@@ -272,7 +298,9 @@ export function InlineWorkflowCard({
   onOpenDetails,
   onRequestComposerFocus,
 }: InlineWorkflowCardProps) {
+  const [minutes, setMinutes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [blockedRevision, setBlockedRevision] = useState<string | null>(null);
   const [savingAccept, setSavingAccept] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [, setSavedTemplateId] = useState<string | null>(null);
@@ -329,6 +357,14 @@ export function InlineWorkflowCard({
       if (!stillCurrent()) return;
       if (err instanceof ApiError) {
         const code = err.errorResponse?.errorCode;
+        if (draft?.workflowType === 'PLAN_RANGE_CREATE' &&
+            (code === 'WF_SOURCE_VERSION_DRIFT' || code === 'WF_SOURCE_VERSION_CONFLICT' || code === 'WF_FEATURE_DISABLED')) {
+          pendingRef.current = null;
+          if (isAccept) pendingAcceptKeys.delete(acceptKeyId);
+          setBlockedRevision(acceptKeyId);
+          setErrorMsg(rangeCommandError(code));
+          return;
+        }
         if (err.status === 409 || code === 'WF_REVISION_CONFLICT' || code === 'WF_SOURCE_VERSION_CONFLICT') {
           pendingRef.current = null;
           if (isAccept) pendingAcceptKeys.delete(acceptKeyId);
@@ -482,7 +518,7 @@ export function InlineWorkflowCard({
     const canReviewReference = draft.workflowType === 'PLAN_RANGE_CREATE' && draft.status === 'NEEDS_INPUT' &&
       draft.missingData.length > 0 && draft.missingData.every(code => reviewableCodes.has(code)) &&
       typeof report?.planDigest === 'string' && typeof report?.catalogMetadataDigest === 'string';
-    const canSave = draft.revision === (draft.latestRevision ?? draft.revision) && (menu ? mealPlanSaveable :
+    const canSave = blockedRevision !== [draft.draftId, draft.revision].join(':') && draft.revision === (draft.latestRevision ?? draft.revision) && (menu ? mealPlanSaveable :
       draft.status === 'DRAFT_READY' && Boolean(capabilities) && saveEnabledByServer && !isNoOp && rangeReadyForSave &&
       (!payload.combinedRequested || Boolean(payload.nutritionPlan && capabilities?.nutritionMealPlanSaveEnabled)));
     const waitingForFood = payload.combinedRequested === true && validationStatus === 'PASSED' &&
@@ -518,6 +554,7 @@ export function InlineWorkflowCard({
         style={styles.planCardContainer}
       >
         <View style={styles.planCard}>
+          {payload.generationProvider === 'SIMULATED' && <Text style={styles.caption}>Giáo án mô phỏng</Text>}
           <Text testID={`inline-plan-title-${draft.draftId}`} style={styles.planCardTitle}>
             {planTitle}
           </Text>
@@ -882,13 +919,20 @@ export function InlineWorkflowCard({
       // Clarification is answered in the composer; there is no meal to preview yet.
       return null;
     }
-    const rangeBlocked =
-      draft.workflowType === 'PLAN_RANGE_CREATE' &&
-      Boolean(capabilities && !capabilities.planRangeCreateEnabled);
+    const rangeBlocked = draft.workflowType === 'PLAN_RANGE_CREATE' &&
+      (!capabilities?.planRangeCreateEnabled || blockedRevision === [draft.draftId, draft.revision].join(':'));
+    const preferences = (payload.preferences ?? {}) as Record<string, unknown>;
+    const exclusions = Array.isArray(preferences.pendingExclusions);
+    const field = rangePreferenceField(draft);
+    const showMinutes = !exclusions && !rangeBlocked && draft.workflowType === 'PLAN_RANGE_CREATE' &&
+      draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' &&
+      (field === 'preferredDaysPerWeek' || field === 'preferredSessionMinutes') &&
+      preferences.preferredSessionMinutes == null;
+    const validMinutes = /^[0-9]{2,3}$/.test(minutes) && Number(minutes) >= 15 && Number(minutes) <= 180;
     const chips = rangeBlocked ? [] : buildQuickChips(draft, capabilities);
-    const choosingEquipment = !rangeBlocked && draft.workflowType === 'PLAN_RANGE_CREATE' &&
+    const choosingEquipment = !exclusions && !rangeBlocked && draft.workflowType === 'PLAN_RANGE_CREATE' &&
       draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' && rangePreferenceField(draft) === 'equipment';
-    const choosingLimitations = !rangeBlocked && draft.workflowType === 'PLAN_RANGE_CREATE' &&
+    const choosingLimitations = !exclusions && !rangeBlocked && draft.workflowType === 'PLAN_RANGE_CREATE' &&
       draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' && rangePreferenceField(draft) === 'limitations';
 
     return (
@@ -899,6 +943,28 @@ export function InlineWorkflowCard({
           </Text>
         ) : (
           <>
+            {exclusions && <Text style={styles.caption}>
+              Ngày nghỉ cũ {dayNames(preferences.unavailableWeekdays)} · Mới {dayNames(preferences.pendingExclusions)}
+              {'\n'}Chọn thêm hoặc thay để xác nhận lịch {String(preferences.preferredDaysPerWeek ?? 'chưa chốt')} buổi/tuần.
+            </Text>}
+            {showMinutes && (
+              <View style={styles.actionsRow}>
+                <TextInput testID="wf-pref-minutes-input" keyboardType="number-pad" maxLength={3}
+                  accessibilityLabel="Số phút mỗi buổi từ 15 đến 180" placeholder="15–180 phút"
+                  value={minutes} onChangeText={setMinutes} editable={!submitting} style={styles.secondaryBtn} />
+                <Pressable accessibilityRole="button" testID="wf-submit-range-prefs" style={styles.secondaryBtn}
+                  disabled={!validMinutes || submitting} onPress={() => {
+                    if (!validMinutes) return;
+                    void runAction('CLARIFY:MINUTES:' + minutes, draft.revision, (key, rev) =>
+                      aiAgentApi.clarifyWorkflowDraft(draft.draftId, {
+                        expectedRevision: rev, commandKey: key, clarificationType: 'PROVIDE_RANGE_PREFERENCES',
+                        selection: { preferredSessionMinutes: Number(minutes) },
+                      }));
+                  }}>
+                  <Text style={styles.secondaryBtnText}>Chọn số phút</Text>
+                </Pressable>
+              </View>
+            )}
             {choosingEquipment ? <EquipmentChoices key={`${draft.draftId}:${draft.revision}`}
               initial={(payload.preferences ?? {}) as Record<string, unknown>} busy={submitting}
               onSubmit={selection => { void runAction(`CLARIFY:EQUIPMENT:${JSON.stringify(selection)}`, draft.revision,

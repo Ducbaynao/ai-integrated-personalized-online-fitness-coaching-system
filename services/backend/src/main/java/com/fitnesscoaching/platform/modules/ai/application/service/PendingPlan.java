@@ -11,6 +11,12 @@ record PendingPlan(String content, Integer duration, LocalDate start, Map<String
                    String waitingFor, boolean cancelled) {
     static final String SCHEMA="pending-plan-v1";
 
+    static final String INTENT="INTENT";
+    boolean awaitingIntent() { return INTENT.equals(content); }
+    PendingPlan withContent(String next) {
+        return new PendingPlan(next,duration,start,slots,waitingFor,cancelled);
+    }
+
     static PendingPlan load(JdbcTemplate db, ObjectMapper mapper, UUID actor, UUID conversation, UUID subject,
                             UUID period, Instant now) {
         var rows=db.query("""

@@ -589,13 +589,25 @@ export interface WorkflowCommandResponse {
   references: Record<string, unknown>;
   domainResult: Record<string, unknown> | null;
   aiRunId: string | null;
+  usage?: {
+    modelCalls: number;
+    visionCalls: number;
+    cacheHits: number;
+    inputTokens: number | null;
+    outputTokens: number | null;
+    totalTokens: number | null;
+    latencyMs: number;
+    estimatedCostUsd: number | null;
+  } | null;
   message: string | null;
 }
 
 export interface AiConversationTurn {
   turnId: string;
   turnIndex: number;
-  aiRunId: string;
+  aiRunId: string | null;
+  timeContext?: AgentTimeContext | null;
+  provenance?: 'SIMULATED' | null;
   userMessage: string;
   assistantMessage: string | null;
   clarificationQuestion: string | null;
