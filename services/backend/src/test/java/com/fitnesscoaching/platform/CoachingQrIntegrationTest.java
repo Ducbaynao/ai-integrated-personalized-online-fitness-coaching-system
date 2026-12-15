@@ -167,6 +167,52 @@ class CoachingQrIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from fitness.social_connections",Integer.class)).isEqualTo(before);
     }
 
+    @Test
+    void currentCoachingQrUsesPairRolesWithoutGrantingNewConnections() throws Exception {
+        UUID student = person("STUDENT", "Student", "qr.current@example.com");
+        UUID trainer = person("TRAINER", "Trainer", "qr.current.trainer@example.com");
+        UUID other = person("TRAINER", "Other", "qr.current.other@example.com");
+        String trainerCode = issueAndGetCode(trainer, "TRAINER");
+        String social = mapper.readTree(mvc.perform(post("/api/v1/social-chat/qr").with(jwtFor(student)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("qrUri").asText();
+        var pending = lifecycle.initiate(trainer, student, trainer, UUID.randomUUID()).relationship();
+        UUID id = pending.id();
+        checkPair(student, trainerCode, trainer, social, id);
+        var active = lifecycle.relationshipAction(student, id, "ACCEPT", pending.version(), null, UUID.randomUUID()).relationship();
+        grantTrainerCapability(student);
+        jdbc.update("UPDATE fitness.trainer_profiles SET verification_status='NOT_SUBMITTED' WHERE user_id=?", student);
+        checkPair(student, trainerCode, trainer, social, id);
+        identifyQr(other, social).andExpect(status().isForbidden());
+        identifyQr(student, social).andExpect(status().isBadRequest());
+        lifecycle.relationshipAction(student, id, "PAUSE", active.version(), null, UUID.randomUUID());
+        checkPair(student, trainerCode, trainer, social, id);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.coaching_relationships WHERE student_id=?",
+                Integer.class, student)).isOne();
+        jdbc.update("UPDATE fitness.trainer_profiles SET verification_status='VERIFIED' WHERE user_id=?", student);
+        identifyQr(student, trainerCode).andExpect(status().isForbidden());
+        identifyQr(trainer, social).andExpect(status().isForbidden());
+        jdbc.update("UPDATE fitness.trainer_profiles SET verification_status='NOT_SUBMITTED' WHERE user_id=?", student);
+        jdbc.update("INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status,blocked_by) "
+                + "VALUES (?,least(?,?),greatest(?,?),?,'BLOCKED',?)",
+                UUID.randomUUID(), student, trainer, student, trainer, student, trainer);
+        identifyQr(student, trainerCode).andExpect(status().isNotFound());
+        identifyQr(trainer, social).andExpect(status().isNotFound());
+    }
+
+    private void checkPair(UUID student, String trainerCode, UUID trainer, String social, UUID id) throws Exception {
+        identifyQr(student, trainerCode).andExpect(status().isOk())
+                .andExpect(jsonPath("$.action").value("REQUEST"))
+                .andExpect(jsonPath("$.relationshipId").value(id.toString()));
+        identifyQr(trainer, social).andExpect(status().isOk())
+                .andExpect(jsonPath("$.action").value("INVITE"))
+                .andExpect(jsonPath("$.relationshipId").value(id.toString()));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions identifyQr(UUID actor, String raw) throws Exception {
+        return mvc.perform(post("/api/v1/social-chat/qr/identify").with(jwtFor(actor)).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(java.util.Map.of("raw", raw))));
+    }
+
     private void checkAction(UUID actor, String code, String expected) throws Exception {
         mvc.perform(post("/api/v1/social-chat/qr/identify").with(jwtFor(actor)).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(java.util.Map.of("raw", code))))

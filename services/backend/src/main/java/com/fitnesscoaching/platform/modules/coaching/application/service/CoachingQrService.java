@@ -241,6 +241,15 @@ public class CoachingQrService implements CoachingQrUseCase {
         return qr.userId();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> currentPairId(UUID studentId, UUID trainerId) {
+        if (!isTargetAccountAndCapabilityAvailable(studentId, QrRole.STUDENT) || !trainers.canCoach(trainerId)) {
+            return Optional.empty();
+        }
+        return coachingStore.currentPairRelationship(studentId, trainerId).map(Relationship::id);
+    }
+
     private void verifyOwnerCapability(UUID actorId, QrRole role) {
         verifyAccount(actorId);
         if (role == QrRole.STUDENT) {

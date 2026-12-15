@@ -452,6 +452,81 @@ it('replaces a mounted preview, discards late results and reopens after camera',
   expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
 });
 
+it.each([false,true])('uses the current QR pair after self scan, ignoring stale camera and history (coach=%s)', async coach => {
+  mockCanCoach=coach;
+  try {
+    const self=coach?coachingUri:sample;
+    const other=coach?sample:coachingUri;
+    (ImagePicker.launchImageLibraryAsync as jest.Mock)
+      .mockResolvedValueOnce({canceled:false,assets:[{uri:'file:///self.png'}]})
+      .mockResolvedValueOnce({canceled:false,assets:[{uri:'file:///peer.png'}]});
+    (Camera.scanFromURLAsync as jest.Mock).mockResolvedValueOnce([{data:self}]).mockResolvedValueOnce([{data:other}]);
+    (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new ApiError(400,'',{errorCode:'SOCIAL_INVALID_TARGET'} as never))
+      .mockResolvedValueOnce({action:coach?'INVITE':'REQUEST',relationshipId:'current',person:{id:'peer',displayName:'Peer'}});
+    (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[
+      {status:'ENDED',id:'old',counterparty:{userId:'peer'}},
+      {status:'ACTIVE',id:'current',studentId:coach?'peer':'a',trainerId:coach?'a':'peer',counterparty:{userId:'peer'}},
+    ]});
+    openScanner();
+    const stale=cameraCallback();
+    await renderer.act(async()=>pressQr('Chọn ảnh QR'));
+    renderer.act(()=>pressQr('Quét lại'));
+    await renderer.act(async()=>{
+      const picked=pressQr('Chọn ảnh QR');
+      pressQr('Chọn ảnh QR');
+      stale({data:self});
+      await picked;
+    });
+    expect(socialChatApi.identify).toHaveBeenCalledTimes(2);
+    expect(socialChatApi.identify).toHaveBeenLastCalledWith(coach?sample:linkCode,expect.any(Function));
+    expect(mockPush).toHaveBeenCalledWith('/coaching/current');
+    expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+    expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+    expect(socialChatApi.request).not.toHaveBeenCalled();
+  } finally { mockCanCoach=false; }
+});
+
+it.each([false,true])('never converts a stale existing relationship into a new QR command (coach=%s)',async coach=>{
+  mockCanCoach=coach;
+  try {
+    (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action:coach?'INVITE':'REQUEST',relationshipId:'gone',person:{id:'peer',displayName:'Peer'}});
+    (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[]});
+    openScanner();
+    await renderer.act(async()=>cameraCallback()({data:coach?sample:coachingUri}));
+    expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+    expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({label:'Quét lại'})).toBeTruthy();
+  } finally { mockCanCoach=false; }
+});
+
+it.each(['a','peer'])('keeps pending QR direction when requested by %s', async requestedBy=>{
+  (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action:'REQUEST',relationshipId:'pending',person:{id:'peer',displayName:'Peer'}});
+  (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[
+    {status:'PENDING',id:'pending',studentId:'a',trainerId:'peer',requestedBy,counterparty:{userId:'peer'}},
+  ]});
+  openScanner();
+  await renderer.act(async()=>cameraCallback()({data:coachingUri}));
+  if (requestedBy==='a') {
+    expect(mockPush).not.toHaveBeenCalled();
+    renderer.act(()=>pressQr('Xem hoặc hủy yêu cầu'));
+  }
+  expect(mockPush).toHaveBeenCalledWith('/coaching/pending');
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+  expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+});
+
+it('rechecks the exact relationship before opening an external QR preview', async()=>{
+  mockRoute={qr:'1',code:linkCode};
+  const target={action:'REQUEST',person:{id:'peer',displayName:'Peer'}};
+  (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({...target,relationshipId:'old'}).mockResolvedValueOnce(target);
+  await renderer.act(async()=>{tree=renderer.create(<MessengerScreen/>);});
+  await renderer.act(async()=>pressQr('Xem quan hệ huấn luyện'));
+  expect(tree.root.findByProps({label:'Quét lại'})).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+});
+
 it.each(['PENDING','ACTIVE','PAUSED'])('opens existing %s without sending or accepting', async status => {
   (socialChatApi.identify as jest.Mock).mockResolvedValue({action:'REQUEST',person:{id:'peer',displayName:'Peer'}});
   (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[

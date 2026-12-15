@@ -14,7 +14,7 @@ export const socialChatApi = {
   decide: (id: string, body: { action: string; expectedVersion: number; commandKey: string }, live: () => boolean) => write<SocialConnection>(`/connections/${id}/decision`, body, live),
   qr: (live: () => boolean) => write<{ publicCode: string; qrUri: string }>('/qr', {}, live),
   profile: (id: string, live: () => boolean) => read<SocialPerson & { dateOfBirth: string | null; trainingExperienceMonths: number | null }>('/friends/' + id, live),
-  identify: (raw: string, live: () => boolean) => write<{person: SocialPerson; action: 'INVITE' | 'REQUEST' | 'FRIEND'}>('/qr/identify', {raw}, live),
+  identify: (raw: string, live: () => boolean) => write<{person: SocialPerson; action: 'INVITE' | 'REQUEST' | 'FRIEND'; relationshipId?: string | null}>('/qr/identify', {raw}, live),
   resolve: (raw: string, live: () => boolean) => write<SocialPerson>('/qr/resolve', { raw }, live),
   threads: (pageOrParams: number | { page?: number; cursor?: string | null }, live: () => boolean) => {
     const page = typeof pageOrParams === 'number' ? pageOrParams : (pageOrParams.page ?? 0);

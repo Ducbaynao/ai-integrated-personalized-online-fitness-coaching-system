@@ -441,13 +441,14 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
   const retry = useRef(new Map<string, string>());
   const [confirm, setConfirm] = useState(false);
 
+  const [previewRelation, setPreviewRelation] = useState<string | null>(null);
   const resolve = async (value: string, expectedId?: string) => {
     if (!live()) return;
     const scope = {...binding, shouldContinue: live};
     try {
-      const {person: target, action} = await api.identify(value, live);
+      const {person: target, action, relationshipId} = await api.identify(value, live);
       if (!live()) return;
-      if (expectedId && (target.id !== expectedId || action !== (trainer ? 'INVITE' : 'REQUEST'))) {
+      if (expectedId && (target.id !== expectedId || (relationshipId ?? null) !== previewRelation || action !== (trainer ? 'INVITE' : 'REQUEST'))) {
         setPerson(null);
         setError('Thông tin kết nối đã thay đổi. Vui lòng quét lại.');
         return;
@@ -457,12 +458,21 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
         for (let page = 0; live(); page++) {
           const {items} = await coachingApi.getRelationships(page, 20, scope);
           const match = items.find(row => row.counterparty.userId === target.id &&
+            (!relationshipId || (row.id === relationshipId &&
+              row.studentId === (action === 'REQUEST' ? actor : target.id) &&
+              row.trainerId === (action === 'REQUEST' ? target.id : actor))) &&
             ['PENDING','ACTIVE','PAUSED'].includes(row.status));
           if (match || items.length < 20) return match;
         }
       };
       let row = await existing();
       if (!live()) return;
+      if (!row && relationshipId) {
+        // A previously identified pair can disappear between reads. Never turn that scan into a write.
+        setPerson(null);
+        setError('Quan hệ huấn luyện đã thay đổi. Vui lòng quét lại.');
+        return;
+      }
       if (!row) {
         if (!foreground.current) { setError('Hãy quét lại khi ứng dụng đang mở.'); return; }
         const key = retry.current.get(target.id) ?? createCommandKey();
@@ -495,6 +505,7 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
     void api.identify(external, valid).then(result => {
       if (!valid()) return;
       setPerson(result.person);
+      setPreviewRelation(result.relationshipId ?? null);
       setConfirm(result.action !== 'FRIEND');
     }).catch(e => { if (valid()) setError(qrFailure(e)); });
     return () => { cancelled = true; };
@@ -535,7 +546,7 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
         {relation ? <>
           <Text style={s.preview}>{trainer ? 'Đã mời làm học viên · Chờ học viên xác nhận' : 'Đã gửi yêu cầu huấn luyện · Chờ HLV xác nhận'}</Text>
           <AppButton label="Xem hoặc hủy yêu cầu" onPress={() => show(relation.id)} />
-        </> : confirm && link ? <AppButton label={trainer ? 'Mời làm học viên' : 'Gửi yêu cầu huấn luyện'} disabled={locked}
+        </> : confirm && link ? <AppButton label={previewRelation ? 'Xem quan hệ huấn luyện' : trainer ? 'Mời làm học viên' : 'Gửi yêu cầu huấn luyện'} disabled={locked}
           onPress={() => { if (!live() || attempt.current !== 0 || busy.current) return; busy.current = true; setError(''); setResolving(true);
             void resolve(link, person.id).finally(() => { busy.current = false; if (live()) setResolving(false); }); }} />
           : <AppButton label="Gửi lời mời kết bạn" disabled={locked} onPress={() => { if (live() && !busy.current && cameraAttempt === attempt.current) onPerson(person); }} />}

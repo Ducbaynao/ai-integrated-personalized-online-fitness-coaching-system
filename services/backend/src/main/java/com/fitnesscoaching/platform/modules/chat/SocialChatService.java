@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.chat;
 
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingQrUseCase;
 import com.fitnesscoaching.platform.modules.user.application.port.in.AccountErasureFence;
 import com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery;
 import com.fitnesscoaching.platform.modules.audit.*;
@@ -67,7 +68,7 @@ public class SocialChatService implements FriendshipQuery {
          rs.getBigDecimal(2)),peer);
  }
 
- public record Identification(SocialIdentityQuery.Person person, String action) {}
+ public record Identification(SocialIdentityQuery.Person person, String action, UUID relationshipId) {}
  @Transactional(readOnly=true)
  public Identification identify(UUID actor,UUID peer) {
   requireActive(actor);
@@ -75,9 +76,18 @@ public class SocialChatService implements FriendshipQuery {
   if (blocked(actor,peer,false)) throw new Failure("SOCIAL_QR_NOT_FOUND",404);
   var target = identities.person(peer);
   boolean trainer = identities.person(actor).canCoach();
-  if ((trainer && target.canCoach()) || (!trainer && !studentOnly(actor))
-      || (!target.canCoach() && !studentOnly(peer))) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
-  return new Identification(target,trainer ? "INVITE" : target.canCoach() ? "REQUEST" : "FRIEND");
+  if (trainer && target.canCoach()) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+  if (!trainer && !target.canCoach()) {
+   requireStudents(List.of(actor, peer));
+   return new Identification(target, "FRIEND", null);
+  }
+
+  // A dual-role learner can reopen this exact pair without qualifying for new connections.
+  UUID studentId = trainer ? peer : actor;
+  UUID trainerId = trainer ? actor : peer;
+  var current = coachingQr.currentPairId(studentId, trainerId);
+  if (current.isEmpty() && !studentOnly(studentId)) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+  return new Identification(target, trainer ? "INVITE" : "REQUEST", current.orElse(null));
  }
 
  public record Connection(UUID id,SocialIdentityQuery.Person person,String status,boolean incoming,boolean blockedByMe,long version) {}
@@ -100,7 +110,8 @@ public class SocialChatService implements FriendshipQuery {
  public record Changed(Set<UUID> recipients) {}
  public static class Failure extends RuntimeException {public final String code;public final int status;public Failure(String c,int s){super(c);code=c;status=s;}}
  private final JdbcTemplate db;private final AccountErasureFence accounts;private final SocialIdentityQuery identities;private final ObjectMapper json;private final AuditService audit;private final ApplicationEventPublisher events;
- public SocialChatService(JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
+ private final CoachingQrUseCase coachingQr;
+ public SocialChatService(CoachingQrUseCase coachingQr,JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.coachingQr=coachingQr;this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
  public boolean active(UUID actor){return accounts.isActiveWithoutErasure(actor);}
  private void requireActive(UUID id){if(id==null||!active(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}
  private void lockUsers(Collection<UUID> ids){for(UUID id:ids.stream().distinct().sorted(Comparator.comparing(UUID::toString)).toList()){db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))","social-user:"+id);if(!accounts.lockActiveWithoutErasure(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}}

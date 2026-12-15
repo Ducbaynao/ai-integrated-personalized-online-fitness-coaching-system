@@ -298,6 +298,10 @@ paths:
                 properties:
                   person: { $ref: '#/components/schemas/SocialPerson' }
                   action: { type: string, enum: [REQUEST, INVITE, FRIEND] }
+                  relationshipId:
+                    type: [string, 'null']
+                    format: uuid
+                    description: Current PENDING, ACTIVE or PAUSED coaching pair. When present, open only this relationship and never initiate another.
         '400': { description: Invalid or self QR }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { description: Unsupported account combination }
