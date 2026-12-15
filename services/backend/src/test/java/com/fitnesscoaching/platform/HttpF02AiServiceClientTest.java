@@ -41,8 +41,7 @@ class HttpF02AiServiceClientTest {
     private final UUID allowedId = UUID.randomUUID();
 
     private F02ServiceRequest request() {
-        return new F02ServiceRequest(UUID.randomUUID(), null, "SELF_DIRECTED", "BEGINNER",
-                "GENERAL_FITNESS", List.of("BODYWEIGHT"), Map.of("preferredDaysPerWeek", 3), List.of());
+        return new F02ServiceRequest(UUID.randomUUID(), null, "SELF_DIRECTED", "BEGINNER", List.of("BODYWEIGHT"), Map.of("preferredDaysPerWeek", 3), List.of());
     }
 
     private void catalogWithCandidates() {

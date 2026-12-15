@@ -54,9 +54,6 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="planner-library" />
       <Stack.Screen name="trainer-profile" />
-      <Stack.Screen name="goals/index" />
-      <Stack.Screen name="goals/[goalId]" />
-      <Stack.Screen name="goal-proposals/[proposalId]" />
       <Stack.Screen name="exercises/[exerciseId]" />
       <Stack.Screen name="coaching/index" />
       <Stack.Screen name="coaching/trainers" />

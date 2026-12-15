@@ -65,14 +65,6 @@ public final class WorkflowRangeContextModels {
             boolean includeNutrition
     ) {}
 
-    public record GoalSection(
-            SectionAvailability availability,
-            UUID goalId,
-            Integer versionNumber,
-            String status,
-            String title,
-            String reason
-    ) {}
 
     public record MetricEvidence(
             String metricCode,
@@ -211,9 +203,6 @@ public final class WorkflowRangeContextModels {
             LocalDate requestedEndExclusive,
             Integer requestedDurationDays,
             ReadinessStatus readiness,
-            String goalStatus,
-            String goalTitle,
-            Integer goalVersionNumber,
             String continuityState,
             Integer daysSinceLastWorkout,
             BigDecimal scheduleAdherenceRate,
@@ -252,7 +241,6 @@ public final class WorkflowRangeContextModels {
             AgentTimeContext timeContext,
             AgentResolvedPeriod requestedPeriod,
             ReadinessStatus readiness,
-            GoalSection goal,
             BodyMetricsSection bodyMetrics,
             TrainingContinuitySection trainingContinuity,
             CurrentPlanSection currentPlan,
@@ -278,9 +266,6 @@ public final class WorkflowRangeContextModels {
                     requestedPeriod != null ? requestedPeriod.endExclusive() : null,
                     requestedPeriod != null ? requestedPeriod.totalDays() : null,
                     readiness,
-                    goal != null ? goal.status() : null,
-                    goal != null ? goal.title() : null,
-                    goal != null ? goal.versionNumber() : null,
                     trainingContinuity != null ? trainingContinuity.continuityState() : null,
                     trainingContinuity != null ? trainingContinuity.daysSinceLastWorkout() : null,
                     trainingContinuity != null ? trainingContinuity.scheduleAdherenceRate() : null,

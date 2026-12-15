@@ -209,7 +209,7 @@ export function TrainerHomeScreen() {
           </AppCard>
 
           {canCrossActivateStudent && <AppCard testID="trainer-cross-activate-card" title="Bạn cũng muốn tự tập luyện?" icon="goal"
-            message="Kích hoạt Hồ sơ học viên trên cùng tài khoản để theo dõi tập luyện và mục tiêu cá nhân.">
+            message="Kích hoạt hồ sơ học viên trên cùng tài khoản để theo dõi các buổi tập và tiến độ cá nhân.">
             <AppButton testID="trainer-cross-activate-student-button" label="Kích hoạt hồ sơ học viên" icon="plus" variant="secondary"
               accessibilityLabel="Kích hoạt hồ sơ học viên" onPress={() => router.push('/(onboarding)/student')} />
           </AppCard>}

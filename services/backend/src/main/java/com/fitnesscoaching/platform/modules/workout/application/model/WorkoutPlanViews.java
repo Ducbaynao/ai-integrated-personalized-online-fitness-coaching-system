@@ -16,7 +16,7 @@ public final class WorkoutPlanViews {
     public record Page<T>(List<T> items, int page, int size, long totalItems, int totalPages) {}
 
     public record PlanSummary(
-            UUID id, UUID studentId, UUID fitnessGoalId, UUID coachingPeriodId,
+            UUID id, UUID studentId, UUID coachingPeriodId,
             String name, String description, String source, WorkoutPlanStatus status,
             long aggregateVersion, DecisionOwnerType decisionOwnerType, UUID decisionOwnerId,
             UUID basedOnPlanId, UUID basedOnPlanVersionId,

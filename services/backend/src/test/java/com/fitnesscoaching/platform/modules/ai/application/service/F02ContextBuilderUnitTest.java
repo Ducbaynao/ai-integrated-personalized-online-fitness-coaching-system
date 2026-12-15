@@ -10,10 +10,6 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.in.Current
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery.Mode;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityDecision;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoalVersion;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
 import com.fitnesscoaching.platform.modules.student.domain.Gender;
 import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
@@ -54,8 +50,6 @@ class F02ContextBuilderUnitTest {
     @Mock
     private ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
     @Mock
-    private ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
-    @Mock
     private ObjectProvider<WorkoutCompletionEvidenceQuery> completionQueryProvider;
     @Mock
     private ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
@@ -64,8 +58,6 @@ class F02ContextBuilderUnitTest {
 
     @Mock
     private GetStudentProfileUseCase studentProfileService;
-    @Mock
-    private GetCurrentFitnessGoalUseCase goalService;
     @Mock
     private WorkoutCompletionEvidenceQuery completionQuery;
     @Mock
@@ -80,7 +72,6 @@ class F02ContextBuilderUnitTest {
     private final UUID actorId = studentId;
     private final UUID trainerId = UUID.randomUUID();
     private final UUID periodId = UUID.randomUUID();
-    private final UUID goalId = UUID.randomUUID();
     private final Instant fixedNow = Instant.parse("2026-10-30T10:00:00Z");
 
     @BeforeEach
@@ -89,7 +80,6 @@ class F02ContextBuilderUnitTest {
         contextBuilder = new F02ContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 completionQueryProvider,
                 workoutPlanQueryProvider,
                 coachingAuthorityQueryProvider,
@@ -122,44 +112,6 @@ class F02ContextBuilderUnitTest {
         );
     }
 
-    private FitnessGoal createActiveGoal(int versionNumber) {
-        FitnessGoalVersion version = new FitnessGoalVersion(
-                UUID.randomUUID(),
-                goalId,
-                versionNumber,
-                LocalDate.of(2026, 10, 1),
-                LocalDate.of(2026, 12, 31),
-                90,
-                fixedNow.minus(5, ChronoUnit.DAYS),
-                null,
-                null,
-                "Initial",
-                "Initial version",
-                studentId,
-                null,
-                fixedNow.minus(5, ChronoUnit.DAYS),
-                null,
-                null,
-                null,
-                List.of(),
-                List.of()
-        );
-        return new FitnessGoal(
-                goalId,
-                studentId,
-                "Hypertrophy Goal",
-                GoalStatus.ACTIVE,
-                studentId,
-                fixedNow.minus(5, ChronoUnit.DAYS),
-                null,
-                null,
-                null,
-                null,
-                fixedNow.minus(5, ChronoUnit.DAYS),
-                fixedNow,
-                version
-        );
-    }
 
     @Test
     @DisplayName("Fail-Fast: Missing student training experience level reports field error")
@@ -168,8 +120,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(null, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         assertThatThrownBy(() -> contextBuilder.buildContextEnvelope(studentId, actorId, validPreferences(), List.of()))
                 .isInstanceOf(AiRunValidationException.class)
@@ -180,32 +130,12 @@ class F02ContextBuilderUnitTest {
     }
 
     @Test
-    @DisplayName("Fail-Fast: Missing active fitness goal reports field error")
-    void missingActiveGoal_reportsFieldError() {
-        when(coachingContextQuery.findEffectiveContext(studentId, false))
-                .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
-        when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
-        when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> contextBuilder.buildContextEnvelope(studentId, actorId, validPreferences(), List.of()))
-                .isInstanceOf(AiRunValidationException.class)
-                .satisfies(ex -> {
-                    AiRunValidationException ve = (AiRunValidationException) ex;
-                    assertThat(ve.getFieldErrors()).anyMatch(f -> "fitnessGoal".equals(f.field()));
-                });
-    }
-
-    @Test
     @DisplayName("Input readiness: Missing equipment, limitations and start date reports multiple FieldErrorDto items")
     void missingMandatoryInputs_reportsDetailedFieldErrors() {
         when(coachingContextQuery.findEffectiveContext(studentId, false))
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> emptyPrefs = Map.of();
 
@@ -225,8 +155,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
         when(completionQuery.completedForStudent(studentId)).thenReturn(List.of());
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQuery);
@@ -247,8 +175,6 @@ class F02ContextBuilderUnitTest {
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         // Has 6 months self-reported prior experience
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.valueOf(6), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
         when(completionQuery.completedForStudent(studentId)).thenReturn(List.of());
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQuery);
@@ -267,8 +193,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(24), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
         when(completionQuery.completedForStudent(studentId)).thenReturn(List.of());
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQuery);
@@ -286,8 +210,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.HUMAN_COACH, trainerId, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         when(coachingAuthorityQueryProvider.getIfAvailable()).thenReturn(coachingAuthorityQuery);
         when(coachingAuthorityQuery.evaluateCurrent(any())).thenReturn(AuthorityDecision.denied(CoachingSharing.AuthorityReason.PERMISSION_NOT_GRANTED));
@@ -307,8 +229,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Instant futureWorkout = fixedNow.plus(2, ChronoUnit.DAYS);
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
@@ -332,8 +252,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Instant pastWorkout = fixedNow.minus(120, ChronoUnit.DAYS);
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
@@ -356,8 +274,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Instant pastWorkout = fixedNow.minus(40, ChronoUnit.DAYS);
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
@@ -380,8 +296,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.ADVANCED, BigDecimal.valueOf(36), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Instant w1 = fixedNow.minus(2, ChronoUnit.DAYS);
         Instant w2 = fixedNow.minus(5, ChronoUnit.DAYS);
@@ -408,8 +322,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12), true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Instant w1 = fixedNow.minus(3, ChronoUnit.DAYS);
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
@@ -432,8 +344,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
         when(completionQuery.completedForStudent(studentId)).thenReturn(List.of());
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQuery);
@@ -454,8 +364,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> prefs = validPreferences();
         prefs.put("limitationsConfirmed", false);
@@ -475,8 +383,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
         when(completionQueryProvider.getIfAvailable()).thenReturn(completionQuery);
         when(completionQuery.completedForStudent(studentId)).thenReturn(List.of());
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQuery);
@@ -498,8 +404,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> prefs = validPreferences();
         prefs.remove("limitationsConfirmed");
@@ -521,8 +425,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> prefs = validPreferences();
         prefs.remove("limitationsConfirmed");
@@ -543,8 +445,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> prefs = validPreferences();
         prefs.put("equipment", List.of());
@@ -565,8 +465,6 @@ class F02ContextBuilderUnitTest {
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.SELF_DIRECTED, null, null, fixedNow, null)));
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileService);
         when(studentProfileService.getStudentProfile(studentId)).thenReturn(createProfile(TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO, true));
-        when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(createActiveGoal(1)));
 
         Map<String, Object> prefs = validPreferences();
         prefs.put("startDate", "2026-10-20"); // 10 days before fixedNow (2026-10-30)

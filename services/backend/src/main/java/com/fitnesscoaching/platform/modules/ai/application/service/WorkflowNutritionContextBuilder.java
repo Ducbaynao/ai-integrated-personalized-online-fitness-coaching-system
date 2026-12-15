@@ -11,7 +11,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextMo
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextModels.WorkflowNutritionContextEnvelope;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.BodyMetricsSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ClarificationPrompt;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.MissingDataItem;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.NutritionTargetSummary;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ReadinessStatus;
@@ -230,13 +229,9 @@ public class WorkflowNutritionContextBuilder {
         WorkflowRangeContextBuilder rangeBuilder = rangeContextBuilderProvider != null
                 ? rangeContextBuilderProvider.getIfAvailable()
                 : null;
-        GoalSection fitnessGoal;
         BodyMetricsSection bodyMetrics;
         TrainingContinuitySection continuity;
         if (rangeBuilder != null) {
-            List<ClarificationPrompt> ignoredPrompts = new ArrayList<>();
-            fitnessGoal = rangeBuilder.loadGoalSection(
-                    actorId, studentId, isSelf, missingData, ignoredPrompts, errors, sourceVersions);
             bodyMetrics = rangeBuilder.loadBodyMetricsSection(
                     actorId, studentId, timezone, asOf, missingData, warnings, errors, sourceVersions, sourceWatermarks);
             continuity = rangeBuilder.loadTrainingContinuitySection(
@@ -245,7 +240,6 @@ public class WorkflowNutritionContextBuilder {
                 sourceVersions.put("continuityState", continuity.continuityState());
             }
         } else {
-            fitnessGoal = new GoalSection(SectionAvailability.UNAVAILABLE, null, null, null, null, "RANGE_BUILDER_UNAVAILABLE");
             bodyMetrics = new BodyMetricsSection(SectionAvailability.UNAVAILABLE, null, null, List.of(), null, "UNCLASSIFIED",
                     null, List.of(), List.of(), List.of(), List.of(), null, "RANGE_BUILDER_UNAVAILABLE");
             continuity = new TrainingContinuitySection(SectionAvailability.UNAVAILABLE, null, null, null, null,
@@ -276,7 +270,6 @@ public class WorkflowNutritionContextBuilder {
                 targetSection,
                 historySection,
                 dietaryProfile,
-                fitnessGoal,
                 bodyMetrics,
                 continuity,
                 List.copyOf(missingData),
@@ -478,7 +471,6 @@ public class WorkflowNutritionContextBuilder {
                         null, null, 0, 0, 0, 0, null, reasonCode),
                 new DietaryProfileSection(AllergyStatus.UNKNOWN, List.of(), ValueSource.UNKNOWN,
                         DietaryPreferenceStatus.UNKNOWN, List.of(), List.of(), ValueSource.UNKNOWN),
-                new GoalSection(SectionAvailability.RESTRICTED, null, null, null, null, reasonCode),
                 new BodyMetricsSection(SectionAvailability.RESTRICTED, null, null, List.of(), null, "UNCLASSIFIED", null,
                         List.of(), List.of(), List.of(), List.of(), null, reasonCode),
                 new TrainingContinuitySection(SectionAvailability.RESTRICTED, null, null, null, null,

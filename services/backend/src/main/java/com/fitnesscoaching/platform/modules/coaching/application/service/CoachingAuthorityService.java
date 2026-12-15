@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.coaching.application.service;
 
+
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
 import com.fitnesscoaching.platform.modules.coaching.application.port.out.CoachingSharingStore;

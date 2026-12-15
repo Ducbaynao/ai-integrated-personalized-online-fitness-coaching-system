@@ -54,7 +54,7 @@ public class PushPreferenceService implements PushPreferenceQuery {
         return jdbc.query("""
                 SELECT event_type,enabled,timezone,quiet_hours_start,quiet_hours_end
                 FROM fitness.notification_preferences
-                WHERE user_id=? AND channel='PUSH' ORDER BY event_type
+                WHERE user_id=? AND channel='PUSH' AND event_type <> 'GOAL' ORDER BY event_type
                 """, (rs, row) -> new Preference(rs.getString(1), rs.getBoolean(2), rs.getString(3),
                 rs.getTime(4) == null ? null : rs.getTime(4).toLocalTime().toString(),
                 rs.getTime(5) == null ? null : rs.getTime(5).toLocalTime().toString()), actor);
@@ -67,7 +67,7 @@ public class PushPreferenceService implements PushPreferenceQuery {
     public Preference set(UUID actor, String eventType, boolean enabled, String timezone,
                           String quietStart, String quietEnd) {
         requireAccount(actor);
-        if (eventType == null || !List.of("CHAT", "COACHING", "WORKOUT", "GOAL", "NUTRITION",
+        if (eventType == null || !List.of("CHAT", "COACHING", "WORKOUT", "NUTRITION",
                 "ATTENTION_REVIEW", "APPOINTMENT", "APPOINTMENT_REMINDER", "WORKOUT_REMINDER").contains(eventType))
             throw new ChatFailure("PUSH_PREFERENCE_INVALID", 400);
         // A user must explicitly confirm the IANA timezone; no device/profile fallback.

@@ -208,11 +208,6 @@ def test_query_knowledge_with_personal_context(monkeypatch):
         "studentId": "11111111-1111-4111-8111-111111111111",
         "coachingMode": "SELF_DIRECTED",
         "trainingExperience": "BEGINNER",
-        "activeGoal": {
-            "goalType": "HYPERTROPHY",
-            "targetSummary": "Gain 3kg lean mass",
-            "version": 1,
-        },
         "injuriesOrLimitations": ["Lower back tightness"],
         "availableEquipment": ["Dumbbells", "Pull-up bar"],
         "currentActivePlanName": "Beginner Upper/Lower Split",
@@ -227,7 +222,7 @@ def test_query_knowledge_with_personal_context(monkeypatch):
     assert data["runStatus"] == "SUCCEEDED"
     assert data["resultType"] == "INFORMATION"
     assert "Áp dụng cho học viên" in data["answer"]
-    assert "HYPERTROPHY" in data["answer"]
+    assert "HYPERTROPHY" not in data["answer"]
     assert "BEGINNER" in data["answer"]
     assert len(data["citations"]) >= 1
 

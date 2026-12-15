@@ -32,7 +32,6 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
         UUID v3 = vars.size() > 2 ? vars.get(2) : DEFAULT_V3;
         UUID v4 = vars.size() > 3 ? vars.get(3) : DEFAULT_V4;
 
-        String goal = request.goalType() != null ? request.goalType() : "GENERAL_FITNESS";
         String level = request.fitnessLevel() != null ? request.fitnessLevel() : "BEGINNER";
         String continuity = request.continuityState();
 
@@ -64,7 +63,6 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
                 "student_id: " + request.studentId(),
                 "coaching_mode: " + request.mode(),
                 "fitness_level: " + level,
-                "goal_type: " + goal,
                 "requested_days_per_week: " + days
         ));
 
@@ -93,7 +91,7 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
         }
 
         if (days == 4) {
-            reasoning.add("Program tailored for " + level + " level targeting " + goal + ".");
+            reasoning.add("Program tailored for " + level + " level.");
             reasoning.add("Distributed across a 4-day upper/lower split (Day 1 Upper Push, Day 2 Lower, Day 4 Upper Pull, Day 5 Lower/Conditioning).");
             reasoning.add("Volume calibrated at 3-4 sets per primary movement pattern.");
             sessions = List.of(
@@ -185,7 +183,7 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
                     )
             );
         } else {
-            reasoning.add("Program tailored for " + level + " level targeting " + goal + ".");
+            reasoning.add("Program tailored for " + level + " level.");
             reasoning.add("Distributed across a 3-day split (Day 1 Upper, Day 3 Lower, Day 5 Conditioning) ensuring 48h recovery between sessions.");
             reasoning.add("Volume calibrated at 3-4 sets per primary movement pattern.");
             sessions = List.of(
@@ -268,7 +266,7 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
 
         Map<String, Object> payload = Map.of(
                 "recommendationType", "WORKOUT_PLAN_PROPOSAL",
-                "summary", "1-week personalized workout proposal targeting " + goal + " with " + days + " balanced training sessions.",
+                "summary", "1-week personalized workout proposal with " + days + " balanced training sessions.",
                 "reasoning", reasoning,
                 "usedData", usedData,
                 "missingData", List.of(
@@ -278,7 +276,7 @@ public class SimulatedF02AiServiceClient implements F02AiServiceClient {
                 "limitations", limitations,
                 "confidence", 0.92,
                 "plan", Map.of(
-                        "name", "1-Week " + goal.replace('_', ' ') + " " + planNameSuffix,
+                        "name", "1-Week " + planNameSuffix,
                         "description", "Structured " + days + "-day foundation program created for " + level.toLowerCase() + " trainees.",
                         "durationWeeks", 1,
                         "sessions", sessions

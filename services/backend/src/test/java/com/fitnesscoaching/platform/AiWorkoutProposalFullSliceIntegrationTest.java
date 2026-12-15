@@ -111,7 +111,6 @@ class AiWorkoutProposalFullSliceIntegrationTest {
                     INSERT INTO fitness.student_profiles(user_id, training_experience_level, available_days_per_week, preferred_session_minutes)
                     VALUES (?, 'BEGINNER', 3, 60)
                     """, id);
-            createActiveGoal(id);
         }
         if (role.equals("TRAINER")) {
             jdbc.update("""
@@ -133,34 +132,6 @@ class AiWorkoutProposalFullSliceIntegrationTest {
         );
     }
 
-    private UUID createActiveGoal(UUID studentId) {
-        UUID goalId = UUID.randomUUID();
-        UUID versionId = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO fitness.fitness_goals (
-                    id, student_id, title, status, created_by, created_at, updated_at
-                ) VALUES (
-                    ?, ?, 'Full Slice Goal', 'DRAFT'::fitness.lifecycle_status, ?, now(), now()
-                )
-                """, goalId, studentId, studentId);
-        jdbc.update("""
-                INSERT INTO fitness.fitness_goal_versions (
-                    id, fitness_goal_id, version_number, title, start_date, target_date,
-                    duration_days, effective_from, effective_until, change_reason, created_by,
-                    created_at, locked_at, locked_by, lock_reason
-                ) VALUES (
-                    ?, ?, 1, 'Full Slice Goal', current_date, current_date + 30,
-                    30, now(), NULL, 'INITIAL_CREATION', ?,
-                    now(), now(), ?, 'ACTIVATED'::fitness.version_lock_reason
-                )
-                """, versionId, goalId, studentId, studentId);
-        jdbc.update("""
-                UPDATE fitness.fitness_goals
-                SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = now()
-                WHERE id = ?
-                """, goalId);
-        return goalId;
-    }
 
     private UUID createExerciseAndVariation(UUID creatorId) {
         UUID exercise = UUID.randomUUID();
@@ -1026,73 +997,6 @@ class AiWorkoutProposalFullSliceIntegrationTest {
                 .hasMessageContaining("account is not active");
     }
 
-    @Test
-    @DisplayName("T05: Active goal version changed before accept causes conflict and rolls back")
-    void activeGoalVersionChangedBeforeAccept_causesConflictAndRollback() {
-        UUID studentId = person("STUDENT");
-        createSelfDirectedCoachingPeriod(studentId);
-
-        WorkoutProposalResult proposal = proposalService.generateProposal(
-                new GenerateProposalCommand(studentId, studentId, "gen-t05-goal-race", validSlicePreferences())
-        );
-
-        // Simulate goal version bumping in DB before accept
-        UUID activeGoalId = jdbc.queryForObject(
-                "SELECT id FROM fitness.fitness_goals WHERE student_id = ? AND status = 'ACTIVE'::fitness.lifecycle_status",
-                UUID.class, studentId
-        );
-        jdbc.update("UPDATE fitness.fitness_goal_versions SET effective_until = now() WHERE fitness_goal_id = ? AND version_number = 1", activeGoalId);
-        jdbc.update("""
-                INSERT INTO fitness.fitness_goal_versions (
-                    id, fitness_goal_id, version_number, title, start_date, target_date,
-                    duration_days, effective_from, effective_until, change_reason, created_by,
-                    created_at, locked_at, locked_by, lock_reason
-                ) VALUES (
-                    gen_random_uuid(), ?, 2, 'Full Slice Goal V2', current_date, current_date + 30,
-                    30, now(), NULL, 'STRATEGIC_UPDATE', ?,
-                    now(), now(), ?, 'ACTIVATED'::fitness.version_lock_reason
-                )
-                """, activeGoalId, studentId, studentId);
-
-        // Accept proposal -> must detect goal version mismatch (expected version 1 from snapshot, now 2)
-        AcceptRecommendationCommand acceptCmd = new AcceptRecommendationCommand(
-                studentId, proposal.recommendationId(), "accept-goal-race", "Applying"
-        );
-
-        assertThatThrownBy(() -> proposalService.acceptRecommendation(acceptCmd))
-                .isInstanceOf(AiRunLifecycleConflictException.class)
-                .hasMessageContaining("Fitness goal version has changed since proposal was generated");
-
-        // Verify recommendation remains PENDING and no workout plan created
-        AiRecommendation rec = recommendationRepository.findById(proposal.recommendationId()).orElseThrow();
-        assertThat(rec.status()).isEqualTo(AiRecommendationStatus.PENDING);
-        assertThat(recommendationRepository.findApplicationByRecommendationId(proposal.recommendationId())).isEmpty();
-    }
-
-    @Test
-    @DisplayName("T05: Active goal deactivated before accept causes conflict and rolls back")
-    void activeGoalDeactivatedBeforeAccept_causesConflictAndRollback() {
-        UUID studentId = person("STUDENT");
-        createSelfDirectedCoachingPeriod(studentId);
-
-        WorkoutProposalResult proposal = proposalService.generateProposal(
-                new GenerateProposalCommand(studentId, studentId, "gen-t05-goal-deact", validSlicePreferences())
-        );
-
-        // Deactivate goal before accept
-        jdbc.update("UPDATE fitness.fitness_goals SET status = 'COMPLETED'::fitness.lifecycle_status WHERE student_id = ?", studentId);
-
-        AcceptRecommendationCommand acceptCmd = new AcceptRecommendationCommand(
-                studentId, proposal.recommendationId(), "accept-goal-deact", "Applying"
-        );
-
-        assertThatThrownBy(() -> proposalService.acceptRecommendation(acceptCmd))
-                .isInstanceOf(AiRunLifecycleConflictException.class)
-                .hasMessageContaining("no longer active");
-
-        AiRecommendation rec = recommendationRepository.findById(proposal.recommendationId()).orElseThrow();
-        assertThat(rec.status()).isEqualTo(AiRecommendationStatus.PENDING);
-    }
 
     @Test
     @DisplayName("T07: Missing required inputs fail fast without fallback")
@@ -1160,59 +1064,4 @@ class AiWorkoutProposalFullSliceIntegrationTest {
         assertThat(rec.sourceSnapshot()).contains("PROLONGED_INACTIVITY");
     }
 
-    @Test
-    @DisplayName("T05: Concurrent Goal modification/deactivation during Accept causes 409 Conflict and full rollback")
-    void t05_concurrency_goalDeactivatedConcurrently_duringAccept_causesConflictAndRollback() throws Exception {
-        UUID studentId = person("STUDENT");
-        createSelfDirectedCoachingPeriod(studentId);
-
-        WorkoutProposalResult proposal = proposalService.generateProposal(
-                new GenerateProposalCommand(studentId, studentId, "gen-t05-concurrency", validSlicePreferences())
-        );
-
-        java.util.concurrent.CountDownLatch goalUpdatedLatch = new java.util.concurrent.CountDownLatch(1);
-        java.util.concurrent.atomic.AtomicReference<Throwable> acceptError = new java.util.concurrent.atomic.AtomicReference<>();
-
-        // Thread 1: Deactivate Goal concurrently
-        Thread goalWriter = new Thread(() -> {
-            try {
-                jdbc.update("UPDATE fitness.fitness_goals SET status = 'COMPLETED'::fitness.lifecycle_status, updated_at = now() WHERE student_id = ?", studentId);
-            } finally {
-                goalUpdatedLatch.countDown();
-            }
-        });
-
-        // Thread 2: Accept Recommendation
-        Thread f02Acceptor = new Thread(() -> {
-            try {
-                goalUpdatedLatch.await();
-                AcceptRecommendationCommand acceptCmd = new AcceptRecommendationCommand(
-                        studentId, proposal.recommendationId(), "accept-concurrent-conflict", "Apply proposal"
-                );
-                proposalService.acceptRecommendation(acceptCmd);
-            } catch (Throwable t) {
-                acceptError.set(t);
-            }
-        });
-
-        goalWriter.start();
-        f02Acceptor.start();
-
-        goalWriter.join(5000);
-        f02Acceptor.join(5000);
-
-        // Verify accept threw 409 Conflict
-        assertThat(acceptError.get())
-                .isNotNull()
-                .isInstanceOf(AiRunLifecycleConflictException.class)
-                .hasMessageContaining("no longer active");
-
-        // Verify recommendation remains PENDING (rolled back completely)
-        AiRecommendation rec = recommendationRepository.findById(proposal.recommendationId()).orElseThrow();
-        assertThat(rec.status()).isEqualTo(AiRecommendationStatus.PENDING);
-
-        // Verify no active workout plan was created for student
-        var activePlan = workoutPlanQuery.findActive(studentId, studentId);
-        assertThat(activePlan).isEmpty();
-    }
 }

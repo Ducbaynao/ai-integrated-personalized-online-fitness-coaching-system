@@ -3,8 +3,28 @@ import org.springframework.web.bind.annotation.*;import org.springframework.http
 import com.fitnesscoaching.platform.common.exception.ErrorResponse;import com.fitnesscoaching.platform.common.web.RequestIdHolder;import java.util.*;import java.time.Instant;
 @RestController @RequestMapping("/api/v1/social-chat")
 public class SocialChatController {
- private final SocialChatService service;public SocialChatController(SocialChatService service){this.service=service;}
+ private final com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingQrUseCase qr;
+ private final SocialChatService service;
+
+ public SocialChatController(SocialChatService service,
+     com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingQrUseCase qr) {
+  this.service = service;
+  this.qr = qr;
+ }
  private UUID actor(Jwt jwt){return UUID.fromString(jwt.getSubject());}
+ @GetMapping("/friends/{peer}")
+ public Object profile(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID peer) {
+  return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(service.profile(actor(jwt),peer));
+ }
+
+ @PostMapping("/qr/identify")
+ public Object identify(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Resolve input) {
+  UUID viewer = actor(jwt);
+  String code = input.raw();
+  UUID target = code != null && code.matches("[A-Za-z0-9_-]{32}")
+    ? qr.identify(viewer, code) : service.resolve(viewer, input).id();
+  return service.identify(viewer,target);
+ }
  @GetMapping("/people") public Object people(@AuthenticationPrincipal Jwt jwt,@RequestParam String query){return service.search(actor(jwt),query);}
  @GetMapping("/connections") public Object connections(@AuthenticationPrincipal Jwt jwt){return service.connections(actor(jwt));}
  @PostMapping("/connections") public Object request(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Contact body){return service.request(actor(jwt),body);}

@@ -61,7 +61,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                           UUID student, UUID trainer, UUID period, UUID actor, UUID recipient) {
         if (sourceEventId == null || type == null || entityType == null || entityId == null
                 || !List.of("APPOINTMENT", "APPOINTMENT_REQUEST", "WORKOUT_SCHEDULE_PROPOSAL",
-                    "WORKOUT_CHANGE_PROPOSAL", "NUTRITION_STRATEGY_PROPOSAL", "FITNESS_GOAL_PROPOSAL",
+                    "WORKOUT_CHANGE_PROPOSAL", "NUTRITION_STRATEGY_PROPOSAL",
                      "COACHING_REQUEST", "COACHING_RESUME_REQUEST", "PLANNED_WORKOUT",
                      "WORKOUT_ATTENTION_SIGNAL", "REVIEW_ATTENTION_SIGNAL",
                      "COACHING_REVIEW_TASK").contains(entityType)
@@ -87,7 +87,15 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
         }
     }
 
-    /** Used only for a post-commit socket invalidation; REST remains authoritative. */
+    private static final String SUPPORTED_NOTICE = """
+                  AND ((event_type='CHAT_MESSAGE' AND related_entity_type='MESSAGE') OR related_entity_type IN ('APPOINTMENT','APPOINTMENT_REQUEST',
+                      'WORKOUT_SCHEDULE_PROPOSAL','WORKOUT_CHANGE_PROPOSAL','NUTRITION_STRATEGY_PROPOSAL',
+                       'COACHING_REQUEST','COACHING_RESUME_REQUEST',
+                       'PLANNED_WORKOUT','WORKOUT_ATTENTION_SIGNAL','REVIEW_ATTENTION_SIGNAL',
+                       'COACHING_REVIEW_TASK'))
+                """;
+
+    /** Push-only notices may be hidden from the inbox, but must still be supported. */
     @Transactional
     public boolean canReadNotice(UUID actor, UUID id) {
         if (actor == null || id == null || accounts.getAccountStatus(actor).orElse(null) != AccountStatus.ACTIVE)
@@ -97,7 +105,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                        COALESCE(chat_trainer_id,source_trainer_id),coaching_period_id,
                        related_entity_type,related_entity_id
                 FROM fitness.notifications WHERE id=? AND recipient_user_id=?
-                """, (rs, row) -> visible(actor, rs.getObject(1, UUID.class),
+                """ + SUPPORTED_NOTICE, (rs, row) -> visible(actor, rs.getObject(1, UUID.class),
                         rs.getObject(2, UUID.class), rs.getObject(3, UUID.class),
                         rs.getString(4), rs.getObject(5, UUID.class)), id, actor)
                 .stream().findFirst().orElse(false);
@@ -144,11 +152,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                        COALESCE(chat_trainer_id,source_trainer_id) AS source_trainer_id,
                        created_at,read_at
                 FROM fitness.notifications WHERE recipient_user_id=? AND inbox_visible=true
-                  AND (event_type='CHAT_MESSAGE' OR related_entity_type IN ('APPOINTMENT','APPOINTMENT_REQUEST',
-                      'WORKOUT_SCHEDULE_PROPOSAL','WORKOUT_CHANGE_PROPOSAL','NUTRITION_STRATEGY_PROPOSAL',
-                       'FITNESS_GOAL_PROPOSAL','COACHING_REQUEST','COACHING_RESUME_REQUEST',
-                       'PLANNED_WORKOUT','WORKOUT_ATTENTION_SIGNAL','REVIEW_ATTENTION_SIGNAL',
-                       'COACHING_REVIEW_TASK'))
+                """ + SUPPORTED_NOTICE + """
                 ORDER BY created_at DESC,id DESC
                 """, (rs, row) -> visible(actor, rs.getObject("source_student_id", UUID.class),
                 rs.getObject("source_trainer_id", UUID.class), rs.getObject("coaching_period_id", UUID.class),
@@ -173,8 +177,8 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                        COALESCE(chat_trainer_id,source_trainer_id),coaching_period_id,related_entity_type,
                        related_entity_id
                 FROM fitness.notifications
-                WHERE id=? AND recipient_user_id=? AND inbox_visible=true FOR UPDATE
-                """, (rs, row) -> new NotificationRow(rs.getObject(1, UUID.class),
+                WHERE id=? AND recipient_user_id=? AND inbox_visible=true
+                """ + SUPPORTED_NOTICE + " FOR UPDATE", (rs, row) -> new NotificationRow(rs.getObject(1, UUID.class),
                 rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getString(4),
                 rs.getObject(5, UUID.class)), id, actor);
         if (rows.isEmpty() || !visible(actor, rows.getFirst().student(), rows.getFirst().trainer(),
@@ -208,7 +212,6 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
             case "WORKOUT_SCHEDULE_PROPOSAL", "WORKOUT_CHANGE_PROPOSAL", "PLANNED_WORKOUT" -> DataScope.WORKOUT_PLAN;
             case "WORKOUT_ATTENTION_SIGNAL" -> DataScope.WORKOUT_HISTORY;
             case "NUTRITION_STRATEGY_PROPOSAL" -> DataScope.NUTRITION_GOAL;
-            case "FITNESS_GOAL_PROPOSAL" -> DataScope.FITNESS_GOAL;
             default -> null;
         };
         return scope == null || authority.evaluateCurrent(new AuthorityRequest(actor, student,

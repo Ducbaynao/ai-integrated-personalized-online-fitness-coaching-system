@@ -581,7 +581,7 @@ export function AiKnowledgeScreen({
             {!isTrainer && contextMode === 'PERSONAL' && (
               <View testID="ai-knowledge-student-scope-note" style={styles.personalScopeNote}>
                 <Text style={[styles.personalScopeNoteText, { color: theme.textSecondary }]}>
-                  Áp dụng thông tin từ mục tiêu tập luyện, mức độ kinh nghiệm và giới hạn vận động của bạn.
+                  AI có thể sử dụng thông tin cá nhân được phép truy cập để trả lời câu hỏi.
                 </Text>
               </View>
             )}
@@ -830,7 +830,7 @@ export function AiKnowledgeScreen({
                         Lưu ý thông tin chưa xác định ({result.missingData.length})
                       </Text>
                       <Text style={[styles.missingDataHint, { color: theme.textSecondary }]}>
-                        Thông tin phản hồi hiện chỉ áp dụng mức chung do bạn chưa thiết lập đầy đủ mục tiêu hoặc dữ liệu thể chất:
+                        AI trả lời ở mức chung vì còn thiếu thông tin sau đây.
                       </Text>
                       {result.missingData.map((item, idx) => (
                         <Text
@@ -1007,7 +1007,7 @@ export function AiKnowledgeScreen({
               {/* Session Disclaimer (strictly read-only INFORMATION) */}
               <View style={styles.disclaimerBox}>
                 <Text style={[styles.disclaimerText, { color: theme.textSecondary }]}>
-                  Lưu ý: Kết quả trên là thông tin giải thích chuyên môn (kết quả INFORMATION chỉ xem, không tự động sửa đổi mục tiêu hay kế hoạch).
+                  Câu trả lời chỉ để tham khảo. AI không tự thay đổi kế hoạch tập luyện.
                   Kết quả hiển thị trong phiên làm việc hiện tại và không được lưu giữ vĩnh viễn trên màn hình.
                 </Text>
               </View>

@@ -228,6 +228,28 @@ public class CoachingQrService implements CoachingQrUseCase {
         }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public UUID identify(UUID actor, String code) {
+        verifyAccount(actor);
+        rateLimiter.checkAndConsume(actor);
+        var qr = qrStore.findActiveByPublicCode(code)
+                .orElseThrow(() -> new CoachingFailure(HttpStatus.NOT_FOUND, "COACHING_QR_NOT_FOUND"));
+        if (!isTargetAccountAndCapabilityAvailable(qr.userId(), qr.role())) {
+            throw new CoachingFailure(HttpStatus.NOT_FOUND, "COACHING_QR_NOT_FOUND");
+        }
+        return qr.userId();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> currentPairId(UUID studentId, UUID trainerId) {
+        if (!isTargetAccountAndCapabilityAvailable(studentId, QrRole.STUDENT) || !trainers.canCoach(trainerId)) {
+            return Optional.empty();
+        }
+        return coachingStore.currentPairRelationship(studentId, trainerId).map(Relationship::id);
+    }
+
     private void verifyOwnerCapability(UUID actorId, QrRole role) {
         verifyAccount(actorId);
         if (role == QrRole.STUDENT) {

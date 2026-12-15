@@ -62,8 +62,7 @@ class QaPreview implements ContextPreview {
     String fingerprint(UUID subject){return fingerprint(db,subject);}
     static String fingerprint(JdbcTemplate db,UUID subject){
         return db.queryForObject("""
-            select md5(to_jsonb(s)::text || coalesce((select jsonb_agg(to_jsonb(g) order by g.id)::text
-            from fitness.fitness_goals g where g.student_id=s.user_id),'')
+            select md5(to_jsonb(s)::text
               || coalesce((select jsonb_agg(to_jsonb(e) order by e.equipment_id)::text
                 from fitness.student_equipment e where e.student_id=s.user_id),'')
               || (select a.allergies from public.qa_actor a where a.id=s.user_id))

@@ -57,7 +57,6 @@ public class PushQueueWriter {
         if (eventType.startsWith("ATTENTION_") || eventType.startsWith("REVIEW_TASK_")) return "ATTENTION_REVIEW";
         if (eventType.startsWith("APPOINTMENT_")) return "APPOINTMENT";
         if (eventType.startsWith("WORKOUT_") || eventType.startsWith("LINKED_WORKOUT_")) return "WORKOUT";
-        if (eventType.startsWith("FITNESS_GOAL_")) return "GOAL";
         if (eventType.startsWith("NUTRITION_STRATEGY_")) return "NUTRITION";
         if (eventType.startsWith("COACHING_REQUEST_") || eventType.startsWith("COACHING_RESUME_")) return "COACHING";
         return null;

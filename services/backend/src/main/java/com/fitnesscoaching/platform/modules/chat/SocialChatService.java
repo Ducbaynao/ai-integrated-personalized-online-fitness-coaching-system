@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.chat;
 
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingQrUseCase;
 import com.fitnesscoaching.platform.modules.user.application.port.in.AccountErasureFence;
 import com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery;
 import com.fitnesscoaching.platform.modules.audit.*;
@@ -26,6 +27,69 @@ public class SocialChatService implements FriendshipQuery {
            + (lock ? " FOR UPDATE" : ""), UUID.class, users.getFirst(), users.getLast()).isEmpty();
  }
 
+ @Override
+ public boolean blocked(UUID actor, UUID peer, boolean lock) {
+  var users = pair(actor, peer);
+  if (lock) {
+   // Serialize with social commands in canonical order. The coaching service takes
+   // its own account locks after the student boundary and rechecks both roles.
+   for (UUID user : users) {
+    db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))", "social-user:" + user);
+   }
+  }
+  return Boolean.TRUE.equals(db.queryForObject(
+    "SELECT EXISTS(SELECT 1 FROM fitness.social_connections WHERE user_low=? AND user_high=? AND status='BLOCKED')",
+    Boolean.class, users.getFirst(), users.getLast()));
+ }
+
+ private boolean studentOnly(UUID id) {
+  return Boolean.TRUE.equals(db.queryForObject("""
+    SELECT EXISTS(SELECT FROM fitness.student_profiles WHERE user_id=?)
+       AND EXISTS(SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON r.id=ur.role_id
+                  WHERE ur.user_id=? AND ur.revoked_at IS NULL AND r.code='STUDENT')
+       AND NOT EXISTS(SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON r.id=ur.role_id
+                  WHERE ur.user_id=? AND ur.revoked_at IS NULL AND r.code='TRAINER')
+    """, Boolean.class,id,id,id));
+ }
+
+ private void requireStudents(List<UUID> users) {
+  if (!users.stream().allMatch(this::studentOnly)) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+ }
+
+ public record FriendProfile(UUID id,String displayName,java.time.LocalDate dateOfBirth,java.math.BigDecimal trainingExperienceMonths) {}
+ @Transactional
+ public FriendProfile profile(UUID actor,UUID peer) {
+  if (!accepted(actor,peer,true)) throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);
+  var name = identities.person(peer).displayName();
+  return db.queryForObject("""
+    SELECT s.date_of_birth,s.training_experience_months FROM fitness.users u
+    LEFT JOIN fitness.student_profiles s ON s.user_id=u.id WHERE u.id=?
+    """,(rs,n)->new FriendProfile(peer,name,rs.getObject(1,java.time.LocalDate.class),
+         rs.getBigDecimal(2)),peer);
+ }
+
+ public record Identification(SocialIdentityQuery.Person person, String action, UUID relationshipId) {}
+ @Transactional(readOnly=true)
+ public Identification identify(UUID actor,UUID peer) {
+  requireActive(actor);
+  requireActive(peer);
+  if (blocked(actor,peer,false)) throw new Failure("SOCIAL_QR_NOT_FOUND",404);
+  var target = identities.person(peer);
+  boolean trainer = identities.person(actor).canCoach();
+  if (trainer && target.canCoach()) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+  if (!trainer && !target.canCoach()) {
+   requireStudents(List.of(actor, peer));
+   return new Identification(target, "FRIEND", null);
+  }
+
+  // A dual-role learner can reopen this exact pair without qualifying for new connections.
+  UUID studentId = trainer ? peer : actor;
+  UUID trainerId = trainer ? actor : peer;
+  var current = coachingQr.currentPairId(studentId, trainerId);
+  if (current.isEmpty() && !studentOnly(studentId)) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+  return new Identification(target, trainer ? "INVITE" : "REQUEST", current.orElse(null));
+ }
+
  public record Connection(UUID id,SocialIdentityQuery.Person person,String status,boolean incoming,boolean blockedByMe,long version) {}
  public record Contact(UUID userId,String commandKey) {}
  public record Decision(String action,long expectedVersion,String commandKey) {}
@@ -46,7 +110,8 @@ public class SocialChatService implements FriendshipQuery {
  public record Changed(Set<UUID> recipients) {}
  public static class Failure extends RuntimeException {public final String code;public final int status;public Failure(String c,int s){super(c);code=c;status=s;}}
  private final JdbcTemplate db;private final AccountErasureFence accounts;private final SocialIdentityQuery identities;private final ObjectMapper json;private final AuditService audit;private final ApplicationEventPublisher events;
- public SocialChatService(JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
+ private final CoachingQrUseCase coachingQr;
+ public SocialChatService(CoachingQrUseCase coachingQr,JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.coachingQr=coachingQr;this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
  public boolean active(UUID actor){return accounts.isActiveWithoutErasure(actor);}
  private void requireActive(UUID id){if(id==null||!active(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}
  private void lockUsers(Collection<UUID> ids){for(UUID id:ids.stream().distinct().sorted(Comparator.comparing(UUID::toString)).toList()){db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))","social-user:"+id);if(!accounts.lockActiveWithoutErasure(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}}
@@ -56,19 +121,31 @@ public class SocialChatService implements FriendshipQuery {
  private Connection connection(UUID actor,UUID id){var r=connectionRow(id);UUID low=(UUID)r.get("user_low"),high=(UUID)r.get("user_high");if(!actor.equals(low)&&!actor.equals(high))throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);return new Connection(id,identities.person(actor.equals(low)?high:low),(String)r.get("status"),!actor.equals(r.get("requested_by")),actor.equals(r.get("blocked_by")),((Number)r.get("version")).longValue());}
  @Transactional public List<Connection> connections(UUID actor){
   requireActive(actor);
-  var rows=db.queryForList("SELECT * FROM fitness.social_connections WHERE (user_low=? OR user_high=?) AND status IN ('PENDING','ACCEPTED','BLOCKED') ORDER BY updated_at DESC,id LIMIT 200",actor,actor);
+  var rows = db.queryForList("""
+    SELECT c.* FROM fitness.social_connections c
+    WHERE (c.user_low=? OR c.user_high=?)
+      AND (c.status='ACCEPTED' OR (c.status='BLOCKED' AND c.blocked_by=?)
+           OR (c.status='PENDING' AND
+              (SELECT count(*) FROM fitness.users u JOIN fitness.student_profiles s ON s.user_id=u.id
+               WHERE u.id IN (c.user_low,c.user_high) AND u.status='ACTIVE'
+                AND EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
+                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='STUDENT')
+                AND NOT EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
+                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='TRAINER'))=2))
+    ORDER BY c.updated_at DESC,c.id
+    """,actor,actor,actor);
   var peerIds=rows.stream().map(r->(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low")).toList();
   var people=identities.persons(peerIds);
   return rows.stream().map(r->{UUID peer=(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low");return new Connection((UUID)r.get("id"),people.get(peer),(String)r.get("status"),!actor.equals(r.get("requested_by")),actor.equals(r.get("blocked_by")),((Number)r.get("version")).longValue());}).toList();
  }
- @Transactional(readOnly=true) public List<SocialIdentityQuery.Person> search(UUID actor,String query){requireActive(actor);return identities.search(query).stream().filter(p->!p.id().equals(actor)).filter(p->{UUID id=connectionId(actor,p.id());return id==null||db.queryForObject("SELECT status<>'BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,id);}).toList();}
- @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
+ @Transactional(readOnly=true) public List<SocialIdentityQuery.Person> search(UUID actor,String query){requireActive(actor);if (!studentOnly(actor)) return List.of();return identities.search(query).stream().filter(p -> studentOnly(p.id())).filter(p->!p.id().equals(actor)).filter(p->{UUID id=connectionId(actor,p.id());return id==null||db.queryForObject("SELECT status<>'BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,id);}).toList();}
+ @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);requireStudents(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
   UUID id=connectionId(actor,c.userId());if(id==null){id=UUID.randomUUID();db.update("INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status) VALUES (?,?,?,?,'PENDING')",id,p.get(0),p.get(1),actor);}else{var row=connectionRow(id);String status=(String)row.get("status");if(status.equals("BLOCKED"))throw new Failure("SOCIAL_CONNECTION_UNAVAILABLE",403);if(status.equals("ACCEPTED")||status.equals("PENDING"))return connection(actor,id);db.update("UPDATE fitness.social_connections SET status='PENDING',requested_by=?,version=version+1,updated_at=clock_timestamp() WHERE id=?",actor,id);}
   changed(Set.copyOf(p),actor,"SOCIAL_REQUESTED",id);return connection(actor,id);
  });}
  @Transactional public Connection decide(UUID actor,UUID id,Decision c){requireActive(actor);if(c==null||c.action()==null)throw new Failure("VALIDATION_FAILED",400);var initial=connectionRow(id);var users=pair((UUID)initial.get("user_low"),(UUID)initial.get("user_high"));if(!users.contains(actor))throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);lockUsers(users);
   return command(actor,c.commandKey(),Arrays.asList("DECIDE",id,c.action(),c.expectedVersion()),Connection.class,()->{var row=connectionRow(id);if(((Number)row.get("version")).longValue()!=c.expectedVersion())throw new Failure("SOCIAL_VERSION_CONFLICT",409);String status=(String)row.get("status");boolean initiator=actor.equals(row.get("requested_by"));String next=switch(c.action()){
-   case "ACCEPT"->{if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "ACCEPTED";}
+   case "ACCEPT"->{requireStudents(users);if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "ACCEPTED";}
    case "REJECT"->{if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "REJECTED";}
    case "CANCEL"->{if(!status.equals("PENDING")||!initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "CANCELLED";}
    case "REMOVE"->{if(!status.equals("ACCEPTED"))throw new Failure("SOCIAL_STATE_CONFLICT",409);yield "CANCELLED";}

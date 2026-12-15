@@ -127,7 +127,7 @@ public class PlanRangeDomainValidator {
         if (hasSourceVersionDrift(previousSourceVersions, envelope.sourceVersions())) {
             addFinding(findings, "WF22-SRC-001", FindingSeverity.BLOCKING, "WF22_SOURCE_VERSION_DRIFT",
                     null, null, null, "sourceVersions",
-                    "Dữ liệu nguồn (mục tiêu, kế hoạch, InBody hoặc coaching period) đã thay đổi so với lúc lập nháp.",
+                    "Dữ liệu tập luyện, số đo hoặc thông tin huấn luyện đã thay đổi kể từ khi tạo bản nháp.",
                     "Làm mới ngữ cảnh và sinh lại hoặc xác nhận lại bản nháp theo phiên bản nguồn mới.");
         }
 
@@ -1043,7 +1043,6 @@ public class PlanRangeDomainValidator {
             return false;
         }
         for (String key : List.of(
-                "goalId", "goalVersion",
                 "activePlanId", "activePlanVersion",
                 "coachingMode", "coachingPeriodId",
                 "inbodyReportId", "inbodyReportVersion", "inbodyMeasuredAt", "inbodyWatermark",

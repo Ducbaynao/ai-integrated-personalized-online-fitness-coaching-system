@@ -385,8 +385,8 @@ class AiExerciseCatalogMatchIntegrationTest {
             assertThat(selectedItem).containsEntry("sets", "3").containsEntry("kind", "reps")
                     .containsEntry("count", "10").containsEntry("time", "18:00").containsEntry("restSeconds", 90);
             assertThat(selectedItem.get("parameterSources")).isEqualTo(Map.of(
-                    "sets", "PROFILE_OR_GOAL", "count", "PROFILE_OR_GOAL",
-                    "restSeconds", "PROFILE_OR_GOAL", "time", "DEFAULT_BASELINE", "load", "GUIDANCE_ONLY"));
+                    "sets", "PROFILE", "count", "PROFILE",
+                    "restSeconds", "PROFILE", "time", "DEFAULT_BASELINE", "load", "GUIDANCE_ONLY"));
             assertThat(selectedItem.get("load")).isEqualTo("");
             assertThat(String.valueOf(selectedItem.get("loadGuidance"))).isNotBlank();
             WorkflowCommandResponse replayResp = workflowCommandService.clarifyDraft(studentA, multiDraftId,

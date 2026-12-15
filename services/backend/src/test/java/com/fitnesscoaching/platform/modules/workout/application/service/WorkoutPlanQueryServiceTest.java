@@ -108,7 +108,7 @@ class WorkoutPlanQueryServiceTest {
 
     private PlanSummary plan(WorkoutPlanStatus status, UUID coachingPeriod) {
         Instant at = Instant.parse("2026-10-01T00:00:00Z");
-        return new PlanSummary(planId, student, null, coachingPeriod, "Plan", null, "TRAINER", status,
+        return new PlanSummary(planId, student, coachingPeriod, "Plan", null, "TRAINER", status,
                 2, DecisionOwnerType.TRAINER, trainer, null, null, at, at, null, versionId, 2, at, at, null);
     }
 

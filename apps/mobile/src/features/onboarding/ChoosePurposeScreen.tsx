@@ -69,7 +69,7 @@ export function ChoosePurposeScreen() {
             Tôi muốn tập luyện
           </Text>
           <Text style={[styles.cardDescription, { color: themeColors.textSecondary }]}>
-            Theo dõi buổi tập, đặt mục tiêu thể chất, thực hiện kế hoạch và lựa chọn tập cùng huấn luyện viên hoặc tự tập.
+            Theo dõi buổi tập, thực hiện giáo án và lựa chọn tự tập hoặc tập cùng huấn luyện viên.
           </Text>
           <View style={styles.cardAction}>
             <Text style={[styles.cardActionText, { color: themeColors.primary }]}>

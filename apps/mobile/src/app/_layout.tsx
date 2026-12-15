@@ -1,6 +1,6 @@
 import { agentQa } from '@/services/agentQa';
 import { AgentQaRoot } from '@/features/chatbot/AgentQaRoot';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Appearance, Linking, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack } from 'expo-router';
@@ -23,9 +23,15 @@ if (Platform.OS !== 'web') {
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { status, user, isLoading, restoreError, retrySessionRestore } = useAuth();
 
+  const initialLinkHandled = useRef(false);
   useEffect(() => {
+    if (status === 'AUTHENTICATED') {
+      initialLinkHandled.current = true;
+      return;
+    }
+    let disposed = false;
     const captureUrl = (url: string | null | undefined) => {
-      if (!url || status === 'AUTHENTICATED') return;
+      if (disposed || !url) return;
       const parsed = parseCoachingQrUri(url);
       if (parsed.ok) {
         setPendingCoachingQrIntent({
@@ -34,9 +40,19 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         });
       }
     };
-    Linking.getInitialURL().then(captureUrl).catch(() => {});
-    const sub = Linking.addEventListener('url', ({ url }) => captureUrl(url));
-    return () => sub.remove();
+    // A newer link takes precedence over a slow initial URL, including across login.
+    if (!initialLinkHandled.current) {
+      Linking.getInitialURL().then(url => {
+        if (disposed || initialLinkHandled.current) return;
+        initialLinkHandled.current = true;
+        captureUrl(url);
+      }).catch(() => {});
+    }
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      initialLinkHandled.current = true;
+      captureUrl(url);
+    });
+    return () => { disposed = true; sub.remove(); };
   }, [status]);
 
   useEffect(() => {

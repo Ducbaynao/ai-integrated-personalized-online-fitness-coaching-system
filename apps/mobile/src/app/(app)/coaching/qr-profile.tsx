@@ -1,15 +1,9 @@
 import React from 'react';
-import { Redirect } from 'expo-router';
-import { useAuth } from '@/features/auth/AuthContext';
-import { QrProfilePreviewScreen } from '@/features/coaching/QrProfilePreviewScreen';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 
-export default function CoachingQrProfileRoute() {
-  const { user, isLoading } = useAuth();
-  if (isLoading) return null;
-  const hasStudent = Boolean(user?.capabilities?.hasStudentProfile);
-  const hasTrainer = Boolean(user?.capabilities?.hasTrainerProfile && user?.capabilities?.canCoach);
-  if (!hasStudent && !hasTrainer) {
-    return <Redirect href={'/(app)/coaching' as any} />;
-  }
-  return <QrProfilePreviewScreen />;
+export default function LegacyQr() {
+  const { c, v } = useLocalSearchParams<{ c?: string; v?: string }>();
+  return <Redirect href={{pathname: '/(app)/(tabs)/messages', params: {
+    qr: '1', ...(c ? {code: v === '1' && /^[A-Za-z0-9_-]{32}$/.test(c) ? c : 'invalid'} : {}),
+  }} as never} />;
 }

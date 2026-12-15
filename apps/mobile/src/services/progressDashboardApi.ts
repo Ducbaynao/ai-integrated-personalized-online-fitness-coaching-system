@@ -14,7 +14,7 @@ export const progressDashboardApi = {
   }): Promise<ProgressDashboardSummary> {
     const query = new URLSearchParams();
     if (params?.studentId) query.set('studentId', params.studentId);
-    if (params?.scope) query.set('scope', params.scope);
+    query.set('scope', params?.scope ?? 'LIFETIME');
     if (params?.fromDate) query.set('fromDate', params.fromDate);
     if (params?.toDate) query.set('toDate', params.toDate);
 

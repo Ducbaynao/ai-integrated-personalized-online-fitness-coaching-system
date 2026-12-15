@@ -9,7 +9,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.CurrentPlanSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.EquipmentStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.FutureScheduleSection;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.LimitationsStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.NutritionSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.PreferencesSection;
@@ -84,7 +83,6 @@ class PlanRangeDomainValidatorTest {
         return new WorkflowRangeContextEnvelope(
                 UUID.randomUUID(), "STUDENT", UUID.randomUUID(), null, coachingMode, null, authorized,
                 "PLAN_RANGE_CREATE", tc, period, ReadinessStatus.READY,
-                new GoalSection(SectionAvailability.AVAILABLE, UUID.randomUUID(), 1, "ACTIVE", "Strength", "OK"),
                 new BodyMetricsSection(SectionAvailability.UNAVAILABLE, null, null, List.of(), null, "UNCLASSIFIED", null,
                         List.of(), List.of(), List.of(), List.of(), null, "NONE"),
                 new TrainingContinuitySection(SectionAvailability.AVAILABLE, continuityState, 2,
@@ -172,9 +170,9 @@ class PlanRangeDomainValidatorTest {
 
         var env = envelope(start, endExcl, "SELF_DIRECTED", true, "BEGINNER", 3, 45,
                 List.of("DUMBBELL"), EquipmentStatus.EXPLICIT, false, true,
-                List.of(), LimitationsStatus.NONE_REPORTED, "RECENT_ACTIVITY_OBSERVED", List.of(), Map.of("goalVersion", 1));
+                List.of(), LimitationsStatus.NONE_REPORTED, "RECENT_ACTIVITY_OBSERVED", List.of(), Map.of("activePlanVersion", 1));
 
-        PlanRangeValidationReport report = validator.validate(env, days, List.of(), Map.of(), Map.of("goalVersion", 1));
+        PlanRangeValidationReport report = validator.validate(env, days, List.of(), Map.of(), Map.of("activePlanVersion", 1));
         assertThat(report.status()).isEqualTo(ValidationOutcomeStatus.PASSED);
         assertThat(report.passed()).isTrue();
         assertThat(report.medicalClearanceDisclaimer()).contains("NOT medical clearance");
@@ -337,14 +335,14 @@ class PlanRangeDomainValidatorTest {
         var env = envelope(start, endExcl, "SELF_DIRECTED", true, "BEGINNER", 4, 45,
                 List.of(), EquipmentStatus.BODYWEIGHT_ONLY, true, true,
                 List.of("Đau lưng nhẹ"), LimitationsStatus.EXPLICIT,
-                "PROLONGED_INACTIVITY", List.of(LocalDate.of(2026, 12, 9)), Map.of("goalVersion", 1));
+                "PROLONGED_INACTIVITY", List.of(LocalDate.of(2026, 12, 9)), Map.of("activePlanVersion", 1));
 
         List<ImageExerciseConstraintInput> imgConstraints = List.of(
                 new ImageExerciseConstraintInput("Plank", "CATALOG", exId, otherVarId, true,
                         "MATCHED", LocalDate.of(2026, 12, 10), null, null, List.of(), null)
         );
 
-        var report = validator.validate(env, days, imgConstraints, Map.of(), Map.of("goalVersion", 2));
+        var report = validator.validate(env, days, imgConstraints, Map.of(), Map.of("activePlanVersion", 2));
         assertThat(report.status()).isEqualTo(ValidationOutcomeStatus.BLOCKED);
         assertThat(report.findings()).extracting("reasonCode").contains(
                 "WF22_SOURCE_VERSION_DRIFT",

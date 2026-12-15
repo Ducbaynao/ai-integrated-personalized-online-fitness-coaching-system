@@ -155,7 +155,7 @@ class AttentionReviewIntegrationTest {
     @Test void trainerWorkoutEvidenceRequiresCurrentViewAndRevocationConcealsCountAndDetail() throws Exception {
         UUID student=student(),trainer=trainer();
         UUID relationship=activate(student,trainer);
-        sharing.grantOrReplace(student,relationship,DataScope.FITNESS_GOAL,
+        sharing.grantOrReplace(student,relationship,DataScope.BODY_METRICS,
                 SharingDecision.ALLOW,DataAccessLevel.VIEW,null,null,null,null,UUID.randomUUID());
         UUID occurrence=occurrence(student,Instant.now().minusSeconds(3*86400),
                 Instant.now().minusSeconds(2*86400),false);

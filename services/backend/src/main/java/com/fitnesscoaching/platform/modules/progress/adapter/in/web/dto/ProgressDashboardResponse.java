@@ -14,31 +14,10 @@ public record ProgressDashboardResponse(
         LocalDate toDate,
         String timezone,
         Instant asOf,
-        GoalInfo goal,
         ProgressEngineQuery.WorkoutProgressSection workout,
         ProgressEngineQuery.MeasurementProgressSection measurement,
         ProgressEngineQuery.ContinuitySignal continuity,
         ProgressEngineQuery.HistoricalLimitsSummary historicalLimits,
         String compositeWatermark
 ) {
-    public record GoalInfo(
-            UUID id,
-            String title,
-            String status,
-            LocalDate startDate,
-            LocalDate targetDate,
-            Integer durationDays,
-            List<GoalTargetInfo> targets
-    ) {}
-
-    public record GoalTargetInfo(
-            int metricDefinitionId,
-            String metricCode,
-            String metricDisplayName,
-            java.math.BigDecimal targetValue,
-            java.math.BigDecimal targetMinValue,
-            java.math.BigDecimal targetMaxValue,
-            String unitCode,
-            String unitSymbol
-    ) {}
 }

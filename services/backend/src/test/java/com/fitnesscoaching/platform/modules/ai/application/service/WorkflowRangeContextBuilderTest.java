@@ -10,10 +10,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoalVersion;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery.InbodyConflictNote;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery.InbodyContextSnapshot;
@@ -88,7 +84,7 @@ class WorkflowRangeContextBuilderTest {
                         null, CurrentCoachingContextQuery.Mode.SELF_DIRECTED, null, null, null, null)));
 
         F02ContextBuilder f02 = new F02ContextBuilder(
-                coachingCtx, providerOf(null), providerOf(null), providerOf(null),
+                coachingCtx, providerOf(null), providerOf(null),
                 providerOf(null), providerOf(null), Clock.fixed(now, ZoneOffset.UTC));
 
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
@@ -100,8 +96,6 @@ class WorkflowRangeContextBuilderTest {
                 TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12),
                 4, 60, now, now, now));
 
-        GetCurrentFitnessGoalUseCase goalUseCase = mock(GetCurrentFitnessGoalUseCase.class);
-        when(goalUseCase.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.empty());
 
         ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
         when(progressQuery.query(eq(studentId), eq(studentId), any(LocalDate.class), any(LocalDate.class), any(), any()))
@@ -149,7 +143,6 @@ class WorkflowRangeContextBuilderTest {
                 providerOf(mock(UserRoleQuery.class)),
                 providerOf(mock(CoachingAuthorityQuery.class)),
                 providerOf(profileUseCase),
-                providerOf(goalUseCase),
                 providerOf(inbodyQuery),
                 providerOf(progressQuery),
                 providerOf(planQuery),
@@ -172,13 +165,12 @@ class WorkflowRangeContextBuilderTest {
         assertThat(envelope.readiness()).isEqualTo(ReadinessStatus.NEEDS_INPUT);
         assertThat(envelope.studentId()).isEqualTo(studentId);
         assertThat(envelope.coachingMode()).isEqualTo("SELF_DIRECTED");
-        assertThat(envelope.goal().availability()).isEqualTo(SectionAvailability.UNAVAILABLE);
         assertThat(envelope.preferences().equipmentStatus()).isEqualTo(EquipmentStatus.UNKNOWN);
         assertThat(envelope.preferences().daysPerWeekSource()).isEqualTo(ValueSource.DOMAIN_PROFILE);
         assertThat(envelope.nutrition().availability()).isEqualTo(SectionAvailability.UNAVAILABLE);
         assertThat(envelope.nutrition().targets()).isEmpty();
         assertThat(envelope.clarifications()).extracting("field")
-                .containsExactlyInAnyOrder("equipment", "fitnessGoal");
+                .containsExactlyInAnyOrder("equipment");
 
         ModelFacingRangeContext modelContext = envelope.toModelContext();
         String json = new ObjectMapper().writeValueAsString(modelContext);
@@ -188,14 +180,14 @@ class WorkflowRangeContextBuilderTest {
     }
 
     @Test
-    void distinguishesDomainQueryErrorFromUnavailableData() {
+    void readyWithoutGoalProvider() {
         UUID studentId = UUID.randomUUID();
         Instant now = Instant.parse("2026-12-08T10:00:00Z");
 
         CurrentCoachingContextQuery coachingCtx = mock(CurrentCoachingContextQuery.class);
         when(coachingCtx.findEffectiveContext(studentId, false)).thenReturn(Optional.empty());
         F02ContextBuilder f02 = new F02ContextBuilder(
-                coachingCtx, providerOf(null), providerOf(null), providerOf(null),
+                coachingCtx, providerOf(null), providerOf(null),
                 providerOf(null), providerOf(null), Clock.fixed(now, ZoneOffset.UTC));
 
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
@@ -206,8 +198,6 @@ class WorkflowRangeContextBuilderTest {
                 studentId, null, null, TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO,
                 3, 45, now, now, now));
 
-        GetCurrentFitnessGoalUseCase goalUseCase = mock(GetCurrentFitnessGoalUseCase.class);
-        when(goalUseCase.getCurrentFitnessGoal(studentId, false)).thenThrow(new RuntimeException("DB timeout"));
 
         ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
         when(progressQuery.query(any(), any(), any(LocalDate.class), any(LocalDate.class), any(), any()))
@@ -233,7 +223,6 @@ class WorkflowRangeContextBuilderTest {
                 providerOf(mock(UserRoleQuery.class)),
                 providerOf(mock(CoachingAuthorityQuery.class)),
                 providerOf(profileUseCase),
-                providerOf(goalUseCase),
                 providerOf(null),
                 providerOf(progressQuery),
                 providerOf(planQuery),
@@ -250,9 +239,7 @@ class WorkflowRangeContextBuilderTest {
                 studentId, "STUDENT", studentId, "PLAN_RANGE_CREATE", tc, period,
                 Map.of("bodyweightOnly", true), false));
 
-        assertThat(envelope.readiness()).isEqualTo(ReadinessStatus.ERROR);
-        assertThat(envelope.goal().availability()).isEqualTo(SectionAvailability.ERROR);
-        assertThat(envelope.errors()).anyMatch(e -> "fitnessGoal".equals(e.section()) && "QUERY_FAILED".equals(e.reasonCode()));
+        assertThat(envelope.readiness()).isEqualTo(ReadinessStatus.READY);
     }
 
     @Test
@@ -263,7 +250,7 @@ class WorkflowRangeContextBuilderTest {
         CurrentCoachingContextQuery coachingCtx = mock(CurrentCoachingContextQuery.class);
         when(coachingCtx.findEffectiveContext(studentId, false)).thenReturn(Optional.empty());
         F02ContextBuilder f02 = new F02ContextBuilder(
-                coachingCtx, providerOf(null), providerOf(null), providerOf(null),
+                coachingCtx, providerOf(null), providerOf(null),
                 providerOf(null), providerOf(null), Clock.fixed(now, ZoneOffset.UTC));
 
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
@@ -274,13 +261,6 @@ class WorkflowRangeContextBuilderTest {
                 studentId, null, null, TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(10),
                 4, 60, now, now, now));
 
-        GetCurrentFitnessGoalUseCase goalUseCase = mock(GetCurrentFitnessGoalUseCase.class);
-        UUID goalId = UUID.randomUUID();
-        FitnessGoalVersion gv = mock(FitnessGoalVersion.class);
-        when(gv.versionNumber()).thenReturn(1);
-        when(goalUseCase.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(
-                new FitnessGoal(goalId, studentId, "Fat loss", GoalStatus.ACTIVE,
-                        studentId, now, null, null, null, null, now, now, gv)));
 
         ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
         when(progressQuery.query(any(), any(), any(LocalDate.class), any(LocalDate.class), any(), any()))
@@ -341,7 +321,7 @@ class WorkflowRangeContextBuilderTest {
         WorkflowRangeContextBuilder builder = new WorkflowRangeContextBuilder(
                 f02, providerOf(accountStatus), providerOf(mock(UserRoleQuery.class)),
                 providerOf(mock(CoachingAuthorityQuery.class)), providerOf(profileUseCase),
-                providerOf(goalUseCase), providerOf(inbodyQuery), providerOf(progressQuery),
+                providerOf(inbodyQuery), providerOf(progressQuery),
                 providerOf(planQuery), providerOf(calendarQuery), providerOf(null),
                 Clock.fixed(now, ZoneOffset.UTC));
         builder.setMeasurementProgressQueryProvider(providerOf(measQuery));

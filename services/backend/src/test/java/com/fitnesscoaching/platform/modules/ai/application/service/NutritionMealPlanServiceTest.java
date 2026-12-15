@@ -10,7 +10,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextMo
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextModels.NutritionTargetSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowNutritionContextModels.WorkflowNutritionContextEnvelope;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.BodyMetricsSection;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.NutritionTargetSummary;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ReadinessStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.SectionAvailability;
@@ -141,7 +140,6 @@ class NutritionMealPlanServiceTest {
                         allergyStatus == AllergyStatus.UNKNOWN ? ValueSource.UNKNOWN : ValueSource.REQUEST_PROVIDED,
                         prefStatus, List.of(), restrictions,
                         restrictions.isEmpty() ? ValueSource.UNKNOWN : ValueSource.REQUEST_PROVIDED),
-                new GoalSection(SectionAvailability.AVAILABLE, UUID.randomUUID(), 1, "ACTIVE", "Fat Loss", "OK"),
                 new BodyMetricsSection(SectionAvailability.UNAVAILABLE, null, null, List.of(), null, "UNCLASSIFIED",
                         null, List.of(), List.of(), List.of(), List.of(), null, "NONE"),
                 new TrainingContinuitySection(SectionAvailability.AVAILABLE, "UNKNOWN_HISTORY", null, null, null,

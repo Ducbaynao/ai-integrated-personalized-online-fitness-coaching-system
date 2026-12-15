@@ -2,12 +2,11 @@
   "recommendationType": "WORKOUT_PLAN_PROPOSAL",
   "summary": "1-Week Starter Resistance Training Plan focusing on upper/lower body balance and mobility.",
   "reasoning": [
-    "Student has an active Muscle Gain goal and 3 days per week availability.",
+    "Student has 3 days per week availability.",
     "Session volume is calibrated for progressive overload with 3-4 sets per movement pattern."
   ],
   "usedData": [
     "student_profile.fitness_level: BEGINNER",
-    "fitness_goal.goal_type: MUSCLE_GAIN",
     "coaching_period.mode: SELF_DIRECTED"
   ],
   "missingData": [

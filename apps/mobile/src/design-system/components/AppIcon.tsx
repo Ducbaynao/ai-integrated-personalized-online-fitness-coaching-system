@@ -51,6 +51,7 @@ const symbols = {
   knowledge: { ios: 'book', android: 'menu_book', web: 'menu_book' },
   link: { ios: 'link', android: 'link', web: 'link' },
   summary: { ios: 'doc.text', android: 'summarize', web: 'summarize' },
+  invitations: { ios: 'person.badge.plus', android: 'person_add', web: 'person_add' },
   profile: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' },
   arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },

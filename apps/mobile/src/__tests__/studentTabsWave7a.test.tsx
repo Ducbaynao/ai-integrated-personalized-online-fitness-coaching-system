@@ -6,10 +6,8 @@ import appConfig from '../../app.json';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
-import { lightSemanticColors } from '@/design-system/tokens/colors';
 import { StudentTabViewport } from '@/features/daily-diary/StudentTabPager';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
-import { CoachingQrScannerScreen } from '@/features/coaching/CoachingQrScannerScreen';
 
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('expo-camera', () => {
@@ -79,7 +77,7 @@ describe('Đợt 7A UI19-002 Unified Light Mode', () => {
     act(() => tree.unmount());
   });
 
-  it('renders StudentBottomNav and QR scanner with unified light canvas and surface contrast', () => {
+  it('renders StudentBottomNav with unified light canvas and surface contrast', () => {
     let navTree!: renderer.ReactTestRenderer;
     act(() => { navTree = renderer.create(<StudentBottomNav activeTab="messages" />); });
     const navJson = JSON.stringify(navTree.toJSON());
@@ -87,14 +85,6 @@ describe('Đợt 7A UI19-002 Unified Light Mode', () => {
     expect(navJson).not.toContain('#263536');
     act(() => navTree.unmount());
 
-    let qrTree!: renderer.ReactTestRenderer;
-    act(() => { qrTree = renderer.create(<CoachingQrScannerScreen embedded />); });
-    const scanner = qrTree.root.findByProps({ testID: 'coaching-qr-scanner-screen' });
-    const rootStyle = StyleSheet.flatten(qrTree.root.findAll((n) => n.props?.edges)?.[0]?.props?.style);
-    expect(scanner).toBeTruthy();
-    expect(rootStyle.backgroundColor).toBe(lightSemanticColors.canvas);
-    expect(JSON.stringify(qrTree.toJSON())).not.toContain('#152526');
-    act(() => qrTree.unmount());
   });
 });
 

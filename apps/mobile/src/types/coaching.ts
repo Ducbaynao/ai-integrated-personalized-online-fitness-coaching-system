@@ -6,7 +6,6 @@ export type DataAccessLevel = 'VIEW' | 'CONTRIBUTE' | 'MANAGE';
 export type SharingDecision = 'ALLOW' | 'DENY';
 export type PermissionState = 'NOT_CONFIGURED' | 'ALLOWED' | 'DENIED' | 'EXPIRED' | 'REVOKED';
 export type DataScope =
-  | 'FITNESS_GOAL'
   | 'WORKOUT_PLAN'
   | 'WORKOUT_HISTORY'
   | 'WORKOUT_PLAN_HISTORY'

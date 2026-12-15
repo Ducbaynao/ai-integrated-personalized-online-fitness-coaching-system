@@ -1,6 +1,5 @@
 import type { Gender, TrainingExperienceLevel } from '@/types/student';
 import type { CoachingBlockingReason, TrainerActivityStatus, TrainerVerificationStatus } from '@/types/trainer';
-import type { GoalLifecycleStatus, ProposalStatus } from '@/types/goal';
 import type { AdjustmentRecommendationStatus } from '@/types/aiWorkoutAdjustment';
 
 export const genderLabels: Record<Gender, string> = {
@@ -45,25 +44,6 @@ export const coachingBlockingLabels: Record<CoachingBlockingReason, string> = {
   ACTIVITY_SUSPENDED: 'Hoạt động bị tạm ngưng',
   ACTIVITY_INACTIVE: 'Tài khoản chưa hoạt động',
   POLICY_RESTRICTION: 'Bị hạn chế theo chính sách',
-};
-
-export const goalStatusLabels: Record<GoalLifecycleStatus, string> = {
-  DRAFT: 'Bản nháp',
-  ACTIVE: 'Đang hoạt động',
-  PAUSED: 'Tạm dừng',
-  COMPLETED: 'Đã hoàn thành',
-  ENDED: 'Đã kết thúc',
-  ABANDONED: 'Đã bỏ',
-  REPLACED: 'Đã thay thế',
-  ARCHIVED: 'Đã lưu trữ',
-};
-
-export const goalProposalStatusLabels: Record<ProposalStatus, string> = {
-  PENDING: 'Đang chờ',
-  ACCEPTED: 'Đã chấp nhận',
-  REJECTED: 'Đã từ chối',
-  CANCELLED: 'Đã hủy',
-  EXPIRED: 'Đã hết hạn',
 };
 
 export const aiRecommendationStatusLabels: Record<AdjustmentRecommendationStatus, string> = {

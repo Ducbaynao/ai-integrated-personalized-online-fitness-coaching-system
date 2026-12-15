@@ -64,10 +64,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.AiRunStatus;
 import java.time.LocalDate;
 import com.fitnesscoaching.platform.modules.ai.domain.F02SourceSnapshot;
 import com.fitnesscoaching.platform.modules.ai.domain.TrainingContinuityState;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoalVersion;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import org.springframework.beans.factory.ObjectProvider;
@@ -100,10 +96,6 @@ class AiWorkoutProposalServiceUnitTest {
     private CurrentCoachingContextQuery coachingContextQuery;
     @Mock
     private UserAccountStatusQuery accountStatusQuery;
-    @Mock
-    private ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
-    @Mock
-    private GetCurrentFitnessGoalUseCase goalService;
 
     private ObjectMapper objectMapper;
     private F02AiServiceClient aiServiceClient;
@@ -118,41 +110,6 @@ class AiWorkoutProposalServiceUnitTest {
         objectMapper = new ObjectMapper();
         aiServiceClient = new SimulatedF02AiServiceClient(objectMapper);
         lenient().when(accountStatusQuery.getAccountStatus(any())).thenReturn(Optional.of(AccountStatus.ACTIVE));
-        lenient().when(goalProvider.getIfAvailable()).thenReturn(goalService);
-        lenient().when(goalService.getCurrentFitnessGoal(any())).thenAnswer(inv -> {
-            UUID s = inv.getArgument(0);
-            UUID g = UUID.randomUUID();
-            FitnessGoalVersion v = new FitnessGoalVersion(
-                    UUID.randomUUID(), g, 1, LocalDate.now(), LocalDate.now().plusMonths(3), 90,
-                    Instant.now(), null, null, "Initial", "v1", s, null, Instant.now(), null, null, null, List.of(), List.of()
-            );
-            return Optional.of(new FitnessGoal(
-                    g, s, "Goal", GoalStatus.ACTIVE, s, Instant.now(), null, null, null, null, Instant.now(), Instant.now(), v
-            ));
-        });
-        lenient().when(goalService.getCurrentFitnessGoal(any(), anyBoolean())).thenAnswer(inv -> {
-            UUID s = inv.getArgument(0);
-            UUID g = UUID.randomUUID();
-            FitnessGoalVersion v = new FitnessGoalVersion(
-                    UUID.randomUUID(), g, 1, LocalDate.now(), LocalDate.now().plusMonths(3), 90,
-                    Instant.now(), null, null, "Initial", "v1", s, null, Instant.now(), null, null, null, List.of(), List.of()
-            );
-            return Optional.of(new FitnessGoal(
-                    g, s, "Goal", GoalStatus.ACTIVE, s, Instant.now(), null, null, null, null, Instant.now(), Instant.now(), v
-            ));
-        });
-        lenient().when(goalService.lockAndVerifyActiveGoal(any(), any(), anyInt())).thenAnswer(inv -> {
-            UUID s = inv.getArgument(0);
-            UUID g = inv.getArgument(1);
-            int v = inv.getArgument(2);
-            FitnessGoalVersion fv = new FitnessGoalVersion(
-                    UUID.randomUUID(), g, v, LocalDate.now(), LocalDate.now().plusMonths(3), 90,
-                    Instant.now(), null, null, "Initial", "v" + v, s, null, Instant.now(), null, null, null, List.of(), List.of()
-            );
-            return Optional.of(new FitnessGoal(
-                    g, s, "Goal", GoalStatus.ACTIVE, s, Instant.now(), null, null, null, null, Instant.now(), Instant.now(), fv
-            ));
-        });
         lenient().when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
         lenient().when(outputValidator.validate(any(), any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
         service = new AiWorkoutProposalService(
@@ -166,8 +123,7 @@ class AiWorkoutProposalServiceUnitTest {
                 auditService,
                 objectMapper,
                 coachingContextQuery,
-                accountStatusQuery,
-                goalProvider
+                accountStatusQuery
         );
     }
 
@@ -176,11 +132,10 @@ class AiWorkoutProposalServiceUnitTest {
     void selfDirected_studentGeneratesProposal_succeeds() {
         when(contextBuilder.resolveCoachingContext(studentId))
                 .thenReturn(new F02ContextBuilder.CoachingContextDetails(periodId, "SELF_DIRECTED", null));
-        F02SourceSnapshot snapshot = new F02SourceSnapshot(
-                UUID.randomUUID(), 1, null, null, periodId, "SELF_DIRECTED", null,
+        F02SourceSnapshot snapshot = new F02SourceSnapshot( null, null, periodId, "SELF_DIRECTED", null,
                 TrainingContinuityState.CONFIRMED_NEW, null, Instant.now()
         );
-        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "INTERMEDIATE", "GENERAL_FITNESS", List.of(), Map.of(), List.of());
+        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "INTERMEDIATE", List.of(), Map.of(), List.of());
         when(contextBuilder.buildContextEnvelope(eq(studentId), any(), any(), any()))
                 .thenReturn(new F02ContextBuilder.ContextEnvelopeResult(req, snapshot));
         when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
@@ -226,11 +181,10 @@ class AiWorkoutProposalServiceUnitTest {
                 .thenReturn(new F02ContextBuilder.CoachingContextDetails(periodId, "HUMAN_COACH", trainerId));
         when(coachingContextQuery.findEffectiveContext(studentId, false))
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.HUMAN_COACH, null, trainerId, Instant.now(), null)));
-        F02SourceSnapshot snapshot = new F02SourceSnapshot(
-                UUID.randomUUID(), 1, null, null, periodId, "HUMAN_COACH", trainerId,
+        F02SourceSnapshot snapshot = new F02SourceSnapshot( null, null, periodId, "HUMAN_COACH", trainerId,
                 TrainingContinuityState.RECENT_CONSISTENT, 3, Instant.now()
         );
-        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "ADVANCED", "MUSCLE_GAIN", List.of(), Map.of(), List.of());
+        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "ADVANCED", List.of(), Map.of(), List.of());
         when(contextBuilder.buildContextEnvelope(eq(studentId), any(), any(), any()))
                 .thenReturn(new F02ContextBuilder.ContextEnvelopeResult(req, snapshot));
         when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
@@ -271,7 +225,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String proposalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -323,7 +277,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String originalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -673,7 +627,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String proposalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -750,7 +704,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String proposalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -775,7 +729,7 @@ class AiWorkoutProposalServiceUnitTest {
                 )));
 
         PlanSummary activeSummary = new PlanSummary(
-                activePlanId, studentId, null, periodId, "Current Active Plan", "Running", "STUDENT",
+                activePlanId, studentId, periodId, "Current Active Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -811,7 +765,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String proposalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "INTERMEDIATE", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "INTERMEDIATE", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -836,7 +790,7 @@ class AiWorkoutProposalServiceUnitTest {
                 )));
 
         PlanSummary activeSummary = new PlanSummary(
-                activePlanId, studentId, null, periodId, "Trainer Active Plan", "Running", "TRAINER",
+                activePlanId, studentId, periodId, "Trainer Active Plan", "Running", "TRAINER",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.TRAINER, trainerId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -866,7 +820,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String proposalPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         AiRecommendation rec = AiRecommendation.builder()
@@ -891,7 +845,7 @@ class AiWorkoutProposalServiceUnitTest {
                 )));
 
         PlanSummary activeSummary = new PlanSummary(
-                activePlanId, studentId, null, periodId, "Trainer Owned Plan", "Running", "TRAINER",
+                activePlanId, studentId, periodId, "Trainer Owned Plan", "Running", "TRAINER",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.TRAINER, trainerId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -940,7 +894,7 @@ class AiWorkoutProposalServiceUnitTest {
                 )));
 
         PlanSummary activeSummary = new PlanSummary(
-                activePlanId, studentId, null, periodId, "Newly Created Plan", "Running", "STUDENT",
+                activePlanId, studentId, periodId, "Newly Created Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -990,7 +944,7 @@ class AiWorkoutProposalServiceUnitTest {
 
         // Plan in DB has aggregateVersion = 2L
         PlanSummary activeSummary = new PlanSummary(
-                activePlanId, studentId, null, periodId, "Active Plan", "Running", "STUDENT",
+                activePlanId, studentId, periodId, "Active Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 2L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 2, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -1040,7 +994,7 @@ class AiWorkoutProposalServiceUnitTest {
 
         // Plan currently in DB is currentActivePlanId
         PlanSummary activeSummary = new PlanSummary(
-                currentActivePlanId, studentId, null, periodId, "Current Plan", "Running", "STUDENT",
+                currentActivePlanId, studentId, periodId, "Current Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.DAYS), now.minus(1, ChronoUnit.DAYS), ReadContext.CURRENT
@@ -1078,11 +1032,10 @@ class AiWorkoutProposalServiceUnitTest {
     void t04_actorAccountRevokedDuringProviderCall_failsRunAndThrowsAccessDenied() {
         when(contextBuilder.resolveCoachingContext(studentId))
                 .thenReturn(new F02ContextBuilder.CoachingContextDetails(periodId, "SELF_DIRECTED", null));
-        F02SourceSnapshot snapshot = new F02SourceSnapshot(
-                UUID.randomUUID(), 1, null, null, periodId, "SELF_DIRECTED", null,
+        F02SourceSnapshot snapshot = new F02SourceSnapshot( null, null, periodId, "SELF_DIRECTED", null,
                 TrainingContinuityState.CONFIRMED_NEW, null, Instant.now()
         );
-        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of());
+        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of());
         when(contextBuilder.buildContextEnvelope(eq(studentId), any(), any(), any()))
                 .thenReturn(new F02ContextBuilder.ContextEnvelopeResult(req, snapshot));
         when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
@@ -1110,11 +1063,10 @@ class AiWorkoutProposalServiceUnitTest {
                 .thenReturn(new F02ContextBuilder.CoachingContextDetails(periodId, "HUMAN_COACH", trainerId));
         when(coachingContextQuery.findEffectiveContext(studentId, false))
                 .thenReturn(Optional.of(new CurrentCoachingContext(periodId, Mode.HUMAN_COACH, null, trainerId, Instant.now(), null)));
-        F02SourceSnapshot snapshot = new F02SourceSnapshot(
-                UUID.randomUUID(), 1, null, null, periodId, "HUMAN_COACH", trainerId,
+        F02SourceSnapshot snapshot = new F02SourceSnapshot( null, null, periodId, "HUMAN_COACH", trainerId,
                 TrainingContinuityState.RECENT_CONSISTENT, 2, Instant.now()
         );
-        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "ADVANCED", "MUSCLE_GAIN", List.of(), Map.of(), List.of());
+        F02ServiceRequest req = new F02ServiceRequest(studentId, periodId, "HUMAN_COACH", "ADVANCED", List.of(), Map.of(), List.of());
         when(contextBuilder.buildContextEnvelope(eq(studentId), any(), any(), any()))
                 .thenReturn(new F02ContextBuilder.ContextEnvelopeResult(req, snapshot));
         when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
@@ -1147,100 +1099,6 @@ class AiWorkoutProposalServiceUnitTest {
         verify(recommendationRepository, never()).findById(any());
     }
 
-    @Test
-    @DisplayName("T05: Accept recommendation fails with 409 Conflict when Goal version changed since snapshot")
-    void t05_acceptRecommendation_whenGoalVersionChangedSinceSnapshot_throwsConflict() {
-        UUID recId = UUID.randomUUID();
-        UUID goalId = UUID.randomUUID();
-        Instant now = Instant.now();
-
-        String snapshotJson = "{\"goalId\":\"" + goalId + "\",\"goalVersionNumber\":1,\"activePlanId\":null}";
-        AiRecommendation rec = AiRecommendation.builder()
-                .id(recId)
-                .studentId(studentId)
-                .coachingPeriodId(periodId)
-                .status(AiRecommendationStatus.PENDING)
-                .decisionAuthority(AiDecisionAuthority.STUDENT)
-                .title("1-Week Plan")
-                .explanation("Details")
-                .structuredPayload("{\"plan\":{\"name\":\"Test Plan\",\"sessions\":[]}}")
-                .sourceSnapshot(snapshotJson)
-                .expiresAt(now.plus(24, ChronoUnit.HOURS))
-                .build();
-
-        when(recommendationRepository.findByIdForUpdate(recId)).thenReturn(Optional.of(rec));
-        when(recommendationRepository.findApplicationByRecommendationId(recId)).thenReturn(Optional.empty());
-        when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
-        when(coachingContextQuery.findEffectiveContext(studentId, false))
-                .thenReturn(Optional.of(new CurrentCoachingContextQuery.CurrentCoachingContext(
-                        periodId, CurrentCoachingContextQuery.Mode.SELF_DIRECTED, null, null, now, null
-                )));
-
-        // Goal in DB has version 2 now
-        FitnessGoalVersion v2 = new FitnessGoalVersion(
-                UUID.randomUUID(), goalId, 2, LocalDate.now(), LocalDate.now().plusMonths(3), 90,
-                now, null, null, "Update", "v2", studentId, null, now, null, null, null, List.of(), List.of()
-        );
-        FitnessGoal goalV2 = new FitnessGoal(
-                goalId, studentId, "Goal", GoalStatus.ACTIVE, studentId, now, null, null, null, null, now, now, v2
-        );
-        lenient().when(goalService.lockAndVerifyActiveGoal(eq(studentId), eq(goalId), eq(1))).thenReturn(Optional.of(goalV2));
-        lenient().when(goalService.lockAndVerifyActiveGoal(any(), any(), anyInt())).thenReturn(Optional.of(goalV2));
-
-        AcceptRecommendationCommand cmd = new AcceptRecommendationCommand(
-                studentId, recId, "accept-stale-goal-ver", "Note", 1, null, null, null
-        );
-
-        assertThatThrownBy(() -> service.acceptRecommendation(cmd))
-                .isInstanceOf(AiRunLifecycleConflictException.class)
-                .hasMessageContaining("Fitness goal version has changed since proposal was generated (was v1, now v2)");
-
-        verify(workoutPlanCommandUseCase, never()).createDraft(any());
-        verify(workoutPlanCommandUseCase, never()).publishVersion(any());
-    }
-
-    @Test
-    @DisplayName("T05: Accept recommendation fails with 409 Conflict when Goal is no longer ACTIVE")
-    void t05_acceptRecommendation_whenGoalNoLongerActiveSinceSnapshot_throwsConflict() {
-        UUID recId = UUID.randomUUID();
-        UUID goalId = UUID.randomUUID();
-        Instant now = Instant.now();
-
-        String snapshotJson = "{\"goalId\":\"" + goalId + "\",\"goalVersionNumber\":1,\"activePlanId\":null}";
-        AiRecommendation rec = AiRecommendation.builder()
-                .id(recId)
-                .studentId(studentId)
-                .coachingPeriodId(periodId)
-                .status(AiRecommendationStatus.PENDING)
-                .decisionAuthority(AiDecisionAuthority.STUDENT)
-                .title("1-Week Plan")
-                .explanation("Details")
-                .structuredPayload("{\"plan\":{\"name\":\"Test Plan\",\"sessions\":[]}}")
-                .sourceSnapshot(snapshotJson)
-                .expiresAt(now.plus(24, ChronoUnit.HOURS))
-                .build();
-
-        when(recommendationRepository.findByIdForUpdate(recId)).thenReturn(Optional.of(rec));
-        when(recommendationRepository.findApplicationByRecommendationId(recId)).thenReturn(Optional.empty());
-        when(outputValidator.validate(any())).thenReturn(F02RuntimeOutputValidator.ValidationResult.valid(List.of()));
-        when(coachingContextQuery.findEffectiveContext(studentId, false))
-                .thenReturn(Optional.of(new CurrentCoachingContextQuery.CurrentCoachingContext(
-                        periodId, CurrentCoachingContextQuery.Mode.SELF_DIRECTED, null, null, now, null
-                )));
-
-        // Goal in DB is ended / paused / absent
-        lenient().when(goalService.lockAndVerifyActiveGoal(any(), any(), anyInt())).thenReturn(Optional.empty());
-
-        AcceptRecommendationCommand cmd = new AcceptRecommendationCommand(
-                studentId, recId, "accept-inactive-goal", "Note", 1, null, null, null
-        );
-
-        assertThatThrownBy(() -> service.acceptRecommendation(cmd))
-                .isInstanceOf(AiRunLifecycleConflictException.class)
-                .hasMessageContaining("Active fitness goal is no longer active");
-
-        verify(workoutPlanCommandUseCase, never()).createDraft(any());
-    }
 
     @Test
     @DisplayName("T05: Accept recommendation fails with 409 Conflict when active plan appeared since proposal snapshot")
@@ -1272,20 +1130,11 @@ class AiWorkoutProposalServiceUnitTest {
                         periodId, CurrentCoachingContextQuery.Mode.SELF_DIRECTED, null, null, now, null
                 )));
 
-        // Goal is unchanged
-        FitnessGoalVersion v1 = new FitnessGoalVersion(
-                UUID.randomUUID(), goalId, 1, LocalDate.now(), LocalDate.now().plusMonths(3), 90,
-                now, null, null, "Initial", "v1", studentId, null, now, null, null, null, List.of(), List.of()
-        );
-        FitnessGoal goalV1 = new FitnessGoal(
-                goalId, studentId, "Goal", GoalStatus.ACTIVE, studentId, now, null, null, null, null, now, now, v1
-        );
-        when(goalService.getCurrentFitnessGoal(studentId, false)).thenReturn(Optional.of(goalV1));
 
         // But now an active plan appeared!
         UUID newActivePlanId = UUID.randomUUID();
         PlanSummary activeSummary = new PlanSummary(
-                newActivePlanId, studentId, goalId, periodId, "Surprise Active Plan", "Running", "STUDENT",
+                newActivePlanId, studentId, periodId, "Surprise Active Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(1, ChronoUnit.HOURS), now.minus(1, ChronoUnit.HOURS), null,
                 UUID.randomUUID(), 1, now.minus(1, ChronoUnit.HOURS), now.minus(1, ChronoUnit.HOURS), ReadContext.CURRENT
@@ -1349,7 +1198,7 @@ class AiWorkoutProposalServiceUnitTest {
         Instant now = Instant.now();
 
         String validPayload = aiServiceClient.generateProposalJson(
-                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS", List.of(), Map.of(), List.of())
+                new F02AiServiceClient.F02ServiceRequest(studentId, periodId, "SELF_DIRECTED", "BEGINNER", List.of(), Map.of(), List.of())
         );
 
         // Snapshot had activePlanId and activePlanAggregateVersion = 1
@@ -1377,7 +1226,7 @@ class AiWorkoutProposalServiceUnitTest {
 
         // Current active plan has been bumped to aggregate version 2!
         PlanSummary bumpedSummary = new PlanSummary(
-                planId, studentId, goalId, periodId, "Current Plan", "Running", "STUDENT",
+                planId, studentId, periodId, "Current Plan", "Running", "STUDENT",
                 WorkoutPlanStatus.ACTIVE, 2L, DecisionOwnerType.STUDENT, studentId, null, null,
                 now.minus(2, ChronoUnit.HOURS), now.minus(2, ChronoUnit.HOURS), null,
                 UUID.randomUUID(), 2, now.minus(2, ChronoUnit.HOURS), now.minus(2, ChronoUnit.HOURS), ReadContext.CURRENT

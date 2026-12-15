@@ -114,24 +114,6 @@ class WorkflowRangeContextIntegrationTest {
         return id;
     }
 
-    private UUID seedActiveFitnessGoal(UUID studentId, String title) {
-        UUID goalId = UUID.randomUUID();
-        UUID versionId = UUID.randomUUID();
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals (id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, ?, 'DRAFT'::fitness.lifecycle_status, ?, clock_timestamp(), clock_timestamp())
-                """, goalId, studentId, title, studentId);
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions
-                  (id, fitness_goal_id, version_number, title, start_date, effective_from, created_by, created_at, locked_at, locked_by, lock_reason)
-                VALUES (?, ?, 1, ?, DATE '2026-12-08' - 10, DATE '2026-12-08' - 10, ?, clock_timestamp(), clock_timestamp(), ?, 'APPROVED')
-                """, versionId, goalId, title, studentId, studentId);
-        jdbcTemplate.update("""
-                UPDATE fitness.fitness_goals SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = clock_timestamp()
-                WHERE id = ?
-                """, goalId);
-        return goalId;
-    }
 
     // Eligibility is evaluated at the fixed AgentTimeContext, independent of the CI runner date.
     private void seedActiveNutritionGoal(UUID studentId, BigDecimal kcalTarget) {
@@ -176,7 +158,6 @@ class WorkflowRangeContextIntegrationTest {
         UUID student = seedUser("STUDENT", 4, 60);
         UUID otherStudent = seedUser("STUDENT", 3, 45);
         UUID trainer = seedUser("TRAINER", null, null);
-        UUID goalId = seedActiveFitnessGoal(student, "Tăng cơ giảm mỡ");
         seedActiveNutritionGoal(student, new BigDecimal("2150.00"));
 
         // Save newer InBody report first, then older report later -> newer measuredAt must win
@@ -209,8 +190,6 @@ class WorkflowRangeContextIntegrationTest {
                 true
         ));
         assertThat(selfEnv.readiness()).isEqualTo(ReadinessStatus.READY);
-        assertThat(selfEnv.goal().goalId()).isEqualTo(goalId);
-        assertThat(selfEnv.goal().versionNumber()).isEqualTo(1);
         assertThat(selfEnv.preferences().equipmentStatus()).isEqualTo(EquipmentStatus.EXPLICIT);
         assertThat(selfEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(selfEnv.bodyMetrics().usableMetrics()).anySatisfy(m -> {
@@ -221,7 +200,7 @@ class WorkflowRangeContextIntegrationTest {
         assertThat(selfEnv.nutrition().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(selfEnv.nutrition().targets()).anySatisfy(t ->
                 assertThat(t.targetAmount()).isEqualByComparingTo("2150.00"));
-        assertThat(selfEnv.sourceVersions()).containsKeys("goalId", "goalVersion", "inbodyReportId", "nutritionGoalId");
+        assertThat(selfEnv.sourceVersions()).containsKeys("inbodyReportId", "nutritionGoalId");
 
         Instant earlier = now.minusSeconds(10L * 86400);
         var beforeEffective = new AgentTimeContext(earlier,"Asia/Ho_Chi_Minh",AS_OF.minusDays(10),"MONDAY",earlier);
@@ -238,7 +217,7 @@ class WorkflowRangeContextIntegrationTest {
                 Map.of("bodyweightOnly", true), true));
         assertThat(crossEnv.readiness()).isEqualTo(ReadinessStatus.RESTRICTED);
 
-        // 3. Trainer with WORKOUT_PLAN + FITNESS_GOAL + BODY_METRICS, WITHOUT NUTRITION_GOAL -> nutrition RESTRICTED
+        // 3. Trainer with WORKOUT_PLAN + BODY_METRICS, WITHOUT NUTRITION_GOAL -> nutrition RESTRICTED
         UUID relId = UUID.randomUUID();
         jdbcTemplate.update("""
                 INSERT INTO fitness.coaching_relationships
@@ -251,7 +230,7 @@ class WorkflowRangeContextIntegrationTest {
                   (id, student_id, mode, coaching_relationship_id, trainer_id, started_at, created_by)
                 VALUES (?, ?, 'HUMAN_COACH', ?, ?, clock_timestamp() - interval '10 days', ?)
                 """, UUID.randomUUID(), student, relId, trainer, student);
-        for (String scope : List.of("WORKOUT_PLAN", "FITNESS_GOAL", "BODY_METRICS")) {
+        for (String scope : List.of("WORKOUT_PLAN", "BODY_METRICS")) {
             jdbcTemplate.update("""
                     INSERT INTO fitness.data_sharing_permissions
                       (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, history_from, valid_from, granted_by)
@@ -264,7 +243,6 @@ class WorkflowRangeContextIntegrationTest {
                 Map.of("bodyweightOnly", true), true));
         assertThat(trainerEnv.readiness()).isEqualTo(ReadinessStatus.READY);
         assertThat(trainerEnv.coachingMode()).isEqualTo("HUMAN_COACH");
-        assertThat(trainerEnv.goal().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(trainerEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(trainerEnv.nutrition().availability()).isEqualTo(SectionAvailability.RESTRICTED);
         assertThat(trainerEnv.nutrition().targets()).isEmpty();
@@ -339,7 +317,6 @@ class WorkflowRangeContextIntegrationTest {
                 FROM fitness.metric_definitions md, fitness.measurement_sources s, fitness.measurement_methods m
                 WHERE md.code = 'WEIGHT' AND s.code = 'MANUAL_STUDENT' AND m.code = 'USER_SCALE'
                 """, UUID.randomUUID(), otherStudent, measBatchId, otherStudent);
-        seedActiveFitnessGoal(otherStudent, "Duy trì thể lực");
         var measOnlyEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
                 otherStudent, "STUDENT", otherStudent, "PLAN_RANGE_CREATE", tc, period,
                 Map.of("bodyweightOnly", true), false));

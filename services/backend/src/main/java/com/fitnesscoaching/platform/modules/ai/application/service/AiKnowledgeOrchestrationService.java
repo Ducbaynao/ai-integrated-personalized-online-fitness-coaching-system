@@ -385,9 +385,8 @@ public class AiKnowledgeOrchestrationService implements AiKnowledgeQueryUseCase 
                 if (envelope.personalContext() != null && "TRAINER".equals(envelope.actor().role()) && personalContextBuilder != null) {
                     UUID studentId = envelope.personalContext().studentId();
                     personalContextBuilder.validateTrainerAuthority(actorId, studentId);
-                    boolean hadGoal = envelope.personalContext().activeGoal() != null;
                     boolean hadPlan = envelope.personalContext().currentActivePlanName() != null;
-                    personalContextBuilder.validateGranularSharingAuthority(actorId, studentId, hadGoal, hadPlan);
+                    personalContextBuilder.validateGranularSharingAuthority(actorId, studentId, false, hadPlan);
                 }
 
                 return serviceResponse;

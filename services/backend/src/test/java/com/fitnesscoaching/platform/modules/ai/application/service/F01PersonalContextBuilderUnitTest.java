@@ -12,10 +12,6 @@ import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.Auth
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityRequest;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoalVersion;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
 import com.fitnesscoaching.platform.modules.student.domain.Gender;
 import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
@@ -48,11 +44,9 @@ class F01PersonalContextBuilderUnitTest {
 
     private CurrentCoachingContextQuery coachingContextQuery;
     private GetStudentProfileUseCase studentProfileUseCase;
-    private GetCurrentFitnessGoalUseCase goalUseCase;
     private WorkoutPlanQueryUseCase workoutPlanQueryUseCase;
 
     private ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
-    private ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
     private ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
 
     private F01PersonalContextBuilder builder;
@@ -62,21 +56,17 @@ class F01PersonalContextBuilderUnitTest {
     void setUp() {
         coachingContextQuery = mock(CurrentCoachingContextQuery.class);
         studentProfileUseCase = mock(GetStudentProfileUseCase.class);
-        goalUseCase = mock(GetCurrentFitnessGoalUseCase.class);
         workoutPlanQueryUseCase = mock(WorkoutPlanQueryUseCase.class);
 
         studentProfileProvider = mock(ObjectProvider.class);
-        goalProvider = mock(ObjectProvider.class);
         workoutPlanQueryProvider = mock(ObjectProvider.class);
 
         when(studentProfileProvider.getIfAvailable()).thenReturn(studentProfileUseCase);
-        when(goalProvider.getIfAvailable()).thenReturn(goalUseCase);
         when(workoutPlanQueryProvider.getIfAvailable()).thenReturn(workoutPlanQueryUseCase);
 
         builder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider
         );
     }
@@ -93,20 +83,9 @@ class F01PersonalContextBuilderUnitTest {
         );
         when(studentProfileUseCase.getStudentProfile(studentId)).thenReturn(profile);
 
-        FitnessGoalVersion goalVersion = new FitnessGoalVersion(
-                UUID.randomUUID(), UUID.randomUUID(), 2, LocalDate.now(), LocalDate.now().plusMonths(3),
-                90, Instant.now(), null, null, null, null, studentId, null, Instant.now(), null,
-                null, null, null, null
-        );
-        FitnessGoal goal = new FitnessGoal(
-                UUID.randomUUID(), studentId, "Tăng cơ giảm mỡ", GoalStatus.ACTIVE,
-                studentId, Instant.now(), null, null, null, "Mục tiêu trọng tâm",
-                Instant.now(), Instant.now(), goalVersion
-        );
-        when(goalUseCase.getCurrentFitnessGoal(studentId)).thenReturn(Optional.of(goal));
 
         PlanSummary planSummary = new PlanSummary(
-                UUID.randomUUID(), studentId, goal.id(), null, "Hypertrophy Push Pull Legs",
+                UUID.randomUUID(), studentId, null, "Hypertrophy Push Pull Legs",
                 "Description", "MANUAL", WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT,
                 studentId, null, null, Instant.now(), Instant.now(), null, null, 1,
                 Instant.now(), null, WorkoutPlanViews.ReadContext.CURRENT
@@ -121,9 +100,6 @@ class F01PersonalContextBuilderUnitTest {
         assertThat(ctx.studentId()).isEqualTo(studentId);
         assertThat(ctx.coachingMode()).isEqualTo("SELF_DIRECTED");
         assertThat(ctx.trainingExperience()).isEqualTo("INTERMEDIATE");
-        assertThat(ctx.activeGoal()).isNotNull();
-        assertThat(ctx.activeGoal().goalType()).isEqualTo("Tăng cơ giảm mỡ");
-        assertThat(ctx.activeGoal().version()).isEqualTo(2);
         assertThat(ctx.currentActivePlanName()).isEqualTo("Hypertrophy Push Pull Legs");
     }
 
@@ -191,7 +167,6 @@ class F01PersonalContextBuilderUnitTest {
         );
         when(coachingContextQuery.findEffectiveContext(studentId, false)).thenReturn(Optional.of(coachingCtx));
         when(studentProfileUseCase.getStudentProfile(studentId)).thenReturn(null);
-        when(goalUseCase.getCurrentFitnessGoal(studentId)).thenReturn(Optional.empty());
         when(workoutPlanQueryUseCase.findActive(trainerId, studentId)).thenReturn(Optional.empty());
 
         PersonalContext ctx = builder.buildPersonalContext(trainerId, "TRAINER", studentId);
@@ -199,45 +174,9 @@ class F01PersonalContextBuilderUnitTest {
         assertThat(ctx.studentId()).isEqualTo(studentId);
         assertThat(ctx.coachingMode()).isEqualTo("HUMAN_COACH");
         assertThat(ctx.trainingExperience()).isEqualTo("UNKNOWN");
-        assertThat(ctx.activeGoal()).isNull();
         assertThat(ctx.currentActivePlanName()).isNull();
     }
 
-    @Test
-    @DisplayName("Paused or non-active goal is excluded from PersonalContext (remains null)")
-    void pausedGoal_excludedFromPersonalContext() {
-        UUID studentId = UUID.randomUUID();
-
-        FitnessGoal pausedGoal = new FitnessGoal(
-                UUID.randomUUID(), studentId, "Mục tiêu tạm ngưng", GoalStatus.PAUSED,
-                studentId, Instant.now(), Instant.now(), null, null, "Đang hồi phục chấn thương",
-                Instant.now(), Instant.now(), null
-        );
-        when(goalUseCase.getCurrentFitnessGoal(studentId)).thenReturn(Optional.of(pausedGoal));
-        when(coachingContextQuery.findEffectiveContext(studentId, false)).thenReturn(Optional.empty());
-
-        PersonalContext ctx = builder.buildPersonalContext(studentId, "STUDENT", null);
-
-        assertThat(ctx.activeGoal()).isNull();
-    }
-
-    @Test
-    @DisplayName("Goal with null/unknown status is excluded from PersonalContext (invariant: missing data is unknown, never assumed active)")
-    void nullStatusGoal_excludedFromPersonalContext() {
-        UUID studentId = UUID.randomUUID();
-
-        FitnessGoal nullStatusGoal = new FitnessGoal(
-                UUID.randomUUID(), studentId, "Mục tiêu không rõ trạng thái", null,
-                studentId, Instant.now(), null, null, null, "Không xác định",
-                Instant.now(), Instant.now(), null
-        );
-        when(goalUseCase.getCurrentFitnessGoal(studentId)).thenReturn(Optional.of(nullStatusGoal));
-        when(coachingContextQuery.findEffectiveContext(studentId, false)).thenReturn(Optional.empty());
-
-        PersonalContext ctx = builder.buildPersonalContext(studentId, "STUDENT", null);
-
-        assertThat(ctx.activeGoal()).isNull();
-    }
 
     @Test
     @DisplayName("Workout plan query exception does not fail personal context building, leaves plan name null")
@@ -270,9 +209,6 @@ class F01PersonalContextBuilderUnitTest {
         ObjectProvider<CoachingAuthorityQuery> authorityProvider = mock(ObjectProvider.class);
         when(authorityProvider.getIfAvailable()).thenReturn(authorityQuery);
 
-        when(authorityQuery.evaluateCurrent(eq(new AuthorityRequest(
-                trainerId, studentId, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW))))
-                .thenReturn(AuthorityDecision.denied(AuthorityReason.PERMISSION_NOT_GRANTED));
 
         when(authorityQuery.evaluateCurrent(eq(new AuthorityRequest(
                 trainerId, studentId, DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW))))
@@ -281,14 +217,12 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 authorityProvider
         );
 
         PersonalContext ctx = guardedBuilder.buildPersonalContext(trainerId, "TRAINER", studentId);
 
-        assertThat(ctx.activeGoal()).isNull();
         assertThat(ctx.currentActivePlanName()).isNull();
     }
 
@@ -303,17 +237,6 @@ class F01PersonalContextBuilderUnitTest {
         );
         when(coachingContextQuery.findEffectiveContext(studentId, false)).thenReturn(Optional.of(coachingCtx));
 
-        FitnessGoalVersion goalVersion = new FitnessGoalVersion(
-                UUID.randomUUID(), UUID.randomUUID(), 1, LocalDate.now(), LocalDate.now().plusMonths(3),
-                90, Instant.now(), null, null, null, null, studentId, null, Instant.now(), null,
-                null, null, null, null
-        );
-        FitnessGoal goal = new FitnessGoal(
-                UUID.randomUUID(), studentId, "Giảm mỡ", GoalStatus.ACTIVE,
-                studentId, Instant.now(), null, null, null, "Mục tiêu giảm 5kg",
-                Instant.now(), Instant.now(), goalVersion
-        );
-        when(goalUseCase.getCurrentFitnessGoal(studentId)).thenReturn(Optional.of(goal));
 
         PlanDetail planDetail = mock(PlanDetail.class);
         PlanSummary planSummary = mock(PlanSummary.class);
@@ -326,9 +249,6 @@ class F01PersonalContextBuilderUnitTest {
         ObjectProvider<CoachingAuthorityQuery> authorityProvider = mock(ObjectProvider.class);
         when(authorityProvider.getIfAvailable()).thenReturn(authorityQuery);
 
-        when(authorityQuery.evaluateCurrent(eq(new AuthorityRequest(
-                trainerId, studentId, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW))))
-                .thenReturn(new AuthorityDecision(true, AuthorityReason.ALLOWED, null, 1, null, null, 1, DataAccessLevel.VIEW, null, null));
 
         when(authorityQuery.evaluateCurrent(eq(new AuthorityRequest(
                 trainerId, studentId, DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW))))
@@ -337,15 +257,12 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 authorityProvider
         );
 
         PersonalContext ctx = guardedBuilder.buildPersonalContext(trainerId, "TRAINER", studentId);
 
-        assertThat(ctx.activeGoal()).isNotNull();
-        assertThat(ctx.activeGoal().goalType()).isEqualTo("Giảm mỡ");
         assertThat(ctx.currentActivePlanName()).isEqualTo("Giáo án tăng cơ");
     }
 
@@ -366,7 +283,6 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 null,
                 roleProvider
@@ -377,33 +293,6 @@ class F01PersonalContextBuilderUnitTest {
                 .hasMessageContaining("active trainer role required to access student context");
     }
 
-    @Test
-    @DisplayName("validateGranularSharingAuthority throws 403 when FITNESS_GOAL sharing is revoked")
-    void validateGranularSharingAuthority_goalRevoked_throwsAccessDenied() {
-        UUID trainerId = UUID.randomUUID();
-        UUID studentId = UUID.randomUUID();
-
-        CoachingAuthorityQuery authorityQuery = mock(CoachingAuthorityQuery.class);
-        @SuppressWarnings("unchecked")
-        ObjectProvider<CoachingAuthorityQuery> authorityProvider = mock(ObjectProvider.class);
-        when(authorityProvider.getIfAvailable()).thenReturn(authorityQuery);
-
-        when(authorityQuery.evaluateCurrent(eq(new AuthorityRequest(
-                trainerId, studentId, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW))))
-                .thenReturn(AuthorityDecision.denied(AuthorityReason.PERMISSION_NOT_GRANTED));
-
-        F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
-                coachingContextQuery,
-                studentProfileProvider,
-                goalProvider,
-                workoutPlanQueryProvider,
-                authorityProvider
-        );
-
-        assertThatThrownBy(() -> guardedBuilder.validateGranularSharingAuthority(trainerId, studentId, true, false))
-                .isInstanceOf(AiRunAccessDeniedException.class)
-                .hasMessageContaining("FITNESS_GOAL sharing permission has been revoked or is inactive");
-    }
 
     @Test
     @DisplayName("validateGranularSharingAuthority throws 403 when WORKOUT_PLAN sharing is revoked")
@@ -423,7 +312,6 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 authorityProvider
         );
@@ -442,12 +330,11 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 null
         );
 
-        assertThatThrownBy(() -> guardedBuilder.validateGranularSharingAuthority(trainerId, studentId, true, false))
+        assertThatThrownBy(() -> guardedBuilder.validateGranularSharingAuthority(trainerId, studentId, false, true))
                 .isInstanceOf(AiRunAccessDeniedException.class)
                 .hasMessageContaining("coaching authority evaluation unavailable");
     }
@@ -474,14 +361,12 @@ class F01PersonalContextBuilderUnitTest {
         F01PersonalContextBuilder guardedBuilder = new F01PersonalContextBuilder(
                 coachingContextQuery,
                 studentProfileProvider,
-                goalProvider,
                 workoutPlanQueryProvider,
                 authorityProvider
         );
 
         PersonalContext ctx = guardedBuilder.buildPersonalContext(trainerId, "TRAINER", studentId);
 
-        assertThat(ctx.activeGoal()).isNull();
         assertThat(ctx.currentActivePlanName()).isNull();
     }
 }

@@ -524,7 +524,7 @@ class AiRunF01PersistenceIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO fitness.data_sharing_permissions
                 (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
-                VALUES (?, ?, ?, ?, 'FITNESS_GOAL', 'ALLOW', 'VIEW'::fitness.data_access_level,
+                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level,
                         clock_timestamp() - interval '1 day', ?)
                 """, permissionId, relationshipId, STUDENT_USER_ID, TRAINER_USER_ID, STUDENT_USER_ID);
 

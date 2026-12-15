@@ -109,8 +109,8 @@ class MeasurementApiIntegrationTest {
     @BeforeEach
     void setUp() {
         jdbcTemplate.execute("TRUNCATE TABLE fitness.measurement_validation_events, " +
-                "fitness.measurements, fitness.goal_targets, fitness.fitness_goal_versions, " +
-                "fitness.fitness_goals, fitness.coaching_relationships, fitness.student_profiles, " +
+                "fitness.measurements, " +
+                "fitness.coaching_relationships, fitness.student_profiles, " +
                 "fitness.trainer_profiles, fitness.user_roles, fitness.users CASCADE");
 
         // Seed basic metric definitions & units if not present (from V56)
@@ -465,31 +465,10 @@ class MeasurementApiIntegrationTest {
     // --- Progress Dashboard Tests ---
 
     @Test
-    @DisplayName("GET /api/v1/progress/summary works for CURRENT_GOAL and LIFETIME independently from AI")
+    @DisplayName("GET /api/v1/progress/summary rejects retired scopes and serves LIFETIME independently from AI")
     void getProgressSummary_independentFromAi() throws Exception {
-        // Create an active fitness goal for the student
-        UUID goalId = UUID.randomUUID();
-        UUID versionId = UUID.randomUUID();
         LocalDate today = LocalDate.now();
         LocalDate startDate = today.minusDays(14);
-        LocalDate targetDate = today.plusDays(45);
-
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals(id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, 'Fat Loss Goal', 'DRAFT'::fitness.lifecycle_status, ?, now(), now())
-                """, goalId, studentId, studentId);
-
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions(id, fitness_goal_id, version_number, title, start_date, target_date, duration_days, created_by, locked_at, lock_reason, created_at)
-                VALUES (?, ?, 1, 'Fat Loss Goal v1', ?, ?, 60, ?, now(), 'ACTIVATED'::fitness.version_lock_reason, now())
-                """, versionId, goalId, startDate, targetDate, studentId);
-
-        jdbcTemplate.update("""
-                UPDATE fitness.fitness_goals
-                SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = now()
-                WHERE id = ?
-                """, goalId);
-
         // Add 2 measurements in the period to form a trend
         RecordMeasurementRequest m1 = new RecordMeasurementRequest(
                 null, "WEIGHT", new BigDecimal("82.00"), null, null, "KG",
@@ -514,25 +493,17 @@ class MeasurementApiIntegrationTest {
         mockMvc.perform(get("/api/v1/progress/summary")
                         .header("Authorization", "Bearer " + studentToken)
                         .param("scope", "CURRENT_GOAL"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/progress/summary").header("Authorization","Bearer " + studentToken)
+                .param("scope","LIFETIME"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.scope").value("CURRENT_GOAL"))
-                .andExpect(jsonPath("$.goal.id").value(goalId.toString()))
-                .andExpect(jsonPath("$.goal.title").value("Fat Loss Goal"))
+                .andExpect(jsonPath("$.goal").doesNotExist())
                 .andExpect(jsonPath("$.measurement.availability").value("AVAILABLE"))
                 .andExpect(jsonPath("$.measurement.metricDeltas", hasSize(1)))
                 .andExpect(jsonPath("$.measurement.metricDeltas[0].metricCode").value("WEIGHT"))
                 .andExpect(jsonPath("$.measurement.metricDeltas[0].baselineValue").value(82.00))
                 .andExpect(jsonPath("$.measurement.metricDeltas[0].latestValue").value(79.50))
                 .andExpect(jsonPath("$.measurement.metricDeltas[0].trendDirection").value("DECREASED"));
-
-        // 2. Query LIFETIME
-        mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + studentToken)
-                        .param("scope", "LIFETIME"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.scope").value("LIFETIME"))
-                .andExpect(jsonPath("$.goal").value(nullValue()))
-                .andExpect(jsonPath("$.measurement.availability").value("AVAILABLE"));
     }
 
     // --- Trainer Access & Permissions Integration Tests ---
@@ -589,7 +560,7 @@ class MeasurementApiIntegrationTest {
 
     @Test
     void expiredBodyMetricsDoesNotPermitReadingMeasurements() throws Exception {
-        grantCoachingAccess(trainerId, studentId, "FITNESS_GOAL", "VIEW", null, null);
+        grantCoachingAccess(trainerId, studentId, "WORKOUT_HISTORY", "VIEW", null, null);
         jdbcTemplate.update("""
                 INSERT INTO fitness.data_sharing_permissions
                     (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level,
@@ -609,28 +580,8 @@ class MeasurementApiIntegrationTest {
     @Test
     @DisplayName("GET /api/v1/progress/summary privacy: unrelated student denied, trainer without FITNESS_GOAL scope omits goal")
     void getProgressSummary_privacyAndScopeSeparation() throws Exception {
-        UUID goalId = UUID.randomUUID();
-        UUID versionId = UUID.randomUUID();
-        LocalDate today = LocalDate.now();
-
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals(id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, 'Trainer Visible Goal', 'DRAFT'::fitness.lifecycle_status, ?, now(), now())
-                """, goalId, studentId, studentId);
-
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions(id, fitness_goal_id, version_number, title, start_date, target_date, duration_days, created_by, locked_at, lock_reason, created_at)
-                VALUES (?, ?, 1, 'v1', ?, ?, 30, ?, now(), 'ACTIVATED'::fitness.version_lock_reason, now())
-                """, versionId, goalId, today.minusDays(5), today.plusDays(25), studentId);
-
-        jdbcTemplate.update("""
-                UPDATE fitness.fitness_goals
-                SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = now()
-                WHERE id = ?
-                """, goalId);
-
         // 1. Unrelated student -> 403
-        mockMvc.perform(get("/api/v1/progress/summary")
+        mockMvc.perform(get("/api/v1/progress/summary").param("scope","LIFETIME")
                         .header("Authorization", "Bearer " + otherStudentToken)
                         .param("studentId", studentId.toString()))
                 .andExpect(status().isForbidden())
@@ -639,21 +590,12 @@ class MeasurementApiIntegrationTest {
         // 2. Trainer with BODY_METRICS only -> 200, but goal is NULL
         grantCoachingAccess(trainerId, studentId, "BODY_METRICS", "VIEW", null, null);
 
-        mockMvc.perform(get("/api/v1/progress/summary")
+        mockMvc.perform(get("/api/v1/progress/summary").param("scope","LIFETIME")
                         .header("Authorization", "Bearer " + trainerToken)
                         .param("studentId", studentId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").value(nullValue()));
+                .andExpect(jsonPath("$.goal").doesNotExist());
 
-        // 3. Trainer also granted FITNESS_GOAL scope -> 200 and goal is PRESENT
-        grantCoachingAccess(trainerId, studentId, "FITNESS_GOAL", "VIEW", null, null);
-
-        mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + trainerToken)
-                        .param("studentId", studentId.toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal.id").value(goalId.toString()))
-                .andExpect(jsonPath("$.goal.title").value("Trainer Visible Goal"));
     }
 
     // --- Concurrent Correction & Audit Rollback Tests ---
@@ -832,111 +774,7 @@ class MeasurementApiIntegrationTest {
                 .andExpect(jsonPath("$.measurement.metricDeltas[0].trendDirection").value("DECREASED"));
     }
 
-    // --- Goal Privacy Paired Test ---
 
-    @Test
-    @DisplayName("Paired test: changing goal metadata or dates does not leak or alter response for trainer without FITNESS_GOAL scope")
-    void progressDashboard_goalLeakagePairedTest_changingGoalDoesNotAffectTrainerWithoutFitnessGoalScope() throws Exception {
-        grantCoachingAccess(trainerId, studentId, "BODY_METRICS", "VIEW", null, null);
-
-        // Add 1 measurement so dashboard has valid body metrics data
-        RecordMeasurementRequest m = new RecordMeasurementRequest(
-                null, "WEIGHT", new BigDecimal("75.00"), null, null, "KG",
-                Instant.now().minus(2, ChronoUnit.DAYS), null, "Paired test weigh-in"
-        );
-        mockMvc.perform(post("/api/v1/measurements")
-                .header("Authorization", "Bearer " + studentToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(m)));
-
-        // State 1: Goal A
-        UUID goalAId = UUID.randomUUID();
-        UUID versionAId = UUID.randomUUID();
-        LocalDate today = LocalDate.now();
-
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals(id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, 'Secret Goal A', 'DRAFT'::fitness.lifecycle_status, ?, now(), now())
-                """, goalAId, studentId, studentId);
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions(id, fitness_goal_id, version_number, title, start_date, target_date, duration_days, created_by, locked_at, lock_reason, created_at)
-                VALUES (?, ?, 1, 'v1', ?, ?, 45, ?, now(), 'ACTIVATED'::fitness.version_lock_reason, now())
-                """, versionAId, goalAId, today.minusDays(30), today.plusDays(15), studentId);
-        jdbcTemplate.update("UPDATE fitness.fitness_goals SET status = 'ACTIVE'::fitness.lifecycle_status WHERE id = ?", goalAId);
-
-        String jsonUnderGoalA = mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + trainerToken)
-                        .param("studentId", studentId.toString())
-                        .param("scope", "CURRENT_GOAL"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").value(nullValue()))
-                .andReturn().getResponse().getContentAsString();
-
-        String jsonUnderGoalA_lifetime = mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + trainerToken)
-                        .param("studentId", studentId.toString())
-                        .param("scope", "LIFETIME"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").value(nullValue()))
-                .andReturn().getResponse().getContentAsString();
-
-        // State 2: Change to Goal B with different title, dates, targets
-        jdbcTemplate.update("UPDATE fitness.fitness_goals SET status = 'COMPLETED'::fitness.lifecycle_status WHERE id = ?", goalAId);
-
-        UUID goalBId = UUID.randomUUID();
-        UUID versionBId = UUID.randomUUID();
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals(id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, 'Completely Different Goal B', 'DRAFT'::fitness.lifecycle_status, ?, now(), now())
-                """, goalBId, studentId, studentId);
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions(id, fitness_goal_id, version_number, title, start_date, target_date, duration_days, created_by, locked_at, lock_reason, created_at)
-                VALUES (?, ?, 1, 'v1', ?, ?, 90, ?, now(), 'ACTIVATED'::fitness.version_lock_reason, now())
-                """, versionBId, goalBId, today.minusDays(5), today.plusDays(85), studentId);
-        jdbcTemplate.update("UPDATE fitness.fitness_goals SET status = 'ACTIVE'::fitness.lifecycle_status WHERE id = ?", goalBId);
-
-        String jsonUnderGoalB = mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + trainerToken)
-                        .param("studentId", studentId.toString())
-                        .param("scope", "CURRENT_GOAL"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").value(nullValue()))
-                .andReturn().getResponse().getContentAsString();
-
-        String jsonUnderGoalB_lifetime = mockMvc.perform(get("/api/v1/progress/summary")
-                        .header("Authorization", "Bearer " + trainerToken)
-                        .param("studentId", studentId.toString())
-                        .param("scope", "LIFETIME"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").value(nullValue()))
-                .andReturn().getResponse().getContentAsString();
-
-        // Both responses must be identical in goal (null), fromDate, toDate, and measurement facts/watermark
-        tools.jackson.databind.JsonNode treeA = objectMapper.readTree(jsonUnderGoalA);
-        tools.jackson.databind.JsonNode treeB = objectMapper.readTree(jsonUnderGoalB);
-
-        assertThat(treeA.get("goal").isNull()).isTrue();
-        assertThat(treeB.get("goal").isNull()).isTrue();
-        assertThat(treeA.get("fromDate").asText()).isEqualTo(treeB.get("fromDate").asText());
-        assertThat(treeA.get("toDate").asText()).isEqualTo(treeB.get("toDate").asText());
-        assertThat(treeA.get("measurement").get("availability").asText())
-                .isEqualTo(treeB.get("measurement").get("availability").asText());
-        assertThat(treeA.get("measurement").get("sourceWatermark").asText())
-                .isEqualTo(treeB.get("measurement").get("sourceWatermark").asText());
-
-        // Lifetime responses must also be completely invariant to Goal transitions
-        tools.jackson.databind.JsonNode treeA_life = objectMapper.readTree(jsonUnderGoalA_lifetime);
-        tools.jackson.databind.JsonNode treeB_life = objectMapper.readTree(jsonUnderGoalB_lifetime);
-
-        assertThat(treeA_life.get("goal").isNull()).isTrue();
-        assertThat(treeB_life.get("goal").isNull()).isTrue();
-        assertThat(treeA_life.get("fromDate").asText()).isEqualTo(treeB_life.get("fromDate").asText());
-        assertThat(treeA_life.get("toDate").asText()).isEqualTo(treeB_life.get("toDate").asText());
-        assertThat(treeA_life.get("measurement").get("availability").asText())
-                .isEqualTo(treeB_life.get("measurement").get("availability").asText());
-        assertThat(treeA_life.get("measurement").get("sourceWatermark").asText())
-                .isEqualTo(treeB_life.get("measurement").get("sourceWatermark").asText());
-    }
 
     @Test
     @DisplayName("DELETE /api/v1/measurements/{id} rejects single record with audit and preserves earlier history and other metrics")

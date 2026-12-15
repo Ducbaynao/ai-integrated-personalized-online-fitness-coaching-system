@@ -9,7 +9,6 @@ export const GENERIC_FIELD_ERROR = 'Giá trị chưa hợp lệ. Vui lòng kiể
 const FIELD_CODE_MESSAGES: Record<string, string> = {
   'preferredDaysPerWeek:INVALID_VALUE': 'Số buổi mỗi tuần phải từ 1 đến 7.',
   'preferredSessionMinutes:INVALID_VALUE': 'Thời lượng mỗi buổi phải từ 15 đến 180 phút.',
-  'fitnessGoal.status:INVALID_STATUS': 'Cần có mục tiêu đang hoạt động trước khi thực hiện thao tác này.',
   'trainingContinuity:RESTRICTED':
     'Bạn chưa được phép xem lịch sử tập luyện của học viên; cần học viên xác nhận lịch sử.',
 };

@@ -89,7 +89,7 @@ class PlanDayPatchParameterAdvisorTest {
                 .thenReturn(new WorkoutScheduleCalendarQuery.Page(List.of(occ), 0, 20, 1, 1));
 
         PlanDayPatchParameterAdvisor advisor = new PlanDayPatchParameterAdvisor(
-                providerOf(execQuery), providerOf(calQuery), providerOf(null), providerOf(null), providerOf(null));
+                providerOf(execQuery), providerOf(calQuery), providerOf(null), providerOf(null));
 
         Map<String, Object> ref = Map.of(
                 "source", "CATALOG",
@@ -132,7 +132,7 @@ class PlanDayPatchParameterAdvisorTest {
                 .thenReturn(snap);
 
         PlanDayPatchParameterAdvisor advisor = new PlanDayPatchParameterAdvisor(
-                providerOf(null), providerOf(null), providerOf(null), providerOf(null), providerOf(progressQuery));
+                providerOf(null), providerOf(null), providerOf(null), providerOf(progressQuery));
 
         RecommendedParams rec = advisor.recommend(
                 actorId, actorId, targetDate, zone,
@@ -143,6 +143,9 @@ class PlanDayPatchParameterAdvisorTest {
         assertEquals("", rec.load());
         assertNotNull(rec.loadGuidance());
         assertTrue(rec.loadGuidance().contains("RIR"));
+        for (String field : List.of("sets", "count", "restSeconds", "time")) {
+            assertEquals("DEFAULT_BASELINE", rec.parameterSources().get(field), field);
+        }
         assertEquals("GUIDANCE_ONLY", rec.parameterSources().get("load"));
     }
 
@@ -178,7 +181,7 @@ class PlanDayPatchParameterAdvisorTest {
         ), 0, 10, 1, 1));
 
         PlanDayPatchParameterAdvisor advisorMissing = new PlanDayPatchParameterAdvisor(
-                providerOf(missingUnitQuery), providerOf(null), providerOf(null), providerOf(null), providerOf(null));
+                providerOf(missingUnitQuery), providerOf(null), providerOf(null), providerOf(null));
         RecommendedParams recMissing = advisorMissing.recommend(
                 actorId, actorId, targetDate, zone,
                 Map.of("source", "CATALOG", "catalogExerciseId", exId.toString(), "catalogVariationId", varId.toString(), "displayName", "Lat Pulldown"),
@@ -214,7 +217,7 @@ class PlanDayPatchParameterAdvisorTest {
         ), 0, 10, 1, 1));
 
         PlanDayPatchParameterAdvisor advisorLb = new PlanDayPatchParameterAdvisor(
-                providerOf(lbQuery), providerOf(null), providerOf(null), providerOf(null), providerOf(null));
+                providerOf(lbQuery), providerOf(null), providerOf(null), providerOf(null));
         RecommendedParams recLb = advisorLb.recommend(
                 actorId, actorId, targetDate, zone,
                 Map.of("source", "CATALOG", "catalogExerciseId", exId.toString(), "catalogVariationId", varId.toString(), "displayName", "Lat Pulldown"),
@@ -260,7 +263,7 @@ class PlanDayPatchParameterAdvisorTest {
         ), 0, 10, 1, 1));
 
         PlanDayPatchParameterAdvisor advisor = new PlanDayPatchParameterAdvisor(
-                providerOf(diffVarQuery), providerOf(null), providerOf(null), providerOf(null), providerOf(null));
+                providerOf(diffVarQuery), providerOf(null), providerOf(null), providerOf(null));
         RecommendedParams diffVarRec = advisor.recommend(
                 actorId, actorId, targetDate, zone,
                 Map.of("source", "CATALOG", "catalogExerciseId", exId.toString(), "catalogVariationId", varB.toString(), "displayName", "Lat Pulldown"),
@@ -308,7 +311,7 @@ class PlanDayPatchParameterAdvisorTest {
                 )
         ), 0, 10, 1, 1));
         PlanDayPatchParameterAdvisor futureAdvisor = new PlanDayPatchParameterAdvisor(
-                providerOf(futureQuery), providerOf(null), providerOf(null), providerOf(null), providerOf(null));
+                providerOf(futureQuery), providerOf(null), providerOf(null), providerOf(null));
         RecommendedParams futureRec = futureAdvisor.recommend(
                 actorId, actorId, targetDate, zone,
                 Map.of("source", "CATALOG", "catalogExerciseId", exId.toString(), "catalogVariationId", varA.toString(), "displayName", "Lat Pulldown"),

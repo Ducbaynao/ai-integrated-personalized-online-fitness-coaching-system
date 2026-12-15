@@ -44,22 +44,15 @@ export function CoachingHubScreen() {
     if (term) return true;
     return filter === 'HISTORY' ? !['ACTIVE', 'PENDING'].includes(row.status) : row.status === filter;
   }) : own;
-  const invite = () => router.push('/coaching/invite' as never);
 
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="coaching-hub-screen" style={styles.screen} keyboardShouldPersistTaps="handled"
     contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); }} />}>
     {managing ? <>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Trang chủ" style={{ padding: 11 }} onPress={() => router.replace('/(app)/(tabs)')}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại Tin nhắn" style={{ padding: 11 }} onPress={() => router.replace('/(app)/(tabs)/messages')}>
           <AppIcon name="back" size={22} color={theme.primary} />
         </Pressable>
         <Text accessibilityRole="header" aria-level={1} style={[styles.h2, { flex: 1, color: theme.textPrimary }]}>Học viên của tôi</Text>
-        <Pressable accessibilityRole="button" testID="open-my-qr-button" accessibilityLabel="Mã QR của tôi" style={{ padding: 11 }} onPress={() => router.push('/coaching/my-qr' as never)}>
-          <AppIcon name="qr" size={22} color={theme.primary} />
-        </Pressable>
-        <Pressable accessibilityRole="button" testID="open-qr-scanner-button" accessibilityLabel="Mời học viên qua QR" style={{ padding: 11 }} onPress={invite}>
-          <AppIcon name="plus" size={22} color={theme.primary} />
-        </Pressable>
       </View>
       <View style={{flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, borderRadius: 18}}>
       <TextInput accessibilityLabel="Tìm học viên"  placeholder="Tìm kiếm học viên" maxLength={120} value={search} onChangeText={setSearch}
@@ -77,21 +70,13 @@ export function CoachingHubScreen() {
     </> : <>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{ padding: 11 }}
-        onPress={() => router.canGoBack?.() ? router.back() : router.replace('/profile' as never)}>
+        onPress={() => router.canGoBack?.() ? router.back() : router.replace('/(app)/(tabs)/messages' as never)}>
         <AppIcon name="back" size={22} color={theme.primary} />
       </Pressable>
       <Text accessibilityRole="header" aria-level={1} style={[styles.title, { flex: 1, color: theme.textPrimary }]}>
         {activeCapability === 'STUDENT' ? 'Huấn luyện viên của tôi' : 'Huấn luyện cá nhân'}
       </Text>
     </View>
-    <AppCard title="Kết nối huấn luyện" icon="coaching">
-      {activeCapability === 'STUDENT' || user?.capabilities?.canCoach ? (
-        <AppButton testID="open-qr-scanner-button" icon="coaching" label={activeCapability === 'TRAINER' ? 'Tìm học viên qua QR' : 'Tìm huấn luyện viên qua QR'}
-          onPress={() => router.push({ pathname: '/coaching/qr', params: { targetRole: activeCapability === 'TRAINER' ? 'STUDENT' : 'TRAINER' } } as never)} />
-      ) : null}
-      <AppButton testID="open-my-qr-button" icon="profile" label="Mã QR của tôi" variant="secondary"
-        onPress={() => router.push('/coaching/my-qr' as never)} />
-    </AppCard>
     <View style={styles.row}>
       <NavigationAction title="Tin nhắn" icon="chat" tile accessibilityLabel="Tin nhắn" onPress={() => router.push('/chat' as never)} />
       <NavigationAction title="Thông báo" icon="bell" tile accessibilityLabel="Thông báo" onPress={() => router.push('/notifications' as never)} />
@@ -102,7 +87,7 @@ export function CoachingHubScreen() {
     </>}
     {waiting || query.isPending ? <ActivityIndicator accessibilityRole="progressbar" testID="relationships-loading" color={theme.primary} /> : null}
     {!waiting && query.isError ? <AppCard state="error" testID="relationships-error" title="Chưa thể tải quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
-    {!waiting && !query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? (term ? 'Không tìm thấy học viên' : filter === 'ACTIVE' ? 'Chưa có học viên' : filter === 'PENDING' ? 'Chưa có lời mời' : 'Chưa có lịch sử huấn luyện') : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Bạn có thể tìm huấn luyện viên hoặc chờ lời mời.'} /> : null}
+    {!waiting && !query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? (term ? 'Không tìm thấy học viên' : filter === 'ACTIVE' ? 'Chưa có học viên' : filter === 'PENDING' ? 'Chưa có lời mời' : 'Chưa có lịch sử huấn luyện') : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Chọn biểu tượng QR tại Tin nhắn để kết nối với HLV.'} /> : null}
     {!managing ? <Text accessibilityRole="header" aria-level={2} style={[styles.h2, { color: theme.textPrimary }]}>Lời mời và quan hệ</Text> : null}
     {relationships.map((relationship) => managing ? (
       <Pressable key={relationship.id} accessibilityRole="button" testID={`relationship-${relationship.id}`}

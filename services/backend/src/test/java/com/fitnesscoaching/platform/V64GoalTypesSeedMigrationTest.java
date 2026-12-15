@@ -205,6 +205,18 @@ class V64GoalTypesSeedMigrationTest {
                     """, proposalId);
             assertThat(((Number) proposalObjectiveFk.get("id")).shortValue()).isEqualTo(fatLossId);
             assertThat(proposalObjectiveFk.get("code")).isEqualTo("FAT_LOSS");
+
+            // Upgrade a populated pre-retirement database, retaining both historical FK chains.
+            Flyway.configure().dataSource(dataSource).schemas("fitness").defaultSchema("fitness")
+                    .target("96").load().migrate();
+            assertThat(jdbc.queryForObject("SELECT to_regclass('fitness.fitness_goals')::text", String.class)).isNull();
+            assertThat(jdbc.queryForObject("""
+                    SELECT count(*) FROM goal_archive.goal_proposals p
+                    JOIN goal_archive.fitness_goals g ON g.id = p.fitness_goal_id
+                    JOIN goal_archive.fitness_goal_versions v ON v.id = p.base_goal_version_id
+                    JOIN goal_archive.goal_proposal_objectives o ON o.goal_proposal_id = p.id
+                    WHERE p.id = ? AND g.id = ? AND v.id = ? AND p.status = 'PENDING'
+                    """, Integer.class, proposalId, goalId, versionId)).isOne();
         }
     }
 }

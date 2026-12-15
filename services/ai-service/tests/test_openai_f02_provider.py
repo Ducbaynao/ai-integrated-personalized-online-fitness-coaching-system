@@ -20,7 +20,7 @@ VARIATION = "a0000000-0000-4000-8000-000000000001"
 def request_context(**overrides):
     return F02WorkoutProposalRequest.model_validate({
         "studentId": "11111111-1111-4111-8111-111111111111",
-        "mode": "SELF_DIRECTED", "fitnessLevel": "BEGINNER", "goalType": "GENERAL_FITNESS",
+        "mode": "SELF_DIRECTED", "fitnessLevel": "BEGINNER",
         "equipmentAvailable": ["BODYWEIGHT"], "continuityState": "CONFIRMED_NEW",
         "preferences": {"preferredDaysPerWeek": 1, "preferredSessionMinutes": 45},
         "candidateVariationIds": [VARIATION],

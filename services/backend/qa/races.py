@@ -30,7 +30,6 @@ def races(q):
     select '{rel}','{student}','{trainer}',x::fitness.data_scope_code,'ALLOW','MANAGE',now()-interval '1 day','{student}' from unnest(array['WORKOUT_PLAN','WORKOUT_HISTORY']) x;""")
     changes = {
         "allergy": f"update public.qa_actor set allergies='EGG' where id='{q.owner}'",
-        "goal": f"insert into fitness_goals(student_id,title,created_by) values('{q.owner}','QA','{q.owner}')",
         "equipment": f"with e as (insert into equipment(code,name) values('QA_BAND','QA band') returning id) insert into student_equipment(student_id,equipment_id) select '{q.owner}',id from e",
         "period": f"insert into coaching_periods(student_id,mode,started_at,created_by) values('{q.owner}','SELF_DIRECTED',now()-interval '1 minute','{q.owner}')",
         "revoke": f"update data_sharing_permissions set revoked_at=now(),version=version+1 where relationship_id='{rel}' and data_scope='WORKOUT_PLAN'",

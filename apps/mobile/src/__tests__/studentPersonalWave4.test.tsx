@@ -75,12 +75,10 @@ describe('personal modal and retained hub', () => {
     expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({ method: 'PATCH', body: { gender } }));
     expect((request as jest.Mock).mock.calls).toHaveLength(1);
   });
-  it('removes legacy functional hub from StudentPersonalScreen while keeping Goal lifecycle and contextual profile details reachable', () => {
+  it('removes legacy functional hub from StudentPersonalScreen while keeping contextual profile details reachable', () => {
     const root = mount();
-    act(() => root.findByProps({ testID: 'personal-coaching' }).props.onPress());
-    expect(mockPush).toHaveBeenLastCalledWith('/coaching');
-    act(() => root.findByProps({ testID: 'personal-goals' }).props.onPress());
-    expect(mockPush).toHaveBeenLastCalledWith('/goals');
+    expect(root.findAllByProps({testID:'personal-coaching'})).toHaveLength(0);
+    expect(root.findAllByProps({testID:'personal-goals'})).toHaveLength(0);
     expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
     expect(request).not.toHaveBeenCalled();
     expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);

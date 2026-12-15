@@ -33,7 +33,7 @@ export function WorkoutPlanContextNotice({ context, hasDraft = false }: { contex
     {hasDraft ? <Text accessibilityRole="alert" style={[typography.bodySmall, { color: theme.textPrimary }]}>Thông tin kế hoạch chưa lưu được giữ trong màn hình này. Sau khi thiết lập, quay lại và kiểm tra chế độ để tiếp tục.</Text> : null}
     {context.canSetup && !confirm ? <AppButton testID="choose-self-directed" label="Chọn Tự tập" onPress={() => setConfirm(true)} /> : null}
     {context.canSetup && confirm ? <>
-      <Text style={[typography.bodySmall, { color: theme.textPrimary }]}>Bạn xác nhận tự quyết định giáo án từ bây giờ. Mục tiêu, kế hoạch và lịch sử tập luyện được giữ nguyên.</Text>
+      <Text style={[typography.bodySmall, { color: theme.textPrimary }]}>Bạn xác nhận tự quyết định giáo án từ bây giờ. Kế hoạch và lịch sử tập luyện được giữ nguyên.</Text>
       <AppButton testID="confirm-self-directed" label="Xác nhận Tự tập" onPress={() => { setConfirm(false); void context.setup(); }} />
       <AppButton label="Để sau" variant="secondary" onPress={() => setConfirm(false)} />
     </> : null}

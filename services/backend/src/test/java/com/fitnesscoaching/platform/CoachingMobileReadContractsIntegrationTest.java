@@ -147,12 +147,16 @@ class CoachingMobileReadContractsIntegrationTest {
         Outcome pausedActive = accepted(student, pausedTrainer);
         lifecycle.relationshipAction(student, pausedActive.relationship().id(), "PAUSE", 1,
                 null, UUID.randomUUID());
-        lifecycle.initiate(student, student, pendingTrainer, UUID.randomUUID());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                lifecycle.initiate(student, student, pendingTrainer, UUID.randomUUID()))
+                .hasMessageContaining("COACHING_STUDENT_ALREADY_ASSIGNED");
+        UUID other = person("STUDENT", "Pending Student", "history.pending@example.com");
+        lifecycle.initiate(other, other, pendingTrainer, UUID.randomUUID());
         accepted(activeStudent, activeTrainer);
 
         mvc.perform(get("/api/v1/coaching/relationships/me").with(jwtFor(student)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(3))
+                .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[?(@.status == 'ENDED')].counterparty.displayName")
                         .value("Former Trainer"))
                 .andExpect(jsonPath("$.items[0].counterparty.email").doesNotExist());
@@ -205,7 +209,7 @@ class CoachingMobileReadContractsIntegrationTest {
         Outcome active = accepted(student, trainer);
         UUID relationshipId = active.relationship().id();
 
-        sharing.grantOrReplace(student, relationshipId, DataScope.FITNESS_GOAL,
+        sharing.grantOrReplace(student, relationshipId, DataScope.WORKOUT_PLAN_HISTORY,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
         sharing.grantOrReplace(student, relationshipId, DataScope.WORKOUT_PLAN,
                 SharingDecision.ALLOW, DataAccessLevel.CONTRIBUTE, null, null, null, null, UUID.randomUUID());
@@ -229,7 +233,7 @@ class CoachingMobileReadContractsIntegrationTest {
                 Timestamp.from(now.minus(2, ChronoUnit.DAYS)));
 
         PermissionSummary summary = sharing.summary(student, relationshipId);
-        assertThat(item(summary, DataScope.FITNESS_GOAL)).satisfies(item -> {
+        assertThat(item(summary, DataScope.WORKOUT_PLAN_HISTORY)).satisfies(item -> {
             assertThat(item.state().name()).isEqualTo("ALLOWED");
             assertThat(item.accessLevel()).isEqualTo(DataAccessLevel.VIEW);
             assertThat(item.permissionId()).isNotNull();
@@ -266,7 +270,7 @@ class CoachingMobileReadContractsIntegrationTest {
                 """, UUID.randomUUID(), relationshipId, student, trainer, student);
         assertThat(item(sharing.summary(student, relationshipId), DataScope.NUTRITION_GOAL)
                 .state().name()).isEqualTo("EXPIRED");
-        assertThat(summary.items()).hasSize(DataScope.values().length);
+        assertThat(summary.items()).hasSize(DataScope.values().length).noneMatch(i -> i.dataScope().name().equals("FITNESS_GOAL"));
 
         lifecycle.relationshipAction(student, relationshipId, "END", 1, "finished", UUID.randomUUID());
         mvc.perform(get("/api/v1/coaching/relationships/{relationshipId}/sharing-permissions/summary",
@@ -303,6 +307,22 @@ class CoachingMobileReadContractsIntegrationTest {
 
     private PermissionSummaryItem item(PermissionSummary summary, DataScope scope) {
         return summary.items().stream().filter(item -> item.dataScope() == scope).findFirst().orElseThrow();
+    }
+
+    @Test
+    void archivedGrantAloneCannotRestoreImplicitDefaults() {
+        UUID learner = person("STUDENT","Legacy", "legacy.only@example.com");
+        UUID coach = person("TRAINER","Viewer", "legacy.viewer@example.com");
+        UUID rel = accepted(learner,coach).relationship().id();
+        jdbc.update("""
+            INSERT INTO fitness.data_sharing_permissions
+            (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
+             valid_from,granted_by,version,created_at,updated_at)
+            VALUES (?,?,?,?,'FITNESS_GOAL','ALLOW','VIEW',now(),?,0,now(),now())
+            """, UUID.randomUUID(),rel,learner,coach,learner);
+        assertThat(sharing.list(learner,rel,0,20)).isEmpty();
+        assertThat(sharing.summary(learner,rel).items()).allMatch(item ->
+            item.state().name().equals("NOT_CONFIGURED") && !item.dataScope().name().equals("FITNESS_GOAL"));
     }
 
     private Outcome accepted(UUID student, UUID trainer) {

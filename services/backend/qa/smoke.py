@@ -56,7 +56,7 @@ def smoke(q):
             "select md5(string_agg(x,'' order by x)) from ("
             + " union all ".join(
                 "select to_jsonb(t)::text x from fitness." + n + " t"
-                for n in "ai_workflow_drafts ai_workflow_draft_revisions monthly_planner_templates monthly_planner_months fitness_goals student_profiles food_log_items daily_nutrition_targets".split()
+                for n in "ai_workflow_drafts ai_workflow_draft_revisions monthly_planner_templates monthly_planner_months student_profiles food_log_items daily_nutrition_targets".split()
             )
             + ") z"
         )
