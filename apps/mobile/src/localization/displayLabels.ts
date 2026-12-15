@@ -8,8 +8,12 @@ export const genderLabels: Record<Gender, string> = {
   FEMALE: 'Nữ',
   NON_BINARY: 'Phi nhị nguyên giới',
   OTHER: 'Khác',
-  PREFER_NOT_TO_SAY: 'Không muốn trả lời',
+  PREFER_NOT_TO_SAY: 'Không muốn tiết lộ',
 };
+
+// Historical profiles can still contain values that are no longer offered.
+export const selectableGenders: readonly Gender[] = ['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY'];
+export const genderOptions = selectableGenders.map(value => ({ value, label: genderLabels[value] }));
 
 export const experienceLabels: Record<TrainingExperienceLevel, string> = {
   BEGINNER: 'Mới bắt đầu',

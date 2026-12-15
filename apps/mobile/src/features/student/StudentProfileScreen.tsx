@@ -14,7 +14,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
-import { apiErrorMessage, experienceLabels, genderLabels, unspecified } from '@/localization/displayLabels';
+import { apiErrorMessage, experienceLabels, genderLabels, genderOptions, unspecified } from '@/localization/displayLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { studentProfileApi } from '@/services/studentProfileApi';
 import { ApiError } from '@/types/auth';
@@ -31,14 +31,6 @@ import { colors, getSemanticColors, semanticColors } from '@/design-system/token
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
-
-const GENDER_OPTIONS: { label: string; value: Gender }[] = [
-  { label: genderLabels.MALE, value: 'MALE' },
-  { label: genderLabels.FEMALE, value: 'FEMALE' },
-  { label: genderLabels.NON_BINARY, value: 'NON_BINARY' },
-  { label: genderLabels.OTHER, value: 'OTHER' },
-  { label: genderLabels.PREFER_NOT_TO_SAY, value: 'PREFER_NOT_TO_SAY' },
-];
 
 const EXPERIENCE_OPTIONS: { label: string; value: TrainingExperienceLevel }[] = [
   { label: experienceLabels.BEGINNER, value: 'BEGINNER' },
@@ -489,7 +481,7 @@ export function StudentProfileScreen({ footerContent, contentBottomInset = 0 }: 
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: textColor }]}>Giới tính</Text>
               <View style={styles.chipsContainer}>
-                {GENDER_OPTIONS.map((opt) => {
+                {genderOptions.map((opt) => {
                   const isSelected = editGender === opt.value;
                   return (
                     <Pressable
