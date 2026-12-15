@@ -63,7 +63,6 @@ export function useChatUpdates(actor: string, role: string, conversationId?: str
             stale = setTimeout(() => { if (currentLive()) setPresence({ identity, ids: [] }); }, 45000);
           }
           if (signal.type === 'SOCIAL_UPDATED') void cache.invalidateQueries({ queryKey: ['social', actor] });
-          if (signal.type === 'INBOX_UPDATED') void cache.invalidateQueries({ queryKey: ['chat', actor, role, 'notifications'] });
           if (signal.type === 'CHAT_UPDATED' && (!conversationId || signal.conversationId === conversationId) && !refresh) {
             refresh = setTimeout(() => {
               refresh = null;

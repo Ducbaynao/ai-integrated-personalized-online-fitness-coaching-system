@@ -1773,7 +1773,6 @@ paths:
         of this in-app inbox, which cannot be disabled. Timed reminders have separate
         default-OFF consent per type and channel; push-only reminders are not listed here.
       parameters:
-        - { name: unreadOnly, in: query, schema: { type: boolean, default: false } }
         - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
       responses:
@@ -9269,9 +9268,8 @@ components:
     InAppNotificationPage:
       type: object
       additionalProperties: false
-      required: [items, page, size, hasMore, unreadCount]
+      required: [items, page, size, hasMore]
       properties:
-        unreadCount: { type: integer, format: int64, minimum: 0, description: Total visible unread notifications across all pages after source authorization. }
         items: { type: array, items: { $ref: '#/components/schemas/InAppNotification' } }
         page: { type: integer }
         size: { type: integer }

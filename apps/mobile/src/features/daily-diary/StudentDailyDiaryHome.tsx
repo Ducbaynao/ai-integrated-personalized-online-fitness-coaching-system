@@ -12,15 +12,14 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { StudentBottomNav, STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { colors } from '@/design-system/tokens/colors';
 import { layout } from '@/design-system/tokens/spacing';
-import { typography } from '@/design-system/tokens/typography';
+import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { buildMonthDayBuckets, getTodayInTimezone, resolveDiaryTimezone } from './dailyDiaryCalendar';
 import { dailyDiaryQueryKeys, useDiaryMonthSchedule, useSevenDayEnergy, useSevenDayWeight } from './dailyDiaryQueries';
 import { useStudentTabShell } from './StudentTabShellContext';
 import { DEFAULT_APP_TIMEZONE, formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import { GymStarSheet } from './components/GymStarSheet';
 import { ReadOnlyScheduleCalendar } from './components/ReadOnlyScheduleCalendar';
-import { NotificationBell } from '@/features/chat/NotificationBell';
-import { HomeMetricCards } from './components/HomeMetricCards';
+import { HomeMetricCards, HomeMetricDetail } from './components/HomeMetricCards';
 import { HomeScheduleTimeline } from './components/HomeScheduleTimeline';
 import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
 import { plannerCalendarBuckets, plannerDayOrEmpty, plannerReplacesWorkouts } from './monthlyPlanner';
@@ -47,9 +46,12 @@ export function StudentDailyDiaryHome() {
   const [day, setDay] = useState(today);
   const [followToday, setFollowToday] = useState(true);
   const selectedDay = followToday ? today : day;
-  const [sheet, setSheet] = useState<'calendar' | null>(null);
+  const [sheet, setSheet] = useState<'calendar' | 'weight' | 'energy' | null>(null);
   const [browse, setBrowse] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1 }));
+  const weightOpener = useRef<React.ComponentRef<typeof View>>(null);
   const dateOpener = useRef<React.ComponentRef<typeof View>>(null);
+  const origin = useRef<'calendar' | 'weight' | 'energy' | null>(null);
+  const metricOpener = useRef<React.ComponentRef<typeof View>>(null);
 
   useFocusEffect(useCallback(() => {
     if (canReadOwnDiary) {
@@ -63,13 +65,18 @@ export function StudentDailyDiaryHome() {
     shell.acquireSwipeLock('home-v310-sheet');
     return () => shell.releaseSwipeLock('home-v310-sheet');
   }, [shell, sheet]);
-  const openCalendar = () => {
-    setBrowse({ year: Number(selectedDay.slice(0, 4)), month: Number(selectedDay.slice(5, 7)) - 1 });
-    setSheet('calendar');
+  const open = (kind: 'calendar' | 'weight' | 'energy') => {
+    if (!canReadOwnDiary && kind !== 'calendar' && user?.capabilities?.hasTrainerProfile) {
+      router.push('/(onboarding)/student');
+      return;
+    }
+    origin.current = kind;
+    if (kind === 'calendar') setBrowse({ year: Number(selectedDay.slice(0, 4)), month: Number(selectedDay.slice(5, 7)) - 1 });
+    setSheet(kind);
   };
   const close = () => {
     setSheet(null);
-    const ref = dateOpener;
+    const ref = origin.current === 'calendar' ? dateOpener : origin.current === 'weight' ? weightOpener : metricOpener;
     // RN Web host refs expose focus; native accessibility is managed by Modal.
     (ref.current as unknown as { focus?: () => void } | null)?.focus?.();
   };
@@ -115,23 +122,21 @@ export function StudentDailyDiaryHome() {
   return <SafeAreaView edges={['top']} style={styles.screen}>
     <ScrollView testID="student-daily-diary-home" style={styles.scrollCanvas} contentContainerStyle={styles.scroll}>
       <View style={styles.phone}>
-        <View pointerEvents="none" style={styles.gradient}>
-          <View style={styles.arc} />
-        </View>
-        <View style={styles.header}>
-          <GymStarLogo testID="home-greeting" tone="white" size={25} />
-          <NotificationBell />
+        <View pointerEvents="none" style={styles.gradient} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ marginBottom: 25 }}><GymStarLogo testID="home-greeting" tone="white" /></View>
+        {user?.capabilities?.canCoach ? <Pressable accessibilityRole="button" accessibilityLabel="Học viên của tôi"
+          onPress={() => router.push('/coaching' as never)} style={styles.arrow}><AppIcon name="coaching" size={24} color={colors.brand[600]} /></Pressable> : null}
         </View>
         {!canReadOwnDiary && user?.capabilities?.hasTrainerProfile && !later ? <View style={{ padding: 16, gap: 8, backgroundColor: colors.neutral[50], borderRadius: 20 }}>
           <Pressable accessibilityRole="button" style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}} onPress={() => router.push('/(onboarding)/student')}><Text style={styles.date}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={colors.brand[600]} /></Pressable>
           <Pressable accessibilityRole="button" onPress={defer}><Text style={styles.timezone}>Để sau</Text></Pressable>
         </View> : null}
-        <HomeMetricCards day={selectedDay} weight={canReadOwnDiary ? weight : unavailable}
-          energy={canReadOwnDiary ? energy : unavailable} />
+        {canReadOwnDiary || !user?.capabilities?.hasTrainerProfile ? <HomeMetricCards weightRef={weightOpener} energyRef={metricOpener} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} onOpen={open} /> : null}
         <View style={styles.section}>
           <View style={styles.dateNav}>
             <Pressable testID="home-prev-day" accessibilityRole="button" accessibilityLabel="Ngày trước" onPress={() => chooseDay(moment(selectedDay).subtract(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>
-            <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={openCalendar} style={styles.dateButton}><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text><AppIcon name="calendar" size={16} color={colors.neutral[700]} /></Pressable>
+            <Pressable ref={dateOpener} testID="home-date-picker" accessibilityRole="button" accessibilityLabel={`Chọn ngày, ${homeDateLabel(selectedDay, today)}`} onPress={() => open('calendar')} style={styles.dateButton}><Text style={styles.date}>{homeDateLabel(selectedDay, today)}</Text><AppIcon name="calendar" size={16} color={colors.neutral[700]} /></Pressable>
             <Pressable testID="home-next-day" accessibilityRole="button" accessibilityLabel="Ngày sau" onPress={() => chooseDay(moment(selectedDay).add(1, 'day').format('YYYY-MM-DD'))} style={styles.arrow}><Text style={styles.arrowText}>›</Text></Pressable>
           </View>
           {user?.timezone && user.timezone !== DEFAULT_APP_TIMEZONE ? <Text testID="home-account-timezone" style={styles.timezone}>Múi giờ tài khoản · {formatTimezoneDisplay(user.timezone)}</Text> : null}
@@ -139,19 +144,21 @@ export function StudentDailyDiaryHome() {
         </View>
       </View>
     </ScrollView>
-    {sheet ? <GymStarSheet title="Chọn ngày" onClose={close}>
+    {sheet ? <GymStarSheet title={sheet === 'calendar' ? 'Chọn ngày' : sheet === 'weight' ? 'Cân nặng' : 'Năng lượng đã ghi'} onClose={close}>
+      {sheet === 'calendar' ? <>
         <ReadOnlyScheduleCalendar showLegend={false} year={browse.year} monthIndex={browse.month} today={today} selected={selectedDay} buckets={calendarBuckets} loading={canReadOwnDiary && (calendar.isPending || calendarMonth.isPending)} error={canReadOwnDiary && (calendar.isError || calendarMonth.isError)} onRetry={() => { if (canReadOwnDiary) { void calendar.refetch(); void calendarMonth.refetch(); } }} onMonth={delta => { const next = new Date(browse.year, browse.month + delta, 1); setBrowse({ year: next.getFullYear(), month: next.getMonth() }); }} onSelect={key => { chooseDay(key); close(); }} />
+      </>
+        : <HomeMetricDetail kind={sheet} weight={canReadOwnDiary ? weight : unavailable} energy={canReadOwnDiary ? energy : unavailable} />}
     </GymStarSheet> : null}
     {!shell?.hostedInTabs ? <StudentBottomNav activeTab="home" /> : null}
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.brand[500] }, scrollCanvas: { backgroundColor: colors.neutral[50] }, scroll: { alignItems: 'center', paddingBottom: STUDENT_BOTTOM_NAV_CLEARANCE },
-  phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, paddingHorizontal: 18, paddingTop: 12, minHeight: 500 },
-  arc: { position: 'absolute', right: -112, top: -153, width: 378, height: 378, borderRadius: 189, borderWidth: 26, borderColor: colors.dashboard.arc },
-  gradient: { overflow: 'hidden', position: 'absolute', top: 0, left: 0, right: 0, height: 265, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientTop} 24%, ${colors.dashboard.gradientMid} 52%, ${colors.dashboard.gradientEnd} 80%, ${colors.neutral[50]} 100%)` },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  section: { marginTop: 14 }, dateNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
+  phone: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, paddingHorizontal: layout.prototypeScreenPadding, paddingTop: 25, minHeight: 500 },
+  gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 260, backgroundColor: colors.neutral[50], backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientMid} 32%, ${colors.dashboard.gradientEnd} 68%, ${colors.neutral[50]} 100%)` },
+  brand: { fontFamily: fontFamily.bold, fontWeight: '700', color: colors.neutral[0], fontSize: 24, lineHeight: 30, marginBottom: 25 },
+  section: { marginTop: 22 }, dateNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
   timezone: { ...typography.caption, color: colors.neutral[500], textAlign: 'center', marginBottom: 8 },
   arrow: { minWidth: 44, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.neutral[0], borderWidth: 1, borderColor: colors.neutral[200] },
   arrowText: { color: colors.neutral[700], fontSize: 24 }, dateButton: { flexDirection: 'row', flex: 1, justifyContent: 'center', alignItems: 'center', gap: 6, minHeight: 44 }, date: { ...typography.caption, color: colors.neutral[700], flexShrink: 1, textAlign: 'center' },
