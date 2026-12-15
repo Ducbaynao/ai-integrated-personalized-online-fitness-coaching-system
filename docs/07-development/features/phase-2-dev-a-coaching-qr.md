@@ -1,5 +1,8 @@
 # F12 — Tìm đối tác huấn luyện bằng QR hai chiều
 
+> Cập nhật 15/12/2026 sau PR #232. Các chỉ dẫn cũ về QR riêng và quản lý Fitness Goal được thay thế bởi [luồng Tin nhắn và V96](../gymstar-v517.md). Giữ mô tả cũ để truy vết quyết định.
+
+
 **Phase:** 2 — mở rộng Coaching, không phải tính năng AI.  
 **Feature / work package:** `F12` / `P2-A-QR`.  
 **Quyết định:** `D08`, chủ dự án phê duyệt trực tiếp trong hội thoại ngày 25/11/2026.  

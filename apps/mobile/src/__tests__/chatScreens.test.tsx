@@ -91,11 +91,12 @@ describe('B08 chat screens', () => {
     expect(mockPush).toHaveBeenCalledWith('/chat/conversation-1');
   });
 
-  it('uses the Messages tab as a real coaching inbox with contextual QR, without granting social connections', async () => {
+  it('uses the Messages tab as a real coaching inbox without a second scanner, without granting social connections', async () => {
     const tree = render(<ChatInboxScreen tabPresentation />);
     await settle();
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Quét QR huấn luyện', accessibilityRole: 'button' }).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/coaching/qr');
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Quét QR huấn luyện' })).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({accessibilityLabel: 'Quan hệ huấn luyện',accessibilityRole:'button'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching');
     expect(mockPush).not.toHaveBeenCalledWith('/coach');
     expect(JSON.stringify(tree.toJSON())).not.toContain('Kết bạn');
     expect(chatApi.send).not.toHaveBeenCalled();
@@ -167,6 +168,8 @@ describe('B08 chat screens', () => {
         expect(bubble(60)).toBeTruthy();
         expect(tree.root.findAllByProps({ title: 'Đang tải hội thoại' })).toHaveLength(0);
       }
+      expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+      expect(chatApi.send).not.toHaveBeenCalled();
       expect(chatApi.messages).toHaveBeenCalledTimes(18);
       expect(chatApi.conversation).toHaveBeenCalledTimes(9);
       expect(chatApi.receipt).not.toHaveBeenCalled();

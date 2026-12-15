@@ -46,6 +46,7 @@ function ContentCard({
   revoked,
   onChange,
   senderName,
+  compact,
   initialOpen,
 }: {
   target: Target;
@@ -55,6 +56,7 @@ function ContentCard({
   revoked?: boolean;
   onChange: () => void;
   senderName?: string;
+  compact?: boolean;
   initialOpen?: boolean;
 }) {
   const { channel, thread, live } = target;
@@ -80,8 +82,8 @@ function ContentCard({
       let watching = true;
       const timer = setInterval(() => {
         if (!active.current || !live()) return;
-        node.current?.measureInWindow((_x, y, width, height) => {
-          if (watching && active.current && live() && width > 0 && height > 0 && y + height > 0 && y < Dimensions.get("window").height) {
+        node.current?.measureInWindow((x, y, width, height) => {
+          if (watching && active.current && live() && x + width > 0 && x < Dimensions.get("window").width && width > 0 && height > 0 && y + height > 0 && y < Dimensions.get("window").height) {
             setVisible(true);
             clearInterval(timer);
           }
@@ -239,7 +241,7 @@ function ContentCard({
           accessibilityRole="button"
           accessibilityLabel="Mở ảnh đã nhận"
           onPress={openContent}
-          style={[s.thumbnail, selected && { backgroundColor: colors.brand[100] }]}
+          style={[s.thumbnail, compact && {width:124,height:124,overflow:"hidden"}, selected && { backgroundColor: colors.brand[100] }]}
         >
           {uri ? (
             <Image
@@ -249,8 +251,8 @@ function ContentCard({
                 setError("Không giải mã được ảnh. Hãy thử tải lại.");
               }}
               source={{ uri }}
-              resizeMode="contain"
-              style={s.image}
+              resizeMode={compact ? "cover" : "contain"}
+              style={compact ? {width:124,height:124} : s.image}
             />
           ) : error ? (
             <Text style={s.meta}>Ảnh chưa tải được</Text>

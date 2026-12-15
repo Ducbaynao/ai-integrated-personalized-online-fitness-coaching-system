@@ -24,11 +24,6 @@
     "studentId": "33333333-3333-4333-8333-333333333333",
     "coachingMode": "HUMAN_COACH",
     "trainingExperience": "INTERMEDIATE",
-    "activeGoal": {
-      "goalType": "HYPERTROPHY",
-      "targetSummary": "Tăng cơ giảm mỡ",
-      "version": 1
-    },
     "injuriesOrLimitations": [
       "Khớp gối phải từng bị đau nhẹ khi squat sâu"
     ],

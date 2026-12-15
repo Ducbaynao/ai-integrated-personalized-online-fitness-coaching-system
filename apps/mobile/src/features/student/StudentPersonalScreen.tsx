@@ -34,7 +34,6 @@ import { colors, lightSemanticColors as palette } from '@/design-system/tokens/c
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { studentProfileApi } from '@/services/studentProfileApi';
-import { fitnessGoalApi } from '@/services/fitnessGoalApi';
 import { trainerProfileApi } from '@/services/trainerProfileApi';
 import {
   ALLOWED_AVATAR_MIMES,
@@ -45,7 +44,6 @@ import {
   type UserSocialLinksResponse,
 } from '@/services/userProfileMediaApi';
 import { shouldRetryQuery } from '@/services/queryClient';
-import { ApiError } from '@/types/auth';
 import { StudentProfileResponse } from '@/types/student';
 import { BodyMap } from '@/features/measurements/BodyMap';
 import { StudentLogoutAction } from './StudentLogoutAction';
@@ -108,7 +106,7 @@ function PersonalEditor({
   onClose,
   onSaved,
   onOpenDetails,
-  onOpenGoals, professional, hideGoals,
+  professional,
 }: {
   name: string;
   profile?: StudentProfileResponse;
@@ -119,9 +117,7 @@ function PersonalEditor({
   onClose: () => void;
   onSaved: () => Promise<void>;
   onOpenDetails: () => void;
-  onOpenGoals: () => void;
   professional?: TrainerProfileResponse;
-  hideGoals: boolean;
 }) {
   const { refreshUser } = useAuth();
   const [bioHeight, setBioHeight] = useState(120);
@@ -460,21 +456,8 @@ function PersonalEditor({
                 value={bio} editable={!disabled} style={[styles.input, styles.bioInput, { height: bioHeight }]}
                 onContentSizeChange={({ nativeEvent }) => setBioHeight(Math.max(120, Math.ceil(nativeEvent.contentSize.height) + (Platform.OS === 'web' ? 2 : 0)))} onChangeText={setBio} />
             </> : null}
-            {profile ? <View style={styles.goalInfoBox}>
-              {!hideGoals ? <Text style={styles.goalInfoText}>
-                Mục tiêu thể chất được quản lý theo phiên bản và quy tắc phê duyệt riêng để bảo toàn lịch sử.
-              </Text> : null}
+            {profile ? <View style={styles.detailsBox}>
               <View style={styles.contextualLinks}>
-                {!hideGoals ? <Pressable
-                  testID="personal-editor-goals"
-                  accessibilityRole="button"
-                  accessibilityLabel="Mở quản lý mục tiêu và phiên bản"
-                  disabled={busy}
-                  onPress={onOpenGoals}
-                  style={styles.contextLink}
-                >
-                  <Text style={styles.contextLinkText}>Quản lý mục tiêu ›</Text>
-                </Pressable> : null}
                 <Pressable
                   testID="personal-details"
                   accessibilityRole="button"
@@ -630,7 +613,7 @@ function trainerEntryCopy(
 }
 
 export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
-  const { user, refreshUser, activeCapability, sessionCapability } = useAuth();
+  const { user, refreshUser } = useAuth();
   const router = useRouter();
   const tabShell = useStudentTabShell();
   const [editing, setEditing] = useState(false);
@@ -664,12 +647,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
     enabled: !!user?.id && !needsPersonalProfile,
     retry: shouldRetryQuery,
   });
-  const goal = useQuery({
-    queryKey: ['personal-current-goal', user?.id],
-    queryFn: () => fitnessGoalApi.getCurrentGoal(),
-    enabled: !!user?.id && !needsPersonalProfile && !canCoach,
-    retry: shouldRetryQuery,
-  });
   const socialLinksQuery = useQuery({
     queryKey: ['personal-social-links', user?.id],
     queryFn: () => socialLinksApi.getMySocialLinks(),
@@ -684,7 +661,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   });
 
   const refetchProfile = profile.refetch;
-  const refetchGoal = goal.refetch;
   const refetchSocial = socialLinksQuery.refetch;
   const refetchTrainer = trainerProfileQuery.refetch;
 
@@ -692,14 +668,13 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
     useCallback(() => {
       if (!needsPersonalProfile) {
         void refetchProfile();
-        if (!canCoach) void refetchGoal();
       }
       void refetchSocial();
       if (hasTrainerProfile) {
         void refetchTrainer();
       }
       setAvatarTick(t => t + 1);
-    }, [needsPersonalProfile, canCoach, refetchProfile, refetchGoal, refetchSocial, refetchTrainer, hasTrainerProfile]),
+    }, [needsPersonalProfile, refetchProfile, refetchSocial, refetchTrainer, hasTrainerProfile]),
   );
 
   useEffect(() => {
@@ -771,7 +746,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   }, []);
 
   const name = user?.displayName ?? '';
-  const missingGoal = goal.error instanceof ApiError && goal.error.status === 404;
   const resolvedBottomInset = tabShell?.hostedInTabs ? STUDENT_BOTTOM_NAV_CLEARANCE : contentBottomInset;
 
   const socialData: UserSocialLinksResponse = {
@@ -902,7 +876,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
         </View>
 
         {needsPersonalProfile ? (
-          <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={() => router.push('/(onboarding)/student')} style={[styles.goalCard, styles.goalHeading]}>
+          <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={() => router.push('/(onboarding)/student')} style={[styles.profileCard, styles.profileHeading]}>
             <Text style={styles.coachHeading}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={palette.primary} />
           </Pressable>
         ) : profile.isPending ? (
@@ -940,38 +914,8 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
         ) : null}
 
-        {!needsPersonalProfile && !hasTrainerProfile ? <Pressable
-          testID="personal-goals"
-          accessibilityRole="button"
-          accessibilityLabel={goal.isError && !missingGoal ? 'Thử lại mục tiêu' : 'Mục tiêu thể chất. Chạm để quản lý mục tiêu và phiên bản.'}
-          onPress={() => goal.isError && !missingGoal ? void goal.refetch() : router.push('/goals' as never)}
-          style={({ pressed }) => [styles.goalCard, pressed && { borderColor: '#D6CBEF' }]}
-        >
-          <View style={styles.goalHeading}>
-            <View style={styles.goalSymbol} accessible={false} aria-hidden>
-              <Text style={styles.goalSymbolText}>◎</Text>
-            </View>
-            <Text style={styles.goalTitle}>Mục tiêu thể chất</Text>
-            <Text style={styles.goalChevron} accessible={false} aria-hidden>›</Text>
-          </View>
-          {goal.isPending ? (
-            <ActivityIndicator color={palette.primary} style={{ alignSelf: 'flex-start' }} />
-          ) : goal.isError && !missingGoal ? (
-            <View accessibilityRole="alert" style={styles.goalErrorRow}>
-              <Text style={styles.errorText}>Chưa tải được mục tiêu.</Text>
-              <Text style={styles.retryButtonText}>Thử lại mục tiêu</Text>
-            </View>
-          ) : (
-            <Text style={styles.goalBody}>
-              {goal.data?.title
-                ? `${goal.data.title}${goal.data.status === 'PAUSED' ? ' · Đang tạm dừng' : ''}`
-                : 'Chưa có mục tiêu. Chạm để thêm mục tiêu của bạn.'}
-            </Text>
-          )}
-        </Pressable> : null}
-
         {!needsPersonalProfile ? <BodyMap onGestureLockChange={setRulerScrollLocked} /> : null}
-        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={[styles.goalCard, {gap: 12}]}>
+        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={[styles.profileCard, {gap: 12}]}>
           <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>
           {[
             ['Chuyên môn', application.data?.specialties],
@@ -982,7 +926,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
             <Text style={styles.coachLabel}>{label}</Text>
             <Text style={styles.coachBody}>{value}</Text>
           </View> : null)}
-          <View style={styles.goalHeading}><Text style={[styles.coachLabel, { flex: 1 }]}>Nhận học viên mới</Text>
+          <View style={styles.profileHeading}><Text style={[styles.coachLabel, { flex: 1 }]}>Nhận học viên mới</Text>
             <Switch thumbColor={colors.neutral[0]} ios_backgroundColor={palette.border}
               {...(Platform.OS === 'web' ? { activeThumbColor: colors.neutral[0], activeTrackColor: palette.primary } : {})}
               style={{ opacity: switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible ? 0.45 : 1 }}
@@ -999,18 +943,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           </View>
           {switchError ? <Text accessibilityRole="alert" style={styles.errorText}>Chưa cập nhật được. Vui lòng thử lại.</Text> : null}
         </View> : null}
-        {(sessionCapability ?? activeCapability) === 'STUDENT' && user?.capabilities?.hasStudentProfile ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Huấn luyện viên của tôi" testID="personal-coaching"
-            onPress={() => router.push('/coaching' as never)}
-            style={({ pressed }) => [styles.coachEntryCard, pressed && { opacity: 0.9 }]}>
-            <View style={styles.coachEntryIconBox}><AppIcon name="coaching" color={palette.primary} /></View>
-            <View style={styles.coachEntryText}>
-              <Text style={styles.coachEntryTitle}>Huấn luyện viên của tôi</Text>
-              <Text style={styles.coachEntryCaption}>Lời mời, quan hệ hiện tại và lịch sử</Text>
-            </View>
-            <AppIcon name="chevron" color={palette.primary} />
-          </Pressable>
-        ) : null}
         {canCrossActivateTrainer || hasTrainerProfile ? (
           <Pressable
             testID={canCrossActivateTrainer ? 'personal-activate-trainer' : 'personal-trainer-application'}
@@ -1053,7 +985,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
 
       {editing && (needsPersonalProfile || profile.data) && user ? (
         <PersonalEditor
-          hideGoals={hasTrainerProfile}
           professional={canCoach ? trainerProfileQuery.data : undefined}
           name={name}
           profile={needsPersonalProfile ? undefined : profile.data}
@@ -1065,10 +996,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           onOpenDetails={() => {
             setEditing(false);
             router.push('/profile/details' as never);
-          }}
-          onOpenGoals={() => {
-            setEditing(false);
-            router.push('/goals' as never);
           }}
           onSaved={async () => {
             await Promise.all([
@@ -1279,7 +1206,7 @@ const styles = StyleSheet.create({
     color: palette.textPrimary,
     textAlign: 'center',
   },
-  goalCard: {
+  profileCard: {
     backgroundColor: colors.neutral[0],
     borderWidth: 1,
     borderColor: palette.border,
@@ -1287,44 +1214,11 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 13,
   },
-  goalHeading: {
+  profileHeading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
     marginBottom: 12,
-  },
-  goalSymbol: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: palette.brandSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  goalSymbolText: {
-    fontSize: 16,
-    color: palette.primary,
-  },
-  goalTitle: {
-    ...typography.h3,
-    fontSize: 17,
-    fontWeight: '700',
-    color: palette.textPrimary,
-    flex: 1,
-  },
-  goalChevron: {
-    fontSize: 22,
-    lineHeight: 24,
-    color: '#9785BC',
-  },
-  goalBody: {
-    ...typography.body,
-    fontSize: 15,
-    lineHeight: 27,
-    color: '#756C86',
-  },
-  goalErrorRow: {
-    gap: 8,
   },
   coachEntryCard: {
     flexDirection: 'row',
@@ -1537,7 +1431,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.textSecondary,
   },
-  goalInfoBox: {
+  detailsBox: {
     marginTop: 14,
     padding: 12,
     borderRadius: 12,
@@ -1545,13 +1439,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
     gap: 8,
-  },
-  goalInfoText: {
-    ...typography.caption,
-    fontSize: 12,
-    fontWeight: '400',
-    lineHeight: 18,
-    color: palette.textSecondary,
   },
   contextualLinks: {
     flexDirection: 'row',

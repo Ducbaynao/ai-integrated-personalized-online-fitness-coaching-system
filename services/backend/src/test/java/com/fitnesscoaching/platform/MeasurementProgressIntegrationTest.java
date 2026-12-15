@@ -319,7 +319,7 @@ class MeasurementProgressIntegrationTest {
         // 3. Trainer without BODY_METRICS permission -> 403
         UUID trainer = createTrainer("trainer_no_permission");
         Outcome limited = accepted(student, trainer);
-        sharing.grantOrReplace(student, limited.relationship().id(), DataScope.FITNESS_GOAL,
+        sharing.grantOrReplace(student, limited.relationship().id(), DataScope.WORKOUT_HISTORY,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
         assertThatThrownBy(() -> query.query(trainer, student, fromDate, toDate, zoneVn, asOfFixed))
                 .isInstanceOf(MeasurementFailure.class)

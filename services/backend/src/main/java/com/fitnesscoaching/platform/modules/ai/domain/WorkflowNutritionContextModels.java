@@ -3,7 +3,6 @@ package com.fitnesscoaching.platform.modules.ai.domain;
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentResolvedPeriod;
 import com.fitnesscoaching.platform.modules.ai.application.service.AgentTimeContext;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.BodyMetricsSection;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.MissingDataItem;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.NutritionTargetSummary;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ReadinessStatus;
@@ -125,7 +124,6 @@ public final class WorkflowNutritionContextModels {
             NutritionTargetSection nutritionTarget,
             NutritionHistorySection nutritionHistory,
             DietaryProfileSection dietaryProfile,
-            GoalSection fitnessGoal,
             BodyMetricsSection bodyMetrics,
             TrainingContinuitySection trainingContinuity,
             List<MissingDataItem> missingData,
@@ -139,7 +137,6 @@ public final class WorkflowNutritionContextModels {
         /**
          * Sanitized projection for future WF-26 prompt/rule engine:
          * excludes internal UUIDs (actorId, studentId, nutritionGoalId, activeTargetVersionId, goalId, inbodyReportId)
-         * and omits unnecessary free-text such as fitnessGoal.title.
          *
          * <p>Limitation: user-provided free-text arrays ({@code allergies}, {@code dietaryPreferences},
          * {@code foodRestrictions}) still pass through for nutrition reasoning and are NOT automatically
@@ -208,13 +205,6 @@ public final class WorkflowNutritionContextModels {
                         "foodRestrictions", dietaryProfile.foodRestrictions(),
                         "preferenceSource", dietaryProfile.preferenceSource().name()
                 ));
-            }
-            if (fitnessGoal != null) {
-                Map<String, Object> fg = new LinkedHashMap<>();
-                fg.put("availability", fitnessGoal.availability().name());
-                fg.put("status", fitnessGoal.status());
-                fg.put("versionNumber", fitnessGoal.versionNumber());
-                out.put("fitnessGoal", fg);
             }
             if (bodyMetrics != null) {
                 Map<String, Object> bm = new LinkedHashMap<>();

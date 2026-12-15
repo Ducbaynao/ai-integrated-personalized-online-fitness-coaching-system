@@ -15,9 +15,6 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.in.Current
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityRequest;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
 import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
 import com.fitnesscoaching.platform.modules.student.domain.TrainingExperienceLevel;
@@ -48,7 +45,6 @@ public class F02ContextBuilder {
 
     private final CurrentCoachingContextQuery coachingContextQuery;
     private final ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
-    private final ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
     private final ObjectProvider<WorkoutCompletionEvidenceQuery> completionQueryProvider;
     private final ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
     private final ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
@@ -57,7 +53,6 @@ public class F02ContextBuilder {
     public F02ContextBuilder(
             CurrentCoachingContextQuery coachingContextQuery,
             ObjectProvider<GetStudentProfileUseCase> studentProfileProvider,
-            ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider,
             ObjectProvider<WorkoutCompletionEvidenceQuery> completionQueryProvider,
             ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
             ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
@@ -65,7 +60,6 @@ public class F02ContextBuilder {
     ) {
         this.coachingContextQuery = coachingContextQuery;
         this.studentProfileProvider = studentProfileProvider;
-        this.goalProvider = goalProvider;
         this.completionQueryProvider = completionQueryProvider;
         this.workoutPlanQueryProvider = workoutPlanQueryProvider;
         this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
@@ -130,36 +124,6 @@ public class F02ContextBuilder {
                     "Student training experience level is required before generating a workout plan proposal."));
         }
         String fitnessLevel = profile.trainingExperienceLevel() != null ? profile.trainingExperienceLevel().name() : null;
-
-        // 2. Mandatory Active Fitness Goal Check
-        GetCurrentFitnessGoalUseCase goalService = goalProvider.getIfAvailable();
-        if (goalService == null) {
-            throw new AiProviderException("Fitness goal service is unavailable.");
-        }
-        Optional<FitnessGoal> activeGoalOpt;
-        try {
-            activeGoalOpt = goalService.getCurrentFitnessGoal(studentId, false);
-        } catch (Exception e) {
-            throw new AiProviderException("Failed to retrieve fitness goal for student: " + studentId, e);
-        }
-        FitnessGoal activeGoal = null;
-        if (activeGoalOpt.isEmpty()) {
-            fieldErrors.add(new FieldErrorDto("fitnessGoal", "REQUIRED",
-                    "Active fitness goal is required before generating a workout plan proposal."));
-        } else {
-            activeGoal = activeGoalOpt.get();
-            if (activeGoal.status() != GoalStatus.ACTIVE) {
-                fieldErrors.add(new FieldErrorDto("fitnessGoal.status", "INVALID_STATUS",
-                        "Active fitness goal is required before generating a workout plan proposal (current status: " + activeGoal.status() + ")."));
-            }
-            if (activeGoal.currentVersion() == null) {
-                fieldErrors.add(new FieldErrorDto("fitnessGoal.currentVersion", "REQUIRED",
-                        "Active fitness goal must have a current version."));
-            }
-        }
-        String goalType = (activeGoal != null && activeGoal.title() != null && !activeGoal.title().isBlank())
-                ? activeGoal.title()
-                : "GENERAL_FITNESS";
 
         // 3. Preferences and Input Readiness Checks
         Map<String, Object> preferences = inputPreferences != null ? new HashMap<>(inputPreferences) : new HashMap<>();
@@ -315,8 +279,6 @@ public class F02ContextBuilder {
 
         // 7. Source Snapshot
         F02SourceSnapshot sourceSnapshot = new F02SourceSnapshot(
-                activeGoal.id(),
-                activeGoal.currentVersion().versionNumber(),
                 activePlanId,
                 activePlanAggVer,
                 coaching.periodId(),
@@ -332,14 +294,11 @@ public class F02ContextBuilder {
                 coaching.periodId(),
                 coaching.mode(),
                 fitnessLevel,
-                goalType,
                 equipment,
                 preferences,
                 candidateVariationIds != null ? candidateVariationIds : List.of(),
                 continuityState.name(),
                 daysSinceLastWorkout,
-                activeGoal.id(),
-                activeGoal.currentVersion().versionNumber(),
                 hasActivePlan
         );
 

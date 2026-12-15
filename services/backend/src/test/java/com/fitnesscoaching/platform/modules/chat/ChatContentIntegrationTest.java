@@ -87,7 +87,6 @@ class ChatContentIntegrationTest {
 
     @Test void syntheticMetricsFreezeOnlySelectedRowsForFriendAndEligibleCoach() {
         UUID owner=user(), friend=user(), coach=user();
-        qualifyCoach(coach);
         List<UUID> readings=new ArrayList<>();
         for(int i=0;i<17;i++) {
             UUID id=UUID.randomUUID();
@@ -102,6 +101,7 @@ class ChatContentIntegrationTest {
         }
         for(UUID peer:List.of(friend,coach)) {
             connect(owner,peer);
+            if (peer.equals(coach)) qualifyCoach(coach);
             UUID thread=social.open(owner,new SocialChatService.Open(peer,key())).id();
             var tooMany=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings);
             assertThatThrownBy(()->content.preview(owner,channel,thread,tooMany)).isInstanceOf(ChatFailure.class);
@@ -121,7 +121,7 @@ class ChatContentIntegrationTest {
     }
 
     @Test void datedSnapshotKeepsExclusiveYearBoundaryTimezoneAndFrozenContent() {
-        UUID a=user(),b=user();qualifyCoach(b);connect(a,b);UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
+        UUID a=user(),b=user();connect(a,b);qualifyCoach(b);UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
         UUID template=UUID.randomUUID();
         var day=new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Day(
             "Ngày cuối", "", List.of(), List.of(new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.Meal("Bữa tối","Cá và rau","19:00","600")));

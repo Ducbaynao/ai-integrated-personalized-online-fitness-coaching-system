@@ -1,16 +1,16 @@
 # GymStar v5.17 · PR #230
 
-## Từ bạn bè đến huấn luyện · 15/12/2026
+## Kết nối trong Tin nhắn · bản chốt 15/12/2026
 
-- Học viên vào Cá nhân → Huấn luyện viên của tôi. HLV vào Trang chủ → Học viên của tôi → Lời mời. Vai trò đang dùng quyết định chiều thao tác, kể cả khi tài khoản có hai vai trò.
-- Tin nhắn → Bạn bè và lời mời → chọn tên bạn đã kết nối. Với chat SOCIAL trực tiếp, mở Chi tiết cuộc trò chuyện → Thông tin bạn bè. Xem hồ sơ không tạo hội thoại. Nhóm và chat huấn luyện không có lối vào này.
-- GET /api/v1/coaching/friends/{peerId}?role=STUDENT hoặc TRAINER chỉ đọc một cặp bạn hợp lệ, trả vai trò, trạng thái và ID quan hệ của cặp nếu có. READY cho phép xác nhận gửi. UNAVAILABLE và ASSIGNED không cho gửi. PENDING mở yêu cầu, ACTIVE và PAUSED mở chi tiết. Không trả thông tin HLV khác hoặc số đo.
-- Client dùng ID tài khoản, commandKey và fromFriend=true với hai lệnh B03 hiện có. Backend kiểm tra lại kết bạn và trạng thái trước khi ghi. Khi kết quả chưa rõ, nút thử lại dùng cùng lệnh. Quyết định chấp nhận, từ chối, hủy và cấp quyền vẫn theo B03. QR F12/D08 giữ hợp đồng cũ. Bộ đếm trong Tin nhắn chỉ tính lời mời kết bạn đến.
-- Nghiệm thu hai chiều cần tài khoản thử độc lập và hai phiên đăng nhập. Không thay HLV hiện có để thử. Chạy chiều HLV mời và từ chối hoặc hủy trước khi chấp nhận chiều học viên gửi nếu dùng chung một cặp.
+- Hàng tiêu đề có lời mời kết bạn, QR và tạo nhóm. Bộ lọc Bạn bè giữ bạn chưa nhắn tin. Quản lý huấn luyện mở /coaching cho cả hai vai trò, kể cả chưa có chat. HLV xem thêm bộ lọc Học viên.
+- Khi chủ động quét hoặc chọn ảnh, người tập gửi yêu cầu tới HLV, HLV mời người tập, hai người tập xem trước rồi xác nhận kết bạn. Hai HLV không tạo quan hệ mới. Liên kết ngoài chỉ xem trước. Người nhận quyết định trước khi quan hệ có hiệu lực.
+- Backend xác định vai trò. Tình bạn có từ trước khi một người trở thành HLV vẫn giữ lịch sử SOCIAL. Lời mời kết bạn sai vai trò không được nhận. Không gộp lịch sử, unread hoặc quyền giữa hai kênh. Hủy kết bạn, chặn và bỏ chặn không thay đổi coaching.
+- Chi tiết chat riêng chỉ hiển thị hồ sơ giới hạn của bạn đã đồng ý. Ảnh dùng quyền truy cập chat và chỉ tải khi hiển thị. Ghi âm và nghe tin thoại vẫn ở hội thoại.
+- Đã ngừng mục tiêu thể chất. Tiến độ dùng scope=LIFETIME trong phạm vi lịch sử được chia sẻ. Không gửi scope hoặc dùng scope đã ngừng sẽ bị từ chối. Giữ chiến lược dinh dưỡng, yêu cầu tạm thời khi tạo giáo án và AI độc lập.
 
 ## Bỏ ảnh tiến độ theo quyết định ngày 15/12/2026
 
-Cá nhân bỏ thẻ ảnh sau BMI. Học viên và HLV dùng bảng tiến độ chung cho mục tiêu, số đo, biểu đồ và lịch sử. Liên kết cũ /progress?section=photos mở bảng chung sau đăng nhập. Không còn thao tác ảnh hay mục chia sẻ ảnh.
+Cá nhân bỏ thẻ ảnh sau BMI. Học viên và HLV dùng bảng tiến độ chung cho số đo, biểu đồ và lịch sử. Liên kết cũ /progress?section=photos mở bảng chung sau đăng nhập. Không còn thao tác ảnh hay mục chia sẻ ảnh.
 
 Đã gỡ GET danh sách, POST tải lên, DELETE theo ID và GET tệp dưới /api/v1/measurements/progress-photos khỏi Spring và OpenAPI. GET và DELETE số đo theo ID chỉ nhận đường dẫn UUID. JDBC loại quyền ảnh cũ trước khi phân trang, tổng hợp hoặc tra theo ID. Lịch sử đã cấu hình vẫn ngăn cấp quyền xem mặc định, kể cả khi chỉ có quyền ảnh. BODY_METRICS giữ kiểm tra riêng và thời hạn.
 

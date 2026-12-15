@@ -7,7 +7,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.CurrentPlanSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.EquipmentStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.FutureScheduleSection;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.LimitationsStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.MetricEvidence;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.MissingDataItem;
@@ -26,9 +25,6 @@ import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.Auth
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityRequest;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.InbodyReportContextQuery.InbodyContextSnapshot;
 import com.fitnesscoaching.platform.modules.measurement.application.port.in.MeasurementProgressQuery;
@@ -103,7 +99,6 @@ public class WorkflowRangeContextBuilder {
     private final ObjectProvider<UserRoleQuery> userRoleQueryProvider;
     private final ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
     private final ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
-    private final ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
     private final ObjectProvider<InbodyReportContextQuery> inbodyContextQueryProvider;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ObjectProvider<MeasurementProgressQuery> measurementProgressQueryProvider;
@@ -119,7 +114,6 @@ public class WorkflowRangeContextBuilder {
             ObjectProvider<UserRoleQuery> userRoleQueryProvider,
             ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
             ObjectProvider<GetStudentProfileUseCase> studentProfileProvider,
-            ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider,
             ObjectProvider<InbodyReportContextQuery> inbodyContextQueryProvider,
             ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider,
             ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
@@ -132,7 +126,6 @@ public class WorkflowRangeContextBuilder {
         this.userRoleQueryProvider = userRoleQueryProvider;
         this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
         this.studentProfileProvider = studentProfileProvider;
-        this.goalProvider = goalProvider;
         this.inbodyContextQueryProvider = inbodyContextQueryProvider;
         this.progressEngineQueryProvider = progressEngineQueryProvider;
         this.workoutPlanQueryProvider = workoutPlanQueryProvider;
@@ -213,8 +206,6 @@ public class WorkflowRangeContextBuilder {
         PreferencesSection preferences = resolvePreferences(
                 profile, request.inputPreferences(), missingData, clarifications, warnings);
 
-        // 4. Fitness Goal (never inferred from body metrics)
-        GoalSection goal = loadGoalSection(actorId, studentId, isSelf, missingData, clarifications, errors, sourceVersions);
 
         // 5. Body Metrics & InBody (WF-19 read-only, never reads unconfirmed drafts)
         BodyMetricsSection bodyMetrics = loadBodyMetricsSection(
@@ -263,7 +254,6 @@ public class WorkflowRangeContextBuilder {
                 request.timeContext(),
                 period,
                 readiness,
-                goal,
                 bodyMetrics,
                 continuity,
                 currentPlan,
@@ -495,70 +485,6 @@ public class WorkflowRangeContextBuilder {
         );
     }
 
-    GoalSection loadGoalSection(
-            UUID actorId,
-            UUID studentId,
-            boolean isSelf,
-            List<MissingDataItem> missingData,
-            List<ClarificationPrompt> clarifications,
-            List<SectionError> errors,
-            Map<String, Object> sourceVersions
-    ) {
-        if (!isSelf) {
-            CoachingAuthorityQuery authorityQuery = coachingAuthorityQueryProvider != null
-                    ? coachingAuthorityQueryProvider.getIfAvailable()
-                    : null;
-            AuthorityDecision decision = authorityQuery != null
-                    ? authorityQuery.evaluateCurrent(new AuthorityRequest(
-                            actorId, studentId, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW))
-                    : null;
-            if (decision == null || !decision.allowed()) {
-                return new GoalSection(SectionAvailability.RESTRICTED, null, null, null, null, "FITNESS_GOAL_SCOPE_DENIED");
-            }
-        }
-
-        GetCurrentFitnessGoalUseCase goalUseCase = goalProvider != null ? goalProvider.getIfAvailable() : null;
-        if (goalUseCase == null) {
-            errors.add(new SectionError("fitnessGoal", "SERVICE_UNAVAILABLE", "FitnessGoal service unavailable"));
-            return new GoalSection(SectionAvailability.ERROR, null, null, null, null, "SERVICE_UNAVAILABLE");
-        }
-        try {
-            Optional<FitnessGoal> goalOpt = goalUseCase.getCurrentFitnessGoal(studentId, false);
-            if (goalOpt.isEmpty()) {
-                missingData.add(new MissingDataItem("fitnessGoal", "REQUIRED", "NO_ACTIVE_GOAL"));
-                clarifications.add(new ClarificationPrompt(
-                        "fitnessGoal",
-                        "NO_ACTIVE_GOAL",
-                        "Bạn chưa có mục tiêu tập luyện đang hoạt động. Vui lòng thiết lập hoặc xác nhận mục tiêu trước khi lập giáo án."));
-                return new GoalSection(SectionAvailability.UNAVAILABLE, null, null, null, null, "NO_ACTIVE_GOAL");
-            }
-            FitnessGoal goal = goalOpt.get();
-            Integer versionNumber = goal.currentVersion() != null ? goal.currentVersion().versionNumber() : null;
-            if (goal.status() != GoalStatus.ACTIVE || versionNumber == null) {
-                missingData.add(new MissingDataItem("fitnessGoal", "REQUIRED", "GOAL_NOT_ACTIVE"));
-                clarifications.add(new ClarificationPrompt(
-                        "fitnessGoal",
-                        "GOAL_NOT_ACTIVE",
-                        "Mục tiêu tập luyện hiện tại chưa ở trạng thái ACTIVE. Vui lòng kích hoạt mục tiêu trước."));
-                return new GoalSection(
-                        SectionAvailability.UNAVAILABLE, goal.id(), versionNumber,
-                        goal.status() != null ? goal.status().name() : null, goal.title(), "GOAL_NOT_ACTIVE");
-            }
-            sourceVersions.put("goalId", goal.id().toString());
-            sourceVersions.put("goalVersion", versionNumber);
-            return new GoalSection(
-                    SectionAvailability.AVAILABLE,
-                    goal.id(),
-                    versionNumber,
-                    goal.status().name(),
-                    goal.title(),
-                    "OK"
-            );
-        } catch (Exception ex) {
-            errors.add(new SectionError("fitnessGoal", "QUERY_FAILED", ex.getMessage()));
-            return new GoalSection(SectionAvailability.ERROR, null, null, null, null, "QUERY_FAILED");
-        }
-    }
 
     BodyMetricsSection loadBodyMetricsSection(
             UUID actorId,
@@ -1155,7 +1081,6 @@ public class WorkflowRangeContextBuilder {
                 actorId, actorRole, studentId, null, "SELF_DIRECTED", null, false,
                 purpose, request.timeContext(), request.resolvedPeriod(),
                 ReadinessStatus.RESTRICTED,
-                new GoalSection(SectionAvailability.RESTRICTED, null, null, null, null, reasonCode),
                 new BodyMetricsSection(SectionAvailability.RESTRICTED, null, null, List.of(), null, "UNCLASSIFIED", null,
                         List.of(), List.of(), List.of(), List.of(), null, reasonCode),
                 new TrainingContinuitySection(SectionAvailability.RESTRICTED, null, null, null, null,

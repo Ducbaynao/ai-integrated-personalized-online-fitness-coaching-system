@@ -160,18 +160,6 @@ class AiPlanRangeGenerateIntegrationTest {
                 INSERT INTO fitness.user_roles (user_id, role_id, assigned_by, assigned_at)
                 SELECT ?, id, ?, clock_timestamp() FROM fitness.roles WHERE code = 'STUDENT'
                 """, id, id);
-        UUID goalId = UUID.randomUUID();
-        UUID verId = UUID.randomUUID();
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goals (id, student_id, title, status, created_by, created_at, updated_at)
-                VALUES (?, ?, 'Tăng cơ', 'DRAFT'::fitness.lifecycle_status, ?, clock_timestamp(), clock_timestamp())
-                """, goalId, id, id);
-        jdbcTemplate.update("""
-                INSERT INTO fitness.fitness_goal_versions
-                  (id, fitness_goal_id, version_number, title, start_date, effective_from, created_by, created_at, locked_at, locked_by, lock_reason)
-                VALUES (?, ?, 1, 'Tăng cơ', CURRENT_DATE - 5, CURRENT_DATE - 5, ?, clock_timestamp(), clock_timestamp(), ?, 'APPROVED')
-                """, verId, goalId, id, id);
-        jdbcTemplate.update("UPDATE fitness.fitness_goals SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = clock_timestamp() WHERE id = ?", goalId);
         return id;
     }
 

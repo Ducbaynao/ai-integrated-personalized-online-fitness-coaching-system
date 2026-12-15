@@ -31,11 +31,11 @@ const actionIcons: Record<RelationshipAction | ResumeAction | 'request-resume', 
   accept: 'check', reject: 'back', cancel: 'back', pause: 'pause', end: 'logout', 'request-resume': 'play',
 };
 const actionImpacts: Record<RelationshipAction | 'request-resume', string> = {
-  accept: 'Trong kỳ huấn luyện, HLV có thể xem mục tiêu, kế hoạch, lịch sử tập, chỉ số và dinh dưỡng của học viên.',
+  accept: 'Trong thời gian huấn luyện, HLV có thể xem kế hoạch, lịch sử tập, chỉ số và dinh dưỡng theo quyền học viên chia sẻ.',
   reject: 'Từ chối sẽ đóng lời mời đang chờ. Lời mời này sẽ không bắt đầu huấn luyện hoặc cấp quyền dữ liệu.',
   cancel: 'Hủy sẽ đóng yêu cầu bạn đã gửi. Đối phương sẽ không thể chấp nhận yêu cầu này.',
   pause: 'Tạm dừng sẽ ngừng quyền huấn luyện của PT và chuyển học viên sang tự tập. Tiếp tục cần sự đồng ý của cả hai bên; lịch sử được giữ nguyên.',
-  end: 'Kết thúc sẽ ngừng quyền huấn luyện và quyền truy cập dữ liệu của PT trong quan hệ này. Học viên tiếp tục tự tập; mục tiêu, kế hoạch và lịch sử được giữ nguyên.',
+  end: 'Khi kết thúc huấn luyện, HLV sẽ mất quyền truy cập dữ liệu trong quan hệ này. Học viên có thể tiếp tục tự tập với kế hoạch và lịch sử đã lưu.',
   'request-resume': 'Quan hệ vẫn tạm dừng cho đến khi đối phương chấp nhận.',
 };
 

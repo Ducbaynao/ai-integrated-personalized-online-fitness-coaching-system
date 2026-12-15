@@ -373,7 +373,7 @@ class AiP2M2ImportantFlowsUnitTest {
                     "vi",
                     null,
                     new F01InternalContextEnvelope.KnowledgeScopeContext("ACTIVE", List.of("ISSN-PROTEIN-EXERCISE-2017")),
-                    new F01InternalContextEnvelope.PersonalContext(studentId, "HUMAN_COACH", "INTERMEDIATE", null, null, null, null)
+                    new F01InternalContextEnvelope.PersonalContext(studentId, "HUMAN_COACH", "INTERMEDIATE", null, null, null)
             );
 
             when(aiRunUseCase.createF01RunContext(eq(actorId), any()))
@@ -425,7 +425,7 @@ class AiP2M2ImportantFlowsUnitTest {
         }
 
         @Test
-        @DisplayName("Thu hồi quyền FITNESS_GOAL/VIEW khi provider đang chạy: chặn trả output (T04 pre-delivery)")
+        @DisplayName("Thu hồi quyền WORKOUT_PLAN/VIEW khi provider đang chạy: chặn trả output (T04 pre-delivery)")
         void inFlightGranularSharingRevocation_blocksDelivery() {
             when(featureControlUseCase.isF01Enabled()).thenReturn(true);
             UUID actorId = UUID.randomUUID();
@@ -459,8 +459,7 @@ class AiP2M2ImportantFlowsUnitTest {
                     new F01InternalContextEnvelope.KnowledgeScopeContext("ACTIVE", List.of("ISSN-PROTEIN-EXERCISE-2017")),
                     new F01InternalContextEnvelope.PersonalContext(
                             studentId, "HUMAN_COACH", "INTERMEDIATE",
-                            new F01InternalContextEnvelope.ActiveGoalContext("Giảm mỡ", null, 1),
-                            null, null, null
+                            null, null, "Plan"
                     )
             );
 
@@ -487,9 +486,9 @@ class AiP2M2ImportantFlowsUnitTest {
             when(runtimeValidator.validate(fakeAiResponse, envelope))
                     .thenReturn(new F01RuntimeOutputValidator.ValidationResult(true, null));
 
-            // FITNESS_GOAL sharing revoked while provider was running
-            doThrow(new AiRunAccessDeniedException("Access denied: FITNESS_GOAL sharing permission has been revoked or is inactive"))
-                    .when(personalContextBuilder).validateGranularSharingAuthority(actorId, studentId, true, false);
+            // WORKOUT_PLAN sharing revoked while provider was running
+            doThrow(new AiRunAccessDeniedException("Access denied: WORKOUT_PLAN sharing permission has been revoked or is inactive"))
+                    .when(personalContextBuilder).validateGranularSharingAuthority(actorId, studentId, false, true);
 
             F01KnowledgeQueryApiRequest request = new F01KnowledgeQueryApiRequest(
                     "Tư vấn kỹ thuật bài tập cho học viên",
@@ -502,7 +501,7 @@ class AiP2M2ImportantFlowsUnitTest {
 
             assertThatThrownBy(() -> orchestrationService.queryKnowledge(actorId, request))
                     .isInstanceOf(AiRunAccessDeniedException.class)
-                    .hasMessageContaining("FITNESS_GOAL sharing permission has been revoked");
+                    .hasMessageContaining("WORKOUT_PLAN sharing permission has been revoked");
 
             // Verify run was completed with usage tokens to prevent orphan run
             verify(aiRunUseCase).completeF01Run(argThat(cmd ->
@@ -547,7 +546,7 @@ class AiP2M2ImportantFlowsUnitTest {
                     new F01InternalContextEnvelope.KnowledgeScopeContext("ACTIVE", List.of("ISSN-PROTEIN-EXERCISE-2017")),
                     new F01InternalContextEnvelope.PersonalContext(
                             studentId, "HUMAN_COACH", "INTERMEDIATE",
-                            null, null, null, "Giáo án tăng cơ"
+                            null, null, "Giáo án tăng cơ"
                     )
             );
 

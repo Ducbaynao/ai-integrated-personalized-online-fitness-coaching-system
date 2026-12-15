@@ -124,14 +124,14 @@ describe('measurementApi and progressDashboardApi', () => {
 
   describe('progressDashboardApi.getSummary', () => {
     it('sends GET request to /progress/summary without query when none passed', async () => {
-      (request as jest.Mock).mockResolvedValueOnce({ scope: 'CURRENT_GOAL' });
+      (request as jest.Mock).mockResolvedValueOnce({ scope: 'LIFETIME' });
 
       const res = await progressDashboardApi.getSummary();
-      expect(request).toHaveBeenCalledWith('/progress/summary', {
+      expect(request).toHaveBeenCalledWith('/progress/summary?scope=LIFETIME', {
         method: 'GET',
         requiresAuth: true,
       });
-      expect(res.scope).toBe('CURRENT_GOAL');
+      expect(res.scope).toBe('LIFETIME');
     });
 
     it('serializes studentId, scope, and date range', async () => {

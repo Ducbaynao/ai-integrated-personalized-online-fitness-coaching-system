@@ -43,7 +43,7 @@
     "includePersonalContext": {
       "type": "boolean",
       "default": false,
-      "description": "Whether to incorporate authorized personal fitness context (goal, experience, limitations) into the explanation."
+      "description": "Whether to incorporate authorized personal fitness context (experience, limitations) into the explanation."
     }
   }
 }

@@ -92,8 +92,6 @@ export function HomeScreen() {
                 <AppButton testID="view-workout-plans-button" label="Mở kế hoạch tập luyện" icon="arrow"
                   onPress={() => router.push('/workout-plans' as any)} />
                 <View style={styles.tileGrid}>
-                  <NavigationAction testID="view-fitness-goals-button" title="Mục tiêu thể chất" icon="goal" tile
-                    accessibilityLabel="Quản lý mục tiêu thể chất" onPress={() => router.push('/goals' as any)} />
                   <NavigationAction testID="view-exercise-library-button" title="Thư viện bài tập" icon="exercise" tile
                     accessibilityLabel="Mở thư viện bài tập" onPress={() => router.push('/exercises' as any)} />
                 </View>

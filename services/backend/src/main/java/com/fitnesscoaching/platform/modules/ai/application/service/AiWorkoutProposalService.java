@@ -24,9 +24,6 @@ import com.fitnesscoaching.platform.modules.audit.AuditRecord;
 import com.fitnesscoaching.platform.modules.audit.AuditService;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalStatus;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PlanDetail;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PlanSummary;
@@ -69,7 +66,6 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
     private final ObjectMapper objectMapper;
     private final CurrentCoachingContextQuery coachingContextQuery;
     private final UserAccountStatusQuery accountStatusQuery;
-    private final ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
 
     public AiWorkoutProposalService(
             AiRunRepository aiRunRepository,
@@ -82,8 +78,7 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
             AuditService auditService,
             ObjectMapper objectMapper,
             CurrentCoachingContextQuery coachingContextQuery,
-            UserAccountStatusQuery accountStatusQuery,
-            ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider
+            UserAccountStatusQuery accountStatusQuery
     ) {
         this.aiRunRepository = aiRunRepository;
         this.recommendationRepository = recommendationRepository;
@@ -96,7 +91,6 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
         this.objectMapper = objectMapper;
         this.coachingContextQuery = coachingContextQuery;
         this.accountStatusQuery = accountStatusQuery;
-        this.goalProvider = goalProvider;
     }
 
     @Override
@@ -231,7 +225,7 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
 
         // 5. Create and Persist Recommendation in PENDING state
         String title = "1-Week Workout Plan Proposal";
-        String explanation = "Personalized resistance training plan tailored to current goals and training schedule.";
+        String explanation = "Personalized resistance training plan tailored to training schedule.";
         try {
             JsonNode root = objectMapper.readTree(rawJson);
             if (root.has("plan") && root.get("plan").has("name")) {
@@ -576,7 +570,7 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
 
         TrainingContinuityState snapshotContinuity = null;
 
-        // Source Snapshot Guards (T05: Goal and active plan state verification with fail-closed semantics)
+        // Source Snapshot Guards (T05: Active plan state verification with fail-closed semantics)
         if (rec.sourceSnapshot() != null && !rec.sourceSnapshot().isBlank()) {
             JsonNode snapshotNode;
             try {
@@ -592,28 +586,6 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
                 } catch (Exception ignored) {}
             }
 
-            if (snapshotNode.hasNonNull("goalId")) {
-                UUID snapshotGoalId = UUID.fromString(snapshotNode.get("goalId").asText());
-                int snapshotGoalVer = snapshotNode.has("goalVersionNumber") ? snapshotNode.get("goalVersionNumber").asInt() : -1;
-
-                GetCurrentFitnessGoalUseCase goalService = goalProvider.getIfAvailable();
-                if (goalService == null) {
-                    throw new AiProviderException("Fitness goal service is unavailable for source revalidation");
-                }
-                Optional<FitnessGoal> currentGoalOpt = goalService.lockAndVerifyActiveGoal(rec.studentId(), snapshotGoalId, snapshotGoalVer);
-                if (currentGoalOpt.isEmpty() || currentGoalOpt.get().status() != GoalStatus.ACTIVE) {
-                    throw new AiRunLifecycleConflictException("Active fitness goal is no longer active; cannot accept recommendation.");
-                }
-                FitnessGoal currentGoal = currentGoalOpt.get();
-                if (!snapshotGoalId.equals(currentGoal.id())) {
-                    throw new AiRunLifecycleConflictException("Fitness goal has changed since proposal was generated; cannot accept recommendation.");
-                }
-                if (currentGoal.currentVersion() == null || currentGoal.currentVersion().versionNumber() != snapshotGoalVer) {
-                    throw new AiRunLifecycleConflictException("Fitness goal version has changed since proposal was generated (was v"
-                            + snapshotGoalVer + ", now v" + (currentGoal.currentVersion() != null ? currentGoal.currentVersion().versionNumber() : "null")
-                            + "); please reload proposal.");
-                }
-            }
 
             // Plan guards from snapshot
             if (snapshotNode.has("activePlanId")) {
@@ -645,16 +617,6 @@ public class AiWorkoutProposalService implements AiWorkoutProposalUseCase {
                         log.info("Accepting proposal {} after client reloaded preview: original snapshot aggregate version {}, current aggregate version {}",
                                 command.recommendationId(), snapshotPlanAggVer, currentAggVer);
                     }
-                }
-            }
-        } else {
-            // Legacy proposal without snapshot: verify live active goal
-            log.info("Proposal {} has no source snapshot (legacy record). Performing basic live goal verification.", command.recommendationId());
-            GetCurrentFitnessGoalUseCase goalService = goalProvider.getIfAvailable();
-            if (goalService != null) {
-                Optional<FitnessGoal> currentGoalOpt = goalService.getCurrentFitnessGoal(rec.studentId(), false);
-                if (currentGoalOpt.isEmpty() || currentGoalOpt.get().status() != GoalStatus.ACTIVE) {
-                    throw new AiRunLifecycleConflictException("Active fitness goal is no longer active; cannot accept recommendation.");
                 }
             }
         }

@@ -510,7 +510,7 @@ class AiWorkoutAdjustmentServiceUnitTest {
         when(outputValidator.validate(eq(payloadJson), any())).thenReturn(F03RuntimeOutputValidator.ValidationResult.valid());
 
         PlanSummary planSummary = new PlanSummary(
-                PLAN_ID, STUDENT_ID, UUID.randomUUID(), PERIOD_ID, "Plan", "Desc", "AI",
+                PLAN_ID, STUDENT_ID, PERIOD_ID, "Plan", "Desc", "AI",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, STUDENT_ID,
                 null, null, Instant.now(), Instant.now(), null,
                 VERSION_ID, 1, Instant.now(), null, WorkoutPlanViews.ReadContext.CURRENT
@@ -1711,7 +1711,7 @@ class AiWorkoutAdjustmentServiceUnitTest {
 
         when(recommendationRepository.findByIdForUpdate(recId)).thenReturn(Optional.of(rec));
         PlanSummary planSummary = new PlanSummary(
-                otherPlanId, STUDENT_ID, UUID.randomUUID(), PERIOD_ID, "Plan", "Desc", "AI",
+                otherPlanId, STUDENT_ID, PERIOD_ID, "Plan", "Desc", "AI",
                 WorkoutPlanStatus.ACTIVE, 1L, DecisionOwnerType.STUDENT, STUDENT_ID,
                 null, null, Instant.now(), Instant.now(), null,
                 VERSION_ID, 1, Instant.now(), null, WorkoutPlanViews.ReadContext.CURRENT
@@ -1763,7 +1763,7 @@ class AiWorkoutAdjustmentServiceUnitTest {
 
         when(recommendationRepository.findByIdForUpdate(recId)).thenReturn(Optional.of(rec));
         PlanSummary planSummary = new PlanSummary(
-                planId, STUDENT_ID, UUID.randomUUID(), PERIOD_ID, "Plan", "Desc", "AI",
+                planId, STUDENT_ID, PERIOD_ID, "Plan", "Desc", "AI",
                 WorkoutPlanStatus.ACTIVE, 2L, DecisionOwnerType.STUDENT, STUDENT_ID, // aggregateVersion is 2
                 null, null, Instant.now(), Instant.now(), null,
                 VERSION_ID, 1, Instant.now(), null, WorkoutPlanViews.ReadContext.CURRENT

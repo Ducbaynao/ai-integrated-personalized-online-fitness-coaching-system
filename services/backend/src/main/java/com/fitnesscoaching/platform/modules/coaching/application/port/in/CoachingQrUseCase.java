@@ -5,6 +5,7 @@ import com.fitnesscoaching.platform.modules.coaching.domain.CoachingQrState.*;
 import java.util.UUID;
 
 public interface CoachingQrUseCase {
+    UUID identify(UUID actor, String code);
     QrIdentity getMyQr(UUID actorId, QrRole role);
 
     IssueResult issueMyQr(UUID actorId, QrRole role);

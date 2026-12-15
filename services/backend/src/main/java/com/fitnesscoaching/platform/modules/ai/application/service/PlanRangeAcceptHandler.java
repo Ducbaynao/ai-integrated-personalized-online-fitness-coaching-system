@@ -187,12 +187,6 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
         sourceMetadata.put("sourceDraftId", ctx.draftId().toString());
         sourceMetadata.put("sourceDraftRevision", ctx.revision());
         sourceMetadata.put("saveMode", saveMode);
-        if (sourceVersions.get("goalId") != null) {
-            sourceMetadata.put("goalId", String.valueOf(sourceVersions.get("goalId")));
-        }
-        if (sourceVersions.get("goalVersion") != null) {
-            sourceMetadata.put("goalVersion", sourceVersions.get("goalVersion"));
-        }
 
         MonthlyPlannerTemplateCommandPort commandPort = plannerCommandProvider != null
                 ? plannerCommandProvider.getIfAvailable()

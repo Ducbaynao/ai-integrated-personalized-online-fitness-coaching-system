@@ -85,14 +85,7 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
         />
       </AppCard>
 
-      <AppCard isDark={isDark} title="Mục tiêu, số đo và dinh dưỡng" icon="goal">
-        <NavigationAction isDark={isDark}
-          testID="profile-nav-goals"
-          title="Mục tiêu thể chất"
-          accessibilityLabel="Quản lý mục tiêu thể chất"
-          icon="goal"
-          onPress={() => router.push('/goals' as never)}
-        />
+      <AppCard isDark={isDark} title="Số đo và dinh dưỡng" icon="goal">
         <NavigationAction isDark={isDark}
           testID="profile-nav-nutrition"
           title="Nhật ký dinh dưỡng"

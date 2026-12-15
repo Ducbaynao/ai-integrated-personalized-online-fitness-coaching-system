@@ -309,7 +309,7 @@ class AiRunF01ServiceUnitTest {
 
         when(personalContextBuilder.buildPersonalContext(actorId, "TRAINER", assignedStudentId))
                 .thenReturn(new com.fitnesscoaching.platform.modules.ai.domain.F01InternalContextEnvelope.PersonalContext(
-                        assignedStudentId, "HUMAN_COACH", "INTERMEDIATE", null, null, null, null
+                        assignedStudentId, "HUMAN_COACH", "INTERMEDIATE", null, null, null
                 ));
 
         when(runRepository.create(org.mockito.ArgumentMatchers.any())).thenAnswer(inv -> inv.getArgument(0));

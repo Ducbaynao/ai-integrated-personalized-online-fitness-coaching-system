@@ -245,7 +245,6 @@ class AiWorkoutProposalRealFastApiIntegrationTest {
                     INSERT INTO fitness.student_profiles(user_id, training_experience_level, available_days_per_week, preferred_session_minutes)
                     VALUES (?, 'BEGINNER', 3, 60)
                     """, id);
-            createActiveGoal(id);
         }
         if (role.equals("TRAINER")) {
             jdbc.update("""
@@ -257,34 +256,6 @@ class AiWorkoutProposalRealFastApiIntegrationTest {
         return id;
     }
 
-    private UUID createActiveGoal(UUID studentId) {
-        UUID goalId = UUID.randomUUID();
-        UUID versionId = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO fitness.fitness_goals (
-                    id, student_id, title, status, created_by, created_at, updated_at
-                ) VALUES (
-                    ?, ?, 'Real Goal', 'DRAFT'::fitness.lifecycle_status, ?, now(), now()
-                )
-                """, goalId, studentId, studentId);
-        jdbc.update("""
-                INSERT INTO fitness.fitness_goal_versions (
-                    id, fitness_goal_id, version_number, title, start_date, target_date,
-                    duration_days, effective_from, effective_until, change_reason, created_by,
-                    created_at, locked_at, locked_by, lock_reason
-                ) VALUES (
-                    ?, ?, 1, 'Real Goal', current_date, current_date + 30,
-                    30, now(), NULL, 'INITIAL_CREATION', ?,
-                    now(), now(), ?, 'ACTIVATED'::fitness.version_lock_reason
-                )
-                """, versionId, goalId, studentId, studentId);
-        jdbc.update("""
-                UPDATE fitness.fitness_goals
-                SET status = 'ACTIVE'::fitness.lifecycle_status, activated_at = now()
-                WHERE id = ?
-                """, goalId);
-        return goalId;
-    }
 
     private UUID createSelfDirectedCoachingPeriod(UUID studentId) {
         UUID periodId = UUID.randomUUID();

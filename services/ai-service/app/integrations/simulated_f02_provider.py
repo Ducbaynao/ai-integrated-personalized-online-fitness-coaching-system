@@ -26,7 +26,6 @@ class SimulatedF02WorkoutProvider:
         v3 = variations[2] if len(variations) > 2 else DEFAULT_VARIATION_IDS[2]
         v4 = variations[3] if len(variations) > 3 else DEFAULT_VARIATION_IDS[3]
 
-        goal = request.goalType or "GENERAL_FITNESS"
         level = request.fitnessLevel or "BEGINNER"
         mode = request.mode
         continuity = request.continuityState
@@ -50,7 +49,6 @@ class SimulatedF02WorkoutProvider:
             f"student_id: {request.studentId}",
             f"coaching_mode: {mode}",
             f"fitness_level: {level}",
-            f"goal_type: {goal}",
             f"requested_days_per_week: {days}",
         ]
         if request.equipmentAvailable:
@@ -105,13 +103,13 @@ class SimulatedF02WorkoutProvider:
 
         if days == 4:
             reasoning.extend([
-                f"Program tailored for {level} level targeting {goal.replace('_', ' ').lower()}.",
+                f"Program tailored for {level} level.",
                 "Distributed across a 4-day upper/lower split (Day 1 Upper Push, Day 2 Lower, Day 4 Upper Pull, Day 5 Lower/Conditioning) with rest days scheduled after each 2-day training block.",
                 "Volume calibrated at 3-4 sets per primary movement pattern with conservative starting loads.",
             ])
         else:
             reasoning.extend([
-                f"Program tailored for {level} level targeting {goal.replace('_', ' ').lower()}.",
+                f"Program tailored for {level} level.",
                 "Distributed across a 3-day split (Day 1 Upper, Day 3 Lower, Day 5 Conditioning) ensuring 48h recovery between sessions.",
                 "Volume calibrated at 3-4 sets per primary movement pattern with conservative starting loads.",
             ])
@@ -293,7 +291,7 @@ class SimulatedF02WorkoutProvider:
             plan_description = f"Structured {days}-day foundation program created for {level.lower()} trainees."
 
         plan = WorkoutPlanPayloadSchema(
-            name=f"1-Week {goal.replace('_', ' ').title()} {plan_name_suffix}",
+            name=f"1-Week {plan_name_suffix}",
             description=plan_description,
             durationWeeks=1,
             sessions=sessions,
@@ -301,7 +299,7 @@ class SimulatedF02WorkoutProvider:
 
         return F02WorkoutProposalResponse(
             recommendationType="WORKOUT_PLAN_PROPOSAL",
-            summary=f"1-week personalized workout proposal targeting {goal} with {days} balanced training sessions.",
+            summary=f"1-week personalized workout proposal with {days} balanced training sessions.",
             reasoning=reasoning,
             usedData=used_data,
             missingData=missing_data,

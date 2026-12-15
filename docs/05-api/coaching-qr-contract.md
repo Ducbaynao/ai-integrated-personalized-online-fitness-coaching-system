@@ -1,5 +1,8 @@
 # F12 Coaching QR — Contract thiết kế (A-QR-01)
 
+> Cập nhật 15/12/2026 sau PR #232. Các chỉ dẫn cũ về QR riêng và quản lý Fitness Goal được thay thế bởi [luồng Tin nhắn và V96](../07-development/gymstar-v517.md). Giữ mô tả cũ để truy vết quyết định.
+
+
 > **Trạng thái:** `A-QR-02 BACKEND + OPENAPI & A-QR-03/A-QR-04 MOBILE IMPLEMENTED` (`A-QR-05` kiểm thử camera/ảnh trên thiết bị thật `QR01–QR10` vẫn `PLANNED`; **reviewer kỹ thuật chưa được chỉ định**).  
 > **Lưu ý quan trọng:** Migration thực tế sau khi tích hợp `main` là `V65__coaching_qr_identities.sql` (chuyển từ checkpoint `V61__coaching_qr_identities.sql` sau `V61`–`V64` trên `main`) và các endpoint `/api/v1/coaching/qr/*` đã có trong `contracts/openapi/openapi.yaml` + `services/backend`. Không đánh dấu `QR01–QR10` hoàn tất cho đến khi xong Mobile và kiểm thử camera/ảnh trên thiết bị thật.
 
@@ -288,3 +291,11 @@ Tất cả endpoint dưới đây yêu cầu `Authorization: Bearer <JWT>`, tài
 ### Dependency & Điểm cần review
 - **Reviewer kỹ thuật:** **Chưa được chỉ định**; phải gán reviewer tại issue/PR trước khi merge `A-QR-02` cho migration `V<next>__coaching_qr_identities.sql`, `contracts/openapi/openapi.yaml`, và port `TrainerPublicPreviewQuery` / `avatarUrl` projection.
 - **Native dependency (A-QR-03):** Trước khi cài package camera/QR decoder cho Expo SDK 57, kiểm tra tương thích dev client / EAS / Android & iOS permissions trên thiết bị thật.
+
+## Unified inbox contract
+
+POST `/social-chat/qr/identify` accepts the original SOCIAL URI or the 32-character public code decoded from a supported coaching URI. The server resolves the active identity using exactly one format and returns only a minimal person and REQUEST, INVITE or FRIEND. A code is never a sharing grant. A subsequent coaching write uses the existing request or invitation operation with counterpartyId and commandKey. Legacy friend commands still require friendship. Link previews never issue a relationship command.
+
+GET `/social-chat/friends/{peer}` requires active participants in an accepted pair. It returns only the peer ID, display name, birth date and months of training. Blocking invalidates this read. Unblocking does not restore friendship.
+
+V96 moves 15 fitness tables and two views to `goal_archive`. Existing cross-schema foreign keys remain for historical references. The guard rejects new or changed references on shared rows. The retired scope remains in PostgreSQL history only. The history check deliberately counts legacy grants before deciding whether default visibility applies.

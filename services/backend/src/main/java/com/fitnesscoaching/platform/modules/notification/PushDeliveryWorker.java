@@ -87,7 +87,7 @@ public class PushDeliveryWorker {
                 FROM fitness.push_delivery_attempts a
                 JOIN fitness.push_devices d ON d.id=a.device_id
                 LEFT JOIN fitness.notification_preferences p ON p.user_id=d.user_id
-                  AND p.channel='PUSH' AND p.event_type=a.category
+                  AND p.channel='PUSH' AND p.event_type=a.category AND a.category <> 'GOAL'
                 WHERE a.id=? AND a.status='SENDING' AND a.claim_token=?
                   AND a.lease_expires_at > clock_timestamp()
                 """, (rs, row) -> new Eligibility(rs.getBoolean(1), rs.getBoolean(2), rs.getString(3),

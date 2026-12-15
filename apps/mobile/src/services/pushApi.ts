@@ -8,7 +8,7 @@ import { createCommandKey } from '@/services/coachingApi';
 
 export const pushCategories = [
   ['CHAT', 'Tin nhắn'], ['COACHING', 'Huấn luyện'], ['WORKOUT', 'Lịch tập'],
-  ['GOAL', 'Mục tiêu'], ['NUTRITION', 'Dinh dưỡng'],
+  ['NUTRITION', 'Dinh dưỡng'],
   ['ATTENTION_REVIEW', 'Tín hiệu và đánh giá'], ['APPOINTMENT', 'Lịch hẹn'],
   ['APPOINTMENT_REMINDER', 'Nhắc lịch hẹn'], ['WORKOUT_REMINDER', 'Nhắc buổi tập'],
 ] as const;

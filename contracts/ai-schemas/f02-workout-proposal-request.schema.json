@@ -99,18 +99,6 @@
       "default": null,
       "title": "Fitnesslevel"
     },
-    "goalType": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Goaltype"
-    },
     "equipmentAvailable": {
       "items": {
         "type": "string"
@@ -177,31 +165,6 @@
       ],
       "default": null,
       "title": "Dayssincelastworkout"
-    },
-    "goalId": {
-      "anyOf": [
-        {
-          "format": "uuid",
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Goalid"
-    },
-    "goalVersionNumber": {
-      "anyOf": [
-        {
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Goalversionnumber"
     },
     "hasActivePlan": {
       "default": false,

@@ -11,7 +11,7 @@ export const permissionStateLabels: Record<PermissionState, string> = {
   EXPIRED: 'Đã hết hạn', REVOKED: 'Đã thu hồi',
 };
 export const dataScopeLabels: Record<DataScope, string> = {
-  FITNESS_GOAL: 'Mục tiêu thể chất', WORKOUT_PLAN: 'Kế hoạch tập luyện',
+  WORKOUT_PLAN: 'Kế hoạch tập luyện',
   WORKOUT_HISTORY: 'Lịch sử buổi tập', WORKOUT_PLAN_HISTORY: 'Lịch sử kế hoạch',
   BODY_METRICS: 'Chỉ số cơ thể',
   NUTRITION_LOGS: 'Nhật ký dinh dưỡng', AI_RECOMMENDATIONS: 'Đề xuất AI',
@@ -26,6 +26,7 @@ const codeMessages: Record<string, string> = {
   COACHING_INITIATOR_REQUIRED: 'Chỉ người đã gửi yêu cầu mới có thể hủy.',
   COACHING_IDEMPOTENCY_CONFLICT: 'Thao tác này không còn khớp với lần gửi trước. Vui lòng tải lại trạng thái mới nhất.',
   COACHING_REQUEST_ALREADY_PENDING: 'Yêu cầu giữa hai bên đã tồn tại. Dữ liệu mới nhất đang được tải lại.',
+  COACHING_CONNECTION_UNAVAILABLE: 'Không thể tạo quan hệ huấn luyện giữa hai tài khoản này.',
   COACHING_STUDENT_ALREADY_ASSIGNED: 'Học viên đang có một quan hệ huấn luyện hiện tại.',
   COACHING_RELATIONSHIP_STATE_CONFLICT: 'Trạng thái quan hệ đã thay đổi. Vui lòng xem dữ liệu mới nhất.',
   COACHING_VERSION_CONFLICT: 'Dữ liệu đã được cập nhật ở nơi khác. Vui lòng kiểm tra lại.',

@@ -6,7 +6,6 @@ export type WorkoutExerciseState = 'ACTIVE' | 'ARCHIVED' | 'UNAVAILABLE';
 export interface WorkoutPlanSummary {
   id: string;
   studentId: string;
-  fitnessGoalId: string | null;
   coachingPeriodId: string | null;
   name: string;
   description: string | null;

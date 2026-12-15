@@ -7,7 +7,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.CurrentPlanSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.EquipmentStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.FutureScheduleSection;
-import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.GoalSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.LimitationsStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.NutritionSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.PreferencesSection;
@@ -68,7 +67,6 @@ class PlanRangeGenerationServiceTest {
         return new WorkflowRangeContextEnvelope(
                 UUID.randomUUID(), "STUDENT", UUID.randomUUID(), null, "SELF_DIRECTED", null, true,
                 "PLAN_RANGE_CREATE", tc, period, readiness,
-                new GoalSection(SectionAvailability.AVAILABLE, UUID.randomUUID(), 1, "ACTIVE", "Fat loss", "OK"),
                 new BodyMetricsSection(SectionAvailability.UNAVAILABLE, null, null, List.of(), null, "UNCLASSIFIED", null,
                         List.of(), List.of(), List.of(), List.of(), null, "NONE"),
                 new TrainingContinuitySection(SectionAvailability.AVAILABLE, "UNKNOWN_HISTORY", null, null, null,

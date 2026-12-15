@@ -141,14 +141,15 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
         } else {
             verifyTrainerCapability(actor);
         }
+        verifyPair(studentId, trainerId);
         if (fromFriend) requireFriend(actor, actor.equals(studentId) ? trainerId : studentId, true);
         store.lockStudent(studentId);
         String command = actor.equals(studentId) ? "REQUEST" : "INVITE";
         return projectCommand(actor, replay(actor, key, command, studentId + ":" + trainerId + (fromFriend ? ":FRIEND" : ""), () -> {
-            if (fromFriend && store.currentRelationship(studentId).isPresent()) {
+            if (store.currentRelationship(studentId).isPresent()) {
                 throw failure(HttpStatus.CONFLICT, "COACHING_STUDENT_ALREADY_ASSIGNED");
             }
-            if (fromFriend) availability.lockForCoachingDecision(trainerId);
+            availability.lockForCoachingDecision(trainerId);
             if (actor.equals(studentId)) { verifyTargetTrainer(trainerId); }
             else { verifyTrainer(actor); verifyTargetStudent(studentId); }
             if (!availability.isAcceptingStudents(trainerId)) {
@@ -170,6 +171,7 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
                                       String reason, UUID key) {
         requireKey(key);
         Relationship rel = visible(actor, id);
+        if ("ACCEPT".equals(action)) verifyPair(rel.studentId(), rel.trainerId());
         store.lockStudent(rel.studentId());
         rel = visible(actor, id);
         Relationship current = rel;
@@ -291,7 +293,7 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
                     Period old = null;
                     Instant at;
                     if (next.equals("ACCEPTED")) {
-                        availability.lockForCoachingDecision(current.trainerId());
+            availability.lockForCoachingDecision(current.trainerId());
                         verifyStudent(current.studentId()); verifyTrainer(current.trainerId());
                         if (!availability.isAcceptingStudents(current.trainerId())) {
                             throw failure(HttpStatus.FORBIDDEN, "TRAINER_NOT_ELIGIBLE");
@@ -390,6 +392,12 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
     private void verifyAccount(UUID actor) {
         if (accounts.getAccountStatus(actor).orElse(null) != AccountStatus.ACTIVE) {
             throw new AccountUnavailableException("Account unavailable");
+        }
+    }
+
+    private void verifyPair(UUID student, UUID trainer) {
+        if (roles.hasActiveRole(student, "TRAINER") || friends.blocked(student, trainer, true)) {
+            throw failure(HttpStatus.FORBIDDEN, "COACHING_CONNECTION_UNAVAILABLE");
         }
     }
 

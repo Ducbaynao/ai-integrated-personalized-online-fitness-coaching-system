@@ -114,7 +114,7 @@ class CoachingSharingIntegrationTest {
         Instant databaseTime = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Instant from = databaseTime.minus(10, ChronoUnit.DAYS);
         Instant until = databaseTime.minus(1, ChronoUnit.DAYS);
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.FITNESS_GOAL,
+        sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_HISTORY,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, from, until, null,
                 null, UUID.randomUUID());
 
@@ -234,7 +234,7 @@ class CoachingSharingIntegrationTest {
     void authorityLocksKeepPauseFromCommittingBetweenCheckAndConsumerAction() throws Exception {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.FITNESS_GOAL,
+        sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_HISTORY,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null,
                 null, UUID.randomUUID());
         var authorityChecked = new CountDownLatch(1);
@@ -291,13 +291,13 @@ class CoachingSharingIntegrationTest {
     private com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityDecision current(
             UUID trainer, UUID student, DataAccessLevel level) {
         return authority.evaluateCurrent(new AuthorityRequest(
-                trainer, student, DataScope.FITNESS_GOAL, level));
+                trainer, student, DataScope.WORKOUT_HISTORY, level));
     }
 
     private com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityDecision historical(
             UUID trainer, UUID student, Instant occurredAt) {
         return authority.evaluateHistorical(new HistoricalAuthorityRequest(
-                trainer, student, DataScope.FITNESS_GOAL, DataAccessLevel.VIEW, occurredAt));
+                trainer, student, DataScope.WORKOUT_HISTORY, DataAccessLevel.VIEW, occurredAt));
     }
 
     @Test

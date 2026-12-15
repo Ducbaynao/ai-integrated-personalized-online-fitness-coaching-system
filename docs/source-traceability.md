@@ -1,5 +1,8 @@
 # Source traceability
 
+> Cập nhật 15/12/2026 sau PR #232. Các chỉ dẫn cũ về QR riêng và quản lý Fitness Goal được thay thế bởi [luồng Tin nhắn và V96](07-development/gymstar-v517.md). Giữ mô tả cũ để truy vết quyết định.
+
+
 This matrix maps the original product-description sections to the living documentation. It is used to check coverage and to prevent important business decisions from being lost when the source document evolves.
 
 | Source sections | Subject | Living documentation |

@@ -60,7 +60,6 @@ class F02WorkoutProposalRequest(BaseModel):
     coachingPeriodId: UUID | None = None
     mode: Literal["SELF_DIRECTED", "HUMAN_COACH"]
     fitnessLevel: str | None = None
-    goalType: str | None = None
     equipmentAvailable: list[str] = Field(default_factory=list)
     preferences: dict[str, Any] | None = None
     candidateVariationIds: list[UUID] = Field(default_factory=list)
@@ -76,8 +75,6 @@ class F02WorkoutProposalRequest(BaseModel):
         | None
     ) = None
     daysSinceLastWorkout: int | None = None
-    goalId: UUID | None = None
-    goalVersionNumber: int | None = None
     hasActivePlan: bool = False
 
 

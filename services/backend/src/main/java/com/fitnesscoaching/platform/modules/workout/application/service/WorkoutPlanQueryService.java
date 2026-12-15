@@ -199,7 +199,7 @@ public class WorkoutPlanQueryService implements WorkoutPlanQueryUseCase {
     }
 
     private static PlanSummary withContext(PlanSummary p, ReadContext context) {
-        return new PlanSummary(p.id(), p.studentId(), p.fitnessGoalId(), p.coachingPeriodId(), p.name(),
+        return new PlanSummary(p.id(), p.studentId(), p.coachingPeriodId(), p.name(),
                 p.description(), p.source(), p.status(), p.aggregateVersion(), p.decisionOwnerType(),
                 p.decisionOwnerId(), p.basedOnPlanId(), p.basedOnPlanVersionId(), p.createdAt(), p.updatedAt(),
                 p.archivedAt(), p.currentVersionId(), p.currentVersionNumber(), p.currentVersionEffectiveFrom(),

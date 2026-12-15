@@ -448,6 +448,7 @@ class AiPlanDayPatchAcceptIntegrationTest {
         addedExercise.put("source", "CUSTOM");
         addedExercise.put("itemId", "wf12-preserve-1");
         addedExercise.put("order", 0);
+        // Legacy snapshot: acceptance must preserve provenance rather than regenerate it.
         addedExercise.put("parameterSources", Map.of("sets", "PROFILE_OR_GOAL", "load", "GUIDANCE_ONLY"));
 
         Map<String, Object> payload = new java.util.LinkedHashMap<>();

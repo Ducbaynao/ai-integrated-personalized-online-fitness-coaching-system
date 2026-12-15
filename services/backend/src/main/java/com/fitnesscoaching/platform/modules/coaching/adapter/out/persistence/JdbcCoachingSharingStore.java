@@ -37,7 +37,7 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
             instant(rs.getTimestamp("ended_at")), rs.getLong("version"));
 
     // Legacy rows stay in PostgreSQL. Exclude them before pagination and enum conversion.
-    private static final String CURRENT_SCOPE = "data_scope <> 'PROGRESS_PHOTOS'";
+    private static final String CURRENT_SCOPE = "data_scope NOT IN ('PROGRESS_PHOTOS','FITNESS_GOAL')";
 
     private static final RowMapper<Permission> PERMISSION = (rs, ignored) -> new Permission(
             rs.getObject("id", UUID.class), rs.getObject("relationship_id", UUID.class),

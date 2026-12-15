@@ -25,7 +25,7 @@ end $$;
 do $$ declare r record; begin
  for r in select * from (values
  ('public.qa_actor','id'),('fitness.users','id'),('fitness.user_roles','user_id'),
- ('fitness.student_profiles','user_id'),('fitness.student_equipment','student_id'),('fitness.fitness_goals','student_id'),
+ ('fitness.student_profiles','user_id'),('fitness.student_equipment','student_id'),
  ('fitness.coaching_periods','student_id,trainer_id'),('fitness.coaching_relationships','student_id,trainer_id'),
  ('fitness.data_sharing_permissions','student_id,trainer_id'),('fitness.ai_conversations','id'),
  ('fitness.ai_conversation_contexts','conversation_id'),('fitness.ai_conversation_turns','conversation_id'),

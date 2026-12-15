@@ -76,18 +76,10 @@ public record F01InternalContextEnvelope(
             UUID studentId,
             String coachingMode,
             String trainingExperience,
-            ActiveGoalContext activeGoal,
             List<String> injuriesOrLimitations,
             List<String> availableEquipment,
             String currentActivePlanName
     ) {
     }
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record ActiveGoalContext(
-            String goalType,
-            String targetSummary,
-            Integer version
-    ) {
-    }
 }

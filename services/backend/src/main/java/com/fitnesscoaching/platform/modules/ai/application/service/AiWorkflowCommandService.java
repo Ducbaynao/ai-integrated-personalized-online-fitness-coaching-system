@@ -151,8 +151,6 @@ public class AiWorkflowCommandService {
     @Autowired(required = false)
     private ObjectProvider<F02ContextBuilder> f02ContextBuilderProvider;
     @Autowired(required = false)
-    private ObjectProvider<com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase> goalUseCaseProvider;
-    @Autowired(required = false)
     private ObjectProvider<com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
     @Autowired(required = false)
     private ObjectProvider<com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery> scheduleCalendarQueryProvider;
@@ -3389,19 +3387,6 @@ public class AiWorkflowCommandService {
                     || !Objects.equals(String.valueOf(sv.get("coachingPeriodId")), currPeriod)) {
                 throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_SOURCE_VERSION_DRIFT",
                         "Coaching mode hoặc coaching period đã thay đổi.");
-            }
-        }
-        var goalUseCase = goalUseCaseProvider != null ? goalUseCaseProvider.getIfAvailable() : null;
-        if (goalUseCase != null && sv.get("goalId") != null) {
-            var goalOpt = goalUseCase.getCurrentFitnessGoal(subjectId, false);
-            String currGoalVer = goalOpt.isPresent() && goalOpt.get().currentVersion() != null
-                    ? String.valueOf(goalOpt.get().currentVersion().versionNumber())
-                    : "NONE";
-            if (goalOpt.isEmpty()
-                    || !Objects.equals(String.valueOf(sv.get("goalId")), goalOpt.get().id().toString())
-                    || !Objects.equals(String.valueOf(sv.get("goalVersion")), currGoalVer)) {
-                throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_SOURCE_VERSION_DRIFT",
-                        "Mục tiêu tập luyện đã thay đổi sau khi kiểm chứng.");
             }
         }
         var planQuery = workoutPlanQueryProvider != null ? workoutPlanQueryProvider.getIfAvailable() : null;

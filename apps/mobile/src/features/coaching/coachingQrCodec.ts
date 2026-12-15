@@ -46,7 +46,20 @@ export function parseCoachingQrUri(raw: string): QrParseResult {
     return { ok: false, reason: 'INVALID_CODE' };
   }
 
+  // URL normalizes fragments, duplicate parameters and path segments. Only accept
+  // the two supported route spellings with exactly one version and one code.
+  if (!/^ai-fitness-coaching:\/{1,2}coaching\/qr\/?\?(?:v=1&c=[A-Za-z0-9_-]{32}|c=[A-Za-z0-9_-]{32}&v=1)$/.test(raw)) {
+    return { ok: false, reason: 'INVALID_URI' };
+  }
   return { ok: true, payloadVersion: 1, publicCode };
+}
+
+/** Camera and decoded image input must be complete GymStar URIs, never bare codes. */
+export function parseScannedQr(raw: string): string | null {
+  if (typeof raw !== 'string') return null;
+  if (/^gymstar:\/\/social\?v=1&code=[0-9a-f]{48}$/.test(raw)) return raw;
+  const coaching = parseCoachingQrUri(raw);
+  return coaching.ok ? coaching.publicCode : null;
 }
 
 export interface QrMatrix {

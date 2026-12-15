@@ -457,27 +457,7 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(ActiveFitnessGoalAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleActiveFitnessGoalAlreadyExists(ActiveFitnessGoalAlreadyExistsException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "ACTIVE_FITNESS_GOAL_ALREADY_EXISTS",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(FitnessGoalNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleFitnessGoalNotFound(FitnessGoalNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(
-                "FITNESS_GOAL_NOT_FOUND",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
     @ExceptionHandler(ExerciseNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleExerciseNotFound(ExerciseNotFoundException ex) {
@@ -490,170 +470,20 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(FitnessGoalAccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleFitnessGoalAccessDenied(FitnessGoalAccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.of(
-                "ACCESS_DENIED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalVersionNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleGoalVersionNotFound(GoalVersionNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(
-                "GOAL_VERSION_NOT_FOUND",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalVersionConflictException.class)
-    public ResponseEntity<ErrorResponse> handleGoalVersionConflict(GoalVersionConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_VERSION_CONFLICT",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalLifecycleConflictException.class)
-    public ResponseEntity<ErrorResponse> handleGoalLifecycleConflict(GoalLifecycleConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_LIFECYCLE_CONFLICT",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(NewGoalJourneyRequiredException.class)
-    public ResponseEntity<ErrorResponse> handleNewGoalJourneyRequired(NewGoalJourneyRequiredException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "NEW_GOAL_JOURNEY_REQUIRED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalVersionNoChangesException.class)
-    public ResponseEntity<ErrorResponse> handleGoalVersionNoChanges(GoalVersionNoChangesException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_VERSION_NO_CHANGES",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(SameGoalJourneyTransitionException.class)
-    public ResponseEntity<ErrorResponse> handleSameGoalJourneyTransition(SameGoalJourneyTransitionException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "SAME_GOAL_JOURNEY_NOT_PERMITTED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalTransitionConflictException.class)
-    public ResponseEntity<ErrorResponse> handleGoalTransitionConflict(GoalTransitionConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_TRANSITION_CONFLICT",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalTransitionNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleGoalTransitionNotFound(GoalTransitionNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(
-                "GOAL_TRANSITION_NOT_FOUND",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalProposalNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleGoalProposalNotFound(GoalProposalNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(
-                "GOAL_PROPOSAL_NOT_FOUND",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalProposalAccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleGoalProposalAccessDenied(GoalProposalAccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.of(
-                "GOAL_PROPOSAL_ACCESS_DENIED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(InvalidGoalProposalDecisionException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidGoalProposalDecision(InvalidGoalProposalDecisionException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorResponse.of(
-                "INVALID_GOAL_PROPOSAL_DECISION",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalProposalAlreadyDecidedException.class)
-    public ResponseEntity<ErrorResponse> handleGoalProposalAlreadyDecided(GoalProposalAlreadyDecidedException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_PROPOSAL_ALREADY_DECIDED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(GoalProposalExpiredException.class)
-    public ResponseEntity<ErrorResponse> handleGoalProposalExpired(GoalProposalExpiredException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "GOAL_PROPOSAL_EXPIRED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
-    @ExceptionHandler(StaleGoalProposalException.class)
-    public ResponseEntity<ErrorResponse> handleStaleGoalProposal(StaleGoalProposalException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(
-                "STALE_GOAL_PROPOSAL",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                Collections.emptyList()
-        ));
-    }
 
     @ExceptionHandler(TrainerNotEligibleException.class)
     public ResponseEntity<ErrorResponse> handleTrainerNotEligible(TrainerNotEligibleException ex) {
@@ -799,93 +629,6 @@ public class GlobalExceptionHandler {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
 
-        if (matchesConstraint(constraintName, msg, "uq_student_active_fitness_goal")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "ACTIVE_FITNESS_GOAL_ALREADY_EXISTS",
-                    "An active fitness goal already exists for this student.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_current_version")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "GOAL_VERSION_CONFLICT",
-                    "A current goal version already exists or was modified concurrently.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_target_metric")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "VALIDATION_FAILED",
-                    "Duplicate target metric definition specified for this goal version.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_proposal_target_metric")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "VALIDATION_FAILED",
-                    "Duplicate target metric definition specified for this goal proposal.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_proposal_primary_objective")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "VALIDATION_FAILED",
-                    "Only one PRIMARY objective is allowed for a goal proposal.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_transitions_previous_goal")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "GOAL_TRANSITION_CONFLICT",
-                    "A transition has already been created for this previous goal.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_transitions_new_goal")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "GOAL_TRANSITION_CONFLICT",
-                    "The target goal is already the result of an existing transition.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-
-        if (matchesConstraint(constraintName, msg, "uq_goal_transitions_proposal")) {
-            ErrorResponse response = ErrorResponse.of(
-                    "GOAL_TRANSITION_CONFLICT",
-                    "A transition has already been created for this proposal.",
-                    Instant.now(clock),
-                    RequestIdHolder.get(),
-                    Collections.emptyList()
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
 
         log.error("Data integrity violation: constraintName={}, message={}", constraintName, ex.getMessage(), ex);
         ErrorResponse response = ErrorResponse.of(

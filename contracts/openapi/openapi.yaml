@@ -29,8 +29,6 @@ tags:
     description: Submission and status tracking for trainer verification applications.
   - name: Admin Trainer Verification
     description: Verification review, approval, and rejection of trainer applications by platform administrators.
-  - name: Fitness Goal
-    description: Student-owned fitness goal management, versioning, objectives, and measurable targets.
   - name: Coaching Lifecycle
     description: Student-Trainer relationship and minimal effective-period lifecycle.
   - name: Coaching Data Sharing
@@ -71,7 +69,7 @@ tags:
   - name: Measurements
     description: Student and Trainer manual measurements, canonical metrics catalog, and correction history.
   - name: Progress Dashboard
-    description: Deterministic multi-dimensional progress tracking (Current Goal and Lifetime) independent from AI.
+    description: Deterministic multi-dimensional progress tracking (authorized time range) independent from AI.
 
   - name: AI Agent
     description: Scoped AI conversations, bounded tool execution and pending proposals with no autonomous domain application.
@@ -250,6 +248,61 @@ paths:
           description: Resource is unavailable to this actor
         '409':
           description: Version or command payload conflict; review again
+  /social-chat/friends/{peer}:
+    get:
+      tags: [Chat]
+      operationId: getFriendProfile
+      summary: Restricted read-only profile of an accepted friend
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: peer, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Visible only while both accounts are active and friendship is accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, displayName]
+                properties:
+                  id: { type: string, format: uuid }
+                  displayName: { type: string }
+                  dateOfBirth: { type: [string, 'null'], format: date }
+                  trainingExperienceMonths: { type: [number, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { description: No readable friendship }
+  /social-chat/qr/identify:
+    post:
+      tags: [Chat]
+      operationId: identifyConnection
+      summary: Identify a scanned social URI or active coaching code without creating relationships
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [raw]
+              properties:
+                raw: { type: string, writeOnly: true }
+      responses:
+        '200':
+          description: Server-selected action, subject to a separate authorized write
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [person, action]
+                properties:
+                  person: { $ref: '#/components/schemas/SocialPerson' }
+                  action: { type: string, enum: [REQUEST, INVITE, FRIEND] }
+        '400': { description: Invalid or self QR }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: Unsupported account combination }
+        '404': { description: Code unavailable }
+        '429': { description: Scan limit reached }
   /social-chat/qr/resolve:
     post:
       tags:
@@ -1788,13 +1841,13 @@ paths:
       operationId: putMyPushPreference
       description: >-
         Idempotent actor-owned setting. eventType is one of CHAT, COACHING, WORKOUT,
-        GOAL, NUTRITION, ATTENTION_REVIEW, APPOINTMENT, APPOINTMENT_REMINDER,
+        NUTRITION, ATTENTION_REVIEW, APPOINTMENT, APPOINTMENT_REMINDER,
         WORKOUT_REMINDER; unknown producers never push. Reminder consent is independent
         of the corresponding ordinary-event category and in-app reminder consent.
         User explicitly chooses IANA timezone and optional quiet hours [start,end), including
         cross-midnight. No device/profile timezone fallback. A timed reminder deferred
         past its source start is skipped, not sent late. Expo ticket/receipt is not device delivery.
-      parameters: [{ name: eventType, in: path, required: true, schema: { type: string, enum: [CHAT, COACHING, WORKOUT, GOAL, NUTRITION, ATTENTION_REVIEW, APPOINTMENT, APPOINTMENT_REMINDER, WORKOUT_REMINDER] } }]
+      parameters: [{ name: eventType, in: path, required: true, schema: { type: string, enum: [CHAT, COACHING, WORKOUT, NUTRITION, ATTENTION_REVIEW, APPOINTMENT, APPOINTMENT_REMINDER, WORKOUT_REMINDER] } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PushPreferenceInput' } } } }
       responses:
         '200': { description: Current preference, content: { application/json: { schema: { $ref: '#/components/schemas/PushPreference' } } } }
@@ -5060,679 +5113,6 @@ paths:
         '403': { description: Forbidden, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: Audit log not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
-  /fitness-goals:
-    get:
-      tags: [Fitness Goal]
-      operationId: getStudentFitnessGoals
-      summary: List fitness goals for the authenticated student
-      parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/GoalLifecycleStatus'
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 0
-            minimum: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 20
-            minimum: 1
-            maximum: 100
-      responses:
-        '200':
-          description: Paginated list of fitness goals
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalPageResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-    post:
-      tags: [Fitness Goal]
-      operationId: createFitnessGoal
-      summary: Create a student fitness goal
-      description: >-
-        Creates a new Student-owned Fitness Goal with version, objectives, and targets.
-        Can be initialized in DRAFT or ACTIVE state.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateFitnessGoalRequest'
-      responses:
-        '201':
-          description: Fitness goal created
-          headers:
-            Location:
-              schema: { type: string }
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-        '404': { $ref: '#/components/responses/ProfileNotFound' }
-        '409':
-          $ref: '#/components/responses/ActiveFitnessGoalAlreadyExists'
-
-  /fitness-goals/me/current:
-    get:
-      tags: [Fitness Goal]
-      operationId: getCurrentFitnessGoal
-      summary: Get current active or manageable fitness goal for the authenticated student
-      parameters:
-        - name: includePaused
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: false
-          description: When true, returns the active goal if present, or the most recent paused goal if no active goal exists.
-      responses:
-        '200':
-          description: Current active or paused fitness goal
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-
-  /fitness-goals/{goalId}:
-    get:
-      tags: [Fitness Goal]
-      operationId: getFitnessGoalDetail
-      summary: Get fitness goal details by ID
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Fitness goal details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-
-  /fitness-goals/{goalId}/activate:
-    post:
-      tags: [Fitness Goal]
-      operationId: activateFitnessGoal
-      summary: Activate a draft fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActivateFitnessGoalRequest'
-      responses:
-        '200':
-          description: Fitness goal activated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-
-  /fitness-goals/{goalId}/pause:
-    post:
-      tags: [Fitness Goal]
-      operationId: pauseFitnessGoal
-      summary: Pause an active fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PauseFitnessGoalRequest'
-      responses:
-        '200':
-          description: Fitness goal paused
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Only owning student may pause personal fitness goal
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '404':
-          description: Not Found - Fitness goal or student profile not found
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '409':
-          description: Conflict - Goal is not in ACTIVE status or concurrent modification
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
-  /fitness-goals/{goalId}/resume:
-    post:
-      tags: [Fitness Goal]
-      operationId: resumeFitnessGoal
-      summary: Resume a paused fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ResumeFitnessGoalRequest'
-      responses:
-        '200':
-          description: Fitness goal resumed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Only owning student may resume personal fitness goal
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '404':
-          description: Not Found - Fitness goal or student profile not found
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '409':
-          description: Conflict - Goal is not in PAUSED status, active goal already exists, or concurrent modification
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
-  /fitness-goals/{goalId}/versions:
-    get:
-      tags: [Fitness Goal]
-      operationId: getGoalVersions
-      summary: List version history for a fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: page
-          in: query
-          required: false
-          schema: { type: integer, minimum: 0, default: 0 }
-        - name: size
-          in: query
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
-      responses:
-        '200':
-          description: Paginated goal versions ordered newest to oldest
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalVersionPageResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-    post:
-      tags: [Fitness Goal]
-      operationId: createGoalVersion
-      summary: Create a new same-journey version for an active fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateGoalVersionRequest'
-      responses:
-        '201':
-          description: Goal version created
-          headers:
-            Location:
-              schema: { type: string }
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalVersionResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-        '409':
-          description: >-
-            Conflict - Goal version conflict or concurrent modification (GOAL_VERSION_CONFLICT),
-            new goal journey required (NEW_GOAL_JOURNEY_REQUIRED),
-            no changes detected (GOAL_VERSION_NO_CHANGES),
-            or invalid lifecycle transition (INVALID_LIFECYCLE_TRANSITION).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /fitness-goals/{goalId}/versions/{versionId}:
-    get:
-      tags: [Fitness Goal]
-      operationId: getGoalVersionDetail
-      summary: Get details of a specific fitness goal version
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: versionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Goal version details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalVersionResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404': { $ref: '#/components/responses/GoalVersionNotFound' }
-
-  /fitness-goals/{goalId}/transitions:
-    get:
-      tags: [Fitness Goal]
-      operationId: getGoalTransitions
-      summary: List transition history for a fitness goal
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: List of goal transitions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/GoalTransitionResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-    post:
-      tags: [Fitness Goal]
-      operationId: createGoalTransition
-      summary: Transition an active fitness goal to a new journey
-      description: >-
-        Transitions an active fitness goal to REPLACED and creates a new goal starting at Version 1
-        with a different PRIMARY goal type, preserving all history.
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateGoalTransitionRequest'
-      responses:
-        '201':
-          description: Goal transition created and new goal activated
-          headers:
-            Location:
-              schema: { type: string }
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalTransitionResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-        '409':
-          description: >-
-            Conflict - Same goal journey not permitted (SAME_GOAL_JOURNEY_NOT_PERMITTED),
-            goal transition conflict (GOAL_TRANSITION_CONFLICT),
-            or invalid lifecycle transition (INVALID_LIFECYCLE_TRANSITION).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /fitness-goals/{goalId}/transitions/{transitionId}:
-    get:
-      tags: [Fitness Goal]
-      operationId: getGoalTransitionDetail
-      summary: Get details of a specific goal transition
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: transitionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Goal transition details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalTransitionResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Access denied (ACCESS_DENIED) or account unavailable (ACCOUNT_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Goal transition not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /fitness-goals/{goalId}/proposals:
-    post:
-      tags: [Fitness Goal Proposal]
-      operationId: createGoalProposal
-      summary: Create a goal proposal for an active student fitness goal
-      description: >-
-        Allows an authorized, eligible Trainer with an active coaching relationship,
-        active human coaching period, and active FITNESS_GOAL sharing permission at
-        CONTRIBUTE or MANAGE to propose modifications to an active fitness goal.
-      parameters:
-        - name: goalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateGoalProposalRequest'
-      responses:
-        '201':
-          description: Goal proposal created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalProposalResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: >-
-            Forbidden codes include TRAINER_NOT_ELIGIBLE, COACHING_RELATIONSHIP_REQUIRED,
-            DATA_SHARING_PERMISSION_REQUIRED, and DATA_SHARING_ACCESS_LEVEL_INSUFFICIENT.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-        '409':
-          description: Conflict - Fitness goal is not in ACTIVE status
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
-  /students/{studentId}/fitness-goals/current:
-    get:
-      tags: [Fitness Goal Proposal]
-      operationId: getStudentCurrentGoalForTrainer
-      summary: Retrieve student's current manageable fitness goal for an authorized Trainer
-      parameters:
-        - name: studentId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Current fitness goal details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FitnessGoalResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-        '404': { $ref: '#/components/responses/FitnessGoalNotFound' }
-
-  /students/{studentId}/fitness-goal-proposals:
-    get:
-      tags: [Fitness Goal Proposal]
-      operationId: getStudentProposalsForTrainer
-      summary: List fitness goal proposals for a student by an authorized Trainer
-      parameters:
-        - name: studentId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: fitnessGoalId
-          in: query
-          required: false
-          schema:
-            type: string
-            format: uuid
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ProposalStatus'
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 20
-      responses:
-        '200':
-          description: Paginated goal proposals
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalProposalPageResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-
-  /fitness-goal-proposals/me:
-    get:
-      tags: [Fitness Goal Proposal]
-      operationId: getMyGoalProposals
-      summary: List fitness goal proposals for the authenticated student
-      parameters:
-        - name: fitnessGoalId
-          in: query
-          required: false
-          schema:
-            type: string
-            format: uuid
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ProposalStatus'
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 0
-            minimum: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 20
-            minimum: 1
-            maximum: 100
-      responses:
-        '200':
-          description: Paginated list of goal proposals
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalProposalPageResponse'
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/AccountUnavailable' }
-
-  /fitness-goal-proposals/{proposalId}:
-    get:
-      tags: [Fitness Goal Proposal]
-      operationId: getGoalProposalDetail
-      summary: Get goal proposal detail with current-versus-proposed comparison data
-      parameters:
-        - name: proposalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Goal proposal detail
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalProposalResponse'
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: >-
-            Forbidden - requester is not the proposal Student or creator Trainer, or the creator
-            Trainer lacks current FITNESS_GOAL VIEW authority. Codes include
-            GOAL_PROPOSAL_ACCESS_DENIED, TRAINER_NOT_ELIGIBLE, COACHING_RELATIONSHIP_REQUIRED,
-            DATA_SHARING_PERMISSION_REQUIRED, and DATA_SHARING_ACCESS_LEVEL_INSUFFICIENT.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '404':
-          description: Not Found - Goal proposal not found
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
-  /fitness-goal-proposals/{proposalId}/decisions:
-    post:
-      tags: [Fitness Goal Proposal]
-      operationId: decideGoalProposal
-      summary: Accept or reject a fitness goal proposal
-      description: >-
-        Allows the owning student to ACCEPT or REJECT a pending goal proposal.
-        ACCEPT atomically creates a new same-journey fitness goal version (if primary goal type matches)
-        or transitions the previous goal to REPLACED and creates a new goal starting at Version 1 (if primary goal type changes).
-      parameters:
-        - name: proposalId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DecideGoalProposalRequest'
-      responses:
-        '200':
-          description: Goal proposal decided successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GoalProposalResponse'
-        '400':
-          description: Bad Request - Invalid decision format
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403':
-          description: Forbidden - Only owning student may decide personal goal proposal
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '404':
-          description: Not Found - Goal proposal not found
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '409':
-          description: >-
-            Conflict - Goal proposal already decided (GOAL_PROPOSAL_ALREADY_DECIDED),
-            expired (GOAL_PROPOSAL_EXPIRED), base goal version is stale (STALE_GOAL_PROPOSAL),
-            proposed primary goal type differs from base journey (NEW_GOAL_JOURNEY_REQUIRED),
-            or proposed version contains no changes (GOAL_VERSION_NO_CHANGES).
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-
   /workout-plans:
     get:
       tags: [Workout Plan]
@@ -7668,11 +7048,10 @@ paths:
           schema: { type: string, format: uuid }
         - name: scope
           in: query
-          required: false
+          required: true
           schema:
             type: string
-            enum: [CURRENT_GOAL, LIFETIME]
-            default: CURRENT_GOAL
+            enum: [LIFETIME]
         - name: fromDate
           in: query
           required: false
@@ -8810,27 +8189,6 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
-    ActiveFitnessGoalAlreadyExists:
-      description: An active fitness goal already exists for this student (ACTIVE_FITNESS_GOAL_ALREADY_EXISTS)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
-    FitnessGoalNotFound:
-      description: Fitness goal not found (FITNESS_GOAL_NOT_FOUND)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
-    GoalVersionNotFound:
-      description: Goal version not found (GOAL_VERSION_NOT_FOUND)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
-    GoalVersionConflict:
-      description: Goal version conflict or concurrent modification (GOAL_VERSION_CONFLICT)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
-
   schemas:
     AdminExerciseMedia:
       type: object
@@ -10902,7 +10260,6 @@ components:
       properties:
         id: { type: string, format: uuid }
         studentId: { type: string, format: uuid }
-        fitnessGoalId: { type: [string, 'null'], format: uuid }
         coachingPeriodId: { type: [string, 'null'], format: uuid }
         name: { type: string }
         description: { type: [string, 'null'] }
@@ -12017,7 +11374,7 @@ components:
       enum: [HUMAN_COACH, SELF_DIRECTED]
     CoachingDataScope:
       type: string
-      enum: [FITNESS_GOAL, WORKOUT_PLAN, WORKOUT_HISTORY, WORKOUT_PLAN_HISTORY, BODY_METRICS, NUTRITION_LOGS, NUTRITION_GOAL, AI_RECOMMENDATIONS]
+      enum: [WORKOUT_PLAN, WORKOUT_HISTORY, WORKOUT_PLAN_HISTORY, BODY_METRICS, NUTRITION_LOGS, NUTRITION_GOAL, AI_RECOMMENDATIONS]
     CoachingSharingDecision:
       type: string
       enum: [ALLOW, DENY]
@@ -13843,380 +13200,6 @@ components:
       type: string
       enum: [ACTIVE, INACTIVE, SUSPENDED]
 
-    GoalLifecycleStatus:
-      type: string
-      enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ENDED, ABANDONED, REPLACED, ARCHIVED]
-
-    ObjectivePriority:
-      type: string
-      enum: [PRIMARY, SECONDARY]
-
-    VersionLockReason:
-      type: string
-      enum: [APPROVED, ACTIVATED, SUPERSEDED, MIGRATED]
-
-    CreateGoalObjectiveRequest:
-      type: object
-      required: [priority]
-      properties:
-        goalTypeId: { type: integer, format: int32 }
-        goalTypeCode: { type: string }
-        priority: { $ref: '#/components/schemas/ObjectivePriority' }
-        sortOrder: { type: integer, minimum: 0 }
-        notes: { type: string, maxLength: 2000 }
-
-    CreateGoalTargetRequest:
-      type: object
-      properties:
-        metricDefinitionId: { type: integer, format: int32 }
-        metricCode: { type: string }
-        exerciseVariationId: { type: string, format: uuid }
-        startValue: { type: number, exclusiveMinimum: 0 }
-        targetValue: { type: number, exclusiveMinimum: 0 }
-        targetMinValue: { type: number, exclusiveMinimum: 0 }
-        targetMaxValue: { type: number, exclusiveMinimum: 0 }
-        unitId: { type: integer, format: int32 }
-        unitCode: { type: string }
-        targetRepetitions: { type: integer, minimum: 1 }
-        targetDate: { type: string, format: date }
-        notes: { type: string, maxLength: 2000 }
-
-    CreateFitnessGoalRequest:
-      type: object
-      required: [title, startDate, objectives]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 200
-        startDate:
-          type: string
-          format: date
-        targetDate:
-          type: string
-          format: date
-          description: Optional target date. When provided, must be strictly after startDate. If durationDays is also provided, targetDate must equal startDate + durationDays.
-        durationDays:
-          type: integer
-          minimum: 1
-          description: Optional duration in days. If targetDate is also provided, durationDays must equal the exact day difference between startDate and targetDate.
-        activateImmediately:
-          type: boolean
-          default: false
-        objectives:
-          type: array
-          minItems: 1
-          items:
-            $ref: '#/components/schemas/CreateGoalObjectiveRequest'
-        targets:
-          type: array
-          items:
-            $ref: '#/components/schemas/CreateGoalTargetRequest'
-
-    ActivateFitnessGoalRequest:
-      type: object
-      properties:
-        reason:
-          type: string
-          maxLength: 1000
-
-    PauseFitnessGoalRequest:
-      type: object
-      required: [reason]
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 1000
-          description: Reason for pausing the fitness goal
-          example: Temporary injury recovery
-
-    ResumeFitnessGoalRequest:
-      type: object
-      required: [reason]
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 1000
-          description: Reason for resuming the fitness goal
-          example: Cleared to resume full training
-
-    GoalObjectiveResponse:
-      type: object
-      required: [id, goalTypeId, goalTypeCode, goalTypeName, priority, sortOrder]
-      properties:
-        id: { type: string, format: uuid }
-        goalTypeId: { type: integer, format: int32 }
-        goalTypeCode: { type: string }
-        goalTypeName: { type: string }
-        priority: { $ref: '#/components/schemas/ObjectivePriority' }
-        sortOrder: { type: integer }
-        notes: { type: [string, 'null'] }
-
-    GoalTargetResponse:
-      type: object
-      required: [id, metricDefinitionId, metricCode, metricDisplayName, unitId, unitCode, unitSymbol, createdAt]
-      properties:
-        id: { type: string, format: uuid }
-        metricDefinitionId: { type: integer, format: int32 }
-        metricCode: { type: string }
-        metricDisplayName: { type: string }
-        exerciseVariationId: { type: [string, 'null'], format: uuid }
-        startValue: { type: [number, 'null'] }
-        targetValue: { type: [number, 'null'] }
-        targetMinValue: { type: [number, 'null'] }
-        targetMaxValue: { type: [number, 'null'] }
-        unitId: { type: integer, format: int32 }
-        unitCode: { type: string }
-        unitSymbol: { type: string }
-        targetRepetitions: { type: [integer, 'null'] }
-        targetDate: { type: [string, 'null'], format: date }
-        notes: { type: [string, 'null'] }
-        createdAt: { type: string, format: date-time }
-
-    GoalVersionResponse:
-      type: object
-      required: [id, versionNumber, startDate, effectiveFrom, createdAt, isCurrent, objectives, targets]
-      properties:
-        id: { type: string, format: uuid }
-        versionNumber: { type: integer }
-        title: { type: [string, 'null'] }
-        startDate: { type: string, format: date }
-        targetDate: { type: [string, 'null'], format: date }
-        durationDays: { type: [integer, 'null'] }
-        effectiveFrom: { type: string, format: date-time }
-        effectiveUntil: { type: [string, 'null'], format: date-time }
-        resumeDate: { type: [string, 'null'], format: date }
-        changeReason: { type: [string, 'null'] }
-        changeSummary: { type: [string, 'null'] }
-        createdBy: { type: string, format: uuid }
-        sourceProposalId: { type: [string, 'null'], format: uuid }
-        createdAt: { type: string, format: date-time }
-        lockedAt: { type: [string, 'null'], format: date-time }
-        lockedBy: { type: [string, 'null'], format: uuid }
-        lockReason: { type: [string, 'null'] }
-        isCurrent: { type: boolean }
-        objectives:
-          type: array
-          items: { $ref: '#/components/schemas/GoalObjectiveResponse' }
-        targets:
-          type: array
-          items: { $ref: '#/components/schemas/GoalTargetResponse' }
-
-    GoalVersionPageResponse:
-      type: object
-      required: [items, page, size, totalElements, totalPages]
-      properties:
-        items:
-          type: array
-          items: { $ref: '#/components/schemas/GoalVersionResponse' }
-        page: { type: integer, minimum: 0 }
-        size: { type: integer, minimum: 1 }
-        totalElements: { type: integer, format: int64 }
-        totalPages: { type: integer, minimum: 0 }
-
-    CreateGoalVersionRequest:
-      type: object
-      required: [changeReason, objectives]
-      properties:
-        title: { type: string, maxLength: 200 }
-        startDate: { type: string, format: date }
-        targetDate: { type: string, format: date }
-        durationDays: { type: integer, minimum: 1 }
-        changeReason: { type: string, maxLength: 100 }
-        changeSummary: { type: string, maxLength: 2000 }
-        objectives:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/CreateGoalObjectiveRequest' }
-        targets:
-          type: array
-          items: { $ref: '#/components/schemas/CreateGoalTargetRequest' }
-
-    CreateGoalTransitionRequest:
-      type: object
-      required: [title, startDate, transitionReason, objectives]
-      properties:
-        title: { type: string, maxLength: 200 }
-        startDate: { type: string, format: date }
-        targetDate: { type: string, format: date }
-        durationDays: { type: integer, minimum: 1 }
-        transitionReason: { type: string, maxLength: 100 }
-        notes: { type: string, maxLength: 2000 }
-        objectives:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/CreateGoalObjectiveRequest' }
-        targets:
-          type: array
-          items: { $ref: '#/components/schemas/CreateGoalTargetRequest' }
-
-    GoalTransitionResponse:
-      type: object
-      required: [id, previousGoalId, newGoalId, transitionReason, initiatedBy, transitionedAt]
-      properties:
-        id: { type: string, format: uuid }
-        previousGoalId: { type: string, format: uuid }
-        newGoalId: { type: string, format: uuid }
-        transitionReason: { type: string }
-        proposalId: { type: [string, 'null'], format: uuid }
-        initiatedBy: { type: string, format: uuid }
-        transitionedAt: { type: string, format: date-time }
-        notes: { type: [string, 'null'] }
-        newGoal: { $ref: '#/components/schemas/FitnessGoalResponse' }
-
-    FitnessGoalResponse:
-      type: object
-      required: [id, studentId, title, status, createdBy, createdAt, updatedAt]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        title: { type: string }
-        status: { $ref: '#/components/schemas/GoalLifecycleStatus' }
-        createdBy: { type: string, format: uuid }
-        activatedAt: { type: [string, 'null'], format: date-time }
-        pausedAt: { type: [string, 'null'], format: date-time }
-        completedAt: { type: [string, 'null'], format: date-time }
-        endedAt: { type: [string, 'null'], format: date-time }
-        statusReason: { type: [string, 'null'] }
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
-        currentVersion: { $ref: '#/components/schemas/GoalVersionResponse' }
-
-    FitnessGoalPageResponse:
-      type: object
-      required: [items, page, size, totalElements, totalPages]
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/FitnessGoalResponse'
-        page:
-          type: integer
-          minimum: 0
-        size:
-          type: integer
-          minimum: 1
-        totalElements:
-          type: integer
-          format: int64
-          minimum: 0
-        totalPages:
-          type: integer
-          minimum: 0
-
-    ProposalStatus:
-      type: string
-      enum: [PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED]
-
-    ProposalSource:
-      type: string
-      enum: [STUDENT, TRAINER, AI_ASSISTANCE, SYSTEM]
-
-    ProposalDecision:
-      type: string
-      enum: [ACCEPT, REJECT]
-
-    CreateGoalProposalRequest:
-      type: object
-      required: [reason, objectives]
-      properties:
-        proposedTitle: { type: [string, 'null'], maxLength: 200 }
-        proposedStartDate: { type: [string, 'null'], format: date }
-        proposedTargetDate: { type: [string, 'null'], format: date }
-        proposedDurationDays: { type: [integer, 'null'], minimum: 1 }
-        reason: { type: string }
-        expiresAt: { type: [string, 'null'], format: date-time }
-        objectives:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/CreateGoalObjectiveRequest' }
-        targets:
-          type: array
-          items: { $ref: '#/components/schemas/CreateGoalTargetRequest' }
-
-    DecideGoalProposalRequest:
-      type: object
-      required: [decision]
-      properties:
-        decision: { $ref: '#/components/schemas/ProposalDecision' }
-        decisionNote: { type: [string, 'null'], maxLength: 2000 }
-
-    GoalProposalObjectiveResponse:
-      type: object
-      required: [id, goalTypeId, goalTypeCode, goalTypeName, priority, sortOrder]
-      properties:
-        id: { type: string, format: uuid }
-        goalTypeId: { type: integer }
-        goalTypeCode: { type: string }
-        goalTypeName: { type: string }
-        priority: { $ref: '#/components/schemas/ObjectivePriority' }
-        sortOrder: { type: integer }
-        notes: { type: [string, 'null'] }
-
-    GoalProposalTargetResponse:
-      type: object
-      required: [id, metricDefinitionId, metricCode, metricDisplayName, unitId, unitCode, unitSymbol]
-      properties:
-        id: { type: string, format: uuid }
-        metricDefinitionId: { type: integer }
-        metricCode: { type: string }
-        metricDisplayName: { type: string }
-        exerciseVariationId: { type: [string, 'null'], format: uuid }
-        startValue: { type: [number, 'null'] }
-        targetValue: { type: [number, 'null'] }
-        targetMinValue: { type: [number, 'null'] }
-        targetMaxValue: { type: [number, 'null'] }
-        unitId: { type: integer }
-        unitCode: { type: string }
-        unitSymbol: { type: string }
-        targetRepetitions: { type: [integer, 'null'] }
-        targetDate: { type: [string, 'null'], format: date }
-        notes: { type: [string, 'null'] }
-
-    GoalProposalResponse:
-      type: object
-      required: [id, studentId, fitnessGoalId, source, reason, status, createdAt, updatedAt, objectives, targets]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        fitnessGoalId: { type: string, format: uuid }
-        baseGoalVersionId: { type: [string, 'null'], format: uuid }
-        source: { $ref: '#/components/schemas/ProposalSource' }
-        createdBy: { type: string, format: uuid }
-        proposedTitle: { type: [string, 'null'] }
-        proposedStartDate: { type: [string, 'null'], format: date }
-        proposedTargetDate: { type: [string, 'null'], format: date }
-        proposedDurationDays: { type: [integer, 'null'] }
-        reason: { type: string }
-        status: { $ref: '#/components/schemas/ProposalStatus' }
-        decidedBy: { type: [string, 'null'], format: uuid }
-        decidedAt: { type: [string, 'null'], format: date-time }
-        decisionNote: { type: [string, 'null'] }
-        expiresAt: { type: [string, 'null'], format: date-time }
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
-        objectives:
-          type: array
-          items: { $ref: '#/components/schemas/GoalProposalObjectiveResponse' }
-        targets:
-          type: array
-          items: { $ref: '#/components/schemas/GoalProposalTargetResponse' }
-        baseVersion: { $ref: '#/components/schemas/GoalVersionResponse' }
-
-    GoalProposalPageResponse:
-      type: object
-      required: [items, page, size, totalItems, totalPages]
-      properties:
-        items:
-          type: array
-          items: { $ref: '#/components/schemas/GoalProposalResponse' }
-        page: { type: integer }
-        size: { type: integer }
-        totalItems: { type: integer }
-        totalPages: { type: integer }
-
     F01KnowledgeQueryRequest: {
         "title": "F01 General Fitness Knowledge Query Request",
         "description": "Public Spring REST request payload for general fitness and exercise technique questions (F01). Personal coaching context is excluded in this iteration.",
@@ -14260,7 +13243,7 @@ components:
           "includePersonalContext": {
             "type": "boolean",
             "default": false,
-            "description": "Whether to incorporate authorized personal fitness context (goal, experience, limitations) into the explanation."
+            "description": "Whether to incorporate authorized personal fitness context (experience, limitations) into the explanation."
           }
         }
       }
@@ -15695,29 +14678,11 @@ components:
       required: [studentId, scope, windowStart, windowEnd, referenceTime, asOf, workout, measurement, continuity, historicalLimits, compositeWatermark]
       properties:
         studentId: { type: string, format: uuid }
-        scope: { type: string, enum: [CURRENT_GOAL, LIFETIME] }
+        scope: { type: string, enum: [LIFETIME] }
         windowStart: { type: string, format: date-time }
         windowEnd: { type: string, format: date-time }
         referenceTime: { type: string, format: date-time }
         asOf: { type: string, format: date-time }
-        goal:
-          type: object
-          nullable: true
-          properties:
-            id: { type: string, format: uuid }
-            title: { type: string }
-            status: { type: string }
-            startDate: { type: string, format: date }
-            targetDate: { type: string, format: date }
-            durationDays: { type: integer }
-            targets:
-              type: array
-              items:
-                type: object
-                properties:
-                  metricCode: { type: string }
-                  targetNumericValue: { type: number }
-                  unitCode: { type: string }
         workout: { type: object, additionalProperties: true }
         measurement: { type: object, additionalProperties: true }
         continuity: { type: object, additionalProperties: true }

@@ -1043,7 +1043,6 @@ public class PlanRangeDomainValidator {
             return false;
         }
         for (String key : List.of(
-                "goalId", "goalVersion",
                 "activePlanId", "activePlanVersion",
                 "coachingMode", "coachingPeriodId",
                 "inbodyReportId", "inbodyReportVersion", "inbodyMeasuredAt", "inbodyWatermark",

@@ -1,5 +1,8 @@
 # P7-008 Handoff — Fitness Goal Catalog Seed, Mobile Options, Version PRIMARY Lock & Parent Identity Guard
 
+> Cập nhật 15/12/2026 sau PR #232. Các chỉ dẫn cũ về QR riêng và quản lý Fitness Goal được thay thế bởi [luồng Tin nhắn và V96](gymstar-v517.md). Giữ mô tả cũ để truy vết quyết định.
+
+
 **Date:** 2026-11-26
 **Implementation Checkout:** `c:\VScode\CodePTIT\Đồ Án Tốt Nghiệp\p7-008-impl` (detached `HEAD` at `fe25e44188402770b235d4c928388471e0156a44`)
 **Main Baseline:** `main` @ `fe25e44188402770b235d4c928388471e0156a44`

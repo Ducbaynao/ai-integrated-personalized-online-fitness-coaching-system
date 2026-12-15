@@ -9,6 +9,7 @@ import { MessengerScreen, SocialConversationScreen } from '@/features/chat/Messe
 import { socialChatApi } from '@/services/socialChatApi';
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
+let mockRoute: {qr?: string; code?: string} = {};
 const mockPush=jest.fn(); const mockReplace=jest.fn();
 const mockSaveImage = jest.fn();
 let mockQrUri: string | undefined;
@@ -20,35 +21,35 @@ const mockFriends=[{id:'ab',person:{id:'b',displayName:'Friend B'},status:'ACCEP
 let mockOnline: string[] = [];
 let mockCanCoach = false;
 let mockPersonalScope = false;
-let mockFriendState = 'READY';
 jest.mock('@/services/coachingApi',()=>({
  ...jest.requireActual('@/services/coachingApi'),
- coachingApi:{...jest.requireActual('@/services/coachingApi').coachingApi,requestTrainer:jest.fn(),inviteStudent:jest.fn()}
+ coachingApi:{...jest.requireActual('@/services/coachingApi').coachingApi,getRelationships:jest.fn(async()=>({items:[]})),requestTrainer:jest.fn(),inviteStudent:jest.fn()}
 }));
 let mockRows: object[] = [];
+let mockConnectionsPending = false;
+let mockCoachingPages: object[][] | undefined;
+let mockPeriods: object[] = [];
 let mockPermission = { granted: true, canAskAgain: true };
 const mockRequestPermission = jest.fn(async () => ({ granted: false }));
 const mockCameraView = (props: object) => <View {...props} />;
 let mockThread: {error?:unknown;data:object|undefined;isSuccess:boolean;isError:boolean;isPending:boolean;refetch:jest.Mock};
-jest.mock('expo-router',()=>({useRouter:()=>({push:mockPush,replace:mockReplace,canGoBack:()=>false}),useFocusEffect:jest.fn()}));
+jest.mock('expo-router',()=>({useLocalSearchParams:()=>mockRoute,useRouter:()=>({setParams:jest.fn(),push:mockPush,replace:mockReplace,canGoBack:()=>false}),useFocusEffect:jest.fn()}));
 jest.mock('@/features/auth/AuthContext',()=>({useAuth:()=>({user:{id:'a',capabilities:{canCoach:mockCanCoach}},activeCapability:mockCanCoach&&!mockPersonalScope?'TRAINER':'STUDENT',sessionCapability:mockPersonalScope?'TRAINER':undefined})}));
 jest.mock('@/features/chat/useChatUpdates',()=>({useChatUpdates:()=>mockOnline}));
 jest.mock('expo-camera',()=>({Camera:{scanFromURLAsync:jest.fn()},CameraView:(props:object)=>mockCameraView(props),useCameraPermissions:()=>[mockPermission,mockRequestPermission]}));
 jest.mock('expo-image-picker',()=>({launchImageLibraryAsync:jest.fn()}));
 jest.mock('@tanstack/react-query',()=>({
  useQueryClient:()=>mockCache,
- useQuery:({queryKey}:{queryKey:string[]})=>queryKey[0]==='friend-coaching'
- ? {data:{userId:'b',student:true,trainer:true,state:mockFriendState,relationshipId:mockFriendState==='READY'?null:'relation',direction:'INCOMING'},refetch:jest.fn()}
- :queryKey.at(-1)==='my-qr'?{data:mockQrUri?{qrUri:mockQrUri}:undefined,isError:false}:queryKey.at(-1)==='connections'?{data:mockFriends,refetch:jest.fn()}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
- useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:[{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
+ useQuery:({queryKey}:{queryKey:string[]})=>mockConnectionsPending && queryKey.at(-1)==='connections'?{isPending:true}:queryKey.includes('inbox-periods')?{data:mockPeriods,isError:false}:queryKey.at(-1)==='my-qr'?{data:mockQrUri?{qrUri:mockQrUri}:undefined,isError:false}:queryKey.includes('details')||queryKey.at(-1)==='connections'?{data:mockFriends,refetch:jest.fn()}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
+ useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:queryKey[0]==='chat' && mockCoachingPages ? mockCoachingPages.map(items=>({items})) : [{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
 }));
-jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),resolve:jest.fn(),request:jest.fn(),decide:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
+jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),identify:jest.fn(),request:jest.fn(),decide:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
 let tree:renderer.ReactTestRenderer;
-beforeEach(()=>{jest.clearAllMocks();
- (socialChatApi.resolve as jest.Mock).mockReset();
+beforeEach(()=>{jest.clearAllMocks(); mockRoute={};
+ (socialChatApi.identify as jest.Mock).mockReset();
  (ImagePicker.launchImageLibraryAsync as jest.Mock).mockReset();
  (Camera.scanFromURLAsync as jest.Mock).mockReset();
- mockRows=[];mockOnline=[];mockPermission={granted:true,canAskAgain:true};mockThread={data:{id:'thread',title:'Friend B',kind:'DIRECT',members:[],sendAllowed:true},isSuccess:true,isError:false,isPending:false,refetch:jest.fn()};});
+ mockCoachingPages=undefined;mockPeriods=[];mockRows=[];mockOnline=[];mockPermission={granted:true,canAskAgain:true};mockThread={data:{id:'thread',title:'Friend B',kind:'DIRECT',members:[],sendAllowed:true},isSuccess:true,isError:false,isPending:false,refetch:jest.fn()};});
 afterEach(()=>renderer.act(()=>tree?.unmount()));
 it('keeps the horizontal avatar strip alongside unmessaged friend cards',()=>{
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
@@ -77,12 +78,12 @@ it('searches unmessaged contacts without accents and hides nonmatching cards',()
  } finally {mockFriends[0].person.displayName=old;}
 });
 it('renders existing direct conversations once and searches their participant names',()=>{
- mockRows=[{id:'existing',kind:'DIRECT',title:'Tên hội thoại',members:[{id:'a',displayName:'Me'},mockFriends[0].person],lastMessage:'Hello',unread:0}];
+ mockRows=[{id:'existing',kind:'DIRECT',title:'Tên hội thoại',members:[{id:'a',displayName:'Me'},mockFriends[0].person],lastMessage:'Hello',unread:0,sendAllowed:true}];
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
  expect(tree.root.findAllByProps({testID:'messenger-contact-b'})).toHaveLength(0);
  expect(tree.root.findByProps({testID:'messenger-avatar-b'})).toBeTruthy();
  renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Tìm người trò chuyện'}).props.onChangeText('friend b'));
- expect(tree.root.findByProps({accessibilityLabel:'Mở Tên hội thoại'})).toBeTruthy();
+ expect(tree.root.findByProps({accessibilityLabel:'Mở trò chuyện bạn bè với Tên hội thoại'})).toBeTruthy();
 });
 it('shows online dots only for peers reported by the server',()=>{
  mockOnline=['b'];renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
@@ -137,8 +138,9 @@ it.each([true,false])('shows incoming requests first and separates sent ones (co
  );
  try {
   renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
-  expect(tree.root.findByProps({label:'Lời mời kết bạn (1)'})).toBeTruthy();
-  renderer.act(()=>tree.root.findByProps({label:'Lời mời kết bạn (1)'}).props.onPress());
+  if(coach){expect(tree.root.findByProps({accessibilityLabel:'Lời mời kết bạn'})).toBeTruthy();return;}
+  expect(tree.root.findByProps({accessibilityLabel:'Lời mời kết bạn (1)'})).toBeTruthy();
+  renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Lời mời kết bạn (1)'}).props.onPress());
   const labels=tree.root.findAll(node=>!!node.props.label).map(node=>node.props.label);
   expect(labels).toContain('Từ chối');
   expect(labels).toContain('Hủy lời mời');
@@ -166,37 +168,37 @@ it('round trips the exported social PNG with an independent decoder',async()=>{
  } finally { mockQrUri=undefined; }
 });
 it.each(['QR của tôi','Quét lại'])('retries the same code after offline via %s only on a fresh scan',async(label)=>{
- (socialChatApi.resolve as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({id:'peer',displayName:'Peer'});
+ (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({person:{id:'peer',displayName:'Peer'},action:'FRIEND'});
  openScanner();
  const first=cameraCallback();
  await renderer.act(async()=>{first({data:sample})});
  await renderer.act(async()=>{first({data:sample})});
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(1);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(1);
  renderer.act(()=>pressQr(label));
- if(label==='QR của tôi') renderer.act(()=>pressQr(label));
+ if(label==='QR của tôi') renderer.act(()=>pressQr('Quét QR'));
  await renderer.act(async()=>{cameraCallback()({data:sample})});
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(2);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(2);
  expect(tree.root.findAllByProps({children:'Peer'}).length).toBeGreaterThan(0);
  expect(socialChatApi.request).not.toHaveBeenCalled();
 });
 it('retries from an image after offline and ignores camera events during the picker',async()=>{
- (socialChatApi.resolve as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({id:'peer',displayName:'Peer'});
+ (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({person:{id:'peer',displayName:'Peer'},action:'FRIEND'});
  (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({canceled:true}).mockResolvedValueOnce({canceled:false,assets:[{uri:'file:///retry.png'}]});
  (Camera.scanFromURLAsync as jest.Mock).mockResolvedValueOnce([{data:sample}]);
  openScanner();
  const scan=cameraCallback();
  await renderer.act(async()=>{scan({data:sample})});
  await renderer.act(async()=>{pressQr('Chọn ảnh QR'); scan({data:sample.replace(/b/g,'a')})});
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(1);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(1);
  expect(cameraCallback()).toBeDefined();
  await renderer.act(async()=>pressQr('Chọn ảnh QR'));
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(2);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(2);
  expect(tree.root.findAllByProps({children:'Peer'}).length).toBeGreaterThan(0);
  expect(socialChatApi.request).not.toHaveBeenCalled();
 });
 it('drops pending results and old frames after closing and reopening the scanner',async()=>{
  let finish!: (person:object)=>void;
- (socialChatApi.resolve as jest.Mock).mockReturnValueOnce(new Promise(done=>{finish=done}));
+ (socialChatApi.identify as jest.Mock).mockReturnValueOnce(new Promise(done=>{finish=done}));
  openScanner();
  const old=cameraCallback();
  renderer.act(()=>old({data:sample}));
@@ -204,33 +206,34 @@ it('drops pending results and old frames after closing and reopening the scanner
  renderer.act(()=>tree.root.findByProps({testID:'messenger-qr'}).props.onPress());
  await renderer.act(async()=>{finish({id:'old',displayName:'Old'})});
  await renderer.act(async()=>{old({data:sample})});
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(1);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(1);
  expect(tree.root.findAllByProps({label:'Gửi lời mời kết bạn'})).toHaveLength(0);
  expect(cameraCallback()).toBeDefined();
 });
 it('resolves a scanned QR once and waits for an explicit friend request',async()=>{
- (socialChatApi.resolve as jest.Mock).mockResolvedValue({id:'new-peer',displayName:'Bạn mới'});
+ (socialChatApi.identify as jest.Mock).mockResolvedValue({person:{id:'new-peer',displayName:'Bạn mới'},action:'FRIEND'});
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
  renderer.act(()=>tree.root.findByProps({testID:'messenger-qr'}).props.onPress());
  const scan=tree.root.findAllByProps({testID:'social-qr-camera'})[0].props.onBarcodeScanned;
  await renderer.act(async()=>{scan({data:'gymstar://social?v=1&code='+'a'.repeat(48)});scan({data:'gymstar://social?v=1&code='+'a'.repeat(48)});});
- expect(socialChatApi.resolve).toHaveBeenCalledTimes(1);
+ expect(socialChatApi.identify).toHaveBeenCalledTimes(1);
  expect(socialChatApi.request).not.toHaveBeenCalled();
  expect(tree.root.findByProps({label:'Gửi lời mời kết bạn'})).toBeTruthy();
  await renderer.act(async()=>tree.root.findByProps({label:'Gửi lời mời kết bạn'}).props.onPress());
  expect(socialChatApi.request).toHaveBeenCalledWith(expect.objectContaining({userId:'new-peer'}),expect.any(Function));
- expect(tree.root.findByProps({accessibilityLabel:'Tìm bạn theo tên hoặc email'})).toBeTruthy();
+ expect(tree.root.findAllByProps({accessibilityLabel:'Lời mời kết bạn'}).length).toBeGreaterThan(1);
 });
 it('reads a single friend QR from an image through the real resolver contract',async()=>{
  const raw='gymstar://social?v=1&code='+'b'.repeat(48);
  (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({canceled:false,assets:[{uri:'file:///qr.png'}]});
  (Camera.scanFromURLAsync as jest.Mock).mockResolvedValue([{data:raw}]);
- (socialChatApi.resolve as jest.Mock).mockResolvedValue({id:'image-peer',displayName:'Bạn từ QR'});
+ (socialChatApi.identify as jest.Mock).mockResolvedValue({person:{id:'image-peer',displayName:'Bạn từ QR'},action:'FRIEND'});
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
  renderer.act(()=>tree.root.findByProps({testID:'messenger-qr'}).props.onPress());
  await renderer.act(async()=>tree.root.findByProps({label:'Chọn ảnh QR'}).props.onPress());
  expect(Camera.scanFromURLAsync).toHaveBeenCalledWith('file:///qr.png',['qr']);
- expect(socialChatApi.resolve).toHaveBeenCalledWith(raw,expect.any(Function));
+ expect(socialChatApi.identify).toHaveBeenCalledWith(raw,expect.any(Function));
+ expect(tree.root.findByProps({label:'Gửi lời mời kết bạn'})).toBeTruthy();
  expect(socialChatApi.request).not.toHaveBeenCalled();
 });
 it('returns to scanning after cancelling image selection',async()=>{
@@ -238,7 +241,7 @@ it('returns to scanning after cancelling image selection',async()=>{
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
  renderer.act(()=>tree.root.findByProps({testID:'messenger-qr'}).props.onPress());
  await renderer.act(async()=>tree.root.findByProps({label:'Chọn ảnh QR'}).props.onPress());
- expect(socialChatApi.resolve).not.toHaveBeenCalled();
+ expect(socialChatApi.identify).not.toHaveBeenCalled();
  expect(tree.root.findAllByProps({testID:'social-qr-camera'}).length).toBeGreaterThan(0);
 });
 it('creates a group only after choosing two accepted friends and a title',async()=>{
@@ -321,54 +324,17 @@ it('filters a friend who is also a student without merging threads', () => {
     renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
     const filter = (name: string) => renderer.act(() => tree.root.findByProps({ accessibilityLabel: name }).props.onPress());
     const visible = (label: string) => tree.root.findAllByProps({ accessibilityLabel: label }).length > 0;
-    expect(visible('Nhắn tin với Friend B')).toBe(true);
+    expect(visible('Xem lịch sử huấn luyện với Friend B · Hội thoại 1 · Chỉ đọc')).toBe(true);
     filter('Học viên');
-    expect(visible('Mở Friend B')).toBe(false);
-    expect(visible('Nhắn tin với Friend B')).toBe(true);
+    expect(visible('Mở trò chuyện bạn bè với Friend B')).toBe(false);
+    expect(visible('Xem lịch sử huấn luyện với Friend B · Hội thoại 1 · Chỉ đọc')).toBe(true);
     filter('Bạn bè');
-    expect(visible('Mở Friend B')).toBe(true);
-    expect(visible('Nhắn tin với Friend B')).toBe(false);
+    expect(visible('Mở trò chuyện bạn bè với Friend B')).toBe(true);
+    expect(visible('Xem lịch sử huấn luyện với Friend B · Hội thoại 1 · Chỉ đọc')).toBe(false);
   } finally { mockCanCoach = false; }
 });
 
-function showFriend() {
- renderer.act(()=>{tree=renderer.create(<MessengerScreen/>);});
- renderer.act(()=>tree.root.findByProps({testID:'messenger-friends'}).props.onPress());
- renderer.act(()=>tree.root.findByProps({testID:'friend-info-b'}).props.onPress());
-}
-it.each([true,false])('confirms a friend command once and reuses the key on uncertain retry, trainer=%s',async trainer=>{
- mockCanCoach=trainer;
- try {
-  const send=(trainer?coachingApi.inviteStudent:coachingApi.requestTrainer) as jest.Mock;
-  send.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({relationship:{id:'new',status:'PENDING'}});
-  showFriend();
-  expect(socialChatApi.open).not.toHaveBeenCalled();
-  renderer.act(()=>tree.root.findByProps({label:trainer?'Mời làm học viên':'Yêu cầu huấn luyện'}).props.onPress());
-  expect(send).not.toHaveBeenCalled();
-  const confirm=tree.root.findByProps({label:'Xác nhận gửi'}).props.onPress;
-  await renderer.act(async()=>{confirm();confirm();});
-  expect(send).toHaveBeenCalledTimes(1);
-  expect(send).toHaveBeenCalledWith('b',expect.any(String),expect.objectContaining({fromFriend:true}));
-  await renderer.act(async()=>tree.root.findByProps({label:'Thử gửi lại'}).props.onPress());
-  expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
-  expect(tree.root.findByProps({label:'Xem yêu cầu'})).toBeTruthy();
-  renderer.act(()=>tree.root.findByProps({label:'Xem yêu cầu'}).props.onPress());
-  expect(mockPush).toHaveBeenCalledWith('/coaching/new');
- } finally {mockCanCoach=false;}
-});
-it.each(['ASSIGNED','UNAVAILABLE','ACTIVE','PAUSED','PENDING'])('prevents duplicate or ineligible sending for %s',state=>{
- mockFriendState=state;
- try {
-  showFriend();
-  expect(tree.root.findAllByProps({label:'Yêu cầu huấn luyện'})).toHaveLength(0);
-  if(['ACTIVE','PAUSED','PENDING'].includes(state)){
-   renderer.act(()=>tree.root.findByProps({label:state==='PENDING'?'Xem yêu cầu':'Xem quan hệ huấn luyện'}).props.onPress());
-   expect(mockPush).toHaveBeenCalledWith('/coaching/relation');
-  }
- } finally {mockFriendState='READY';}
-});
-
-it.each([['DIRECT',true,true],['DIRECT',false,false],['GROUP',true,false]] as const)(
+it.each([['DIRECT',true,true],['DIRECT',false,true],['GROUP',true,false]] as const)(
  'limits friend details to a connected social direct thread (%s, %s)', (kind,sendAllowed,visible)=>{
   mockThread={...mockThread,data:{...mockThread.data,kind,sendAllowed,members:[{id:'a',displayName:'Me'},mockFriends[0].person]}};
   renderer.act(()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>);});
@@ -377,40 +343,257 @@ it.each([['DIRECT',true,true],['DIRECT',false,false],['GROUP',true,false]] as co
   expect(rows.length>0).toBe(visible);
   if(visible){
    renderer.act(()=>rows[0].props.onPress());
-   expect(tree.root.findByProps({label:'Yêu cầu huấn luyện'})).toBeTruthy();
+   expect(tree.root.findAllByProps({label:'Yêu cầu huấn luyện'})).toHaveLength(0);
    expect(socialChatApi.open).not.toHaveBeenCalled();
   }
  });
-it('invalidates the prior confirmation after a capability change',()=>{
- showFriend();
- renderer.act(()=>tree.root.findByProps({label:'Yêu cầu huấn luyện'}).props.onPress());
- const stale=tree.root.findByProps({label:'Xác nhận gửi'}).props.onPress;
- try {
-  mockCanCoach=true;
-  renderer.act(()=>tree.update(<MessengerScreen/>));
-  renderer.act(()=>stale());
-  expect(tree.root.findAllByProps({label:'Xác nhận gửi'})).toHaveLength(0);
-  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
- } finally {mockCanCoach=false;}
-});
-
 it('keeps the friend entry aligned with search and separates multi-digit counts from filters',()=>{
- mockCanCoach=true;
+ mockCanCoach=false;
  const original=mockFriends.length;
  try {
   for(let i=0;i<12;i++)mockFriends.push({...mockFriends[0],id:'pending-'+i,status:'PENDING',incoming:true});
   renderer.act(()=>{tree=renderer.create(<MessengerScreen/>);});
-  const entry=tree.root.findByProps({label:'Lời mời kết bạn (12)'});
-  expect(StyleSheet.flatten(entry.props.style)).toMatchObject({marginHorizontal:20,marginBottom:12});
+  const entry=tree.root.findByProps({accessibilityLabel:'Lời mời kết bạn (12)'});
+  expect(StyleSheet.flatten(entry.props.style)).toMatchObject({width:44,height:44});
  } finally {mockCanCoach=false;mockFriends.splice(original);}
 });
 
 it('uses the signed-in trainer role inside a personal student tab without switching roles',()=>{
  mockPersonalScope=true;mockCanCoach=true;
  try {
-  showFriend();
+  openScanner();
   expect(tree.root.findByProps({accessibilityLabel:'Tất cả'})).toBeTruthy();
-  expect(tree.root.findByProps({label:'Mời làm học viên'})).toBeTruthy();
+  expect(tree.root.findByProps({accessibilityLabel:'Học viên'})).toBeTruthy();
   expect(tree.root.findAllByProps({label:'Yêu cầu huấn luyện'})).toHaveLength(0);
  } finally {mockPersonalScope=false;mockCanCoach=false;}
+});
+
+it.each(['REQUEST','INVITE'] as const)('routes %s once, reconciles timeout and retries the same command without friendship',async action=>{
+  const command = (action === 'REQUEST' ? coachingApi.requestTrainer : coachingApi.inviteStudent) as jest.Mock;
+  command.mockReset().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({relationship:{id:'rel',requestedBy:'a',status:'PENDING'}});
+  (socialChatApi.identify as jest.Mock).mockResolvedValue({action, person:{id:'peer',displayName:'Bạn mới'}});
+  openScanner();
+  const callback = cameraCallback();
+  await renderer.act(async()=>{await Promise.all([callback({data:sample}),callback({data:sample})]);});
+  expect(command).toHaveBeenCalledTimes(1);
+  renderer.act(()=>tree.root.findByProps({label:'Quét lại'}).props.onPress());
+  await renderer.act(async()=>cameraCallback()({data:sample}));
+  expect(command).toHaveBeenCalledTimes(2);
+  expect(command.mock.calls[0][1]).toEqual(command.mock.calls[1][1]);
+  expect(command.mock.calls[0][2].fromFriend).toBeUndefined();
+  expect(tree.root.findByProps({label:'Xem hoặc hủy yêu cầu'})).toBeTruthy();
+  expect(socialChatApi.request).not.toHaveBeenCalled();
+});
+
+it.each(['REQUEST','INVITE','UNSUPPORTED'] as const)('selecting a coaching PNG resolves %s once', async action => {
+  mockCanCoach = action !== 'REQUEST';
+  try {
+    const code = 'A'.repeat(32);
+    const raw = 'ai-fitness-coaching://coaching/qr?v=1&c=' + code;
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({canceled:false,assets:[{uri:'file:///qr.png'}]});
+    (Camera.scanFromURLAsync as jest.Mock).mockResolvedValue([{data:raw}]);
+    if (action === 'UNSUPPORTED') (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new Error('unsupported'));
+    else (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action,person:{id:'peer',displayName:'Peer'}});
+    for (const command of [coachingApi.requestTrainer,coachingApi.inviteStudent]) {
+      (command as jest.Mock).mockReset().mockResolvedValue({relationship:{id:'rel',status:'PENDING',requestedBy:'a'}});
+    }
+    openScanner();
+    await renderer.act(async()=>tree.root.findByProps({label:'Chọn ảnh QR'}).props.onPress());
+    expect(socialChatApi.identify).toHaveBeenCalledWith(code,expect.any(Function));
+    expect(coachingApi.requestTrainer).toHaveBeenCalledTimes(action === 'REQUEST' ? 1 : 0);
+    expect(coachingApi.inviteStudent).toHaveBeenCalledTimes(action === 'INVITE' ? 1 : 0);
+    expect(socialChatApi.request).not.toHaveBeenCalled();
+  } finally { mockCanCoach = false; }
+});
+
+const linkCode = 'q'.repeat(32);
+const coachingUri = 'ai-fitness-coaching://coaching/qr?v=1&c=' + linkCode;
+it.each([linkCode, 'b'.repeat(48), 'https://example.org/private', sample.replace('v=1','v=2'),
+  coachingUri + '&v=2', coachingUri + '#x', coachingUri.replace('v=1','v=2')])(
+  'rejects invalid camera and image payload locally %#', async data => {
+    openScanner();
+    await renderer.act(async () => cameraCallback()({data}));
+    expect(socialChatApi.identify).not.toHaveBeenCalled();
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({canceled:false, assets:[{uri:'file:///test.png'}]});
+    (Camera.scanFromURLAsync as jest.Mock).mockResolvedValueOnce([{data}]);
+    await renderer.act(async () => pressQr('Chọn ảnh QR'));
+    expect(socialChatApi.identify).not.toHaveBeenCalled();
+    expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+    expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+    expect(socialChatApi.request).not.toHaveBeenCalled();
+  });
+it.each(['SOCIAL_QR_INVALID','SOCIAL_QR_NOT_FOUND'])('does not blame network for %s', async errorCode => {
+  openScanner();
+  (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new ApiError(404,'', {errorCode} as never));
+  await renderer.act(async () => cameraCallback()({data:sample}));
+  expect(tree.root.findByProps({accessibilityRole:'alert'}).props.children).toBe('Mã QR không còn khả dụng. Hãy yêu cầu mã mới.');
+});
+it('replaces a mounted preview, discards late results and reopens after camera', async () => {
+  let finish!: (result: unknown) => void;
+  const next = {action:'REQUEST',person:{id:'new',displayName:'New peer'}};
+  (socialChatApi.identify as jest.Mock).mockReturnValueOnce(new Promise(done=>{finish=done})).mockResolvedValue(next);
+  mockRoute = {qr:'1',code:linkCode};
+  await renderer.act(async () => {tree=renderer.create(<MessengerScreen/>);});
+  const visit = async (route: typeof mockRoute) => {
+    mockRoute=route;
+    await renderer.act(async () => tree.update(<MessengerScreen/>));
+  };
+  await visit({qr:'1',code:'x'.repeat(32)});
+  await renderer.act(async () => finish({action:'REQUEST',person:{id:'old',displayName:'Old peer'}}));
+  expect(tree.root.findAllByProps({children:'New peer'}).length).toBeGreaterThan(0);
+  expect(tree.root.findAllByProps({children:'Old peer'})).toHaveLength(0);
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+  renderer.act(()=>pressQr('Quét lại'));
+  expect(cameraCallback()).toBeDefined();
+  renderer.act(()=>tree.root.findByProps({title:'Quét mã QR'}).props.onClose());
+  await visit({});
+  await visit({qr:'1',code:linkCode});
+  expect(tree.root.findByProps({label:'Gửi yêu cầu huấn luyện'})).toBeTruthy();
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+});
+
+it.each(['PENDING','ACTIVE','PAUSED'])('opens existing %s without sending or accepting', async status => {
+  (socialChatApi.identify as jest.Mock).mockResolvedValue({action:'REQUEST',person:{id:'peer',displayName:'Peer'}});
+  (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[
+    {status, id:'existing',requestedBy:'peer',counterparty:{userId:'peer'}},
+  ]});
+  openScanner();
+  await renderer.act(async () => cameraCallback()({data:coachingUri}));
+  expect(mockPush).toHaveBeenCalledWith('/coaching/existing');
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+  expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+  expect(socialChatApi.request).not.toHaveBeenCalled();
+});
+
+it.each(['peer','other'])('confirms an external preview only for the same person (%s)', async id => {
+  mockRoute = {qr:'1',code:linkCode};
+  const peer = {action:'REQUEST',person:{id:'peer',displayName:'Peer'}};
+  (socialChatApi.identify as jest.Mock).mockResolvedValueOnce(peer).mockResolvedValueOnce({...peer,person:{...peer.person,id}});
+  (coachingApi.requestTrainer as jest.Mock).mockResolvedValueOnce({relationship:{id:'r',requestedBy:'a',status:'PENDING'}});
+  await renderer.act(async () => {tree=renderer.create(<MessengerScreen/>);});
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+  const confirm = tree.root.findByProps({label:'Gửi yêu cầu huấn luyện'}).props.onPress;
+  await renderer.act(async () => {confirm();confirm();});
+  expect(coachingApi.requestTrainer).toHaveBeenCalledTimes(id === 'peer' ? 1 : 0);
+  expect(socialChatApi.request).not.toHaveBeenCalled();
+});
+it('ignores an external response after switching to camera', async () => {
+  mockRoute = {qr:'1',code:linkCode};
+  let finish!: (result: unknown) => void;
+  (socialChatApi.identify as jest.Mock).mockReturnValueOnce(new Promise(done=>{finish=done}));
+  await renderer.act(async () => {tree=renderer.create(<MessengerScreen/>);});
+  renderer.act(()=>pressQr('Quét lại'));
+  await renderer.act(async () => finish({action:'REQUEST',person:{id:'old',displayName:'Old peer'}}));
+  expect(cameraCallback()).toBeDefined();
+  expect(tree.root.findAllByProps({children:'Old peer'})).toHaveLength(0);
+  expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+});
+
+it('never sends a stale friend confirmation after switching to the camera', async () => {
+  (socialChatApi.identify as jest.Mock).mockResolvedValue({action:'FRIEND',person:{id:'peer',displayName:'Peer'}});
+  openScanner();
+  await renderer.act(async () => cameraCallback()({data:sample}));
+  const stale = tree.root.findByProps({label:'Gửi lời mời kết bạn'}).props.onPress;
+  renderer.act(()=>pressQr('Quét lại'));
+  renderer.act(()=>stale());
+  expect(socialChatApi.request).not.toHaveBeenCalled();
+});
+it('rejects malformed link parameters before preview', async () => {
+  mockRoute = {qr:'1',code:'invalid'};
+  await renderer.act(async () => {tree=renderer.create(<MessengerScreen/>);});
+  expect(socialChatApi.identify).not.toHaveBeenCalled();
+  expect(tree.root.findByProps({label:'Quét lại'})).toBeTruthy();
+});
+
+describe('inbox history for the same friend and coaching partner', () => {
+  const open = (label: string) => renderer.act(() => tree.root.findByProps({accessibilityLabel: label}).props.onPress());
+  const labels = () => Array.from(new Set<string>(tree.root.findAll(n =>
+    n.props.accessibilityRole === 'button' && n.props.accessibilityLabel?.startsWith('Xem lịch sử')
+  ).map(n => n.props.accessibilityLabel)));
+  const search = (value: string) => renderer.act(() =>
+    tree.root.findByProps({accessibilityLabel:'Tìm người trò chuyện'}).props.onChangeText(value));
+  const row = (id: string, createdAt?: string, sendAllowed = false) => ({
+    id, coachingPeriodId:'period-'+id, counterpartyName:'Friend B', sendAllowed, createdAt,
+    studentId:mockCanCoach?'b':'a', trainerId:mockCanCoach?'a':'b',
+  });
+  afterEach(() => {mockCanCoach=false;});
+  it.each([false,true])('preserves four destinations through search, return and filters (trainer=%s)', trainer => {
+    mockCanCoach=trainer;
+    mockRows=[{id:'friend',kind:'DIRECT',sendAllowed:true,title:'Friend B',members:[mockFriends[0].person]}];
+    mockCoachingPages=[[row('current',undefined,true),row('old-a','2026-10-03T05:00:00Z'),row('old-b','2026-09-04T08:00:00Z')]];
+    if (!trainer) mockPeriods=[{id:'period-old-a',mode:'HUMAN_COACH',trainerId:'b',startedAt:'2026-10-01T01:00:00Z'}];
+    renderer.act(()=>{tree=renderer.create(<MessengerScreen/>);});
+    const history=labels();
+    expect(history).toHaveLength(2);
+    expect(history[0]).toContain(trainer?'Tạo hội thoại':'Bắt đầu kỳ');
+    expect(history[1]).toContain('Tạo hội thoại');
+    for (const label of history) {
+      expect(label).toContain('Chỉ đọc');
+      expect(label).toContain('2026');
+      expect(label).not.toContain('old-');
+    }
+    search('không khớp');
+    expect(labels()).toEqual([]);
+    search('friend b');
+    const destinations = [
+      ['Mở trò chuyện huấn luyện hiện tại với Friend B','/chat/current'],
+      [history[0],'/chat/old-a'],[history[1],'/chat/old-b'],
+      ['Mở trò chuyện bạn bè với Friend B','/social-chat/friend'],
+    ];
+    for (const [label,path] of destinations) {
+      open(label);
+      expect(mockPush).toHaveBeenLastCalledWith(path);
+      renderer.act(()=>tree.update(<MessengerScreen/>));
+      expect(labels()).toEqual(history);
+    }
+    open('Bạn bè');
+    expect(labels()).toEqual([]);
+    open(trainer?'Học viên':'Tất cả');
+    expect(labels()).toEqual(history);
+    expect(socialChatApi.send).not.toHaveBeenCalled();
+  });
+  it.each([undefined,'2026-12-01T12:00:00Z'])('keeps missing or tied timestamps distinct across overlapping pages (%s)', stamp => {
+    mockCanCoach=true;
+    const first=row('first',stamp);
+    mockCoachingPages=[[first]];
+    renderer.act(()=>{tree=renderer.create(<MessengerScreen/>);});
+    const initial=labels();
+    expect(initial).toHaveLength(1);
+    mockCoachingPages=[[first],[first,row('second',stamp)]];
+    renderer.act(()=>tree.update(<MessengerScreen/>));
+    const all=labels();
+    expect(all).toHaveLength(2);
+    expect(all[0]).toBe(initial[0]);
+    open('Bạn bè'); open('Học viên'); search('Friend');
+    expect(labels()).toEqual(all);
+    open(all[1]);
+    expect(mockPush).toHaveBeenLastCalledWith('/chat/second');
+  });
+});
+
+describe('DIRECT history labels use only an accepted peer', () => {
+  it.each(['REMOVED','BLOCKED_BY_ME','BLOCKED_BY_PEER','LOADING','ACCEPTED'])('%s with and without a last message', state => {
+    const prior = mockFriends[0];
+    mockConnectionsPending = state === 'LOADING';
+    mockFriends[0] = {...prior, status:state.startsWith('BLOCKED')?'BLOCKED':state, blockedByMe:state==='BLOCKED_BY_ME'};
+    try {
+      const accepted = state==='ACCEPTED';
+      const allowed = state==='LOADING' || state==='REMOVED';
+      const label = (accepted?'Mở trò chuyện bạn bè với ':'Mở trò chuyện trực tiếp với ') + 'Friend B' + (allowed?'':' · Chỉ đọc');
+      for (const lastMessage of ['', 'Tin trước đây']) {
+        mockRows=[{id:'direct',kind:'DIRECT',members:[{id:'a',displayName:'Me'},prior.person],title:'Friend B',sendAllowed:allowed,lastMessage}];
+        renderer.act(()=>{tree=renderer.create(<MessengerScreen/>);});
+        const item=tree.root.findByProps({accessibilityLabel:label});
+        const body=item.findAll(n=>typeof n.props.children==='string').map(n=>n.props.children).join(' ');
+        if (lastMessage) expect(body).toContain(lastMessage);
+        if (!allowed) expect(body).toContain('Chỉ đọc');
+        expect(body).not.toMatch(/chặn|Bắt đầu trò chuyện/i);
+        renderer.act(()=>item.props.onPress());
+        expect(mockPush).toHaveBeenLastCalledWith('/social-chat/direct');
+        renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Bạn bè'}).props.onPress());
+        expect(tree.root.findAllByProps({accessibilityLabel:label}).length>0).toBe(accepted);
+        renderer.act(()=>tree.unmount());
+      }
+    } finally { mockConnectionsPending=false;mockFriends[0]=prior; }
+  });
 });

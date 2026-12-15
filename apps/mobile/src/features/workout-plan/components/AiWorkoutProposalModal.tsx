@@ -470,18 +470,12 @@ export function AiWorkoutProposalModal({
             <WorkoutCard testID="ai-proposal-request-form">
               <Text style={[styles.h2, { color: theme.textPrimary }]}>Tùy chọn tạo giáo án</Text>
               <Text style={[styles.body, { color: theme.textSecondary }]}>
-                Hệ thống AI sẽ đối chiếu mục tiêu và dữ liệu tập luyện hiện tại để thiết kế giáo án mẫu chuẩn xác trong phạm vi đúng 1 tuần.
+                AI sẽ đề xuất giáo án mẫu trong một tuần. Bạn có thể xem lại trước khi áp dụng.
               </Text>
 
-              {/* Goal or Profile readiness warning banner */}
-              {fieldErrors['fitnessGoal'] || fieldErrors['trainingExperienceLevel'] ? (
+              {fieldErrors['trainingExperienceLevel'] ? (
                 <View style={[styles.alertBox, { backgroundColor: theme.surfaceSubtle, borderColor: theme.dangerText }]} testID="readiness-guidance-card">
                   <Text style={[styles.alertTitle, { color: theme.dangerText }]}>Cần bổ sung thông tin hồ sơ</Text>
-                  {fieldErrors['fitnessGoal'] ? (
-                    <Text style={[styles.alertBody, { color: theme.textPrimary }]}>
-                      • Mục tiêu tập luyện: Chưa có mục tiêu thể chất đang hoạt động. Vui lòng vào màn hình Mục tiêu để tạo và kích hoạt mục tiêu trước khi thiết kế giáo án.
-                    </Text>
-                  ) : null}
                   {fieldErrors['trainingExperienceLevel'] ? (
                     <Text style={[styles.alertBody, { color: theme.textPrimary }]}>
                       • Trình độ tập luyện: Hồ sơ học viên chưa cập nhật trình độ tập luyện. Vui lòng vào phần Hồ sơ cá nhân để thiết lập trình độ (Beginner / Intermediate / Advanced).

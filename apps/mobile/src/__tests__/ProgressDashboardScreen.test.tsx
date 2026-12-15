@@ -39,23 +39,11 @@ jest.mock('@/services/progressDashboardApi', () => ({
 }));
 
 describe('ProgressDashboardScreen', () => {
-  const sampleSummaryCurrentGoal: ProgressDashboardSummary = {
+  const sampleSummary: ProgressDashboardSummary = {
     studentId: 'student-1',
-    scope: 'CURRENT_GOAL',
+    scope: 'LIFETIME',
     windowStart: '2026-10-01',
     windowEnd: '2026-11-08',
-    goal: {
-      id: 'g-1',
-      title: 'Giảm mỡ tăng cơ quý 4',
-      status: 'ACTIVE',
-      startDate: '2026-10-01',
-      targetDate: '2026-12-31',
-      durationDays: 91,
-      targets: [
-        { metricCode: 'WEIGHT', targetValue: 68.0, unitCode: 'KG' },
-        { metricCode: 'BODY_FAT_PERCENTAGE', targetMinValue: 14.5, targetMaxValue: 15.0, unitCode: 'PERCENT' },
-      ],
-    },
     measurement: {
       availability: 'AVAILABLE',
       metricDeltas: [
@@ -113,7 +101,7 @@ describe('ProgressDashboardScreen', () => {
   it.each(['legacy URL', 'trainer'])('loads the general summary alone for %s', async entry => {
     jest.clearAllMocks();
     mockTrainer = entry === 'trainer';
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
+    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummary);
     let tree!: renderer.ReactTestRenderer;
     await renderer.act(async () => {
       tree = renderer.create(entry === 'trainer'
@@ -123,17 +111,17 @@ describe('ProgressDashboardScreen', () => {
     mockTrainer = false;
     expect(progressDashboardApi.getSummary).toHaveBeenCalledTimes(1);
     expect(progressDashboardApi.getSummary).toHaveBeenCalledWith({
-      scope: 'CURRENT_GOAL', studentId: entry === 'trainer' ? 'student-1' : undefined,
+      scope: 'LIFETIME', studentId: entry === 'trainer' ? 'student-1' : undefined,
     });
     expect(request).not.toHaveBeenCalled();
     expect(downloadAuthenticated).not.toHaveBeenCalled();
-    expect(tree.root.findByProps({ testID: 'scope-tab-current-goal' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ testID: 'scope-tab-current-goal' })).toHaveLength(0);
     expect(tree.root.findAllByType(Text).map(node => node.props.children).flat().join(' ')).not.toContain('Ảnh tiến độ');
     renderer.act(() => tree.unmount());
   });
 
-  it('renders loading state initially and then shows current goal dashboard', async () => {
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValueOnce(sampleSummaryCurrentGoal);
+  it('renders loading state initially and then shows time-based dashboard', async () => {
+    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValueOnce(sampleSummary);
 
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
@@ -144,9 +132,6 @@ describe('ProgressDashboardScreen', () => {
 
     await settle();
 
-    // Goal card
-    const goalCard = tree.root.findByProps({ testID: 'current-goal-card' });
-    expect(goalCard).toBeDefined();
 
     // Measurements card with delta row
     const deltaRow = tree.root.findByProps({ testID: 'delta-row-WEIGHT' });
@@ -159,31 +144,6 @@ describe('ProgressDashboardScreen', () => {
     // Continuity card
     const continuityCard = tree.root.findByProps({ testID: 'continuity-card' });
     expect(continuityCard).toBeDefined();
-  });
-
-  it('switches between CURRENT_GOAL and LIFETIME scopes', async () => {
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
-
-    let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
-      tree = renderer.create(<ProgressDashboardScreen studentId="student-1" />);
-    });
-
-    await settle();
-
-    const lifetimeTab = tree.root.findByProps({ testID: 'scope-tab-lifetime' });
-    await renderer.act(async () => {
-      lifetimeTab.props.onPress();
-    });
-
-    await settle();
-
-    expect(progressDashboardApi.getSummary).toHaveBeenCalledWith(
-      expect.objectContaining({
-        studentId: 'student-1',
-        scope: 'LIFETIME',
-      })
-    );
   });
 
   it('renders error state and retries successfully', async () => {
@@ -199,7 +159,7 @@ describe('ProgressDashboardScreen', () => {
     expect(tree.root.findByProps({ testID: 'progress-error' })).toBeDefined();
 
     // Mock success for retry
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValueOnce(sampleSummaryCurrentGoal);
+    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValueOnce(sampleSummary);
     const retryBtn = tree.root.findByProps({ testID: 'progress-retry-btn' });
     await renderer.act(async () => {
       retryBtn.props.onPress();
@@ -207,7 +167,7 @@ describe('ProgressDashboardScreen', () => {
 
     await settle();
 
-    expect(tree.root.findByProps({ testID: 'current-goal-card' })).toBeDefined();
+    expect(tree.root.findByProps({ testID: 'measurement-progress-card' })).toBeDefined();
   });
 
   describe('P7-016 Vietnamese copy and semantics', () => {
@@ -227,7 +187,7 @@ describe('ProgressDashboardScreen', () => {
 
     it('shows Vietnamese labels instead of raw goal status, metric, unit, continuity', async () => {
       const tree = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         continuity: {
           state: 'RECENT_ACTIVITY_OBSERVED',
           daysSinceLastWorkout: 1,
@@ -235,11 +195,7 @@ describe('ProgressDashboardScreen', () => {
         },
       });
       const text = textOf(tree);
-      expect(text).toContain('Đang hoạt động');
       expect(text).toContain('Cân nặng');
-      expect(text).toContain('68 kg');
-      expect(text).toContain('14,5 – 15');
-      expect(text).toContain('01/10/2026');
       expect(text).toContain('Tình trạng lịch sử tập luyện');
       for (const raw of ['ACTIVE', 'WEIGHT', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'RECENT_ACTIVITY_OBSERVED',
         'consistency unclassified', 'Lifetime', 'Progress Engine', '(F04)', '(Sets)', 'Tần suất']) {
@@ -250,7 +206,7 @@ describe('ProgressDashboardScreen', () => {
     });
 
     it('shows one observation once even when the server echoes it as baseline', async () => {
-      const tree = await renderWith({...sampleSummaryCurrentGoal, measurement: {
+      const tree = await renderWith({...sampleSummary, measurement: {
         availability:'AVAILABLE', metricDeltas:[{metricCode:'HEIGHT', baselineValue:175,latestValue:175,
           unitCode:'CM', deltaValue:null, trendDirection:'INSUFFICIENT_DATA'}],
       }});
@@ -262,7 +218,7 @@ describe('ProgressDashboardScreen', () => {
 
     it('does not show an unknown or missing trend as stable', async () => {
       const tree = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         measurement: {
           availability: 'AVAILABLE',
           metricDeltas: [
@@ -281,7 +237,7 @@ describe('ProgressDashboardScreen', () => {
 
     it('labels units by metric: bare BMI, "điểm" for other SCORE, neutral COUNT', async () => {
       const tree = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         measurement: {
           availability: 'AVAILABLE',
           metricDeltas: [
@@ -309,7 +265,7 @@ describe('ProgressDashboardScreen', () => {
 
     it('distinguishes RESTRICTED from NO_DATA in measurement and workout sections', async () => {
       const restricted = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         measurement: { availability: 'RESTRICTED' },
         workout: { availability: 'RESTRICTED' },
       });
@@ -319,7 +275,7 @@ describe('ProgressDashboardScreen', () => {
       expect(restricted.root.findAllByProps({ testID: 'workout-section-notice' }).length).toBeGreaterThan(0);
 
       const noData = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         measurement: { availability: 'NO_DATA' },
         workout: { availability: 'NO_DATA' },
       });
@@ -330,10 +286,10 @@ describe('ProgressDashboardScreen', () => {
 
     it('keeps zero, missing and partial workout values distinct', async () => {
       const tree = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         workout: {
           availability: 'AVAILABLE',
-          adherence: { ...sampleSummaryCurrentGoal.workout.adherence!, rawCompletionRate: 0 },
+          adherence: { ...sampleSummary.workout.adherence!, rawCompletionRate: 0 },
           volumeAndIntensity: {
             knownVolumeKg: null,
             workingSetsCompleted: 0,
@@ -350,7 +306,7 @@ describe('ProgressDashboardScreen', () => {
 
     it('explains restricted continuity neutrally and handles an unknown state without the raw code', async () => {
       const restricted = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         continuity: { state: 'RESTRICTED_HISTORY', rationale: 'Actor lacks WORKOUT_HISTORY permission' },
       });
       const explanation = restricted.root.findByProps({ testID: 'continuity-explanation' }).props.children;
@@ -358,7 +314,7 @@ describe('ProgressDashboardScreen', () => {
       expect(textOf(restricted)).not.toContain('WORKOUT_HISTORY');
 
       const unknown = await renderWith({
-        ...sampleSummaryCurrentGoal,
+        ...sampleSummary,
         continuity: { state: 'FUTURE_STATE' as any },
       });
       expect(unknown.root.findByProps({ testID: 'continuity-state-label' }).props.children).toBe('Chưa xác định trạng thái');

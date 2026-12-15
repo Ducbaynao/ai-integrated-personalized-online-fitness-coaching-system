@@ -92,13 +92,6 @@ export function canAccessStudentProfile(user: CurrentUserResponse | null): boole
   return Boolean(user?.capabilities?.hasStudentProfile);
 }
 
-/**
- * Deep link guard: check if user can access student fitness goals management.
- */
-export function canAccessFitnessGoals(user: CurrentUserResponse | null): boolean {
-  return Boolean(user?.capabilities?.hasStudentProfile);
-}
-
 export function canAccessWorkoutPlans(user: CurrentUserResponse | null): boolean {
   return Boolean(user?.capabilities?.hasStudentProfile);
 }

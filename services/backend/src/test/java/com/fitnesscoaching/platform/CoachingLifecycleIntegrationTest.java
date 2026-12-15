@@ -323,14 +323,14 @@ class CoachingLifecycleIntegrationTest {
     @Test
     void databaseConstraintsAndConcealmentHold() throws Exception {
         UUID student = person("STUDENT"), trainerA = person("TRAINER"), trainerB = person("TRAINER");
-        Outcome first = accepted(student, trainerA);
         Outcome second = lifecycle.initiate(student, student, trainerB, UUID.randomUUID());
+        Outcome first = accepted(student, trainerA);
         assertThatThrownBy(() -> lifecycle.relationshipAction(trainerB, second.relationship().id(),
                 "ACCEPT", 0, null, UUID.randomUUID())).isInstanceOf(CoachingFailure.class)
                 .extracting("code").isEqualTo("COACHING_STUDENT_ALREADY_ASSIGNED");
         assertThatThrownBy(() -> lifecycle.initiate(student, student, trainerB, UUID.randomUUID()))
                 .isInstanceOf(CoachingFailure.class).extracting("code")
-                .isEqualTo("COACHING_REQUEST_ALREADY_PENDING");
+                .isEqualTo("COACHING_STUDENT_ALREADY_ASSIGNED");
         assertThatThrownBy(() -> lifecycle.detail(trainerB, first.relationship().id()))
                 .isInstanceOf(CoachingFailure.class).extracting("code")
                 .isEqualTo("COACHING_RELATIONSHIP_NOT_FOUND");
@@ -350,7 +350,6 @@ class CoachingLifecycleIntegrationTest {
     @Test
     void commandResponsesAndReceiptsNeverExposeAnotherTrainersOrRevokedPeriod() throws Exception {
         UUID student = person("STUDENT"), trainerA = person("TRAINER"), trainerB = person("TRAINER");
-        Outcome active = accepted(student, trainerA);
         UUID inviteKey = UUID.randomUUID();
         String inviteBody = "{\"counterpartyId\":\"%s\",\"commandKey\":\"%s\"}"
                 .formatted(student, inviteKey);
@@ -360,6 +359,7 @@ class CoachingLifecycleIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.currentPeriod").isEmpty())
                 .andReturn();
+        Outcome active = accepted(student, trainerA);
         String invitationJson = invitation.getResponse().getContentAsString();
         assertThat(invitationJson).doesNotContain(active.relationship().id().toString(),
                 trainerA.toString(), active.currentPeriod().id().toString());
@@ -388,9 +388,9 @@ class CoachingLifecycleIntegrationTest {
         assertReceiptHasNoPeriod(trainerB, cancelKey);
 
         UUID studentRequestKey = UUID.randomUUID();
-        Outcome studentRequest = lifecycle.initiate(student, student, trainerB, studentRequestKey);
-        assertThat(studentRequest.currentPeriod().id()).isEqualTo(active.currentPeriod().id());
-        assertReceiptHasNoPeriod(student, studentRequestKey);
+        assertThatThrownBy(() -> lifecycle.initiate(student, student, trainerB, studentRequestKey))
+                .isInstanceOf(CoachingFailure.class).extracting("code")
+                .isEqualTo("COACHING_STUDENT_ALREADY_ASSIGNED");
 
         UUID pauseKey = UUID.randomUUID();
         Outcome paused = lifecycle.relationshipAction(trainerA, active.relationship().id(),
@@ -689,52 +689,21 @@ class CoachingLifecycleIntegrationTest {
     }
 
     @Test
-    void oppositeDualRoleInvitationAcceptsDoNotDeadlockOnImplicitForeignKeyLocks() throws Exception {
+    void oppositeDualRoleInvitationsAreRejectedWithoutWritingOrDeadlocking() throws Exception {
         UUID userA = dualRolePerson(), userB = dualRolePerson();
-        Outcome userBInvitesA = lifecycle.initiate(userB, userA, userB, UUID.randomUUID());
-        Outcome userAInvitesB = lifecycle.initiate(userA, userB, userA, UUID.randomUUID());
-        UUID acceptAKey = UUID.randomUUID(), acceptBKey = UUID.randomUUID();
-        CyclicBarrier bothHoldTrainerCapabilityLocks = new CyclicBarrier(2);
-        reset(availability);
-        doAnswer(invocation -> {
-            UUID trainerId = invocation.getArgument(0);
-            boolean eligible = (boolean) invocation.callRealMethod();
-            if (trainerId.equals(userA) || trainerId.equals(userB)) {
-                bothHoldTrainerCapabilityLocks.await(5, TimeUnit.SECONDS);
-            }
-            return eligible;
-        }).when(availability).isAcceptingStudents(any());
-
         try (var pool = Executors.newFixedThreadPool(2)) {
-            var first = pool.submit(() -> attemptAccept(userA, userBInvitesA.relationship().id(), acceptAKey));
-            var second = pool.submit(() -> attemptAccept(userB, userAInvitesB.relationship().id(), acceptBKey));
-            assertThat(first.get(15, TimeUnit.SECONDS)).isEqualTo("ACTIVE");
-            assertThat(second.get(15, TimeUnit.SECONDS)).isEqualTo("ACTIVE");
-        }
-
-        for (Outcome invitation : java.util.List.of(userBInvitesA, userAInvitesB)) {
-            UUID relationshipId = invitation.relationship().id();
-            UUID studentId = invitation.relationship().studentId();
-            assertThat(jdbc.queryForObject(
-                    "SELECT status FROM fitness.coaching_relationships WHERE id=?",
-                    String.class, relationshipId)).isEqualTo("ACTIVE");
-            assertThat(jdbc.queryForObject("""
-                    SELECT count(*) FROM fitness.coaching_relationship_status_history
-                    WHERE relationship_id=?
-                    """, Integer.class, relationshipId)).isEqualTo(2);
-            assertThat(jdbc.queryForObject("""
-                    SELECT count(*) FROM fitness.coaching_periods
-                    WHERE student_id=? AND mode='HUMAN_COACH' AND ended_at IS NULL
-                    """, Integer.class, studentId)).isEqualTo(1);
-            assertThat(jdbc.queryForObject("""
-                    SELECT count(*) FROM fitness.audit_logs
-                    WHERE target_id=? AND action='COACHING_RELATIONSHIP_ACCEPT'
-                    """, Integer.class, relationshipId)).isEqualTo(1);
+            var first = pool.submit(() -> lifecycle.initiate(userA, userB, userA, UUID.randomUUID()));
+            var second = pool.submit(() -> lifecycle.initiate(userB, userA, userB, UUID.randomUUID()));
+            for (var result : java.util.List.of(first, second)) {
+                assertThatThrownBy(() -> result.get(15, TimeUnit.SECONDS))
+                        .hasRootCauseInstanceOf(CoachingFailure.class)
+                        .hasRootCauseMessage("COACHING_CONNECTION_UNAVAILABLE");
+            }
         }
         assertThat(jdbc.queryForObject("""
-                SELECT count(*) FROM fitness.coaching_command_receipts
-                WHERE (actor_id=? AND command_key=?) OR (actor_id=? AND command_key=?)
-                """, Integer.class, userA, acceptAKey, userB, acceptBKey)).isEqualTo(2);
+                SELECT count(*) FROM fitness.coaching_relationships
+                WHERE student_id IN (?,?) AND trainer_id IN (?,?)
+                """, Integer.class, userA,userB,userA,userB)).isZero();
     }
 
     @Test

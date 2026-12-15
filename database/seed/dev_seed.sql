@@ -134,16 +134,6 @@ INSERT INTO measurement_sources(code, name, source_kind) VALUES
 ('FILE_IMPORT', 'Imported file', 'IMPORT')
 ON CONFLICT (code) DO NOTHING;
 
-INSERT INTO goal_types(code, name) VALUES
-('MUSCLE_GAIN', 'Muscle Gain'),
-('FAT_LOSS', 'Fat Loss'),
-('WEIGHT_GAIN', 'Weight Gain'),
-('WEIGHT_LOSS', 'Weight Loss'),
-('STRENGTH', 'Strength'),
-('IMPROVE_FITNESS', 'Improve Fitness'),
-('MAINTAIN', 'Maintain')
-ON CONFLICT (code) DO NOTHING;
-
 INSERT INTO nutrition_goal_types(code, name) VALUES
 ('SUPPORT_MUSCLE_GAIN', 'Support Muscle Gain'),
 ('CALORIC_DEFICIT', 'Caloric Deficit'),
@@ -152,22 +142,6 @@ INSERT INTO nutrition_goal_types(code, name) VALUES
 ('PERFORMANCE_SUPPORT', 'Performance Support'),
 ('GENERAL_HEALTH', 'General Health')
 ON CONFLICT (code) DO NOTHING;
-
-INSERT INTO goal_type_metric_requirements(goal_type_id, metric_definition_id, requirement_level, baseline_required, suggested_interval_days, rationale)
-SELECT gt.id, md.id, x.level::metric_requirement_level, x.baseline, x.interval_days, x.rationale
-FROM (VALUES
-  ('WEIGHT_GAIN','WEIGHT','REQUIRED',true,7,'Primary body-mass outcome'),
-  ('WEIGHT_LOSS','WEIGHT','REQUIRED',true,7,'Primary body-mass outcome'),
-  ('FAT_LOSS','WEIGHT','REQUIRED',true,7,'Accessible progress signal'),
-  ('FAT_LOSS','BODY_FAT_PERCENTAGE','RECOMMENDED',false,30,'Useful when a reliable method is available'),
-  ('MUSCLE_GAIN','WEIGHT','REQUIRED',true,7,'Accessible progress signal'),
-  ('MUSCLE_GAIN','MUSCLE_MASS','RECOMMENDED',false,30,'Device-dependent optional refinement'),
-  ('STRENGTH','STRENGTH_LOAD','REQUIRED',true,14,'Exercise performance outcome'),
-  ('MAINTAIN','WEIGHT','RECOMMENDED',false,14,'Maintenance guardrail')
-) x(goal_code,metric_code,level,baseline,interval_days,rationale)
-JOIN goal_types gt ON gt.code=x.goal_code
-JOIN metric_definitions md ON md.code=x.metric_code
-ON CONFLICT DO NOTHING;
 
 INSERT INTO exercise_tags(code, name) VALUES
 ('BEGINNER_FRIENDLY','Beginner Friendly'),('BODYWEIGHT','Bodyweight'),('LOW_IMPACT','Low Impact'),

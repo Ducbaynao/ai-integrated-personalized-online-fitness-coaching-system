@@ -267,9 +267,9 @@ public class JdbcWorkoutPlanPersistenceAdapter implements WorkoutPlanPersistence
         UUID planId = UUID.randomUUID(); UUID versionId = UUID.randomUUID();
         int inserted = jdbc.update("""
                 INSERT INTO fitness.workout_plans
-                (id,student_id,fitness_goal_id,coaching_period_id,name,description,source,status,created_by,
+                (id,student_id,coaching_period_id,name,description,source,status,created_by,
                  decision_owner_type,decision_owner_id,based_on_plan_id,based_on_plan_version_id,created_at,updated_at)
-                SELECT ?,p.student_id,p.fitness_goal_id,?,COALESCE(?,p.name),p.description,'STUDENT','DRAFT',?,
+                SELECT ?,p.student_id,?,COALESCE(?,p.name),p.description,'STUDENT','DRAFT',?,
                        'STUDENT',?,p.id,v.id,?,?
                 FROM fitness.workout_plans p JOIN fitness.workout_plan_versions v ON v.workout_plan_id=p.id
                 WHERE p.id=? AND v.id=? AND p.student_id=? AND v.locked_at IS NOT NULL

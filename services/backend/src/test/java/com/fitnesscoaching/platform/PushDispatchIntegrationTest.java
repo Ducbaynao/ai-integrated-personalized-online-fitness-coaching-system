@@ -1,6 +1,8 @@
 package com.fitnesscoaching.platform;
 
+import com.fitnesscoaching.platform.modules.chat.ChatFailure;
 import com.fitnesscoaching.platform.modules.chat.ChatService;
+import com.fitnesscoaching.platform.modules.notification.InAppNotificationService;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingLifecycleUseCase;
 import com.fitnesscoaching.platform.modules.notification.ExpoPushGateway;
 import com.fitnesscoaching.platform.modules.notification.PushDeliveryWorker;
@@ -69,6 +71,47 @@ class PushDispatchIntegrationTest {
     @Autowired TimedReminderService reminders;
     @Autowired MockMvc mvc;
     @MockitoBean ExpoPushGateway expo;
+
+    @Autowired InAppNotificationService inbox;
+
+    @Test void retiredProposalIsHiddenForBothRecipientsAndCannotBeMarkedOrPushed() {
+        Pair pair = pair("legacy");
+        UUID period = jdbc.queryForObject("SELECT id FROM fitness.coaching_periods WHERE student_id=? AND ended_at IS NULL",
+                UUID.class, pair.student());
+        for (UUID actor : java.util.List.of(pair.student(), pair.trainer())) {
+            register(actor, actor.toString(), null, null);
+            UUID id = UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO fitness.notifications(id,recipient_user_id,event_type,title,body,related_entity_type,
+                      related_entity_id,coaching_period_id,source_event_id,source_student_id,source_trainer_id,inbox_visible)
+                    VALUES (?,?,'FITNESS_GOAL_PROPOSAL_PENDING','old','old','FITNESS_GOAL_PROPOSAL',?,?,?,?,?,true)
+                    """, id, actor, UUID.randomUUID(), period, UUID.randomUUID(), pair.student(), pair.trainer());
+            jdbc.update("""
+                    INSERT INTO fitness.notification_preferences(user_id,event_type,channel,enabled,timezone)
+                    VALUES (?,'GOAL','PUSH',true,'Etc/UTC')
+                    """, actor);
+            jdbc.update("""
+                    INSERT INTO fitness.push_delivery_attempts(notification_id,device_id,category)
+                    SELECT ?,id,'GOAL' FROM fitness.push_devices WHERE user_id=?
+                    """, id, actor);
+            assertThat(inbox.list(actor,0,20).items()).noneMatch(item -> item.id().equals(id));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> inbox.markRead(actor,id))
+                    .isInstanceOfSatisfying(ChatFailure.class, failure -> {
+                        assertThat(failure.status()).isEqualTo(404);
+                        assertThat(failure.getMessage()).isEqualTo("CHAT_NOTIFICATION_NOT_FOUND");
+                    });
+            assertThat(inbox.canReadNotice(actor,id)).isFalse();
+            assertThat(preferences.list(actor)).extracting(PushPreferenceService.Preference::eventType)
+                    .contains("CHAT").doesNotContain("GOAL");
+            worker.dispatch();
+            verify(expo,never()).send(anyString(),eq(id));
+            assertThat(status(id)).isEqualTo("SKIPPED");
+            assertThat(jdbc.queryForObject("SELECT inbox_visible AND read_at IS NULL FROM fitness.notifications WHERE id=?",
+                    Boolean.class,id)).isTrue();
+            assertThat(jdbc.queryForObject("SELECT enabled FROM fitness.notification_preferences WHERE user_id=? AND channel='PUSH' AND event_type='GOAL'",
+                    Boolean.class,actor)).isTrue();
+        }
+    }
 
     @Test void twentyQuietRowsCannotStarveAReadyRecipient() {
         Pair quiet = pair("quiet"), ready = pair("ready");

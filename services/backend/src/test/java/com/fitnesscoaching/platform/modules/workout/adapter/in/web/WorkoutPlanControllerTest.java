@@ -54,7 +54,7 @@ class WorkoutPlanControllerTest {
 
     @Test void currentPlanIsActorScopedAndKeepsReadContext() throws Exception {
         UUID actor = UUID.randomUUID(); UUID plan = UUID.randomUUID();
-        var summary = new WorkoutPlanViews.PlanSummary(plan, actor, null, UUID.randomUUID(), "Plan", null,
+        var summary = new WorkoutPlanViews.PlanSummary(plan, actor, UUID.randomUUID(), "Plan", null,
                 "STUDENT", WorkoutPlanStatus.ACTIVE, 1,
                 com.fitnesscoaching.platform.modules.workout.domain.DecisionOwnerType.STUDENT, actor,
                 null, null, Instant.EPOCH, Instant.EPOCH, null, UUID.randomUUID(), 1,

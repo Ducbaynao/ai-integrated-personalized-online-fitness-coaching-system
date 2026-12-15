@@ -133,4 +133,4 @@ export const coachingApi = {
 
 export const accessLevels: DataAccessLevel[] = ['VIEW', 'CONTRIBUTE', 'MANAGE'];
 export const sharingDecisions: SharingDecision[] = ['ALLOW', 'DENY'];
-export const dataScopes: DataScope[] = ['FITNESS_GOAL', 'WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'NUTRITION_LOGS', 'NUTRITION_GOAL', 'AI_RECOMMENDATIONS'];
+export const dataScopes: DataScope[] = ['WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'NUTRITION_LOGS', 'NUTRITION_GOAL', 'AI_RECOMMENDATIONS'];

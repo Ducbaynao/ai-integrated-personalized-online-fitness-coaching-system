@@ -186,26 +186,6 @@
           ],
           "description": "Student declared training experience level."
         },
-        "activeGoal": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "goalType"
-          ],
-          "properties": {
-            "goalType": {
-              "type": "string"
-            },
-            "targetSummary": {
-              "type": "string"
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          "description": "Active fitness goal details if available."
-        },
         "injuriesOrLimitations": {
           "type": "array",
           "items": {

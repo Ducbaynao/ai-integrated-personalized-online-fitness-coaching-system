@@ -186,12 +186,9 @@ class SimulatedF01KnowledgeProvider(F01KnowledgeProvider):
             missing_personal: list[str] = []
             if envelope.personalContext:
                 ctx = envelope.personalContext
-                goal_info = f", mục tiêu: {ctx.activeGoal.goalType}" if ctx.activeGoal else ""
-                if not ctx.activeGoal:
-                    missing_personal.append("Học viên chưa thiết lập Fitness Goal đang hoạt động.")
                 exp_info = f", kinh nghiệm: {ctx.trainingExperience}"
                 limitations_info = f", lưu ý hạn chế: {', '.join(ctx.injuriesOrLimitations)}" if ctx.injuriesOrLimitations else ""
-                personal_note = f" [Áp dụng cho học viên (chế độ: {ctx.coachingMode}{exp_info}{goal_info}{limitations_info})]"
+                personal_note = f" [Áp dụng cho học viên (chế độ: {ctx.coachingMode}{exp_info}{limitations_info})]"
 
             answer = (
                 f"Thông tin giải thích dựa trên tài liệu {top_chunk.documentCode} (phiên bản {top_chunk.version}): "
@@ -262,12 +259,9 @@ class SimulatedF01KnowledgeProvider(F01KnowledgeProvider):
         fallback_missing_personal: list[str] = []
         if envelope.personalContext:
             ctx = envelope.personalContext
-            goal_info = f", mục tiêu: {ctx.activeGoal.goalType}" if ctx.activeGoal else ""
-            if not ctx.activeGoal:
-                fallback_missing_personal.append("Học viên chưa thiết lập Fitness Goal đang hoạt động.")
             exp_info = f", kinh nghiệm: {ctx.trainingExperience}"
             limitations_info = f", lưu ý hạn chế: {', '.join(ctx.injuriesOrLimitations)}" if ctx.injuriesOrLimitations else ""
-            fallback_personal_note = f" [Áp dụng cho học viên (chế độ: {ctx.coachingMode}{exp_info}{goal_info}{limitations_info})]"
+            fallback_personal_note = f" [Áp dụng cho học viên (chế độ: {ctx.coachingMode}{exp_info}{limitations_info})]"
 
         return F01KnowledgeQueryResult(
             runId=envelope.requestId,

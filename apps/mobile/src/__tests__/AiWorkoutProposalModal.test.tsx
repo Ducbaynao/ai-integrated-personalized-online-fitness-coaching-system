@@ -552,7 +552,7 @@ describe('AiWorkoutProposalModal', () => {
       timestamp: '2026-10-30T10:00:00Z',
       requestId: 'req-val-1',
       fieldErrors: [
-        { field: 'fitnessGoal', code: 'REQUIRED', message: 'Active fitness goal is required.' },
+        { field: 'trainingExperienceLevel', code: 'REQUIRED', message: 'Training experience required.' },
         { field: 'startDate', code: 'PAST_DATE', message: 'Workout plan start date cannot be in the past.' },
         { field: 'limitations', code: 'REQUIRED', message: 'Physical limitations or health status confirmation is required.' },
       ],

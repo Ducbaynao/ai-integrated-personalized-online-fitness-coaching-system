@@ -20,7 +20,7 @@ public class JdbcWorkoutPlanQueryAdapter implements WorkoutPlanQueryPort {
     public JdbcWorkoutPlanQueryAdapter(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     private static final String PLAN_SELECT = """
-            SELECT p.id,p.student_id,p.fitness_goal_id,p.coaching_period_id,p.name,p.description,
+            SELECT p.id,p.student_id,p.coaching_period_id,p.name,p.description,
                    p.source::text,p.status::text,p.version,p.decision_owner_type::text,p.decision_owner_id,
                    p.based_on_plan_id,p.based_on_plan_version_id,p.created_at,p.updated_at,p.archived_at,
                    v.id current_version_id,v.version_number current_version_number,
@@ -90,7 +90,7 @@ public class JdbcWorkoutPlanQueryAdapter implements WorkoutPlanQueryPort {
 
     private PlanSummary plan(ResultSet rs, int row) throws SQLException {
         return new PlanSummary(rs.getObject("id", UUID.class), rs.getObject("student_id", UUID.class),
-                rs.getObject("fitness_goal_id", UUID.class), rs.getObject("coaching_period_id", UUID.class),
+                rs.getObject("coaching_period_id", UUID.class),
                 rs.getString("name"), rs.getString("description"), rs.getString("source"),
                 WorkoutPlanStatus.valueOf(rs.getString("status")), rs.getLong("version"),
                 DecisionOwnerType.valueOf(rs.getString("decision_owner_type")),

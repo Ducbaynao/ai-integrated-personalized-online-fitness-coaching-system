@@ -53,7 +53,7 @@ class F02RuntimeOutputValidatorUnitTest {
                 ));
 
         F02ServiceRequest request = new F02ServiceRequest(
-                UUID.randomUUID(), UUID.randomUUID(), "SELF_DIRECTED", "BEGINNER", "HYPERTROPHY",
+                UUID.randomUUID(), UUID.randomUUID(), "SELF_DIRECTED", "BEGINNER",
                 List.of("DUMBBELLS"), null, List.of(v1, v2, v3, v4)
         );
 
@@ -76,7 +76,7 @@ class F02RuntimeOutputValidatorUnitTest {
                 .thenReturn(List.of(new AuthoringReference(v1, UUID.randomUUID())));
 
         F02ServiceRequest request = new F02ServiceRequest(
-                UUID.randomUUID(), null, "SELF_DIRECTED", "BEGINNER", "GENERAL_FITNESS",
+                UUID.randomUUID(), null, "SELF_DIRECTED", "BEGINNER",
                 List.of(), null, List.of(v1, v2)
         );
 

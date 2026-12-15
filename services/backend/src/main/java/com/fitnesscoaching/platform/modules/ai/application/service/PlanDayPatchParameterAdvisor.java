@@ -1,8 +1,5 @@
 package com.fitnesscoaching.platform.modules.ai.application.service;
 
-import com.fitnesscoaching.platform.modules.goal.application.port.in.GetCurrentFitnessGoalUseCase;
-import com.fitnesscoaching.platform.modules.goal.domain.FitnessGoal;
-import com.fitnesscoaching.platform.modules.goal.domain.GoalObjective;
 import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery;
 import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
 import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
@@ -40,7 +37,7 @@ import java.util.regex.Pattern;
  * Priority:
  *   1. User-declared values in message
  *   2. Recent valid workout execution history for the same exercise/variation
- *   3. Student profile, active fitness goal, and training continuity
+ *   3. Student profile, and training continuity
  *   4. Transparent evidence-based defaults (never inventing kg from images/InBody, never 0 kg for unknown)
  */
 @Service
@@ -71,7 +68,6 @@ public class PlanDayPatchParameterAdvisor {
     private final ObjectProvider<WorkoutExecutionQueryUseCase> executionQueryProvider;
     private final ObjectProvider<WorkoutScheduleCalendarQuery> calendarQueryProvider;
     private final ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
-    private final ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider;
     private final ObjectProvider<ProgressEngineQuery> progressQueryProvider;
 
     @Autowired
@@ -79,18 +75,16 @@ public class PlanDayPatchParameterAdvisor {
             ObjectProvider<WorkoutExecutionQueryUseCase> executionQueryProvider,
             ObjectProvider<WorkoutScheduleCalendarQuery> calendarQueryProvider,
             ObjectProvider<GetStudentProfileUseCase> studentProfileProvider,
-            ObjectProvider<GetCurrentFitnessGoalUseCase> goalProvider,
             ObjectProvider<ProgressEngineQuery> progressQueryProvider
     ) {
         this.executionQueryProvider = executionQueryProvider;
         this.calendarQueryProvider = calendarQueryProvider;
         this.studentProfileProvider = studentProfileProvider;
-        this.goalProvider = goalProvider;
         this.progressQueryProvider = progressQueryProvider;
     }
 
     public PlanDayPatchParameterAdvisor() {
-        this(null, null, null, null, null);
+        this(null, null, null, null);
     }
 
     public record UserDeclaredParams(
@@ -216,9 +210,8 @@ public class PlanDayPatchParameterAdvisor {
         // Lookup recent exercise history if needed
         HistoryMatch historyMatch = findRecentExerciseHistory(actorId, targetStudentId, targetDate, zone, exerciseRef);
 
-        // Lookup student profile & goal for experience/goal-based defaults
+        // Look up training experience for defaults
         StudentProfile profile = loadProfileSafe(targetStudentId);
-        FitnessGoal goal = loadGoalSafe(targetStudentId);
 
         // 1. Sets, Kind, Count, Rest
         String sets;
@@ -238,8 +231,8 @@ public class PlanDayPatchParameterAdvisor {
             sets = String.valueOf(histSets);
             sources.put("sets", "RECENT_HISTORY");
         } else {
-            sets = String.valueOf(defaultSetsFromProfileOrGoal(profile, goal));
-            sources.put("sets", (profile != null || goal != null) ? "PROFILE_OR_GOAL" : "DEFAULT_BASELINE");
+            sets = String.valueOf(defaultSetsFromProfile(profile));
+            sources.put("sets", (profile != null) ? "PROFILE" : "DEFAULT_BASELINE");
         }
 
         if (user.count() != null && user.kind() != null) {
@@ -252,8 +245,8 @@ public class PlanDayPatchParameterAdvisor {
             sources.put("count", "RECENT_HISTORY");
         } else {
             kind = "reps";
-            count = String.valueOf(defaultRepsFromProfileOrGoal(profile, goal));
-            sources.put("count", (profile != null || goal != null) ? "PROFILE_OR_GOAL" : "DEFAULT_BASELINE");
+            count = String.valueOf(defaultRepsFromProfile(profile));
+            sources.put("count", (profile != null) ? "PROFILE" : "DEFAULT_BASELINE");
         }
 
         if (user.restSeconds() != null) {
@@ -263,8 +256,8 @@ public class PlanDayPatchParameterAdvisor {
             restSeconds = historyMatch.restSeconds();
             sources.put("restSeconds", "RECENT_HISTORY");
         } else {
-            restSeconds = defaultRestFromProfileOrGoal(profile, goal);
-            sources.put("restSeconds", (profile != null || goal != null) ? "PROFILE_OR_GOAL" : "DEFAULT_BASELINE");
+            restSeconds = defaultRestFromProfile(profile);
+            sources.put("restSeconds", (profile != null) ? "PROFILE" : "DEFAULT_BASELINE");
         }
 
         // 2. Load (NEVER infer kg from image/InBody; NEVER 0 kg for unknown)
@@ -617,49 +610,23 @@ public class PlanDayPatchParameterAdvisor {
         }
     }
 
-    private FitnessGoal loadGoalSafe(UUID studentId) {
-        GetCurrentFitnessGoalUseCase gp = goalProvider != null ? goalProvider.getIfAvailable() : null;
-        if (gp == null || studentId == null) return null;
-        try {
-            return gp.getCurrentFitnessGoal(studentId).orElse(null);
-        } catch (RuntimeException ignored) {
-            return null;
-        }
-    }
-
-    private static int defaultSetsFromProfileOrGoal(StudentProfile profile, FitnessGoal goal) {
-        if (hasObjective(goal, "STRENGTH") || (profile != null && profile.trainingExperienceLevel() == TrainingExperienceLevel.ADVANCED)) {
+    private static int defaultSetsFromProfile(StudentProfile profile) {
+        if ((profile != null && profile.trainingExperienceLevel() == TrainingExperienceLevel.ADVANCED)) {
             return 4;
         }
         return 3;
     }
 
-    private static int defaultRepsFromProfileOrGoal(StudentProfile profile, FitnessGoal goal) {
-        if (hasObjective(goal, "STRENGTH")) return 6;
-        if (hasObjective(goal, "ENDURANCE")) return 15;
+    private static int defaultRepsFromProfile(StudentProfile profile) {
         if (profile != null && profile.trainingExperienceLevel() == TrainingExperienceLevel.BEGINNER) return 12;
         return 10;
     }
 
-    private static int defaultRestFromProfileOrGoal(StudentProfile profile, FitnessGoal goal) {
-        if (hasObjective(goal, "STRENGTH")) return 120;
-        if (hasObjective(goal, "ENDURANCE")) return 45;
+    private static int defaultRestFromProfile(StudentProfile profile) {
         if (profile != null && profile.trainingExperienceLevel() == TrainingExperienceLevel.BEGINNER) return 60;
         return 90;
     }
 
-    private static boolean hasObjective(FitnessGoal goal, String keyword) {
-        if (goal == null || goal.currentVersion() == null || goal.currentVersion().objectives() == null) {
-            return false;
-        }
-        for (GoalObjective obj : goal.currentVersion().objectives()) {
-            if (obj != null && obj.goalTypeCode() != null
-                    && obj.goalTypeCode().toUpperCase(Locale.ROOT).contains(keyword)) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     private static String extractTime(String msg) {
         Matcher colon = TIME_COLON.matcher(msg);

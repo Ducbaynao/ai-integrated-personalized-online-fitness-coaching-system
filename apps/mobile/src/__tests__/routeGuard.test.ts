@@ -3,7 +3,6 @@ import {
   canAccessPurposeSelection,
   canAccessStudentOnboarding,
   canAccessStudentProfile,
-  canAccessFitnessGoals,
   canAccessWorkoutPlans,
   canAccessAiKnowledge,
   canAccessProgressSummary,
@@ -143,12 +142,6 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
     expect(canAccessStudentProfile(trainerOnly)).toBe(false);
     expect(canAccessStudentProfile(dualRole)).toBe(true);
 
-    // canAccessFitnessGoals: requires student profile
-    expect(canAccessFitnessGoals(null)).toBe(false);
-    expect(canAccessFitnessGoals(noProfiles)).toBe(false);
-    expect(canAccessFitnessGoals(studentOnly)).toBe(true);
-    expect(canAccessFitnessGoals(trainerOnly)).toBe(false);
-    expect(canAccessFitnessGoals(dualRole)).toBe(true);
 
     expect(canAccessWorkoutPlans(null)).toBe(false);
     expect(canAccessWorkoutPlans(noProfiles)).toBe(false);

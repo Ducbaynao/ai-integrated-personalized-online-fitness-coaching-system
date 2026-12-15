@@ -18,7 +18,6 @@ def test_simulated_f02_workout_provider_returns_valid_proposal():
         coachingPeriodId=UUID("22222222-2222-4222-8222-222222222222"),
         mode="SELF_DIRECTED",
         fitnessLevel="INTERMEDIATE",
-        goalType="HYPERTROPHY",
         equipmentAvailable=["DUMBBELLS", "BARBELL"],
     )
 
@@ -38,7 +37,6 @@ def test_simulated_f02_workout_provider_handles_four_days_selection():
         studentId=UUID("11111111-1111-4111-8111-111111111111"),
         mode="SELF_DIRECTED",
         fitnessLevel="BEGINNER",
-        goalType="STRENGTH",
         preferences={"daysPerWeek": 4},
     )
 
@@ -57,7 +55,6 @@ def test_simulated_f02_workout_provider_prolonged_inactivity_differentiates_from
         studentId=UUID("11111111-1111-4111-8111-111111111111"),
         mode="SELF_DIRECTED",
         fitnessLevel="INTERMEDIATE",
-        goalType="STRENGTH",
         continuityState="PROLONGED_INACTIVITY",
         daysSinceLastWorkout=120,
     )
@@ -78,7 +75,6 @@ def test_simulated_f02_workout_provider_confirmed_new_beginner():
         studentId=UUID("11111111-1111-4111-8111-111111111111"),
         mode="SELF_DIRECTED",
         fitnessLevel="BEGINNER",
-        goalType="GENERAL_FITNESS",
         continuityState="CONFIRMED_NEW",
     )
 
@@ -95,7 +91,6 @@ def test_internal_workout_proposal_endpoint_requires_auth():
         "studentId": "11111111-1111-4111-8111-111111111111",
         "mode": "SELF_DIRECTED",
         "fitnessLevel": "BEGINNER",
-        "goalType": "GENERAL_FITNESS",
         "equipmentAvailable": ["BODYWEIGHT"],
     }
     # Without key -> 401
@@ -130,7 +125,6 @@ def test_simulated_f02_workout_provider_restricted_history():
         studentId=UUID("11111111-1111-4111-8111-111111111111"),
         mode="HUMAN_COACH",
         fitnessLevel="INTERMEDIATE",
-        goalType="GENERAL_FITNESS",
         continuityState="RESTRICTED_HISTORY",
     )
     response = asyncio.run(provider.generate_proposal(request))
@@ -144,7 +138,6 @@ def test_simulated_f02_workout_provider_prolonged_inactivity_clamps_to_three_day
         studentId=UUID("11111111-1111-4111-8111-111111111111"),
         mode="SELF_DIRECTED",
         fitnessLevel="INTERMEDIATE",
-        goalType="STRENGTH",
         continuityState="PROLONGED_INACTIVITY",
         daysSinceLastWorkout=150,
         preferences={"daysPerWeek": 4},

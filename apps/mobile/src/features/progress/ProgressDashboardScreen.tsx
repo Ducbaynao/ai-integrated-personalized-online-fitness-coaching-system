@@ -19,7 +19,7 @@ import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { useAuth } from '@/features/auth/AuthContext';
-import { apiErrorMessage, goalStatusLabels } from '@/localization/displayLabels';
+import { apiErrorMessage } from '@/localization/displayLabels';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import {
   CONTINUITY_SECTION_TITLE,
@@ -36,7 +36,6 @@ import { progressDashboardApi } from '@/services/progressDashboardApi';
 import {
   MetricDelta,
   ProgressDashboardSummary,
-  ProgressScope,
 } from '@/types/measurement';
 
 interface ProgressDashboardScreenProps {
@@ -57,7 +56,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
 
-  const [scope, setScope] = useState<ProgressScope>('CURRENT_GOAL');
   const [summary, setSummary] = useState<ProgressDashboardSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -77,7 +75,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
 
   const loadData = useCallback(() => {
     let active = true;
-    progressDashboardApi.getSummary({ studentId, scope })
+    progressDashboardApi.getSummary({ studentId, scope: 'LIFETIME' })
       .then(sum => {
         if (!active || !isCurrentContext()) return;
         setErrorMessage(null);
@@ -99,7 +97,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
     return () => {
       active = false;
     };
-  }, [studentId, scope, isCurrentContext]);
+  }, [studentId, isCurrentContext]);
 
   useEffect(() => {
     return loadData();
@@ -139,7 +137,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
   /** Missing stays "—" without a unit; a present value (including 0) gets its unit without a dangling space. */
   const formatWithUnit = (value: number | null | undefined, unitCode?: string | null, metricCode?: string | null) =>
     value !== null && value !== undefined ? withUnit(formatValue(value), unitCode, { metricCode }) : '—';
-  const dateLabel = (date: string) => date.split('-').reverse().join('/');
   const measurementNotice = summary
     ? sectionNotice('measurement', summary.measurement.availability, (summary.measurement.metricDeltas?.length ?? 0) > 0)
     : null;
@@ -157,39 +154,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
         <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>Tiến độ</Text>
       </View>
       {studentName ? <View style={{flexDirection:'row',paddingHorizontal:16,alignItems:'center',gap:10}}><ChatAvatar name={studentName} size={36} canCoach={false}/><Text numberOfLines={2} style={[typography.body, {flex:1, color: themeColors.textPrimary}]}>{studentName}</Text></View> : null}
-      <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
-        <Pressable
-          testID="scope-tab-current-goal" accessibilityRole="tab" accessibilityState={{ selected: scope === 'CURRENT_GOAL' }}
-          onPress={() => setScope('CURRENT_GOAL')}
-          style={[
-            styles.scopeTab,
-            scope === 'CURRENT_GOAL' && [styles.activeScopeTab, { borderBottomColor: themeColors.primary }],
-          ]}>
-          <Text
-            style={[
-              styles.scopeTabText,
-              { color: scope === 'CURRENT_GOAL' ? themeColors.primary : themeColors.textSecondary },
-            ]}>
-            Mục tiêu hiện tại
-          </Text>
-        </Pressable>
-
-        <Pressable
-          testID="scope-tab-lifetime" accessibilityRole="tab" accessibilityState={{ selected: scope === 'LIFETIME' }}
-          onPress={() => setScope('LIFETIME')}
-          style={[
-            styles.scopeTab,
-            scope === 'LIFETIME' && [styles.activeScopeTab, { borderBottomColor: themeColors.primary }],
-          ]}>
-          <Text
-            style={[
-              styles.scopeTabText,
-              { color: scope === 'LIFETIME' ? themeColors.primary : themeColors.textSecondary },
-            ]}>
-            Toàn bộ thời gian
-          </Text>
-        </Pressable>
-      </View>
 
       {/* Main Content Area */}
       {isLoading ? (
@@ -216,44 +180,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
               tintColor={themeColors.primary}
             />
           }>
-          {/* Goal Info Card (when in CURRENT_GOAL scope) */}
-          {scope === 'CURRENT_GOAL' && summary.goal && (
-            <AppCard
-              testID="current-goal-card"
-              style={{ marginBottom: spacing.md }}>
-              <View style={styles.cardHeader}>
-                <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>{summary.goal.title}</Text>
-                <View style={[styles.badge, { backgroundColor: '#DEF7EC' }]}>
-                  <Text style={[styles.badgeText, { color: '#03543F' }]}>
-                    {(goalStatusLabels as Record<string, string>)[summary.goal.status] ?? 'Chưa xác định trạng thái'}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={[styles.dateRangeText, { color: themeColors.textSecondary }]}>
-                {summary.goal.startDate ? dateLabel(summary.goal.startDate) + ' → ' : ''}
-                {summary.goal.targetDate ? dateLabel(summary.goal.targetDate) : 'Đang thực hiện'}
-                {summary.goal.durationDays ? ' (' + summary.goal.durationDays + ' ngày)' : ''}
-              </Text>
-
-              {summary.goal.targets && summary.goal.targets.length > 0 && (
-                <View style={styles.targetsContainer}>
-                  <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu</Text>
-                  {summary.goal.targets.map((tgt, i) => {
-                    const exact = tgt.targetValue ?? tgt.targetNumericValue;
-                    const min = tgt.targetMinValue, max = tgt.targetMaxValue;
-                    const label = exact != null ? formatValue(exact)
-                      : min != null && max != null ? formatValue(min) + ' – ' + formatValue(max)
-                      : min != null ? '≥ ' + formatValue(min) : max != null ? '≤ ' + formatValue(max) : null;
-                    return <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
-                      • {metricLabel(tgt.metricCode)}: {label ? withUnit(label, tgt.unitCode, {metricCode:tgt.metricCode}) : 'Chưa đặt'}
-                    </Text>;
-                  })}
-                </View>
-              )}
-            </AppCard>
-          )}
-
           {/* Measurements Progress & Deltas Card */}
           <AppCard
             testID="measurement-progress-card"
@@ -385,24 +311,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName }: Pr
 const styles = StyleSheet.create({
   container: { maxWidth: 600, width: '100%', alignSelf: 'center',
     flex: 1,
-  },
-  scopeBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-  },
-  scopeTab: {
-    minHeight: layout.minimumTouchTarget, paddingHorizontal: spacing.sm,
-    flex: 1,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  activeScopeTab: {},
-  scopeTabText: {
-    ...typography.label,
-    fontFamily: fontFamily.bold, fontWeight: '700',
   },
   scrollContent: {
     width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center',

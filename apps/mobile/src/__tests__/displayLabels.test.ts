@@ -4,8 +4,6 @@ import {
   coachingBlockingLabels,
   experienceLabels,
   genderLabels,
-  goalProposalStatusLabels,
-  goalStatusLabels,
   scheduleFieldLabel,
   trainerActivityLabels,
   verificationLabels,
@@ -20,10 +18,7 @@ describe('Vietnamese display labels', () => {
     expect(verificationLabels.PENDING).toBe('Đang chờ xác minh');
     expect(trainerActivityLabels.INACTIVE).toBe('Chưa hoạt động');
     expect(coachingBlockingLabels.VERIFICATION_PENDING).toBe('Đang chờ xác minh');
-    expect(goalStatusLabels.PAUSED).toBe('Tạm dừng');
-    expect(goalProposalStatusLabels.ACCEPTED).toBe('Đã chấp nhận');
     expect(aiRecommendationStatusLabels.APPLIED).toBe('Đã áp dụng');
-    expect(Object.keys(goalProposalStatusLabels)).toEqual(['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'EXPIRED']);
   });
 
   it('uses Vietnamese for network, permission, missing and conflict errors', () => {

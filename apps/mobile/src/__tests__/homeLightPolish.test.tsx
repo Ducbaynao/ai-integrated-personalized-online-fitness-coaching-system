@@ -21,7 +21,6 @@ const legacyHubEntries = [
   ['profile-nav-workout-schedule', '/workouts/schedule'],
   ['profile-nav-workout-current', '/workouts/current'],
   ['profile-nav-workout-history', '/workouts/history'],
-  ['profile-nav-goals', '/goals'],
   ['profile-nav-nutrition', '/nutrition'],
   ['profile-nav-measurements', '/measurements'],
   ['profile-nav-progress', '/progress'],

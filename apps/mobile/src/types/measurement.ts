@@ -76,7 +76,7 @@ export interface CorrectMeasurementRequest {
   reason: string;
 }
 
-export type ProgressScope = 'CURRENT_GOAL' | 'LIFETIME';
+export type ProgressScope = 'LIFETIME';
 
 export interface MetricDelta {
   metricCode: string;
@@ -86,23 +86,6 @@ export interface MetricDelta {
   percentageChange?: number | null;
   trendDirection?: 'INCREASED' | 'DECREASED' | 'STABLE' | 'INSUFFICIENT_DATA';
   unitCode?: string | null;
-}
-
-export interface ProgressGoalSummary {
-  id: string;
-  title: string;
-  status: string;
-  startDate?: string | null;
-  targetDate?: string | null;
-  durationDays?: number | null;
-  targets?: {
-    metricCode: string;
-    targetNumericValue?: number;
-    targetValue?: number | null;
-    targetMinValue?: number | null;
-    targetMaxValue?: number | null;
-    unitCode?: string;
-  }[];
 }
 
 export interface WorkoutAdherenceSummary {
@@ -139,7 +122,6 @@ export interface ProgressDashboardSummary {
   windowEnd: string;
   referenceTime: string;
   asOf: string;
-  goal?: ProgressGoalSummary | null;
   workout: {
     availability: 'AVAILABLE' | 'NO_DATA' | 'RESTRICTED';
     adherence?: WorkoutAdherenceSummary;
