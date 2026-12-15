@@ -49,9 +49,8 @@ export function AddMeasurementModal({
   const handleMetricSelect = (code: string) => {
     setSelectedMetricCode(code);
     const m = metrics.find(item => item.code === code);
-    if (m?.defaultUnitCode) {
-      setUnitCode(m.defaultUnitCode);
-    }
+    setUnitCode(m?.defaultUnitCode ?? '');
+    setValidationError(null);
   };
 
   const handleSubmit = async () => {
@@ -109,8 +108,8 @@ export function AddMeasurementModal({
     <GymStarSheet title="Ghi nhận số đo mới" onClose={close}>
           <View style={styles.scroll}>
             <Text style={[styles.label, { color: themeColors.textSecondary }]}>Chỉ số: {activeMetric ? metricLabel(activeMetric.code, activeMetric.displayName) : 'Chưa chọn'}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-              {metrics.map(m => {
+            <ScrollView key={activeMetric?.code} horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
+              {[...metrics].sort((a,b) => Number(b.code === activeMetric?.code) - Number(a.code === activeMetric?.code)).map(m => {
                 const isSelected = m.code === (activeMetric?.code || selectedMetricCode);
                 return (
                   <Pressable
@@ -152,7 +151,7 @@ export function AddMeasurementModal({
                 <TextInput
                   testID="input-numeric-value" accessibilityLabel="Giá trị số đo"
                   style={[styles.input, { color: themeColors.textPrimary, borderColor: themeColors.border }]}
-                  placeholder="Ví dụ: 75.5"
+                  placeholder="Ví dụ: 75,5"
                   placeholderTextColor={themeColors.textSecondary}
                   keyboardType="numeric"
                   value={numericValue}

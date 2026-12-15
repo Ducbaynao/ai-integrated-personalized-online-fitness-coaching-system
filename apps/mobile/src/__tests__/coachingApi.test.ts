@@ -6,6 +6,19 @@ jest.mock('@/services/apiClient', () => ({ request: jest.fn() }));
 describe('coachingApi', () => {
   beforeEach(() => { jest.clearAllMocks(); (request as jest.Mock).mockResolvedValue({}); });
 
+  it('binds friend commands to the peer account and leaves ordinary QR requests unchanged', async () => {
+    const scope = { authEpoch: 1, capabilityEpoch: 2, shouldContinue: () => true, fromFriend: true };
+    await coachingApi.friendOptions('peer', 'TRAINER', scope);
+    await coachingApi.inviteStudent('peer', 'invite', scope);
+    await coachingApi.requestTrainer('peer', 'ask', scope);
+    await coachingApi.requestTrainer('peer', 'qr');
+    const calls = (request as jest.Mock).mock.calls;
+    expect(calls[0][0]).toBe('/coaching/friends/peer?role=TRAINER');
+    expect(calls[1][1].body).toEqual({counterpartyId:'peer', commandKey:'invite', fromFriend:true});
+    expect(calls[2][1].body).toEqual({counterpartyId:'peer', commandKey:'ask', fromFriend:true});
+    expect(calls[3][1].body).toEqual({counterpartyId:'peer', commandKey:'qr'});
+  });
+
   it('encodes a literal student name alongside paging', async () => {
     await coachingApi.getRelationships(0, 20, undefined, '  An & 100%  ');
     expect(request).toHaveBeenCalledWith('/coaching/relationships/me?page=0&size=20&studentName=An%20%26%20100%25', { method: 'GET' });

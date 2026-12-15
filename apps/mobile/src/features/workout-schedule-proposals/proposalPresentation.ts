@@ -1,3 +1,5 @@
+import moment from 'moment-timezone';
+import { validProposalOffsets } from './proposalTime';
 import { ApiError } from '@/types/auth';
 import type { WorkoutScheduleProposalStatus } from '@/types/workoutScheduleProposal';
 import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
@@ -16,12 +18,21 @@ export const trainerProposalStatusLabels: Record<WorkoutScheduleProposalStatus, 
 };
 
 export function formatProposalLocal(value: string, offset: string, timezone: string): string {
-  return `${value.replace('T', ' ')} (UTC${offset}) · ${formatTimezoneDisplay(timezone)}`;
+  const local = value.slice(0, 16);
+  const [date, time] = local.split('T');
+  if (!date || !time) return 'Chưa rõ thời gian';
+  const repeated = validProposalOffsets(timezone, local).length > 1;
+  return `${time} · ${date.split('-').reverse().join('/')}${repeated ? ' (UTC' + offset + ')' : ''} · ${formatTimezoneDisplay(timezone)}`;
 }
 
 export function formatProposalInstant(value: string, timezone: string): string {
   try {
-    return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(value))} · ${formatTimezoneDisplay(timezone, 'Chưa có múi giờ', value)}`;
+    const event = moment.tz(value, timezone);
+    const yearStart = event.clone().startOf('year').valueOf();
+    const yearEnd = event.clone().endOf('year').valueOf();
+    const changesOffset = moment.tz.zone(timezone)?.untils.some(at => at >= yearStart && at <= yearEnd);
+    const label = formatTimezoneDisplay(timezone, 'Chưa có múi giờ', changesOffset ? value : undefined);
+    return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(value))} · ${label}`;
   } catch {
     return `${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value))} · UTC`;
   }

@@ -36,7 +36,7 @@ class ScheduleProposalPresentationServiceTest {
                 "Asia/Bangkok", List.of(item), Instant.parse("2026-10-11T00:00:00Z"),
                 null, null, null, null, null);
 
-        var view = new ScheduleProposalPresentationService(users, sources).present(proposal);
+        var view = new ScheduleProposalPresentationService(users, sources, org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.schedule.application.port.out.ScheduleProposalStore.class)).present(proposal);
         assertThat(view.proposalId()).isEqualTo(proposalId);
         assertThat(view.trainerId()).isEqualTo(trainerId);
         assertThat(view.planId()).isEqualTo(planId);
@@ -50,7 +50,7 @@ class ScheduleProposalPresentationServiceTest {
         when(sources.findByVersionIds(anyCollection())).thenReturn(Map.of(versionId,
                 new Source(UUID.randomUUID(), versionId, "Wrong plan", Map.of(sessionId,
                         new WorkoutScheduleProposalSourceQuery.Session(sessionId, "Wrong session", "Wrong focus")))));
-        var mismatched = new ScheduleProposalPresentationService(users, sources).present(proposal);
+        var mismatched = new ScheduleProposalPresentationService(users, sources, org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.schedule.application.port.out.ScheduleProposalStore.class)).present(proposal);
         assertThat(mismatched.sourcePlanName()).isNull();
         assertThat(mismatched.items().getFirst().sourceSessionName()).isNull();
     }

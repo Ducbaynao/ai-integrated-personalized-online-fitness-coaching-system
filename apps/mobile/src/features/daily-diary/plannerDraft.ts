@@ -234,6 +234,10 @@ export function validatePlannerExercise(row: PlannerExercise): string | null {
   return null;
 }
 
+export function formatPlannedKcal(value: string) {
+  return value.replace('.', ',');
+}
+
 export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
   const sets = exercise.sets.trim();
   const count = exercise.count.trim();

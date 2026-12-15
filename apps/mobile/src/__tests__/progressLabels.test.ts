@@ -4,7 +4,6 @@ import {
   continuityStateLabel,
   daysSinceLastWorkoutText,
   metricLabel,
-  photoViewLabel,
   progressSummaryResultTypeLabel,
   sectionNotice,
   trendLabel,
@@ -161,7 +160,7 @@ describe('metricLabel', () => {
   });
 });
 
-describe('unitLabel and photoViewLabel', () => {
+describe('unitLabel', () => {
   it('shows symbols for known units and leaves unknown units untouched', () => {
     expect(unitLabel('PERCENT')).toBe('%');
     expect(unitLabel('kg')).toBe('kg');
@@ -213,13 +212,6 @@ describe('unitLabel and photoViewLabel', () => {
     expect(withUnit(3, 'REP_CUSTOM', { symbol: 'vòng' })).toBe('3 vòng');
     expect(withUnit(3, null)).toBe('3');
     expect(unitTypeLabel('constructor')).toBe('constructor');
-  });
-
-  it('does not mix English into photo view labels and has a neutral fallback', () => {
-    for (const type of ['FRONT', 'BACK', 'SIDE_LEFT', 'SIDE_RIGHT', 'OTHER']) {
-      expect(photoViewLabel(type)).not.toMatch(/Front|Back|Side|Other/);
-    }
-    expect(photoViewLabel('TOP_DOWN')).not.toContain('TOP_DOWN');
   });
 });
 

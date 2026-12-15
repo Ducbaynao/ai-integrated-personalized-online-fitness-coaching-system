@@ -8,6 +8,7 @@ import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutS
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleProposalSourceQuery;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleProposalSourceQuery.Source;
 import org.springframework.stereotype.Service;
+import com.fitnesscoaching.platform.modules.schedule.application.port.out.ScheduleProposalStore;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,11 +20,13 @@ import java.util.UUID;
 /** Adds current display data only after the proposal use case has authorized the read. */
 @Service
 public class ScheduleProposalPresentationService {
+    private final ScheduleProposalStore store;
     private final UserDirectoryQuery users;
     private final WorkoutScheduleProposalSourceQuery sources;
 
     public ScheduleProposalPresentationService(UserDirectoryQuery users,
-                                               WorkoutScheduleProposalSourceQuery sources) {
+                                               WorkoutScheduleProposalSourceQuery sources, ScheduleProposalStore store) {
+        this.store = store;
         this.users = users;
         this.sources = sources;
     }
@@ -47,6 +50,10 @@ public class ScheduleProposalPresentationService {
 
     private List<ProposalView> presentAll(List<Proposal> proposals) {
         if (proposals.isEmpty()) return List.of();
+        var ended = store.endedSessions(proposals.stream()
+                .filter(p -> "ACCEPTED".equals(p.status())).map(Proposal::proposalId).toList());
+        var replacements = store.latestReplacements(proposals.stream()
+                .filter(p -> "WITHDRAWN".equals(p.status())).map(Proposal::proposalId).toList());
         Map<UUID, UserDisplaySummary> names = users.findDisplaySummaries(
                 proposals.stream().map(Proposal::trainerId).distinct().toList());
         Map<UUID, Source> versions = sources.findByVersionIds(
@@ -62,15 +69,18 @@ public class ScheduleProposalPresentationService {
                         item.dayNumber(), item.sequenceNumber(), item.localStart(), item.localEnd(),
                         item.startUtcOffset(), item.endUtcOffset(), item.appointmentId(),
                         item.observedAppointmentVersion(),
-                        session == null ? null : session.name(), session == null ? null : session.focus());
+                        session == null ? null : session.name(), session == null ? null : session.focus(),
+                        session != null && session.coachRequired());
             }).toList();
             UserDisplaySummary trainer = names.get(p.trainerId());
+            var replacement = replacements.get(p.proposalId());
             return new ProposalView(p.proposalId(), p.proposalVersion(), p.status(), p.studentId(),
                     p.trainerId(), trainer == null ? null : trainer.displayName(), p.coachingPeriodId(),
                     p.planId(), planName, p.sourcePlanVersionId(), p.sourcePlanVersionNumber(),
                     p.observedPlanAggregateVersion(), p.weekAnchorDate(), p.timezone(), items,
                     p.proposedAt(), p.decidedAt(), p.decidedBy(), p.decisionNote(),
-                    p.withdrawnAt(), p.withdrawnBy());
+                    p.withdrawnAt(), p.withdrawnBy(), replacement == null ? null : replacement.id(),
+                    replacement == null ? null : replacement.status(), ended.getOrDefault(p.proposalId(), List.of()));
         }).toList();
     }
 
@@ -78,7 +88,7 @@ public class ScheduleProposalPresentationService {
                            int sequenceNumber, LocalDateTime localStart, LocalDateTime localEnd,
                            String startUtcOffset, String endUtcOffset,
                            UUID appointmentId, Long observedAppointmentVersion,
-                           String sourceSessionName, String sourceSessionFocus) {}
+                           String sourceSessionName, String sourceSessionFocus, boolean coachRequired) {}
 
     public record ProposalView(UUID proposalId, long proposalVersion, String status,
                                UUID studentId, UUID trainerId, String trainerDisplayName,
@@ -87,7 +97,8 @@ public class ScheduleProposalPresentationService {
                                long observedPlanAggregateVersion, LocalDate weekAnchorDate,
                                String timezone, List<ItemView> items, Instant proposedAt,
                                Instant decidedAt, UUID decidedBy, String decisionNote,
-                               Instant withdrawnAt, UUID withdrawnBy) {}
+                               Instant withdrawnAt, UUID withdrawnBy, UUID supersededByProposalId,
+                               String latestProposalStatus, List<ScheduleProposalStore.EndedSession> endedSessions) {}
 
     public record PageView(List<ProposalView> items, int page, int size,
                            long totalItems, int totalPages) {}

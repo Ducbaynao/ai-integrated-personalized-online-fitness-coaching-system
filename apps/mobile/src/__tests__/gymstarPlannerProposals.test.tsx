@@ -3,12 +3,17 @@ import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlannerProposals, readPlannerProposals } from '@/features/daily-diary/components/PlannerProposals';
 import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalApi';
+jest.mock('@/services/coachingApi', () => ({ coachingApi: { getCurrentContext: async () => ({
+ relationship:{studentId:'owner',trainerId:'coach',status:'ACTIVE',id:'r'},currentPeriod:{mode:'HUMAN_COACH',id:'p',relationshipId:'r',trainerId:'coach'}
+}) } }));
+jest.mock('@/services/workoutScheduleChangeProposalApi', () => ({ workoutScheduleChangeProposalApi: { listMine: async () => ({items:[],totalPages:0}) } }));
+jest.mock('@/services/workoutRecurrenceApi', () => ({ workoutRecurrenceApi: { listMine: async () => ({items:[],totalPages:0}) } }));
 const mockPush = jest.fn();
 const mockBinding = { authEpoch: 1, capabilityEpoch: 2 };
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ ...mockBinding }) }));
 jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { listMine: jest.fn(), decide: jest.fn() } }));
-const proposal = (id: string, studentId: string, status = 'PENDING') => ({ proposalId: id, studentId, status, trainerDisplayName: 'HLV QA', sourcePlanName: 'Giáo án QA', sourcePlanVersionNumber: 2, timezone: 'Asia/Ho_Chi_Minh', items: [{ localStart: '2026-12-03T08:00', startUtcOffset: '+07:00' }] });
+const proposal = (id: string, studentId: string, status = 'PENDING') => ({ proposalId: id, coachingPeriodId:"p", trainerId:"coach", studentId, status, trainerDisplayName: 'HLV QA', sourcePlanName: 'Giáo án QA', sourcePlanVersionNumber: 2, timezone: 'Asia/Ho_Chi_Minh', items: [{ localEnd:'2026-12-03T09:00', localStart: '2026-12-03T08:00', startUtcOffset: '+07:00' }] });
 beforeEach(() => { jest.clearAllMocks(); mockBinding.authEpoch = 1; mockBinding.capabilityEpoch = 2; });
 it('shows only the current Student proposals, filters history and opens the real decision detail without applying', async () => {
   (workoutScheduleProposalApi.listMine as jest.Mock).mockResolvedValue({ items: [proposal('pending', 'owner'), proposal('history', 'owner', 'ACCEPTED'), proposal('foreign', 'other')], totalPages: 1 });

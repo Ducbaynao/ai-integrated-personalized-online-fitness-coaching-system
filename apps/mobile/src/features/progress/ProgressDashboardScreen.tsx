@@ -18,65 +18,52 @@ import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
-import { UploadProgressPhotoModal } from '@/features/progress/components/UploadProgressPhotoModal';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiErrorMessage, goalStatusLabels } from '@/localization/displayLabels';
-import { formatContextFreeInstant } from '@/localization/instantDisplay';
+import { ChatAvatar } from '@/features/chat/ConversationUi';
 import {
   CONTINUITY_SECTION_TITLE,
   continuityExplanation,
   continuityStateLabel,
   daysSinceLastWorkoutText,
   metricLabel,
-  photoViewLabel,
   sectionNotice,
   trendLabel,
-  unitLabel,
   withUnit,
 } from '@/localization/progressLabels';
-import { measurementApi } from '@/services/measurementApi';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import {
   MetricDelta,
   ProgressDashboardSummary,
-  ProgressPhoto,
   ProgressScope,
-  UploadProgressPhotoParams,
 } from '@/types/measurement';
 
 interface ProgressDashboardScreenProps {
   studentId?: string;
   relationshipId?: string;
   studentName?: string;
-  canViewPhotos?: boolean;
-  canUploadPhoto?: boolean;
-  readOnly?: boolean;
 }
 
 export function ProgressDashboardScreen(props: ProgressDashboardScreenProps) {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
-  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.studentId ?? 'me'}:${props.readOnly ?? false}:${props.canUploadPhoto}:${props.canViewPhotos}`;
+  const key = `${binding.authEpoch}:${binding.capabilityEpoch}:${user?.id}:${activeCapability}:${props.relationshipId ?? 'self'}:${props.studentId ?? 'me'}`;
   return <ProgressDashboardContent key={key} {...props} />;
 }
 
-function ProgressDashboardContent({ studentId, relationshipId, studentName, canViewPhotos = true, canUploadPhoto = false, readOnly = false }: ProgressDashboardScreenProps) {
+function ProgressDashboardContent({ studentId, relationshipId, studentName }: ProgressDashboardScreenProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getSemanticColors(isDark);
 
   const [scope, setScope] = useState<ProgressScope>('CURRENT_GOAL');
   const [summary, setSummary] = useState<ProgressDashboardSummary | null>(null);
-  const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const binding = getAuthSessionBinding();
-  const contextKey = `${binding.authEpoch}:${binding.capabilityEpoch}:${studentId ?? 'me'}:${readOnly}`;
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -90,24 +77,17 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
 
   const loadData = useCallback(() => {
     let active = true;
-    Promise.all([
-      progressDashboardApi.getSummary({
-        studentId,
-        scope,
-      }),
-      canViewPhotos ? measurementApi.listProgressPhotos({
-        studentId,
-        size: 20,
-      }) : Promise.resolve({content: []}),
-    ])
-      .then(([sum, photoPage]) => {
+    progressDashboardApi.getSummary({ studentId, scope })
+      .then(sum => {
         if (!active || !isCurrentContext()) return;
         setErrorMessage(null);
         setSummary(sum);
-        setPhotos(photoPage.content);
       })
       .catch((err: any) => {
         if (!active || !isCurrentContext()) return;
+        if ([401, 403, 404].includes(err?.status)) {
+          setSummary(null);
+        }
         setErrorMessage(apiErrorMessage(err, 'Không thể tải bảng tiến độ. Vui lòng thử lại.'));
       })
       .finally(() => {
@@ -119,7 +99,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
     return () => {
       active = false;
     };
-  }, [studentId, scope, isCurrentContext, canViewPhotos]);
+  }, [studentId, scope, isCurrentContext]);
 
   useEffect(() => {
     return loadData();
@@ -128,29 +108,6 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
   const handleRefresh = () => {
     setIsRefreshing(true);
     loadData();
-  };
-
-  const handleUploadPhoto = async (params: UploadProgressPhotoParams) => {
-    if ((readOnly && !canUploadPhoto) || !isCurrentContext()) return;
-    setIsUploadingPhoto(true);
-    try {
-      await measurementApi.uploadProgressPhoto({
-        ...params,
-        studentId: studentId || params.studentId,
-      }, isCurrentContext);
-      if (isCurrentContext()) loadData();
-    } finally {
-      if (isCurrentContext()) setIsUploadingPhoto(false);
-    }
-  };
-
-  const handleDeletePhoto = async (photoId: string) => {
-    try {
-      await measurementApi.deleteProgressPhoto(photoId);
-      setPhotos(prev => prev.filter(p => p.id !== photoId));
-    } catch (err: any) {
-      alert(apiErrorMessage(err, 'Không thể xóa ảnh. Vui lòng thử lại.'));
-    }
   };
 
   const renderTrendChip = (direction?: string) => {
@@ -162,8 +119,8 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
       color = '#1D4ED8';
       bg = '#EFF6FF';
     } else if (trend.tone === 'down') {
-      color = '#047857';
-      bg = '#ECFDF5';
+      color = '#1D4ED8';
+      bg = '#EFF6FF';
     } else if (trend.tone === 'unknown') {
       color = '#6B7280';
       bg = '#F9FAFB';
@@ -178,10 +135,11 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
     );
   };
 
-  const formatValue = (value?: number | null) => (value !== null && value !== undefined ? `${value}` : '—');
+  const formatValue = (value?: number | null) => value == null ? '—' : String(value).replace('.', ',');
   /** Missing stays "—" without a unit; a present value (including 0) gets its unit without a dangling space. */
   const formatWithUnit = (value: number | null | undefined, unitCode?: string | null, metricCode?: string | null) =>
-    value !== null && value !== undefined ? withUnit(value, unitCode, { metricCode }) : '—';
+    value !== null && value !== undefined ? withUnit(formatValue(value), unitCode, { metricCode }) : '—';
+  const dateLabel = (date: string) => date.split('-').reverse().join('/');
   const measurementNotice = summary
     ? sectionNotice('measurement', summary.measurement.availability, (summary.measurement.metricDeltas?.length ?? 0) > 0)
     : null;
@@ -191,10 +149,14 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: themeColors.canvas }]}>
       <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')} /><AppIcon name="progress" color={themeColors.primary} /><Text accessibilityRole="header" style={[typography.h1, { color: themeColors.textPrimary, flex: 1 }]}>Tiến độ</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại"
+          style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}
+          onPress={() => screenBack(router, relationshipId ? ('/coaching/' + relationshipId) as never : '/profile')}>
+          <AppIcon name="back" color={themeColors.primary} />
+        </Pressable>
+        <Text accessibilityRole="header" style={[typography.h2, {color:themeColors.textPrimary,flex:1}]}>Tiến độ</Text>
       </View>
-      {studentName ? <Text style={[typography.body, {paddingHorizontal: 16, color: themeColors.textSecondary}]}>{studentName}</Text> : null}
-      {/* Scope Selector Bar */}
+      {studentName ? <View style={{flexDirection:'row',paddingHorizontal:16,alignItems:'center',gap:10}}><ChatAvatar name={studentName} size={36} canCoach={false}/><Text numberOfLines={2} style={[typography.body, {flex:1, color: themeColors.textPrimary}]}>{studentName}</Text></View> : null}
       <View style={[styles.scopeBar, { borderBottomColor: themeColors.border }]}>
         <Pressable
           testID="scope-tab-current-goal" accessibilityRole="tab" accessibilityState={{ selected: scope === 'CURRENT_GOAL' }}
@@ -269,17 +231,24 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
               </View>
 
               <Text style={[styles.dateRangeText, { color: themeColors.textSecondary }]}>
-                {summary.goal.startDate} → {summary.goal.targetDate || 'Đang thực hiện'} ({summary.goal.durationDays || '—'} ngày)
+                {summary.goal.startDate ? dateLabel(summary.goal.startDate) + ' → ' : ''}
+                {summary.goal.targetDate ? dateLabel(summary.goal.targetDate) : 'Đang thực hiện'}
+                {summary.goal.durationDays ? ' (' + summary.goal.durationDays + ' ngày)' : ''}
               </Text>
 
               {summary.goal.targets && summary.goal.targets.length > 0 && (
                 <View style={styles.targetsContainer}>
-                  <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu mục tiêu:</Text>
-                  {summary.goal.targets.map((tgt, i) => (
-                    <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
-                      • {metricLabel(tgt.metricCode)}: {formatWithUnit(tgt.targetNumericValue, tgt.unitCode, tgt.metricCode)}
-                    </Text>
-                  ))}
+                  <Text style={[styles.sectionSubtitle, { color: themeColors.textSecondary }]}>Chỉ tiêu</Text>
+                  {summary.goal.targets.map((tgt, i) => {
+                    const exact = tgt.targetValue ?? tgt.targetNumericValue;
+                    const min = tgt.targetMinValue, max = tgt.targetMaxValue;
+                    const label = exact != null ? formatValue(exact)
+                      : min != null && max != null ? formatValue(min) + ' – ' + formatValue(max)
+                      : min != null ? '≥ ' + formatValue(min) : max != null ? '≤ ' + formatValue(max) : null;
+                    return <Text key={i} style={[styles.targetItem, { color: themeColors.textPrimary }]}>
+                      • {metricLabel(tgt.metricCode)}: {label ? withUnit(label, tgt.unitCode, {metricCode:tgt.metricCode}) : 'Chưa đặt'}
+                    </Text>;
+                  })}
                 </View>
               )}
             </AppCard>
@@ -292,7 +261,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
             <View style={styles.cardHeader}>
               <AppIcon name="measurement" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Số đo cơ thể</Text>
             </View><View>
-              <AppButton testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} label="Chi tiết số đo" icon="measurement" variant="secondary" />
+              {(!relationshipId || summary.measurement.availability !== 'RESTRICTED') ? <Pressable accessibilityRole="button" style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8}} testID="nav-to-measurements-btn" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/measurements' : '/(app)/measurements') as never)} ><AppIcon name="measurement" color={themeColors.primary}/><Text style={{flex:1,color:themeColors.textPrimary}}>Chi tiết số đo</Text><Text style={{fontSize:22,color:themeColors.primary}}>›</Text></Pressable> : null}
             </View>
 
             {measurementNotice || !summary.measurement.metricDeltas ? (
@@ -314,7 +283,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                           {metricLabel(delta.metricCode)}
                         </Text>
                         <Text style={[styles.baselineLatestText, { color: themeColors.textSecondary }]}>
-                          Ban đầu: {formatValue(delta.baselineValue)} → Hiện tại:{' '}
+                          {delta.deltaValue != null && delta.baselineValue != null ? 'Ban đầu: ' + formatValue(delta.baselineValue) + ' → ' : ''}Hiện tại:{' '}
                           {formatWithUnit(delta.latestValue, delta.unitCode, delta.metricCode)}
                         </Text>
                       </View>
@@ -322,14 +291,16 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                       <View style={styles.deltaRight}>
                         {delta.deltaValue !== null && delta.deltaValue !== undefined ? (
                           <Text style={[styles.deltaValueText, { color: themeColors.textPrimary }]}>
-                            {withUnit(delta.deltaValue > 0 ? `+${delta.deltaValue}` : `${delta.deltaValue}`, delta.unitCode, {
+                            {delta.unitCode === 'PERCENT' || delta.unitCode === '%' ? formatValue(delta.deltaValue) + ' điểm phần trăm' : withUnit((delta.deltaValue > 0 ? '+' : '') + formatValue(delta.deltaValue), delta.unitCode, {
                               metricCode: delta.metricCode,
                             })}
                           </Text>
                         ) : (
                           <Text style={[styles.deltaValueText, { color: themeColors.textSecondary }]}>—</Text>
                         )}
-                        {renderTrendChip(delta.trendDirection)}
+                        {renderTrendChip(delta.deltaValue == null || delta.baselineValue == null || delta.latestValue == null
+                          ? (delta.trendDirection === 'INSUFFICIENT_DATA' ? 'INSUFFICIENT_DATA' : undefined)
+                          : delta.deltaValue === 0 ? 'STABLE' : delta.trendDirection)}
                       </View>
                     </View>
                   );
@@ -358,6 +329,10 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                       : '—'}
                   </Text>
                   <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Tỷ lệ hoàn thành</Text>
+                  {summary.workout.adherence?.rawCompletionRate != null && <View style={{marginTop:6,height:5,width:'85%',borderRadius:3,backgroundColor:themeColors.border}}>
+                    <View style={{height:5,borderRadius:3,backgroundColor:themeColors.primary,
+                      width:`${Math.min(100,Math.max(0,summary.workout.adherence.rawCompletionRate*100))}%`}} />
+                  </View>}
                 </View>
 
                 <View style={styles.statCol}>
@@ -371,7 +346,7 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
                   <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
                     {summary.workout.volumeAndIntensity?.knownVolumeKg !== null &&
                     summary.workout.volumeAndIntensity?.knownVolumeKg !== undefined
-                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString()} kg`
+                      ? `${summary.workout.volumeAndIntensity.knownVolumeKg.toLocaleString('vi-VN')}\u00a0kg`
                       : '—'}
                   </Text>
                   <Text style={[styles.statLabel, { color: themeColors.textSecondary }]}>Tổng khối lượng</Text>
@@ -401,68 +376,8 @@ function ProgressDashboardContent({ studentId, relationshipId, studentName, canV
               {continuityExplanation(summary.continuity)}
             </Text>
           </AppCard>
-
-          {/* Progress Photos Gallery */}
-          {canViewPhotos ? <AppCard
-            testID="photos-gallery-card"
-            style={{ marginBottom: spacing.md }}>
-            <View style={styles.cardHeader}>
-              <AppIcon name="photo" color={themeColors.primary} /><Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Hình ảnh tiến độ</Text>
-              {(!readOnly || canUploadPhoto) && (
-                <AppButton testID="upload-photo-btn" onPress={() => setIsUploadModalOpen(true)} label="Thêm ảnh" icon="plus" variant="secondary" />
-              )}
-            </View>
-
-            {photos.length === 0 ? (
-              <View style={styles.emptyMetricBox}>
-                <Text style={[styles.emptySubText, { color: themeColors.textSecondary }]}>
-                  Chưa có ảnh tiến độ nào được tải lên.
-                </Text>
-              </View>
-            ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosScroll}>
-                {photos.map(p => (
-                  <View
-                    key={p.id}
-                    testID={`photo-card-${p.id}`}
-                    style={[styles.photoCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-                    <View style={styles.photoPlaceholder}>
-                      <Text style={[styles.photoViewTypeText, { color: themeColors.textSecondary }]}>
-                        {photoViewLabel(p.viewType)}
-                      </Text>
-                      {p.weightAtTime ? (
-                        <Text style={[styles.photoWeightText, { color: themeColors.textPrimary }]}>
-                          {p.weightAtTime} {unitLabel(p.weightUnitCode) || 'kg'}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <Text testID={`photo-taken-at-${p.id}`} style={[styles.photoDateText, { color: themeColors.textSecondary }]}>
-                      {formatContextFreeInstant(p.takenAt) ?? 'Chưa rõ thời điểm chụp'}
-                    </Text>
-                    {!readOnly && (
-                      <AppButton testID={`btn-delete-photo-${p.id}`} onPress={() => handleDeletePhoto(p.id)} label="Xóa" icon="trash" variant="danger" />
-                    )}
-                  </View>
-                ))}
-              </ScrollView>
-            )}
-          </AppCard> : null}
-
-          {/* AI Progress Summary banner (Optional F04 integration) */}
-          <AppCard style={[styles.aiNoticeCard, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.border }]}>
-            <AppButton testID="btn-open-ai-summary" onPress={() => router.push((relationshipId ? '/coaching/' + relationshipId + '/progress-summary' : '/(app)/progress-summary') as never)} label="Tóm tắt tiến độ AI" icon="summary" variant="secondary" />
-          </AppCard>
         </ScrollView>
       ) : null}
-
-      {isUploadModalOpen && <UploadProgressPhotoModal
-        key={contextKey}
-        visible={isUploadModalOpen}
-        isSubmitting={isUploadingPhoto}
-        isDark={isDark}
-        onClose={() => setIsUploadModalOpen(false)}
-        onSubmit={handleUploadPhoto}
-      />}
     </SafeAreaView>
   );
 }
@@ -587,16 +502,16 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statsGrid: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap:'wrap', rowGap:10,
     justifyContent: 'space-between',
     marginTop: spacing.sm,
   },
   statCol: {
-    flex: 1,
+    flexGrow: 1, flexBasis: 108,
     alignItems: 'center',
   },
   statValue: {
-    ...typography.h2,
+    ...typography.h2, fontSize: 18,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   statLabel: {
@@ -617,48 +532,6 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     marginTop: spacing.xs,
     fontFamily: fontFamily.regular, fontWeight: '400',
-  },
-  photosScroll: {
-    flexDirection: 'row',
-    marginTop: spacing.xs,
-  },
-  photoCard: {
-    width: 110,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.xs,
-    marginRight: spacing.sm,
-    alignItems: 'center',
-  },
-  photoPlaceholder: {
-    width: '100%',
-    height: 90,
-    backgroundColor: '#E5E7EB',
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  photoViewTypeText: {
-    ...typography.caption,
-    fontFamily: fontFamily.bold, fontWeight: '700',
-  },
-  photoWeightText: {
-    ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold, fontWeight: '600',
-    marginTop: 2,
-  },
-  photoDateText: {
-    ...typography.caption,
-  },
-  btnDeletePhoto: {
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  deletePhotoText: {
-    ...typography.caption,
-    color: '#EF4444',
   },
   aiNoticeCard: {
     borderRadius: radius.lg,

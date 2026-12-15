@@ -238,6 +238,7 @@ describe('AppointmentHomeScreen P2-3 date range filter semantics', () => {
         expect(appointmentApi.appointments).toHaveBeenCalledWith(expectedInitialFrom, expectedInitialUntil, 0);
       });
 
+      renderer.act(() => { tree.root.findByProps({ label: 'Lịch hẹn' }).props.onPress(); });
       const callsAfterInit = (appointmentApi.appointments as jest.Mock).mock.calls.length;
 
       // Confirm unchanged "Đến ngày" -> must keep exact initial ISO instant (no drift to .999Z or 00:00:00Z)
@@ -309,6 +310,7 @@ describe('AppointmentHomeScreen P2-3 date range filter semantics', () => {
         expect(appointmentApi.appointments).toHaveBeenCalledWith(expectedInitialFrom, expectedInitialUntil, 0);
       });
 
+      renderer.act(() => { tree.root.findByProps({ label: 'Lịch hẹn' }).props.onPress(); });
       const callsAfterInit = (appointmentApi.appointments as jest.Mock).mock.calls.length;
 
       // Attempt to change "Từ ngày" to 2026-03-08 (DST spring-forward day where 02:30:45.123 does not exist)
@@ -376,6 +378,7 @@ describe('AppointmentHomeScreen P2-3 date range filter semantics', () => {
         );
       });
 
+      renderer.act(() => { tree.root.findByProps({ label: 'Lịch hẹn' }).props.onPress(); });
       // Before initial setTimeout(..., 0) fires, both filters are empty ("Chưa chọn")
       expect(tree.root.findByProps({ testID: 'appointments-to-date-trigger' }).props.accessibilityValue.text).toBe('Chưa chọn');
 

@@ -1,4 +1,4 @@
-import { movementLabel, uniqueOptions } from '../filterLabels';
+import { visibleExerciseFilters, uniqueOptions } from '../filterLabels';
 import { useExerciseCatalog } from '../exerciseQueries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
@@ -14,11 +14,10 @@ import {
   ExerciseFilterMetadata,
 } from '@/types/exercise';
 import {
-  EXERCISE_DIFFICULTY_LABELS,
   EXERCISE_FILTER_LIMIT_MESSAGE,
 } from '../exerciseMessages';
 
-type FilterArrayKey = Exclude<keyof ExerciseCatalogFilters, 'query'>;
+type FilterArrayKey = 'muscleGroupCodes' | 'equipmentCodes';
 
 interface ExerciseFilterModalProps {
   visible: boolean;
@@ -38,7 +37,7 @@ function PreviewCount({draft, search}:{draft: ExerciseCatalogFilters; search:str
   const settled = useDebouncedValue(filters,350);
   const result = useExerciseCatalog(settled);
   const total = result.data?.pages[0]?.totalItems;
-  return <>{settled !== filters || result.isError || result.isFetching || total === undefined ? 'Áp dụng' : 'Xem ' + total + ' bài tập'}</>;
+  return <>{settled !== filters || result.isError || result.isFetching || total == null ? 'Áp dụng bộ lọc' : total === 0 ? 'Không có bài phù hợp' : 'Xem ' + total + ' bài tập'}</>;
 }
 
 export function ExerciseFilterModal({
@@ -53,8 +52,8 @@ export function ExerciseFilterModal({
   isDark = false,
 }: ExerciseFilterModalProps) {
   const colors = getSemanticColors(isDark);
-  const [advanced, expand] = useState(false);
-  const [draft, setDraft] = useState<ExerciseCatalogFilters>(filters);
+  const [allMuscles, showAllMuscles] = useState(false);
+  const [draft, setDraft] = useState<ExerciseCatalogFilters>(() => visibleExerciseFilters(filters));
 
   const toggle = (key: FilterArrayKey, value: string) => {
     setDraft((previous) => {
@@ -76,6 +75,12 @@ export function ExerciseFilterModal({
   ) => {
     if (!options.length) return null;
     const selectedValues = (draft[key] ?? []) as readonly string[];
+    const choices = uniqueOptions(options);
+    if (key === 'muscleGroupCodes') {
+      const priority = ['Ngực', 'Lưng', 'Vai', 'Chân', 'Bụng', 'Tay'];
+      choices.sort((a, b) => Number(priority.includes(b.name)) - Number(priority.includes(a.name)));
+    }
+    const compact = key === 'muscleGroupCodes' && choices.length > 6;
     const atLimit = selectedValues.length >= EXERCISE_FILTER_MAX_VALUES_PER_DIMENSION;
 
     return (
@@ -91,7 +96,7 @@ export function ExerciseFilterModal({
           </Text>
         )}
         <View style={styles.options}>
-          {uniqueOptions(options).map((option) => {
+          {choices.filter((item, index) => !compact || allMuscles || index < 6 || selectedValues.includes(item.code)).map((option) => {
             const selected = selectedValues.includes(option.code);
             const disabled = atLimit && !selected;
             return (
@@ -100,6 +105,7 @@ export function ExerciseFilterModal({
                 testID={`filter-option-${key}-${option.code}`}
                 accessibilityRole="checkbox"
                 accessibilityLabel={`${title}: ${option.name}`}
+                aria-checked={selected}
                 accessibilityState={{ checked: selected, disabled }}
                 disabled={disabled}
                 onPress={() => toggle(key, option.code)}
@@ -130,6 +136,10 @@ export function ExerciseFilterModal({
               </Pressable>
             );
           })}
+          {compact && <Pressable accessibilityRole="button" accessibilityState={{ expanded: allMuscles }}
+            style={styles.closeButton} onPress={() => showAllMuscles(value => !value)}>
+            <Text style={{ color: colors.primary }}>{allMuscles ? 'Thu gọn nhóm cơ' : 'Tất cả nhóm cơ'}</Text>
+          </Pressable>}
         </View>
       </View>
     );
@@ -167,28 +177,9 @@ export function ExerciseFilterModal({
           )}
 
           {metadata && (
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.scrollContent}>
               {renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
               {renderSection('Thiết bị', 'equipmentCodes', metadata.equipment)}
-              {renderSection(
-                'Độ khó',
-                'difficulties',
-                metadata.difficulties.map((code) => ({ code, name: EXERCISE_DIFFICULTY_LABELS[code] }))
-              )}
-              {metadata.categories.length + metadata.tags.length + metadata.movementPatterns.length > 0 ? <>
-                <Pressable testID="advanced-filters" accessibilityRole="button" accessibilityState={{expanded:advanced}} onPress={() => expand(!advanced)} style={{minHeight:44,justifyContent:'center'}}>
-                  <Text style={{color:colors.primary}}>Bộ lọc nâng cao {advanced ? '⌃' : '⌄'}</Text>
-                </Pressable>
-                {advanced ? <>
-              {renderSection('Danh mục', 'categoryCodes', metadata.categories)}
-              {renderSection('Nhãn', 'tagCodes', metadata.tags)}
-              {renderSection(
-                'Kiểu chuyển động',
-                'movementPatterns',
-                metadata.movementPatterns.map((value) => ({ code: value, name: movementLabel(value) }))
-              )}
-                </> : null}
-              </> : null}
             </ScrollView>
           )}
 
@@ -200,7 +191,7 @@ export function ExerciseFilterModal({
               accessibilityHint="Bỏ toàn bộ lựa chọn đang đánh dấu"
               onPress={() => setDraft({})}
               style={[styles.secondaryButton, { borderColor: colors.primary }]}>
-              <Text style={[styles.buttonText, { color: colors.primary }]}>Xóa lọc</Text>
+              <Text style={[styles.buttonText, { color: colors.primary }]}>Đặt lại</Text>
             </Pressable>
             <Pressable
               testID="apply-exercise-filters"

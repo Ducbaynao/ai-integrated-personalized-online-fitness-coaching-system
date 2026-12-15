@@ -6,7 +6,6 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { typography } from '@/design-system/tokens/typography';
 import { ExerciseCatalogItem } from '@/types/exercise';
-import { EXERCISE_DIFFICULTY_LABELS } from '../exerciseMessages';
 
 interface ExerciseListItemProps {
   exercise: ExerciseCatalogItem;
@@ -37,6 +36,7 @@ export function ExerciseListItem({
       accessibilityRole={isSelectionMode ? 'radio' : 'button'}
       accessibilityLabel={`${exercise.name}. Nhóm cơ chính: ${muscles || 'chưa xác định'}. Thiết bị: ${equipment || 'không yêu cầu'}. ${exercise.mediaAvailable ? 'Có nội dung hướng dẫn.' : 'Chưa có nội dung hướng dẫn.'} ${selectionCopy}`.trim()}
       accessibilityHint={isSelectionMode ? 'Chọn bài tập này' : 'Mở chi tiết bài tập'}
+      aria-checked={isSelectionMode ? selected : undefined}
       accessibilityState={isSelectionMode ? { checked: selected, disabled } : undefined}
       disabled={disabled}
       onPress={onPress}
@@ -52,7 +52,7 @@ export function ExerciseListItem({
         <ExerciseImage exerciseId={exercise.id} name={exercise.name} available={exercise.mediaAvailable} compact isDark={isDark} />
       </View>
       <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{exercise.name}</Text>
+        <Text numberOfLines={2} style={[styles.title, { color: colors.textPrimary }]}>{exercise.name}</Text>
         <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={2}>
           {muscles || 'Chưa xác định nhóm cơ'}
         </Text>
@@ -65,16 +65,6 @@ export function ExerciseListItem({
           )}
           {isSelectionMode && disabled && (
             <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textSecondary }]}>Đã được thêm</Text>
-          )}
-          {exercise.difficulty && (
-            <Text style={[styles.badge, { backgroundColor: colors.brandSoft, color: colors.primary }]}>
-              {EXERCISE_DIFFICULTY_LABELS[exercise.difficulty]}
-            </Text>
-          )}
-          {exercise.category && (
-            <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textPrimary }]}>
-              {exercise.category.name}
-            </Text>
           )}
         </View>
       </View>

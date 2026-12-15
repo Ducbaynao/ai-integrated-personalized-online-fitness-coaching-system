@@ -9,5 +9,9 @@ public interface WorkoutScheduleProposalSourceQuery {
     Map<UUID, Source> findByVersionIds(Collection<UUID> versionIds);
 
     record Source(UUID planId, UUID versionId, String planName, Map<UUID, Session> sessions) {}
-    record Session(UUID sessionId, String name, String focus) {}
+    record Session(UUID sessionId, String name, String focus, boolean coachRequired) {
+        public Session(UUID sessionId, String name, String focus) {
+            this(sessionId, name, focus, false);
+        }
+    }
 }

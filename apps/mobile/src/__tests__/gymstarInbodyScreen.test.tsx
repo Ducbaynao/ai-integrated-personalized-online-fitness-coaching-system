@@ -86,3 +86,39 @@ it('keeps draft history out of saved-source PDF and caps the history editor at e
   expect(exported.values.bodyFatPercent).toBe(17.2);
   renderer.act(() => tree.unmount());
 });
+
+it('checks only new input, reopens invalid fields and clears stale results', () => {
+  let tree!: renderer.ReactTestRenderer;
+  renderer.act(() => { tree = renderer.create(<InbodyScreen />); });
+  const check = () => renderer.act(() => tree.root.findByProps({label:'Kiểm tra thông tin'}).props.onPress());
+  const enter = (value:string) => renderer.act(() => tree.root.findByProps({accessibilityLabel:'Tỷ lệ mỡ cơ thể'}).props.onChangeText(value));
+  check();
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Thông tin nhập hợp lệ');
+  enter('   ');
+  check();
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Thông tin nhập hợp lệ');
+  enter('120');
+  renderer.act(() => tree.root.findByProps({accessibilityLabel:'Lịch sử thành phần cơ thể'}).props.onPress());
+  check();
+  expect(JSON.stringify(tree.toJSON())).toContain('giá trị chưa hợp lệ');
+  enter('20,5');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('giá trị chưa hợp lệ');
+  check();
+  expect(JSON.stringify(tree.toJSON())).toContain('Thông tin nhập hợp lệ');
+  renderer.act(() => tree.unmount());
+});
+
+it('points a standalone history error to its row even when collapsed', () => {
+  let tree!: renderer.ReactTestRenderer;
+  renderer.act(() => { tree = renderer.create(<InbodyScreen />); });
+  const history = () => renderer.act(() => tree.root.findByProps({accessibilityLabel:'Lịch sử thành phần cơ thể'}).props.onPress());
+  history();
+  renderer.act(() => tree.root.findByProps({label:'+ Thêm lần đo vào bản nhập'}).props.onPress());
+  renderer.act(() => tree.root.findByProps({accessibilityLabel:'Lần 1 · Cân nặng (kg)'}).props.onChangeText('68'));
+  history();
+  renderer.act(() => tree.root.findByProps({label:'Kiểm tra thông tin'}).props.onPress());
+  expect(JSON.stringify(tree.toJSON())).toContain('Lần 1: chọn đủ ngày giờ đo hợp lệ.');
+  renderer.act(() => tree.root.findByProps({label:'Bỏ dòng bản nhập 1'}).props.onPress());
+  expect(JSON.stringify(tree.toJSON())).not.toContain('chọn đủ ngày giờ đo hợp lệ');
+  renderer.act(() => tree.unmount());
+});

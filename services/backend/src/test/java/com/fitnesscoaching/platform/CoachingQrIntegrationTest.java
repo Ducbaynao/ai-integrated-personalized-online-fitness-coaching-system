@@ -207,7 +207,7 @@ class CoachingQrIntegrationTest {
     }
 
     @Test
-    void resolveBidirectionalConcealmentRoleCheckAndB03FlowWithoutHealthDataGrant() throws Exception {
+    void resolveConcealsHealthDataUntilActiveCoachingPeriod() throws Exception {
         UUID student = person("STUDENT", "QR Flow Student", "qr.flow.student@example.com");
         UUID trainer = person("TRAINER", "QR Flow Trainer", "qr.flow.trainer@example.com");
         seedTrainerSpecialty(trainer, "Hypertrophy");
@@ -302,10 +302,10 @@ class CoachingQrIntegrationTest {
         assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student, DataScope.WORKOUT_HISTORY, DataAccessLevel.VIEW)).allowed())
                 .isFalse();
 
-        // Accept -> ACTIVE + HUMAN_COACH period, health data still requires explicit sharing grant
+        // Accept -> ACTIVE + HUMAN_COACH period, default read starts only after acceptance
         lifecycle.relationshipAction(trainer, pending.id(), "ACCEPT", pending.version(), null, UUID.randomUUID());
         assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student, DataScope.WORKOUT_HISTORY, DataAccessLevel.VIEW)).allowed())
-                .isFalse();
+                .isTrue();
     }
 
     @Test

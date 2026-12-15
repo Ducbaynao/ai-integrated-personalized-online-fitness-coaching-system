@@ -82,11 +82,34 @@ class CoachingSharingIntegrationTest {
     }
 
     @Test
-    void authorityIsDenyByDefaultHierarchicalAndSeparatesHistoricalWindow() {
+    void historicalScopeAloneNeverEnablesDefaultMetricsAccess() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER");
+        UUID relationship = accepted(student, trainer).relationship().id();
+        UUID retiredId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
+                 valid_from,granted_by,version,created_at,updated_at)
+                VALUES (?,?,?,?,'PROGRESS_PHOTOS','ALLOW','VIEW',now(),?,0,now(),now())
+                """, retiredId, relationship, student, trainer, student);
+        assertThatThrownBy(() -> sharing.revoke(student, relationship, retiredId, 0, null, UUID.randomUUID()))
+                .isInstanceOf(CoachingFailure.class).extracting("code")
+                .isEqualTo("DATA_SHARING_PERMISSION_NOT_FOUND");
+        assertThat(sharing.list(student, relationship, 0, 10)).isEmpty();
+        assertThat(sharing.summary(trainer, relationship).items())
+                .filteredOn(row -> row.dataScope() == DataScope.BODY_METRICS)
+                .singleElement().satisfies(row -> assertThat(row.state().name()).isEqualTo("NOT_CONFIGURED"));
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.BODY_METRICS, DataAccessLevel.VIEW)).allowed()).isFalse();
+    }
+
+    @Test
+    void activeCoachReadsCurrentPeriodWithoutManagement() {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
-        assertThat(current(trainer, student, DataAccessLevel.VIEW).reason())
-                .isEqualTo(AuthorityReason.PERMISSION_NOT_GRANTED);
+        assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
+        assertThat(current(trainer, student, DataAccessLevel.CONTRIBUTE).allowed()).isFalse();
+        assertThat(historical(trainer, student, Instant.now().minusSeconds(86400)).allowed()).isFalse();
 
         Instant databaseTime = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Instant from = databaseTime.minus(10, ChronoUnit.DAYS);
@@ -160,6 +183,8 @@ class CoachingSharingIntegrationTest {
         Permission revoked = sharing.revoke(student, active.relationship().id(), replacement.id(),
                 1, "student revoked", UUID.randomUUID());
         assertThat(revoked.version()).isEqualTo(2);
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW)).allowed()).isFalse();
         assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isFalse();
         assertThat(sharing.list(student, active.relationship().id(), 0, 20)).hasSize(2);
         assertThat(jdbc.queryForObject("""
@@ -330,6 +355,34 @@ class CoachingSharingIntegrationTest {
         }
         assertThatThrownBy(() -> executions.detail(trainer, execution))
                 .isInstanceOf(WorkoutExecutionFailure.class);
+    }
+
+    @Test
+    void friendsRequireCurrentConsentInBothDirectionsAndPreserveB03() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER"), other = person("STUDENT");
+        assertThatThrownBy(() -> lifecycle.friendOptions(student, trainer, false)).isInstanceOf(CoachingFailure.class);
+        UUID pair = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+                VALUES (?,least(?,?),greatest(?,?),?,'ACCEPTED')
+                """, pair, student, trainer, student, trainer, student);
+        assertThatThrownBy(() -> lifecycle.friendOptions(other, student, false)).isInstanceOf(CoachingFailure.class);
+        assertThat(lifecycle.friendOptions(student, trainer, false).state()).isEqualTo("READY");
+        assertThat(lifecycle.friendOptions(trainer, student, true).state()).isEqualTo("READY");
+        UUID key = UUID.randomUUID();
+        var first = lifecycle.initiate(student, student, trainer, key, true).relationship();
+        assertThat(lifecycle.initiate(student, student, trainer, key, true).relationship().id()).isEqualTo(first.id());
+        assertThat(lifecycle.friendOptions(trainer, student, true).direction()).isEqualTo("INCOMING");
+        assertThatThrownBy(() -> lifecycle.initiate(trainer, student, trainer, UUID.randomUUID(), true))
+                .isInstanceOf(CoachingFailure.class);
+        lifecycle.relationshipAction(trainer, first.id(), "REJECT", first.version(), null, UUID.randomUUID());
+        var invitation = lifecycle.initiate(trainer, student, trainer, UUID.randomUUID(), true).relationship();
+        assertThat(lifecycle.friendOptions(student, trainer, false).relationshipId()).isEqualTo(invitation.id());
+        lifecycle.relationshipAction(trainer, invitation.id(), "CANCEL", invitation.version(), null, UUID.randomUUID());
+        jdbc.update("UPDATE fitness.social_connections SET status='BLOCKED', blocked_by=? WHERE id=?", trainer, pair);
+        assertThatThrownBy(() -> lifecycle.initiate(student, student, trainer, UUID.randomUUID(), true))
+                .isInstanceOf(CoachingFailure.class);
+        assertThatThrownBy(() -> lifecycle.friendOptions(trainer, student, true)).isInstanceOf(CoachingFailure.class);
     }
 
     private Outcome accepted(UUID student, UUID trainer) {

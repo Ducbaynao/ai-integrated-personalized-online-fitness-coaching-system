@@ -24,7 +24,7 @@ Review reporter, subject, evidence và history. Chọn Dismiss, Warn, Feature Re
 
 ## 5. Privileged data access
 
-Admin mở từ Support/Report/Security case, nhập reason, target, scope và duration. Step-up khi cần. Session hiển thị expiry banner và mọi truy cập được audit. Không dùng quyền ADMIN chung để đọc private chat hoặc progress photo.
+Admin mở từ Support/Report/Security case, nhập reason, target, scope và duration. Step-up khi cần. Session hiển thị expiry banner và mọi truy cập được audit. Không dùng quyền ADMIN chung để đọc private chat hoặc tệp riêng tư.
 
 ## 6. Data correction
 

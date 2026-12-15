@@ -64,8 +64,8 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
       </Pressable>} />
     {showAccess ? <GymStarSheet title="Quyền chương trình" onClose={() => setShowAccess(false)}>
       <View testID="program-authority-card" style={{ gap: 12 }}>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Kế hoạch · {!relationshipCurrent ? 'Tạm dừng' : canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Chưa chia sẻ'}</Text>
-        <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch sử · {!relationshipCurrent ? 'Tạm dừng' : canViewHistory ? 'Được xem' : 'Chưa chia sẻ'}</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Kế hoạch · {!relationshipCurrent ? 'Tạm dừng' : canManage ? 'Quản lý' : canView ? 'Chỉ xem' : 'Không khả dụng'}</Text>
+        <Text style={[styles.body, { color: theme.textPrimary }]}>Lịch sử · {!relationshipCurrent ? 'Tạm dừng' : canViewHistory ? 'Được xem' : 'Không khả dụng'}</Text>
       </View>
     </GymStarSheet> : null}
     <CoachingCard>
@@ -101,7 +101,6 @@ export function TrainerProgramScreen({ relationshipId }: { relationshipId: strin
         <CoachingCard>
           <ActionRow icon="calendar" testID="open-trainer-workout-schedule" label="Lịch đã xác nhận" onPress={() => router.push(`/coaching/${relationshipId}/workout-schedule` as never)} />
           <ActionRow divider icon="calendarAdd" testID="open-trainer-schedule-proposals" label="Đề xuất lịch tập" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals` as never)} />
-          <ActionRow divider icon="calendar" label="Lịch tập lặp" onPress={() => router.push(`/coaching/${relationshipId}/planned-workout-series` as never)} />
           <ActionRow divider icon="edit"  testID="open-trainer-change-proposals" label="Đổi hoặc hủy lịch" onPress={() => router.push(`/coaching/${relationshipId}/change-proposals` as never)} />
         </CoachingCard>
 

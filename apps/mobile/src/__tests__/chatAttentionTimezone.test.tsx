@@ -275,8 +275,8 @@ describe('Chat and notifications are independent of the device timezone', () => 
     await choose('Buổi tập');
     const workouts = visibleLabels(tree);
     await choose('Chọn loại khác');
-    await choose('Lịch hẹn');
-    return [...workouts, ...visibleLabels(tree)];
+    expect(tree.root.findAllByType(ActionRow).some(row => row.props.label === 'Lịch hẹn')).toBe(false);
+    return workouts;
   }
 
   it('share list keeps each record\'s own timezone (with DST offset) on every device', async () => {
@@ -299,13 +299,13 @@ describe('Chat and notifications are independent of the device timezone', () => 
       unmountAll();
     }
     const labels = JSON.parse(expectIdenticalAcrossDevices(rendered)) as string[];
-    expect(labels).toHaveLength(4);
-    const [winter, summer, legacy, appointment] = labels;
+    expect(labels).toHaveLength(3);
+    const [winter, summer, legacy] = labels;
     expect(winter).toMatch(/^Gửi lịch tập: .*10:00.*\(UTC-05:00\)$/);
     expect(summer).toMatch(/^Gửi lịch tập: .*11:00.*\(UTC-04:00\)$/);
-    expect(legacy).toMatch(/00:30 · UTC|17:30/);
-    expect(legacy).toContain('chưa xác định');
-    expect(appointment).toMatch(/^Gửi lịch hẹn: .*00:30.*Giờ Việt Nam \(UTC\+07:00\)$/);
+    expect(legacy).toContain('17:30 26 thg 11, 2026 UTC · Thiếu múi giờ gốc');
+    expect(legacy.match(/UTC/g)).toHaveLength(1);
+    expect(appointmentApi.appointments).not.toHaveBeenCalled();
   });
 
   it('share list shows unknown instead of crashing or guessing for an invalid record time', async () => {
@@ -319,16 +319,16 @@ describe('Chat and notifications are independent of the device timezone', () => 
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await openLinks(tree);
     expect(await linkLabels(tree)).toEqual([
-      `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch hẹn: ${UNKNOWN}`,
+      `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch tập: ${UNKNOWN}`,
     ]);
   });
 
-  it('opened linked appointment keeps the appointment timezone on every device', async () => {
+  it('retired appointment links show a safe fallback without fetching details', async () => {
     (chatApi.openLinked as jest.Mock).mockResolvedValue({ type: 'APPOINTMENT', resourceId: 'a-ny', parentId: null });
     (appointmentApi.detail as jest.Mock).mockResolvedValue({ appointmentId: 'a-ny', startAt: '2026-12-15T15:00:00Z', timezone: 'America/New_York' });
     const text = expectIdenticalAcrossDevices(await renderInEveryZone(() => <ChatLinkedResourceScreen messageId="m1" />));
-    expect(text).toMatch(/10:00/);
-    expect(text).toContain('UTC-05:00');
+    expect(text).toContain('Liên kết cũ');
+    expect(appointmentApi.detail).not.toHaveBeenCalled();
   });
 });
 
@@ -397,7 +397,8 @@ describe('Attention is independent of the device timezone and keeps saved contex
       unmountAll();
     }
     const text = expectIdenticalAcrossDevices(rendered);
-    expect(text).toMatch(/DETECTED · 00:30/);
+    expect(text).toMatch(/Phát hiện tín hiệu · 00:30/);
+    expect(text).not.toContain("DETECTED");
   });
 
   it('missing, date-only, offset-less and invalid times show unknown without guessing', async () => {

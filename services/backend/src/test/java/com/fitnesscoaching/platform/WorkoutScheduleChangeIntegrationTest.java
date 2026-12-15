@@ -353,7 +353,7 @@ class WorkoutScheduleChangeIntegrationTest {
                 "WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN");
         jdbc.update("UPDATE fitness.planned_workouts SET status='CANCELLED',version=version+1 WHERE id=?", blocker);
         assertCode(() -> changes.reschedule(reschedule(f, old, "same-instant", localStart())),
-                "WORKOUT_SCHEDULE_DUPLICATE");
+                "WORKOUT_SCHEDULE_NO_CHANGE");
         UUID overlap = legacy(f, Timestamp.from(localStart().plusDays(1).plusHours(2).toInstant(ZoneOffset.UTC)).toInstant(),
                 localStart().plusDays(1).toInstant(ZoneOffset.UTC));
         assertCode(() -> changes.reschedule(reschedule(f, old, "overlap", localStart().plusDays(1).plusMinutes(30))),

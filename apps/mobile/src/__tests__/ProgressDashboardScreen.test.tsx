@@ -1,31 +1,36 @@
+import StudentProgressRoute from '@/app/(app)/progress';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { Text } from 'react-native';
 import { ProgressDashboardScreen } from '@/features/progress/ProgressDashboardScreen';
-import { UploadProgressPhotoModal } from '@/features/progress/components/UploadProgressPhotoModal';
-import { invalidateAuthSession } from '@/services/apiClient';
-import { measurementApi } from '@/services/measurementApi';
+import { request, downloadAuthenticated } from '@/services/apiClient';
+import { TrainerStudentProgressScreen } from '@/features/coaching/TrainerStudentProgressScreen';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import { ProgressDashboardSummary } from '@/types/measurement';
 
+jest.mock('@/services/apiClient', () => ({
+  ...jest.requireActual('@/services/apiClient'), request: jest.fn(), downloadAuthenticated: jest.fn(),
+}));
+jest.mock('@/features/coaching/coachingQueries', () => ({
+  useRelationshipDetail: () => ({ data: { relationship: {
+    id: 'relation', studentId: 'student-1', trainerId: 'viewer', status: 'ACTIVE',
+    counterparty: { displayName: 'Học viên' },
+  } } }),
+}));
+let mockTrainer = false;
+
 jest.mock('@/features/auth/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'viewer' }, activeCapability: 'STUDENT' }),
+  useAuth: () => ({ user: { id: 'viewer', capabilities: { canCoach: true }, timezone: 'Asia/Ho_Chi_Minh' }, activeCapability: mockTrainer ? 'TRAINER' : 'STUDENT' }),
 }));
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({ section: 'photos' }),
+  useFocusEffect: jest.fn(),
   router: {
     push: jest.fn(),
   },
 }));
 
-jest.mock('@/services/measurementApi', () => ({
-  measurementApi: {
-    listProgressPhotos: jest.fn(),
-    uploadProgressPhoto: jest.fn(),
-    deleteProgressPhoto: jest.fn(),
-    getProgressPhotoFileUrl: jest.fn((id: string) => `http://mock-api/photos/${id}/file`),
-  },
-}));
 
 jest.mock('@/services/progressDashboardApi', () => ({
   progressDashboardApi: {
@@ -47,8 +52,8 @@ describe('ProgressDashboardScreen', () => {
       targetDate: '2026-12-31',
       durationDays: 91,
       targets: [
-        { metricCode: 'WEIGHT', targetNumericValue: 68.0, unitCode: 'KG' },
-        { metricCode: 'BODY_FAT_PERCENTAGE', targetNumericValue: 15.0, unitCode: 'PERCENT' },
+        { metricCode: 'WEIGHT', targetValue: 68.0, unitCode: 'KG' },
+        { metricCode: 'BODY_FAT_PERCENTAGE', targetMinValue: 14.5, targetMaxValue: 15.0, unitCode: 'PERCENT' },
       ],
     },
     measurement: {
@@ -95,52 +100,8 @@ describe('ProgressDashboardScreen', () => {
     },
   };
 
-  const samplePhotos = [
-    {
-      id: 'p-1',
-      studentId: 'student-1',
-      mediaFileId: 'mf-1',
-      takenAt: '2026-11-01',
-      viewType: 'FRONT' as const,
-      weightAtTime: 72.0,
-      weightUnitCode: 'kg',
-      createdAt: '2026-11-01T08:00:00Z',
-    },
-  ];
-
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it.each(['student change', 'account change', 'unmount'])('ignores an upload completion after %s', async change => {
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({ content: [], totalElements: 0 });
-    let finish!: () => void;
-    (measurementApi.uploadProgressPhoto as jest.Mock).mockReturnValue(new Promise<void>(resolve => { finish = resolve; }));
-    let tree!: renderer.ReactTestRenderer;
-    await renderer.act(async () => { tree = renderer.create(<ProgressDashboardScreen studentId="student-1" />); });
-    renderer.act(() => { tree.root.findByProps({ testID: 'upload-photo-btn' }).props.onPress(); });
-    let pending!: Promise<void>;
-    renderer.act(() => {
-      pending = tree.root.findByType(UploadProgressPhotoModal).props.onSubmit({ fileUri: 'file:///fixture.jpg', fileName: 'fixture.jpg', mimeType: 'image/jpeg' });
-    });
-    const guard = (measurementApi.uploadProgressPhoto as jest.Mock).mock.calls[0][1];
-    expect(guard()).toBe(true);
-    await renderer.act(async () => {
-      if (change === 'unmount') tree.unmount();
-      else {
-        if (change === 'account change') invalidateAuthSession();
-        tree.update(<ProgressDashboardScreen studentId={change === 'student change' ? 'student-2' : 'student-1'} />);
-      }
-    });
-    expect(guard()).toBe(false);
-    const loads = (measurementApi.listProgressPhotos as jest.Mock).mock.calls.length;
-    await renderer.act(async () => { finish(); await pending; });
-    expect(measurementApi.listProgressPhotos).toHaveBeenCalledTimes(loads);
-    if (change !== 'unmount') {
-      expect(tree.root.findAllByType(UploadProgressPhotoModal)).toHaveLength(0);
-      renderer.act(() => tree.unmount());
-    }
   });
 
   const settle = async () => {
@@ -149,12 +110,30 @@ describe('ProgressDashboardScreen', () => {
     });
   };
 
+  it.each(['legacy URL', 'trainer'])('loads the general summary alone for %s', async entry => {
+    jest.clearAllMocks();
+    mockTrainer = entry === 'trainer';
+    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
+    let tree!: renderer.ReactTestRenderer;
+    await renderer.act(async () => {
+      tree = renderer.create(entry === 'trainer'
+        ? <TrainerStudentProgressScreen relationshipId="relation" />
+        : <StudentProgressRoute />);
+    });
+    mockTrainer = false;
+    expect(progressDashboardApi.getSummary).toHaveBeenCalledTimes(1);
+    expect(progressDashboardApi.getSummary).toHaveBeenCalledWith({
+      scope: 'CURRENT_GOAL', studentId: entry === 'trainer' ? 'student-1' : undefined,
+    });
+    expect(request).not.toHaveBeenCalled();
+    expect(downloadAuthenticated).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({ testID: 'scope-tab-current-goal' })).toBeTruthy();
+    expect(tree.root.findAllByType(Text).map(node => node.props.children).flat().join(' ')).not.toContain('Ảnh tiến độ');
+    renderer.act(() => tree.unmount());
+  });
+
   it('renders loading state initially and then shows current goal dashboard', async () => {
     (progressDashboardApi.getSummary as jest.Mock).mockResolvedValueOnce(sampleSummaryCurrentGoal);
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValueOnce({
-      content: samplePhotos,
-      totalElements: 1,
-    });
 
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
@@ -180,18 +159,10 @@ describe('ProgressDashboardScreen', () => {
     // Continuity card
     const continuityCard = tree.root.findByProps({ testID: 'continuity-card' });
     expect(continuityCard).toBeDefined();
-
-    // Photos gallery card
-    const photosCard = tree.root.findByProps({ testID: 'photos-gallery-card' });
-    expect(photosCard).toBeDefined();
   });
 
   it('switches between CURRENT_GOAL and LIFETIME scopes', async () => {
     (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({
-      content: samplePhotos,
-      totalElements: 1,
-    });
 
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
@@ -215,53 +186,8 @@ describe('ProgressDashboardScreen', () => {
     );
   });
 
-  it('allows deleting a progress photo in student editable mode', async () => {
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({
-      content: samplePhotos,
-      totalElements: 1,
-    });
-    (measurementApi.deleteProgressPhoto as jest.Mock).mockResolvedValueOnce(undefined);
-
-    let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
-      tree = renderer.create(<ProgressDashboardScreen studentId="student-1" readOnly={false} />);
-    });
-
-    await settle();
-
-    const deleteBtn = tree.root.findByProps({ testID: 'btn-delete-photo-p-1' });
-    await renderer.act(async () => {
-      deleteBtn.props.onPress();
-    });
-
-    expect(measurementApi.deleteProgressPhoto).toHaveBeenCalledWith('p-1');
-  });
-
-  it('hides delete and upload actions when readOnly is true', async () => {
-    (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(sampleSummaryCurrentGoal);
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({
-      content: samplePhotos,
-      totalElements: 1,
-    });
-
-    let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
-      tree = renderer.create(<ProgressDashboardScreen studentId="student-1" readOnly={true} />);
-    });
-
-    await settle();
-
-    const uploadBtns = tree.root.findAllByProps({ testID: 'btn-open-upload-photo' });
-    expect(uploadBtns).toHaveLength(0);
-
-    const deleteBtns = tree.root.findAllByProps({ testID: 'btn-delete-photo-p-1' });
-    expect(deleteBtns).toHaveLength(0);
-  });
-
   it('renders error state and retries successfully', async () => {
     (progressDashboardApi.getSummary as jest.Mock).mockRejectedValueOnce(new Error('500 Internal Error'));
-    (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({ content: [], totalElements: 0 });
 
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
@@ -285,9 +211,8 @@ describe('ProgressDashboardScreen', () => {
   });
 
   describe('P7-016 Vietnamese copy and semantics', () => {
-    const renderWith = async (summary: ProgressDashboardSummary, photos = samplePhotos) => {
+    const renderWith = async (summary: ProgressDashboardSummary) => {
       (progressDashboardApi.getSummary as jest.Mock).mockResolvedValue(summary);
-      (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({ content: photos, totalElements: photos.length });
       let tree!: renderer.ReactTestRenderer;
       renderer.act(() => {
         tree = renderer.create(<ProgressDashboardScreen studentId="student-1" />);
@@ -300,7 +225,7 @@ describe('ProgressDashboardScreen', () => {
     const textIn = (node: renderer.ReactTestInstance) => node.findAllByType(Text).map((n) => flat(n.props.children)).join(' | ');
     const textOf = (tree: renderer.ReactTestRenderer) => textIn(tree.root);
 
-    it('shows Vietnamese labels instead of raw goal status, metric, unit, continuity and photo codes', async () => {
+    it('shows Vietnamese labels instead of raw goal status, metric, unit, continuity', async () => {
       const tree = await renderWith({
         ...sampleSummaryCurrentGoal,
         continuity: {
@@ -312,14 +237,27 @@ describe('ProgressDashboardScreen', () => {
       const text = textOf(tree);
       expect(text).toContain('Đang hoạt động');
       expect(text).toContain('Cân nặng');
+      expect(text).toContain('68 kg');
+      expect(text).toContain('14,5 – 15');
+      expect(text).toContain('01/10/2026');
       expect(text).toContain('Tình trạng lịch sử tập luyện');
-      expect(text).toContain('Chính diện');
-      for (const raw of ['ACTIVE', 'WEIGHT', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'RECENT_ACTIVITY_OBSERVED', 'FRONT',
+      for (const raw of ['ACTIVE', 'WEIGHT', 'BODY_FAT_PERCENTAGE', 'PERCENT', 'RECENT_ACTIVITY_OBSERVED',
         'consistency unclassified', 'Lifetime', 'Progress Engine', '(F04)', '(Sets)', 'Tần suất']) {
         expect(text).not.toContain(raw);
       }
       // testIDs still carry the stable code for automation
       expect(tree.root.findByProps({ testID: 'delta-row-WEIGHT' })).toBeDefined();
+    });
+
+    it('shows one observation once even when the server echoes it as baseline', async () => {
+      const tree = await renderWith({...sampleSummaryCurrentGoal, measurement: {
+        availability:'AVAILABLE', metricDeltas:[{metricCode:'HEIGHT', baselineValue:175,latestValue:175,
+          unitCode:'CM', deltaValue:null, trendDirection:'INSUFFICIENT_DATA'}],
+      }});
+      const row = textIn(tree.root.findByProps({testID:'delta-row-HEIGHT'}));
+      expect(row.match(/175/g)).toHaveLength(1);
+      expect(row).not.toContain('Ban đầu');
+      expect(row).toContain('Chưa đủ dữ liệu');
     });
 
     it('does not show an unknown or missing trend as stable', async () => {
@@ -358,7 +296,7 @@ describe('ProgressDashboardScreen', () => {
       const visceral = textIn(tree.root.findByProps({ testID: 'delta-row-VISCERAL_FAT' }));
       const heart = textIn(tree.root.findByProps({ testID: 'delta-row-RESTING_HEART_RATE' }));
       const custom = textIn(tree.root.findByProps({ testID: 'delta-row-CUSTOM_STEPS' }));
-      expect(bmi).toContain('Hiện tại: 24.5');
+      expect(bmi).toContain('Hiện tại: 24,5');
       expect(bmi).not.toMatch(/điểm|score|SCORE/);
       expect(visceral).toContain('Hiện tại: 9 điểm');
       expect(visceral).toContain('-1 điểm');
@@ -427,28 +365,8 @@ describe('ProgressDashboardScreen', () => {
       expect(textOf(unknown)).not.toContain('FUTURE_STATE');
     });
 
-    it('P7-016: shows photo takenAt as a labelled UTC instant, never raw ISO or a guessed local time', async () => {
-      const photos = [
-        { ...samplePhotos[0], id: 'p-utc', takenAt: '2026-11-01T23:30:00Z' },
-        { ...samplePhotos[0], id: 'p-date-only', takenAt: '2026-11-01' },
-        { ...samplePhotos[0], id: 'p-missing', takenAt: '' },
-      ];
-      const tree = await renderWith(sampleSummaryCurrentGoal, photos);
-      const takenAt = (id: string) => {
-        const node = tree.root.findByProps({ testID: `photo-taken-at-${id}` });
-        const c = node.props.children;
-        return Array.isArray(c) ? c.join('') : String(c);
-      };
-      expect(takenAt('p-utc')).toMatch(/23:30.*· UTC$/);
-      expect(takenAt('p-utc')).not.toContain('06:30'); // not shifted to Asia/Ho_Chi_Minh
-      expect(takenAt('p-utc')).not.toContain('T23:30:00Z');
-      expect(takenAt('p-date-only')).toBe('Chưa rõ thời điểm chụp');
-      expect(takenAt('p-missing')).toBe('Chưa rõ thời điểm chụp');
-    });
-
     it('does not render a raw error message on load failure', async () => {
       (progressDashboardApi.getSummary as jest.Mock).mockRejectedValueOnce(new Error('500 Internal Error at ProgressEngineService'));
-      (measurementApi.listProgressPhotos as jest.Mock).mockResolvedValue({ content: [], totalElements: 0 });
       let tree!: renderer.ReactTestRenderer;
       renderer.act(() => {
         tree = renderer.create(<ProgressDashboardScreen studentId="student-1" />);

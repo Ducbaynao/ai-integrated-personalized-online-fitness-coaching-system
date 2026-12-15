@@ -7,6 +7,11 @@ import { useState } from 'react'
 import { auditApi } from '../../services/supportModerationAuditApi.ts'
 import type { AuditLogEntry } from '../../types/supportModerationAudit.ts'
 
+const filterGrid = {
+  display: 'grid', gap: '0.75rem', marginBottom: '1rem',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
+}
+
 export function AuditLogListPage() {
 
   // Filters
@@ -48,39 +53,27 @@ export function AuditLogListPage() {
       <div style={{ marginBottom: '1.5rem' }}>
         <h1>Nhật ký kiểm toán</h1>
         <p style={{ color: 'var(--color-text-muted)' }}>
-          Tra cứu toàn bộ thao tác quản trị, xử lý kiểm duyệt và hiệu chỉnh dữ liệu. Nhật ký là bất biến (không hỗ trợ sửa hoặc xóa).
-          Các thông tin nhạy cảm (mật khẩu, khóa bảo mật) được che giấu tự động theo tiêu chuẩn bảo vệ quyền riêng tư.
+          Tra cứu thao tác quản trị. Nhật ký không thể sửa hoặc xóa. Thông tin nhạy cảm được che tự động.
         </p>
       </div>
 
-      <form onSubmit={handleFilterSubmit} style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <input
-          type="text"
-          placeholder="Lọc theo Hành động (Action)..."
-          value={actionFilter}
-          onChange={(e) => setActionFilter(e.target.value)}
-          style={{ minWidth: '180px' }}
-        />
-        <input
-          type="text"
-          placeholder="Loại đối tượng (USER, SUPPORT_CASE...)"
-          value={targetTypeFilter}
-          onChange={(e) => setTargetTypeFilter(e.target.value)}
-          style={{ minWidth: '180px' }}
-        />
-        <input
-          type="text"
-          placeholder="Mã đối tượng (Target ID UUID)..."
-          value={targetIdFilter}
-          onChange={(e) => setTargetIdFilter(e.target.value)}
-          style={{ minWidth: '220px' }}
-        />
-        <label className="form-field">Mã người thực hiện<input value={actorIdFilter} onChange={e => { setActorIdFilter(e.target.value); setPage(0) }} /></label>
-        <label className="form-field">Từ thời điểm (giờ máy)<input type="datetime-local" value={fromFilter} onChange={e => { setFromFilter(e.target.value); setPage(0) }} /></label>
-        <label className="form-field">Đến thời điểm (giờ máy)<input type="datetime-local" value={toFilter} onChange={e => { setToFilter(e.target.value); setPage(0) }} /></label>
-        <button type="submit" className="button-secondary">
-          Lọc kết quả
-        </button>
+      <form onSubmit={handleFilterSubmit} style={filterGrid}>
+        <label className="form-field">Hành động<input placeholder="Mã hành động" value={actionFilter} onChange={e => { setActionFilter(e.target.value); setPage(0) }} /></label>
+        <label className="form-field">Loại đối tượng<input placeholder="Ví dụ USER" value={targetTypeFilter} onChange={e => { setTargetTypeFilter(e.target.value); setPage(0) }} /></label>
+        <details style={{ gridColumn: '1 / -1', minWidth: 0 }}>
+          <summary style={{ cursor: 'pointer', paddingBlock: 10 }}>Bộ lọc nâng cao</summary>
+          <div style={filterGrid}>
+            <label className="form-field">Mã đối tượng<input value={targetIdFilter} onChange={e => { setTargetIdFilter(e.target.value); setPage(0) }} /></label>
+            <label className="form-field">Mã người thực hiện<input value={actorIdFilter} onChange={e => { setActorIdFilter(e.target.value); setPage(0) }} /></label>
+            <label className="form-field">Từ thời điểm (giờ máy)<input type="datetime-local" value={fromFilter} onChange={e => { setFromFilter(e.target.value); setPage(0) }} /></label>
+            <label className="form-field">Đến thời điểm (giờ máy)<input type="datetime-local" value={toFilter} onChange={e => { setToFilter(e.target.value); setPage(0) }} /></label>
+          </div>
+        </details>
+        <button type="button" className="button-secondary" onClick={() => {
+          setActionFilter(''); setTargetTypeFilter(''); setTargetIdFilter('')
+          setActorIdFilter(''); setFromFilter(''); setToFilter(''); setPage(0)
+        }}>Đặt lại</button>
+        <button type="submit" className="button-secondary">Lọc kết quả</button>
       </form>
 
       {loading && <p>Đang tải nhật ký kiểm toán...</p>}
@@ -197,7 +190,7 @@ export function AuditLogListPage() {
 
             <details className="technical-details"><summary>Dữ liệu kỹ thuật kiểm toán</summary>
             <div style={{ marginTop: '1rem' }}>
-              <p>Mã liên kết yêu cầu: <code>{selectedLog.requestId ?? 'Chưa có dữ liệu'}</code></p><h4>Dữ liệu trước (Before Data):</h4>
+              <p>Mã liên kết yêu cầu: <code>{selectedLog.requestId ?? 'Chưa có dữ liệu'}</code></p><h4>Dữ liệu trước:</h4>
               <pre
                 style={{
                   backgroundColor: '#f3f4f6',
@@ -212,7 +205,7 @@ export function AuditLogListPage() {
             </div>
 
             <div style={{ marginTop: '1rem' }}>
-              <h4>Dữ liệu sau (After Data):</h4>
+              <h4>Dữ liệu sau:</h4>
               <pre
                 style={{
                   backgroundColor: '#f3f4f6',

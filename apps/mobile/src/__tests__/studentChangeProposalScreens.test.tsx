@@ -99,7 +99,8 @@ describe('Student change proposal screens', () => {
     const invalidate = jest.spyOn(client, 'invalidateQueries');
     const json = JSON.stringify(tree.toJSON());
     expect(json).toContain('Chưa có tên kế hoạch');
-    expect(json).toContain('Chưa xác định trong bản ghi cũ');
+    expect(json).toContain('Chưa xác định múi giờ · 20/10/2026 11:00 UTC');
+    expect(json).toContain('21/10/2026 · 09:00 – 10:00');
     expect(json).toContain('Giờ Miền Đông Hoa Kỳ (New York)');
     expect(json).not.toContain('America/New_York');
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());
@@ -119,8 +120,8 @@ describe('Student change proposal screens', () => {
     });
     const { tree } = render(<StudentChangeProposalDetailScreen proposalId="proposal-1" />);
     expect(JSON.stringify(tree.toJSON())).toContain('Hủy buổi tập không hủy lịch hẹn');
-    renderer.act(() => tree.root.findByProps({ testID: 'student-change-open-appointment' }).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/appointments/appointment-1');
+    expect(tree.root.findAllByProps({testID: 'student-change-open-appointment'})).toHaveLength(0);
+    expect(mockPush).not.toHaveBeenCalledWith('/appointments/appointment-1');
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());
     expect(JSON.stringify(tree.toJSON()))
       .toContain('Lịch hẹn liên kết vẫn được xác nhận');
@@ -149,6 +150,8 @@ describe('Student change proposal screens', () => {
     renderer.act(() => tree.root.findByProps({ testID: 'student-change-accept' }).props.onPress());
     await renderer.act(async () => { tree.root.findByProps({ testID: 'student-change-confirm-decision' }).props.onPress(); await Promise.resolve(); });
     expect(tree.root.findByProps({ testID: 'student-change-review' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ testID: 'student-change-decision-error' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Occurrence,');
     expect(tree.root.findAllByProps({ testID: 'student-change-confirm-decision' })).toHaveLength(0);
     expect(refetch).toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['planned-workouts', 'student', 'student-1'] });

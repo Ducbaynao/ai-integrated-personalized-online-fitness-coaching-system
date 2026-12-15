@@ -152,6 +152,24 @@ describe('Trainer Application Pages', () => {
       expect(screen.getByRole('button', { name: 'Từ chối hồ sơ' })).toBeInTheDocument()
     })
 
+    it('blocks an incomplete identity snapshot but keeps rejection available', async () => {
+      vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue({ ...mockAppPending, fullName: 'Synthetic' })
+      vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([])
+      render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <MemoryRouter initialEntries={['/trainer-applications/app-pending-1234-5678-90ab']}>
+            <Routes>
+              <Route path="/trainer-applications/:applicationId" element={<TrainerApplicationDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+      expect(await screen.findByText(/Hồ sơ cần đủ/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Phê duyệt hồ sơ' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Từ chối hồ sơ' })).toBeEnabled()
+    })
+
     it('approves an application via confirmation dialog', async () => {
       vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue(mockAppPending)
       vi.mocked(trainerApplicationApi.decideApplication).mockResolvedValue({

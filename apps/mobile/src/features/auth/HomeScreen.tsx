@@ -118,10 +118,6 @@ export function HomeScreen() {
                 <AppCard>
                   {heading('Trợ lý AI')}
                   <Text style={[styles.subtitle, { color: secondaryText }]}>Tra cứu kiến thức và xem tóm tắt tiến độ.</Text>
-                  <NavigationAction testID="view-ai-knowledge-button" title="Kiến thức thể hình (AI)" icon="knowledge"
-                    accessibilityLabel="Tra cứu kiến thức thể hình AI" onPress={() => router.push('/ai-knowledge' as any)} />
-                  <NavigationAction testID="view-progress-summary-button" title="Tóm tắt tiến độ (AI)" icon="summary"
-                    accessibilityLabel="Xem tóm tắt tiến độ AI" onPress={() => router.push('/progress-summary' as any)} />
                 </AppCard>
               </View>
             </>

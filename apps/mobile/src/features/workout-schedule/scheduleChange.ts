@@ -2,17 +2,33 @@ import { ApiError } from '@/types/auth';
 import type { WorkoutScheduleChangeDestination } from '@/types/workoutSchedule';
 import { validProposalOffsets } from '@/features/workout-schedule-proposals/proposalTime';
 
-export function validateScheduleDestination(destination: WorkoutScheduleChangeDestination): string | null {
+export function resolveDestination(input: WorkoutScheduleChangeDestination) {
+  const pick = (local: string, selected: string) => {
+    const choices = validProposalOffsets(input.timezone, local);
+    return choices.length === 1 ? choices[0].offset : selected;
+  };
+  return { ...input, startUtcOffset: pick(input.localStart, input.startUtcOffset),
+    endUtcOffset: pick(input.localEnd, input.endUtcOffset) };
+}
+
+export function validateScheduleDestination(input: WorkoutScheduleChangeDestination): string | null {
+  const destination = resolveDestination(input);
   if (!destination.timezone) return 'Hãy xác nhận khung giờ cho lịch mới.';
+  for (const [value, label] of [[destination.localStart, 'bắt đầu'], [destination.localEnd, 'kết thúc']]) {
+    const [date, time] = value.split('T');
+    if (!date) return `Chọn ngày ${label}.`;
+    if (!time) return `Nhập giờ ${label}.`;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return `Giờ ${label} không hợp lệ.`;
+  }
   const starts = validProposalOffsets(destination.timezone, destination.localStart);
   const ends = validProposalOffsets(destination.timezone, destination.localEnd);
-  if (!starts.length || !ends.length) return 'Giờ địa phương không tồn tại trong múi giờ đã chọn hoặc sai định dạng YYYY-MM-DDTHH:mm.';
+  if (!starts.length || !ends.length) return 'Thời điểm này không tồn tại trong múi giờ đã chọn. Hãy chọn giờ khác.';
   const start = starts.find((item) => item.offset === destination.startUtcOffset);
   const end = ends.find((item) => item.offset === destination.endUtcOffset);
-  if (!start || !end) return 'Chọn rõ UTC offset hợp lệ cho cả giờ bắt đầu và kết thúc.';
+  if (!start || !end) return 'Giờ này xuất hiện hai lần. Chọn lần bạn muốn tập.';
   if (end.instant <= start.instant) return 'Giờ kết thúc phải sau giờ bắt đầu.';
   const now = Date.now();
-  if (start.instant <= now || start.instant > now + 90 * 86_400_000) return 'Giờ bắt đầu mới phải ở tương lai và trong 90 ngày tới. Máy chủ sẽ kiểm tra lại.';
+  if (start.instant <= now || start.instant > now + 90 * 86_400_000) return 'Giờ bắt đầu mới phải ở tương lai và trong 90 ngày tới.';
   return null;
 }
 
@@ -30,8 +46,8 @@ const messages: Record<string, string> = {
   WORKOUT_SCHEDULE_IDEMPOTENCY_CONFLICT: 'Lệnh này không còn khớp với yêu cầu ban đầu. Hãy xem lại lịch.',
   WORKOUT_SCHEDULE_CHANGE_REASON_REQUIRED: 'Hủy buổi tập đã qua giờ bắt đầu cần có lý do.',
   WORKOUT_SCHEDULE_DST_TIME_NONEXISTENT: 'Giờ đã chọn không tồn tại trong múi giờ này.',
-  WORKOUT_SCHEDULE_DST_OFFSET_REQUIRED: 'Giờ bị lặp khi đổi DST; hãy chọn UTC offset.',
-  WORKOUT_SCHEDULE_DST_OFFSET_INVALID: 'UTC offset không hợp lệ với giờ và múi giờ đã chọn.',
+  WORKOUT_SCHEDULE_DST_OFFSET_REQUIRED: 'Giờ này xuất hiện hai lần. Hãy chọn lần phù hợp.',
+  WORKOUT_SCHEDULE_DST_OFFSET_INVALID: 'Giờ tập không khớp với múi giờ đã chọn.',
   WORKOUT_SCHEDULE_WINDOW_INVALID: 'Giờ bắt đầu mới phải ở tương lai và trong 90 ngày tới.',
 };
 

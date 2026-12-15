@@ -109,8 +109,8 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
         />
         <NavigationAction isDark={isDark}
           testID="profile-nav-progress"
-          title="Bảng tiến độ & ảnh tiến độ"
-          accessibilityLabel="Xem bảng điều khiển tiến độ và ảnh tiến độ"
+          title="Bảng tiến độ"
+          accessibilityLabel="Xem bảng điều khiển tiến độ"
           icon="progress"
           onPress={() => router.push('/progress' as never)}
         />
@@ -123,13 +123,6 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
           accessibilityLabel="Quản lý quan hệ huấn luyện"
           icon="coaching"
           onPress={() => router.push('/coaching' as never)}
-        />
-        <NavigationAction isDark={isDark}
-          testID="profile-nav-attention"
-          title="Đánh giá và tín hiệu chú ý"
-          accessibilityLabel="Xem đánh giá và tín hiệu chú ý"
-          icon="attention"
-          onPress={() => router.push('/attention' as never)}
         />
         <NavigationAction isDark={isDark}
           testID="profile-nav-notifications"

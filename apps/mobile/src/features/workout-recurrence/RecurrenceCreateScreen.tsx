@@ -1,3 +1,4 @@
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationshipDetail, useSharingSummary } from '@/features/coaching/coachingQueries';
 import { useCurrentWorkoutPlan, useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
 import { WorkoutButton, WorkoutCard, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';
-import { suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
+import { calendarSession, moveSessionDate, suggestedSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { DateInputField } from '@/components/ui/DateInputField';
 import { LocalDateTimeInputField } from '@/components/ui/LocalDateTimeInputField';
@@ -40,7 +41,7 @@ export function StudentRecurrenceCreateScreen({ planId }: { planId: string }) {
     parentBusy={planQuery.isPending} parentError={planQuery.isError} refreshParent={() => planQuery.refetch()} />;
 }
 
-export function TrainerRecurrenceCreateScreen({ relationshipId }: { relationshipId: string }) {
+export function TrainerRecurrenceCreateScreen({ relationshipId, selectedDate }: { relationshipId: string; selectedDate?: string }) {
   const { user, activeCapability } = useAuth();
   const relationshipQuery = useRelationshipDetail(relationshipId);
   const sharingQuery = useSharingSummary(relationshipId, true);
@@ -67,7 +68,7 @@ export function TrainerRecurrenceCreateScreen({ relationshipId }: { relationship
         ? 'Cần quyền đóng góp kế hoạch.' : 'Quan hệ huấn luyện không còn hoạt động.'} />
     </ScrollView>;
   }
-  return <RecurrenceCreateForm recipient={allowed ? relationship?.counterparty?.displayName || 'Học viên' : undefined}
+  return <RecurrenceCreateForm selectedDate={selectedDate} recipient={allowed ? relationship?.counterparty?.displayName || 'Học viên' : undefined}
     planName={allowed ? plan?.name : undefined} key={`${user?.id}:${studentId}:${plan?.currentVersionId}`} studentId={studentId}
     planId={plan?.id ?? ''} versionId={plan?.currentVersionId ?? ''} aggregateVersion={plan?.aggregateVersion ?? -1}
     relationshipId={relationshipId} sourceReady={allowed && plan?.status === 'ACTIVE'
@@ -77,9 +78,9 @@ export function TrainerRecurrenceCreateScreen({ relationshipId }: { relationship
     refreshParent={() => { relationshipQuery.refetch(); sharingQuery.refetch(); if (allowed) void planQuery.refetch(); }} />;
 }
 
-function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionId, aggregateVersion, relationshipId,
+function RecurrenceCreateForm({ selectedDate, recipient, planName, studentId, planId, versionId, aggregateVersion, relationshipId,
   sourceReady, parentBusy, parentError, refreshParent }: {
-  recipient?: string; planName?: string; studentId: string; planId: string; versionId: string; aggregateVersion: number; relationshipId?: string;
+  selectedDate?: string; recipient?: string; planName?: string; studentId: string; planId: string; versionId: string; aggregateVersion: number; relationshipId?: string;
   sourceReady: boolean; parentBusy: boolean; parentError: boolean; refreshParent: () => void;
 }) {
   const { user } = useAuth();
@@ -91,7 +92,14 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
   const sessions = versionQuery.data?.sessions ?? [];
   const published = sourceReady && version?.id === versionId && version.current
     && !!version.lockedAt && version.effectiveUntil === null;
-  const [anchor, setAnchor] = useState('');
+  const initialAnchor = calendarSession(selectedDate)?.anchor ?? '';
+  const [anchor, setAnchor] = useState(initialAnchor);
+  const [manualWeek, setManualWeek] = useState(false);
+  const inherited = (session: WorkoutSession) => !manualWeek && !entries.length ? calendarSession(selectedDate, session) : null;
+  const choice = (session: WorkoutSession, label: string) => {
+    const day = inherited(session)?.suggested;
+    return day && day !== selectedDate ? label + ' vào ' + day.split('-').reverse().join('/') + ' (khác ngày đã chọn)' : label;
+  };
   const [timezone, setTimezone] = useState(() => resolveNewRecordDefaultTimezone());
   const [tzExpanded, setTzExpanded] = useState(false);
   const [entries, setEntries] = useState<RecurrenceEntry[]>([]);
@@ -111,9 +119,11 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
   const reset = () => { setReview(false); setPending(null); setError(''); };
   const select = (session: WorkoutSession) => {
     if (!['SELF_ALLOWED', 'COACH_PREFERRED'].includes(session.supervisionRequirement)) return;
-    setEntries(current => current.some(entry => entry.session.id === session.id)
+    const week = inherited(session)?.anchor ?? anchor;
+    setAnchor(week);
+    setEntries((current) => current.some(entry => entry.session.id === session.id)
       ? current.filter(entry => entry.session.id !== session.id)
-      : [...current, { session, firstLocalStart: '', firstLocalEnd: '' }]);
+      : [...current, { session, firstLocalStart: suggestedSessionDate(week, session) ?? '', firstLocalEnd: '' }]);
     reset();
   };
   const update = (id: string, field: 'firstLocalStart' | 'firstLocalEnd', value: string) => {
@@ -125,6 +135,8 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
       ? workoutRecurrenceApi.propose(studentId, body) : workoutRecurrenceApi.confirm(body),
     onSuccess: async result => {
       setPending(null); setError(''); setReview(false);
+      void invalidatePlanner(client);
+      void client.invalidateQueries({ queryKey: ['planned-workouts'] });
       await client.invalidateQueries({ queryKey: relationshipId
         ? recurrenceKeys.trainer(user?.id ?? '', studentId) : recurrenceKeys.student(studentId) });
       router.replace((relationshipId
@@ -180,7 +192,22 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
           placeholder="Chọn thứ Hai"
           value={anchor}
           mondayOnly
-          onChange={value => { setAnchor(value); reset(); }}
+          onChange={value => {
+            setEntries(current => current.map(entry => {
+              const date = suggestedSessionDate(value, entry.session);
+              if (!date) return entry;
+              const moved = moveSessionDate(date, entry.firstLocalStart, entry.firstLocalEnd);
+              if (moved.start === entry.firstLocalStart) return entry;
+              return {
+                ...entry,
+                firstLocalStart: moved.start,
+                firstLocalEnd: moved.end,
+              };
+            }));
+            setManualWeek(true);
+            setAnchor(value);
+            reset();
+          }}
           sessionKey={`${planId}:${versionId}:${relationshipId ?? ''}`}
           accessibilityLabel="Thứ Hai bắt đầu lịch lặp"
         />
@@ -197,7 +224,7 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
         <Text style={[styles.label, { color: theme.textPrimary }]}>{session.name} · {session.dayNumber === 7 ? 'Chủ nhật' : 'Thứ ' + (session.dayNumber + 1)} · Tuần {session.weekNumber}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>{session.focus ? session.focus + ' · ' : ''}{session.supervisionRequirement === 'SELF_ALLOWED' ? 'Tự tập' : session.supervisionRequirement === 'COACH_PREFERRED' ? 'Ưu tiên có HLV' : 'Cần HLV'}</Text>
         {session.supervisionRequirement === 'COACH_REQUIRED' ? <Text style={[styles.body, { color: theme.warningText }]}>Hãy hẹn riêng với HLV cho buổi này.</Text>
-          : <WorkoutButton label={entries.some(entry => entry.session.id === session.id) ? 'Bỏ chọn buổi' : 'Chọn buổi'}
+          : <WorkoutButton label={entries.some(entry => entry.session.id === session.id) ? 'Bỏ chọn buổi' : choice(session, 'Chọn buổi')}
               secondary onPress={() => select(session)} />}
         {entries.filter(entry => entry.session.id === session.id).map(entry => <View key={session.id}>
           <Text style={[styles.body, { color: theme.textSecondary }]}>{suggestedSessionDate(anchor, session) ? 'Ngày tập · ' + displayDate(suggestedSessionDate(anchor, session)) : 'Chọn tuần bắt đầu'}</Text>
@@ -217,7 +244,7 @@ function RecurrenceCreateForm({ recipient, planName, studentId, planId, versionI
               onPress={() => update(session.id, 'firstLocalEnd', moment.utc(entry.firstLocalStart).add(minutes, 'minutes').format('YYYY-MM-DDTHH:mm'))} />)}
           </View> : null}
           <LocalDateTimeInputField showPicker
-            label="Kết thúc"
+            label="Kết thúc (bắt buộc)"
             value={entry.firstLocalEnd}
             onChange={value => update(session.id, 'firstLocalEnd', value)}
             dateTestID={`series-end-${session.id}-date`}

@@ -35,7 +35,7 @@
 - **FR-MP-007** A long inactivity period must trigger return-to-training and nutrition-review logic before old progression assumptions are reused.
 - **FR-MP-008** Progress Engine must calculate evidence-backed trends, adherence, completion, schedule adherence, continuity, and Goal progress before AI context is built.
 - **FR-MP-009** Current Goal Progress and Historical/Lifetime Progress must remain separate views.
-- **FR-MP-010** Progress Photos must use object storage with ownership, capture/upload time, visibility, and access metadata in PostgreSQL.
+- **FR-MP-010** Retired in v5.17. Existing private media remain subject to retention and account erasure controls.
 
 ## Workout and schedule
 
@@ -103,3 +103,9 @@
 - **FR-AD-010** Critical configuration and feature-flag changes must be permission checked, validated, and audited.
 - **FR-AD-011** User deletion must follow disablement, retention, and deletion/anonymization policy instead of immediate uncontrolled hard deletion.
 - **FR-AD-012** Background jobs and integrations must expose operational status and controlled retry/cancel behavior without exposing unrelated personal data.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.

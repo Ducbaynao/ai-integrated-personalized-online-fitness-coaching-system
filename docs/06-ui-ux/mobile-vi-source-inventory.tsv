@@ -57,7 +57,6 @@ features/nutrition/TrainerNutritionScreen.tsx	Screen	TrainerNutritionScreen	load
 features/onboarding/ChoosePurposeScreen.tsx	Screen	ChoosePurposeScreen	display only
 features/progress-summary/ProgressSummaryScreen.tsx	Screen	ProgressSummaryScreen	loading, error, empty, edit/input, authority
 features/progress/ProgressDashboardScreen.tsx	Screen	ProgressDashboardScreen	loading, error, empty, confirm/modal
-features/progress/components/UploadProgressPhotoModal.tsx	Component	UploadProgressPhotoModal	loading, edit/input, confirm/modal
 features/student/StudentOnboardingScreen.tsx	Screen	StudentOnboardingScreen	loading, error, edit/input
 features/student/StudentProfileScreen.tsx	Screen	StudentProfileScreen	loading, error, empty, edit/input
 features/trainer/TrainerHomeScreen.tsx	Screen	TrainerHomeScreen	loading, authority

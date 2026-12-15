@@ -100,6 +100,9 @@ export const monthlyPlannerApi = {
     return request<PlannerTemplate>(`/planner/templates/${id}`, { method: 'PUT', body, ...session(), signal: controller.signal })
       .finally(() => clearTimeout(timeout));
   },
+  studentWorkouts: (studentId: string, month: string, scope: AuthSessionBinding & {shouldContinue: () => boolean}) =>
+    request<PlannerMonth>(`/planner/students/${encodeURIComponent(studentId)}/workouts/${month}`,
+      {method:'GET', ...session(scope), shouldContinue:scope.shouldContinue}),
   month: (month: string, scope?: AuthSessionBinding) => request<PlannerMonth>(`/planner/months/${month}`, { method: 'GET', ...session(scope) }),
   saveMonth: (month: string, body: { expectedVersion: number; days: PlannerDays; commandKey: string }) =>
     request<PlannerMonth>(`/planner/months/${month}`, { method: 'PUT', body, ...session() }),

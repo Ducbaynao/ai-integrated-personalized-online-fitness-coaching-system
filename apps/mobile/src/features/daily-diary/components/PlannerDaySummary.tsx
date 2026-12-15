@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { formatTemplateExerciseMeta, readOnlyTimeline, richPlannerMeal, type TemplateTimelineEntry, type PlannerDayDraft } from '../plannerDraft';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { formatTemplateExerciseMeta, readOnlyTimeline, richPlannerMeal, type TemplateTimelineEntry, type PlannerDayDraft, formatPlannedKcal } from '../plannerDraft';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -30,15 +30,24 @@ export function PlannerDaySummary({
   </View>;
 }
 
+function ExerciseNotes({ notes }: { notes: string }) {
+  const [expanded, setExpanded] = React.useState(false);
+  if (notes.length <= 100 && !notes.includes('\n')) return <Text style={styles.note}>{notes}</Text>;
+  return <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={{minHeight:44}} onPress={() => setExpanded(!expanded)}>
+    <Text numberOfLines={expanded ? undefined : 3} style={styles.note}>{notes}</Text>
+    <Text style={{color:palette.primary}}>{expanded ? 'Thu gọn' : 'Xem thêm'}</Text>
+  </Pressable>;
+}
+
 export function PlannerEvent({ day, item, last }: { day: PlannerDayDraft; item: TemplateTimelineEntry; last: boolean }) {
   if (item.kind === 'exercise') {
     const exercise = item.exercise;
     const custom = (exercise.source ?? (exercise.id ? 'CATALOG' : 'CUSTOM')) === 'CUSTOM';
     const header = exercise.name + (exercise.variantLabel ? ` (${exercise.variantLabel})` : '') + (custom ? ' · Bài ngoài thư viện' : '');
-    return <TimelineRow workout time={item.time} last={last} testID={`planner-exercise-${item.itemId}`}>
+    return <TimelineRow hideTag workout time={item.time} last={last} testID={`planner-exercise-${item.itemId}`}>
       <Text style={styles.title}>{header}</Text>
       <Text style={styles.note}>{formatTemplateExerciseMeta(exercise)}</Text>
-      {exercise.notes ? <Text style={styles.note}>{exercise.notes}</Text> : null}
+      {exercise.notes ? <ExerciseNotes notes={exercise.notes} /> : null}
     </TimelineRow>;
   }
   const rich = richPlannerMeal(day, item.itemId);
@@ -47,7 +56,7 @@ export function PlannerEvent({ day, item, last }: { day: PlannerDayDraft; item: 
     {rich ? <MealPlanMealContent meal={rich} findings={day.nutritionDay?.findings} /> : <>
       <Text style={styles.title}>{item.meal.name}</Text>
       <Text style={styles.note}>{item.meal.food || 'Chưa có món ăn'}</Text>
-      {item.meal.kcal ? <Text style={styles.note}>{item.meal.kcal} kcal dự kiến</Text> : null}
+      {item.meal.kcal ? <Text style={styles.note}>{formatPlannedKcal(item.meal.kcal)} kcal dự kiến</Text> : null}
     </>}
   </TimelineRow>;
 }

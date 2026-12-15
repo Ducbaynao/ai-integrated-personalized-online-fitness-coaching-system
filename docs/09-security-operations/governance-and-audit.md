@@ -26,7 +26,7 @@ Support Case records its lifecycle and communications. If a system defect requir
 
 ## Privileged data access
 
-Private chat, Progress Photos, detailed Nutrition, Measurements, and other sensitive resources are not visible merely because a person is an Administrator. Support, moderation, security, or legal/compliance access uses an explicit permission and a Privileged Data Access record when policy requires it.
+Private chat, legacy private media, detailed Nutrition, Measurements, and other sensitive resources are not visible merely because a person is an Administrator. Support, moderation, security, or legal/compliance access uses an explicit permission and a Privileged Data Access record when policy requires it.
 
 The record identifies Administrator, purpose/reason, exact scope, target resource/person, start, expiry, and audit events. Access should be time-bound and minimized.
 

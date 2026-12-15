@@ -42,7 +42,7 @@ Quy tắc do chủ dự án chốt: mỗi giáo án là mẫu ngày 1–30. Bấ
 ## Quyền, lịch sử và ghi đồng thời
 
 - Mẫu chỉ được tài khoản sở hữu đọc/sửa. Lịch hiện tại và Apply yêu cầu Student Profile của chính actor. Trainer có thể soạn mẫu riêng; áp dụng trực tiếp cho học viên qua quan hệ huấn luyện chưa nằm trong API này.
-- Student trong HUMAN_COACH không tự thay kế hoạch do HLV quản lý. Backend kiểm tra trạng thái tài khoản và coaching context, không suy quyền từ giao diện.
+- Học viên có hồ sơ hợp lệ được tự quản lý lịch và giáo án cá nhân trong cả SELF_DIRECTED và HUMAN_COACH. Không cần HLV duyệt. HLV chỉ xem lịch tập theo quyền hiện hành, thay đổi qua đề xuất. Giữ buổi đã xác nhận và lịch sử, kiểm tra trùng giờ khi áp dụng và khi nhận đề xuất. Không đổi quyền AI hoặc mục tiêu chiến lược.
 - Version của mẫu và lịch tháng, command key, khóa theo Student/actor và transaction PostgreSQL bảo vệ các lần lưu/áp dụng cạnh tranh. Retry giữ nguyên body/key; conflict không tự động áp dụng lại bằng phiên bản mới. Replay qua ranh giới tháng trả receipt của thao tác cũ.
 - Các buổi Workout còn `SCHEDULED`, chưa bắt đầu, trong ngày bị thay được hủy qua `WorkoutScheduleChangeUseCase` trong cùng transaction, có lịch sử/audit của module Workout. Các buổi đã bắt đầu/đã thực hiện và Actual Workout/Food Log không bị xóa. Lỗi domain làm rollback toàn bộ thay lịch tháng.
 - Không đổi Nutrition Goal/Target. Calo ở mẫu là dự kiến, không đưa vào actual intake. Bài tập được kiểm lại qua cổng danh mục Exercise khi lưu/áp dụng.

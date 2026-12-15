@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCoachingRefresh } from '@/features/shared/useCoachingRefresh';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
 import { PlannerSessionProvider } from '@/features/daily-diary/PlannerSession';
@@ -12,6 +13,7 @@ export default function AppLayout() {
   const { status, user, isLoading, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   const pathname = usePathname();
+  useCoachingRefresh(pathname, status === 'AUTHENTICATED' ? user?.id : undefined);
   const params = useGlobalSearchParams<{ c?: string; v?: string; targetRole?: string }>();
 
   if (isLoading) {
@@ -43,7 +45,7 @@ export default function AppLayout() {
       screenLayout={({ route, children }) => {
         const personal = ['(tabs)', 'planner-library', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
           'workout-plans', 'workout-change-proposals', 'workout-schedule-proposals', 'planned-workout-series',
-          'attention', 'profile', 'exercises'].includes(route.name.split('/')[0]);
+          'profile', 'exercises'].includes(route.name.split('/')[0]);
         return personal ? <PersonalScope>{children}</PersonalScope> : <>{children}</>;
       }}
       screenOptions={{
@@ -70,18 +72,13 @@ export default function AppLayout() {
       <Stack.Screen name="workout-plans/[planId]/history" />
       <Stack.Screen name="workout-plans/[planId]/edit" />
       <Stack.Screen name="workout-plans/[planId]/series" />
-      <Stack.Screen name="coaching/[relationshipId]/program" />
       <Stack.Screen name="coaching/[relationshipId]/workout-schedule" />
       <Stack.Screen name="coaching/[relationshipId]/schedule-proposals/index" />
       <Stack.Screen name="coaching/[relationshipId]/schedule-proposals/new" />
       <Stack.Screen name="coaching/[relationshipId]/schedule-proposals/[proposalId]" />
-      <Stack.Screen name="coaching/[relationshipId]/planned-workout-series/index" />
-      <Stack.Screen name="coaching/[relationshipId]/planned-workout-series/new" />
       <Stack.Screen name="coaching/[relationshipId]/planned-workout-series/[seriesId]" />
-      <Stack.Screen name="coaching/[relationshipId]/change-proposals/index" />
       <Stack.Screen name="coaching/[relationshipId]/change-proposals/new" />
       <Stack.Screen name="coaching/[relationshipId]/change-proposals/[proposalId]" />
-      <Stack.Screen name="coaching/[relationshipId]/workout-plans/new" />
       <Stack.Screen name="students/[studentId]/workout-plans/[planId]/index" />
       <Stack.Screen name="students/[studentId]/workout-plans/[planId]/builder" />
       <Stack.Screen name="workouts/current" />
@@ -89,41 +86,23 @@ export default function AppLayout() {
       <Stack.Screen name="workouts/schedule/[occurrenceId]" />
       <Stack.Screen name="workout-schedule-proposals/index" />
       <Stack.Screen name="workout-schedule-proposals/[proposalId]" />
-      <Stack.Screen name="planned-workout-series/index" />
       <Stack.Screen name="planned-workout-series/[seriesId]" />
-      <Stack.Screen name="workout-change-proposals/index" />
       <Stack.Screen name="workout-change-proposals/[proposalId]" />
       <Stack.Screen name="workouts/history" />
       <Stack.Screen name="workouts/[executionId]" />
       <Stack.Screen name="nutrition/index" />
       <Stack.Screen name="nutrition/strategy" />
       <Stack.Screen name="nutrition/food-analysis" />
-      <Stack.Screen name="coaching/[relationshipId]/nutrition" />
-      <Stack.Screen name="coaching/[relationshipId]/nutrition-strategy" />
       <Stack.Screen name="chat/index" />
       <Stack.Screen name="chat/new" />
       <Stack.Screen name="chat/[conversationId]" />
       <Stack.Screen name="chat/linked/[messageId]" />
       <Stack.Screen name="notifications/index" />
       <Stack.Screen name="notifications/push" />
-      <Stack.Screen name="appointments/index" />
-      <Stack.Screen name="appointments/new" />
-      <Stack.Screen name="appointments/requests/[requestId]" />
-      <Stack.Screen name="appointments/[appointmentId]/index" />
-      <Stack.Screen name="appointments/[appointmentId]/reschedule" />
-      <Stack.Screen name="attention/index" />
-      <Stack.Screen name="coaching/[relationshipId]/attention" />
-      <Stack.Screen name="ai-knowledge/index" />
-      <Stack.Screen name="coaching/[relationshipId]/ai-knowledge" />
-      <Stack.Screen name="progress-summary/index" />
-      <Stack.Screen name="progress-summary/[runId]" />
-      <Stack.Screen name="coaching/[relationshipId]/progress-summary" />
       <Stack.Screen name="measurements/index" />
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
       <Stack.Screen name="coaching/[relationshipId]/measurements" />
-      <Stack.Screen name="coaching/[relationshipId]/workout-history/index" />
-      <Stack.Screen name="coaching/[relationshipId]/workout-history/[executionId]" />
     </Stack></PlannerSessionProvider></ChatbotSessionProvider>
   );
 }

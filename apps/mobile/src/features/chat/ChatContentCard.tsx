@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import {
   ActivityIndicator,
+  AppState,
   Dimensions,
   Image,
   Platform,
@@ -33,10 +34,9 @@ import { SharedSnapshotView, snapshotSummary } from "./SharedSnapshotView";
 export { SharedSnapshotView as SnapshotSections } from "./SharedSnapshotView";
 
 export function ChatContentCard(props: React.ComponentProps<typeof ContentCard>) {
-  if (props.kind === "VOICE") return props.revoked
-    ? <Text style={s.meta}>Nội dung đã được thu hồi</Text>
-    : <ChatVoicePlayer target={props.target} id={props.id} mine={props.mine} />;
-  return <ContentCard {...props} />;
+  if (props.revoked) return <Text style={s.meta}>Nội dung đã được thu hồi</Text>;
+  if (props.kind === "VOICE") return <ChatVoicePlayer target={props.target} id={props.id} mine={props.mine} />;
+  return <ContentCard key={props.id} {...props} />;
 }
 function ContentCard({
   target,
@@ -75,7 +75,7 @@ function ContentCard({
   const media = kind === "PHOTO" || kind === "VOICE",
     gone = removed || revoked;
   useEffect(() => {
-    if (visible) return;
+    if (gone || visible) return;
     if (Platform.OS !== "web") {
       let watching = true;
       const timer = setInterval(() => {
@@ -98,7 +98,7 @@ function ContentCard({
     });
     if (node.current) observer.observe(node.current as unknown as Element);
     return () => observer.disconnect();
-  }, [live, visible]);
+  }, [live, visible, gone]);
   useFocusEffect(
     useCallback(() => {
       active.current = true;
@@ -109,6 +109,28 @@ function ContentCard({
       const clear = () => {
         if (resource) releaseLocal(resource);
         resource = "";
+      };
+      // Revalidate just the open resource when a socket hint is missed.
+      let checking = false;
+      let timer: ReturnType<typeof setInterval> | undefined;
+      const verifyAccess = async () => {
+        if (!allowed() || checking || AppState.currentState === "background" ||
+            (typeof document !== "undefined" && document.hidden)) return;
+        checking = true;
+        try {
+          await contentApi.detail({ channel, thread, live: allowed }, id);
+        } catch (e) {
+          if (allowed() && e instanceof ApiError && [403, 404, 410].includes(e.status)) {
+            clear();
+            setUri("");
+            setDetail(null);
+            setConfirm(false);
+            setOpen(false);
+            setRemoved(true);
+          }
+        } finally {
+          checking = false;
+        }
       };
       if (!gone && (open || visible))
         void (async () => {
@@ -125,6 +147,7 @@ function ContentCard({
               resource = localCopy(bytes, d.mime!, `${id}-${retry}`);
             }
             if (allowed()) {
+              if (open) timer = setInterval(verifyAccess, 3500);
               setDetail(d);
               setUri(resource);
             }
@@ -145,6 +168,7 @@ function ContentCard({
           }
         })();
       return () => {
+        if (timer) clearInterval(timer);
         active.current = false;
         epoch.current++;
         lock.current = false;

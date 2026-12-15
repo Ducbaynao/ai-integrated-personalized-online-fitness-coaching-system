@@ -16,6 +16,8 @@ import java.util.UUID;
 public interface CoachingSharingStore {
     Instant transitionTime();
 
+    Optional<Instant> activePeriodStart(UUID relationshipId, Instant at);
+
     void lockStudent(UUID studentId);
 
     void lockAuthorityBoundary(UUID studentId, UUID trainerId);
@@ -23,6 +25,9 @@ public interface CoachingSharingStore {
     Optional<Relationship> relationship(UUID relationshipId);
 
     List<Permission> permissions(UUID relationshipId, int limit, int offset);
+
+    /** Includes retired scopes so existing restrictions never turn into default grants. */
+    boolean hasPermissionHistoryAt(UUID relationshipId, Instant at);
 
     List<Permission> latestPermissionsAt(UUID relationshipId, Instant at);
 

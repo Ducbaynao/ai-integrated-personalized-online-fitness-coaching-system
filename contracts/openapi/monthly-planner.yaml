@@ -8,7 +8,7 @@ paths:
         Supports moving or exchanging planned exercise and meals across months. Both observed
         versions are required. A failure rolls back both revisions, workout cancellations and receipts.
         Changed days in the past are rejected in the actor's stored timezone. No actual logs are changed.
-        Retry the exact body and commandKey after an uncertain response. HUMAN_COACH changes remain Trainer-owned.
+        Retry the exact body and commandKey after an uncertain response. Students own their personal calendar in both coaching modes.
       requestBody:
         required: true
         content:
@@ -41,7 +41,7 @@ paths:
                   calendars: { type: array, items: { $ref: '#/components/schemas/Month' } }
         '400': { description: Invalid calendar, duplicate month or changed past day }
         '401': { description: Authentication required }
-        '403': { description: Student profile and self-directed planning authority required }
+        '403': { description: Active Student profile required }
         '409': { description: Stale month version, changed retry body or workout cannot be replaced }
   templates:
     get:
@@ -93,6 +93,21 @@ paths:
         '403': { description: Profile unavailable }
         '404': { description: Template belongs to another account }
         '409': { description: Version or command payload conflict }
+  studentWorkouts:
+    get:
+      tags: [Workout Plan]
+      operationId: getStudentPersonalWorkouts
+      summary: Read exercise days for a current student with WORKOUT_PLAN VIEW
+      description: Excludes meals, day titles, templates and selection identifiers. Never grants write access.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: month, in: path, required: true, schema: { type: string, example: '2026-12' } }
+      responses:
+        '200':
+          description: Read-only exercise projection
+          content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
+        '401': { description: Authentication required }
+        '403': { description: Active trainer relationship and workout visibility required }
   month:
     parameters:
       - { name: month, in: path, required: true, schema: { type: string, pattern: '^20[0-9]{2}-(0[1-9]|1[0-2])$' } }
@@ -128,7 +143,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
         '400': { description: Invalid calendar content }
         '401': { description: Authentication required }
-        '403': { description: Student profile required; HUMAN_COACH planning remains Trainer-owned }
+        '403': { description: Active Student profile required }
         '409': { description: Stale version or a workout cannot be replaced }
   apply:
     parameters:
@@ -140,8 +155,10 @@ paths:
       description: >-
         With startDate, rebase all source days by their offsets onto that date, retaining rest days/gaps
         and timezone. Require replaceConfirmed=true, expectedSelectionVersion and every affected
-        expectedMonthVersions from the preview. With startDate require REPLACE_ALL and replaceConfirmed=true. Replace both personal
-        workouts and meals atomically, clearing missing days within the confirmed range.
+        expectedMonthVersions from the preview. With startDate require replaceConfirmed=true. REPLACE_ALL shifts by source offsets.
+        FROM_TODAY keeps original dated keys from today and verifies the preview date.
+        Workout-only sources retain meals. Confirmed trainer sessions survive replacement.
+        An exercise starting during a confirmed slot conflicts. Pending proposals remain undecided.
         Without startDate, retain the legacy days 1-30/current-month and FULL_RANGE/FROM_TODAY behavior.
         Account, template,
         month versions and command identity are checked. Replaceable SCHEDULED Workout
@@ -160,7 +177,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Month' } } }
         '400': { description: Invalid input }
         '401': { description: Authentication required }
-        '403': { description: Student profile required; cannot override HUMAN_COACH authority }
+        '403': { description: Active Student profile required }
         '404': { description: Owned template not found }
         '409': { description: Current month, source version or schedule changed; nothing applied }
   applyRange:
@@ -205,7 +222,7 @@ paths:
         Missing meal clocks require useSuggestedTimes=true. Only the applied calendar receives confirmed times.
         REPLACE_ALL replaces both personal workouts and meals across the confirmed dates, including empty days.
         No Food Log, Nutrition Target or executable Workout Plan is created or activated.
-        Requires active Student and existing self-directed calendar planning authority.
+        Requires active Student acting on their own calendar in either coaching mode.
       requestBody:
         required: true
         content:

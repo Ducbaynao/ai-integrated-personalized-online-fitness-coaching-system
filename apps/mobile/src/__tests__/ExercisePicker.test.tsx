@@ -209,7 +209,7 @@ describe('ExercisePicker', () => {
 
   it('retains a valid selection when an applied filter hides it', () => {
     (useExerciseCatalog as jest.Mock).mockImplementation((filters) =>
-      catalogState({ data: page(filters.categoryCodes?.length ? [] : [exercise, secondExercise]) })
+      catalogState({ data: page(filters.equipmentCodes?.length ? [] : [exercise, secondExercise]) })
     );
     let tree: renderer.ReactTestRenderer;
     renderer.act(() => {
@@ -218,9 +218,8 @@ describe('ExercisePicker', () => {
     mountedTrees.push(tree!);
 
     renderer.act(() => tree!.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
-    renderer.act(() => tree!.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     renderer.act(() =>
-      tree!.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress()
+      tree!.root.findByProps({ testID: 'filter-option-equipmentCodes-BARBELL' }).props.onPress()
     );
     renderer.act(() => tree!.root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());
 

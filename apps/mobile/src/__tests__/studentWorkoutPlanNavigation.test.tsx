@@ -7,7 +7,7 @@ const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 
-describe('Student Workout Plan navigation', () => {
+describe('Legacy home compatibility · Student Workout Plan navigation', () => {
   it('provides an accessible Student Home entry', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'student-1', displayName: 'An', roles: ['STUDENT'], capabilities: { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false }, settings: {} }, logout: jest.fn() });
     let tree!: renderer.ReactTestRenderer; renderer.act(() => { tree = renderer.create(<HomeScreen />); });

@@ -27,8 +27,9 @@ export function formatScheduleTime(instant: string, timezone: string | null, pro
 }
 
 export function formatTrainerScheduleTime(instant: string, timezone: string | null) {
-  return timezone ? formatScheduleTime(instant, timezone)
-    : `${formatScheduleTime(instant, 'UTC')} (múi giờ của bản ghi cũ chưa xác định)`;
+  if (timezone && timezone !== 'UTC' && timezone !== 'Etc/UTC') return formatScheduleTime(instant, timezone);
+  const utc = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(instant));
+  return utc + (timezone ? ' UTC' : ' UTC · Thiếu múi giờ gốc');
 }
 
 /**
@@ -37,7 +38,12 @@ export function formatTrainerScheduleTime(instant: string, timezone: string | nu
  * shown in UTC and marked as such rather than guessed. Returns null when the value is not an exact
  * instant, so callers show "unknown" instead of a made-up time (or crashing on an invalid date).
  */
-export function formatRecordedScheduleTime(instant: unknown, timezone: string | null | undefined): string | null {
-  if (parseExactInstant(instant) === null) return null;
+export function formatRecordedScheduleTime(instant: unknown, timezone: string | null | undefined, viewerDate?: string): string | null {
+  const ms = parseExactInstant(instant);
+  if (ms === null) return null;
+  if (!timezone && viewerDate) {
+    const utc = new Date(ms).toISOString();
+    if (utc.slice(0, 10) === viewerDate) return utc.slice(11, 16) + ' UTC · Thiếu múi giờ gốc';
+  }
   return formatTrainerScheduleTime(instant as string, timezone ?? null);
 }

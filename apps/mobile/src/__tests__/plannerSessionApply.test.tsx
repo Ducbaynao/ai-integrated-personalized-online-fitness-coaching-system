@@ -14,5 +14,8 @@ it('browses the committed month without opening a day sheet after Apply', () => 
   expect(current.selectedDay).toBeNull(); expect(current.editing).toBe(false);
   act(() => current.applyCompleted('2027-02', ['2027-02']));
   expect(current.selectedDay).toBeNull();
+  act(() => current.applyCompleted('2027-01', ['2026-12', '2027-01'], '2026-12-31', '2027-01-04', '2027-01-02'));
+  expect(current.selectedDay).toBe('2027-01-02');
+  expect(current.browse).toEqual({ year: 2027, month: 0 });
   act(() => tree.unmount());
 });

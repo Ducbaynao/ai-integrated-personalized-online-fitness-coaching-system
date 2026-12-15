@@ -27,6 +27,10 @@ import { ApiError } from '@/types/auth';
 import { CreateGoalProposalModal } from '../goal/components/CreateGoalProposalModal';
 
 export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: string }) {
+  return <StudentGoalForm key={relationshipId} relationshipId={relationshipId} />;
+}
+
+function StudentGoalForm({ relationshipId }: { relationshipId: string }) {
   const isDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark);
   const router = useRouter();
@@ -35,6 +39,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
   const relationship = relationshipQuery.data?.relationship ?? null;
   const studentId = relationship?.studentId ?? null;
 
+  const [expanded, setExpanded] = useState(false);
   const [goal, setGoal] = useState<FitnessGoal | null>(null);
   const [proposals, setProposals] = useState<GoalProposal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -155,6 +160,9 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
           </Pressable>
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>Mục tiêu thể chất</Text>
         </View>
+        {relationship?.counterparty?.displayName ? (
+          <Text style={[styles.cardBody, { color: theme.textSecondary }]}>{relationship.counterparty.displayName}</Text>
+        ) : null}
 
         {/* Error / Empty Card */}
         {error === 'Học viên chưa có mục tiêu thể chất đang hoạt động.' ?
@@ -221,8 +229,8 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
                   )}
                   {goal.currentVersion.startDate && (
                     <Text style={[styles.detailText, { color: theme.textSecondary }]}>
-                      Bắt đầu: {goal.currentVersion.startDate}
-                      {goal.currentVersion.targetDate ? ` → Dự kiến kết thúc: ${goal.currentVersion.targetDate}` : ''}
+                      Bắt đầu: {goal.currentVersion.startDate.split('-').reverse().join('/')}
+                      {goal.currentVersion.targetDate ? ` → Dự kiến kết thúc: ${goal.currentVersion.targetDate.split('-').reverse().join('/')}` : ''}
                     </Text>
                   )}
 
@@ -266,6 +274,10 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
                 Lịch sử đề xuất điều chỉnh ({proposals.length})
               </Text>
 
+              {proposals.length > 2 && <Text accessibilityRole="button" accessibilityState={{ expanded }}
+                style={{ paddingVertical: 14, color: theme.textPrimary }} onPress={() => setExpanded(value => !value)}>
+                {expanded ? 'Thu gọn' : 'Xem tất cả'}
+              </Text>}
               {proposals.length === 0 ? (
                 <View
                   testID="empty-proposals-message"
@@ -275,7 +287,7 @@ export function TrainerStudentGoalScreen({ relationshipId }: { relationshipId: s
                   </Text>
                 </View>
               ) : (
-                proposals.map((prop) => (
+                (expanded ? proposals : proposals.slice(0, 2)).map((prop) => (
                   <View
                     key={prop.id}
                     testID={`proposal-card-${prop.id}`}

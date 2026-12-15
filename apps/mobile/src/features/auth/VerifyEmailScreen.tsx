@@ -1,3 +1,4 @@
+import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -83,6 +84,7 @@ export function VerifyEmailScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
+          <GymStarLogo />
           <Text style={[styles.title, { color: textColor }]}>Xác minh email</Text>
           <Text style={[styles.subtitle, { color: subtextColor }]}>
             Xác nhận địa chỉ email để kích hoạt tài khoản

@@ -82,12 +82,12 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
     setError('');
     setSelected(null);
   };
-  const open = (code: string) => {
+  const open = (code: string, preview?: number) => {
     if (selected || !isLive() || sending.current) return;
     const field = bodyMetrics.find(item => item.code === code);
     setConfirmingDelete(false);
     setSelected(code);
-    setInput(field ? String(snapshot.value(code, field.unit) ?? '') : '');
+    setInput(field ? String(preview ?? snapshot.value(code, field.unit) ?? '') : '');
     setError('');
   };
   const removeMeasurement = async (id: string) => {
@@ -154,12 +154,12 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
         min={metric?.validMin ?? (code === 'WEIGHT' ? 20 : 50)}
         max={metric?.validMax ?? (code === 'WEIGHT' ? 500 : 260)}
         vertical={code === 'HEIGHT'}
-        disabled={!ready || !metric || !reading || reading.isPending || reading.isError || metric.defaultUnitCode !== field.unit}
+        disabled={!!selected || !ready || !metric || !reading || reading.isPending || reading.isError || metric.defaultUnitCode !== field.unit}
         isCurrent={isLive}
         onPreviewLock={lock}
         onScrollLock={onGestureLockChange}
         onManual={() => open(code)}
-        onCommit={value => void save(code, value)}
+        onCommit={value => open(code, value)}
       />
     );
   };

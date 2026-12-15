@@ -121,3 +121,44 @@ Dùng màn học viên hiện hành làm chuẩn cho chức năng cá nhân củ
 ## GymStar v5.3 · Lịch cá nhân và huấn luyện
 
 Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quyền xem đề xuất đã có. Hiển thị người nhận, nút quay lại và trạng thái kế hoạch trước khi cho phép xếp lịch. Phân biệt thiếu kế hoạch với thiếu quyền. Tách lịch cá nhân của HLV khỏi lịch học viên. Dùng bộ lọc nháp chung, thu gọn tiêu chí nâng cao và chỉ hiển thị tổng do API trả về. Xem danh mục trong docs/07-development/gymstar-v53.md.
+
+## Ngữ cảnh và màn thấp (v5.6)
+
+Từ hồ sơ học viên, giữ tên người nhận ở bước xác nhận. Khi quan hệ không còn hợp lệ, chặn thao tác và giải thích ngắn gọn. Danh sách dành cho tìm kiếm và chọn, màn tạo chỉ hiển thị trường cần nhập, màn xem trước tóm tắt thay đổi trước khi gửi. Tránh lặp trạng thái và mã hệ thống.
+
+Ở màn thấp, nội dung dài phải cuộn được tới thao tác chính. Giữ chỉ số đang chọn trong tầm nhìn và cho phép xóa bộ lọc ngay từ trạng thái trống. Xác minh trên giao diện thật cả khi lỗi mạng hoặc thiếu quyền.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
+
+## GymStar v5.12
+
+Nguồn duy nhất là apps/mobile/assets/brand/gymstar-mark.png. GymStarLogo có mark, horizontal, stacked. Trên nền sáng dùng biểu tượng gốc với Gym #25223A và Star #7055DB, chữ đậm 700. Trên nền tím dùng màu trắng. Giới hạn ở xác thực, trang chủ, icon, splash, favicon và nhận diện Admin. Thẻ đề xuất mở bằng cả hàng. Chi tiết dùng mũi tên quay lại và chỉ giải thích múi giờ khi cần.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+## GymStar v5.15
+
+Kho giáo án dùng dấu cộng trên thanh tiêu đề và thẻ mở chi tiết. Hiển thị đầy đủ tên ở chi tiết. Nội dung cuộn độc lập với nút Lưu hoặc Áp dụng. Dùng lịch chung, phân biệt ngày bắt đầu với ngày tập đầu. Tên bài đã chọn được xuống dòng. Hiện số bộ lọc nhất quán và đường đặt lại khi rỗng. Dùng tiếng Việt cho nhãn, giữ nguyên dữ liệu người dùng.
+
+## GymStar v5.16
+
+- Student và Coach chỉ lọc bài tập theo nhóm cơ và thiết bị. Loại điều kiện cũ trước khi đếm, hiển thị và truy vấn. Không hiển thị độ khó hay bộ lọc nâng cao. Thẻ ưu tiên ảnh, tên, nhóm cơ và thiết bị. Hiển thị tổng kết quả chính xác, ẩn tiến trình phân trang kỹ thuật.
+- Xem trước áp dụng phải dùng cùng mốc với dữ liệu ghi. Giữ ngày gốc, yêu cầu chọn lại nếu ngày không hợp lệ. Dịch từng ngày theo độ lệch so với đầu kỳ, gồm ngày nghỉ. Hiện phạm vi thay thế và ngày xung đột trước khi xác nhận.
+- So sánh ngày nguồn, yêu cầu, PostgreSQL, API tháng, Trang chủ, Cá nhân hóa và chi tiết từng ngày. Kiểm riêng lịch qua năm, nháp ngoài phạm vi, tài khoản, vai trò và gửi lại cùng lệnh. Ghi rõ bằng chứng theo từng tầng.
+
+
+## GymStar v5.17
+
+Tách ngày khỏi tên học viên trong tiêu đề. Ưu tiên hiển thị tên bài tập khi thiếu ảnh. Với giáo án đã bắt đầu, phân biệt giữ lịch còn lại và dời lịch. Thước cân chỉ xem trước đến khi bấm Lưu số đo.

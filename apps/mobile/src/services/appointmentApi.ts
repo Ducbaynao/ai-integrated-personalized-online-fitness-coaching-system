@@ -41,17 +41,17 @@ export const appointmentApi = {
   detail(id: string) {
     return request<Appointment>(`/appointments/${encodeURIComponent(id)}`);
   },
-  create(studentId: string, body: AppointmentInterval & { plannedWorkoutId?: string; commandKey: string }) {
-    return request<AppointmentRequestResult>(`/students/${encodeURIComponent(studentId)}/appointment-requests`, { method: 'POST', body });
+  create(_studentId: string, _body: AppointmentInterval & { plannedWorkoutId?: string; commandKey: string }) {
+    return Promise.reject<AppointmentRequestResult>(new Error('Đã ngừng hỗ trợ đặt lịch hẹn riêng.'));
   },
-  decide(id: string, body: { decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; commandKey: string }) {
-    return request<AppointmentRequestResult>(`/appointment-requests/${encodeURIComponent(id)}/decisions`, { method: 'POST', body });
+  decide(_id: string, _body: { decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; commandKey: string }) {
+    return Promise.reject<AppointmentRequestResult>(new Error('Đã ngừng hỗ trợ đặt lịch hẹn riêng.'));
   },
-  reschedule(id: string, body: AppointmentInterval & { expectedAppointmentVersion: number; reason?: string; commandKey: string }) {
-    return request<AppointmentRequestResult>(`/appointments/${encodeURIComponent(id)}/reschedule-requests`, { method: 'POST', body });
+  reschedule(_id: string, _body: AppointmentInterval & { expectedAppointmentVersion: number; reason?: string; commandKey: string }) {
+    return Promise.reject<AppointmentRequestResult>(new Error('Đã ngừng hỗ trợ đặt lịch hẹn riêng.'));
   },
-  decideReschedule(id: string, body: { decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; expectedAppointmentVersion: number; commandKey: string }) {
-    return request<AppointmentRequestResult>(`/appointment-reschedule-requests/${encodeURIComponent(id)}/decisions`, { method: 'POST', body });
+  decideReschedule(_id: string, _body: { decision: 'ACCEPT' | 'REJECT'; expectedRequestVersion: number; expectedAppointmentVersion: number; commandKey: string }) {
+    return Promise.reject<AppointmentRequestResult>(new Error('Đã ngừng hỗ trợ đặt lịch hẹn riêng.'));
   },
   cancel(id: string, body: { expectedAppointmentVersion: number; reason: string; commandKey: string }) {
     return request<AppointmentResult>(`/appointments/${encodeURIComponent(id)}/cancel`, { method: 'POST', body });

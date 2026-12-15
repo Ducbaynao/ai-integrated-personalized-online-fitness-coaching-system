@@ -723,7 +723,7 @@ describe('B05 Workout Execution screens', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { ...user, timezone: 'America/New_York' }, activeCapability: 'STUDENT' });
     (useWorkoutExecutionDetail as jest.Mock).mockReturnValue({ data: { ...detail, execution }, isPending: false, isError: false });
     (useWorkoutExecutionHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [execution] }] }, isPending: false, isError: false });
-    const expected = instant === TIME_BOUNDARY ? [`Bắt đầu thực tế: ${VIETNAM_MOMENT}`, 'Thời gian dự kiến: 17:00 26 thg 11, 2026', 'UTC', 'múi giờ của bản ghi cũ chưa xác định'] : ['Chưa có dữ liệu'];
+    const expected = instant === TIME_BOUNDARY ? [`Bắt đầu thực tế: ${VIETNAM_MOMENT}`, 'Thời gian dự kiến: 17:00 26 thg 11, 2026', 'UTC', 'Thiếu múi giờ gốc'] : ['Chưa có dữ liệu'];
     await expectTimeDisplay(() => render(<WorkoutExecutionDetailScreen executionId={execution.executionId} />), instant && instant !== TIME_BOUNDARY ? ['Bắt đầu thực tế: Chưa rõ thời điểm', 'Thời gian dự kiến: Chưa rõ thời điểm'] : expected);
     await expectTimeDisplay(() => render(<WorkoutHistoryScreen />), instant && instant !== TIME_BOUNDARY ? ['Bắt đầu thực tế: Chưa rõ thời điểm', 'Thời gian dự kiến: Chưa rõ thời điểm'] : expected);
   });
@@ -733,7 +733,7 @@ describe('B05 Workout Execution screens', () => {
   ])('time display: account DST does not reinterpret frozen planned history at %s', async (instant, actual, planned) => {
     (useAuth as jest.Mock).mockReturnValue({ user: { ...user, timezone: 'America/New_York' }, activeCapability: 'STUDENT' });
     (useWorkoutExecutionHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ ...detail.execution, performedStartedAt: instant, plannedStartAt: instant }] }] }, isPending: false, isError: false });
-    await expectTimeDisplay(() => render(<WorkoutHistoryScreen />), [`Bắt đầu thực tế: ${actual}`, `Thời gian dự kiến: ${planned} · Giờ chuẩn quốc tế (UTC) (UTC+00:00)`, 'múi giờ của bản ghi cũ chưa xác định']);
+    await expectTimeDisplay(() => render(<WorkoutHistoryScreen />), [`Bắt đầu thực tế: ${actual}`, `Thời gian dự kiến: ${planned} UTC`, 'Thiếu múi giờ gốc']);
   });
 
 });

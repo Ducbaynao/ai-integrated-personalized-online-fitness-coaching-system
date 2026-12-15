@@ -1,4 +1,3 @@
-import type { PhotoViewType } from '@/types/measurement';
 
 /**
  * Vietnamese presentation labels for Progress Engine / measurement enums.
@@ -218,22 +217,6 @@ export function daysSinceLastWorkoutText(days?: number | null): string | null {
   if (days === null || days === undefined) return null;
   if (days === 0) return 'Có buổi tập trong ngày tổng hợp';
   return `${days} ngày kể từ buổi tập gần nhất`;
-}
-
-const PHOTO_VIEW_LABELS: Record<PhotoViewType, string> = {
-  FRONT: 'Chính diện',
-  BACK: 'Phía sau',
-  SIDE_LEFT: 'Nghiêng trái',
-  SIDE_RIGHT: 'Nghiêng phải',
-  OTHER: 'Góc khác',
-};
-
-export const PHOTO_VIEW_OPTIONS: { type: PhotoViewType; label: string }[] = (
-  ['FRONT', 'BACK', 'SIDE_LEFT', 'SIDE_RIGHT', 'OTHER'] as PhotoViewType[]
-).map((type) => ({ type, label: PHOTO_VIEW_LABELS[type] }));
-
-export function photoViewLabel(viewType?: string | null): string {
-  return lookupOwn(PHOTO_VIEW_LABELS, viewType) ?? 'Chưa rõ góc chụp';
 }
 
 export type SectionAvailability = 'AVAILABLE' | 'NO_DATA' | 'RESTRICTED' | string | null | undefined;

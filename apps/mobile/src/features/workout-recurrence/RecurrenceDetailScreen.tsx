@@ -1,3 +1,8 @@
+import { useParticipants } from '../appointments/accountAgenda';
+import { useWorkoutPlan, useWorkoutPlanVersion } from '../workout-plan/workoutPlanQueries';
+import { SchedulePerson } from './SchedulePerson';
+import { weeklySlot, localRange } from '@/features/workout-schedule/scheduleSummary';
+import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { CoachHeading } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -52,6 +57,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
   const client = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [concealed, setConcealed] = useState(false);
+  const [reviewedVersion, setReviewedVersion] = useState<number>();
   const [confirm, setConfirm] = useState<Action | null>(null);
   const [pending, setPending] = useState<Command | null>(null);
   const [message, setMessage] = useState('');
@@ -68,6 +74,8 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     queueMicrotask(() => setConcealed(true));
   }, [actorId, client, denied, relationshipId, seriesId, trainerStudentId]);
   const refresh = async () => {
+    void invalidatePlanner(client);
+    void client.invalidateQueries({ queryKey: ['planned-workouts'] });
     await client.invalidateQueries({ queryKey: recurrenceKeys.detail(actorId, seriesId) });
     await client.invalidateQueries({ queryKey: relationshipId && trainerStudentId
       ? recurrenceKeys.trainer(actorId, trainerStudentId) : recurrenceKeys.student(actorId) });
@@ -101,7 +109,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     onSettled: () => { submitting.current = false; },
   });
   const send = () => {
-    if (!value || !confirm || submitting.current || mutation.isPending || concealed) return;
+    if (!value || reviewedVersion !== value.seriesVersion || !confirm || submitting.current || mutation.isPending || concealed) return;
     const command = pending?.action === confirm ? pending : {
       seriesId, action: confirm,
       body: confirm === 'ACCEPT' || confirm === 'REJECT'
@@ -110,7 +118,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     };
     setPending(command); setMessage(''); submitting.current = true; mutation.mutate(command);
   };
-  const open = (action: Action) => { setPending(null); setConfirm(action); setMessage(''); };
+  const open = (action: Action) => { setReviewedVersion(value?.seriesVersion); setPending(null); setConfirm(action); setMessage(''); };
   const series = value as RecurrenceSeries | undefined;
   return <ScrollView testID="recurrence-detail-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <CoachHeading title="Chi tiết lịch tập lặp" back="/personalize" />
@@ -119,12 +127,10 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
       {query.isError ? <WorkoutState title="Không thể tải lịch lặp" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => query.refetch()} /> : null}
       {series && !query.isError ? <>
         <WorkoutCard>
-          <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[series.status]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Thứ Hai bắt đầu: {series.mondayAnchorDate} · {formatTimezoneDisplay(series.timezone)}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Chu kỳ {series.planWeeks} tuần không giới hạn; chỉ các buổi đã chọn được tạo. Nguồn phiên bản {series.sourcePlanVersionNumber}.</Text>
-          {series.items.map(item => <Text key={item.planSessionId} style={[styles.body, { color: theme.textPrimary }]}>
-            Tuần {item.weekNumber}, ngày {item.dayNumber}, thứ tự {item.sequenceNumber}: {item.firstLocalStart} → {item.firstLocalEnd}
-          </Text>)}
+          <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{series.status === 'PENDING' ? (relationshipId ? 'Chờ học viên xác nhận' : 'Chờ bạn xác nhận') : recurrenceStatus[series.status]}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu từ {series.mondayAnchorDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(series.timezone)}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>{series.planWeeks === 1 ? 'Hằng tuần' : 'Lặp mỗi ' + series.planWeeks + ' tuần'}</Text>
+          <SeriesSummary series={series} actor={actorId} trainer={!!relationshipId} />
         </WorkoutCard>
         {!relationshipId && series.status === 'PENDING' ? <View style={styles.row}>
           <WorkoutButton testID="series-accept" label="Chấp nhận lịch lặp" onPress={() => open('ACCEPT')} />
@@ -137,20 +143,17 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
           onPress={() => router.push(`/workout-plans/${series.planId}/series` as never)} /> : null}
         {relationshipId && canWithdraw && series.status === 'PENDING'
           ? <WorkoutButton testID="series-withdraw" label="Rút đề xuất" secondary onPress={() => open('WITHDRAW')} /> : null}
-        {confirm ? <WorkoutCard testID="series-command-confirmation">
+        {confirm && reviewedVersion === series.seriesVersion ? <WorkoutCard testID="series-command-confirmation">
           <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận lịch lặp' : confirm === 'REJECT' ? 'từ chối' : confirm === 'STOP' ? 'dừng lịch lặp' : 'rút đề xuất'}?</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>Hệ thống kiểm tra lại quyền và phiên bản. Kỳ đã tạo vẫn là lịch sử; không tự tạo lịch hẹn.</Text>
           <View style={styles.row}><WorkoutButton label="Xem lại" secondary onPress={() => { setConfirm(null); setPending(null); }} />
             <WorkoutButton testID="series-confirm-command" label="Xác nhận" busy={mutation.isPending} disabled={mutation.isPending} onPress={send} /></View>
         </WorkoutCard> : null}
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Kết quả từng kỳ</Text>
+        {periods.data?.pages.some(page => page.items.length) ? <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Các buổi theo lịch</Text> : null}
         {periods.isPending ? <WorkoutState busy title="Đang tải từng kỳ" message="Vui lòng chờ." /> : null}
         {periods.isError ? <WorkoutState title="Không thể tải từng kỳ" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={() => periods.refetch()} /> : null}
-        {!periods.isPending && !periods.isError && !periods.data?.pages.some(page => page.items.length) ? <WorkoutState title="Chưa có kỳ được xử lý" message="Job hằng ngày chỉ xét giờ bắt đầu trong 30 ngày tới." /> : null}
         {periods.data?.pages.flatMap(page => page.items).map(period => <WorkoutCard key={period.periodId} testID={`series-period-${period.periodId}`}>
-          <Text style={[styles.label, { color: theme.textPrimary }]}>Chặn {period.blockIteration + 1} · {outcomeLabels[period.outcome]}</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>{period.localStart} → {period.localEnd} · {formatTimezoneDisplay(period.timezone)}</Text>
-          {period.startUtcOffset ? <Text style={[styles.body, { color: theme.textSecondary }]}>UTC {period.startUtcOffset} → {period.endUtcOffset}</Text> : null}
+          <Text style={[styles.label, { color: theme.textPrimary }]}>{outcomeLabels[period.outcome]}</Text>
+          <Text style={[styles.body, { color: theme.textSecondary }]}>{localRange(period.localStart, period.localEnd)}</Text>
           {period.occurrenceId && !relationshipId ? <WorkoutButton label="Xem buổi đã tạo" secondary onPress={() => router.push(`/workouts/schedule/${period.occurrenceId}` as never)} /> : null}
           {!relationshipId && ['DST_GAP', 'DST_AMBIGUOUS'].includes(period.outcome) ? <WorkoutButton
             testID={`series-manual-time-${period.periodId}`} label="Chọn lại giờ cho buổi này" secondary
@@ -162,4 +165,22 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     </>}
     {message ? <WorkoutState testID="series-command-error" title="Cần kiểm tra lại" message={message} onRetry={pending ? send : undefined} /> : null}
   </ScrollView>;
+}
+
+function SeriesSummary({series, actor, trainer}: {series: RecurrenceSeries; actor: string; trainer: boolean}) {
+  const participants = useParticipants(actor, trainer || !!series.proposingTrainerId);
+  const person = participants.data?.find(row => row.studentId === series.studentId &&
+    row.trainerId === (trainer ? actor : series.proposingTrainerId))?.counterparty;
+  const plan = useWorkoutPlan(series.studentId, series.planId, true);
+  const source = useWorkoutPlanVersion(series.studentId, series.planId, series.sourcePlanVersionId, true);
+  const sessions = source.isError ? [] : source.data?.sessions ?? [];
+  return <>
+    {trainer || series.proposingTrainerId ? <SchedulePerson coach={!trainer} name={person?.displayName} /> : null}
+    {!plan.isError && plan.data?.plan.name ? <Text>{plan.data.plan.name}</Text> : null}
+    {[...series.items].sort((a,b) => String(a.firstLocalStart).localeCompare(String(b.firstLocalStart))).map(item =>
+      <View key={item.planSessionId}>
+        <Text>{sessions.find(session => session.id === item.planSessionId)?.name || 'Buổi tập'}</Text>
+        <Text>{weeklySlot(item.firstLocalStart, item.firstLocalEnd)}</Text>
+      </View>)}
+  </>;
 }

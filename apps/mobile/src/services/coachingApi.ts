@@ -47,7 +47,20 @@ function pageQuery(page: number, size: number): string {
   return `page=${page}&size=${size}`;
 }
 
+export type FriendOptions = {
+  userId: string;
+  trainer: boolean;
+  student: boolean;
+  state: 'READY' | 'UNAVAILABLE' | 'ASSIGNED' | 'PENDING' | 'ACTIVE' | 'PAUSED';
+  relationshipId?: string | null;
+  direction?: 'INCOMING' | 'OUTGOING' | null;
+};
+
 export const coachingApi = {
+  friendOptions(peer: string, role: CoachingQrRole, scope: CoachingRequestScope) {
+    return request<FriendOptions>(`/coaching/friends/${encodeURIComponent(peer)}?role=${role}`,
+      { method: 'GET', ...requestScope(scope) });
+  },
   getCurrentContext(scope?: CoachingRequestScope) {
     return request<CoachingOutcome>('/coaching/relationships/me/current', { method: 'GET', ...requestScope(scope) });
   },
@@ -80,11 +93,11 @@ export const coachingApi = {
   getRelationshipHistory(relationshipId: string, page = 0, size = COACHING_PAGE_SIZE) {
     return request<Page<CoachingStatusEvent>>(`/coaching/relationships/${relationshipId}/history?${pageQuery(page, size)}`, { method: 'GET' });
   },
-  requestTrainer(trainerId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
-    return request<CoachingOutcome>('/coaching/relationships/requests', { method: 'POST', body: { counterpartyId: trainerId, commandKey }, ...requestScope(scope) });
+  requestTrainer(trainerId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope & { fromFriend?: boolean }) {
+    return request<CoachingOutcome>('/coaching/relationships/requests', { method: 'POST', body: { counterpartyId: trainerId, commandKey, ...(scope?.fromFriend ? { fromFriend: true } : {}) }, ...requestScope(scope) });
   },
-  inviteStudent(studentId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
-    return request<CoachingOutcome>('/coaching/relationships/invitations', { method: 'POST', body: { counterpartyId: studentId, commandKey }, ...requestScope(scope) });
+  inviteStudent(studentId: string, commandKey = createCommandKey(), scope?: CoachingRequestScope & { fromFriend?: boolean }) {
+    return request<CoachingOutcome>('/coaching/relationships/invitations', { method: 'POST', body: { counterpartyId: studentId, commandKey, ...(scope?.fromFriend ? { fromFriend: true } : {}) }, ...requestScope(scope) });
   },
   relationshipAction(relationshipId: string, action: RelationshipAction, expectedVersion: number, reason?: string, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
     return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/${action}`, { method: 'POST', body: { expectedVersion, commandKey, ...(reason?.trim() ? { reason: reason.trim() } : {}) }, ...requestScope(scope) });
@@ -120,4 +133,4 @@ export const coachingApi = {
 
 export const accessLevels: DataAccessLevel[] = ['VIEW', 'CONTRIBUTE', 'MANAGE'];
 export const sharingDecisions: SharingDecision[] = ['ALLOW', 'DENY'];
-export const dataScopes: DataScope[] = ['FITNESS_GOAL', 'WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'PROGRESS_PHOTOS', 'NUTRITION_LOGS', 'NUTRITION_GOAL', 'AI_RECOMMENDATIONS'];
+export const dataScopes: DataScope[] = ['FITNESS_GOAL', 'WORKOUT_PLAN', 'WORKOUT_HISTORY', 'WORKOUT_PLAN_HISTORY', 'BODY_METRICS', 'NUTRITION_LOGS', 'NUTRITION_GOAL', 'AI_RECOMMENDATIONS'];

@@ -1,11 +1,9 @@
 import { measurementApi } from '@/services/measurementApi';
 import { progressDashboardApi } from '@/services/progressDashboardApi';
 import { request } from '@/services/apiClient';
-import { API_BASE_URL } from '@/config/env';
 
 jest.mock('@/services/apiClient', () => ({
   request: jest.fn(),
-  getAuthSessionBinding: () => ({ authEpoch: 7, capabilityEpoch: 3 }),
 }));
 
 describe('measurementApi and progressDashboardApi', () => {
@@ -121,84 +119,6 @@ describe('measurementApi and progressDashboardApi', () => {
         body: correction,
       });
       expect(res.numericValue).toBe(71.0);
-    });
-  });
-
-  describe('measurementApi.listProgressPhotos', () => {
-    it('serializes viewType and pagination query params', async () => {
-      (request as jest.Mock).mockResolvedValueOnce({ content: [], totalElements: 0 });
-
-      await measurementApi.listProgressPhotos({
-        viewType: 'FRONT',
-        page: 1,
-        size: 10,
-      });
-
-      expect(request).toHaveBeenCalledWith(
-        expect.stringMatching(/^\/measurements\/progress-photos\?viewType=FRONT&page=1&size=10$/),
-        { method: 'GET', requiresAuth: true }
-      );
-    });
-  });
-
-  describe('measurementApi.uploadProgressPhoto', () => {
-    it('constructs FormData with file payload and optional metadata', async () => {
-      (request as jest.Mock).mockResolvedValueOnce({ id: 'p-1', viewType: 'SIDE_LEFT' });
-      const localFetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
-        ok: true, blob: async () => new Blob(['photo-bytes']),
-      } as Response);
-      const append = jest.spyOn(FormData.prototype, 'append');
-
-      try {
-        const res = await measurementApi.uploadProgressPhoto({
-          fileUri: 'file:///path/photo.jpg',
-          fileName: 'photo.jpg',
-          mimeType: 'image/jpeg',
-          viewType: 'SIDE_LEFT',
-          weightAtTime: 70.2,
-          weightUnitCode: 'KG',
-          takenAt: '2026-11-08T07:30:00Z',
-          notes: 'Sau buổi tập chân',
-        });
-
-        expect(request).toHaveBeenCalledWith('/measurements/progress-photos', {
-          method: 'POST',
-          requiresAuth: true,
-          expectedAuthEpoch: 7,
-          expectedCapabilityEpoch: 3,
-          shouldContinue: undefined,
-          retryOn401: false,
-          body: expect.any(FormData),
-        });
-        expect(res.id).toBe('p-1');
-        expect(localFetch).toHaveBeenCalledWith('file:///path/photo.jpg');
-        expect(append).toHaveBeenCalledWith('file', expect.any(Blob), 'photo.jpg');
-        const filePart = append.mock.calls.find(call => call[0] === 'file')?.[1] as Blob;
-        expect(filePart.type).toBe('image/jpeg');
-        expect(filePart.size).toBe(11);
-      } finally {
-        append.mockRestore();
-        localFetch.mockRestore();
-      }
-    });
-  });
-
-  describe('measurementApi.deleteProgressPhoto', () => {
-    it('sends DELETE request to /measurements/progress-photos/{id}', async () => {
-      (request as jest.Mock).mockResolvedValueOnce(undefined);
-
-      await measurementApi.deleteProgressPhoto('p-1');
-      expect(request).toHaveBeenCalledWith('/measurements/progress-photos/p-1', {
-        method: 'DELETE',
-        requiresAuth: true,
-      });
-    });
-  });
-
-  describe('measurementApi.getProgressPhotoFileUrl', () => {
-    it('returns the authorized streaming URL with API_BASE_URL', () => {
-      const url = measurementApi.getProgressPhotoFileUrl('photo-123');
-      expect(url).toBe(`${API_BASE_URL}/measurements/progress-photos/photo-123/file`);
     });
   });
 

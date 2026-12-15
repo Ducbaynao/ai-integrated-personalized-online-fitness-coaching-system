@@ -44,10 +44,14 @@ const EXPERIENCE_OPTIONS: { label: string; value: TrainingExperienceLevel }[] = 
 const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 const DURATION_PRESETS = [30, 45, 60, 90];
 
-export function StudentOnboardingScreen() {
+export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boolean } = {}) {
   const router = useRouter();
   const { user, refreshUser, logout } = useAuth();
   const {defer} = useProfileReminder(user?.id);
+  const finish = () => {
+    if (fromChat && router.canGoBack()) router.back();
+    else router.replace('/(app)/(tabs)');
+  };
   const trainerOnly = user?.capabilities?.hasTrainerProfile && !user.capabilities.hasStudentProfile;
   const isDark = useColorScheme() === 'dark';
 
@@ -128,7 +132,7 @@ export function StudentOnboardingScreen() {
 
       await studentProfileApi.createStudentProfile(payload);
       await refreshUser('STUDENT');
-      router.replace('/(app)/(tabs)');
+      finish();
     } catch (err) {
       if (err instanceof ApiError) {
         // Recovery logic for 409 Conflict: single refreshUser() check
@@ -136,7 +140,7 @@ export function StudentOnboardingScreen() {
           try {
             const refreshed = await refreshUser('STUDENT');
             if (refreshed?.capabilities?.hasStudentProfile) {
-              router.replace('/(app)/(tabs)');
+              finish();
               return;
             }
           } catch {
@@ -497,7 +501,7 @@ export function StudentOnboardingScreen() {
                 backgroundColor: pressed ? themeColors.surfaceSubtle : 'transparent',
               },
             ]}
-            onPress={() => { if (trainerOnly) { defer(); router.replace('/(app)/(tabs)'); } else void submitProfile(true); }}
+            onPress={() => { if (trainerOnly) { defer(); finish(); } else void submitProfile(true); }}
             disabled={isSubmitting}>
             <Text style={[styles.secondaryButtonText, { color: textColor }]}>
               {trainerOnly ? 'Để sau' : 'Tiếp tục mà chưa nhập thông tin'}

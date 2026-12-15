@@ -5,9 +5,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { ProgressDashboardScreen } from '@/features/progress/ProgressDashboardScreen';
-import { useQuery } from '@tanstack/react-query';
 import { CoachHeading } from './CoachHeading';
-import { sharingSummaryOptions, useRelationshipDetail } from './coachingQueries';
+import { useRelationshipDetail } from './coachingQueries';
 
 interface TrainerStudentProgressScreenProps {
   relationshipId: string;
@@ -21,11 +20,6 @@ export function TrainerStudentProgressScreen({ relationshipId }: TrainerStudentP
   const relationship = relationshipQuery.data?.relationship ?? null;
   const studentId = relationship?.studentId ?? null;
 
-  const sharing = useQuery({...sharingSummaryOptions(relationshipId), refetchInterval: 10000, retry: false});
-  const grants = !sharing.isError && sharing.data?.relationshipId === relationshipId &&
-    sharing.data.relationshipStatus === 'ACTIVE' ? sharing.data.items : [];
-  const photo = grants.find(item => item.dataScope === 'PROGRESS_PHOTOS' && item.state === 'ALLOWED');
-  const canUpload = photo?.accessLevel === 'MANAGE' || photo?.accessLevel === 'CONTRIBUTE';
   if (relationshipQuery.isLoading) {
     return (
       <View style={[styles.center, { backgroundColor: theme.canvas }]}>
@@ -48,7 +42,7 @@ export function TrainerStudentProgressScreen({ relationshipId }: TrainerStudentP
     );
   }
 
-  return <ProgressDashboardScreen studentId={studentId} readOnly canViewPhotos={!!photo} canUploadPhoto={canUpload} relationshipId={relationshipId} studentName={relationship.counterparty.displayName} />;
+  return <ProgressDashboardScreen studentId={studentId} relationshipId={relationshipId} studentName={relationship.counterparty.displayName} />;
 }
 
 const styles = StyleSheet.create({

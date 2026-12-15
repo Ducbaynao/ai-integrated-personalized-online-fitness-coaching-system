@@ -1,3 +1,4 @@
+import { visibleExerciseFilters } from './filterLabels';
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   EXERCISE_CATALOG_PAGE_SIZE,
@@ -40,7 +41,7 @@ export function exerciseCatalogInfiniteQueryOptions(filters: ExerciseCatalogFilt
 }
 
 export function useExerciseCatalog(filters: ExerciseCatalogFilters = {}) {
-  return useInfiniteQuery(exerciseCatalogInfiniteQueryOptions(filters));
+  return useInfiniteQuery(exerciseCatalogInfiniteQueryOptions({ ...visibleExerciseFilters(filters), query: filters.query }));
 }
 
 export function exerciseDetailQueryOptions(exerciseId: unknown) {

@@ -830,7 +830,7 @@ export function CoachApplicationPreview() {
 
   const renderFieldError = (field: CoachApplicationFieldName) =>
     fieldErrors[field] ? (
-      <Text style={styles.fieldErrorText}>{fieldErrors[field]}</Text>
+      <Text accessibilityRole="alert" style={styles.fieldErrorText}>{fieldErrors[field]}</Text>
     ) : null;
 
   const prevAccessibilityLabel =
@@ -1021,7 +1021,7 @@ export function CoachApplicationPreview() {
                       value={activeDraft.fullName}
                       onChangeText={val => updateField('fullName', val)}
                       maxLength={80}
-                      placeholder="Nguyễn Ngọc Anh"
+                      placeholder="Ví dụ: Nguyễn Ngọc Anh"
                       placeholderTextColor={COACH_HINT}
                       style={[
                         styles.input,
@@ -1193,7 +1193,7 @@ export function CoachApplicationPreview() {
                         onChangeText={val => updateField('yearsExperience', val)}
                         keyboardType="decimal-pad"
                         maxLength={5}
-                        placeholder="0"
+                        placeholder="Ví dụ: 3"
                         placeholderTextColor={COACH_HINT}
                         style={[styles.unitInputInner, !isEditable && styles.inputDisabledText]}
                       />
@@ -1305,7 +1305,7 @@ export function CoachApplicationPreview() {
                 </View>
               ) : null}
 
-              {formError && fieldErrors.contactPhone !== formError ? (
+              {formError && (step === 3 || !Object.values(fieldErrors).includes(formError)) ? (
                 <View testID="coach-app-error" style={styles.errorBox} accessibilityRole="alert">
                   <Text style={styles.errorText}>{formError}</Text>
                 </View>

@@ -16,7 +16,6 @@ export function PlanAvailability({ student, relationshipId, manage }: {student:s
   return <WorkoutCard>
     <WorkoutState title={empty ? 'Chưa có kế hoạch tập luyện' : draft ? 'Kế hoạch chưa phát hành' : paused ? 'Kế hoạch đang tạm dừng' : 'Chưa có kế hoạch còn hiệu lực'}
       message={empty ? 'Tạo kế hoạch trước khi xếp lịch cho học viên.' : 'Cần một phiên bản đang áp dụng để xếp lịch.'} />
-    {empty && manage ? <WorkoutButton label="＋ Tạo kế hoạch" onPress={() => router.push(('/coaching/' + relationshipId + '/workout-plans/new') as never)} />
-      : <WorkoutButton label="Xem chương trình tập" onPress={() => router.replace(('/coaching/' + relationshipId + '/program') as never)} />}
+    <WorkoutButton label="Kho giáo án" onPress={() => router.push('/planner-library' as never)} />
   </WorkoutCard>;
 }

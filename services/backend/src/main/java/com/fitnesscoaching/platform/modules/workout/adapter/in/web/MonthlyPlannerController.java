@@ -15,6 +15,10 @@ public class MonthlyPlannerController {
     public MonthlyPlannerController(MonthlyPlannerService service) { this.service = service; }
     @GetMapping("/templates") public List<Template> templates(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "false") boolean includeDated) { return service.templates(actor(jwt), includeDated); }
     @PutMapping("/templates/{id}") public Template save(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody SaveTemplate input) { return service.saveTemplate(actor(jwt),id,input); }
+    @GetMapping("/students/{studentId}/workouts/{month}")
+    public Month studentWorkouts(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID studentId, @PathVariable String month) {
+        return service.studentWorkouts(actor(jwt), studentId, month);
+    }
     @GetMapping("/months/{month}") public Month month(@AuthenticationPrincipal Jwt jwt, @PathVariable String month) { return service.month(actor(jwt),month); }
     @PutMapping("/months/{month}") public Month saveMonth(@AuthenticationPrincipal Jwt jwt, @PathVariable String month, @RequestBody SaveMonth input) { return service.saveMonth(actor(jwt),month,input); }
     @PutMapping("/calendars") public Calendars saveCalendars(@AuthenticationPrincipal Jwt jwt, @RequestBody SaveCalendars input) { return service.saveCalendars(actor(jwt), input); }

@@ -1,3 +1,7 @@
+import { Text } from 'react-native';
+import { DateInputField } from '@/components/ui/DateInputField';
+import { LibraryProposal } from '@/features/workout-schedule-proposals/LibraryProposal';
+import { calendarSession, moveSessionDate } from '@/features/workout-schedule/directBatchValidation';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import moment from 'moment-timezone';
@@ -18,7 +22,7 @@ jest.mock('@/features/workout-plan/workoutPlanQueries', () => ({
   useWorkoutPlans: jest.fn(() => ({data:{pages:[{items:[]}]}})), useCurrentWorkoutPlan: jest.fn(), useWorkoutPlanVersion: jest.fn(),
   workoutPlanQueryKeys: { student: (id: string) => ['workout-plans', 'student', id] },
 }));
-jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { create: jest.fn() } }));
+jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { revise: jest.fn(), fromTemplate: jest.fn(), create: jest.fn() } }));
 jest.mock('@/services/appointmentApi', () => ({ appointmentApi: { appointments: jest.fn() } }));
 
 const plan = { id: 'plan-1', studentId: 'student-1', name: 'Sức mạnh', status: 'ACTIVE', aggregateVersion: 7,
@@ -37,11 +41,11 @@ function setup(level = 'CONTRIBUTE', requirement = 'SELF_ALLOWED') {
 }
 
 const clients: QueryClient[] = [];
-function render() {
+function render(selectedDate?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } } });
   clients.push(client);
   let tree!: renderer.ReactTestRenderer;
-  renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}><TrainerCreateScheduleProposalScreen relationshipId="relationship-1" /></QueryClientProvider>); });
+  renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}><TrainerCreateScheduleProposalScreen selectedDate={selectedDate} relationshipId="relationship-1" /></QueryClientProvider>); });
   return tree;
 }
 
@@ -66,9 +70,9 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
   const localStart = `${monday}T18:30`;
   const localEnd = `${monday}T19:30`;
   expect(JSON.stringify(tree.root.findByProps({ testID: 'proposal-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
-  pickDate(tree, 'week-anchor-trigger', monday);
   await press(tree, 'select-session-session-1');
-  pickDate(tree, 'start-session-1-date-trigger', monday);
+  pickDate(tree, 'week-anchor-trigger', monday);
+  expect(tree.root.findByProps({ dateTestID: 'start-session-1-date' }).props.value).toBe(monday);
   input(tree, 'start-session-1-time', '18:30');
   expect(tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })).toHaveLength(0);
   pickDate(tree, 'end-session-1-date-trigger', monday);
@@ -79,6 +83,19 @@ async function fillValid(tree: renderer.ReactTestRenderer) {
 }
 
 describe('Trainer proposal create', () => {
+  it('inherits the selected civil date from the coach calendar before choosing a session', async () => {
+    const tree = render('2026-12-14');
+    await press(tree, 'select-session-session-1');
+    expect(tree.root.findByProps({ dateTestID: 'start-session-1-date' }).props.value).toBe('2026-12-14');
+    expect(tree.root.findByProps({ dateTestID: 'end-session-1-date' }).props.value).toBe('');
+    renderer.act(() => tree.unmount());
+  });
+  it('derives week one across years and suggests a different weekday explicitly', () => {
+    expect(calendarSession('2027-01-03', { weekNumber: 2, dayNumber: 7 })).toEqual({ anchor: '2026-12-21', suggested: '2027-01-03' });
+    expect(calendarSession('2027-01-01', { weekNumber: 1, dayNumber: 1 })?.suggested).toBe('2026-12-28');
+    expect(calendarSession('2027-02-29')).toBeNull();
+    expect(calendarSession('2026-12-14T00:00Z')).toBeNull();
+  });
   it.each(['MANAGE', 'CONTRIBUTE'])('distinguishes an absent current plan from denied access for %s', level => {
     setup(level);
     const error = new ApiError(404, 'missing', {
@@ -89,14 +106,162 @@ describe('Trainer proposal create', () => {
     const text = JSON.stringify(tree.toJSON());
     expect(text).toContain('Chưa có kế hoạch tập luyện');
     expect(text).not.toContain('Cần quyền đóng góp');
-    expect(text.includes('＋ Tạo kế hoạch')).toBe(level === 'MANAGE');
+    expect(text).not.toContain('＋ Tạo kế hoạch');
+    expect(text).toContain('Kho giáo án');
     renderer.act(() => tree.unmount());
   });
 
   beforeEach(() => { jest.clearAllMocks(); setup(); });
+
+  it('edits the locked session in place, previews before sending and replaces the editor', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    clients.push(client);
+    const date = moment.utc().add(2,'weeks').startOf('isoWeek').format('YYYY-MM-DD');
+    const item = { clientItemId: 'row-1', planSessionId: session.id, weekNumber: 1, dayNumber: 1,
+      sequenceNumber: 1, localStart: date + 'T09:15', localEnd: date + 'T10:05',
+      startUtcOffset: '+07:00', endUtcOffset: '+07:00', sourceSessionName: session.name };
+    client.setQueryData(['edit-proposal','trainer-1','student-1','relationship-1','old'], {
+      proposalId: 'old', status: 'PENDING', proposalVersion: 4, planId: plan.id, sourcePlanVersionId: version.id,
+      observedPlanAggregateVersion: 7, trainerId: 'trainer-1', studentId: 'student-1',
+      timezone: 'Asia/Ho_Chi_Minh', items: [item],
+    });
+    (workoutScheduleProposalApi.revise as jest.Mock).mockResolvedValue({proposal: {proposalId: 'updated'}});
+    let tree!: renderer.ReactTestRenderer;
+    renderer.act(() => {tree = renderer.create(<QueryClientProvider client={client}>
+      <LibraryProposal date={moment.utc(date).add(1, 'month').format('YYYY-MM-DD')} revisionId="old" relationshipId="relationship-1" />
+    </QueryClientProvider>);});
+    expect(tree.root.findByType(DateInputField).props.minDate).toBeUndefined();
+    expect(JSON.stringify(tree.toJSON())).toContain('10:05');
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.revise).not.toHaveBeenCalled();
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.revise).toHaveBeenCalledWith('student-1', 'old', 4,
+      expect.objectContaining({weekAnchorDate: date, expectedPlanAggregateVersion: 7,
+        items: [expect.objectContaining({clientItemId: 'row-1', localEnd: item.localEnd})]}));
+    expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/updated');
+    renderer.act(() => tree.unmount());
+  });
+
+  describe('F44 · dated library proposal', () => {
+    let tree: renderer.ReactTestRenderer;
+    const fields = () => tree.root.findAllByType(DateInputField);
+    const changeDate = (i: number, iso: string) => renderer.act(() => { fields()[i].props.onChange(iso); });
+    const action = (label: string) => renderer.act(() => {
+      tree.root.findByProps({label}).props.onPress();
+    });
+    const remove = (i: number) => renderer.act(() => {
+      tree.root.findByProps({accessibilityLabel: 'Bỏ buổi ' + i}).props.onPress();
+    });
+    const summary = () => tree.root.findAllByType(Text).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
+    const submit = () => press(tree, 'library-proposal-submit');
+    beforeEach(async () => {
+      jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-14T00:00:00Z'));
+      const client = new QueryClient({defaultOptions: {queries: {staleTime: Infinity}}});
+      clients.push(client);
+      client.setQueryData(['proposal-library', 'trainer-1', 'TRAINER', 'relationship-1'], [{
+        id: 'hhh', version: 3, name: 'hhh', templateKind: 'DATED_RANGE', startDate: '2026-12-01',
+        days: {
+          '2026-12-10': {workoutTime: '07:00', exercises: [{id: 'bird', name: 'Bird-dog'}]},
+          '2026-12-19': {workoutTime: '07:00', exercises: [{id: 'push', name: 'Chống đẩy quỳ gối'}]},
+        },
+      }]);
+      (workoutScheduleProposalApi.fromTemplate as jest.Mock).mockResolvedValue({proposal: {proposalId: 'new-id'}});
+      renderer.act(() => { tree = renderer.create(<QueryClientProvider client={client}>
+        <LibraryProposal date="2026-12-29" relationshipId="relationship-1" />
+      </QueryClientProvider>); });
+      await press(tree, 'template-hhh');
+    });
+    afterEach(() => { renderer.act(() => tree.unmount()); jest.restoreAllMocks(); });
+
+    it('recomputes the earliest day across New Year without moving source slots on preview or edit', async () => {
+      expect(summary()).toContain('9 ngày đầu');
+      changeDate(0, '2027-01-17');
+      expect(summary()).toContain('Buổi đầu tiên: 16/01/2027');
+      await submit();
+      expect(summary()).toContain('18 ngày đầu');
+      expect(summary()).toContain('Buổi đầu tiên: 16/01/2027');
+      action('Chỉnh sửa');
+      expect(fields().map(f => f.props.value)).toEqual(['2027-01-17', '2027-01-16']);
+      await submit();
+      expect(workoutScheduleProposalApi.fromTemplate).not.toHaveBeenCalled();
+      await submit();
+      expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledWith('student-1', {
+        templateId: 'hhh', templateVersion: 3, timezone: 'Asia/Ho_Chi_Minh', commandKey: expect.any(String),
+        slots: [
+          {day: '2026-12-10', localStart: '2027-01-17T07:00', localEnd: '2027-01-17T08:00', startUtcOffset: '+07:00', endUtcOffset: '+07:00'},
+          {day: '2026-12-19', localStart: '2027-01-16T07:00', localEnd: '2027-01-16T08:00', startUtcOffset: '+07:00', endUtcOffset: '+07:00'},
+        ],
+      });
+    });
+    it('removes the earliest row and accepts the exact start date', async () => {
+      changeDate(0, '2027-01-17');
+      remove(2);
+      expect(summary()).toContain('19 ngày đầu');
+      changeDate(0, '2026-12-29');
+      await submit();
+      expect(summary()).not.toContain('ngày đầu');
+      expect(summary()).toContain('Gửi đề xuất');
+    });
+    it('bounds each picker to the selected start', async () => {
+      expect(fields().map(f => f.props.minDate)).toEqual(['2026-12-29', '2026-12-29']);
+      renderer.act(() => { fields()[0].findByProps({accessibilityLabel: 'Ngày tập'}).props.onPress(); });
+      await press(tree, 'date-picker-prev-month');
+      expect(tree.root.findByProps({testID: 'date-picker-day-2026-12-28'}).props.disabled).toBe(true);
+      expect(tree.root.findByProps({testID: 'date-picker-day-2026-12-29'}).props.disabled).toBe(false);
+      await press(tree, 'date-picker-day-2026-12-29');
+      await press(tree, 'date-picker-confirm-button');
+      expect(fields()[0].props.value).toBe('2026-12-29');
+    });
+    it.each([1, 2])('rejects a stale date before start with %i sessions and allows correction', async count => {
+      if (count === 1) remove(2);
+      changeDate(count - 1, '2026-12-28');
+      await submit();
+      expect(summary()).not.toContain('Gửi đề xuất');
+      expect(fields()[count - 1].props.error).toContain('29/12/2026');
+      expect(fields()[count - 1].props.value).toBe('2026-12-28');
+      changeDate(count - 1, '2026-12-29');
+      expect(fields()[count - 1].props.error).toBeFalsy();
+      await submit();
+      expect(summary()).toContain('Gửi đề xuất');
+    });
+    it('still rejects overlapping times', async () => {
+      changeDate(0, '2027-01-16');
+      await submit();
+      expect(summary()).toContain('trùng giờ');
+      expect(summary()).not.toContain('Gửi đề xuất');
+    });
+  });
+
+  it('uses the trainer library without requiring an active plan and sends only one request', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    clients.push(client);
+    client.setQueryData(['proposal-library', 'trainer-1', 'TRAINER', 'relationship-1'], [{
+      id: 'tpl', version: 3, name: 'Giáo án A', days: {'1': {title: 'Buổi A', workoutTime: '18:00',
+        exercises: [{ id: 'ex', name: 'Press', source: 'CATALOG' }]}},
+    }]);
+    client.setQueryDefaults(['proposal-library'], {staleTime: Infinity});
+    (workoutScheduleProposalApi.fromTemplate as jest.Mock).mockResolvedValue({proposal: {proposalId: 'new-id'}});
+    let tree!: renderer.ReactTestRenderer;
+    const date = moment.utc().add(7, 'days').format('YYYY-MM-DD');
+    renderer.act(() => {tree = renderer.create(<QueryClientProvider client={client}>
+      <LibraryProposal date={date} relationshipId="relationship-1" />
+    </QueryClientProvider>);});
+    await press(tree, 'template-tpl');
+    await press(tree, 'library-proposal-submit');
+    expect(workoutScheduleProposalApi.fromTemplate).not.toHaveBeenCalled();
+    const submit = tree.root.findByProps({testID: 'library-proposal-submit'}).props.onPress;
+    await renderer.act(async () => {submit(); submit();});
+    expect(useCurrentWorkoutPlan).not.toHaveBeenCalled();
+    expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledTimes(1);
+    expect(workoutScheduleProposalApi.fromTemplate).toHaveBeenCalledWith('student-1', expect.objectContaining({
+      templateId: 'tpl', templateVersion: 3, slots: [expect.objectContaining({day: '1', localStart: date + 'T18:00'})],
+    }));
+    expect(mockReplace).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/new-id');
+    renderer.act(() => tree.unmount());
+  });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
-  it('does not expose submit to VIEW-only Trainer and requires an Appointment for COACH_REQUIRED', async () => {
+  it('does not expose submit to VIEW-only Trainer and allows selecting supervised sessions for contributors', async () => {
     setup('VIEW');
     const denied = render();
     expect(JSON.stringify(denied.toJSON())).toContain('Không thể tạo đề xuất');
@@ -109,36 +274,26 @@ describe('Trainer proposal create', () => {
     renderer.act(() => restricted.unmount());
   });
 
-  it('sends the selected confirmed Appointment ID for a coached proposal item', async () => {
+  it('sends supervised sessions without a separate appointment', async () => {
     setup('CONTRIBUTE', 'COACH_REQUIRED');
-    const monday = moment.utc().add(7, 'days').startOf('isoWeek').format('YYYY-MM-DD');
-    (appointmentApi.appointments as jest.Mock).mockResolvedValue({ page: 0, size: 20, totalItems: 1, items: [{
-      appointmentId: 'appointment-1', version: 3, studentId: 'student-1', trainerId: 'trainer-1',
-      coachingPeriodId: 'period-1', plannedWorkoutId: null, status: 'CONFIRMED',
-      startAt: `${monday}T11:00:00Z`, endAt: `${monday}T13:00:00Z`, timezone: 'Asia/Ho_Chi_Minh',
-      localStart: `${monday}T18:00`, localEnd: `${monday}T20:00`,
-    }] });
     (workoutScheduleProposalApi.create as jest.Mock).mockResolvedValue({ proposal: { proposalId: 'proposal-2' } });
     const tree = render();
     await fillValid(tree);
     await renderer.act(async () => { await Promise.resolve(); });
-    await press(tree, 'proposal-appointment-appointment-1');
+    expect(appointmentApi.appointments).not.toHaveBeenCalled();
     await press(tree, 'review-proposal');
     await press(tree, 'confirm-create-proposal');
-    expect((workoutScheduleProposalApi.create as jest.Mock).mock.calls[0][1].items[0].appointmentId).toBe('appointment-1');
+    expect((workoutScheduleProposalApi.create as jest.Mock).mock.calls[0][1].items[0].appointmentId).toBeUndefined();
     renderer.act(() => tree.unmount());
   });
 
-  it('can search older confirmed Appointments instead of silently excluding a long interval', async () => {
+  it('shows supervision confirmation without a booking lookup', async () => {
     setup('CONTRIBUTE', 'COACH_REQUIRED');
     const tree = render();
     await press(tree, 'select-session-session-1');
     await renderer.act(async () => { await Promise.resolve(); });
-    await press(tree, 'proposal-search-earlier-appointments');
-    await renderer.act(async () => { await Promise.resolve(); });
-    expect(appointmentApi.appointments).toHaveBeenCalledWith(
-      '1970-01-01T00:00:00.000Z', expect.any(String), 0,
-    );
+    expect(appointmentApi.appointments).not.toHaveBeenCalled();
+    expect(JSON.stringify(tree.toJSON())).toContain('Bạn sẽ giám sát');
     renderer.act(() => tree.unmount());
   });
 
@@ -191,4 +346,11 @@ describe('Trainer proposal create', () => {
     expect((useCurrentWorkoutPlan as jest.Mock).mock.results.some((result) => result.value.refetch.mock.calls.length > 0)).toBe(true);
     renderer.act(() => tree.unmount());
   });
+});
+
+it('preserves partial time and only moves a same-day finish with the session', () => {
+  const day = '2027-01-11';
+  expect(moveSessionDate(day, 'T18:30', '')).toEqual({ start: day + 'T18:30', end: '' });
+  expect(moveSessionDate(day, '2027-01-04T18:30', '2027-01-04T19:00').end).toBe(day + 'T19:00');
+  expect(moveSessionDate(day, '2027-01-04T23:30', '2027-01-05T00:30').end).toBe('2027-01-05T00:30');
 });

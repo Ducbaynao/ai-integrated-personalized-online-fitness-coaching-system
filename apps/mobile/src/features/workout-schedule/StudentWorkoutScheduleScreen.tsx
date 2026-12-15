@@ -1,10 +1,11 @@
+import { SessionOverview } from './SessionOverview';
+import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
-import { NavigationAction } from '@/design-system/components/NavigationAction';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { ApiError } from '@/types/auth';
 import type { PlannedWorkoutOccurrence, SkipPlannedWorkoutResponse } from '@/types/workoutSchedule';
 import type { WorkoutExecutionDetail } from '@/types/workoutExecution';
-import { calendarWindow, formatScheduleTime, plannedWorkoutStatusLabels } from './scheduleDisplay';
+import { calendarWindow } from './scheduleDisplay';
 export { calendarWindow, formatScheduleTime } from './scheduleDisplay';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -43,7 +44,20 @@ export function StudentWorkoutScheduleScreen() {
   const [offset, setOffset] = useState(0);
   const range = useMemo(() => calendarWindow(anchor, offset), [anchor, offset]);
   const query = useWorkoutSchedule(studentId, range.from, range.until, allowed);
-  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
+  const now = Math.max(anchor + 7 * DAY, query.dataUpdatedAt || 0);
+  const group = (row: PlannedWorkoutOccurrence) => row.status !== 'SCHEDULED' ? 2
+    : Date.parse(row.plannedEndAt || row.plannedStartAt) <= now ? 1 : 0;
+  const items = (() => {
+    const latest = new Map<string, PlannedWorkoutOccurrence>();
+    for (const page of query.data?.pages ?? []) for (const row of page.items) {
+      if (row.studentId !== studentId) continue;
+      const known = latest.get(row.occurrenceId);
+      if (!known || known.occurrenceVersion < row.occurrenceVersion) latest.set(row.occurrenceId,row);
+    }
+    return Array.from(latest.values()).sort((a,b) =>
+      group(a) - group(b) ||
+      (group(a) ? -1 : 1) * (Date.parse(a.plannedStartAt) - Date.parse(b.plannedStartAt)));
+  })();
   const [confirmSkip, setConfirmSkip] = useState<PlannedWorkoutOccurrence | null>(null);
   const [failedCommand, setFailedCommand] = useState<Command | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -116,32 +130,34 @@ export function StudentWorkoutScheduleScreen() {
   if (!allowed) return <AppCard state="info" icon="shield" title="Chỉ dành cho Học viên" message="Hãy chuyển sang hồ sơ Học viên để xem lịch tập của bạn." />;
 
   return <ScrollView testID="student-workout-schedule-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppIcon name="calendar" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập dự kiến</Text></View>
-    <AppButton icon="back" label="Quay lại kế hoạch" variant="ghost" onPress={() => screenBack(router, '/personalize')} />
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-<NavigationAction testID="open-student-change-proposals" onPress={() => router.push('/workout-change-proposals' as never)} title="Xem đề xuất đổi hoặc hủy lịch" accessibilityLabel="Xem đề xuất đổi hoặc hủy lịch" icon="calendar" tile />
-    <NavigationAction testID="open-student-recurrence" onPress={() => router.push('/planned-workout-series' as never)} title="Xem lịch tập lặp và kết quả từng kỳ" accessibilityLabel="Xem lịch tập lặp và kết quả từng kỳ" icon="history" tile />
-</View>
-    <AppCard>
-      <Text style={[styles.h2, { color: theme.textPrimary }]}>Cửa sổ 30 ngày</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{formatScheduleTime(range.from, null, user?.timezone)} → {formatScheduleTime(range.until, null, user?.timezone)}</Text>
-      <View style={styles.row}>
-        <AppButton icon="back" label="30 ngày trước" variant="secondary" onPress={() => { setOffset(offset - 1); setActionError(null); }} />
-        <AppButton icon="arrow" label="30 ngày sau" variant="secondary" onPress={() => { setOffset(offset + 1); setActionError(null); }} />
-      </View>
-    </AppCard>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{padding: 12}} onPress={() => screenBack(router, '/personalize')}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Lịch tập dự kiến</Text>
+    </View>
+    <View style={{flexDirection:'row', alignItems:'center', justifyContent:'space-between'}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="30 ngày trước" style={{padding:12}} onPress={() => { setOffset(offset - 1); setActionError(null); }}>
+        <AppIcon name="back" color={theme.primary} />
+      </Pressable>
+      <Text style={[styles.body, { color: theme.textPrimary, flex:1, textAlign:'center' }]}>
+        {moment(range.from).tz(user?.timezone || 'UTC').format('DD/MM/YYYY')} – {moment(range.until).tz(user?.timezone || 'UTC').subtract(1,'millisecond').format('DD/MM/YYYY')}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="30 ngày sau" style={{padding:12}} onPress={() => { setOffset(offset + 1); setActionError(null); }}>
+        <AppIcon name="arrow" color={theme.primary} />
+      </Pressable>
+    </View>
     {query.isPending ? <AppCard state="loading" title="Đang tải lịch tập" message="Vui lòng chờ trong giây lát." /> : null}
     {query.isError ? <AppCard state="error" testID="schedule-error" title="Không thể tải lịch tập" message={scheduleErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
     {!query.isPending && !query.isError && items.length === 0 ? <AppCard state="empty" testID="schedule-empty" title="Chưa có buổi tập trong khoảng này" message="Thử xem khoảng thời gian khác hoặc quay lại kế hoạch tập luyện." /> : null}
     {actionError ? <AppCard state="error" testID="schedule-action-error" title="Chưa thể cập nhật buổi tập" message={actionError} onRetry={failedCommand ? () => send(failedCommand) : undefined} /> : null}
-    {items.map((item) => <AppCard key={item.occurrenceId} testID={`schedule-occurrence-${item.occurrenceId}`}>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.sessionSummary?.name || 'Buổi tập theo lịch'}</Text>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{plannedWorkoutStatusLabels[item.status]}</Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Dự kiến: {formatScheduleTime(item.plannedStartAt, item.timezone, user?.timezone)}</Text>
-      {item.plannedEndAt ? <Text style={[styles.body, { color: theme.textSecondary }]}>Kết thúc dự kiến: {formatScheduleTime(item.plannedEndAt, item.timezone, user?.timezone)}</Text> : null}
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.planSummary?.planName || 'Không có tên kế hoạch trong bản ghi cũ'}{item.sessionSummary ? ` · Tuần ${item.sessionSummary.weekNumber}, ngày ${item.sessionSummary.dayNumber}` : ' · Không có tóm tắt buổi tập'}</Text>
+    {items.map((item,index) => <React.Fragment key={item.occurrenceId}>
+      {(!index || group(items[index-1]) !== group(item)) ? <Text accessibilityRole="header" style={{color:theme.textSecondary,fontSize:16,fontWeight:'600'}}>
+        {['Lịch sắp tới và đang diễn ra','Đã qua giờ','Lịch sử'][group(item)]}
+      </Text> : null}
+      <AppCard testID={`schedule-occurrence-${item.occurrenceId}`}>
+      <SessionOverview item={item} onOpen={() => router.push(('/workouts/schedule/' + item.occurrenceId) as never)} />
       <View style={styles.row}>
-        <AppButton icon="calendar" testID={`schedule-detail-${item.occurrenceId}`} label="Xem chi tiết lịch tập" variant="secondary" onPress={() => router.push(`/workouts/schedule/${item.occurrenceId}` as never)} />
         {item.availableActions.includes('START') ? <AppButton icon="play" testID={`schedule-start-${item.occurrenceId}`} label="Bắt đầu tập" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'START')} /> : null}
         {item.availableActions.includes('SKIP') ? <AppButton testID={`schedule-skip-${item.occurrenceId}`} label="Bỏ qua buổi này" variant="secondary" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => { setConfirmSkip(item); setActionError(null); }} /> : null}
       </View>
@@ -152,7 +168,7 @@ export function StudentWorkoutScheduleScreen() {
           <AppButton icon="check" testID="schedule-confirm-skip" label="Xác nhận bỏ qua" variant="danger" loading={mutation.isPending} disabled={mutation.isPending} onPress={() => begin(item, 'SKIP')} />
         </View>
       </View> : null}
-    </AppCard>)}
+    </AppCard></React.Fragment>)}
     {query.hasNextPage ? <AppButton testID="schedule-load-more" label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm buổi tập'} variant="secondary" loading={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
   </ScrollView>;
 }

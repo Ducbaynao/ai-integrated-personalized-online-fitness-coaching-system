@@ -51,3 +51,28 @@ For a Phase 2 task, follow root `AGENTS.md` section “Phase 2 execution” and 
 ## GymStar · 2026-12-12
 
 One actor can own both profiles. Preserve personal history. Resolve coaching authority per relationship, period and scope. Verification, canCoach, and accepting new students are distinct.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
+
+## GymStar v5.12
+
+Phân biệt trạng thái đề xuất và hiệu lực của buổi. Khi sửa, kiểm tra lại quyền, phiên bản đã khóa và lịch theo tuần. Giữ lịch sử và quan hệ giám sát. Không suy ra liên kết thay thế từ tên hay thời điểm.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+
+## GymStar v5.17
+
+Học viên có hồ sơ hợp lệ được tự quản lý lịch và giáo án cá nhân trong cả SELF_DIRECTED và HUMAN_COACH. Không cần HLV duyệt. HLV chỉ xem lịch tập theo quyền hiện hành, thay đổi qua đề xuất. Giữ buổi đã xác nhận và lịch sử, kiểm tra trùng giờ khi áp dụng và khi nhận đề xuất. Không đổi quyền AI hoặc mục tiêu chiến lược.

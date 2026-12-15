@@ -31,7 +31,7 @@ Tài liệu cụ thể hóa F01–F11 của [phạm vi phát hành](../00-projec
 
 ### 1.2. Context envelope tối thiểu
 
-Spring tạo request identity, purpose, actor, subject, scope và resource refs; AI service chỉ biến đổi context đã được phép. Không truyền JWT, email, số điện thoại, private chat, progress photo hoặc hồ sơ đầy đủ chỉ vì chúng sẵn có.
+Spring tạo request identity, purpose, actor, subject, scope và resource refs; AI service chỉ biến đổi context đã được phép. Không truyền JWT, email, số điện thoại, private chat, tệp riêng tư hoặc hồ sơ đầy đủ chỉ vì chúng sẵn có.
 
 | Trường thiết kế | Ý nghĩa |
 |---|---|

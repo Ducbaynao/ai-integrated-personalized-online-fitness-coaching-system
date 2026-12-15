@@ -6,7 +6,7 @@ import {
   getMonthQueryBounds,
   getRecentSevenDayKeys,
 } from '@/features/daily-diary/dailyDiaryCalendar';
-import { LegacyDailyDiaryScreen as StudentDailyDiaryHome } from '@/features/daily-diary/LegacyDailyDiaryScreen';
+import { LegacyDailyDiaryScreen } from '@/features/daily-diary/LegacyDailyDiaryScreen';
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
 import { useAuth } from '@/features/auth/AuthContext';
 import {
@@ -215,7 +215,7 @@ describe('StudentBottomNav', () => {
   });
 });
 
-describe('StudentDailyDiaryHome', () => {
+describe('LegacyDailyDiaryScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useAuth as jest.Mock).mockReturnValue({
@@ -291,7 +291,7 @@ describe('StudentDailyDiaryHome', () => {
   it('renders unknown/empty states cleanly without fabricating zero and opens day popup on day press', () => {
     let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
-      tree = renderer.create(<StudentDailyDiaryHome />);
+      tree = renderer.create(<LegacyDailyDiaryScreen />);
     });
 
     expect(tree.root.findByProps({ testID: 'home-weight-empty' }).props.children).toBe('Chưa có số đo');

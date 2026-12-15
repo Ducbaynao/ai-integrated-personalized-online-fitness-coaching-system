@@ -1,5 +1,5 @@
+import moment from 'moment-timezone';
 import { useSharingSummary } from '@/features/coaching/coachingQueries';
-import { useCurrentWorkoutPlan, useWorkoutPlans } from '@/features/workout-plan/workoutPlanQueries';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { usePlannerClock } from './usePlannerClock';
 import React, { useMemo, useRef, useState } from 'react';
@@ -34,7 +34,7 @@ import { PlannerDayEditor } from './components/PlannerDayEditor';
 import { PlannerProposals } from './components/PlannerProposals';
 import { usePlannerSession } from './PlannerSession';
 import { useStudentTabShell } from './StudentTabShellContext';
-import { useMonthlyPlannerMonth } from './monthlyPlannerQueries';
+import { useMonthlyPlannerMonth, useStudentWorkoutMonth } from './monthlyPlannerQueries';
 import { extractPlannerDraftSnapshot, plannerReplacesWorkouts, plannerCalendarBuckets, plannerDaysError, plannerTemplateDaysError, hasPlannerContent } from './monthlyPlanner';
 import { monthlyPlannerErrorMessage } from './monthlyPlannerErrors';
 import { PersonalPlannerCalendar } from './components/PersonalPlannerCalendar';
@@ -53,6 +53,7 @@ export function PersonalizationTabScreen() {
   const [localRelationshipId, setLocalRelationshipId] = useState<string | null>(null);
   const [localEditing, setLocalEditing] = useState(false);
   const [localDrafts, setLocalDrafts] = useState<Record<string, PlannerDayDraft>>({});
+  const [viewingSession, setViewingSession] = useState(false);
   const [localSelectedDay, setLocalSelectedDay] = useState<string | null>(null);
   const { user, activeCapability } = useAuth();
   const [picking, pick] = useState(false);
@@ -107,13 +108,17 @@ export function PersonalizationTabScreen() {
   const browse = session ? session.browse : localBrowse;
   const setBrowse = session ? session.setBrowse : setLocalBrowse;
   const monthKey = `${browse.year}-${String(browse.month + 1).padStart(2, '0')}`;
-  const monthly = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
+  const personalMonth = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
+  const studentMonth = useStudentWorkoutMonth(owner, subject, monthKey, timezone, !!recipient);
+  const monthly = self ? personalMonth : studentMonth;
   useFocusEffect(React.useCallback(() => {
+    setViewingSession(false);
+    if (!self && subject) void client.invalidateQueries({ queryKey: ['planner-student-workouts'] });
     if (self && user?.id) {
       void client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
       void client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
     }
-  }, [self, user?.id, client]));
+  }, [self, subject, user?.id, client, setViewingSession]));
   const query = useDiaryMonthSchedule(user?.id ?? '', browse.year, browse.month, timezone, self);
   const bounds = getMonthQueryBounds(browse.year, browse.month, timezone);
   const trainerSchedule = useQuery({ queryKey: ['planner-trainer-month', owner, browse.year, browse.month, timezone], gcTime: 0, enabled: trainer && !!recipient, queryFn: async ({ signal }) => {
@@ -124,7 +129,7 @@ export function PersonalizationTabScreen() {
   const schedule = self ? query : trainerSchedule;
   const buckets = useMemo(() => {
     const legacy = buildMonthDayBuckets(browse.year, browse.month, schedule.data ?? [], [], timezone, true);
-    if (!self || !monthly.data?.version || monthly.isError) return legacy;
+    if (!monthly.data?.version || monthly.isError) return legacy;
     const planned = plannerCalendarBuckets(monthly.data.days, browse.year, browse.month);
     return Object.fromEntries(Object.entries(legacy).map(([date, bucket]) => {
       const day = Number(date.slice(-2));
@@ -132,14 +137,14 @@ export function PersonalizationTabScreen() {
         plannerReplacesWorkouts(monthly.data!, day);
       const replaced = replacedByAppliedRange || Object.hasOwn(monthly.data!.days, String(day));
       if (!replaced) return [date, bucket];
-      return [date, replacedByAppliedRange ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
+      return [date, replacedByAppliedRange && !bucket.plannedOccurrences.length ? planned[date] ?? { ...bucket, hasPlanned: false, plannedOccurrences: [] }
         : { ...bucket, hasPlanned: bucket.hasPlanned || Boolean(planned[date]) }];
     }));
-  }, [browse, schedule.data, timezone, self, monthly.data, monthly.isError]);
+  }, [browse, schedule.data, timezone, monthly.data, monthly.isError]);
   const draftKey = plannerDraftKey(user?.id ?? '', activeCapability ?? '', binding.authEpoch, binding.capabilityEpoch, subject, selectedDay ?? today);
   const draft = drafts[draftKey] ?? (!monthly.isError ? monthly.data?.days[String(Number((selectedDay ?? today).slice(-2)))] : undefined) ?? emptyPlannerDay();
   const setDraft = (next: PlannerDayDraft) => { if (!saveLock.current && !saveIntent.current) setDrafts(previous => ({ ...previous, [draftKey]: next })); };
-  const manage = () => { setSelectedDay(null); setEditing(false); router.push((self ? '/workouts/schedule' : `/coaching/${recipient?.id}/program`) as never); };
+  const manage = () => { setSelectedDay(null); setEditing(false); router.push((self ? '/workouts/schedule' : `/coaching/${recipient?.id}/schedule-proposals`) as never); };
   const openLibrary = () => { setEditing(false); setSelectedDay(null); router.push('/planner-library' as never); };
   const snapshot = extractPlannerDraftSnapshot(drafts, user?.id ?? '', activeCapability ?? '', binding.authEpoch, binding.capabilityEpoch, subject);
   const monthDays: PlannerDays = { ...monthly.data?.days };
@@ -194,17 +199,28 @@ export function PersonalizationTabScreen() {
   }
   const selectedDayStr = selectedDay ? String(Number(selectedDay.slice(-2))) : '';
   const selectedDayReplaced = Boolean(
-    self && !monthly.isError && monthly.data && selectedDay &&
+    !monthly.isError && monthly.data && selectedDay &&
       (Boolean(monthly.data.replacedDays?.includes(selectedDayStr)) ||
         (monthly.data.replacesMonth && Number(selectedDayStr) <= 30)),
   );
   const hasSavedDay = Boolean(
-    self && !monthly.isError && monthly.data && selectedDay &&
+    !monthly.isError && monthly.data && selectedDay &&
       (selectedDayReplaced || Object.hasOwn(monthly.data.days, selectedDayStr)),
   );
   const legacyOccurrences = selectedDay ? buckets[selectedDay]?.plannedOccurrences ?? [] : [];
-  const includeOccurrences = !hasSavedDay || (!plannerReplacesWorkouts(monthly.data!, Number(selectedDayStr)) &&
-    legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED'));
+  const confirmed = self && legacyOccurrences.length ? <View style={{gap: 8}}>
+    <Text>Buổi tập đã xác nhận</Text>
+    {legacyOccurrences.map(item => {
+      const start = moment(item.plannedStartAt).tz(timezone);
+      const end = item.plannedEndAt ? moment(item.plannedEndAt).tz(timezone) : null;
+      const hours = end ? start.format('HH:mm') + ' – ' + end.format(start.isSame(end, 'day') ? 'HH:mm' : 'DD/MM HH:mm') + ' · ' + end.diff(start, 'minutes') + ' phút' : start.format('HH:mm');
+      return <AppButton key={item.occurrenceId} variant="secondary" icon="calendar"
+        label={(item.sessionSummary?.name || item.planSummary?.planName || 'Buổi tập') + ' · ' + hours}
+        onPress={() => { setViewingSession(true); router.push(('/workouts/schedule/' + item.occurrenceId) as never); }} />;
+    })}
+  </View> : undefined;
+  const includeOccurrences = !hasSavedDay ||
+    legacyOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED');
   const selectedPreview = <>
     {!includeOccurrences ? <PlannerDaySummary day={draft} /> : null}
     {includeOccurrences ? <HomeScheduleTimeline plannedDay={hasSavedDay ? draft : undefined} actor={user?.id ?? ''} timezone={timezone} date={selectedDay ?? today} now={now} occurrences={legacyOccurrences} loading={schedule.isPending} error={schedule.isError} enabled={!!subject} onRetry={() => void schedule.refetch()} /> : null}
@@ -220,8 +236,8 @@ export function PersonalizationTabScreen() {
     return () => shell.releaseSwipeLock('personalize-drag');
   }, [shell, dragging]);
   const calendarProps = { distinguishPast: true, showLegend: false, year: browse.year, monthIndex: browse.month, today, selected: selectedDay ?? '', buckets: visibleBuckets,
-    loading: schedule.isPending || (self && monthly.isPending), error: schedule.isError || (self && monthly.isError),
-    onRetry: () => { void schedule.refetch(); if (self) void monthly.refetch(); }, onMonth: changeMonth,
+    loading: schedule.isPending || monthly.isPending, error: schedule.isError || monthly.isError,
+    onRetry: () => { void schedule.refetch(); if (subject) void monthly.refetch(); }, onMonth: changeMonth,
     onSelect: (day: string) => {
       if (saving || saveIntent.current) return;
       setSaveError(null);
@@ -288,7 +304,7 @@ export function PersonalizationTabScreen() {
         <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
       </View> : null}
     </View>
-  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{selectedDay && subject ? editing ? <PlannerDayEditor timeline key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`${recipient ? person + " · " : ""}Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{selectedPreview}{recipient ? <StudentDayActions key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{!viewingSession && selectedDay && subject ? editing ? <PlannerDayEditor timeline confirmed={confirmed} key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{recipient && <View style={{flexDirection:'row', alignItems:'center', gap:10}}><ChatAvatar name={person} size={36} canCoach={false} /><Text numberOfLines={2} style={[styles.personName,{flex:1}]}>{person}</Text></View>}{selectedPreview}{recipient ? <StudentDayActions selectedDate={selectedDay} key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }
 const styles = StyleSheet.create({
   person: { minHeight: 50, backgroundColor: colors.neutral[0], borderRadius:16, paddingHorizontal:12, paddingVertical:8, flexDirection:'row', alignItems:'center',gap:10 },
@@ -305,32 +321,22 @@ const styles = StyleSheet.create({
   calendar: { marginHorizontal: -10, backgroundColor: colors.neutral[0], padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.neutral[200] }, note: { ...typography.bodySmall, color: colors.neutral[900] },
 });
 
-function StudentDayActions({ relationshipId, studentId, onClose }: {
+function StudentDayActions({ relationshipId, selectedDate, onClose }: {
+  selectedDate: string;
   relationshipId: string; studentId: string; onClose: () => void;
 }) {
   const router = useRouter();
   const sharing = useSharingSummary(relationshipId, true);
   const grant = sharing.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
   const readable = !sharing.isError && grant?.state === 'ALLOWED';
-  const manage = readable && grant.accessLevel === 'MANAGE';
-  const current = useCurrentWorkoutPlan(studentId, readable, studentId);
-  const missing = current.error instanceof ApiError && current.error.status === 404
-    && current.error.errorResponse?.errorCode === 'WORKOUT_PLAN_NOT_FOUND';
-  const plans = useWorkoutPlans(studentId, manage && missing, studentId);
-  const empty = manage && missing && plans.isSuccess && !plans.hasNextPage
-    && plans.data.pages.every(page => page.items.length === 0);
-  const plan = current.data?.plan;
-  const propose = readable && (manage || grant.accessLevel === 'CONTRIBUTE') && current.isSuccess
-    && plan?.studentId === studentId && plan.status === 'ACTIVE' && !!plan.currentVersionLockedAt
-    && plan.currentVersionEffectiveFrom != null;
+  const propose = readable && ['CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
   const go = (path: string) => {
     onClose();
     router.push((`/coaching/${relationshipId}/` + path) as never);
   };
   if (!readable) return sharing.isError ? <AppButton label="Kiểm tra lại quyền" onPress={() => void sharing.refetch()} /> : null;
   return <>
-    {empty ? <AppButton label="Tạo kế hoạch" onPress={() => go('workout-plans/new')} /> : null}
-    {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new')} /> : null}
-    <AppButton label="Xem chương trình tập" variant="secondary" onPress={() => go('program')} />
+    {propose ? <AppButton label="Đề xuất lịch tập" onPress={() => go('schedule-proposals/new?date=' + encodeURIComponent(selectedDate))} /> : null}
+    <AppButton label="Xem đề xuất" variant="secondary" onPress={() => go('schedule-proposals')} />
   </>;
 }

@@ -159,7 +159,7 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
   it('closes a hosted child filter and the real read-only Home calendar before tapping/swiping', async () => {
     await mount();
     await tap('personalize');
-    await act(async () => tree.root.findAll(node => typeof node.props.onPress === 'function' && node.findAll(child => child.props.children === 'Bộ lọc khác').length > 0)[0].props.onPress());
+    await act(async () => tree.root.findByProps({testID:'library-filter'}).props.onPress());
     expect(shell?.swipeLocked).toBe(true);
     await act(async () => tree.root.findByType(Modal).props.onRequestClose());
     expect(shell?.swipeLocked).toBe(false);

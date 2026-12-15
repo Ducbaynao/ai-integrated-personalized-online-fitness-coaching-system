@@ -74,3 +74,52 @@ Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quy�
 - Kiểm tra ảnh chụp trước và sau ở 360 × 780, 390 × 844, 430 × 932, 360 × 540, 360 × 400 và 1366 × 768. Thử bàn phím, thu hồi quyền, mất mạng, quay lại và thay đổi người xem. Ghi riêng kết quả trên thiết bị.
 
 Trong hội thoại Web, kiểm tra Home và PageUp trước mọi thao tác chuột. Dùng cùng cơ chế chống tải trùng và neo tin nhắn. Với lịch tháng, truy vấn từ đầu tháng đến trước đầu tháng sau trong múi giờ hiển thị.
+
+## Kiểm tra giao diện v5.6
+
+Mỗi trạng thái và thông tin phụ chỉ xuất hiện một lần trong cùng ngữ cảnh. Dùng nhãn tiếng Việt cho mã kỹ thuật, có nhãn dự phòng. Khi đi từ hồ sơ học viên, giữ đúng người và kiểm tra lại quyền. Chỉ mở bộ chọn ở luồng chung. Tách danh sách, tạo mới và xem trước. Khi đổi học viên, bỏ dữ liệu nháp gắn với người trước.
+
+## Luồng nhiều bước v5.7
+
+Giữ người nhận và ngày lịch địa phương khi mở biểu mẫu. Tính tuần đầu từ tuần của buổi, báo ngày khác trước khi chọn. Tham số điều hướng chỉ dùng để gợi ý. Kiểm tra quan hệ và quyền hiện hành khi mở và gửi.
+
+Tách giáo án cá nhân khỏi kế hoạch huấn luyện. Tách lịch sử khỏi màn soạn và xem trước. Khi trống, nêu phạm vi dữ liệu đã tải và đưa ra bước tiếp theo có thể thực hiện. Không dẫn người dùng trở lại chính bộ chọn đang trống. Khi thiếu ảnh, thu gọn vùng thay thế.
+
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
+
+## GymStar v5.12
+
+Dùng GymStarLogo từ assets/brand/gymstar-mark.png cho xác thực và trang chủ. Dùng màu gốc trên nền sáng, trắng trên nền tím. Không lặp logo ở màn con. Dùng CoachHeading, ProposalSummary và LibraryProposal cho luồng lịch. Tránh nút quay lại toàn chiều rộng, nhãn múi giờ lặp và mã phiên bản trên màn thông thường.
+
+## GymStar v5.13
+
+- Đặt icon quay lại trong header. Tránh nút Quay lại toàn chiều rộng ở đầu trang.
+- Cho phép nhấn cả card. Tách thao tác nhanh thành nút ngang hàng, bỏ nút Xem chi tiết lặp lại.
+- Ẩn heading rỗng. Hiển thị múi giờ khi cần phân biệt, tránh lặp metadata, tên giáo án và tên buổi.
+- Dùng sheet ngắn cho phản hồi với một động từ như Chấp nhận. Tránh ghép hai lần xác nhận.
+- Tạo mới, chỉnh sửa và đổi giờ dùng chung ScheduleTime. Kiểm tra qua ngày và giờ địa phương mơ hồ.
+- Phân biệt bản đã cập nhật với bản rút cuối cùng và trạng thái đề xuất với hiệu lực từng buổi.
+- Không phục hồi tính năng đã gỡ dựa vào tài liệu cũ hoặc API còn phục vụ dữ liệu lịch sử.
+
+## GymStar v5.14
+
+Một lỗi chỉ hiện tại một vị trí. Điều kiện trong View phải là boolean để tránh chuỗi rỗng trên Web. Đặt lỗi chọn ảnh cạnh footer cố định, kiểm tra ở 360×400. Một mốc đo chỉ hiện giá trị hiện tại, hai mốc so sánh được có delta 0 vẫn phải hiển thị 0.
+
+## GymStar v5.15
+
+Ưu tiên thẻ có tìm kiếm trong kho giáo án. Đặt hành động chính ở chi tiết, giữ footer ngoài vùng cuộn. Dùng tiêu đề chức năng riêng với tên dữ liệu. Đưa lỗi đầu tiên vào vùng nhìn thấy. Đối chiếu checklist trên màn thấp, bàn phím mở và tên dài. Tách bằng chứng hiển thị khỏi kết quả ghi dữ liệu.
+
+## GymStar v5.16
+
+- Student và Coach chỉ lọc bài tập theo nhóm cơ và thiết bị. Loại điều kiện cũ trước khi đếm, hiển thị và truy vấn. Không hiển thị độ khó hay bộ lọc nâng cao. Thẻ ưu tiên ảnh, tên, nhóm cơ và thiết bị. Hiển thị tổng kết quả chính xác, ẩn tiến trình phân trang kỹ thuật.
+- Xem trước áp dụng phải dùng cùng mốc với dữ liệu ghi. Giữ ngày gốc, yêu cầu chọn lại nếu ngày không hợp lệ. Dịch từng ngày theo độ lệch so với đầu kỳ, gồm ngày nghỉ. Hiện phạm vi thay thế và ngày xung đột trước khi xác nhận.
+- So sánh ngày nguồn, yêu cầu, PostgreSQL, API tháng, Trang chủ, Cá nhân hóa và chi tiết từng ngày. Kiểm riêng lịch qua năm, nháp ngoài phạm vi, tài khoản, vai trò và gửi lại cùng lệnh. Ghi rõ bằng chứng theo từng tầng.
+
+
+## GymStar v5.17
+
+Tách ngày khỏi tên học viên trong tiêu đề. Ưu tiên hiển thị tên bài tập khi thiếu ảnh. Với giáo án đã bắt đầu, phân biệt giữ lịch còn lại và dời lịch. Thước cân chỉ xem trước đến khi bấm Lưu số đo.

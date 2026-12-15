@@ -31,7 +31,7 @@ public class JdbcWorkoutPlanQueryAdapter implements WorkoutPlanQueryPort {
             """;
 
     @Override public List<PlanSummary> findByStudent(UUID studentId) {
-        return jdbc.query(PLAN_SELECT + " WHERE p.student_id=? ORDER BY p.created_at DESC,p.id DESC",
+        return jdbc.query(PLAN_SELECT + " WHERE p.student_id=? AND v.change_reason IS DISTINCT FROM 'TRAINER_TEMPLATE_SNAPSHOT' ORDER BY p.created_at DESC,p.id DESC",
                 this::plan, studentId);
     }
 

@@ -11,7 +11,7 @@ The Student is the owner of personal fitness and nutrition objectives. A Student
 - use `SELF_DIRECTED` training or enter a `HUMAN_COACH` Coaching Period;
 - view assigned Workout Plans and continue an accepted plan after coaching ends when policy allows;
 - record Actual Workouts, sets, repetitions, weight, duration, RPE, notes, and completion;
-- record Measurements, Progress Photos, Meals, and Food Log Items;
+- record Measurements, Meals, and Food Log Items;
 - request schedule changes and respond to Trainer-initiated requests;
 - control data-sharing scope for a Coaching Relationship;
 - view progress, data quality, recommendations, notifications, and history;

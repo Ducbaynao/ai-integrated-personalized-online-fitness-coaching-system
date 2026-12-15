@@ -27,7 +27,7 @@ public class JdbcWorkoutScheduleProposalSourceQuery implements WorkoutSchedulePr
         Map<UUID, MutableSource> found = new LinkedHashMap<>();
         jdbc.query("""
                 SELECT v.id AS version_id, p.id AS plan_id, p.name AS plan_name,
-                       s.id AS session_id, s.name AS session_name, s.session_focus
+                       s.id AS session_id, s.name AS session_name, s.session_focus, s.supervision_requirement
                 FROM fitness.workout_plan_versions v
                 JOIN fitness.workout_plans p ON p.id = v.workout_plan_id
                 LEFT JOIN fitness.workout_plan_sessions s ON s.workout_plan_version_id = v.id
@@ -41,7 +41,8 @@ public class JdbcWorkoutScheduleProposalSourceQuery implements WorkoutSchedulePr
             }
             UUID sessionId = rs.getObject("session_id", UUID.class);
             if (sessionId != null) source.sessions.put(sessionId,
-                    new Session(sessionId, rs.getString("session_name"), rs.getString("session_focus")));
+                    new Session(sessionId, rs.getString("session_name"), rs.getString("session_focus"),
+                            "COACH_REQUIRED".equals(rs.getString("supervision_requirement"))));
         });
         Map<UUID, Source> result = new LinkedHashMap<>();
         found.forEach((id, source) -> result.put(id,

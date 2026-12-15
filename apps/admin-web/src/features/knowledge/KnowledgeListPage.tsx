@@ -38,7 +38,7 @@ export function KnowledgeListPage() {
       <header className="page-header">
         <h1>Quản lý cơ sở tri thức</h1>
         <p>
-          Xem danh mục tài liệu nguồn, lịch sử phiên bản và trạng thái kiểm định sẵn sàng cho truy xuất tri thức AI (F09).
+          Quản lý tài liệu, phiên bản và trạng thái kiểm định.
         </p>
       </header>
 
@@ -52,7 +52,7 @@ export function KnowledgeListPage() {
       {query.isSuccess && documents.length === 0 ? (
         <StatePanel
           title={filter ? 'Không có tài liệu phù hợp trong trang này' : page === 0 ? 'Chưa có tài liệu tri thức nào' : 'Trang này không có tài liệu tri thức'}
-          description={page === 0 ? 'Hệ thống chưa có tài liệu tri thức nào được import vào cơ sở dữ liệu.' : 'Quay lại trang trước để xem tài liệu.'}
+          description={page === 0 ? 'Chưa có tài liệu tri thức.' : 'Quay lại trang trước để xem tài liệu.'}
         />
       ) : null}
       {query.isSuccess && documents.length > 0 ? (

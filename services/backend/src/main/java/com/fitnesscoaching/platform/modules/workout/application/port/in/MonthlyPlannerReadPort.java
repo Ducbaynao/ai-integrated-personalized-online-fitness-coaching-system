@@ -125,5 +125,8 @@ public interface MonthlyPlannerReadPort {
 
     Optional<PlannerTemplateSnapshot> findOwnedTemplate(UUID actorId, UUID templateId);
 
+    /** Re-read after the student lock at proposal acceptance. Personal entries have a start, no duration. */
+    boolean hasPersonalWorkoutStart(UUID student, java.time.Instant start, java.time.Instant end);
+
     PlannerMonthSnapshot readOwnedMonth(UUID actorId, YearMonth month);
 }

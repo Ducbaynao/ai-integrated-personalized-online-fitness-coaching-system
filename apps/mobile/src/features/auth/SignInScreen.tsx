@@ -1,5 +1,8 @@
+import { GymStarLogo } from '@/design-system/components/GymStarLogo';
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
 import {
+  useWindowDimensions,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -21,11 +24,13 @@ import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 
 export function SignInScreen() {
+  const compact = useWindowDimensions().height < 700;
   const router = useRouter();
   const { login, sessionNotice } = useAuth();
   const isDark = useColorScheme() === 'dark';
 
   const [email, setEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -39,6 +44,8 @@ export function SignInScreen() {
     const errors: Record<string, string> = {};
     if (!email.trim()) {
       errors.email = 'Vui lòng nhập email.';
+    } else if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) {
+      errors.email = 'Email cần có dạng ten@example.com.';
     }
     if (!password) {
       errors.password = 'Vui lòng nhập mật khẩu.';
@@ -87,12 +94,15 @@ export function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, compact && {paddingVertical: 8}]}
         keyboardShouldPersistTaps="handled">
-        <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
+        <View style={{ alignItems: 'center', marginBottom: compact ? 10 : 24 }}>
+          <GymStarLogo variant={compact ? 'horizontal' : 'stacked'} size={compact ? 32 : 78} />
+        </View>
+        <View style={[styles.card, { backgroundColor: cardBg, borderColor }, compact && {paddingVertical: 12}]}>
           <Text style={[styles.title, { color: textColor }]}>Chào mừng bạn trở lại</Text>
-          <Text style={[styles.subtitle, { color: subtextColor }]}>
-            Đăng nhập để tiếp tục hành trình tập luyện của bạn
+          <Text style={[styles.subtitle, { color: subtextColor }, compact && {marginBottom: 10}]}>
+            Tiếp tục hành trình tập luyện
           </Text>
 
           {sessionNotice && !errorMessage ? (
@@ -148,6 +158,7 @@ export function SignInScreen() {
 
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: textColor }]}>Mật khẩu</Text>
+            <View style={{justifyContent:'center'}}>
             <TextInput
               testID="password-input"
               accessibilityLabel="Mật khẩu"
@@ -155,11 +166,12 @@ export function SignInScreen() {
               aria-invalid={!!fieldErrors.password}
               style={[
                 styles.input,
-                { color: textColor, borderColor: fieldErrors.password ? themeColors.dangerText : borderColor },
+                { paddingRight: 48, color: textColor, borderColor: fieldErrors.password ? themeColors.dangerText : borderColor },
               ]}
               placeholder="••••••••"
               placeholderTextColor={subtextColor}
-              secureTextEntry
+              secureTextEntry={!showPassword}
+              autoComplete="current-password"
               value={password}
               onChangeText={(text) => {
                 setPassword(text);
@@ -169,6 +181,11 @@ export function SignInScreen() {
               }}
               editable={!isSubmitting}
             />
+            <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              onPress={() => setShowPassword(value => !value)} style={{position:'absolute',right:0,width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+              <AppIcon name={showPassword ? 'hidePassword' : 'showPassword'} size={21} color={subtextColor} />
+            </Pressable>
+            </View>
             {!!fieldErrors.password && (
               <Text style={styles.fieldErrorText}>{fieldErrors.password}</Text>
             )}

@@ -5,6 +5,8 @@ import { iconSize } from '../tokens/spacing';
 import { colors } from '../tokens/colors';
 
 const symbols = {
+  filter: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
+  more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
   compose: { ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' },
   phone: { ios: 'phone', android: 'call', web: 'call' },
@@ -37,6 +39,8 @@ const symbols = {
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   camera: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
   photo: { ios: 'photo', android: 'image', web: 'image' },
+  showPassword: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  hidePassword: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
   workout: { ios: 'dumbbell', android: 'fitness_center', web: 'fitness_center' },
   goal: { ios: 'target', android: 'flag', web: 'flag' },
   exercise: { ios: 'figure.strengthtraining.traditional', android: 'exercise', web: 'exercise' },

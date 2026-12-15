@@ -190,7 +190,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
   const resolvedTargetDayReady = Boolean(dayDataMatchesScope && !dayTimezoneConflict);
   const correctionHistoryQuery = useQuery({ queryKey: ['nutrition-strategy', actor, 'frozen-corrections', studentId ?? actor, day],
     queryFn: () => trainer ? nutritionApi.trainerFrozenCorrections(studentId!, day) : nutritionApi.frozenCorrections(day),
-    enabled: Boolean(actor && validDay && (!trainer || (activeCapability === 'TRAINER' && studentId))), retry: false });
+    enabled: Boolean(actor && validDay && !(trainer && proposing) && (!trainer || (activeCapability === 'TRAINER' && studentId))), retry: false });
   useEffect(() => {
     if (trainer && correctionHistoryQuery.error instanceof ApiError
         && [403, 404].includes(correctionHistoryQuery.error.status))
@@ -377,10 +377,10 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
     return statusView(<WorkoutState title="Không thể mở mục tiêu" message="Hãy kiểm tra lại tài khoản đang sử dụng." />);
   if (trainer && !studentId) return statusView(<WorkoutState title="Không xác định được học viên" message="Hãy mở lại từ danh sách học viên." />);
   if (trainer && sharingQuery.isPending) return statusView(<WorkoutState title="Đang tải mục tiêu" message="Vui lòng chờ." busy />);
-  if (trainer && sharingQuery.isError) return statusView(<WorkoutState title="Không tải được quyền chia sẻ" message="Kiểm tra kết nối rồi thử lại." onRetry={() => sharingQuery.refetch()} />);
+  if (trainer && sharingQuery.isError) return statusView(<WorkoutState title="Không tải được thông tin huấn luyện" message="Kiểm tra kết nối rồi thử lại." onRetry={() => sharingQuery.refetch()} />);
   if (trainer && (permission?.state !== 'ALLOWED' || sharingQuery.data?.relationshipStatus !== 'ACTIVE')) {
     return statusView(<WorkoutState title="Chưa thể xem" message={permission?.state === 'REVOKED' || permission?.state === 'EXPIRED'
-      ? 'Quyền xem không còn hiệu lực.' : 'Học viên chưa chia sẻ thông tin này.'} />);
+      ? 'Quyền xem không còn hiệu lực.' : 'Thông tin này chưa khả dụng.'} />);
   }
   if (stateQuery.isPending || (trainer && stateQuery.isFetching)) return statusView(<WorkoutState title="Đang tải mục tiêu" message="Vui lòng chờ." busy />);
   if (stateQuery.isError || !stateQuery.data) return statusView(<WorkoutState title="Không thể xem mục tiêu" message={concealed ? 'Quyền xem hiện không còn.' : 'Kiểm tra kết nối rồi thử lại.'}
@@ -390,7 +390,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
     {trainer && studentName ? <Text style={[styles.body, { color: theme.textSecondary }]}>{studentName}</Text> : null}
     {!inlineFeedback ? feedback : null}
     {pending && !busy && (pending.kind !== 'propose' || canPropose) && (!['dayType', 'override', 'frozenCorrection'].includes(pending.kind) || resolvedTargetDayReady) ? <WorkoutButton label="Thử gửi lại" onPress={() => send(pending)} /> : null}
-    <WorkoutCard>
+    {!inlineFeedback && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{goal?.title ?? 'Chưa có mục tiêu'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{goal ? goalStatusLabel[goal.status] ?? 'Chưa rõ trạng thái' : ''}</Text>
       {goal?.versions.map((version) => <View key={version.id} style={{ marginTop: 8 }}>
@@ -400,7 +400,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
           {nutrientName(nutrientsQuery.data?.find((item) => item.id === target.nutrientId))} · {dayTypeLabel[target.dayType]}: {target.targetAmount} {nutrientsQuery.data?.find((item) => item.id === target.nutrientId)?.unitSymbol ?? 'đơn vị chưa rõ'}
         </Text>)}
       </View>)}
-    </WorkoutCard>
+    </WorkoutCard>}
     {!trainer && goal && ['ACTIVE', 'PAUSED'].includes(goal.status) ? <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Vòng đời mục tiêu</Text>
       {input('Lý do thay đổi trạng thái', reason, setReason)}
@@ -419,7 +419,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       <Text style={[styles.body, {color: theme.textSecondary}]}>Chưa có danh mục để tạo đề xuất.</Text> :
       <WorkoutButton label={proposing ? 'Thu gọn đề xuất' : 'Tạo đề xuất'} disabled={busy || !typesQuery.data || !nutrientsQuery.data}
         onPress={() => setProposing(!proposing)} /> : null}
-    <WorkoutCard>
+    {!inlineFeedback && <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất đã gửi' : 'Đề xuất từ huấn luyện viên'}</Text>
       {stateQuery.data.proposals.length === 0 ? <Text style={[styles.body, { color: theme.textSecondary }]}>Chưa có đề xuất.</Text> : null}
       {stateQuery.data.proposals.map((proposal) => <WorkoutCard key={proposal.id}>
@@ -441,8 +441,9 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
           body: { decision: decision.action, expectedProposalVersion: decision.proposal.proposalVersion, commandKey: createCommandKey() } })} />
         <WorkoutButton label="Quay lại" secondary onPress={() => runInScope(opScope, false, () => setDecision(null))} />
       </WorkoutCard> : null}
-    </WorkoutCard>
+    </WorkoutCard>}
     {(!trainer || inlineFeedback) && <WorkoutCard>
+      {(!trainer || !previewChange) && <>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer ? 'Đề xuất thay đổi' : 'Xác nhận chiến lược'}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{trainer ? 'Chỉ tiêu chỉ thay đổi khi học viên chấp nhận.' : 'Thay đổi này tạo phiên bản chỉ tiêu mới, không sửa nhật ký ăn uống.'}</Text>
       <View style={styles.row}>
@@ -496,6 +497,8 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
       {trainer ? input('Lý do đề xuất', reason, (value) => { setReason(value); setPreviewChange(null); }) : null}
       {inlineFeedback ? feedback : null}
       <WorkoutButton label="Xem trước toàn bộ mục tiêu" disabled={busy || !typesQuery.data?.length || !nutrientsQuery.data?.length} onPress={prepareChange} />
+      </>}
+      {trainer && previewChange ? feedback : null}
       {previewChange ? <WorkoutCard>
         <Text style={[styles.h2, { color: theme.textPrimary }]}>{trainer && studentName ? 'Gửi cho ' + studentName : 'Xem trước mục tiêu'}</Text>
         <Text style={[styles.body, { color: theme.textPrimary }]}>{previewChange.kind === 'NEW_GOAL' ? 'Mục tiêu mới' : 'Đổi chỉ tiêu'} · {previewChange.title} · {moment(previewChange.effectiveFrom).format('DD/MM/YYYY')} · {formatTimezoneDisplay(previewChange.timezone)}</Text>
@@ -596,7 +599,7 @@ export function NutritionStrategyScreen({ studentId, studentName, relationshipId
         </> : null}
       </> : null}
     </WorkoutCard> : null}
-    {trainer ? <WorkoutCard>
+    {trainer && !inlineFeedback ? <WorkoutCard>
       <Text style={[styles.h2, { color: theme.textPrimary }]}>Lịch sử điều chỉnh chỉ tiêu đã chốt</Text>
       <DateInputField
         testID="strategy-trainer-day-input"

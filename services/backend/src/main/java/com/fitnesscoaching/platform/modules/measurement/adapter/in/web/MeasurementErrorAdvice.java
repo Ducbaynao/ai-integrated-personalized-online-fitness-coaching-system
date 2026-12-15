@@ -1,9 +1,6 @@
 package com.fitnesscoaching.platform.modules.measurement.adapter.in.web;
 
-import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
 import com.fitnesscoaching.platform.common.exception.ErrorResponse;
-import com.fitnesscoaching.platform.common.exception.ScannerUnavailableException;
-import com.fitnesscoaching.platform.common.exception.StorageUnavailableException;
 import com.fitnesscoaching.platform.common.web.RequestIdHolder;
 import com.fitnesscoaching.platform.modules.measurement.domain.MeasurementFailure;
 import com.fitnesscoaching.platform.modules.progress.adapter.in.web.ProgressDashboardController;
@@ -25,7 +22,6 @@ import java.time.Instant;
 @RestControllerAdvice(assignableTypes = {
         MeasurementController.class,
         MetricCatalogController.class,
-        ProgressPhotoController.class,
         ProgressDashboardController.class
 })
 public class MeasurementErrorAdvice {
@@ -62,40 +58,6 @@ public class MeasurementErrorAdvice {
                 RequestIdHolder.get()
         );
         return ResponseEntity.status(status).body(response);
-    }
-
-    @ExceptionHandler(ScannerUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleScannerUnavailable(ScannerUnavailableException ex) {
-        ErrorResponse response = ErrorResponse.of(
-                "SCANNER_UNAVAILABLE",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get()
-        );
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
-    }
-
-    @ExceptionHandler(StorageUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleStorageUnavailable(StorageUnavailableException ex) {
-        ErrorResponse response = ErrorResponse.of(
-                "STORAGE_UNAVAILABLE",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get()
-        );
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
-    }
-
-    @ExceptionHandler(ApplicationValidationException.class)
-    public ResponseEntity<ErrorResponse> handleApplicationValidation(ApplicationValidationException ex) {
-        ErrorResponse response = ErrorResponse.of(
-                "VALIDATION_FAILED",
-                ex.getMessage(),
-                Instant.now(clock),
-                RequestIdHolder.get(),
-                ex.getFieldErrors()
-        );
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @ExceptionHandler(org.springframework.dao.DataAccessException.class)

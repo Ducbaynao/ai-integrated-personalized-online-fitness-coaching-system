@@ -26,7 +26,6 @@ const legacyHubEntries = [
   ['profile-nav-measurements', '/measurements'],
   ['profile-nav-progress', '/progress'],
   ['profile-nav-coaching', '/coaching'],
-  ['profile-nav-attention', '/attention'],
   ['profile-nav-notifications', '/notifications'],
   ['profile-nav-push', '/notifications/push'],
 ] as const;
@@ -49,6 +48,7 @@ function renderHome(hasStudentProfile = true, hasTrainerProfile = false, logout 
   renderer.act(() => {
     tree = renderer.create(<HomeScreen />);
   });
+  expect(tree.root.findAllByProps({testID: "profile-nav-attention"})).toHaveLength(0);
   return tree;
 }
 
@@ -70,6 +70,7 @@ function renderProfileHub(hasStudentProfile = true, hasTrainerProfile = false, l
   renderer.act(() => {
     tree = renderer.create(<StudentProfileFooterHub />);
   });
+  expect(tree.root.findAllByProps({testID: "profile-nav-attention"})).toHaveLength(0);
   return tree;
 }
 

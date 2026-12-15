@@ -8,9 +8,11 @@ import { ApiError } from '@/types/auth';
 import { layout } from '@/design-system/tokens/spacing';
 
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
+const mockCanGoBack = jest.fn(() => true);
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: mockPush }),
+  useRouter: () => ({ canGoBack: mockCanGoBack, replace: mockReplace, back: mockBack, push: mockPush }),
 }));
 jest.mock('@/hooks/use-debounced-value', () => ({ useDebouncedValue: (value: string) => value }));
 jest.mock('@/features/exercise/exerciseQueries', () => ({
@@ -98,6 +100,15 @@ describe('ExerciseCatalogScreen', () => {
     expect(root.findByProps({ testID: 'exercise-catalog-loading' }).props.accessibilityRole).toBe('progressbar');
   });
 
+  it('returns to the actual calling screen or Personalize on a cold link', () => {
+    const back = renderScreen().root.findByProps({ accessibilityLabel: 'Quay lại' });
+    renderer.act(() => back.props.onPress());
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    mockCanGoBack.mockReturnValueOnce(false);
+    renderer.act(() => back.props.onPress());
+    expect(mockReplace).toHaveBeenCalledWith('/personalize');
+  });
+
   it('renders catalog content and the unavailable-media placeholder', () => {
     const root = renderScreen().root;
     const row = root.findByProps({ testID: 'exercise-row-exercise-1' });
@@ -159,7 +170,8 @@ describe('ExerciseCatalogScreen', () => {
     expect(root.findByProps({ testID: 'exercise-filter-button' }).props).toEqual(
       expect.objectContaining({
         accessibilityLabel: 'Lọc bài tập',
-        accessibilityHint: 'Mở các lựa chọn lọc danh mục bài tập',
+        accessibilityHint: 'Lọc theo nhóm cơ và thiết bị',
+        accessibilityValue: {text:'0 điều kiện'},
         accessibilityState: { expanded: false },
       })
     );
@@ -241,26 +253,24 @@ describe('ExerciseCatalogScreen', () => {
   it('applies and removes filter chips with accessible controls', () => {
     const tree = renderScreen();
     renderer.act(() => tree.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
-    renderer.act(() => tree.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'exercise-filter-button' }).props.accessibilityState).toEqual({ expanded: true });
-    expect(tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.accessibilityState).toEqual({ checked: false, disabled: false });
-    renderer.act(() => tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress());
-    expect(tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.accessibilityState).toEqual({ checked: true, disabled: false });
+    expect(tree.root.findByProps({ testID: 'filter-option-equipmentCodes-BARBELL' }).props.accessibilityState).toEqual({ checked: false, disabled: false });
+    renderer.act(() => tree.root.findByProps({ testID: 'filter-option-equipmentCodes-BARBELL' }).props.onPress());
+    expect(tree.root.findByProps({ testID: 'filter-option-equipmentCodes-BARBELL' }).props.accessibilityState).toEqual({ checked: true, disabled: false });
     renderer.act(() => tree.root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());
-    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.objectContaining({ categoryCodes: ['STRENGTH'] }));
-    const chip = tree.root.findByProps({ testID: 'remove-filter-categoryCodes:STRENGTH' });
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.objectContaining({ equipmentCodes: ['BARBELL'] }));
+    const chip = tree.root.findByProps({ testID: 'remove-filter-equipmentCodes:BARBELL' });
     expect(chip.props.accessibilityRole).toBe('button');
     renderer.act(() => chip.props.onPress());
-    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.objectContaining({ categoryCodes: [] }));
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.objectContaining({ equipmentCodes: [] }));
   });
 
   it('clears draft filters before applying them', () => {
     const tree = renderScreen();
     renderer.act(() => tree.root.findByProps({ testID: 'exercise-filter-button' }).props.onPress());
-    renderer.act(() => tree.root.findByProps({ testID: 'advanced-filters' }).props.onPress());
-    renderer.act(() => tree.root.findByProps({ testID: 'filter-option-categoryCodes-STRENGTH' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'filter-option-equipmentCodes-BARBELL' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'clear-exercise-filters' }).props.onPress());
     renderer.act(() => tree.root.findByProps({ testID: 'apply-exercise-filters' }).props.onPress());
-    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.not.objectContaining({ categoryCodes: ['STRENGTH'] }));
+    expect(useExerciseCatalog).toHaveBeenLastCalledWith(expect.not.objectContaining({ equipmentCodes: ['BARBELL'] }));
   });
 });

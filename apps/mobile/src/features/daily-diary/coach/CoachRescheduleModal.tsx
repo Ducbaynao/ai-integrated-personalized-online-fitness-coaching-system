@@ -24,7 +24,7 @@ export function CoachRescheduleModal({ studentId, items, destinationDay, onClose
   const query = useQuery({ queryKey: ['coach-wave5', studentId, 'move', id], enabled: !!id, queryFn: () => workoutScheduleApi.detail(id), staleTime: 0 });
   const item = query.data; const base = item ? destinationOnDay(item, day) : null;
   const destination = base ? { ...base, startUtcOffset: base.startUtcOffset || offsets.startUtcOffset, endUtcOffset: base.endUtcOffset || offsets.endUtcOffset } : null;
-  const issue = destination ? validateScheduleDestination(destination) : 'Chọn ngày mới theo dạng YYYY-MM-DD. Lịch nguồn phải có đủ giờ và múi giờ.';
+  const issue = destination ? validateScheduleDestination(destination) : 'Chọn ngày tập mới. Kiểm tra lại giờ tập nếu lịch cũ thiếu thông tin.';
   const clear = () => { setRetryIntent(null); setError(''); setOffsets({ startUtcOffset: '', endUtcOffset: '' }); };
   const submit = async () => {
     if (!live() || lock.current || !item || item.studentId !== studentId || !item.availableActions.includes('RESCHEDULE') || !destination || issue || query.isFetching || review) return;
@@ -49,8 +49,8 @@ export function CoachRescheduleModal({ studentId, items, destinationDay, onClose
     {query.isPending && id ? <ActivityIndicator color={palette.primary} /> : query.isError ? <><Text style={styles.error}>Không tải được buổi tập.</Text><AppButton isDark={false} label="Thử tải lại buổi tập" onPress={() => { void query.refetch(); }} /></> : item ? <View style={styles.card}>
       <Text style={styles.h2}>{item.sessionSummary?.name || 'Buổi tập'}</Text><Text style={styles.body}>Hiện tại: {item.localStart?.replace('T', ' ')} → {item.localEnd?.replace('T', ' ')} · {formatTimezoneDisplay(item.timezone)}</Text>
       {!item.availableActions.includes('RESCHEDULE') ? <Text style={styles.error}>Buổi này hiện không được phép đổi lịch. Mở chi tiết để kiểm tra trạng thái và điều kiện.</Text> : null}
-      {item.linkedAppointmentId ? <Text style={styles.body}>Có lịch hẹn liên kết. Đổi buổi tập không tự đổi lịch hẹn; cần khớp lịch hẹn đã được hai bên xác nhận.</Text> : null}
-      <AppButton isDark={false} label="Mở chi tiết buổi tập và lịch hẹn" variant="secondary" onPress={() => { onClose(); router.push(`/workouts/schedule/${id}` as never); }} />
+      {item.linkedAppointmentId ? <Text style={styles.body}>Chọn giờ trong khoảng HLV đã xác nhận giám sát.</Text> : null}
+      <AppButton isDark={false} label="Xem buổi tập" variant="secondary" onPress={() => { onClose(); router.push(`/workouts/schedule/${id}` as never); }} />
     </View> : null}
     <Text style={styles.label}>Ngày mới (YYYY-MM-DD)</Text><TextInput accessibilityLabel="Ngày mới cho buổi tập" value={day} editable={!busy && !pending} onChangeText={value => { setDay(value); clear(); }} placeholder="YYYY-MM-DD" style={styles.input} />
     {base ? <>

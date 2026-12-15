@@ -15,7 +15,7 @@ const user = {
   capabilities: { hasStudentProfile: true, hasTrainerProfile: false, canCoach: false },
 };
 
-describe('coaching navigation entries', () => {
+describe('Legacy home compatibility · coaching navigation entries', () => {
   beforeEach(() => { jest.clearAllMocks(); (useAuth as jest.Mock).mockReturnValue({ user, logout: jest.fn() }); });
 
   it('provides an accessible Student entry', () => {

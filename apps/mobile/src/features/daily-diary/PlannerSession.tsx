@@ -19,7 +19,7 @@ export type PlannerSessionValue = {
   setSelectedDay: React.Dispatch<React.SetStateAction<string | null>>;
   editing: boolean;
   setEditing: React.Dispatch<React.SetStateAction<boolean>>;
-  applyCompleted: (month: string, affectedMonths?: string[], appliedStartDate?: string) => void;
+  applyCompleted: (month: string, affectedMonths?: string[], appliedStartDate?: string, endExclusive?: string, focus?: string) => void;
 };
 
 const PlannerSessionContext = createContext<PlannerSessionValue | null>(null);
@@ -43,21 +43,22 @@ export function PlannerSessionProvider({ children }: { children: React.ReactNode
     const timer = setTimeout(() => setAppliedAt(0), 2600);
     return () => clearTimeout(timer);
   }, [appliedAt]);
-  const applyCompleted = useCallback((month: string, affectedMonths?: string[]) => {
+  const applyCompleted = useCallback((month: string, affectedMonths?: string[], start?: string, endExclusive?: string, focus?: string) => {
     const prefixes = (affectedMonths && affectedMonths.length ? affectedMonths : [month]).map(item => `${item}-`);
     setDrafts((previous) =>
       Object.fromEntries(
         Object.entries(previous).filter(([key]) => {
-          const dayKey = String((JSON.parse(key) as string[])[5] ?? '');
+          const [actor, , , , recipient, dayKey] = JSON.parse(key) as string[];
+          if (start && endExclusive) return actor !== user?.id || recipient !== actor || dayKey < start || dayKey >= endExclusive;
           return !prefixes.some(prefix => dayKey.startsWith(prefix)) && !dayKey.startsWith(month);
         })
       )
     );
     setBrowse({ year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) - 1 });
-    setSelectedDay(null);
+    setSelectedDay(focus ?? null);
     setAppliedAt(Date.now());
     setEditing(false);
-  }, []);
+  }, [user?.id]);
 
   const value = useMemo<PlannerSessionValue>(
     () => ({

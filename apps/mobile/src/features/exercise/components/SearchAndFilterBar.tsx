@@ -1,3 +1,4 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SemanticColorScheme } from '@/design-system/tokens/colors';
@@ -16,6 +17,7 @@ interface SearchAndFilterBarProps {
   onOpenFilters: () => void;
   filtersExpanded: boolean;
   chips: ActiveFilterChip[];
+  filterCount?: number;
   onRemoveChip: (key: string) => void;
   colors: SemanticColorScheme;
 }
@@ -26,6 +28,7 @@ export function SearchAndFilterBar({
   onOpenFilters,
   filtersExpanded,
   chips,
+  filterCount = chips.length,
   onRemoveChip,
   colors,
 }: SearchAndFilterBarProps) {
@@ -63,17 +66,18 @@ export function SearchAndFilterBar({
           testID="exercise-filter-button"
           accessibilityRole="button"
           accessibilityLabel="Lọc bài tập"
-          accessibilityHint="Mở các lựa chọn lọc danh mục bài tập"
+          accessibilityHint="Lọc theo nhóm cơ và thiết bị"
+          accessibilityValue={{text:filterCount + ' điều kiện'}}
           accessibilityState={{ expanded: filtersExpanded }}
           onPress={onOpenFilters}
           style={({ pressed }) => [
             styles.filterButton,
             { backgroundColor: pressed ? colors.primaryPressed : colors.primary },
           ]}>
-          <Text style={[styles.filterButtonText, { color: colors.textOnPrimary }]}>Bộ lọc</Text>
-          {chips.length > 0 && (
+          <AppIcon name="filter" color={colors.textOnPrimary} />
+          {filterCount > 0 && (
             <View style={[styles.countBadge, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.countText, { color: colors.primary }]}>{chips.length}</Text>
+              <Text style={[styles.countText, { color: colors.primary }]}>{filterCount}</Text>
             </View>
           )}
         </Pressable>

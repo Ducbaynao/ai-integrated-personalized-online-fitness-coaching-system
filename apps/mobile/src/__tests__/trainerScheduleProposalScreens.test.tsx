@@ -12,7 +12,11 @@ import { TrainerScheduleProposalDetailScreen } from '@/features/workout-schedule
 import type { WorkoutScheduleProposal } from '@/types/workoutScheduleProposal';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
+jest.mock('@/features/workout-schedule-change-proposals/workoutScheduleChangeProposalQueries', () => ({
+  ...jest.requireActual('@/features/workout-schedule-change-proposals/workoutScheduleChangeProposalQueries'),
+  useTrainerWorkoutScheduleChangeProposals: () => ({ data: {pages: [{items: []}]}, isPending: false }),
+}));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn(), useSharingSummary: jest.fn() }));
 jest.mock('@/services/coachingApi', () => ({ createCommandKey: jest.fn() }));
@@ -54,13 +58,21 @@ describe('Trainer schedule proposals', () => {
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
+  it('forwards the selected civil date only to creation', () => {
+    const {tree} = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" date="2027-01-03" />);
+    renderer.act(() => tree.root.findByProps({testID:'open-create-proposal'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/new?date=2027-01-03');
+    renderer.act(() => tree.unmount());
+  });
+
   it('opens own Student-scoped list and filters without a create action', () => {
+    setup('VIEW');
     const { tree } = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" />);
     expect(JSON.stringify(tree.toJSON())).toContain('Sức mạnh');
-    expect(tree.root.findAllByProps({ testID: 'trainer-create-proposal' })).toHaveLength(0);
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Đang chờ' }).props.onPress());
+    expect(tree.root.findAllByProps({ testID: 'open-create-proposal' })).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Chờ phản hồi' }).props.onPress());
     expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', 'PENDING', true);
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Xem chi tiết' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'trainer-proposal-proposal-1' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/coaching/relationship-1/schedule-proposals/proposal-1');
     renderer.act(() => tree.unmount());
   });
@@ -129,7 +141,7 @@ describe('Trainer schedule proposals', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { studentId: 'student-1', trainerId: 'trainer-1', status: 'ENDED' } }, isPending: false, isError: false });
     const { tree } = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" />);
     expect(JSON.stringify(tree.toJSON())).not.toContain('Sức mạnh');
-    expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', undefined, false);
+    expect(useTrainerWorkoutScheduleProposals).toHaveBeenLastCalledWith('trainer-1', 'student-1', 'PENDING', false);
     renderer.act(() => tree.unmount());
   });
 });

@@ -23,15 +23,23 @@ export const changeTypeLabels: Record<WorkoutScheduleChangeType, string> = {
 
 export function changeProposalErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Không thể xử lý đề xuất. Vui lòng thử lại.';
-  if (error.errorResponse?.errorCode === 'WORKOUT_SCHEDULE_CHANGE_REASON_REQUIRED')
-    return 'Buổi tập đã qua giờ bắt đầu. Hãy nhập lý do của bạn để chấp nhận hủy.';
-  if (error.errorResponse?.errorCode === 'WORKOUT_SCHEDULE_CHANGE_PROPOSAL_STALE')
-    return 'Quyền huấn luyện viên hoặc buổi tập nguồn đã thay đổi. Đề xuất vẫn chờ; hãy xem lại trước khi quyết định hoặc từ chối.';
-  if (error.status === 0) return 'Mất kết nối mạng. Lệnh có thể đã hoàn tất; hãy thử lại với đúng yêu cầu cũ.';
+  const code = error.errorResponse?.errorCode;
+  if (error.status === 0) return 'Không thể kết nối. Vui lòng thử lại.';
   if (error.status === 401) return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
-  if (error.status === 403 || error.status === 404) return 'Đề xuất không tồn tại hoặc bạn không còn quyền xem.';
-  if (error.status === 409) return 'Occurrence, đề xuất hoặc quyền đã thay đổi. Hãy tải lại và xác nhận một lệnh mới.';
-  if (error.status >= 500) return 'Máy chủ đang gặp sự cố. Lệnh có thể đã hoàn tất; hãy thử lại cùng yêu cầu.';
+  if (error.status === 403) return 'Bạn không còn quyền thực hiện thao tác này.';
+  if (error.status === 404) return 'Không tìm thấy đề xuất hoặc bạn không còn quyền xem.';
+  if (error.status >= 500) return 'Máy chủ đang gặp sự cố. Vui lòng thử lại.';
+  switch (code) {
+    case 'WORKOUT_SCHEDULE_CHANGE_REASON_REQUIRED': return 'Buổi tập đã qua giờ bắt đầu. Hãy nhập lý do hủy.';
+    case 'WORKOUT_SCHEDULE_NO_CHANGE': return 'Hãy chọn thời gian khác với lịch hiện tại.';
+    case 'WORKOUT_SCHEDULE_DUPLICATE':
+    case 'WORKOUT_SCHEDULE_OVERLAP': return 'Khung giờ này trùng với một buổi tập khác.';
+    case 'WORKOUT_SCHEDULE_CHANGE_PROPOSAL_STATE_CONFLICT': return 'Đề xuất này đã được xử lý.';
+    case 'WORKOUT_SCHEDULE_CHANGE_PROPOSAL_STALE':
+    case 'WORKOUT_SCHEDULE_CHANGE_PROPOSAL_VERSION_CONFLICT':
+    case 'WORKOUT_SCHEDULE_OCCURRENCE_VERSION_CONFLICT': return 'Lịch tập đã thay đổi. Vui lòng xem lại trước khi xác nhận.';
+  }
+  if (error.status === 409) return 'Chưa thể cập nhật lịch. Hãy tải lại để kiểm tra.';
   return 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
 }
 

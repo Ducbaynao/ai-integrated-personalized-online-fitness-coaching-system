@@ -14,7 +14,7 @@ The first usable product must work without AI. It includes:
 - self-directed plan creation or templates;
 - Workout Plan, significant versioning, Planned Workout, Actual Workout, and logging;
 - appointments, recurrence, conflict detection, changes, and supervision requirements;
-- Measurements, Progress Photos, training continuity, and basic Progress Engine signals;
+- Measurements, training continuity, and basic Progress Engine signals;
 - chat and notifications;
 - Nutrition Goal/Target foundations and basic food logging;
 - audit and minimum Admin governance.
@@ -56,3 +56,8 @@ Commercial capabilities must build on existing identity, authority, Coaching Rel
 
 Pose estimation is not part of the initial core product. Any future movement analysis must state safety limits and must not present itself as a replacement for qualified human supervision.
 
+## GymStar v5.11 · Phạm vi huấn luyện
+
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+
+HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.

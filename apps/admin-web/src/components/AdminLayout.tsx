@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContextValue.ts'
-import { PrivilegedAccessBanner } from '../features/privileged-access/PrivilegedAccessBanner.tsx'
 import { AdminIcon } from './AdminIcon.tsx'
 import { canNavigate, navigation } from './adminNavigation.ts'
 export function AdminLayout() {
@@ -15,7 +14,7 @@ export function AdminLayout() {
   const accountRef = useRef<HTMLDivElement>(null)
   const current = navigation
     .flatMap((g) => g.items)
-    .filter((i) => i.to !== '/' && (location.pathname.startsWith(i.to) || (i.to === '/ai/operations' && location.pathname.startsWith('/ai/runs/'))))
+    .filter((i) => i.to !== '/' && location.pathname.startsWith(i.to))
     .at(-1)
   const group =
     navigation.find((g) => g.items.some((i) => i === current))?.label ??
@@ -77,12 +76,10 @@ export function AdminLayout() {
         aria-label="Thanh quản trị"
         {...(drawer ? { role: 'dialog', 'aria-modal': true } : {})}
       >
-        <NavLink className="brand" to="/" aria-label="GymStar Admin">
-          <span className="brand-mark">
-            G<span>✦</span>
-          </span>
+        <NavLink className="brand" to="/" onClick={() => setDrawer(false)} aria-label="GymStar Admin">
+          <img className="brand-mark" src="/gymstar.png" alt="" />
           <span className="brand-text">
-            GymStar<small>ADMIN WORKSPACE</small>
+            GymStar<small>Admin</small>
           </span>
         </NavLink>
         <button
@@ -185,9 +182,6 @@ export function AdminLayout() {
           </div>
         </header>
         <main id="main-content" className="main-content" tabIndex={-1}>
-          {auth.user?.permissions.includes('PRIVILEGED_ACCESS_MANAGE') && (
-            <PrivilegedAccessBanner />
-          )}
           <Outlet />
         </main>
         <footer className="workspace-footer">

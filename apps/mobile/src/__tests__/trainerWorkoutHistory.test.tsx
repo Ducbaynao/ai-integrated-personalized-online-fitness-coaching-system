@@ -52,14 +52,15 @@ it('shows loading while cached access is checked again on detail mount', async (
   }
 });
 
-it('uses the verified relationship, pages, and evicts the trainer cache when sharing is revoked', async () => {
+it.each([true, false])('pages and evicts history on revocation (implicit=%s)', async implicit => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  (workoutExecutionApi.history as jest.Mock).mockClear();
   const key = ['workout-executions', 'trainer'];
   const access = { dataScope: 'WORKOUT_HISTORY', state: 'ALLOWED', decision: 'ALLOW',
-    permissionId: 'grant', version: 1, accessLevel: 'VIEW', historyFrom: '2026-01-01T00:00:00Z' };
+    permissionId: implicit ? null : 'grant', version: implicit ? null : 1, validFrom: '2026-01-01T00:00:00Z', accessLevel: 'VIEW', historyFrom: '2026-01-01T00:00:00Z' };
   (coachingApi.getRelationship as jest.Mock).mockResolvedValue({
     relationship: { id: 'rel', studentId: 'subject', status: 'ACTIVE', trainerId: 'actor' },
-    currentPeriod: { id: 'period', relationshipId: 'rel', trainerId: 'actor', mode: 'HUMAN_COACH' },
+    currentPeriod: { startedAt: '2026-01-01T00:00:00Z', id: 'period', relationshipId: 'rel', trainerId: 'actor', mode: 'HUMAN_COACH' },
   });
   const summary = { relationshipId: 'rel', relationshipStatus: 'ACTIVE', items: [access] };
   (coachingApi.getSharingSummary as jest.Mock).mockResolvedValue(summary);
@@ -75,7 +76,7 @@ it('uses the verified relationship, pages, and evicts the trainer cache when sha
   try {
     await waitFor(() => shown('workout-history-log-0'));
     expect(client.getQueryCache().findAll({ queryKey: key })[0].queryKey[2]).toMatchObject({
-      actor: 'actor', student: 'subject', grant: 'grant', period: 'period', authEpoch: 5, capabilityEpoch: 7,
+      actor: 'actor', student: 'subject', grant: implicit ? null : 'grant', period: 'period', authEpoch: 5, capabilityEpoch: 7,
     });
     await renderer.act(async () => { await tree.root.findByProps({ accessibilityLabel: 'Tải thêm lịch sử' }).props.onPress(); });
     await waitFor(() => shown('workout-history-log-34'));
@@ -103,7 +104,7 @@ it('uses the verified relationship, pages, and evicts the trainer cache when sha
   }
 });
 
-it('opens read-only measurements for the current subject and drops them on student switch or scope loss', async () => {
+it.each([true, false])('drops read-only measurements on switch or scope loss (implicit=%s)', async implicit => {
   const client = new QueryClient();
   const read = (id: string) => {
     mockPath = '/coaching/' + id + '/measurements';
@@ -111,11 +112,11 @@ it('opens read-only measurements for the current subject and drops them on stude
   };
   (coachingApi.getRelationship as jest.Mock).mockImplementation(async (id: string) => ({
     relationship: {id, studentId: 'subject-' + id, trainerId: 'actor', status: 'ACTIVE'},
-    currentPeriod: {id: 'period-' + id, relationshipId: id, trainerId: 'actor', mode: 'HUMAN_COACH'},
+    currentPeriod: {startedAt: '2026-01-01T00:00:00Z', id: 'period-' + id, relationshipId: id, trainerId: 'actor', mode: 'HUMAN_COACH'},
   }));
   (coachingApi.getSharingSummary as jest.Mock).mockImplementation(async (id: string) => ({
     relationshipId: id, relationshipStatus: 'ACTIVE', items: [{dataScope: 'BODY_METRICS', decision: 'ALLOW',
-      state: 'ALLOWED', permissionId: 'grant', version: 1, accessLevel: 'MANAGE', historyFrom: '2026-01-01T00:00:00Z'}],
+      state: 'ALLOWED', permissionId: implicit ? null : 'grant', version: implicit ? null : 1, validFrom: '2026-01-01T00:00:00Z', accessLevel: implicit ? 'VIEW' : 'MANAGE', historyFrom: '2026-01-01T00:00:00Z'}],
   }));
   let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(read('a')); });

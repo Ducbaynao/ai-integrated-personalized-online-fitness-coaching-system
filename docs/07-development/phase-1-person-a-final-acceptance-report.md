@@ -1,5 +1,7 @@
 # Báo cáo Nghiệm thu và Tích hợp Toàn diện Phase 1 — Người A (Bản Chuẩn hóa Lưu trữ Repository)
 
+> **Quyết định ngày 15/12/2026** · Đã bỏ ảnh tiến độ. Mọi hướng dẫn kiểm tra, khôi phục ảnh này hoặc chạy kịch bản restart qua API ảnh bên dưới chỉ còn giá trị lịch sử. Ảnh xác minh HLV là vấn đề riêng, vẫn mở.
+
 **Dự án:** AI-Integrated Personalized Online Fitness Coaching System  
 **Phạm vi:** Người A (Backend, Identity & Access, Trainer Verification, Fitness Goals, Measurements & Progress, Account Administration, Support & Moderation Governance, Infrastructure Hardening)  
 **Thời điểm cập nhật:** 2026-11-12  

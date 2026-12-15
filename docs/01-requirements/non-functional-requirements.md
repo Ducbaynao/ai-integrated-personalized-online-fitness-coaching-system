@@ -33,7 +33,7 @@ Normal business APIs should respond quickly under expected load. AI, image proce
 - Tokens on mobile must use platform-appropriate secure storage.
 - Logs must not contain passwords, access tokens, unnecessary personal data, or raw sensitive payloads.
 - Administrator access uses least privilege, step-up authentication for high-risk actions, and immutable audit records.
-- Private chat, Progress Photos, detailed Measurements, and Nutrition records must not be broadly visible to Administrators.
+- Private chat, detailed Measurements, and Nutrition records must not be broadly visible to Administrators.
 
 ## Observability and availability
 

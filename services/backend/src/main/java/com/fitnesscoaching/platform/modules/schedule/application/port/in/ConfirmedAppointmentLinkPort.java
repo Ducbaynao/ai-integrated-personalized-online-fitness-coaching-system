@@ -5,6 +5,10 @@ import java.util.UUID;
 
 /** Schedule-owned Appointment boundary used by Workout's atomic confirmation command. */
 public interface ConfirmedAppointmentLinkPort {
+    boolean reserveSupervision(UUID student, UUID trainer, UUID period, UUID occurrence,
+            Instant start, Instant end, String zone, java.time.LocalDateTime localStart,
+            java.time.LocalDateTime localEnd, String startOffset, String endOffset);
+
     /** Locks one currently unlinked, confirmed Appointment and checks exact period/interval. */
     boolean lockQualifying(UUID appointmentId, UUID studentId, UUID coachingPeriodId,
                            Instant plannedStartAt, Instant plannedEndAt);

@@ -22,7 +22,6 @@ import { normalizeExerciseId } from '@/services/exerciseApi';
 import { ExerciseDetail, ExerciseEquipment, ExerciseMuscle } from '@/types/exercise';
 import { useExerciseDetail } from './exerciseQueries';
 import {
-  EXERCISE_DIFFICULTY_LABELS,
   EXERCISE_EQUIPMENT_REQUIREMENT_LABELS,
   EXERCISE_GUIDANCE_TYPE_LABELS,
   EXERCISE_MUSCLE_INVOLVEMENT_LABELS,
@@ -63,7 +62,7 @@ function DetailHeader({ colors, onBack }: { colors: ThemeColors; onBack: () => v
       <Pressable
         testID="exercise-detail-back"
         accessibilityRole="button"
-        accessibilityLabel="Quay lại thư viện bài tập"
+        accessibilityLabel="Quay lại"
         accessibilityHint="Trở về màn hình trước"
         onPress={onBack}
         style={styles.backButton}>
@@ -234,8 +233,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   const variations = detail.variations.filter(item =>
     !item.defaultVariation || item.name.trim() !== detail.name.trim() ||
     (item.description && item.description !== detail.description) ||
-    (item.instructions && item.instructions !== detail.instructions) ||
-    (item.difficulty && item.difficulty !== detail.difficulty));
+    (item.instructions && item.instructions !== detail.instructions));
   const equipment = uniqueEquipment(detail);
 
   return (
@@ -281,14 +279,9 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             {detail.name}
           </Text>
           <View style={styles.badges}>
-            {detail.category && (
+            {detail.category && !muscles.some(m => m.name.toLowerCase().replace(/^cơ /,'') === detail.category?.name.toLowerCase()) && (
               <Text style={[styles.badge, { backgroundColor: colors.surfaceSubtle, color: colors.textPrimary }]}>
                 {detail.category.name}
-              </Text>
-            )}
-            {detail.difficulty && (
-              <Text style={[styles.badge, { backgroundColor: colors.brandSoft, color: colors.primary }]}>
-                {EXERCISE_DIFFICULTY_LABELS[detail.difficulty]}
               </Text>
             )}
             {detail.movementPattern && (
@@ -323,8 +316,10 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
           </Section>
         )}
 
+        {(muscles.length > 0 || equipment.length > 0) && <View style={[styles.section,{backgroundColor:colors.surface}]}>
         {muscles.length > 0 && (
-          <Section title="Nhóm cơ" colors={colors} testID="exercise-detail-muscles">
+          <View testID="exercise-detail-muscles">
+            <Text style={[styles.itemMeta,{color:colors.textSecondary}]}>Nhóm cơ</Text>
             <View style={styles.itemList}>
               {muscles.map((muscle) => (
                 <View key={`${muscle.code}:${muscle.involvement}`} style={styles.detailRow}>
@@ -335,23 +330,24 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                 </View>
               ))}
             </View>
-          </Section>
+          </View>
         )}
 
         {equipment.length > 0 && (
-          <Section title="Thiết bị" colors={colors} testID="exercise-detail-equipment">
+          <View testID="exercise-detail-equipment">
+            <Text style={[styles.itemMeta,{color:colors.textSecondary}]}>Thiết bị</Text>
             <View style={styles.itemList}>
               {equipment.map((item) => (
                 <View key={`${item.code}:${item.requirement}`} style={styles.detailRow}>
                   <Text style={[styles.itemName, { color: colors.textPrimary }]}>{item.name}</Text>
-                  <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
-                    {EXERCISE_EQUIPMENT_REQUIREMENT_LABELS[item.requirement]}
-                  </Text>
+                  {!/trọng lượng cơ thể|bodyweight|không dụng cụ/i.test(item.name) &&
+                    <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>{EXERCISE_EQUIPMENT_REQUIREMENT_LABELS[item.requirement]}</Text>}
                 </View>
               ))}
             </View>
-          </Section>
+          </View>
         )}
+        </View>}
 
         {detail.tags.length > 0 && (
           <Section title="Nhãn" colors={colors} testID="exercise-detail-tags">
@@ -406,11 +402,6 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
                       </Text>
                     )}
                   </View>
-                  {variation.difficulty && (variation.name !== detail.name || variation.difficulty !== detail.difficulty) && (
-                    <Text style={[styles.itemMeta, { color: colors.textSecondary }]}>
-                      Độ khó: {EXERCISE_DIFFICULTY_LABELS[variation.difficulty]}
-                    </Text>
-                  )}
                   {variation.description && variation.description !== detail.description && (
                     <Text style={[styles.body, { color: colors.textSecondary }]}>{variation.description}</Text>
                   )}
@@ -463,10 +454,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  section: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  section: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   sectionTitle: { ...typography.h2 },
   itemList: { gap: spacing.md },
-  detailRow: { gap: spacing.xxs },
+  detailRow: { flexDirection:'row', flexWrap:'wrap', justifyContent:'space-between', gap: spacing.xs },
   itemName: { ...typography.h3, flexShrink: 1 },
   itemMeta: { ...typography.bodySmall },
   guidanceCard: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },

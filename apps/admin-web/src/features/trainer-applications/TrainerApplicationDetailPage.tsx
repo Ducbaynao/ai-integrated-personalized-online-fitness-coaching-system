@@ -130,7 +130,19 @@ function TrainerApplicationDetail() {
     }
   }
 
+  const required = ['ID_CARD_FRONT', 'ID_CARD_BACK', 'FACE_CAPTURE']
+  const slots = documents.filter(doc => required.includes(doc.documentType ?? ''))
+  const legacy = !application?.fullName && !slots.length
+  const approvalIssue = isLoadingDocs ? 'Đang kiểm tra tài liệu…' : docsError
+    ? 'Chưa tải được tài liệu xác thực.' : legacy ? ''
+    : slots.length !== 3 || new Set(slots.map(doc => doc.id)).size !== 3 ||
+      !required.every(type => slots.some(doc => doc.documentType === type))
+      ? 'Hồ sơ cần đủ hai mặt căn cước và ảnh khuôn mặt.'
+      : slots.some(doc => doc.scanStatus !== 'CLEAN' || !['image/jpeg', 'image/png'].includes(doc.contentType) || !doc.sizeBytes)
+        ? 'Có ảnh chưa sẵn sàng để xét duyệt.' : ''
+
   const handleApprove = async () => {
+    if (approvalIssue || application?.status !== 'PENDING') return
     if (!applicationId || decisionLock.current || conflict) return
     decisionLock.current = true
     setIsBusy(true)
@@ -225,13 +237,16 @@ function TrainerApplicationDetail() {
           <p className="page-subtitle"><Link to={'/users/' + application.trainerId}>Xem thông tin tài khoản và liên hệ</Link></p>
         </div>
 
+        {application.status === 'PENDING' && (approvalIssue || legacy) && (
+          <p role="status">{approvalIssue || 'Hồ sơ cũ không bắt buộc bộ ba ảnh. Hãy kiểm tra thông tin trước khi duyệt.'}</p>
+        )}
         {/* Decision Actions for PENDING */}
         {application.status === 'PENDING' && !conflict && (
           <div className="header-actions">
             <button
               type="button"
               className="button-primary"
-              disabled={isBusy}
+              disabled={isBusy || Boolean(approvalIssue)}
               onClick={() => {
                 setDecisionError(null)
                 setReviewNotes('')
@@ -398,7 +413,7 @@ function TrainerApplicationDetail() {
 
       {/* Approve Confirmation Dialog */}
       <ConfirmationDialog
-        open={approveOpen}
+        open={approveOpen && !approvalIssue && application.status === 'PENDING'}
         title="Phê duyệt hồ sơ huấn luyện viên"
         description="Bạn có chắc chắn muốn phê duyệt hồ sơ này? Kết quả được ghi vào lịch sử và nhật ký kiểm toán; quyền huấn luyện còn phụ thuộc điều kiện hoạt động của HLV."
         confirmLabel="Xác nhận phê duyệt"

@@ -17,7 +17,7 @@ flowchart TB
 
 ### Mobile
 
-Expo/React Native serves Student and Trainer workflows. It uses TypeScript, Expo Router, TanStack Query, Axios, Zustand, and React Hook Form. It may use camera and media features for Progress Photos and food images. It never accesses PostgreSQL or the AI service directly.
+Expo/React Native serves Student and Trainer workflows. It uses TypeScript, Expo Router, TanStack Query, Axios, Zustand, and React Hook Form. It may use camera and media features for food images. It never accesses PostgreSQL or the AI service directly.
 
 ### Admin Web
 
@@ -36,7 +36,7 @@ FastAPI handles model-facing workloads: AI Assistance, rule execution where assi
 - PostgreSQL stores normalized business and audit data.
 - pgvector stores embeddings for approved Knowledge Chunks.
 - Redis stores cache, rate limits, presence, OTP/temporary tokens, short-lived job state, and safe short-lived AI cache.
-- Object storage stores avatars, Progress Photos, food images, exercise media, chat attachments, and documents; PostgreSQL stores metadata and object references.
+- Object storage stores avatars, food images, exercise media, chat attachments, and documents; PostgreSQL stores metadata and object references.
 
 ## Request and authority rules
 

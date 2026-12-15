@@ -28,7 +28,13 @@ async function readAccess(actor: string, id: string, metrics = false): Promise<(
   const grant = summary.items.find(item => item.dataScope === (metrics ? 'BODY_METRICS' : 'WORKOUT_HISTORY'));
   if (summary.relationshipId !== id || summary.relationshipStatus !== 'ACTIVE' ||
       grant?.state !== 'ALLOWED' || grant.decision !== 'ALLOW' || !grant.historyFrom ||
-      !grant.permissionId || grant.version === null || !grant.accessLevel) return null;
+      !grant.accessLevel || !Number.isFinite(Date.parse(grant.historyFrom))) return null;
+  // The server returns no grant identity for a period-bound default read.
+  const implicit = grant.permissionId == null && grant.version == null &&
+    grant.accessLevel === 'VIEW' && grant.validFrom === grant.historyFrom &&
+    Date.parse(grant.historyFrom) === Date.parse(period.startedAt) &&
+    !grant.historyUntil && !grant.validUntil;
+  if (!implicit && (!grant.permissionId || grant.version == null)) return null;
   return { ...binding, actor, studentName: row.counterparty?.displayName, student: row.studentId, relationship: id, period: period.id,
     grant: grant.permissionId, version: grant.version, from: grant.historyFrom,
     until: grant.historyUntil, validUntil: grant.validUntil };
@@ -69,7 +75,7 @@ function AuthorizedHistory({ actor, relationshipId, executionId, measurements }:
     return () => clearTimeout(timer);
   }, [expires, checkedAt, access.dataUpdatedAt]);
   if (access.isError || !access.isFetchedAfterMount || !scope || !(expires > Math.max(checkedAt, access.dataUpdatedAt))) {
-    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending || (!access.isFetchedAfterMount && access.isFetching)} failed={access.isError}
+    return <AccessState metrics={measurements} id={relationshipId} busy={access.isPending || (!access.isFetchedAfterMount && access.isFetching)} failed={access.isError && ![403, 404].includes(Number((access.error as {status?: number})?.status))}
       retry={() => { void access.refetch(); }} />;
   }
   if (measurements) return <MeasurementsScreen key={JSON.stringify(scope)} studentId={scope.student}
@@ -85,6 +91,6 @@ function AccessState({ id, busy, failed, retry, metrics }: { metrics?: boolean; 
     {busy ? <AppCard state="loading" title="Đang tải dữ liệu" /> :
       <AppCard state={failed ? 'error' : 'info'} title={failed ? 'Chưa tải được dữ liệu' : metrics ? 'Chưa có quyền xem số đo' : 'Chưa có quyền xem lịch sử'}
         message={failed ? 'Hãy kiểm tra kết nối và thử lại.' : undefined}
-        onRetry={retry} />}
+        onRetry={failed ? retry : undefined} />}
   </View></SafeAreaView>;
 }

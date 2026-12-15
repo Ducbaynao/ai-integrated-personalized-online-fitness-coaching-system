@@ -22,6 +22,8 @@ public interface WorkoutPlanPersistencePort {
     List<UUID> exerciseVariationIds(UUID versionId);
     Instant databaseNow();
     boolean hasAnotherActivePlan(UUID studentId, UUID excludingPlanId);
+    List<UUID> sealProposalSource(Successor source, UUID actorId, Instant at);
+    boolean isProposalSource(UUID versionId, UUID trainerId, UUID periodId);
     Successor createDraft(UUID studentId, UUID coachingPeriodId, UUID actorId,
                           com.fitnesscoaching.platform.modules.workout.domain.DecisionOwnerType ownerType,
                           String name, String description, Instant at, List<WorkoutSessionTemplate> sessions);

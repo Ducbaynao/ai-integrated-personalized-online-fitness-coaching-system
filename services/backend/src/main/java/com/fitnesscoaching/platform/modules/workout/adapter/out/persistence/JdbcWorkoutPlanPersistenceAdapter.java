@@ -118,6 +118,33 @@ public class JdbcWorkoutPlanPersistenceAdapter implements WorkoutPlanPersistence
                 """, Boolean.class, studentId, excludingPlanId));
     }
 
+    @Override public List<UUID> sealProposalSource(Successor source, UUID actorId, Instant at) {
+        // Keep the locked source outside the student's active plan slot.
+        int changed = jdbc.update("""
+                UPDATE fitness.workout_plan_versions SET locked_at=?, locked_by=?, lock_reason='APPROVED',
+                       change_reason='TRAINER_TEMPLATE_SNAPSHOT'
+                WHERE id=? AND workout_plan_id=? AND created_by=? AND locked_at IS NULL
+                """, ts(at), actorId, source.versionId(), source.planId(), actorId);
+        if (changed != 1) throw new IllegalStateException("Unable to seal proposal source");
+        transition(source.planId(), actorId, 0, WorkoutPlanStatus.DRAFT, WorkoutPlanStatus.ARCHIVED,
+                "TRAINER_TEMPLATE_SNAPSHOT", at);
+        return jdbc.queryForList("""
+                SELECT id FROM fitness.workout_plan_sessions WHERE workout_plan_version_id=?
+                ORDER BY sequence_number
+                """, UUID.class, source.versionId());
+    }
+
+    @Override public boolean isProposalSource(UUID versionId, UUID trainerId, UUID periodId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM fitness.workout_plan_versions v
+                    JOIN fitness.workout_plans p ON v.workout_plan_id=p.id
+                    WHERE v.id=? AND v.locked_by=? AND v.created_by=? AND p.coaching_period_id=?
+                    AND p.decision_owner_type='TRAINER' AND p.decision_owner_id=?
+                    AND v.change_reason='TRAINER_TEMPLATE_SNAPSHOT' AND v.lock_reason='APPROVED'
+                    AND p.status='ARCHIVED')
+                """, Boolean.class, versionId, trainerId, trainerId, periodId, trainerId));
+    }
+
     @Override public Successor createDraft(UUID studentId, UUID periodId, UUID actorId,
                                            DecisionOwnerType ownerType, String name, String description,
                                            Instant at, List<WorkoutSessionTemplate> sessions) {

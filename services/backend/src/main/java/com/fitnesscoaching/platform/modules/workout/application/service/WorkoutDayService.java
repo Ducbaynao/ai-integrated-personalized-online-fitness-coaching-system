@@ -20,7 +20,7 @@ public class WorkoutDayService implements WorkoutDayPort {
  public void replace(UUID student,UUID actor,LocalDate date,String timezone,UUID revision,String key,List<UUID> keep,List<Draft> drafts){replaceInternal(student,actor,null,null,date,timezone,revision,key,keep,drafts);}
  private void replaceInternal(UUID student,UUID actor,UUID trainer,UUID proposal,LocalDate date,String timezone,UUID revision,String key,List<UUID> keep,List<Draft> drafts){
   var context=contexts.findEffectiveContext(student,true).orElseThrow(()->fail("COACHING_PERIOD_REQUIRED",409));
-  if(!student.equals(actor)||!(trainer==null?context.mode()==CurrentCoachingContextQuery.Mode.SELF_DIRECTED:context.mode()==CurrentCoachingContextQuery.Mode.HUMAN_COACH&&trainer.equals(context.trainerId())&&proposal!=null))throw fail("PLANNER_AUTHORITY_REQUIRED",403);
+  if(!student.equals(actor)||(trainer!=null && !(context.mode()==CurrentCoachingContextQuery.Mode.HUMAN_COACH&&trainer.equals(context.trainerId())&&proposal!=null)))throw fail("PLANNER_AUTHORITY_REQUIRED",403);
   var old=read(student,date,timezone).workouts(); var ids=old.stream().map(Saved::id).toList();
   if(new HashSet<>(keep).size()!=keep.size()||!ids.containsAll(keep))throw fail("PLANNER_SOURCE_CONFLICT",409);
   for(var row:old)if(!keep.contains(row.id())){
@@ -46,10 +46,10 @@ public class WorkoutDayService implements WorkoutDayPort {
  }
  public void move(UUID student,UUID actor,LocalDate from,LocalDate to,String timezone,UUID revision,String key){
   var context=contexts.findEffectiveContext(student,true).orElseThrow(()->fail("COACHING_PERIOD_REQUIRED",409));
-  if(!student.equals(actor)||context.mode()!=CurrentCoachingContextQuery.Mode.SELF_DIRECTED)throw fail("PLANNER_AUTHORITY_REQUIRED",403);
+  if(!student.equals(actor))throw fail("PLANNER_AUTHORITY_REQUIRED",403);
   ZoneId zone=ZoneId.of(timezone);
   for(var row:read(student,from,timezone).workouts()){
-   if(!appointments.lockLinkedForChange(row.id()).isEmpty()||row.time()==null||row.endTime()==null)throw fail("PLANNER_MOVE_SOURCE_UNSUPPORTED",409);
+   if(!row.editable()||!appointments.lockLinkedForChange(row.id()).isEmpty()||row.time()==null||row.endTime()==null)throw fail("PLANNER_MOVE_SOURCE_UNSUPPORTED",409);
    var start=LocalDateTime.of(to,LocalTime.parse(row.time()));var end=LocalDateTime.of(to,LocalTime.parse(row.endTime()));
    var offsets=zone.getRules().getValidOffsets(start);var ends=zone.getRules().getValidOffsets(end);
    if(offsets.size()!=1||ends.size()!=1)throw fail("PLANNER_AMBIGUOUS_LOCAL_TIME",400);

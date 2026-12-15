@@ -336,6 +336,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     private final int datedPlannerMaxDays;
     private final boolean datedPlannerApplyEnabled;
     private final AuditService audit;
+    @Autowired private WorkoutPlanAccessPolicy plannerAccess;
     @Autowired private NutritionMealPlanReferencePort mealPlanReferences;
 
     public MonthlyPlannerService(JdbcTemplate jdbc, ObjectMapper mapper, CurrentUserQuery users,
@@ -582,6 +583,21 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         );
     }
 
+    /** Current workout visibility only. No template, meal, selection or write capability crosses this boundary. */
+    public Month studentWorkouts(UUID actor, UUID student, String month) {
+        authorize(actor, false);
+        plannerAccess.verifyCurrentTrainer(actor, student,
+                com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel.VIEW);
+        Month source = readMonth(student, parseMonth(month));
+        Map<String, Day> workouts = new TreeMap<>();
+        source.days().forEach((key, day) -> {
+            if (!day.exercises().isEmpty()) {
+                workouts.put(key, new Day("", day.workoutTime(), day.exercises(), List.of()));
+            }
+        });
+        return new Month(month, source.version(), Map.copyOf(workouts), false);
+    }
+
     @Transactional(readOnly = true)
     public Month month(UUID actor, String month) {
         authorize(actor, true);
@@ -685,7 +701,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         validateReferences(input.days());
         Month current = readMonth(actor, target);
         conflict(current.version() == input.expectedVersion(), "Lịch đã thay đổi. Hãy tải lại trước khi lưu.");
-        requireSelfDirected(actor);
+        // Serialize with period changes. A coach does not own the personal calendar.
+        contexts.findEffectiveContext(actor, true);
         var user = users.findCurrentUserById(actor).orElseThrow();
         ZoneId zone = ZoneId.of(user.timezone());
         Set<Integer> changed = new HashSet<>();
@@ -698,7 +715,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                     : !value.exercises().equals(previous.exercises()) || !value.workoutTime().equals(previous.workoutTime()))
                 changed.add(Integer.parseInt(day));
         });
-        cancelReplacedWorkouts(actor, target, zone, changed, input.commandKey());
+        cancelReplacedWorkouts(actor, target, zone, changed, input.days(), input.commandKey());
         Month result = writeMonth(actor, target, current.version() + 1, input.days(),
                 null, null, null, null, current.replacesMonth());
         receipt(actor, input.commandKey(), hash, result);
@@ -711,7 +728,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         String digest = hash(List.of("CALENDARS", input));
         Calendars replay = replay(actor, input.commandKey(), digest, Calendars.class);
         if (replay != null) return replay;
-        requireSelfDirected(actor);
+        // Serialize with period changes. A coach does not own the personal calendar.
+        contexts.findEffectiveContext(actor, true);
         require(input.calendars() != null && !input.calendars().isEmpty() && input.calendars().size() <= 2, "Chọn một hoặc hai tháng.");
         var seen = new HashSet<YearMonth>();
         LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(users.findCurrentUserById(actor).orElseThrow().timezone())));
@@ -755,7 +773,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     private Month applyLibrary(UUID actor, UUID templateId, Apply input, boolean nutrition) {
         authorize(actor, true); lock(actor);
         authorize(actor, true);
-        requireSelfDirected(actor);
+        // Serialize with period changes. A coach does not own the personal calendar.
+        contexts.findEffectiveContext(actor, true);
         require(input != null, "Dữ liệu áp dụng giáo án không hợp lệ.");
         String hash = hash(List.of(nutrition ? "APPLY_NUTRITION" : "APPLY", templateId, input));
         Month replay = replay(actor, input.commandKey(), hash, Month.class);
@@ -777,7 +796,15 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 require(Objects.equals(input.timezone(), users.findCurrentUserById(actor).orElseThrow().timezone()),
                         "Múi giờ đã thay đổi. Hãy tải lại hồ sơ.");
             }
-            template = shiftTemplate(template, input.startDate(), input.timezone());
+            if ("FROM_TODAY".equals(input.scopeMode())) {
+                require("DATED_RANGE".equals(template.templateKind()), "Chỉ giữ ngày gốc của giáo án có khoảng ngày.");
+                LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(template.timezone())));
+                conflict(today.equals(input.startDate()) && template.startDate().isBefore(today)
+                        && template.days().entrySet().stream().anyMatch(e -> !LocalDate.parse(e.getKey()).isBefore(today) && hasDayContent(e.getValue())),
+                        "Khoảng ngày đã thay đổi. Hãy xem lại lịch.");
+            } else {
+                template = shiftTemplate(template, input.startDate(), input.timezone());
+            }
         }
 
         var priorActiveRows = jdbc.queryForList(
@@ -895,7 +922,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         int maxDay = Math.min(30, target.lengthOfMonth());
         Set<Integer> replacedDayNumbers = new HashSet<>(IntStream.rangeClosed(1, maxDay).boxed().toList());
         LocalDate localToday = LocalDate.now(clock.withZone(zone));
-        cancelReplacedWorkoutsForLegacyApply(actor, target, zone, localToday, replacedDayNumbers, input.commandKey());
+        cancelReplacedWorkoutsForLegacyApply(actor, target, zone, localToday, replacedDayNumbers, template.days(), input.commandKey());
 
         Map<String, Day> snapshotDays = new TreeMap<>();
         for (int day = 1; day <= maxDay; day++) {
@@ -914,6 +941,16 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
 
         List<String> replacedDayStrings = IntStream.rangeClosed(1, maxDay).mapToObj(String::valueOf).toList();
         Map<String, Day> replaced = replaceDays(current.days(), template.days(), target.lengthOfMonth());
+        if (template.days().values().stream().noneMatch(day -> !day.meals().isEmpty() || day.nutritionDay() != null)) {
+            var merged = new TreeMap<>(replaced);
+            current.days().forEach((key, previous) -> {
+                if (Integer.parseInt(key) <= maxDay && (!previous.meals().isEmpty() || previous.nutritionDay() != null)) {
+                    Day workout = merged.getOrDefault(key, new Day("", "", List.of(), List.of()));
+                    merged.put(key, new Day(workout.title(), workout.workoutTime(), workout.exercises(), previous.meals(), previous.nutritionDay()));
+                }
+            });
+            replaced = merged;
+        }
         Month written = writeMonth(actor, target, current.version() + 1, replaced,
                 template.id(), template.version(), selectionId, replacedDayStrings, true);
 
@@ -950,7 +987,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         String scopeMode = input.scopeMode() == null || input.scopeMode().isBlank()
                 ? "FULL_RANGE"
                 : input.scopeMode().trim();
-        require((input.startDate() == null ? Set.of("FULL_RANGE", "FROM_TODAY") : Set.of("REPLACE_ALL")).contains(scopeMode),
+        require((input.startDate() == null ? Set.of("FULL_RANGE", "FROM_TODAY") : Set.of("REPLACE_ALL", "FROM_TODAY")).contains(scopeMode),
                 "Phạm vi áp dụng giáo án không hợp lệ.");
 
         LocalDate startDate = template.startDate();
@@ -1006,7 +1043,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         }
 
         boolean scoped = input.startDate() != null;
-        cancelReplacedWorkoutsInDatedRange(actor, effectiveStart, endExclusive, zone, input.commandKey());
+        boolean preserveMeals = template.days().values().stream().noneMatch(day -> !day.meals().isEmpty() || day.nutritionDay() != null);
+        cancelReplacedWorkoutsInDatedRange(actor, effectiveStart, endExclusive, zone, template.days(), input.commandKey());
 
         Map<String, Day> snapshotDays = new TreeMap<>();
         for (LocalDate d = effectiveStart; d.isBefore(endExclusive); d = d.plusDays(1)) {
@@ -1043,6 +1081,11 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 String dayKey = String.valueOf(d.getDayOfMonth());
                 replacedDayStrings.add(dayKey);
                 Day templateDay = snapshotDays.get(d.toString());
+                Day previous = current.days().get(dayKey);
+                if (preserveMeals && previous != null && (!previous.meals().isEmpty() || previous.nutritionDay() != null)) {
+                    Day workout = templateDay == null ? new Day("", "", List.of(), List.of()) : templateDay;
+                    templateDay = new Day(workout.title(), workout.workoutTime(), workout.exercises(), previous.meals(), previous.nutritionDay());
+                }
                 if (templateDay != null && hasDayContent(templateDay)) {
                     nextDays.put(dayKey, copyDay(templateDay));
                 } else {
@@ -1313,22 +1356,34 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 : !user.capabilities().hasStudentProfile() && !user.capabilities().hasTrainerProfile()))
             throw error(HttpStatus.FORBIDDEN, "Tài khoản không có quyền dùng lịch này.");
     }
-    private void requireSelfDirected(UUID actor) {
-        var context = contexts.findEffectiveContext(actor, true);
-        if (context.isPresent() && context.get().mode() == CurrentCoachingContextQuery.Mode.HUMAN_COACH)
-            throw error(HttpStatus.FORBIDDEN, "Kế hoạch hiện tại do HLV quản lý. Hãy gửi giáo án cho HLV để được điều chỉnh.");
+    private boolean preserveConfirmed(WorkoutScheduleCalendarReadPort.Row row, Day day, ZoneId zone) {
+        if (!calendar.isCoachConfirmed(row.occurrenceId())) return false;
+        if (day == null) return true;
+        var local = row.plannedStartAt().atZone(zone);
+        for (Exercise exercise : day.exercises()) {
+            String time = exercise.time() == null || exercise.time().isBlank() ? day.workoutTime() : exercise.time();
+            if (time == null || time.isBlank()) continue;
+            var at = local.toLocalDate().atTime(java.time.LocalTime.parse(time)).atZone(zone).toInstant();
+            conflict(at.isBefore(row.plannedStartAt()) || (row.plannedEndAt() != null && !at.isBefore(row.plannedEndAt())),
+                    "Trùng buổi đã xác nhận với HLV lúc " + local.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"))
+                    + ". Hãy đổi giờ hoặc hủy buổi trước khi áp dụng.");
+        }
+        return true;
     }
     private void lock(UUID actor) {
         workoutPlans.lockStudentAndActor(actor, actor);
         jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))", (rs,n) -> 0, "monthly-planner:" + actor);
     }
-    private void cancelReplacedWorkouts(UUID actor, YearMonth month, ZoneId zone, Set<Integer> days, String commandKey) {
+    private void cancelReplacedWorkouts(UUID actor, YearMonth month, ZoneId zone, Set<Integer> days, Map<String, Day> incoming, String commandKey) {
         var from = month.atDay(1).atStartOfDay(zone).toInstant();
         var until = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
         var rows = loadOccurrencesWindow(actor, from, until);
         for (var row : rows) {
-            if (!"SCHEDULED".equals(row.status()) || row.executionStartedAt() != null
-                    || !days.contains(row.plannedStartAt().atZone(zone).getDayOfMonth())) continue;
+            int number = row.plannedStartAt().atZone(zone).getDayOfMonth();
+            if (!days.contains(number)) continue;
+            conflict(!"COMPLETED".equals(row.status()) && !"IN_PROGRESS".equals(row.status()) && row.executionStartedAt() == null,
+                    "Không thể sửa buổi tập đang thực hiện hoặc đã hoàn thành.");
+            if (!"SCHEDULED".equals(row.status()) || preserveConfirmed(row, incoming.get(String.valueOf(number)), zone)) continue;
             String key = UUID.nameUUIDFromBytes((commandKey + row.occurrenceId()).getBytes(StandardCharsets.UTF_8)).toString();
             scheduleChanges.cancel(new WorkoutScheduleChangeUseCase.Cancel(row.occurrenceId(), actor, row.occurrenceVersion(),
                     "Thay lịch kế hoạch bằng giáo án tháng", key));
@@ -1336,7 +1391,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     }
 
     private void cancelReplacedWorkoutsForLegacyApply(
-            UUID actor, YearMonth month, ZoneId zone, LocalDate localToday, Set<Integer> days, String commandKey) {
+            UUID actor, YearMonth month, ZoneId zone, LocalDate localToday, Set<Integer> days, Map<String, Day> incoming, String commandKey) {
         var from = month.atDay(1).atStartOfDay(zone).toInstant();
         var until = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
         var rows = loadOccurrencesWindow(actor, from, until);
@@ -1348,7 +1403,8 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 throw error(HttpStatus.CONFLICT,
                         "Không thể áp dụng toàn bộ giáo án vì ngày " + occDate + " đã có buổi tập đang thực hiện hoặc đã hoàn thành.");
             }
-            if (!"SCHEDULED".equals(row.status()) || row.executionStartedAt() != null) continue;
+            if (!"SCHEDULED".equals(row.status()) || row.executionStartedAt() != null || occDate.isBefore(localToday)
+                    || preserveConfirmed(row, incoming.get(String.valueOf(occDate.getDayOfMonth())), zone)) continue;
             String key = UUID.nameUUIDFromBytes((commandKey + row.occurrenceId()).getBytes(StandardCharsets.UTF_8)).toString();
             scheduleChanges.cancel(new WorkoutScheduleChangeUseCase.Cancel(row.occurrenceId(), actor, row.occurrenceVersion(),
                     "Thay lịch kế hoạch bằng giáo án tháng", key));
@@ -1356,7 +1412,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
     }
 
     private void cancelReplacedWorkoutsInDatedRange(
-            UUID actor, LocalDate startDate, LocalDate endExclusive, ZoneId zone, String commandKey) {
+            UUID actor, LocalDate startDate, LocalDate endExclusive, ZoneId zone, Map<String, Day> incoming, String commandKey) {
         var from = startDate.atStartOfDay(zone).toInstant();
         var until = endExclusive.atStartOfDay(zone).toInstant();
         var rows = loadOccurrencesWindow(actor, from, until);
@@ -1367,7 +1423,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 throw error(HttpStatus.CONFLICT,
                         "Không thể áp dụng toàn bộ giáo án vì ngày " + occDate + " đã có buổi tập đang thực hiện hoặc đã hoàn thành.");
             }
-            if (!"SCHEDULED".equals(row.status())) continue;
+            if (!"SCHEDULED".equals(row.status()) || preserveConfirmed(row, incoming.get(occDate.toString()), zone)) continue;
             String key = UUID.nameUUIDFromBytes((commandKey + row.occurrenceId()).getBytes(StandardCharsets.UTF_8)).toString();
             scheduleChanges.cancel(new WorkoutScheduleChangeUseCase.Cancel(row.occurrenceId(), actor, row.occurrenceVersion(),
                     "Áp dụng giáo án theo ngày", key));
@@ -1575,6 +1631,24 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
                 t.endExclusive(),
                 t.timezone()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasPersonalWorkoutStart(UUID student, Instant start, Instant end) {
+        ZoneId zone = ZoneId.of(users.findCurrentUserById(student).orElseThrow().timezone());
+        LocalDate last = end.minusNanos(1).atZone(zone).toLocalDate();
+        for (LocalDate date = start.atZone(zone).toLocalDate(); !date.isAfter(last); date = date.plusDays(1)) {
+            Day day = readMonth(student, YearMonth.from(date)).days().get(String.valueOf(date.getDayOfMonth()));
+            if (day == null) continue;
+            for (Exercise item : day.exercises()) {
+                String time = item.time().isBlank() ? day.workoutTime() : item.time();
+                if (time.isBlank()) continue;
+                Instant at = date.atTime(java.time.LocalTime.parse(time)).atZone(zone).toInstant();
+                if (!at.isBefore(start) && at.isBefore(end)) return true;
+            }
+        }
+        return false;
     }
 
     @Override

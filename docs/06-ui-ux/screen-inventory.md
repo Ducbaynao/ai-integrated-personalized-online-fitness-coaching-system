@@ -37,7 +37,6 @@ Tại checkpoint thiết kế F12 ngày25/11/2026, các route này được ghi 
 | ST-08 | Workout Result | Routes `/(app)/workouts/history`, `/(app)/workouts/[executionId]`; planned/performed time, backend-derived terminal status và legacy missing-source state. |
 | ST-09 | Progress Dashboard | Current Goal/Lifetime, trend, continuity |
 | ST-10 | Measurements | Add/history/source/quality |
-| ST-11 | Progress Photos | Consent, visibility, comparison |
 | ST-12 | Nutrition Today | B07 basic route `/(app)/nutrition`: explicit local day/IANA timezone, completeness and nullable actual nutrient totals; target preview lives separately at `/(app)/nutrition/strategy` and never redefines actual intake |
 | ST-13 | Food Log Entry | Same route: private USER_REPORTED food per serving, unquantified description, or a published USDA Foundation catalog revision with explicit supported gram/serving/ml evidence; all-unknown private food stays DRAFT. Catalog log pins its revision and nutrient snapshot; versioned correction/removal and explicit day confirmation remain Student-owned. F06 text ESTIMATE candidate route `/(app)/nutrition/food-analysis` opens from this log with day/timezone/meal context; Student reviews catalog selections, persisted Preview and atomic selected-item Confirm separately from day confirmation. See `../07-development/phase-2-dev-b-f06-mobile-handoff.md` for evidence and limitations. |
 | ST-14 | Food Photo Confirmation | AI estimate, confidence, correction |

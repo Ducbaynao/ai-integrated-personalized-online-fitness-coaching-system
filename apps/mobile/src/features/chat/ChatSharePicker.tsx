@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { TemplateSharePicker } from './TemplateSharePicker';
 
 type Props = {
   hasStudentProfile?: boolean;
+  onLeaveForProfile?: () => void;
   target: Target; recipient: string; group?: boolean; kind: 'PLAN' | 'METRICS';
   timezone: string; done: () => void; onSending: (value: boolean) => void;
 };
@@ -28,7 +30,11 @@ export function ChatSharePicker(props: Props) {
   const binding = getAuthSessionBinding();
   const key = [binding.authEpoch, binding.capabilityEpoch, props.target.channel, props.target.thread, props.timezone].join(':');
   if (props.kind === 'METRICS' && props.hasStudentProfile === false) {
-    return <ShareSheetBody><Text style={s.note}>Hoàn thiện hồ sơ cá nhân để ghi và chia sẻ số đo của bạn.</Text></ShareSheetBody>;
+    return <ShareSheetBody><Text style={s.note}>Hoàn thiện hồ sơ cá nhân để ghi và chia sẻ số đo của bạn.</Text>
+      <AppButton label="Hoàn thiện hồ sơ cá nhân" onPress={() => {
+        props.onLeaveForProfile?.();
+        router.push('/profile/chat-completion' as never);
+      }} /></ShareSheetBody>;
   }
   return props.kind === 'PLAN' ? <TemplateSharePicker key={key} {...props} /> : <MeasurementSharePicker key={key} {...props} />;
 }
@@ -63,7 +69,15 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
   const rows = [...new Map(query.data?.pages.flatMap(page => page.content)
     .filter(row => row.validationStatus === 'VALID' && !row.supersededById)
     .map(row => [row.id, row])).values()];
+  const [expanded, setExpanded] = useState(false);
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    const previous = latest.get(row.metricCode);
+    if (!previous || Date.parse(row.measuredAt) > Date.parse(previous.measuredAt)) latest.set(row.metricCode, row);
+  }
   const ids = selected.filter(id => rows.some(row => row.id === id));
+  const collapsed = rows.filter(row => latest.get(row.metricCode)?.id === row.id || ids.includes(row.id));
+  const otherCount = rows.length - collapsed.length;
   const toggle = (id: string) => {
     if (lock.current || !live()) return;
     setError('');
@@ -107,7 +121,7 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
   const change = (next: string | null) => {
     if (next && live() && !lock.current) { setCalendar(false); setDay(next); }
   };
-  if (denied) return <ShareSheetBody><Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text></ShareSheetBody>;
+  if (denied || (query.error instanceof ApiError && query.error.status === 403)) return <ShareSheetBody><Text accessibilityRole="alert">Không còn quyền chia sẻ chỉ số.</Text></ShareSheetBody>;
   const actions = preview ? <>
       <AppButton label={uncertain ? 'Thử gửi lại' : 'Xác nhận chia sẻ'} disabled={busy} loading={busy} onPress={() => void submit()} />
       {!uncertain ? <AppButton label="Quay lại" variant="secondary" disabled={busy} onPress={() => setPreview(null)} /> : null}
@@ -131,8 +145,10 @@ function MeasurementDay({ target, group, recipient, timezone, done, onSending, d
           <AppButton label="Thử lại" variant="secondary" onPress={() => void (query.isFetchNextPageError ? query.fetchNextPage({ cancelRefetch: false }) : query.refetch())} /></>
         : <>
           {!rows.length && !query.hasNextPage ? <Text style={s.note}>Chưa có số đo trong ngày.</Text> : null}
-          {rows.map(row => <ReadingRow key={row.id} reading={measurementReading(row, timezone)}
+          {(expanded ? rows : collapsed).map(row => <ReadingRow key={row.id} reading={measurementReading(row, timezone)}
             checked={ids.includes(row.id)} onPress={() => toggle(row.id)} disabled={busy} />)}
+          {(expanded || otherCount > 0) && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={s.more}
+            onPress={() => setExpanded(value => !value)}><Text style={s.note}>{expanded ? 'Thu gọn' : 'Xem ' + otherCount + ' lần đo khác'}</Text></Pressable>}
           {query.hasNextPage ? <Pressable accessibilityRole="button" accessibilityLabel="Xem thêm" disabled={busy || query.isFetching}
             style={s.more} onPress={() => void query.fetchNextPage({ cancelRefetch: false })}>
             {query.isFetchingNextPage ? <ActivityIndicator /> : <Text style={s.note}>Xem thêm</Text>}

@@ -13,7 +13,7 @@ export const permissionStateLabels: Record<PermissionState, string> = {
 export const dataScopeLabels: Record<DataScope, string> = {
   FITNESS_GOAL: 'Mục tiêu thể chất', WORKOUT_PLAN: 'Kế hoạch tập luyện',
   WORKOUT_HISTORY: 'Lịch sử buổi tập', WORKOUT_PLAN_HISTORY: 'Lịch sử kế hoạch',
-  BODY_METRICS: 'Chỉ số cơ thể', PROGRESS_PHOTOS: 'Ảnh tiến trình',
+  BODY_METRICS: 'Chỉ số cơ thể',
   NUTRITION_LOGS: 'Nhật ký dinh dưỡng', AI_RECOMMENDATIONS: 'Đề xuất AI',
   NUTRITION_GOAL: 'Mục tiêu dinh dưỡng',
 };
@@ -33,8 +33,8 @@ const codeMessages: Record<string, string> = {
   COACHING_RESUME_REQUEST_STATE_CONFLICT: 'Yêu cầu tiếp tục không còn chờ xử lý.',
   COACHING_RESUME_ALREADY_PENDING: 'Đã có một yêu cầu tiếp tục đang chờ xử lý.',
   COACHING_PERIOD_CONFLICT: 'Thời kỳ huấn luyện đã thay đổi. Vui lòng tải lại.',
-  DATA_SHARING_PERMISSION_CONFLICT: 'Quyền chia sẻ đã thay đổi. Vui lòng kiểm tra lại trước khi tiếp tục.',
-  DATA_SHARING_PERMISSION_NOT_FOUND: 'Quyền chia sẻ không tồn tại hoặc không còn khả dụng.',
+  DATA_SHARING_PERMISSION_CONFLICT: 'Thông tin huấn luyện đã thay đổi. Vui lòng tải lại.',
+  DATA_SHARING_PERMISSION_NOT_FOUND: 'Thông tin này không còn khả dụng.',
   DATA_SHARING_ACCESS_LEVEL_INSUFFICIENT: 'Mức quyền hiện tại không đủ cho thao tác này.',
   TRAINER_NOT_ELIGIBLE: 'Huấn luyện viên hiện không đủ điều kiện cho thao tác này.',
   COACHING_QR_NOT_FOUND: 'Mã QR không hợp lệ, đã hết hiệu lực hoặc người dùng hiện không khả dụng.',

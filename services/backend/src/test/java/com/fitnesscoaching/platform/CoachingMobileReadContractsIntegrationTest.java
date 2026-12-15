@@ -174,6 +174,31 @@ class CoachingMobileReadContractsIntegrationTest {
     }
 
     @Test
+    void defaultReadHasPeriodBoundsWithoutInventingGrantIdentity() throws Exception {
+        UUID student = person("STUDENT", "Default Student", "default.student@example.com");
+        UUID trainer = person("TRAINER", "Default Trainer", "default.trainer@example.com");
+        Outcome active = accepted(student, trainer);
+        UUID id = active.relationship().id();
+        var summary = sharing.summary(trainer, id);
+        for (DataScope scope : java.util.List.of(DataScope.WORKOUT_HISTORY, DataScope.BODY_METRICS)) {
+            var read = item(summary, scope);
+            assertThat(read.state().name()).isEqualTo("ALLOWED");
+            assertThat(read.accessLevel()).isEqualTo(DataAccessLevel.VIEW);
+            assertThat(read.permissionId()).isNull();
+            assertThat(read.version()).isNull();
+            assertThat(read.historyFrom()).isEqualTo(active.currentPeriod().startedAt());
+            assertThat(read.validFrom()).isEqualTo(read.historyFrom());
+        }
+        mvc.perform(get("/api/v1/coaching/relationships/{relationshipId}/sharing-permissions/summary", id)
+                        .with(jwtFor(trainer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.relationshipStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.items[?(@.dataScope == 'WORKOUT_HISTORY' && @.accessLevel == 'VIEW')]").isNotEmpty())
+                .andExpect(jsonPath("$.items[?(@.dataScope == 'BODY_METRICS' && @.state == 'ALLOWED')]").isNotEmpty());
+        assertThat(sharing.list(student, id, 0, 10)).isEmpty();
+    }
+
+    @Test
     void permissionSummaryClassifiesLevelsRevocationExpiryAndMissingScopes() throws Exception {
         UUID student = person("STUDENT", "Permission Student", "permission.student@example.com");
         UUID trainer = person("TRAINER", "Permission Trainer", "permission.trainer@example.com");
@@ -198,7 +223,7 @@ class CoachingMobileReadContractsIntegrationTest {
                 (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
                  valid_from,valid_until,granted_by,version,created_at,updated_at)
                 VALUES (?,?,?,?,?::fitness.data_scope_code,'ALLOW','VIEW',?,?,?,?,?,?)
-                """, UUID.randomUUID(), relationshipId, student, trainer, DataScope.PROGRESS_PHOTOS.name(),
+                """, UUID.randomUUID(), relationshipId, student, trainer, "PROGRESS_PHOTOS",
                 Timestamp.from(now.minus(2, ChronoUnit.DAYS)), Timestamp.from(now.minus(1, ChronoUnit.DAYS)),
                 student, 0L, Timestamp.from(now.minus(2, ChronoUnit.DAYS)),
                 Timestamp.from(now.minus(2, ChronoUnit.DAYS)));
@@ -221,8 +246,26 @@ class CoachingMobileReadContractsIntegrationTest {
             assertThat(item.permissionId()).isNull();
             assertThat(item.version()).isNull();
         });
-        assertThat(item(summary, DataScope.PROGRESS_PHOTOS).state().name()).isEqualTo("EXPIRED");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                        "/api/v1/coaching/relationships/{id}/sharing-permissions", relationshipId)
+                        .with(jwtFor(student)).contentType("application/json")
+                        .content("""
+                                {"dataScope":"PROGRESS_PHOTOS","decision":"ALLOW","accessLevel":"VIEW","commandKey":"%s"}
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+        assertThat(summary.items()).noneMatch(row -> row.dataScope().name().equals("PROGRESS_PHOTOS"));
+        assertThat(sharing.list(student, relationshipId, 0, 20))
+                .noneMatch(row -> row.dataScope().name().equals("PROGRESS_PHOTOS"));
         assertThat(item(summary, DataScope.AI_RECOMMENDATIONS).state().name()).isEqualTo("NOT_CONFIGURED");
+        jdbc.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,
+                 valid_from,valid_until,granted_by,version,created_at,updated_at)
+                VALUES (?,?,?,?,'NUTRITION_GOAL','ALLOW','VIEW',now()-interval '2 days',
+                        now()-interval '1 day',?,0,now(),now())
+                """, UUID.randomUUID(), relationshipId, student, trainer, student);
+        assertThat(item(sharing.summary(student, relationshipId), DataScope.NUTRITION_GOAL)
+                .state().name()).isEqualTo("EXPIRED");
         assertThat(summary.items()).hasSize(DataScope.values().length);
 
         lifecycle.relationshipAction(student, relationshipId, "END", 1, "finished", UUID.randomUUID());
@@ -266,6 +309,54 @@ class CoachingMobileReadContractsIntegrationTest {
         Outcome pending = lifecycle.initiate(student, student, trainer, UUID.randomUUID());
         return lifecycle.relationshipAction(trainer, pending.relationship().id(), "ACCEPT",
                 0, null, UUID.randomUUID());
+    }
+
+    @Test
+    void friendOptionsArePairScopedAndWritesRecheckAvailabilityAndAssignment() throws Exception {
+        UUID student = person("STUDENT", "Student", "friend-s@example.invalid");
+        UUID trainer = person("TRAINER", "Trainer", "friend-t@example.invalid");
+        UUID another = person("TRAINER", "Other", "friend-other@example.invalid");
+        UUID peer = person("STUDENT", "Peer", "friend-peer@example.invalid");
+        String endpoint = "/api/v1/coaching/friends/{id}?role=STUDENT";
+        for (UUID id : java.util.List.of(trainer, another, peer)) {
+            jdbc.update("""
+                    INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+                    VALUES (?,least(?,?),greatest(?,?),?,'PENDING')
+                    """, UUID.randomUUID(), student, id, student, id, student);
+            mvc.perform(get(endpoint, id).with(jwtFor(student))).andExpect(status().isNotFound());
+        }
+        jdbc.update("UPDATE fitness.social_connections SET status='ACCEPTED' WHERE requested_by=?", student);
+        mvc.perform(get(endpoint, peer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("UNAVAILABLE"));
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(trainer.toString()))
+                .andExpect(jsonPath("$.trainer").value(true))
+                .andExpect(jsonPath("$.state").value("READY"))
+                .andExpect(jsonPath("$.email").doesNotExist());
+        jdbc.update("UPDATE fitness.trainer_profiles SET is_accepting_students=false WHERE user_id=?", trainer);
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("UNAVAILABLE"));
+        postFriendCommand(student, trainer, "requests").andExpect(status().isForbidden());
+        jdbc.update("UPDATE fitness.trainer_profiles SET is_accepting_students=true WHERE user_id=?", trainer);
+        postFriendCommand(trainer, student, "invitations").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.relationship.direction").value("OUTGOING"));
+        var pending = lifecycle.friendOptions(student, trainer, false);
+        lifecycle.relationshipAction(student, pending.relationshipId(), "ACCEPT", 0, null, UUID.randomUUID());
+        mvc.perform(get(endpoint, trainer).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("ACTIVE"))
+                .andExpect(jsonPath("$.relationshipId").value(pending.relationshipId().toString()));
+        mvc.perform(get(endpoint, another).with(jwtFor(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("ASSIGNED")).andExpect(jsonPath("$.relationshipId").doesNotExist());
+        postFriendCommand(student, another, "requests").andExpect(status().isConflict());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions postFriendCommand(UUID actor, UUID peer, String path)
+            throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                "/api/v1/coaching/relationships/" + path).with(jwtFor(actor)).contentType("application/json")
+                .content("""
+                        {"counterpartyId":"%s","commandKey":"%s","fromFriend":true}
+                        """.formatted(peer, UUID.randomUUID())));
     }
 
     private UUID person(String role, String displayName, String email) {

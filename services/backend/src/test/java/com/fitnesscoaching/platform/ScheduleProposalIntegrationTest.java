@@ -75,6 +75,7 @@ class ScheduleProposalIntegrationTest {
     }
 
     @Autowired ScheduleProposalUseCase proposals;
+    @Autowired com.fitnesscoaching.platform.modules.schedule.application.service.ScheduleProposalPresentationService presentation;
     @Autowired CoachingLifecycleUseCase lifecycle;
     @Autowired CoachingSharingUseCase sharing;
     @Autowired JdbcTemplate jdbc;
@@ -524,6 +525,50 @@ class ScheduleProposalIntegrationTest {
     }
     private record LinkedFixture(Fixture fixture, UUID appointmentId, long appointmentVersion, UUID proposalId) {}
 
+    @Test void templateSnapshotSurvivesEditsAndLeavesCurrentPlanUntouched() throws Exception {
+        Fixture f = fixture();
+        UUID template = UUID.randomUUID(), variation = UUID.randomUUID(), exercise = UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?)",
+                exercise, "ex-" + exercise, "Press", f.trainer());
+        jdbc.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_active) VALUES (?,?,?,?,true)",
+                variation, exercise, "var-" + variation, "Press");
+        jdbc.update("""
+                INSERT INTO fitness.monthly_planner_templates(id,owner_id,name,version,days)
+                VALUES (?,?,'Coach template',1,?::jsonb)
+                """, template, f.trainer(), """
+                {"days":{"1":{"title":"Press","workoutTime":"10:00","meals":[],"exercises":[
+                {"id":"1","name":"Press","source":"CATALOG","sets":"3","count":"8","catalogVariationId":"%s"},
+                {"id":"%s","name":"Press","source":"CATALOG","sets":"2","kind":"seconds","count":"30"}]}}}
+                """.formatted(variation, exercise));
+        var slot = new com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleBatchUseCase.TemplateSlot(
+                "1", at(10), at(11), "+00:00", "+00:00");
+        var input = new ScheduleProposalUseCase.FromTemplate(f.trainer(), f.student(), template, 1, "Etc/UTC", List.of(slot), "template-1");
+        var proposal = proposals.fromTemplate(input).proposal();
+        assertThat(proposal.planId()).isNotEqualTo(f.plan());
+        assertThat(countOccurrences(f)).isZero();
+        jdbc.update("UPDATE fitness.monthly_planner_templates SET days=jsonb_build_object('days','{}'::jsonb), version=2 WHERE id=?", template);
+        assertThat(proposals.fromTemplate(input).replayed()).isTrue();
+        var decision = new Decide(f.student(), proposal.proposalId(), 0, "ACCEPT", null, "template-decision");
+        var accepted = proposals.decide(decision);
+        assertThat(accepted.confirmedBatch().items()).hasSize(1);
+        assertThat(proposals.decide(decision).replayed()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT id FROM fitness.workout_plans WHERE student_id=? AND status='ACTIVE'",
+                UUID.class, f.student())).isEqualTo(f.plan());
+    }
+
+    @Test void coachRequiredReservesSupervisionOnlyAtAcceptance() throws Exception {
+        Fixture f = fixture("COACH_REQUIRED");
+        var proposal = proposals.create(command(f, "reserve-supervision", at(10))).proposal();
+        assertThat(countOccurrences(f)).isZero();
+        var decision = new Decide(f.student(), proposal.proposalId(), 0, "ACCEPT", null, "reserve-accept");
+        var accepted = proposals.decide(decision);
+        var item = accepted.confirmedBatch().items().getFirst();
+        assertThat(item.supervisionRequirement()).isEqualTo("COACH_REQUIRED");
+        assertThat(calendar.detail(f.student(), item.occurrenceId()).linkedAppointmentId()).isNotNull();
+        assertThat(proposals.decide(decision).replayed()).isTrue();
+        assertThat(countOccurrences(f)).isOne();
+    }
+
     @Test void coachRequiredProposalPinsConfirmedAppointmentAndAcceptsAtomically() throws Exception {
         Fixture f = fixture("COACH_REQUIRED");
         var requested = appointments.request(new AppointmentService.RequestCommand(f.student(), f.student(), null,
@@ -633,6 +678,58 @@ class ScheduleProposalIntegrationTest {
         assertThat(appointments.cancel(new AppointmentService.CancelCommand(f.student(),
                 appointment.appointmentId(), version, "Không còn buổi tập", UUID.randomUUID()))
                 .appointment().status()).isEqualTo("CANCELLED");
+    }
+
+    @Test void revisionRetiresOnlyPendingVersionAndReplaysWithoutDuplicating() throws Exception {
+        Fixture f = fixture();
+        UUID old = proposals.create(command(f, "revision-original", at(10))).proposal().proposalId();
+        var update = command(f, "revision-update", at(12));
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_VERSION_CONFLICT", () -> proposals.revise(old, 1, update));
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", proposals.detail(f.trainer(), old).status());
+        var revised = proposals.revise(old, 0, update);
+        org.junit.jupiter.api.Assertions.assertEquals("WITHDRAWN", proposals.detail(f.trainer(), old).status());
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", revised.proposal().status());
+        var first = presentation.present(proposals.detail(f.student(), old));
+        assertThat(first.supersededByProposalId()).isEqualTo(revised.proposal().proposalId());
+        assertThat(first.latestProposalStatus()).isEqualTo("PENDING");
+        var replay = proposals.revise(old, 0, update);
+        org.junit.jupiter.api.Assertions.assertTrue(replay.replayed());
+        org.junit.jupiter.api.Assertions.assertEquals(revised.proposal().proposalId(), replay.proposal().proposalId());
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_STATE_CONFLICT", () ->
+                proposals.revise(old, 0, command(f, "revision-stale", at(13))));
+        var latest = proposals.revise(revised.proposal().proposalId(), 0, command(f, "revision-third", at(13))).proposal();
+        assertThat(presentation.present(proposals.detail(f.student(), old)).supersededByProposalId())
+                .isEqualTo(latest.proposalId());
+        assertThat(presentation.present(latest).supersededByProposalId()).isNull();
+        proposals.withdraw(new Withdraw(f.trainer(), latest.proposalId(), 0, "last-withdraw"));
+        assertThat(presentation.present(proposals.detail(f.student(), old)).latestProposalStatus()).isEqualTo("WITHDRAWN");
+        assertThat(presentation.present(proposals.detail(f.student(), latest.proposalId())).supersededByProposalId()).isNull();
+    }
+
+    @Test void revisionAndAcceptanceCannotBothCommit() throws Exception {
+        Fixture f = fixture();
+        UUID old = proposals.create(command(f, "race-original", at(10))).proposal().proposalId();
+        var update = command(f, "race-update", at(12));
+        var gate = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var edit = pool.submit(() -> { await(gate); return proposals.revise(old, 0, update); });
+            var accept = pool.submit(() -> { await(gate); return proposals.decide(
+                    new Decide(f.student(), old, 0, "ACCEPT", null, "race-accept")); });
+            gate.countDown();
+            int success = 0;
+            for (Future<?> task : java.util.List.of(edit, accept)) {
+                try { task.get(20, TimeUnit.SECONDS); success++; }
+                catch (java.util.concurrent.ExecutionException failure) {
+                    assertThat(failure.getCause()).isInstanceOf(WorkoutScheduleFailure.class);
+                }
+            }
+            assertThat(success).isOne();
+            var view = presentation.present(proposals.detail(f.student(), old));
+            assertThat(view.status()).isIn("WITHDRAWN", "ACCEPTED");
+            assertThat(view.supersededByProposalId() != null).isEqualTo("WITHDRAWN".equals(view.status()));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.workout_schedule_batches WHERE source_proposal_id=?",
+                    Integer.class, old)).isEqualTo("ACCEPTED".equals(view.status()) ? 1 : 0);
+        }
     }
 
     @Test void trainerProposalListRequiresCurrentViewAndScopesOwnStudentAndStatus() throws Exception {

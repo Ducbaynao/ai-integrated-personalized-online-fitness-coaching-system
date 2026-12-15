@@ -106,14 +106,6 @@ public class MeasurementAccessPolicy {
         return new MeasurementAccessDecision(true, false, decision.historyFrom(), decision.historyUntil());
     }
 
-    public MeasurementAccessDecision evaluatePhotoAccess(UUID actorId, UUID studentId) {
-        return evaluateAccess(actorId, studentId, DataScope.PROGRESS_PHOTOS);
-    }
-
-    public MeasurementAccessDecision evaluatePhotoWriteAccess(UUID actorId, UUID studentId) {
-        return evaluateWriteAccess(actorId, studentId, DataScope.PROGRESS_PHOTOS);
-    }
-
     public record MeasurementAccessDecision(
             boolean allowed,
             boolean isSelf,

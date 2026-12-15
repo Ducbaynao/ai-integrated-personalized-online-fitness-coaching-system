@@ -1,3 +1,4 @@
+import { weeklySlot } from '../workout-schedule/scheduleSummary';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -14,7 +15,7 @@ import type { RecurrenceSeries, RecurrenceStatus } from '@/types/workoutRecurren
 import { recurrenceKeys, useStudentSeries, useTrainerSeries } from './workoutRecurrenceQueries';
 
 export const recurrenceStatus: Record<RecurrenceStatus, string> = {
-  PENDING: 'Chờ Học viên quyết định', ACTIVE: 'Đang tự lên lịch', PAUSED_SOURCE: 'Tạm dừng vì nguồn thay đổi',
+  PENDING: 'Chờ duyệt', ACTIVE: 'Đang tự lên lịch', PAUSED_SOURCE: 'Tạm dừng vì nguồn thay đổi',
   STOPPED: 'Đã dừng', REJECTED: 'Đã từ chối', WITHDRAWN: 'Đã rút',
 };
 
@@ -23,7 +24,7 @@ export function StudentRecurrenceListScreen() {
   const allowed = activeCapability === 'STUDENT' && !!user?.capabilities?.hasStudentProfile;
   const query = useStudentSeries(user?.id ?? '', allowed);
   const router = useRouter();
-  return <RecurrenceList allowed={allowed} title="Lịch tập lặp của tôi" items={query.data?.pages.flatMap(page => page.items) ?? []}
+  return <RecurrenceList allowed={allowed} title="Lịch tập định kỳ" items={query.data?.pages.flatMap(page => page.items) ?? []}
     pending={query.isPending} error={query.error} hasNext={!!query.hasNextPage} loadingMore={query.isFetchingNextPage}
     refetch={() => query.refetch()} loadMore={() => query.fetchNextPage()}
     open={series => router.push(`/planned-workout-series/${series.seriesId}` as never)} />;
@@ -41,7 +42,6 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
   const grant = sharingQuery.data?.items.find(item => item.dataScope === 'WORKOUT_PLAN');
   const allowed = activeCapability === 'TRAINER' && relationship?.trainerId === trainerId && relationship.status === 'ACTIVE'
     && grant?.state === 'ALLOWED' && ['VIEW', 'CONTRIBUTE', 'MANAGE'].includes(grant.accessLevel ?? '');
-  const canPropose = allowed && ['CONTRIBUTE', 'MANAGE'].includes(grant?.accessLevel ?? '');
   const [status, setStatus] = useState<RecurrenceStatus | undefined>();
   const query = useTrainerSeries(trainerId, studentId, status, allowed);
   const denied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
@@ -55,7 +55,6 @@ export function TrainerRecurrenceListScreen({ relationshipId }: { relationshipId
     refetch={() => { relationshipQuery.refetch(); sharingQuery.refetch(); query.refetch(); }}
     loadMore={() => query.fetchNextPage()}
     open={series => router.push(`/coaching/${relationshipId}/planned-workout-series/${series.seriesId}` as never)}
-    create={canPropose ? () => router.push(`/coaching/${relationshipId}/planned-workout-series/new` as never) : undefined}
     status={status} setStatus={setStatus} />;
 }
 
@@ -80,9 +79,9 @@ function RecurrenceList({ relationshipId, allowed, title, items, pending, error,
       {error ? <WorkoutState title="Không thể tải lịch lặp" message="Kiểm tra kết nối hoặc quyền truy cập." onRetry={refetch} /> : null}
       {!pending && !error && visible.length === 0 ? <WorkoutState testID="recurrence-empty" title="Chưa có lịch lặp" message="Khi có lịch lặp hoặc đề xuất, dữ liệu sẽ xuất hiện ở đây." /> : null}
       {!error && visible.map(item => <WorkoutCard key={item.seriesId} testID={`recurrence-${item.seriesId}`}>
-        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{recurrenceStatus[item.status]}</Text>
+        <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{item.status === 'PENDING' ? (relationshipId ? 'Chờ học viên xác nhận' : 'Chờ bạn xác nhận') : recurrenceStatus[item.status]}</Text>
         <Text style={[styles.body, { color: theme.textSecondary }]}>Bắt đầu {item.mondayAnchorDate.split('-').reverse().join('/')} · {formatTimezoneDisplay(item.timezone)}</Text>
-        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.length} buổi được chọn · chu kỳ {item.planWeeks} tuần · phiên bản nguồn {item.sourcePlanVersionNumber}</Text>
+        <Text style={[styles.body, { color: theme.textSecondary }]}>{item.items.map(slot => weeklySlot(slot.firstLocalStart, slot.firstLocalEnd)).join('\n')} · {item.planWeeks === 1 ? 'Hằng tuần' : 'Mỗi ' + item.planWeeks + ' tuần'}</Text>
         <WorkoutButton label="Xem lịch và từng buổi" onPress={() => open(item)} />
       </WorkoutCard>)}
       {hasNext ? <WorkoutButton label={loadingMore ? 'Đang tải thêm' : 'Tải thêm'} disabled={loadingMore} busy={loadingMore} secondary onPress={loadMore} /> : null}

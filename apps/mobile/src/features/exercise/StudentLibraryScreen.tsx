@@ -1,8 +1,8 @@
 import { ExerciseImage } from './components/ExerciseImage';
 import { MuscleStrip } from './components/MuscleStrip';
-import { movementLabel } from './filterLabels';
+import { visibleExerciseFilters } from './filterLabels';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useWindowDimensions, ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -20,10 +20,12 @@ import { ExerciseFilterModal } from './components/ExerciseFilterModal';
 /** Browse presentation only: the workout picker retains its existing catalog content. */
 export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { contentBottomInset?: number; onBack?: () => void }) {
   const router = useRouter();
+  const low = useWindowDimensions().height <= 540;
   const tabShell = useStudentTabShell();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const [storedFilters, setFilters] = useState<ExerciseCatalogFilters>({});
+  const filters = useMemo(() => visibleExerciseFilters(storedFilters), [storedFilters]);
   const [filterOpen, setFilterOpen] = useState(false);
   useEffect(() => {
     if (!tabShell) return;
@@ -42,15 +44,14 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   const items = useMemo(() => [...new Map((catalog.data?.pages.flatMap(page => page.items) ?? []).map(item => [item.id, item])).values()], [catalog.data]);
   const total = catalog.data?.pages[0]?.totalItems;
   const blocked = catalog.isError && isExerciseAccessError(catalog.error);
-  const chips = Object.entries(filters).filter(([key, values]) =>
-    key !== 'muscleGroupCodes' || (values?.length ?? 0) > 1).flatMap(([key,values]) => Array.isArray(values) ? values.map((value:string) => {
-    const names = [...(metadata.data?.muscleGroups ?? []),...(metadata.data?.equipment ?? []),...(metadata.data?.categories ?? []),...(metadata.data?.tags ?? [])];
-    const label = key === 'movementPatterns' ? movementLabel(value) : names.find(row => row.code === value)?.name ?? ({BEGINNER:'Cơ bản',INTERMEDIATE:'Trung cấp',ADVANCED:'Nâng cao'} as Record<string,string>)[value] ?? 'Khác';
-    return {key,value,label,values};
-  }) : []);
+  const chips = (['muscleGroupCodes', 'equipmentCodes'] as const).flatMap(key => {
+    const names = key === 'equipmentCodes' ? metadata.data?.equipment : metadata.data?.muscleGroups;
+    const values = filters[key] ?? [];
+    return values.map(value => ({key, value, values, label: names?.find(row => row.code === value)?.name ?? 'Khác'}));
+  });
   const error = catalog.isError ? getExerciseCatalogErrorCopy(catalog.error) : null;
   const action = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}><Text style={styles.link}>{label}</Text></Pressable>;
-  const header = <View style={styles.header}>
+  const header = <View style={[styles.header,low && {gap:3,paddingVertical:2}]}>
     <View style={{flexDirection:'row',alignItems:'center',minHeight:44}}>
       {onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={onBack} style={{width:44,height:44,justifyContent:'center'}}><AppIcon name="back" color={palette.primary} /></Pressable> : null}
       <Text accessibilityRole="header" style={styles.title}>Thư viện bài tập</Text>
@@ -60,26 +61,32 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
         <TextInput ref={searchInput} testID="library-search" accessibilityLabel="Tìm bài tập" placeholder="Tìm tên bài tập…" value={input} maxLength={120} onChangeText={setInput} onSubmitEditing={() => setQuery(input.trim())} returnKeyType="search" style={styles.input} />
         {input ? <Pressable testID="library-clear" accessibilityRole="button" accessibilityLabel="Xóa từ khóa" style={styles.clear} onPress={() => { setInput(''); setQuery(''); searchInput.current?.focus(); }}><AppIcon name="close" color={palette.textSecondary} size={19} /></Pressable> : null}
       </View>
-      {action('Bộ lọc khác', () => setFilterOpen(true))}
+      <Pressable testID="library-filter" accessibilityRole="button" accessibilityLabel="Bộ lọc bài tập"
+        accessibilityState={{expanded:filterOpen}} accessibilityValue={{text:chips.length + ' điều kiện'}}
+        onPress={() => setFilterOpen(true)} style={styles.filter}>
+        <AppIcon name="filter" color={palette.primary} />
+        {chips.length > 0 && <Text style={styles.count}>{chips.length}</Text>}
+      </Pressable>
     </View>
 
     <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
-    {chips.length ? <ScrollView horizontal contentContainerStyle={{gap:8}}>
+    {chips.length && !low ? <ScrollView horizontal contentContainerStyle={{gap:8}}>
       {chips.map(({key,label,value,values}) => <Pressable key={key+value} accessibilityRole="button" accessibilityLabel={'Bỏ lọc '+label} style={styles.chip}
         onPress={() => setFilters(previous => ({...previous,[key]:values.filter(item => item!==value)}))}><Text style={styles.chipText}>{label} ×</Text></Pressable>)}
       {action('Xóa lọc',() => setFilters({}))}
     </ScrollView> : null}
     {metadata.isPending ? <Text style={styles.muted}>Đang tải nhóm cơ…</Text> : null}
     {metadata.isError ? action('Không tải được nhóm cơ. Thử lại', () => { void metadata.refetch(); }) : null}
-    <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `Đã tải ${items.length} / ${total} bài tập`}</Text>
+    <Text testID="library-count" accessibilityLiveRegion="polite" style={styles.muted}>{input.trim() !== query ? 'Đang cập nhật tìm kiếm…' : total === undefined || blocked ? 'Danh sách bài tập' : `${total} bài tập`}</Text>
     {error ? <View accessibilityRole="alert"><Text style={styles.error}>{error.title}. {error.message}</Text>{!blocked ? action('Thử tải lại', () => { void catalog.refetch(); }) : null}</View> : null}
   </View>;
   return <SafeAreaView edges={['top']} style={styles.root}>
-    <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={2} keyExtractor={item => item.id} columnWrapperStyle={styles.gridRow} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
+    <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={1} keyExtractor={item => item.id} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
       renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
-        <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} tile /></View>
-        <View style={styles.tileCopy}><Text style={styles.tileName}>{item.name}</Text><Text style={styles.muted}>{item.primaryMuscles.map(muscle => muscle.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
+        <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} compact /></View>
+        <View style={styles.tileCopy}><Text numberOfLines={2} style={styles.tileName}>{item.name}</Text><Text numberOfLines={2} style={styles.muted}>{[...item.primaryMuscles, ...(item.equipment ?? [])].map(row => row.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
+        <Text style={styles.muted}>›</Text>
       </Pressable>}
       ListEmptyComponent={catalog.isPending ? <ActivityIndicator testID="library-loading" accessibilityLabel="Đang tải bài tập" color={palette.primary} /> : !error ? <Text style={styles.empty}>Không tìm thấy bài tập. Hãy thử từ khóa hoặc bộ lọc khác.</Text> : undefined}
       onEndReachedThreshold={0.4} onEndReached={() => { if (!blocked && catalog.hasNextPage && !catalog.isFetching && !catalog.isFetchNextPageError) void catalog.fetchNextPage(); }}
@@ -89,6 +96,8 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
 }
 
 const styles = StyleSheet.create({
+  filter: {minWidth:48,minHeight:48,borderRadius:16,backgroundColor:palette.surface,alignItems:'center',justifyContent:'center'},
+  count: {position:'absolute',top:0,right:0,minWidth:18,borderRadius:10,textAlign:'center',fontSize:12,color:palette.surface,backgroundColor:palette.primary},
   root: { flex: 1, backgroundColor: palette.canvas }, content: { paddingHorizontal: layout.mobileScreenPadding },
   header: { gap: 8, paddingVertical: 8 },
   eyebrow: { ...typography.caption, color: palette.textSecondary, letterSpacing: 1.6 }, title: { ...typography.h2, flex: 1, color: palette.textPrimary },
@@ -98,7 +107,7 @@ const styles = StyleSheet.create({
   searchButton: { width: 50, height: 50, backgroundColor: palette.primary, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   filterHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, sectionTitle: { ...typography.label, color: palette.textPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, justifyContent: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }, activeChip: { backgroundColor: palette.primary, borderColor: palette.primary }, chipText: { ...typography.bodySmall, color: palette.textPrimary }, activeText: { color: palette.textOnPrimary },
-  gridRow: { gap: 13, marginBottom: 13 }, tile: { flex: 1, maxWidth: '50%', borderRadius: 16, overflow: 'hidden', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
-  tileCopy: { padding: 12, gap: 5 }, tileName: { ...typography.label, color: palette.textPrimary },
+  tile: { flexDirection:'row', alignItems:'center', marginBottom:8, padding:8, borderRadius: 16, overflow: 'hidden', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
+  tileCopy: { flex:1, paddingHorizontal: 10, gap: 4 }, tileName: { ...typography.label, color: palette.textPrimary },
   retry: { minHeight: 44, justifyContent: 'center' }, link: { ...typography.bodySmall, color: palette.primary }, error: { ...typography.bodySmall, color: palette.dangerText }, empty: { ...typography.body, paddingVertical: 30, color: palette.textSecondary },
 });

@@ -1,8 +1,10 @@
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -41,6 +43,10 @@ interface MeasurementsScreenProps {
   metricLocked?: boolean;
 }
 
+function isCorrected(row: Measurement) {
+  return row.validationStatus === 'SUPERSEDED' || Boolean(row.supersededById);
+}
+
 function formatLockedJournalTitle(code: string, displayName?: string): string {
   const bodyLabel = bodyMetrics.find(item => item.code === code)?.label;
   const raw = bodyLabel || metricLabel(code, displayName);
@@ -53,7 +59,7 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
   if (props.relationshipId && !props.studentId) return <Text>Không xác định được học viên.</Text>;
   return (
     <MeasurementHistory
-      key={`${props.studentId ?? 'self'}:${props.readOnly}:${props.initialMetricCode ?? 'all'}:${props.metricLocked ? 'locked' : 'free'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
+      key={`${props.studentId ?? 'self'}:${props.relationshipId ?? ''}:${props.readOnly}:${props.initialMetricCode ?? 'all'}:${props.metricLocked ? 'locked' : 'free'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
       {...props}
     />
   );
@@ -75,6 +81,9 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
 
   const [metrics, setMetrics] = useState<MetricDefinition[]>([]);
   const [selectedMetricCode, setSelectedMetricCode] = useState<string | null>(normalizedInitialCode);
+  const [hasHiddenRows, setHasHiddenRows] = useState(false);
+  const [showCorrected, setShowCorrected] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -94,25 +103,34 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     const requestId = ++sequence.current;
     const current = () => live() && requestId === sequence.current;
     const scope = { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: current };
-    return Promise.all([
-      measurementApi.getMetricDefinitions(scope),
-      measurementApi.getMeasurements({
-        studentId,
-        metricCode: selectedMetricCode || undefined,
-        size: 50,
-        page,
-        sort: 'desc',
-      }, scope),
-    ])
-      .then(([metricDefs, history]) => {
+    // Page numbers refer to the unfiltered API history, including deleted and replaced rows.
+    const readPage = async () => {
+      let cursor = page;
+      while (current()) {
+        const history = await measurementApi.getMeasurements({
+          studentId, metricCode: selectedMetricCode || undefined, size: 50, page: cursor, sort: 'desc',
+        }, scope);
         if (!current()) return;
+        const visible = history.content.filter(row =>
+          row.validationStatus !== 'REJECTED' && (showCorrected || !isCorrected(row))
+          && (!selectedMetricCode || row.metricCode === selectedMetricCode));
+        if (visible.length || !history.hasMore || !history.content.length) {
+          return { visible, hasHidden: cursor > page || history.content.length > visible.length, next: history.hasMore && history.content.length ? cursor + 1 : null };
+        }
+        cursor++;
+      }
+    };
+    return Promise.all([measurementApi.getMetricDefinitions(scope), readPage()])
+      .then(([metricDefs, history]) => {
+        if (!current() || !history) return;
         setErrorMessage(null);
+        setMoreError(false);
         setMetrics(metricDefs);
-        const scopedContent = isLockedMetricMode && selectedMetricCode
-          ? history.content.filter(row => row.metricCode === selectedMetricCode)
-          : history.content;
-        setMeasurements(previous => page ? [...previous, ...scopedContent.filter(row => !previous.some(old => old.id === row.id))] : scopedContent);
-        setNextPage(history.hasMore ? page + 1 : null);
+        if (!page) setHasHiddenRows(history.hasHidden);
+        setMeasurements(previous => page
+          ? [...previous, ...history.visible.filter(row => !previous.some(old => old.id === row.id))]
+          : history.visible);
+        setNextPage(history.next);
       })
       .catch((err: { status?: number }) => {
         if (!current()) return;
@@ -131,17 +149,20 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
         setLoadingMore(false);
       });
 
-  }, [studentId, selectedMetricCode, isLockedMetricMode, live, binding.authEpoch, binding.capabilityEpoch]);
+  }, [studentId, selectedMetricCode, showCorrected, live, binding.authEpoch, binding.capabilityEpoch]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
-  const selectMetric = (code: string | null) => {
-    if (isLockedMetricMode || !live() || code === selectedMetricCode) return;
+  const changeFilter = (code: string | null, includeCorrected: boolean) => {
+    if (!live() || writing.current || (isLockedMetricMode && code !== selectedMetricCode)) return;
+    if (code === selectedMetricCode && includeCorrected === showCorrected) return;
     sequence.current++;
+    setExpanded(null);
     setMeasurements([]); setNextPage(null); setIsLoading(true); setLoadingMore(false); setMoreError(false);
     setSelectedMetricCode(code);
+    setShowCorrected(includeCorrected);
   };
 
   const handleRefresh = () => {
@@ -184,9 +205,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     let label = status;
 
     if (status === 'VALID') {
-      bg = '#DEF7EC';
-      text = '#03543F';
-      label = 'Hợp lệ';
+      return null;
     } else if (status === 'SUSPECT') {
       bg = '#FEF08A';
       text = '#854D0E';
@@ -204,10 +223,13 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     );
   };
 
-  const renderMeasurementItem = ({ item }: { item: Measurement }) => {
-    const isSuperseded = item.validationStatus === 'SUPERSEDED';
+  const day = (row: Measurement) => formatInstantVietnam(row.measuredAt)?.replace(/\d{2}:\d{2},?/, '').trim() || 'Chưa rõ ngày';
+  const renderMeasurementItem = ({ item, index }: { item: Measurement; index: number }) => {
+    const isSuperseded = isCorrected(item);
 
     return (
+      <>
+      {(!index || day(measurements[index-1]) !== day(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
       <View
         testID={`measurement-item-${item.id}`}
         style={[
@@ -218,14 +240,28 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
             opacity: isSuperseded ? 0.6 : 1,
           },
         ]}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+        <View style={{flex:1}}>
         <View style={styles.itemHeader}>
           <Text style={[styles.metricTitle, { color: themeColors.textPrimary }]}>
             {metricLabel(item.metricCode, item.metricDisplayName)}
           </Text>
-          {renderStatusBadge(item.validationStatus)}
+          {renderStatusBadge(isSuperseded ? 'SUPERSEDED' : item.validationStatus)}
         </View>
 
-        <View style={styles.valueRow}>
+        <View style={styles.metaRow}>
+          <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
+            {formatInstantVietnam(item.measuredAt)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
+          </Text>
+          {item.notes?.trim() ? (
+            <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===item.id}} onPress={() => setExpanded(expanded===item.id ? null : item.id)} style={{flex:1, minWidth:0}}>
+            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={expanded===item.id ? undefined : 1}>
+              {item.notes}
+            </Text></Pressable>
+          ) : null}
+        </View>
+        </View>
+        <View style={[styles.valueRow, {maxWidth:'55%',marginVertical:0}]}>
           <Text
             style={[
               styles.itemValue,
@@ -249,17 +285,8 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           )}
         </View>
 
-        <View style={styles.metaRow}>
-          <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
-            {formatInstantVietnam(item.measuredAt) ?? 'Chưa rõ thời điểm'}
-          </Text>
-          {item.notes ? (
-            <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={1}>
-              {item.notes}
-            </Text>
-          ) : null}
         </View>
-      </View>
+      </View></>
     );
   };
 
@@ -273,7 +300,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
   return (
     <SafeAreaView style={[styles.container, { maxWidth: 600, width: '100%', alignSelf: 'center', backgroundColor: themeColors.canvas }]}>
       <View style={styles.header}>
-        <AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }} />
+        <Pressable accessibilityLabel="Quay lại" accessibilityRole="button" style={{padding:12}} onPress={() => { if (!live()) return; if (router.canGoBack?.()) router.back(); else router.replace((relationshipId ? '/coaching/' + relationshipId + '/progress' : studentId ? '/coaching' : '/profile') as never); }}><AppIcon name="back" color={themeColors.primary}/></Pressable>
         <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>{headerTitle}</Text>
         {!effectiveReadOnly && (
           <Pressable
@@ -293,7 +320,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
           <Pressable
             testID="filter-all"
-            onPress={() => selectMetric(null)}
+            onPress={() => changeFilter(null, showCorrected)}
             style={[
               styles.filterChip,
               {
@@ -316,7 +343,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
               <Pressable
                 key={m.code}
                 testID={`filter-${m.code}`}
-                onPress={() => selectMetric(m.code)}
+                onPress={() => changeFilter(m.code, showCorrected)}
                 style={[
                   styles.filterChip,
                   {
@@ -337,6 +364,26 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           </ScrollView>
         </View>
       )}
+
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel="Hiện số đo đã sửa"
+        aria-checked={showCorrected}
+        accessibilityState={{ checked: showCorrected }}
+        // React Native Web handles Enter for switches, but Space only for buttons.
+        onKeyDown={Platform.OS === 'web' ? event => {
+          const key = event.nativeEvent;
+          if (key.key !== ' ') return;
+          event.preventDefault();
+          if (!('repeat' in key && key.repeat)) changeFilter(selectedMetricCode, !showCorrected);
+        } : undefined}
+        onPress={() => changeFilter(selectedMetricCode, !showCorrected)}
+        style={styles.historyToggle}>
+        <Text style={[styles.filterChipText, { color: themeColors.textSecondary }]}>Hiện số đo đã sửa</Text>
+        <View style={[styles.switchTrack, { backgroundColor: showCorrected ? themeColors.primary : themeColors.textSecondary }]}>
+          <View style={[styles.switchThumb, { alignSelf: showCorrected ? 'flex-end' : 'flex-start' }]} />
+        </View>
+      </Pressable>
 
       {/* Main Content Area */}
       {isLoading ? (
@@ -364,7 +411,9 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
           </Text>
           {!isLockedMetricMode && !viewingStudent ? (
             <Text style={[styles.centerText, { color: themeColors.textSecondary }]}>
-              Hãy ghi nhận số đo đầu tiên để theo dõi tiến độ cơ thể của bạn.
+              {hasHiddenRows || selectedMetricCode
+                ? 'Không có số đo phù hợp với bộ lọc hiện tại.'
+                : 'Hãy ghi nhận số đo đầu tiên để theo dõi tiến độ cơ thể của bạn.'}
             </Text>
           ) : null}
         </View>
@@ -426,9 +475,16 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   screenTitle: {
+    flex: 1,
     ...typography.h3,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
+  historyToggle: {
+    minHeight: 44, paddingHorizontal: spacing.md, flexDirection: 'row',
+    justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm,
+  },
+  switchTrack: { width: 36, height: 22, padding: 3, borderRadius: radius.full },
+  switchThumb: { width: 16, height: 16, borderRadius: radius.full, backgroundColor: '#FFFFFF' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -471,9 +527,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   itemCard: {
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
-    padding: spacing.md,
+    padding: spacing.sm,
     marginBottom: spacing.sm,
   },
   itemHeader: {
@@ -507,7 +563,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   itemValue: {
-    ...typography.h1,
+    ...typography.body, fontSize:16,
     fontFamily: fontFamily.bold, fontWeight: '700',
   },
   btnCorrect: {
@@ -526,16 +582,16 @@ const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    columnGap: spacing.sm,
+    alignItems: 'flex-start',
     marginTop: spacing.xs,
   },
   metaText: {
     ...typography.bodySmall,
+    flexShrink: 0,
   },
   notesText: {
     ...typography.bodySmall,
-    maxWidth: '50%',
     fontFamily: fontFamily.regularItalic, fontWeight: '400', fontStyle: 'italic',
   },
   centerContainer: {

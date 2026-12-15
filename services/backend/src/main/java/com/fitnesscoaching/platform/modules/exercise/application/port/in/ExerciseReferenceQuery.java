@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public interface ExerciseReferenceQuery {
     List<AuthoringReference> lockAuthoringReferences(Collection<UUID> variationIds);
+    Optional<UUID> plannerVariation(UUID exerciseId);
     Optional<HistoricalReference> resolveHistorical(UUID variationId);
 
     record AuthoringReference(UUID variationId, UUID exerciseId) {}

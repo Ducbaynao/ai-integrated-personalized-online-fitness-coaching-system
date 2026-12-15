@@ -22,8 +22,8 @@ const slots: Record<string, { label: string }> = {
 
 export const DashboardPhase = React.createContext<'past' | 'future' | 'unknown' | 'now' | null>(null);
 
-export function TimelineRow({ time, workout = false, suggested, last, children, testID }: {
-  time: string; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
+export function TimelineRow({ time, hideTag, workout = false, suggested, last, children, testID }: {
+  time: string; hideTag?: boolean; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
 }) {
   const phase = React.useContext(DashboardPhase);
   const { fontScale } = useWindowDimensions();
@@ -47,10 +47,10 @@ export function TimelineRow({ time, workout = false, suggested, last, children, 
       <View style={styles.dot} />
     </View>
     <View style={[styles.card, workout && styles.workout, last && styles.lastCard]}>
-      <View style={styles.tag}>
+      {!hideTag && <View style={styles.tag}>
         <AppIcon name={workout ? 'workout' : 'nutrition'} size={15} color={workout ? colors.brand[600] : colors.dashboard.energyText} />
         <Text style={[styles.tagText, workout && styles.trainingText]}>{workout ? 'Tập luyện' : 'Bữa ăn'}</Text>
-      </View>
+      </View>}
       {children}
     </View>
   </View>;

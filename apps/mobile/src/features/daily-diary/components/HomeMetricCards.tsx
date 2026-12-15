@@ -47,6 +47,18 @@ function MetricState({ query, children }: { query: MetricQuery<unknown>; childre
   return <>{children}</>;
 }
 
+function weightContext(data?: WeightSevenDaySummary) {
+  if (!data?.latestObservedDate) return { date: '', comparison: '' };
+  const first = data.points.find(p => p.value != null);
+  const date = 'Đo ngày ' + formatIsoDateShort(data.latestObservedDate)
+    + (data.points.at(-1)?.dateKey.slice(0, 4) !== data.latestObservedDate.slice(0, 4) ? '/' + data.latestObservedDate.slice(0, 4) : '');
+  const delta = data.deltaValue;
+  if (!first || delta == null) return { date, comparison: '' };
+  const change = delta === 0 ? 'Ổn định' : (delta > 0 ? 'Tăng ' : 'Giảm ')
+    + metricNumber(Math.abs(delta), Math.abs(delta) < 0.1 ? 2 : 1) + ' kg';
+  return { date, comparison: change + ' so với ' + formatIsoDateShort(first.dateKey) };
+}
+
 export function HomeMetricCards({ weight, energy, onOpen, weightRef, energyRef }: {
   weight: MetricQuery<WeightSevenDaySummary>; energy: MetricQuery<SevenDayEnergySummary>; onOpen: (kind: 'weight' | 'energy') => void; weightRef?: React.Ref<React.ComponentRef<typeof View>>; energyRef?: React.Ref<React.ComponentRef<typeof View>>;
 }) {
@@ -54,16 +66,26 @@ export function HomeMetricCards({ weight, energy, onOpen, weightRef, energyRef }
   const energyIntro = useChartIntro('energy', !energy.isPending && !energy.isError && Boolean(energy.data));
   const value = weight.isError || weight.isPending ? null : weight.data?.latestValue;
   const kcal = energy.isError || energy.isPending ? null : energy.data?.todayIntakeKcal;
-  const delta = weight.data?.deltaValue;
+  const context = weightContext(value == null ? undefined : weight.data);
+  const energyDay = energy.data?.days.at(-1)?.dateKey;
+  const caption = [context.date, context.comparison].filter(Boolean).join('. ');
   return <View style={styles.row}>
-    <Pressable ref={weightRef} testID="home-weight-card" accessibilityRole="button" accessibilityLabel={`Cân nặng ${value == null ? 'chưa có số đo' : metricNumber(value, 1) + ' kg'}. Mở biểu đồ cân nặng`} onPress={() => onOpen('weight')} style={[styles.card, styles.weight]}>
-      <MetricState query={weight}><View style={styles.readout}><Text testID="home-weight-value" style={styles.value}>{value == null ? '—' : metricNumber(value * weightIntro, 1)}<Text style={styles.unit}> kg</Text></Text><Text accessibilityLabel={delta == null ? 'Chưa đủ điểm đo để xác định xu hướng' : delta === 0 ? 'Ổn định' : `${delta > 0 ? 'Tăng' : 'Giảm'} ${metricNumber(Math.abs(delta), 1)} kg`} style={styles.direction}>{delta == null ? '' : delta > 0 ? '↗' : delta < 0 ? '↘' : '→'}</Text></View>
-        <MetricPlot values={weight.data?.points.map(p => p.value) ?? []} kind="weight" intro={weightIntro} />
+    <Pressable ref={weightRef} testID="home-weight-card" accessibilityRole="button" accessibilityLabel={`Cân nặng ${value == null ? 'chưa có số đo' : metricNumber(value, 1) + ' kg. ' + caption}. Mở biểu đồ cân nặng`} onPress={() => onOpen('weight')} style={[styles.card, styles.weight]}>
+      <MetricState query={weight}><View style={styles.readout}><Text testID="home-weight-value" style={styles.value}>{value == null ? '—' : metricNumber(value, 1)}<Text style={styles.unit}> kg</Text></Text></View>
+        {context.date ? <Text style={styles.metricCaption}>{context.date}</Text> : null}
+        {context.comparison ? <Text style={styles.metricCaption}>{context.comparison}</Text> : null}
+        <View style={{ marginTop: 'auto' }}>
+          <MetricPlot values={weight.data?.points.map(p => p.value) ?? []} kind="weight" intro={weightIntro} />
+        </View>
       </MetricState>
     </Pressable>
     <Pressable ref={energyRef} testID="home-energy-card" accessibilityRole="button" accessibilityLabel={`Lượng ăn thực tế đã ghi ${kcal == null ? 'chưa xác định' : metricNumber(kcal) + (energy.data?.todayIntakePartial ? ' trở lên' : '') + ' kcal'}. Mở biểu đồ dinh dưỡng`} onPress={() => onOpen('energy')} style={[styles.card, styles.energy]}>
-      <MetricState query={energy}><View style={styles.readout}><Text testID="home-calorie-in-value" style={styles.value}>{kcal == null ? '—' : metricNumber(kcal * energyIntro) + (energy.data?.todayIntakePartial ? '+' : '')}<Text style={styles.unit}> kcal</Text></Text><AppIcon name="nutrition" size={19} color={colors.dashboard.energyText} /></View>
-        <MetricPlot values={energy.data?.days.map(p => p.intakeKcal) ?? []} kind="energy" intro={energyIntro} />
+      <MetricState query={energy}><View style={styles.readout}><Text testID="home-calorie-in-value" style={styles.value}>{kcal == null ? '—' : metricNumber(kcal) + (energy.data?.todayIntakePartial ? '+' : '')}<Text style={styles.unit}> kcal</Text></Text><AppIcon name="nutrition" size={19} color={colors.dashboard.energyText} /></View>
+        {energyDay ? <Text style={styles.metricCaption}>Nhật ký {formatIsoDateShort(energyDay)}</Text> : null}
+        {energy.data?.todayIntakePartial && kcal != null ? <Text style={styles.metricCaption}>Tổng tạm tính</Text> : null}
+        <View style={{ marginTop: 'auto' }}>
+          <MetricPlot values={energy.data?.days.map(p => p.intakeKcal) ?? []} kind="energy" intro={energyIntro} />
+        </View>
       </MetricState>
     </Pressable>
   </View>;
@@ -92,6 +114,10 @@ export function HomeMetricDetail({ kind, weight, energy }: { kind: 'weight' | 'e
       {formatIsoDateShort(selected.date)} · {selected.value == null ? (selected.partial ? 'Chưa đủ dữ liệu' : 'Chưa ghi nhận') :
         metricNumber(selected.value, kind === 'weight' ? 1 : 0) + (kind === 'weight' ? ' kg' : ' kcal') + (selected.partial ? '+ · Chưa đầy đủ' : '')}
     </Text> : null}
+    {kind === 'weight' && current == null && weight.data?.latestObservedDate && weight.data.latestValue != null &&
+      selected?.date === points.at(-1)?.date ? <Text style={styles.note}>
+      {weightContext(weight.data).date} · {metricNumber(weight.data.latestValue, 1)} kg
+    </Text> : null}
     {kind === 'energy' && selected?.partial ? <Text style={styles.note}>Tổng tạm tính từ nhật ký, không phải kcal của kế hoạch.</Text> : null}
     {kind === 'energy' && energy.data?.todayIntakeState === 'TIMEZONE_CONFLICT' ? <Text accessibilityRole="alert" style={styles.note}>Nhật ký ngày này đang dùng múi giờ khác.</Text> : null}
   </MetricState>;
@@ -102,7 +128,7 @@ const styles = StyleSheet.create({
   energy: { backgroundColor: colors.dashboard.energySoft, borderColor: colors.dashboard.energyBorder, backgroundImage: `linear-gradient(155deg, ${colors.dashboard.energySoft}, ${colors.neutral[0]} 80%)` },
   readout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 33, gap: 2 },
   value: { fontFamily: fontFamily.bold, fontWeight: '700', fontSize: 23, lineHeight: 32, color: colors.neutral[900], flexShrink: 1 },
-  unit: { fontFamily: fontFamily.regular, fontWeight: '400', fontSize: 10, color: colors.neutral[500] }, direction: { fontSize: 23, color: colors.brand[600] },
+  unit: { fontFamily: fontFamily.regular, fontWeight: '400', fontSize: 10, color: colors.neutral[500] }, metricCaption: { ...typography.caption, color: colors.neutral[700], marginTop: 2 },
   state: { minHeight: 90, justifyContent: 'center', alignItems: 'center', gap: 4 }, note: { ...typography.bodySmall, color: colors.neutral[500] },
   retry: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }, link: { ...typography.label, color: colors.brand[600] },
   expandedValue: { ...typography.h1 }, axis: { flexDirection: 'row', justifyContent: 'space-between' }, axisLabel: { ...typography.caption, fontSize: 10, flex: 1, textAlign: 'center', color: colors.neutral[500] },

@@ -5,7 +5,7 @@ import { ApiError } from '@/types/auth';
 import { request } from '@/services/apiClient';
 import { createCommandKey } from '@/services/coachingApi';
 import { workoutScheduleChangeProposalApi } from '@/services/workoutScheduleChangeProposalApi';
-import { TrainerChangeProposalsScreen } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalsScreen';
+import { TrainerChangeProposalRows } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalRows';
 import { TrainerChangeProposalDetailScreen } from '@/features/workout-schedule-change-proposals/TrainerChangeProposalDetailScreen';
 import { TrainerCreateChangeProposalScreen } from '@/features/workout-schedule-change-proposals/TrainerCreateChangeProposalScreen';
 import { useTrainerChangeProposalAuthority } from '@/features/workout-schedule-change-proposals/useTrainerChangeProposalAuthority';
@@ -105,7 +105,7 @@ describe('Trainer change proposal screens', () => {
 
   it('VIEW can list own proposals and read detail but cannot create or withdraw', () => {
     setup(false);
-    const list = render(<TrainerChangeProposalsScreen relationshipId="relationship-1" />);
+    const list = render(<TrainerChangeProposalRows status="PENDING" relationshipId="relationship-1" />);
     expect(JSON.stringify(list.tree.toJSON())).toContain('Upper body');
     expect(list.tree.root.findAllByProps({ testID: 'change-proposals-open-calendar' })).toHaveLength(0);
     renderer.act(() => list.tree.root.findByProps({ testID: 'open-change-proposal-proposal-1' }).props.onPress());
@@ -116,15 +116,15 @@ describe('Trainer change proposal screens', () => {
     renderer.act(() => detail.tree.unmount());
   });
 
-  it('shows the observed Appointment as a separate lifecycle on a linked proposal', () => {
+  it('shows supervision constraints without a separate booking link', () => {
     (useTrainerWorkoutScheduleChangeProposalDetail as jest.Mock).mockReturnValue({
-      data: { ...proposal, appointmentId: 'appointment-1', observedAppointmentVersion: 3 },
+      data: { ...proposal, changeType: 'RESCHEDULE', appointmentId: 'appointment-1', observedAppointmentVersion: 3 },
       isPending: false, isError: false, isFetching: false, refetch: jest.fn(),
     });
     const { tree } = render(<TrainerChangeProposalDetailScreen relationshipId="relationship-1" proposalId="proposal-1" />);
-    expect(JSON.stringify(tree.toJSON())).toContain('hủy buổi tập không hủy lịch hẹn');
-    renderer.act(() => tree.root.findByProps({ testID: 'trainer-change-open-appointment' }).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/appointments/appointment-1');
+    expect(JSON.stringify(tree.toJSON())).toContain('Chỉ có thể đổi giờ trong khoảng HLV đã xác nhận');
+    expect(tree.root.findAllByProps({testID: 'trainer-change-open-appointment'})).toHaveLength(0);
+    expect(mockPush).not.toHaveBeenCalledWith('/appointments/appointment-1');
     renderer.act(() => tree.unmount());
   });
 
@@ -219,16 +219,16 @@ describe('Trainer change proposal screens', () => {
       .mockResolvedValue({ proposal: { ...proposal, changeType: 'RESCHEDULE' }, replayed: false } as never);
     const { tree } = render(<TrainerCreateChangeProposalScreen relationshipId="relationship-1" occurrenceId="occurrence-1" />);
     renderer.act(() => tree.root.findByProps({ testID: 'select-change-reschedule' }).props.onPress());
-    expect(JSON.stringify(tree.root.findByProps({ testID: 'change-timezone-display' }).props.children)).toContain('Giờ Việt Nam');
+    expect(tree.root.findAllByProps({ testID: 'change-timezone-display' })).toHaveLength(0);
     pickDate(tree.root, 'change-local-start-date-trigger', '2026-10-21');
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-start-time' }).props.onChangeText('18:00'));
-    pickDate(tree.root, 'change-local-end-date-trigger', '2026-10-21');
+    expect(tree.root.findByProps({testID:'change-local-end-time'}).props.value).toMatch(/^\d{2}:\d{2}$/);
     renderer.act(() => tree.root.findByProps({ testID: 'change-local-end-time' }).props.onChangeText('19:00'));
     const offsets = tree.root.findAllByProps({ accessibilityLabel: 'UTC+07:00' })
       .filter((node) => typeof node.props.onPress === 'function');
     expect(offsets).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ testID: 'review-change-proposal' }).props.onPress());
-    expect(JSON.stringify(tree.toJSON())).toContain('Giờ Việt Nam');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Giờ Việt Nam');
     await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-create-change-proposal' }).props.onPress(); await Promise.resolve(); });
     expect(create).toHaveBeenCalledWith('student-1', {
       occurrenceId: 'occurrence-1', expectedOccurrenceVersion: 7, changeType: 'RESCHEDULE',

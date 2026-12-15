@@ -1,25 +1,31 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useWindowDimensions, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 
-export function GymStarSheet({ title, onClose, headerAction, footer, children, maxWidth = 420, scrollEnabled = true, customBody = false }: {
+export function GymStarSheet({ scrollMemoryRef, title, onClose, headerAction, footer, children, maxWidth = 420, scrollEnabled = true, customBody = false }: {
+  scrollMemoryRef?: React.MutableRefObject<number>;
   title: string; onClose: () => void; headerAction?: React.ReactNode; footer?: React.ReactNode; children: React.ReactNode; maxWidth?: number; scrollEnabled?: boolean; customBody?: boolean;
 }) {
+  const scroll = React.useRef<React.ElementRef<typeof ScrollView>>(null);
+  const low = useWindowDimensions().height <= 540;
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
     <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <SafeAreaView style={styles.overlay}>
+    <SafeAreaView style={[styles.overlay, low && {padding: 4}]}>
       <Pressable testID="gymstar-sheet-backdrop" accessibilityRole="button" accessibilityLabel="Đóng cửa sổ" onPress={onClose} style={StyleSheet.absoluteFill} />
-      <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={[styles.sheet, { maxWidth }]}>
-        <View style={styles.head}><Text numberOfLines={2} accessibilityRole="header" style={styles.title}>{title}</Text>
+      <View accessibilityViewIsModal aria-modal role="dialog" accessibilityLabel={title} style={[styles.sheet, { maxWidth }, low && {maxHeight:"100%", borderRadius:16}]}>
+        <View style={[styles.head, low && {paddingVertical: 2}]}><Text numberOfLines={2} accessibilityRole="header" style={styles.title}>{title}</Text>
           {headerAction}
           <Pressable testID="gymstar-sheet-close" accessibilityRole="button" accessibilityLabel={`Đóng ${title}`} onPress={onClose} style={styles.close}>
             <AppIcon name="close" color={colors.neutral[700]} size={22} />
           </Pressable>
         </View>
-        {customBody ? children : <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>}
+        {customBody ? children : <ScrollView ref={scroll}
+          onLayout={scrollMemoryRef ? () => scroll.current?.scrollTo({ y: scrollMemoryRef.current, animated: false }) : undefined}
+          onScroll={scrollMemoryRef ? event => { scrollMemoryRef.current = event.nativeEvent.contentOffset.y; } : undefined}
+          scrollEnabled={scrollEnabled} style={{flexShrink:1}} contentContainerStyle={[styles.body, low && {gap:8,paddingVertical:8}]} keyboardShouldPersistTaps="handled">{children}</ScrollView>}
         {footer}
       </View>
     </SafeAreaView>

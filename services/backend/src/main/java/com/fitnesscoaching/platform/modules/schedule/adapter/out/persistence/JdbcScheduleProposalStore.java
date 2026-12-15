@@ -20,6 +20,65 @@ import java.util.UUID;
 @Repository
 public class JdbcScheduleProposalStore implements ScheduleProposalStore {
     private final JdbcTemplate jdbc;
+
+    @Override
+    public java.util.Map<UUID, List<EndedSession>> endedSessions(List<UUID> authorizedIds) {
+        if (authorizedIds.isEmpty()) return java.util.Map.of();
+        var result = new java.util.HashMap<UUID, List<EndedSession>>();
+        var sql = """
+                SELECT p.id, w.id AS occurrence_id, i.client_item_id, w.status, w.updated_at
+                FROM fitness.workout_schedule_proposals p
+                JOIN fitness.workout_schedule_batches b ON b.source_proposal_id=p.id AND b.student_id=p.student_id
+                JOIN fitness.workout_schedule_batch_items i ON i.batch_id=b.id
+                JOIN fitness.planned_workouts w ON w.id=i.occurrence_id AND w.student_id=p.student_id
+                WHERE p.id IN (:ids) AND p.status='ACCEPTED'
+                  AND w.status::text IN ('CANCELLED','RESCHEDULED','MISSED','SKIPPED','COMPLETED','ATTEMPTED')
+                ORDER BY w.updated_at DESC, w.id
+                """;
+        new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc)
+            .query(sql, java.util.Map.of("ids", authorizedIds), rs -> {
+                result.computeIfAbsent(rs.getObject("id", UUID.class), key -> new java.util.ArrayList<>())
+                    .add(new EndedSession(rs.getObject("occurrence_id", UUID.class),
+                        rs.getObject("client_item_id", UUID.class), rs.getString("status"),
+                        rs.getTimestamp("updated_at").toInstant()));
+            });
+        return result;
+    }
+
+
+    @Override
+    public java.util.Map<UUID, Replacement> latestReplacements(List<UUID> authorizedIds) {
+        if (authorizedIds.isEmpty()) return java.util.Map.of();
+        // A revision records both transitions with one actor-scoped command and a PROPOSE receipt.
+        var sql = """
+                WITH RECURSIVE chain(root, id, status, path) AS (
+                    SELECT id, id, status, ARRAY[id]
+                    FROM fitness.workout_schedule_proposals
+                    WHERE status='WITHDRAWN' AND id IN (:ids)
+                    UNION ALL
+                    SELECT c.root, n.id, n.status, c.path || n.id
+                    FROM chain c
+                    JOIN fitness.workout_schedule_proposals p ON p.id=c.id
+                    JOIN fitness.workout_schedule_proposal_history h ON h.proposal_id=p.id
+                      AND h.to_status='WITHDRAWN' AND h.actor_id=p.trainer_id
+                    JOIN fitness.workout_schedule_command_receipts r ON r.actor_id=h.actor_id
+                      AND r.command_key=h.command_key AND r.command_name='PROPOSE'
+                    JOIN fitness.workout_schedule_proposals n ON n.id=r.proposal_id
+                      AND n.student_id=p.student_id AND n.trainer_id=p.trainer_id
+                      AND n.coaching_period_id=p.coaching_period_id
+                    WHERE c.status='WITHDRAWN' AND NOT n.id=ANY(c.path)
+                )
+                SELECT DISTINCT ON (root) root,id,status FROM chain WHERE id<>root
+                ORDER BY root,cardinality(path) DESC
+                """;
+        var result = new java.util.HashMap<UUID, Replacement>();
+        new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc)
+            .query(sql, java.util.Map.of("ids", authorizedIds), rs -> {
+                result.put(rs.getObject("root", UUID.class),
+                    new Replacement(rs.getObject("id", UUID.class), rs.getString("status")));
+            });
+        return result;
+    }
     public JdbcScheduleProposalStore(JdbcTemplate jdbc) { this.jdbc = jdbc; }
     private static Timestamp ts(Instant instant) { return instant == null ? null : Timestamp.from(instant); }
     private static Instant instant(ResultSet rs, String column) throws SQLException {

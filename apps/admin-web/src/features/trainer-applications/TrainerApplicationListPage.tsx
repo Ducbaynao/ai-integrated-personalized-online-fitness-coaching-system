@@ -34,7 +34,7 @@ export function TrainerApplicationListPage() {
         <div>
           <h1 className="page-title">Hồ sơ xác minh Huấn luyện viên</h1>
           <p className="page-subtitle">
-            Xét duyệt, kiểm tra bằng cấp và quyết định cấp quyền huấn luyện trên nền tảng.
+            Kiểm tra thông tin, ảnh xác minh và tài liệu bổ sung trước khi xét duyệt hồ sơ.
           </p>
         </div>
       </div>

@@ -7,12 +7,20 @@ import { layout, spacing, iconSize } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 import { AppIcon, AppIconName } from './AppIcon';
 
-export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, grouped = false, tile = false, isDark }: {
-  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; grouped?: boolean; tile?: boolean; isDark?: boolean;
+export function NavigationAction({ title, icon, onPress, testID, accessibilityLabel, description, grouped = false, tile = false, primary, isDark }: {
+  title: string; icon: AppIconName; onPress: () => void; testID?: string; accessibilityLabel: string; description?: string; grouped?: boolean; tile?: boolean; primary?: boolean; isDark?: boolean;
 }) {
   const systemDark = useColorScheme() === 'dark';
   const theme = getSemanticColors(isDark ?? systemDark);
   const [focused, setFocused] = useState(false);
+  if (primary) return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
+      style={({pressed}) => ({minHeight: 48, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center',
+        justifyContent: 'center', backgroundColor: theme.primary, opacity: pressed ? 0.8 : 1})}>
+      <AppIcon name={icon} color={colors.neutral[0]} />
+      <Text style={[styles.title, { color: colors.neutral[0] }]}>{title}</Text>
+    </Pressable>
+  );
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => onPress()}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}

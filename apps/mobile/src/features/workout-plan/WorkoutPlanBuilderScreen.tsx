@@ -29,6 +29,7 @@ import { isWorkoutAuthorityLoss, isWorkoutStaleConflict, workoutPlanErrorMessage
 import { useWorkoutPlan, useWorkoutPlanVersion, workoutPlanQueryKeys } from './workoutPlanQueries';
 import { useWorkoutPlanContext, WorkoutPlanContext } from './useWorkoutPlanContext';
 import { WorkoutPlanContextNotice } from './components/WorkoutPlanContextNotice';
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 
 type Mode = 'create' | 'draft' | 'publish';
@@ -117,10 +118,14 @@ function WorkoutPlanEditor({ mode, actor, studentName, studentId, relationshipId
   const [reason, setReason] = useState(''); const [summary, setSummary] = useState(''); const [sessions, setSessions] = useState<EditorSession[]>(() => mapVersion(version));
   const [initialDraft] = useState(() => JSON.stringify({ name, description, reason, summary, sessions }));
   const [folded,setFolded] = useState<Record<string,boolean>>({});
+  const [removeId, setRemoveId] = useState<string | null>(null);
+  const [extra, setExtra] = useState<Record<string, boolean>>({});
   const [more,setMore] = useState<string | null>(null);
   const [pickerSession, setPickerSession] = useState<number | null>(null); const [selectedExercise, setSelectedExercise] = useState<ExerciseSummary | null>(null); const [variationExercise, setVariationExercise] = useState<ExerciseSummary | null>(null);
   const exerciseDetail = useExerciseDetail(variationExercise?.id); const commandKey = useRef<string | null>(null);
   const mounted = useRef(true);
+  const builderScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const revealSession = useRef<string | null>(null);
   const binding = useRef(getAuthSessionBinding());
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const isCurrentEditor = () => {
@@ -195,10 +200,10 @@ function WorkoutPlanEditor({ mode, actor, studentName, studentId, relationshipId
   const discard = () => {
     if (mutation.isPending) return;
     if (router.canGoBack?.()) router.back();
-    else router.replace((actor === 'TRAINER' ? `/coaching/${relationshipId}/program` : '/workout-plans') as never);
+    else router.replace((actor === 'TRAINER' ? `/coaching/${relationshipId}/schedule-proposals` : '/workout-plans') as never);
   };
 
-  return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView testID="workout-plan-builder-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} keyboardShouldPersistTaps="handled">
+  return <SafeAreaView style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={builderScroll} testID="workout-plan-builder-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]} keyboardShouldPersistTaps="handled">
     <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={{width:44,height:44,justifyContent:'center'}} onPress={discard}><AppIcon name="back" color={theme.primary} /></Pressable><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>{mode === 'create' ? actor === 'TRAINER' ? 'Tạo kế hoạch' : 'Tạo kế hoạch tự tập' : mode === 'draft' ? 'Chỉnh sửa bản nháp' : 'Tạo phiên bản mới'}</Text></View>
     {studentName ? <View style={{flexDirection:'row',alignItems:'center',gap:12,padding:12,backgroundColor:theme.surface,borderRadius:16}}>
       <ChatAvatar name={studentName} canCoach={false} /><Text style={[styles.label,{color:theme.textPrimary,flex:1}]}>{studentName}</Text>
@@ -206,21 +211,40 @@ function WorkoutPlanEditor({ mode, actor, studentName, studentId, relationshipId
     {mode === 'publish' ? <AppCard title="Phiên bản mới" message="Các buổi tập đã tạo sẽ được giữ nguyên."  state="info" /> : null}
     {context ? <WorkoutPlanContextNotice context={context} hasDraft /> : null}
     <AppCard title="Thông tin kế hoạch" icon="workout"><Field inputTestID={actor === 'TRAINER' ? 'plan-name-input' : undefined} label="Tên kế hoạch" value={name} maxLength={200} onChange={(value) => { dirty(); setName(value); }} /><Field label="Mô tả kế hoạch" value={description} multiline onChange={(value) => { dirty(); setDescription(value); }} />{mode === 'publish' ? <><Field label="Lý do thay đổi" value={reason} maxLength={100} onChange={(value) => { dirty(); setReason(value); }} /><Field label="Tóm tắt thay đổi" value={summary} multiline onChange={(value) => { dirty(); setSummary(value); }} /></> : null}</AppCard>
-    {sessions.map((session, sessionIndex) => <AppCard key={session.localId} testID={`builder-session-${sessionIndex}`}>
+    {sessions.map((session, sessionIndex) => <View key={session.localId} onLayout={event => {
+      if (revealSession.current !== session.localId) return;
+      revealSession.current = null;
+      builderScroll.current?.scrollTo({ y: Math.max(0, event.nativeEvent.layout.y - 8), animated: false });
+    }}><AppCard testID={`builder-session-${sessionIndex}`}>
       <AppButton label={`${session.name || 'Buổi ' + (sessionIndex + 1)} · ${session.prescriptions.length} bài${session.estimatedDurationMinutes ? ' · '+session.estimatedDurationMinutes+' phút' : ''} ${(folded[session.localId] ?? sessionIndex>0) ? '⌄' : '⌃'}`} variant="ghost"
         onPress={() => setFolded(old => ({...old,[session.localId]:!(old[session.localId] ?? sessionIndex>0)}))} />
       {!(folded[session.localId] ?? sessionIndex>0) ? <>
-      <Field label={`Tên buổi ${sessionIndex + 1}`} value={session.name} maxLength={180} onChange={(value) => updateSession(sessionIndex, { name: value })} /><View style={styles.row}><NumberField label="Tuần" value={session.weekNumber} min={1} onChange={(value) => updateSession(sessionIndex, { weekNumber: value ?? 1 })} /><NumberField label="Ngày" value={session.dayNumber} min={1} onChange={(value) => updateSession(sessionIndex, { dayNumber: value ?? 1 })} /><NumberField label="Phút" value={session.estimatedDurationMinutes} min={1} onChange={(value) => updateSession(sessionIndex, { estimatedDurationMinutes: value })} /></View><Field label="Trọng tâm" value={session.focus ?? ''} maxLength={160} onChange={(value) => updateSession(sessionIndex, { focus: value })} /><Field label="Ghi chú buổi tập" value={session.notes ?? ''} multiline onChange={(value) => updateSession(sessionIndex, { notes: value })} />
+      <Field label={`Tên buổi ${sessionIndex + 1}`} value={session.name} maxLength={180} onChange={(value) => updateSession(sessionIndex, { name: value })} /><View style={[styles.row, { flexWrap: 'nowrap' }]}><NumberField label="Tuần" value={session.weekNumber} min={1} onChange={(value) => updateSession(sessionIndex, { weekNumber: value ?? 1 })} /><NumberField label="Ngày" value={session.dayNumber} min={1} onChange={(value) => updateSession(sessionIndex, { dayNumber: value ?? 1 })} /><NumberField label="Phút" value={session.estimatedDurationMinutes} min={1} onChange={(value) => updateSession(sessionIndex, { estimatedDurationMinutes: value })} /></View><AppButton variant="ghost" label={extra[session.localId] ? 'Ẩn chi tiết buổi' : 'Trọng tâm và ghi chú'} onPress={() => setExtra(prev => ({ ...prev, [session.localId]: !prev[session.localId] }))} />
+      {extra[session.localId] && <><Field label="Trọng tâm" value={session.focus ?? ''} maxLength={160} onChange={(value) => updateSession(sessionIndex, { focus: value })} /><Field label="Ghi chú buổi tập" value={session.notes ?? ''} multiline onChange={(value) => updateSession(sessionIndex, { notes: value })} /></>}
       {session.prescriptions.map((item, itemIndex) => <View key={`${item.exerciseVariationId}-${itemIndex}`} style={[local.prescription, { borderColor: theme.border, backgroundColor: theme.surfaceSubtle }]}><Text style={[styles.label, { color: theme.textPrimary }]}>{itemIndex + 1}. {item.exerciseName ?? 'Bài tập'}{item.variationName && item.variationName.trim().toLowerCase() !== item.exerciseName?.trim().toLowerCase() ? ` · ${item.variationName}` : ''}</Text>{item.exerciseState && item.exerciseState !== 'ACTIVE' ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>Bài tập trong lịch sử này {item.exerciseState === 'ARCHIVED' ? 'đã lưu trữ' : 'không còn khả dụng'}; hãy xóa và chọn bài tập đang hoạt động khác trước khi lưu.</Text> : null}<View style={styles.row}><NumberField label="Hiệp" value={item.targetSets} min={1} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { targetSets: value })} /><NumberField label="Số lần lặp từ" value={item.targetRepsMin} min={0} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { targetRepsMin: value })} /><NumberField label="Số lần lặp đến" value={item.targetRepsMax} min={0} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { targetRepsMax: value })} /></View><NumberField label="Thời lượng giây" value={item.durationSeconds} min={0} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { durationSeconds: value })} /><AppButton variant="ghost" label="Tùy chọn bài tập" onPress={() => setMore(more === session.localId+':'+itemIndex ? null : session.localId+':'+itemIndex)} />
       {more === session.localId+':'+itemIndex ? <><View style={styles.row}><DecimalField label="Mức tạ"  value={item.targetLoad} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { targetLoad: value })} /><NumberField label="Nghỉ giây" value={item.restSeconds} min={0} onChange={(value) => updatePrescription(sessionIndex, itemIndex, { restSeconds: value })} /></View><Field label={`Hướng dẫn bài tập ${itemIndex + 1}`} value={item.instructions ?? ''} multiline onChange={(value) => updatePrescription(sessionIndex, itemIndex, { instructions: value })} /><View style={styles.row}><AppButton label="Đưa lên" disabled={itemIndex === 0} onPress={() => updateSession(sessionIndex, { prescriptions: move(session.prescriptions, itemIndex, itemIndex - 1) })} variant="ghost" icon="up" /><AppButton label="Đưa xuống" disabled={itemIndex === session.prescriptions.length - 1} onPress={() => updateSession(sessionIndex, { prescriptions: move(session.prescriptions, itemIndex, itemIndex + 1) })} variant="ghost" icon="down" /><AppButton label="Xóa bài tập" onPress={() => updateSession(sessionIndex, { prescriptions: session.prescriptions.filter((_, i) => i !== itemIndex) })} variant="secondary" tone="danger" icon="trash" /></View></> : null}</View>)}
-      <AppButton label="Thêm bài tập" onPress={() => { setPickerSession(sessionIndex); setSelectedExercise(null); }} variant="secondary" icon="plus" /><View style={styles.row}>{sessionIndex !== 0 ? <AppButton label="Đưa buổi lên" onPress={() => { dirty(); setSessions((items) => move(items, sessionIndex, sessionIndex - 1)); }} variant="ghost" icon="up" /> : null}{sessionIndex !== sessions.length - 1 ? <AppButton label="Đưa buổi xuống" onPress={() => { dirty(); setSessions((items) => move(items, sessionIndex, sessionIndex + 1)); }} variant="ghost" icon="down" /> : null}<AppButton label="Xóa buổi" onPress={() => { dirty(); setSessions((items) => items.filter((_, i) => i !== sessionIndex)); }} variant="secondary" tone="danger" icon="trash" /></View></> : null}</AppCard>)}
-    <AppButton testID="add-session-button" label="Thêm buổi tập" onPress={() => { dirty(); setSessions((items) => [...items, newSession(items.length)]); }} variant="secondary" icon="plus" />
+      <AppButton label="Thêm bài tập" onPress={() => { setPickerSession(sessionIndex); setSelectedExercise(null); }} variant="secondary" icon="plus" /><View style={styles.row}>{sessionIndex !== 0 ? <AppButton label="Đưa buổi lên" onPress={() => { dirty(); setSessions((items) => move(items, sessionIndex, sessionIndex - 1)); }} variant="ghost" icon="up" /> : null}{sessionIndex !== sessions.length - 1 ? <AppButton label="Đưa buổi xuống" onPress={() => { dirty(); setSessions((items) => move(items, sessionIndex, sessionIndex + 1)); }} variant="ghost" icon="down" /> : null}<AppButton label="Xóa buổi" onPress={() => setRemoveId(session.localId)} variant="secondary" tone="danger" icon="trash" /></View></> : null}</AppCard></View>)}
+    <AppButton testID="add-session-button" label="Thêm buổi tập" onPress={() => { dirty();
+      const added = newSession(sessions.length);
+      revealSession.current = added.localId;
+      setFolded(old => ({ ...old, [added.localId]: false }));
+      setSessions(items => [...items, added]); }} variant="secondary" icon="plus" />
     {!valid && name.trim() && sessions.length ? <Text accessibilityRole="alert" style={[styles.body,{color:theme.dangerText}]}>Kiểm tra tên buổi, số hiệp và khoảng số lần lặp.</Text> : null}
     {mutation.isError ? <AppCard testID="builder-error" title="Chưa thể lưu kế hoạch" message={workoutPlanErrorMessage(mutation.error)} state="error" /> : null}</ScrollView>
     <View style={{width:'100%',maxWidth:layout.mobileContentMaxWidth,alignSelf:'center',padding:12,backgroundColor:theme.surface}}><AppButton testID={actor === 'TRAINER' ? 'save-plan-button' : 'save-workout-plan-button'} label={mutation.isPending ? 'Đang lưu' : mode === 'publish' ? 'Phát hành phiên bản' : 'Lưu bản nháp'} loading={mutation.isPending} disabled={!valid || mutation.isPending || Boolean(context && !context.ready)} onPress={() => { if (!context || context.ready) mutation.mutate(); }} icon="check" /></View>
     <Modal visible={pickerSession !== null && !variationExercise} animationType="slide" accessibilityViewIsModal onRequestClose={() => { setPickerSession(null); setSelectedExercise(null); }}><ExercisePicker selectedExercise={selectedExercise} onSelectionChange={setSelectedExercise} onConfirm={setVariationExercise} onCancel={() => { setPickerSession(null); setSelectedExercise(null); }} /></Modal>
     <Modal visible={variationExercise !== null} transparent animationType="fade" accessibilityViewIsModal onRequestClose={() => setVariationExercise(null)}><SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}><KeyboardAvoidingView style={[local.backdrop, { backgroundColor: theme.canvas }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView style={local.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets><AppCard testID="variation-picker"><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Chọn biến thể của {variationExercise?.name}</Text>{exerciseDetail.isPending ? <AppCard title="Đang tải biến thể" message="Vui lòng chờ trong giây lát." state="loading" /> : null}{exerciseDetail.isError ? <AppCard title="Không thể tải biến thể" message="Hãy thử lại." onRetry={() => exerciseDetail.refetch()} state="error" /> : null}{exerciseDetail.data?.variations.map((variation) => <NavigationAction key={variation.id} title={variation.name} icon="exercise" description={variation.defaultVariation ? 'Biến thể mặc định' : undefined} accessibilityLabel={`Chọn biến thể ${variation.name}`} onPress={() => addVariation(variation.id, variation.name)} />)}<AppButton label="Quay lại chọn bài tập" onPress={() => setVariationExercise(null)} variant="secondary" icon="back" /></AppCard></ScrollView></KeyboardAvoidingView></SafeAreaView></Modal>
-  </KeyboardAvoidingView><DraftDiscardSheet guard={discardGuard} /></SafeAreaView>;
+  </KeyboardAvoidingView>
+    {removeId && <GymStarSheet title="Xóa buổi tập?" onClose={() => setRemoveId(null)}>
+      <Text style={{ color: theme.textPrimary }}>{sessions.find(item => item.localId === removeId)?.name} và các bài trong buổi này sẽ bị xóa khỏi bản nhập.</Text>
+      <AppButton label="Giữ lại" onPress={() => setRemoveId(null)} />
+      <AppButton label="Xác nhận xóa buổi" tone="danger" variant="secondary" onPress={() => {
+        dirty();
+        setSessions(items => items.filter(item => item.localId !== removeId));
+        setRemoveId(null);
+      }} />
+    </GymStarSheet>}
+    <DraftDiscardSheet guard={discardGuard} /></SafeAreaView>;
 }
 
 function Field({ inputTestID, label, value, onChange, maxLength, multiline = false }: { inputTestID?: string; label: string; value: string; onChange: (value: string) => void; maxLength?: number; multiline?: boolean }) { const theme = getSemanticColors(useColorScheme() === 'dark'); return <View style={local.field}><Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text><TextInput testID={inputTestID} accessibilityLabel={label} value={value} onChangeText={onChange} maxLength={maxLength} multiline={multiline} style={[styles.input, multiline && local.multiline, { color: theme.textPrimary, borderColor: theme.border, backgroundColor: theme.surface }]} /></View>; }
@@ -230,7 +254,7 @@ const local = StyleSheet.create({
   field: { gap: spacing.sm },
   multiline: { minHeight: 88, paddingVertical: spacing.md, textAlignVertical: 'top' },
   prescription: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
-  number: { minWidth: 0, maxWidth: '100%', flexBasis: '45%', flexGrow: 1, gap: spacing.sm },
+  number: { minWidth: 0, maxWidth: '100%', flexBasis: '45%', flexGrow: 1, flexShrink: 1, gap: spacing.sm },
   numberInput: { minHeight: layout.buttonHeight, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, ...typography.h3, fontVariant: ['tabular-nums'] },
   backdrop: { flex: 1, justifyContent: 'center', padding: spacing.lg },
   modalScroll: { flexGrow: 0, width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' },
