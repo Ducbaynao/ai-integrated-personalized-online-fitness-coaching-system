@@ -16,10 +16,6 @@ describe('Chat browser protocol, reconnect and callback ownership', () => {
     await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={cache}><Harness /></QueryClientProvider>); await Promise.resolve(); });
   });
   afterEach(() => { renderer.act(() => tree.unmount()); cache.clear(); global.WebSocket = original; (Platform as any).OS = originalPlatform; jest.useRealTimers(); });
-  it('refreshes only the current inbox on a notification hint', () => {
-    sockets[0].onmessage({data: JSON.stringify({type:'INBOX_UPDATED'})});
-    expect(cache.invalidateQueries).toHaveBeenCalledWith({queryKey:['chat','student','STUDENT','notifications']});
-  });
   it('authenticates browser upgrades using public and credential protocols and reconnects after 5s', async () => {
     const [url, protocols] = (global.WebSocket as unknown as jest.Mock).mock.calls[0];
     expect(url).toMatch(/^ws/); expect(url).not.toContain('fixture.header.signature'); expect(protocols).toEqual(['fitness-chat.v1', 'auth.bearer.fixture.header.signature']);

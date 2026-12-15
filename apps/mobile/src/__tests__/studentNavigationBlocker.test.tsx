@@ -15,8 +15,8 @@ jest.mock('@/features/appointments/accountAgenda', () => ({ useAccountAgenda: ()
 jest.unmock('expo-router');
 jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({ useMonthlyPlannerMonth: () => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() }) }));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
-  const ReactActual = jest.requireActual('react');
-  const { View: NativeView } = jest.requireActual('react-native');
+  const ReactActual = require('react');
+  const { View: NativeView } = require('react-native');
   return { __esModule: true, default: ReactActual.forwardRef(({ ListHeaderComponent, ListEmptyComponent, ...props }: any, ref: any) => {
     ReactActual.useImperativeHandle(ref, () => ({ scrollToOffset() {} }));
     return <NativeView {...props}>{ListHeaderComponent}{ListEmptyComponent}</NativeView>;
@@ -26,8 +26,7 @@ let mockCapability: 'STUDENT' | 'TRAINER' = 'STUDENT';
 jest.mock('@/features/auth/AuthContext', () => ({
   useAuth: () => ({ status: 'AUTHENTICATED', activeCapability: mockCapability, user: { id: 'actor-test', timezone: 'Asia/Ho_Chi_Minh', capabilities: { hasStudentProfile: mockCapability === 'STUDENT', hasTrainerProfile: mockCapability === 'TRAINER' } } }),
 }));
-jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }), useQueries: () => [], useQuery: () => ({}) }));
-jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));
+jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }), useQueries: () => [] }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 jest.mock('@/features/daily-diary/components/WeightSummaryCard', () => ({ WeightSummaryCard: () => null }));
 jest.mock('@/features/daily-diary/components/EnergySummaryCard', () => ({ EnergySummaryCard: () => null }));

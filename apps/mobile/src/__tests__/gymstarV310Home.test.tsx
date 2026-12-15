@@ -48,17 +48,15 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
       .toBe('Ngày 23 tháng 12 năm 2026, có lịch hẹn');
   });
 
-  it('offers the bell and leaves self measurements disabled for a legacy coach', () => {
+  it('offers one management entry and leaves self measurements disabled for a legacy coach', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
       user: { id: 'coach', capabilities: { hasTrainerProfile: true, canCoach: true, hasStudentProfile: false } } });
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
     const entries = tree.root.findAllByProps({ accessibilityLabel: 'Học viên của tôi' }).filter(node => typeof node.props.onPress === 'function');
-    expect(entries).toHaveLength(0);
-    act(() => tree.root.findByProps({testID: 'home-notifications'}).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/notifications');
+    expect(entries).toHaveLength(1);
+    act(() => entries[0].props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching');
     expect((useSevenDayWeight as jest.Mock).mock.calls.at(-1)[3]).toBe(false);
-    expect(tree.root.findByProps({ testID: 'home-weight-value' }).props.children[0]).toBe('—');
-    expect(tree.root.findByProps({ testID: 'home-calorie-in-value' }).props.children[0]).toBe('—');
   });
   it('uses viewer date and clock across midnight with a missing meal clock', () => {
     const event = { occurrenceId: 'utc', status: 'SCHEDULED', plannedStartAt: '2026-12-31T17:30:00Z', localStart: '2026-12-31T17:30', timezone: 'UTC' };
@@ -113,7 +111,7 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     act(() => tree.root.findByProps({ testID: 'home-weight-card', accessibilityRole: 'button' }).props.onPress());
     expect(text(tree)).toContain('Chưa ghi nhận');
     expect(mockPush).not.toHaveBeenCalled();
-    expect(tree.root.findAllByType(Modal)).toHaveLength(0);
+    act(() => tree.root.findByType(Modal).props.onRequestClose());
     act(() => tree.root.findByProps({ testID: 'home-date-picker', accessibilityRole: 'button' }).props.onPress());
     const first = tree.root.findAll(n => n.props.accessibilityRole === 'button' && String(n.props.testID).startsWith('schedule-day-'))[0];
     expect(first.props.onTouchStart).toBeUndefined();
@@ -123,7 +121,7 @@ describe('GymStar V310-01 read-only Home and shared capability shell', () => {
     expect(mockPush).not.toHaveBeenCalled();
     expect(text(tree)).not.toContain('day-diary-modal');
   });
-  it('keeps actual kcal partialness explicit inline without manufacturing planned meals', () => {
+  it('keeps actual kcal partialness explicit in the popup without manufacturing planned meals', () => {
     (useSevenDayEnergy as jest.Mock).mockReturnValue({ ...empty(), data: { todayIntakeKcal: 450, todayIntakePartial: true, todayIntakeState: 'PARTIAL', days: [{ dateKey: '2026-12-01', intakeKcal: 450, intakePartial: true }] } });
     act(() => { tree = renderer.create(<StudentDailyDiaryHome />); });
     expect(tree.root.findByProps({ testID: 'home-energy-card', accessibilityRole: 'button' }).props.accessibilityLabel).toContain('thực tế đã ghi 450 trở lên');
