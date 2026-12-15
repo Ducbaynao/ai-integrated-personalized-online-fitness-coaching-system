@@ -134,7 +134,7 @@ class AgentTurnRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     binding: AgentRunBinding
-    message: str = Field(min_length=1, max_length=2000)
+    message: str = Field(min_length=5, max_length=1000)
     language: str = "vi"
     conversationHistory: list[ConversationMessageDto] = Field(default_factory=list, max_length=20)
     maxModelTurns: int = Field(default=5, ge=1, le=8)

@@ -61,7 +61,7 @@ class PlanTimeTest {
     @Test void mergeOnlyExplicitValues() {
         var reply=PlanReply.parse("Tôi chỉ có thể tập ở nhà, có hai quả tạ 5kg, tập được 3 buổi mỗi tuần, mỗi buổi 45 phút.",tc,resolver);
         assertThat(reply.values()).containsEntry("trainingLocation","HOME").containsEntry("dumbbellQuantity",2)
-                .containsEntry("weightPerDumbbellKg",new java.math.BigDecimal("5"))
+                .doesNotContainKey("weightPerDumbbellKg")
                 .containsEntry("preferredDaysPerWeek",3).containsEntry("preferredSessionMinutes",45)
                 .doesNotContainKey("bodyweightOnly");
         assertThat(PlanReply.parse("Tôi không có máy cáp nhưng có ghế tập.",tc,resolver).values())

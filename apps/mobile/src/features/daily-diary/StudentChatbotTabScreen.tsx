@@ -1,5 +1,5 @@
-import { QaDraft, QaNavigation, QaProgress } from '@/features/chatbot/QaPlanner';
-import { agentQa } from '@/services/agentQa';
+import { QaDraft, QaNavigation, QaProgress, useQaCards, QaTurnCards, QaPendingStatus } from '@/features/chatbot/QaPlanner';
+import { agentQa, liveQa } from '@/services/agentQa';
 import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
 import {
@@ -341,6 +341,7 @@ function ChatbotContent() {
       ? !!user?.capabilities?.hasStudentProfile
       : activeCapability === 'TRAINER' && !!user?.capabilities?.hasTrainerProfile;
   const waiting = state.turns.some((turn) => turn.waiting);
+  const qaCards=useQaCards(state.conversationId,state.turns.map(t=>t.id+':'+Boolean(t.turn)).join('|'),liveQa&&!conversationLoading&&!waiting);
 
   const currentUserId = user?.id;
   const isOwnSelfScopedConversation = useCallback(
@@ -349,14 +350,14 @@ function ChatbotContent() {
     [currentUserId],
   );
 
-  const stop = useCallback(() => {
+  const stop = useCallback((cancel = true) => {
     operation.current++;
     controller.current?.abort();
     controller.current = null;
     locked.current = false;
     const pendingRemote = activeRemoteTurn.current;
     activeRemoteTurn.current = null;
-    if (pendingRemote) {
+    if (cancel && pendingRemote) {
       void aiAgentApi.cancelTurn(pendingRemote.conversationId, pendingRemote.turnId).catch(() => undefined);
     }
     setState((current) => ({
@@ -386,7 +387,7 @@ function ChatbotContent() {
     fetchedDraftIdsRef.current.clear();
     setSettledDraftIds({});
     setDraftsById({});
-    return () => stop();
+    return () => stop(false);
   }, [stop]));
   const releaseSwipeLock = tabShell?.releaseSwipeLock;
   useChatFocus(useCallback(() => () => releaseSwipeLock?.('chatbot-input'), [releaseSwipeLock]));
@@ -1165,16 +1166,18 @@ function ChatbotContent() {
         >
           <View style={styles.header}>
             <IconAction name="menu" label="Mở menu ChatGiHiHi" onPress={openMenu} />
-            <Text accessibilityRole="header" style={styles.brand}>
-              ChatGiHiHi
-            </Text>
+            <View style={{flex:1,minWidth:0}}>
+              <Text accessibilityRole="header" style={[styles.brand,{flexShrink:0}]}>ChatGiHiHi</Text>
+              {liveQa&&<Text style={{fontSize:11,color:palette.primary}}>LIVE QA</Text>}
+            </View>
             <IconAction name="compose" label="Cuộc trò chuyện mới" onPress={newConversation} />
-            {agentQa && <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất QA" onPress={() => void logout()} style={{padding:10}}>
-              <Text style={{color:palette.primary}}>QA · Thoát</Text>
+            {liveQa&&<QaNavigation compact onExit={()=>void logout()}/>}
+            {agentQa && !liveQa && <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất QA" onPress={() => void logout()} style={{padding:10}}>
+              <Text style={{color:palette.primary}}>Thoát</Text>
             </Pressable>}
           </View>
 
-          {agentQa && <QaNavigation/>}
+          {agentQa && !liveQa && <QaNavigation/>}
           <ScrollView
             ref={scroll}
             testID="chatbot-messages"
@@ -1289,7 +1292,7 @@ function ChatbotContent() {
                         <Text style={styles.link}>Kiểm tra lại kết quả</Text>
                       </Pressable>
                     ) : null}
-                    <Pressable
+                    {(!agentQa||!turn.mayBeProcessingOnServer)&&<Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Xem lựa chọn tra cứu lại"
                       onPress={() => {
@@ -1300,24 +1303,31 @@ function ChatbotContent() {
                       }}
                       style={styles.textAction}
                     >
-                      <Text style={styles.link}>Tra cứu lại bằng lượt mới</Text>
-                    </Pressable>
+                      <Text style={styles.link}>{agentQa?'Thử lại có xác nhận':'Tra cứu lại bằng lượt mới'}</Text>
+                    </Pressable>}
                   </View>
                 ) : turn.turn ? (
                   (() => {
                     const summary = turn.turn.workflowDraftSummary;
                     const view = summary && !superseded.has(turn.turn)
                       ? currentDraft(draftsById[summary.draftId], summary) : null;
-                    const presentation = turnPresentation(turn.turn, view);
+                    const presentation = turnPresentation(turn.turn, view, workflowCapabilities?.planRangeCreateEnabled === true);
                     const citations = presentation.information ? (turn.turn.citations ?? []) : [];
                     return (
                       <View style={styles.assistant}>
+                        {turn.turn.provenance === 'SIMULATED' && <Text style={styles.label}>Câu trả lời mô phỏng</Text>}
                         {presentation.title !== presentation.provenance ? (
                           <Text style={styles.label}>{presentation.title}</Text>
                         ) : null}
                         <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
                           {presentation.body}
                         </Text>
+                        {!agentQa && turn.turn.reasonCode === 'WF_PLAN_SCOPE' && workflowCapabilities?.planRangeCreateEnabled !== false && turn === state.turns[state.turns.length - 1] && (
+                          <Pressable accessibilityRole="button" testID="plan-scope-workout" disabled={waiting}
+                            onPress={() => void ask('Tôi muốn chỉ tập', null)}>
+                            <Text style={styles.label}>Chỉ tập</Text>
+                          </Pressable>
+                        )}
                         {turn.turn?.workflowDraftSummary && !superseded.has(turn.turn) ? (() => {
                           const wfDraft = turn.turn.workflowDraftSummary;
                           const requestKey = `${wfDraft.draftId}:${wfDraft.revision}:${wfDraft.status}`;
@@ -1449,9 +1459,17 @@ function ChatbotContent() {
                     );
                   })()
                 ) : null}
+                {liveQa&&state.conversationId&&<QaTurnCards chat={state.conversationId} turnId={turn.id} data={qaCards.data}
+                  confirm={()=>void ask('Tạo giáo án cho tôi',null)}
+                  edit={()=>{setNotice('Bạn muốn điều chỉnh gì?');draftInput.current?.focus?.();}}
+                  onChanged={qaCards.refresh}/>}
               </View>
             ))}
-            {agentQa && state.conversationId && !waiting && !conversationLoading && state.turns.length>0 &&
+            {liveQa&&state.conversationId&&!waiting&&<QaPendingStatus data={qaCards.data}
+              view={()=>void ask('Cho xem yêu cầu đang chờ',null)}
+              cancel={()=>void ask('Hủy',null)}
+              proceed={()=>{setNotice('Bạn muốn điều chỉnh hoặc tiếp tục yêu cầu nào?');draftInput.current?.focus?.();}}/>}
+            {agentQa && !liveQa && state.conversationId && !waiting && !conversationLoading && state.turns.length>0 &&
               <QaDraft key={state.conversationId+':'+state.turns.at(-1)?.id} chat={state.conversationId}
                 confirm={()=>void ask('Tạo giáo án cho tôi', null)}
                 edit={()=>{setNotice('Bạn muốn điều chỉnh gì?');draftInput.current?.focus?.();}}/>}
@@ -1683,7 +1701,7 @@ function ChatbotContent() {
                   label="Dừng chờ kết quả"
                   iconColor={palette.textOnPrimary}
                   style={[styles.send, { backgroundColor: palette.primary }]}
-                  onPress={stop}
+                  onPress={() => stop()}
                 />
               ) : (
                 <IconAction

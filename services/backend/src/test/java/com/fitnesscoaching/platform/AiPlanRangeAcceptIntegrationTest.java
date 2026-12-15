@@ -85,7 +85,7 @@ class AiPlanRangeAcceptIntegrationTest {
                 pid=app.pid();
                 api.chat=api.post("ai/conversations",Map.of("actorRole","STUDENT","subjectId",api.actor,"title","QA")).path("conversationId").asString();
                 id=UUID.fromString(api.chat);
-                previewMessage(api.turn("Tạo giáo án giảm cân trong 2 tuần","initial"));
+                previewMessage(api.turn("Tạo giáo án tập và ăn, 45 phút, giảm cân trong 2 tuần","initial"));
                 previewMessage(api.turn("Bắt đầu từ tuần sau","start"));
                 previewMessage(api.turn("4 buổi","frequency"));
                 assertThat(jdbcTemplate.queryForObject("select step from h_preview_state where chat=?",Integer.class,id)).isEqualTo(3);
@@ -164,7 +164,7 @@ class AiPlanRangeAcceptIntegrationTest {
             api.trainer=coaching;
             api.chat=api.post("ai/conversations",Map.of("actorRole",coaching?"TRAINER":"STUDENT","subjectId",student,"title","QA")).path("conversationId").asString();
             var chat=UUID.fromString(api.chat);
-            if(event.equals("pending"))api.turn("Tạo giáo án giảm cân 14 ngày bắt đầu cuối tuần này","setup");
+            if(event.equals("pending"))api.turn("Tạo giáo án tập và ăn, 45 phút, giảm cân 14 ngày bắt đầu cuối tuần này","setup");
             host.enable(student);
             if(coaching)host.enable(trainer);
             host.gate("arm");
@@ -225,7 +225,7 @@ class AiPlanRangeAcceptIntegrationTest {
         assertThat(messages.getLast()).contains("buổi 2","06:30");
         messages.add(previewMessage(api.turn("Chỉ đổi buổi đầu tiên sang 19h","x8")));
         assertThat(messages.getLast()).contains("buổi 1","19:00");
-        for(String text:List.of("Tạo giáo án giảm cân trong 2 tuần.","Bắt đầu từ tuần sau.","Tập 4 buổi mỗi tuần.","Whey là gì?","Quay lại giáo án vừa rồi.","Tôi tập ở nhà.")){
+        for(String text:List.of("Tạo giáo án tập và ăn, 45 phút, giảm cân trong 2 tuần.","Bắt đầu từ tuần sau.","Tập 4 buổi mỗi tuần.","Whey là gì?","Quay lại giáo án vừa rồi.","Tôi tập ở nhà.")){
             messages.add(previewMessage(context.turn(text,UUID.randomUUID().toString())));
             if(text.contains("Whey"))assertThat(messages.getLast()).contains("đạm");
             if(text.startsWith("Quay"))assertThat(messages.getLast()).doesNotContain("bắt đầu");
@@ -344,7 +344,7 @@ class AiPlanRangeAcceptIntegrationTest {
         var conversation = conversationService.createConversation(owner,"STUDENT",owner,"Add content");
         enableMealFixture();
         var initial = conversationService.sendTurn(owner,conversation.conversationId(),
-                mealsFirst ? "Lên thực đơn "+length+" ngày từ ngày mai" : "Lên lịch tập 7 ngày từ ngày mai",null,"initial");
+                mealsFirst ? "Lên thực đơn "+length+" ngày từ ngày mai" : "Lên lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"initial");
         UUID id = initial.workflowDraftSummary().draftId();
         if (!mealsFirst) workflowCommandService.clarifyDraft(owner,id,new ClarifyWorkflowDraftRequest(1,"equipment",
                 "PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL"),"noLimitations",true)));
@@ -361,7 +361,7 @@ class AiPlanRangeAcceptIntegrationTest {
             assertThat(menu.get("days")).isEqualTo(before.payload().get("days"));
             if (after.status() == WorkflowDraftStatus.NEEDS_INPUT) {
                 workflowCommandService.clarifyDraft(owner,id,new ClarifyWorkflowDraftRequest(after.revision(),"equipment-after",
-                        "PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL"),"noLimitations",true)));
+                        "PROVIDE_RANGE_PREFERENCES",Map.of("preferredDaysPerWeek",3,"preferredSessionMinutes",45,"equipment",List.of("DUMBBELL"),"noLimitations",true)));
                 after = draftService.getDraft(owner,id,null);
             }
         } else assertThat(after.payload().get("days")).isEqualTo(before.payload().get("days"));
@@ -447,7 +447,7 @@ class AiPlanRangeAcceptIntegrationTest {
         seedDumbbellCatalogExercise();
         UUID owner = seedStudent();
         var conv = conversationService.createConversation(owner,"STUDENT",owner,"Retry combined");
-        var initial = conversationService.sendTurn(owner,conv.conversationId(),"Tạo giáo án tăng cơ trong "+count+" ngày",null,"retry-start");
+        var initial = conversationService.sendTurn(owner,conv.conversationId(),"Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong "+count+" ngày",null,"retry-start");
         var id = initial.workflowDraftSummary().draftId();
         var failed = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.ai.application.service.NutritionMealPlanService.MealPlanOutcome.class);
         org.mockito.Mockito.when(failed.status()).thenReturn("PROVIDER_ERROR");
@@ -496,7 +496,7 @@ class AiPlanRangeAcceptIntegrationTest {
         UUID student = seedStudent();
         seedActiveNutritionTarget(student,java.math.BigDecimal.valueOf(2100));
         var conv = conversationService.createConversation(student,"STUDENT",student,"Combined");
-        var first = conversationService.sendTurn(student,conv.conversationId(),"Tạo giáo án tăng cơ trong "+count+" ngày, không có dị ứng.",null,"combined-first");
+        var first = conversationService.sendTurn(student,conv.conversationId(),"Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong "+count+" ngày, không có dị ứng.",null,"combined-first");
         UUID id = first.workflowDraftSummary().draftId();
         var period = draftService.getDraft(student,id,null).resolvedPeriod();
         Map<String,Object> mealDays = new LinkedHashMap<>();
@@ -700,11 +700,11 @@ class AiPlanRangeAcceptIntegrationTest {
                 if (context.equals("pending_2x50")) {
                     jdbcTemplate.update("UPDATE fitness.student_profiles SET available_days_per_week=2, preferred_session_minutes=50 WHERE user_id=?",owner);
                 }
-                if (!context.equals("student")) inputs.add("Tạo giáo án giảm cân cho tôi trong 2 tuần.");
+                if (!context.equals("student")) inputs.add("Tạo giáo án tập và ăn, 45 phút, giảm cân cho tôi trong 2 tuần.");
                 if (context.equals("multiple")) {
                     // Keep the original replay by default. Its setup relied on a former duplicate-draft bug.
                     inputs.add(Boolean.getBoolean("conversation.explicitMultiple")
-                            ? "Tạo lịch tập 7 ngày từ ngày mai" : "Thêm thực đơn vào giáo án này.");
+                            ? "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút" : "Thêm thực đơn vào giáo án này.");
                 }
                 if (context.equals("failed")) inputs.add("@CLARIFY_INVALID");
                 var ids = new ArrayList<UUID>();
@@ -830,7 +830,7 @@ class AiPlanRangeAcceptIntegrationTest {
     void persistQuestionBeforeSpringRestart() {
         restartActor=seedStudent();
         restartConversation=conversationService.createConversation(restartActor,"STUDENT",restartActor,"restart").conversationId();
-        var first=conversationService.sendTurn(restartActor,restartConversation,"Tạo giáo án giảm cân",null,"restart1");
+        var first=conversationService.sendTurn(restartActor,restartConversation,"Tạo giáo án tập và ăn, 45 phút, giảm cân",null,"restart1");
         assertThat(first.workflowDraftSummary()).isNull();
         assertThat(first.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         priorContext=appContext;
@@ -851,7 +851,7 @@ class AiPlanRangeAcceptIntegrationTest {
     void pendingPlanSurvivesReloadAndIsScopedAndExpires() {
         UUID actor=seedStudent();
         var id=conversationService.createConversation(actor,"STUDENT",actor,"pending").conversationId();
-        var first=conversationService.sendTurn(actor,id,"Tạo giáo án giảm cân 14 ngày bắt đầu cuối tuần này",null,"pending1");
+        var first=conversationService.sendTurn(actor,id,"Tạo giáo án tập và ăn, 45 phút, giảm cân 14 ngày bắt đầu cuối tuần này",null,"pending1");
         assertThat(first.workflowDraftSummary()).isNull();
         assertThat(first.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(conversationService.getConversation(actor,id).turns()).hasSize(1);
@@ -866,7 +866,7 @@ class AiPlanRangeAcceptIntegrationTest {
         assertThat(conversationService.sendTurn(actor,id,"Tuần sau",null,"pending2").turnId()).isEqualTo(next.turnId());
         var other=conversationService.createConversation(actor,"STUDENT",actor,"expiry").conversationId();
         assertThat(conversationService.sendTurn(actor,other,"Tuần sau",null,"independent").workflowDraftSummary()).isNull();
-        conversationService.sendTurn(actor,other,"Tạo giáo án giảm cân",null,"pending3");
+        conversationService.sendTurn(actor,other,"Tạo giáo án tập và ăn, 45 phút, giảm cân",null,"pending3");
         assertThat(jdbcTemplate.update("UPDATE fitness.ai_conversation_contexts SET created_at=created_at-interval '2 days' WHERE conversation_id=?",other)).isOne();
         assertThat(conversationService.sendTurn(actor,other,"Hai tuần",null,"expired").workflowDraftSummary()).isNull();
     }
@@ -877,8 +877,8 @@ class AiPlanRangeAcceptIntegrationTest {
         UUID owner=seedStudent();
         var chat=conversationService.createConversation(owner,"STUDENT",owner,"chat").conversationId();
         var form=conversationService.createConversation(owner,"STUDENT",owner,"form").conversationId();
-        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày",null,"start-chat").workflowDraftSummary().draftId();
-        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày",null,"start-form").workflowDraftSummary().draftId();
+        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-chat").workflowDraftSummary().draftId();
+        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-form").workflowDraftSummary().draftId();
         var input=new ClarifyWorkflowDraftRequest(1,"form-input","PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL")));
         var accepted=workflowCommandService.clarifyDraft(owner,second,input);
         conversationService.sendTurn(owner,chat,"Tôi có tạ đơn",null,"chat-input");
@@ -909,8 +909,8 @@ class AiPlanRangeAcceptIntegrationTest {
         seedDumbbellCatalogExercise();
         UUID actor=seedStudent();
         var id=conversationService.createConversation(actor,"STUDENT",actor,"merge").conversationId();
-        UUID draft=conversationService.sendTurn(actor,id,"Tạo giáo án giảm cân trong 2 tuần cho tôi",null,"create").workflowDraftSummary().draftId();
-        for (String text:List.of("Bắt đầu từ tuần sau","Tôi chỉ có thể tập ở nhà","Tôi có hai quả tạ 5kg",
+        UUID draft=conversationService.sendTurn(actor,id,"Tạo giáo án tập và ăn, 45 phút, giảm cân trong 2 tuần cho tôi",null,"create").workflowDraftSummary().draftId();
+        for (String text:List.of("Bắt đầu từ tuần sau","Tôi chỉ có thể tập ở nhà","Tôi có hai quả tạ, mỗi quả 5kg",
                 "Tôi muốn tập 4 buổi mỗi tuần","À đổi thành 3 buổi thôi")) {
             var reply=conversationService.sendTurn(actor,id,text,null,UUID.randomUUID().toString());
             assertThat(reply.workflowDraftSummary()).as("step %s %s",reply.turnIndex(),reply.reasonCode()).isNotNull();
@@ -927,7 +927,7 @@ class AiPlanRangeAcceptIntegrationTest {
                 new ClarifyWorkflowDraftRequest(1,"old-form","PROVIDE_RANGE_PREFERENCES",Map.of("bodyweightOnly",true))))
                 .isInstanceOf(AiWorkflowException.class);
         assertThat(draftService.getDraft(actor,draft,null).revision()).isEqualTo(view.revision());
-        conversationService.sendTurn(actor,id,"Tạo lịch tập 7 ngày từ ngày mai",null,"other");
+        conversationService.sendTurn(actor,id,"Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"other");
         assertThat(conversationService.sendTurn(actor,id,"4 buổi mỗi tuần",null,"ambiguous").reasonCode())
                 .isEqualTo("WF_AMBIGUOUS_DRAFT_TARGET");
     }
@@ -1028,7 +1028,7 @@ class AiPlanRangeAcceptIntegrationTest {
         seedDumbbellCatalogExercise();
         UUID owner = seedStudent();
         var conversation = conversationService.createConversation(owner, "STUDENT", owner, "All equipment");
-        var turn = conversationService.sendTurn(owner, conversation.conversationId(), "Tạo lịch tập 7 ngày từ ngày mai", null, "all-equipment-turn");
+        var turn = conversationService.sendTurn(owner, conversation.conversationId(), "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "all-equipment-turn");
         UUID draftId = turn.workflowDraftSummary().draftId();
         Map<String,Object> selection = Map.of("equipment", List.of("DUMBBELL", "BARBELL", "BENCH", "CABLE", "RESISTANCE_BAND", "TRX"),
                 "allowBodyweight", true, "bodyweightOnly", false, "noLimitations", true);
@@ -1056,7 +1056,7 @@ class AiPlanRangeAcceptIntegrationTest {
         seedDumbbellCatalogExercise();
         UUID owner = seedStudent();
         var conversation = conversationService.createConversation(owner, "STUDENT", owner, "Reference review");
-        var turn = conversationService.sendTurn(owner, conversation.conversationId(), "Tạo lịch tập 7 ngày từ ngày mai", null, "review-turn");
+        var turn = conversationService.sendTurn(owner, conversation.conversationId(), "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "review-turn");
         UUID draftId = turn.workflowDraftSummary().draftId();
         var generated = workflowCommandService.clarifyDraft(owner, draftId,
                 new ClarifyWorkflowDraftRequest(1, "review-generate", "PROVIDE_RANGE_PREFERENCES",
@@ -1112,7 +1112,7 @@ class AiPlanRangeAcceptIntegrationTest {
 
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF24 Accept");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf24-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf24-turn-1");
         UUID draftId = turn.workflowDraftSummary().draftId();
 
         // 1. Generate WF-22 PASSED draft (rev 2, without HH:mm times)
@@ -1238,7 +1238,7 @@ class AiPlanRangeAcceptIntegrationTest {
 
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF24 Drift");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf24-drift-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf24-drift-turn-1");
         UUID draftId = turn.workflowDraftSummary().draftId();
 
         var genResp = workflowCommandService.clarifyDraft(student, draftId,
@@ -1338,7 +1338,7 @@ class AiPlanRangeAcceptIntegrationTest {
         enableKnowledgeFixture();
         var actor=seedStudent();
         var chat=conversationService.createConversation(actor,"STUDENT",actor,"pending-read").conversationId();
-        assertThat(conversationService.sendTurn(actor,chat,"Tạo giáo án giảm cân",null,"ask").workflowDraftSummary()).isNull();
+        assertThat(conversationService.sendTurn(actor,chat,"Tạo giáo án tập và ăn, 45 phút, giảm cân",null,"ask").workflowDraftSummary()).isNull();
         assertThat(conversationService.sendTurn(actor,chat,"Squat là gì?",null,"read").assistantMessage()).contains("gập gối");
         assertThat(conversationService.sendTurn(actor,chat,"Để sau.",null,"pause").workflowDraftSummary()).isNull();
         var draft=conversationService.sendTurn(actor,chat,"Hai tuần",null,"duration").workflowDraftSummary();
@@ -1353,7 +1353,7 @@ class AiPlanRangeAcceptIntegrationTest {
         enableKnowledgeFixture();
         var actor=seedStudent();
         var chat=conversationService.createConversation(actor,"STUDENT",actor,"semantic").conversationId();
-        var first=conversationService.sendTurn(actor,chat,"tao giao an giam can 2 tuan",null,"first").workflowDraftSummary();
+        var first=conversationService.sendTurn(actor,chat,"tao lich tap giam can 2 tuan",null,"first").workflowDraftSummary();
         var answer=conversationService.sendTurn(actor,chat,"Squat là gì?",null,"knowledge");
         assertThat(answer.assistantMessage()).contains("gập gối");
         assertThat(answer.citations()).isNotEmpty();
@@ -1363,7 +1363,7 @@ class AiPlanRangeAcceptIntegrationTest {
         var home=conversationService.sendTurn(actor,chat,"Tôi chỉ tập được ở nhà",null,"home").workflowDraftSummary();
         assertThat(home.draftId()).isEqualTo(first.draftId());
         assertThat(home.revision()).isGreaterThan(first.revision());
-        var second=conversationService.sendTurn(actor,chat,"Tạo thêm một giáo án tăng cơ 8 ngày",null,"second").workflowDraftSummary();
+        var second=conversationService.sendTurn(actor,chat,"Tạo thêm một lịch tập tăng cơ 8 ngày",null,"second").workflowDraftSummary();
         assertThat(second.draftId()).isNotEqualTo(first.draftId());
         assertThat(conversationService.sendTurn(actor,chat,"Sửa giáo án thứ hai",null,"ordinal")
                 .workflowDraftSummary().draftId()).isEqualTo(second.draftId());
@@ -1453,7 +1453,7 @@ class AiPlanRangeAcceptIntegrationTest {
             UUID actor=seedStudent();
             seedActiveNutritionTarget(actor,java.math.BigDecimal.valueOf(2100));
             var chat=conversationService.createConversation(actor,"STUDENT",actor,"evaluation").conversationId();
-            var initial=conversationService.sendTurn(actor,chat,"Tạo giáo án tăng cơ trong 7 ngày, không có dị ứng.",null,"create");
+            var initial=conversationService.sendTurn(actor,chat,"Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong 7 ngày, không có dị ứng.",null,"create");
             var id=initial.workflowDraftSummary().draftId();
             var before=workflowCommandService.clarifyDraft(actor,id,new ClarifyWorkflowDraftRequest(1,"equipment",
                     "PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL"),"noLimitations",true)));
@@ -1506,7 +1506,7 @@ class AiPlanRangeAcceptIntegrationTest {
         UUID actor=seedStudent();
         seedActiveNutritionTarget(actor,java.math.BigDecimal.valueOf(2100));
         UUID chat=conversationService.createConversation(actor,"STUDENT",actor,"scenario").conversationId();
-        var initial=conversationService.sendTurn(actor,chat,"Tạo giáo án tăng cơ trong "+length+" ngày, không có dị ứng.",null,"create");
+        var initial=conversationService.sendTurn(actor,chat,"Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong "+length+" ngày, không có dị ứng.",null,"create");
         var id=initial.workflowDraftSummary().draftId();
         if (failMeals) {
             org.mockito.Mockito.when(mealProvider.isEnabled()).thenReturn(true);
@@ -1595,9 +1595,9 @@ class AiPlanRangeAcceptIntegrationTest {
         seedActiveNutritionTarget(student,java.math.BigDecimal.valueOf(2100));
         menuFixture();
         var chat=conversationService.createConversation(student,"STUDENT",student,"A").conversationId();
-        var first=conversationService.sendTurn(student,chat,"Tạo giáo án giảm cân 2 tuần, không có dị ứng.",null,"a1");
+        var first=conversationService.sendTurn(student,chat,"Tạo giáo án tập và ăn, 45 phút, giảm cân 2 tuần, không có dị ứng.",null,"a1");
         var id=first.workflowDraftSummary().draftId();
-        for (var message:List.of("Bắt đầu từ tuần sau","Tập ở nhà","Tôi có hai quả tạ 5kg","4 buổi mỗi tuần","Không hạn chế vận động")) {
+        for (var message:List.of("Bắt đầu từ tuần sau","Tập ở nhà","Tôi có hai quả tạ, mỗi quả 5kg","4 buổi mỗi tuần","Không hạn chế vận động")) {
             var reply=conversationService.sendTurn(student,chat,message,null,UUID.randomUUID().toString());
             assertThat(reply.workflowDraftSummary().draftId()).isEqualTo(id);
         }
@@ -1826,7 +1826,7 @@ class AiPlanRangeAcceptIntegrationTest {
         seedActiveNutritionTarget(student,java.math.BigDecimal.valueOf(2100));
         return new Api(student,name);
     }
-    private String prompt(int length){return "Tạo giáo án tăng cơ trong "+length+" ngày, không có dị ứng.";}
+    private String prompt(int length){return "Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong "+length+" ngày, không có dị ứng.";}
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({"A,14,false","D,7,false","D,14,false","D,28,false","D,7,true","D,14,true","D,28,true"})
@@ -1836,8 +1836,8 @@ class AiPlanRangeAcceptIntegrationTest {
         menuFixture(null,null,true);
         UUID logId=prior?history(api.actor):null;
         if ("A".equals(flow)) {
-            api.create("Tạo giáo án giảm cân 2 tuần, không có dị ứng.");
-            for(var msg:List.of("Bắt đầu từ tuần sau","Tập ở nhà","Tôi có hai quả tạ 5kg","4 buổi mỗi tuần","Không hạn chế vận động"))
+            api.create("Tạo giáo án tập và ăn, 45 phút, giảm cân 2 tuần, không có dị ứng.");
+            for(var msg:List.of("Bắt đầu từ tuần sau","Tập ở nhà","Tôi có hai quả tạ, mỗi quả 5kg","4 buổi mỗi tuần","Không hạn chế vận động"))
                 assertThat(api.turn(msg,UUID.randomUUID().toString()).path("workflowDraftSummary").path("draftId").asString()).isEqualTo(api.draft);
         } else {
             api.create(prompt(length));
@@ -2061,7 +2061,7 @@ class AiPlanRangeAcceptIntegrationTest {
             }
         }
         menuFixture();
-        if (kind.equals("I")||mixed) api.create("Tạo lịch tập 5 ngày từ mai");
+        if (kind.equals("I")||mixed) api.create("Tạo lịch tập 5 ngày từ mai, 3 buổi/tuần, 45 phút");
         var current=api.get("planner/months/2026-12");
         var active=api.get("planner/active-selection");
         var library=api.get("planner/templates?includeDated=true");
@@ -2167,7 +2167,7 @@ class AiPlanRangeAcceptIntegrationTest {
         api.turn("Chuyển buổi đầu sang 16h10","first-change");
         var original=api.view();
         assertThat(original.path("revision").asInt()).isEqualTo(3);
-        var other=api.turn("Tạo thêm một giáo án tăng cơ 8 ngày","another").at("/workflowDraftSummary/draftId").asString();
+        var other=api.turn("Tạo thêm một lịch tập tăng cơ 8 ngày","another").at("/workflowDraftSummary/draftId").asString();
         assertThat(other).isNotEqualTo(api.draft);
         var otherPath="ai/workflows/drafts/"+UUID.fromString(other);
         var before=api.get(otherPath);
@@ -2190,7 +2190,7 @@ class AiPlanRangeAcceptIntegrationTest {
         try {
             QA_CLOCK.now=java.time.Instant.parse("2026-12-31T16:59:59Z");
             var api=newApi("C13");
-            var request="Tạo giáo án tăng cơ 7 ngày từ ngày mai";
+            var request="Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ 7 ngày từ ngày mai";
             api.create(request);
             var before=api.view();
             assertThat(before.at("/resolvedPeriod/startDate").asString()).isEqualTo("2027-01-01");
@@ -2231,7 +2231,7 @@ class AiPlanRangeAcceptIntegrationTest {
         assertThat(prefs.path("temporaryGoal")).isEqualTo(before.at("/payload/preferences/temporaryGoal"));
         assertThat(prefs.path("trainingLocation").asString()).isEqualTo("HOME");
         assertThat(prefs.path("dumbbellQuantity").asInt()).isEqualTo(2);
-        assertThat(prefs.path("weightPerDumbbellKg").asString()).isEqualTo("5");
+        assertThat(prefs.has("weightPerDumbbellKg")).isFalse();
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.ai_workflow_drafts WHERE conversation_id=?",Integer.class,UUID.fromString(api.chat))).isOne();
     }
 
@@ -2302,7 +2302,7 @@ class AiPlanRangeAcceptIntegrationTest {
                     """,api.actor);
             org.mockito.Mockito.reset(mealProvider);
             menuFixture(null,null,true);
-            api.create("Tạo giáo án tăng cơ trong 7 ngày"+(allergy?", dị ứng tôm":""));
+            api.create("Tạo giáo án tập và ăn, 3 buổi/tuần, 45 phút, tăng cơ trong 7 ngày"+(allergy?", dị ứng tôm":""));
             if (chat) api.turn("Tôi có tạ đơn, "+(limitation?"đau đầu gối":"không hạn chế vận động"),"prefs");
             else {
                 var prefs=new java.util.HashMap<String,Object>();

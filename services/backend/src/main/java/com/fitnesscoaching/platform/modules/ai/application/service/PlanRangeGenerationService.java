@@ -46,6 +46,9 @@ import java.util.UUID;
  */
 @Service
 public class PlanRangeGenerationService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private InternalPilotAccess internalPilot = new InternalPilotAccess(false, "", null);
+
 
     private static final int MAX_SEARCH_ITEMS = 15;
     private static final int MAX_DETAIL_ITEMS = 10;
@@ -252,6 +255,7 @@ public class PlanRangeGenerationService {
                 "remainingDeadlineMs", budget != null ? Math.min(120_000L, budget.remainingDeadlineMs()) : 25_000L
         ));
 
+        internalPilot.check(envelope.actorId(), envelope.studentId(), envelope.actorRole(), envelope.coachingMode());
         // 3. Call FastAPI generator
         Map<?, ?> rawResp;
         try {
@@ -259,6 +263,11 @@ public class PlanRangeGenerationService {
                     .uri("/internal/v1/workflows/plan-range/generate")
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("X-Internal-Service-Key", aiProperties.internalServiceKey() != null ? aiProperties.internalServiceKey() : "")
+                    .headers(headers -> {
+                        if (internalPilot.enabled()) {
+                            headers.set("X-Internal-Pilot-Student", envelope.actorId().toString());
+                        }
+                    })
                     .body(reqBody)
                     .retrieve()
                     .body(Map.class);
@@ -343,7 +352,7 @@ public class PlanRangeGenerationService {
 
         // 4. Minimum WF-21 validation & materialization (CATALOG candidateKey -> UUIDs, CUSTOM -> confirmed only)
         return validateAndMaterializePlan(
-                envelope,
+                slots, envelope,
                 imageConstraints != null ? imageConstraints : List.of(),
                 candidateMap,
                 confirmedCustomNames,
@@ -530,6 +539,7 @@ public class PlanRangeGenerationService {
 
     @SuppressWarnings("unchecked")
     private GenerationOutcome validateAndMaterializePlan(
+            Map<String,Object> slots,
             WorkflowRangeContextEnvelope envelope,
             List<ImageExerciseConstraintInput> imageConstraints,
             Map<String, CandidateTarget> candidateMap,
@@ -666,7 +676,9 @@ public class PlanRangeGenerationService {
                 if (exTime != null && exTime.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) {
                     matEx.put("time", exTime);
                 }
-                if (str(exMap.get("load")) != null) {
+                // A quantity or a combined weight is not evidence of a load per dumbbell.
+                boolean unknownLoad = slots.containsKey("dumbbellQuantity") && !slots.containsKey("weightPerDumbbellKg");
+                if (!unknownLoad && str(exMap.get("load")) != null) {
                     matEx.put("load", str(exMap.get("load")));
                 }
                 if (str(exMap.get("notes")) != null) {
@@ -707,6 +719,10 @@ public class PlanRangeGenerationService {
         draftMetadata.put("limitations", limitations);
         draftMetadata.put("assumptions", assumptions);
 
+        if (!PlanSchedule.valid(materializedDays,slots)) {
+            return GenerationOutcome.nonGenerated("VALIDATION_FAILED","WF_GENERATOR_OUTPUT_INVALID",
+                    "Lịch không khớp ngày nghỉ hoặc số buổi đã chọn. Hãy điều chỉnh lịch.");
+        }
         PlanRangeValidationReport validationReport = domainValidator.validate(
                 envelope,
                 Map.copyOf(materializedDays),

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import moment from 'moment-timezone';
-import { observeQaJob, qaJobsEnabled, qaJob, qaRequest } from '@/services/agentQa';
+import { observeQaJob, qaJobsEnabled, qaJob, qaRequest, qaJobMessage } from '@/services/agentQa';
 import { monthlyPlannerApi, type PlannerDays } from '@/services/monthlyPlannerApi';
 import { lightSemanticColors as colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
@@ -13,7 +13,7 @@ import { HomeScheduleTimeline } from '../daily-diary/components/HomeScheduleTime
 import { PlannerLibrary } from '../daily-diary/components/PlannerLibrary';
 import { useAuth } from '../auth/AuthContext';
 
-type Plan = {phase:string; id?:string; name:string; revision:number; start:string; days:PlannerDays};
+export type Plan = {phase:string; id?:string; name:string; revision:number; start:string; days:PlannerDays; showCard?:boolean; pending?:{kind:string;targetDays?:number;prompt?:string;mode?:string}};
 const zone='Asia/Ho_Chi_Minh';
 
 function Action({label,onPress}:{label:string;onPress:()=>void}){
@@ -28,7 +28,7 @@ export function QaProgress({chat}:{chat:string}){
  return progress?<Text>Đã xử lý {progress} phần</Text>:null;
 }
 
-export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:()=>void}){
+export function QaDraft({chat,confirm,edit,supplied,historical=false,onChanged}:{chat:string;confirm:()=>void;edit:()=>void;supplied?:Plan;historical?:boolean;onChanged?:()=>void}){
  const [plan,setPlan]=useState<Plan>();
  const [selected,select]=useState('');
  const [error,fail]=useState('');
@@ -40,6 +40,7 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
  useEffect(()=>{
    const controller=new AbortController();
    const load=async()=>{
+     if(supplied){setPlan(supplied);setJob(undefined);return;}
      if(qaJobsEnabled){
        const end=Date.now()+120000;
        let latest=await qaJob(chat,undefined,controller.signal);
@@ -57,7 +58,7 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
    };
    load().catch(()=>{if(!controller.signal.aborted)fail('Chưa tải được bản nháp.');});
    return ()=>controller.abort();
- },[path,chat,attempt]);
+ },[path,chat,attempt,supplied]);
  const save=async()=>{
    if(!plan?.id||lock.current)return;
    lock.current=true;
@@ -65,7 +66,7 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
    try{
      const result=await qaRequest<Plan>(path+'/save',{method:'POST',body:{id:plan.id,revision:plan.revision}});
      if(result.phase!=='SAVED')throw new Error();
-     setPlan(result);fail('');
+     setPlan(result);fail('');onChanged?.();
    }catch{fail('Chưa xác nhận lưu. Hãy tải lại bản nháp và kiểm tra kho.');}
    finally{lock.current=false;setSaving(false);}
  };
@@ -74,23 +75,30 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
    <Text>Đang xử lý · {job.progress??0} phần đã xong</Text>
    <Action label="Hủy" onPress={()=>void qaRequest('/ai/conversations/'+chat+'/turns/'+job.id+'/cancel',{method:'POST'}).catch(()=>fail('Chưa xác nhận hủy.'))}/>
  </View>;
- const outcome=job?.state==='CANCELLED'?'Đã hủy.':job?.state==='FAILED'?
-   (job.reason==='MANUAL_CONFLICT'?'Đã giữ chỉnh sửa của bạn. Hãy chọn ngày cụ thể.':'Chưa hoàn tất. Hãy kiểm tra bản gần nhất.'):'';
+ const outcome=job?.state==='CANCELLED'||job?.state==='FAILED'?qaJobMessage(job):'';
+ if(!supplied&&plan?.showCard===false)return null;
  if(plan?.phase==='AWAITING_CONFIRMATION')return <View style={{flexDirection:'row',flexWrap:'wrap'}}>
    {outcome?<Text>{outcome}</Text>:null}
    <Action label="Tạo giáo án" onPress={confirm}/><Action label="Điều chỉnh" onPress={edit}/>
  </View>;
  if(!plan?.id||!['DRAFT_READY','SAVED'].includes(plan.phase))return outcome?<Text>{outcome}</Text>:null;
  const dates=Object.keys(plan.days).sort();
+ const workoutCount=Object.values(plan.days).filter(d=>d.exercises.length>0).length;
+ const mealCount=Object.values(plan.days).reduce((n,d)=>n+d.meals.length,0);
  const end=moment.utc(plan.start).add(dates.length,'days').format('YYYY-MM-DD');
  return <View style={{padding:10,borderRadius:14,borderColor:colors.primary,borderWidth:1}}>
    {outcome?<Text>{outcome}</Text>:null}
-   <Text style={typography.body}>{plan.name}</Text>
+   <Text style={typography.body} numberOfLines={2}>{plan.name}</Text>
+   <Text>{dates.length} ngày · {workoutCount} buổi tập · {mealCount} bữa ăn</Text>
+   {plan.pending?<Text>Đề xuất tại lượt này chưa được xác nhận</Text>:null}
    <Text>{moment.utc(plan.start).format('DD/MM/YYYY')} – {moment.utc(dates[dates.length-1]).format('DD/MM/YYYY')}</Text>
    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center'}}>
      <Action label="Xem giáo án" onPress={()=>select(plan.start)}/>
-     <Action label="Chỉnh sửa" onPress={edit}/>
-     {plan.phase==='SAVED'?<Text>Đã lưu vào kho</Text>:saving?<ActivityIndicator/>:<Action label="Lưu vào kho" onPress={save}/>}
+     {!historical&&<Action label="Chỉnh sửa" onPress={()=>{if(!supplied){edit();return;}
+       qaRequest<Plan>(path+'/select',{method:'POST',body:{id:plan.id,revision:plan.revision}})
+       .then(()=>{onChanged?.();edit();}).catch(()=>fail('Giáo án đã đổi. Bạn tải lại nhé.'));
+     }}/>}
+     {historical?<Text>Bản tại lượt này · Chỉ xem</Text>:plan.phase==='SAVED'?<Text>Đã lưu vào kho</Text>:saving?<ActivityIndicator/>:<Action label="Lưu vào kho" onPress={save}/>}
    </View>
    {selected?<Modal onRequestClose={()=>select('')}>
      <SafeAreaView style={{flex:1,padding:16}}>
@@ -108,17 +116,28 @@ export function QaDraft({chat,confirm,edit}:{chat:string;confirm:()=>void;edit:(
  </View>;
 }
 
-export function QaNavigation(){
+export function QaNavigation({compact=false,onExit}:{compact?:boolean;onExit?:()=>void}){
+ const [menu,showMenu]=useState(false);
  const [library,open]=useState(false);
  const [screen,show]=useState('');
  const [date,select]=useState(()=>moment.tz(zone).format('YYYY-MM-DD'));
  const [notice,notify]=useState('');
+ const links=<View style={{flexDirection:'row',justifyContent:'center',flexWrap:'wrap'}}>
+   <Action label="Kho giáo án" onPress={()=>{showMenu(false);open(true);}}/>
+   <Action label="Dashboard" onPress={()=>{showMenu(false);show('Dashboard');}}/>
+   <Action label="Cá nhân hóa" onPress={()=>{showMenu(false);show('Cá nhân hóa');}}/>
+ </View>;
  return <>
-  <View style={{flexDirection:'row',justifyContent:'center',flexWrap:'wrap'}}>
-   <Action label="Kho giáo án" onPress={()=>open(true)}/>
-   <Action label="Dashboard" onPress={()=>show('Dashboard')}/>
-   <Action label="Cá nhân hóa" onPress={()=>show('Cá nhân hóa')}/>
-  </View>
+  {compact?<Action label="Kho & lịch" onPress={()=>showMenu(true)}/>:links}
+  {compact&&menu&&<Modal transparent onRequestClose={()=>showMenu(false)}>
+   <View style={{flex:1,justifyContent:'center',backgroundColor:'rgba(0,0,0,0.3)'}}>
+    <View style={{padding:16,margin:24,borderRadius:14,backgroundColor:colors.surface}}>
+     <Action label="Đóng điều hướng" onPress={()=>showMenu(false)}/>
+     {links}
+     {onExit&&<Action label="Thoát Live QA" onPress={()=>{showMenu(false);onExit();}}/>}
+    </View>
+   </View>
+  </Modal>}
   {library&&<PlannerLibrary onClose={()=>open(false)} onApplied={(month,_,start)=>{
     open(false);select(start||month+'-01');notify('Đã áp dụng giáo án');show('Cá nhân hóa');
   }}/>}
@@ -160,4 +179,42 @@ function Schedule({screen,date,select,close,notice}:{screen:string;date:string;s
       day?<PlannerDaySummary day={day}/>:null}
    </ScrollView>
  </SafeAreaView></Modal>;
+}
+
+export type QaPlanCard={turnId:string;draftId:string;revision:number;presentation:string;snapshot?:Plan};
+export type QaCards={cards:QaPlanCard[];drafts:Record<string,Plan>;activeDraftId?:string};
+export function useQaCards(chat:string|null|undefined,stamp:string,enabled:boolean){
+ const [data,setData]=useState<QaCards & {chat?:string}>({cards:[],drafts:{}});
+ const [version,refresh]=useState(0);
+ useEffect(()=>{
+
+   if(!chat||!enabled)return;
+   const controller=new AbortController();
+   qaRequest<QaCards>('/ai/qa-plans/'+chat+'/cards',{signal:controller.signal})
+    .then(result=>{if(!controller.signal.aborted)setData({...result,chat});})
+    .catch(()=>undefined);
+   return ()=>controller.abort();
+ },[chat,stamp,enabled,version]);
+ return {data:data.chat===chat?data:{cards:[],drafts:{}},refresh:()=>refresh(n=>n+1)};
+}
+export function QaTurnCards({chat,turnId,data,confirm,edit,onChanged}:{chat:string;turnId:string;data:QaCards;confirm:()=>void;edit:()=>void;onChanged:()=>void}){
+ return <>{data.cards.filter(card=>card.turnId===turnId).map(card=>{
+   const current=data.drafts[card.draftId];
+   const plan=card.snapshot??(current?{...current,pending:undefined}:undefined);
+   if(!plan)return null;
+   return <QaDraft key={card.turnId+card.draftId} chat={chat} confirm={confirm} edit={edit}
+    supplied={plan} historical={current?.revision!==card.revision||data.cards.some(other=>other.draftId===card.draftId&&data.cards.indexOf(other)>data.cards.indexOf(card))} onChanged={onChanged}/>;
+ })}</>;
+}
+
+
+export function QaPendingStatus({data,view,cancel,proceed}:{data:QaCards;view:()=>void;cancel:()=>void;proceed:()=>void}){
+ const active=data.activeDraftId?data.drafts[data.activeDraftId]:undefined;
+ if(!active?.pending)return null;
+ const names:Record<string,string>={RESIZE_PLAN:'đổi thời lượng giáo án',ADD_MEALS:'bổ sung thực đơn',REPLACE_MEALS:'đổi món trong thực đơn',REST_DATE:'bỏ riêng một buổi',MOVE_SESSION:'chuyển buổi tập',CREATE_PLAN:'tạo giáo án'};
+ return <View><Text>Hiện đang chờ: {names[active.pending.kind]??'làm rõ yêu cầu'}. Chưa thực hiện.</Text>
+  {active.pending.kind==='RESIZE_PLAN'&&<Text accessibilityLiveRegion="polite">{active.pending.prompt}</Text>}
+  <Action label="Xem yêu cầu đang chờ" onPress={view}/><Action label="Hủy yêu cầu đang chờ" onPress={cancel}/>
+  <Action label="Tiếp tục làm rõ" onPress={proceed}/>
+ </View>;
 }

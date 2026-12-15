@@ -333,3 +333,32 @@ test('envelope rejects empty, whitespace, malformed or duplicate allowedSourceId
   envelope.knowledgeScope.allowedSourceIds = ['WHO-PA-SB-2020', 'WHO-PA-SB-2020'];
   assert.equal(envelopeSchema(envelope), false, 'Duplicate source IDs must be rejected');
 });
+
+test('Planner contract exposes read routes, turn bounds and separate calendar key families', () => {
+  const read = name => fs.readFileSync(path.join(root, 'contracts/openapi', name + '.yaml'), 'utf8').replace(/\r\n/g, '\n');
+  const api = read('openapi');
+  for (const route of ['/ai/workflows/capabilities', '/planner/active-selection',
+    '/ai/workflows/conversations/{conversationId}/drafts', '/ai/workflows/conversations/{conversationId}/contexts']) {
+    const sections = api.split('  ' + route + ':\n');
+    assert.equal(sections.length, 2);
+    assert.match(sections[1].split('\n  /')[0], /(?:^|\n)    get:/);
+  }
+  const turn = api.split('operationId: sendAiAgentTurn')[1].split('responses:')[0];
+  assert.match(turn, /message: .*minLength: 5, maxLength: 1000/);
+  const writes = api.split('  /ai/workflows/drafts/{draftId}:')[1].split('  /ai/conversations:')[0];
+  assert.equal(writes.match(/expectedRevision: .*minimum: 1/g).length, 3);
+  assert.equal(writes.match(/commandKey: .*maxLength: 120, pattern:/g).length, 3);
+  const planner = read('monthly-planner');
+  const days = planner.split('    TemplateDays:\n')[1].split('    Days:\n')[0];
+  const families = [...days.matchAll(/pattern: '([^']+)'/g)].map(m => new RegExp(m[1]));
+  const valid = (...keys) => families.some(pattern => keys.every(key => pattern.test(key)));
+  assert.equal(valid('1', '30'), true);
+  assert.equal(valid('31'), false);
+  assert.equal(valid('2026-12-31', '2027-01-01'), true);
+  assert.equal(valid('1', '2027-01-01'), false);
+  const save = planner.split('  template:\n')[1].split('      responses:')[0];
+  assert.match(save, /days: .*schemas\/TemplateDays/);
+  for (const property of ['schemaVersion', 'templateKind', 'startDate', 'endExclusive', 'timezone', 'sourceMetadata']) {
+    assert.ok(save.includes(property + ':'));
+  }
+});

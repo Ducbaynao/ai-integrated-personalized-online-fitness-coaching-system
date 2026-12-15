@@ -2,6 +2,11 @@ import type { WorkflowDraftView } from '@/types/aiAgent';
 
 export function rangeCommandError(code?: string): string | null {
   switch (code) {
+    case 'WF_SOURCE_VERSION_DRIFT':
+    case 'WF_SOURCE_VERSION_CONFLICT':
+      return 'Dữ liệu nguồn không khớp với bản nháp. Hãy kiểm tra lại giáo án hoặc tạo bản mới trước khi lưu.';
+    case 'WF_FEATURE_DISABLED':
+      return 'Tính năng này đang tắt. Bạn vẫn có thể xem lại bản nháp.';
     case 'WF_GENERATOR_OUTPUT_INVALID':
       return 'Giáo án chưa đủ dữ liệu hợp lệ. Hãy thử lại.';
     case 'WF_BUDGET_EXCEEDED':
@@ -45,6 +50,15 @@ export function rangeDraftMessage(draft: WorkflowDraftView): string {
   if (draft.status === 'SAVED_TO_LIBRARY') return 'Đã lưu giáo án vào kho.';
   if (draft.status === 'DRAFT_READY') return 'Giáo án đã sẵn sàng. Bạn có thể xem và lưu vào kho.';
   const field = rangePreferenceField(draft);
+  const prompts = draft.clarification?.prompts;
+  if (Array.isArray(prompts)) {
+    const pending = prompts.find(p => p.field === 'scheduleResolution');
+    if (pending) return pending.question;
+    if (field === 'preferredDaysPerWeek' || field === 'preferredSessionMinutes') {
+      const prompt = prompts.find(p => p.field === field);
+      if (prompt?.question) return prompt.question;
+    }
+  }
   switch (field) {
     case 'preferredDaysPerWeek': return 'Bạn muốn tập mấy buổi mỗi tuần?';
     case 'preferredSessionMinutes': return 'Mỗi buổi bạn muốn tập khoảng bao nhiêu phút?';

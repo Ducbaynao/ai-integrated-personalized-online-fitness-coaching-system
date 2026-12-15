@@ -1,3 +1,4 @@
+import { QaJobError, qaJobMessage } from '@/services/agentQa';
 import { ApiError } from '@/types/auth';
 import { AiConversationTurn, WorkflowDraftView } from '@/types/aiAgent';
 import { rangeDraftMessage } from './rangeClarification';
@@ -40,6 +41,7 @@ export function questionIssue(question: string): string | null {
   return size < 5 ? 'Hãy nhập câu hỏi từ 5 ký tự.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
 }
 export function chatbotError(error: unknown): string {
+  if (error instanceof QaJobError) return qaJobMessage(error.job);
   if (error instanceof AiKnowledgeValidationError) return 'Câu hỏi cần từ 5 đến 1.000 ký tự.';
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Phiên đăng nhập cần được xác thực lại. Hãy đăng nhập rồi mở lại ChatGiHiHi.';
@@ -64,8 +66,11 @@ export function answerPresentation(result: F01KnowledgeQueryResponse) {
   if (result.resultType !== 'INFORMATION' || !result.answer?.trim()) return { title: 'Chưa có câu trả lời hợp lệ', body: 'Hệ thống chưa trả nội dung có thể hiển thị. Bạn có thể tra cứu lại bằng một lượt mới.', provenance, information: false };
   return { title: 'ChatGiHiHi', body: result.answer, provenance, information: true };
 }
-export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraftView | null) {
+export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraftView | null, rangeEnabled = true) {
   const provenance = 'ChatGiHiHi';
+  if (!rangeEnabled && draft?.workflowType === 'PLAN_RANGE_CREATE' && draft.status === 'NEEDS_INPUT') {
+    return { title: provenance, body: 'Bản nháp đang chờ bổ sung thông tin.', provenance, information: false, failed: false };
+  }
   if (turn.status === 'SUCCEEDED' && turn.assistantMessage?.startsWith('Đã cập nhật đề xuất')) {
     return { title: provenance, body: turn.assistantMessage, provenance, information: true, failed: false };
   }

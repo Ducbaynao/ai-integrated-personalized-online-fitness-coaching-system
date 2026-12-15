@@ -1,3 +1,4 @@
+import { ApiError } from '@/services/apiClient';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React from 'react';
 import { Text } from 'react-native';
@@ -80,7 +81,7 @@ const capsEnabled: WorkflowCapabilitiesView = {
   planRangeSaveEnabled: true,
   inbodyExtractEnabled: true,
   inbodyConfirmSaveEnabled: true,
-  datedPlannerApplyEnabled: false,
+  datedPlannerApplyEnabled: true,
   datedPlannerMaxDays: 90,
 };
 
@@ -188,6 +189,48 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     });
   });
 
+  it.each([false, true])('keeps both preferences on one revision chain, minutes first = %s', async minutesFirst => {
+    const base = makeRangeNeedsInputDraft({
+      payload: { preferences: {} }, missingData: ['preferredDaysPerWeek', 'preferredSessionMinutes', 'equipment'],
+    });
+    let preferences: Record<string, unknown> = {};
+    mockedAiApi.clarifyWorkflowDraft.mockImplementation(async (id, body) => {
+      expect(id).toBe(base.draftId);
+      preferences = { ...preferences, ...body.selection };
+      return {
+        ...base, revision: body.expectedRevision + 1, payload: { preferences },
+        missingData: base.missingData.filter(key => preferences[key] == null),
+        operationType: 'CLARIFY', operationStatus: 'CONTEXT_NEEDS_INPUT',
+        domainResult: null, aiRunId: null, message: null,
+      };
+    });
+    function Card() {
+      const [draft, setDraft] = React.useState(base);
+      return <InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: 'PLAN_RANGE_CREATE',
+        revision: draft.revision, status: draft.status }} capabilities={capsEnabled}
+        onDraftUpdated={setDraft} onOpenDetails={jest.fn()} />;
+    }
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => { tree = renderer.create(<Card />); });
+    const by = (testID: string) => tree.root.findByProps({ testID }).props;
+    const chooseMinutes = async () => {
+      for (const invalid of ['14', '181', '7.5']) {
+        await act(async () => by('wf-pref-minutes-input').onChangeText(invalid));
+        expect(by('wf-submit-range-prefs').disabled).toBe(true);
+      }
+      await act(async () => by('wf-pref-minutes-input').onChangeText('77'));
+      await act(async () => by('wf-submit-range-prefs').onPress());
+    };
+    if (minutesFirst) await chooseMinutes();
+    await act(async () => by('inline-chip-days-4').onPress());
+    if (!minutesFirst) await chooseMinutes();
+    expect(preferences).toEqual({ preferredDaysPerWeek: 4, preferredSessionMinutes: 77 });
+    expect(mockedAiApi.clarifyWorkflowDraft.mock.calls.map(([, body]) => body.expectedRevision)).toEqual([1, 2]);
+    expect(tree.root.findAllByProps({ testID: 'wf-pref-minutes-input' })).toHaveLength(0);
+    await act(async () => tree.unmount());
+    mockedAiApi.clarifyWorkflowDraft.mockReset();
+  });
+
   it('advances limitation choices to validation feedback and displays a guarded save action for generated plans', async () => {
     const base = makeRangeNeedsInputDraft({ missingData: ['limitations'], payload: {
       preferences: { preferredDaysPerWeek: 4, preferredSessionMinutes: 60, equipment: ['DUMBBELL'] },
@@ -232,6 +275,15 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     expect(tree.root.findByProps({ testID: `inline-save-draft-${base.draftId}` }).props.disabled).toBe(false);
     expect(allText(tree)).toContain('không dùng ngay mức tạ cũ');
     expect(rangeDraftMessage(ready)).toContain('sẵn sàng');
+    mockedAiApi.decideWorkflowDraft.mockRejectedValueOnce(new ApiError(409, 'conflict', {
+      errorCode: 'WF_SOURCE_VERSION_DRIFT',
+    } as never));
+    const save = () => tree.root.findByProps({ testID: 'inline-save-draft-' + base.draftId });
+    await act(async () => { save().props.onPress(); save().props.onPress(); });
+    expect(mockedAiApi.decideWorkflowDraft).toHaveBeenCalledTimes(1);
+    expect(save().props.disabled).toBe(true);
+    expect(allText(tree)).toContain('Dữ liệu nguồn không khớp');
+    expect(allText(tree)).not.toContain('thử lại trên bản mới nhất');
     const staleTurn = { resultType: 'CLARIFICATION_REQUIRED', clarificationQuestion: 'Bạn có thiết bị tập nào?', status: 'SUCCEEDED' };
     expect(turnPresentation(staleTurn as never, blocked).body).not.toContain('thiết bị');
     await act(async () => tree.unmount());
@@ -347,6 +399,9 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     // Disabled capability hides quick generation chips and shows concise notice without NEEDS_INPUT enum
     expect(cardTree.root.findByProps({ testID: 'inline-range-disabled-draft-range-1' })).toBeTruthy();
     expect(allText(cardTree)).not.toContain('NEEDS_INPUT');
+    const locked = turnPresentation({ status: 'SUCCEEDED', resultType: 'CLARIFICATION_REQUIRED' } as never, needsInput, false);
+    expect(locked.body).toContain('Bản nháp đang chờ');
+    expect(locked.body).not.toContain('Tiếp tục');
 
     // Enable capability -> renders short inline equipment chips; selecting DB triggers clarifyDraft without auto-saving
     await act(async () => {

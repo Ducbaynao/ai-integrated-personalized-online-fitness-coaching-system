@@ -58,6 +58,7 @@ import static org.mockito.Mockito.when;
         "ai.exercise-image.enabled=false",
         "account.erasure.worker-enabled=false",
         "account.erasure.request-enabled=true",
+        "ai.workflow.plan-range-generate-enabled=true",
         "app.scheduling.enabled=false"
 })
 class AiWorkflowRouterIntegrationTest {
@@ -141,7 +142,7 @@ class AiWorkflowRouterIntegrationTest {
         // 1. Scheduling plan range with clear date -> WF-20 context preparation returns CLARIFICATION_REQUIRED when goal/equipment missing (0 model calls, 0 domain writes)
         TurnView planCreateTurn = conversationService.sendTurn(
                 studentId, conv.conversationId(),
-                "Lập giáo án 10 ngày từ ngày mai", UUID.randomUUID(), "wf09-op-create", null);
+                "Lập lịch tập 10 ngày từ ngày mai", UUID.randomUUID(), "wf09-op-create", null);
         assertThat(planCreateTurn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(planCreateTurn.reasonCode()).isEqualTo("WF_CONTEXT_NEEDS_INPUT");
         Map<String, Object> runRow = jdbcTemplate.queryForMap(
@@ -155,7 +156,7 @@ class AiWorkflowRouterIntegrationTest {
         // 2. Idempotent replay with same operationKey returns same turn without creating another AiRun
         TurnView replayedTurn = conversationService.sendTurn(
                 studentId, conv.conversationId(),
-                "Lập giáo án 10 ngày từ ngày mai", UUID.randomUUID(), "wf09-op-create", null);
+                "Lập lịch tập 10 ngày từ ngày mai", UUID.randomUUID(), "wf09-op-create", null);
         assertThat(replayedTurn.turnId()).isEqualTo(planCreateTurn.turnId());
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM fitness.ai_runs WHERE requested_by = ?",

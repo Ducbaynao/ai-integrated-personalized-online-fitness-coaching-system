@@ -82,6 +82,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {
         "account.erasure.worker-enabled=false",
         "account.erasure.request-enabled=true",
+        "ai.workflow.dated-planner-enabled=true",
+        "ai.workflow.plan-range-generate-enabled=true",
         "app.scheduling.enabled=false"
 })
 class AiWorkflowCommandIntegrationTest {
@@ -577,7 +579,7 @@ class AiWorkflowCommandIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("REJECTED")));
 
-        // 2. Production ACCEPT on PLAN_DAY_PATCH when feature flag is off -> 503 WF_FEATURE_DISABLED
+        // 2. Enabled handler still rejects a fabricated snapshot without a start date.
         WorkflowDraftView draftAccept = createPlanPatchDraft(studentId, conv.conversationId(), "dec-accept-disabled");
         mockMvc.perform(post("/api/v1/ai/workflows/drafts/{draftId}/decision", draftAccept.draftId())
                         .with(jwt().jwt(j -> j.subject(studentId.toString())))
@@ -585,10 +587,10 @@ class AiWorkflowCommandIntegrationTest {
                         .content("""
                                 {"expectedRevision":1,"commandKey":"cmd-accept-disabled","action":"ACCEPT"}
                                 """))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.errorCode", is("WF_FEATURE_DISABLED")));
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errorCode", is("WF_VALIDATION_FAILED")));
 
-        // 2b. Production ACCEPT when inbody-confirm-enabled=false -> 503 WF_FEATURE_DISABLED (and PLAN_RANGE_CREATE -> 501)
+        // 2b. Disabled InBody and unvalidated range must both fail closed.
         WorkflowDraftView draftInbodyAccept = draftService.createDraft(studentId, new CreateWorkflowDraftCommand(
                 conv.conversationId(), WorkflowType.INBODY_EXTRACT, WorkflowDraftStatus.DRAFT_READY,
                 "dec-accept-disabled-inbody", null, null, null, null, Map.of("inbodyReportVersion", 0),
@@ -613,8 +615,8 @@ class AiWorkflowCommandIntegrationTest {
                         .content("""
                                 {"expectedRevision":1,"commandKey":"cmd-accept-nohandler","action":"ACCEPT"}
                                 """))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.errorCode", is("WF_FEATURE_DISABLED")));
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errorCode", is("WF_VALIDATION_FAILED")));
 
         assertThat(draftService.getDraft(studentId, draftAccept.draftId(), null).status())
                 .isEqualTo(WorkflowDraftStatus.DRAFT_READY);

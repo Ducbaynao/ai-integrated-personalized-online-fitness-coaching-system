@@ -155,11 +155,21 @@ class WorkflowFeatureFlagsAndRollbackIntegrationTest {
                 Map.of("targetDayKey", "1"),
                 "Pre-rollback patch draft", List.of(), Map.of(), List.of(), Map.of(), null
         ));
-        var patch1 = commandService.patchDraft(studentId, patchDraft.draftId(),
-                new PatchWorkflowDraftRequest(1, "wf30-replay-key-1", "EDIT_SUMMARY", Map.of("summary", "Updated")));
+        var original = org.springframework.test.util.ReflectionTestUtils.getField(commandService,"plannerWrites");
+        int committed;
+        try {
+            org.springframework.test.util.ReflectionTestUtils.setField(commandService,"plannerWrites",new com.fitnesscoaching.platform.modules.ai.application.service.PlannerWritePolicy(true,false));
+            committed = commandService.patchDraft(studentId, patchDraft.draftId(),
+                    new PatchWorkflowDraftRequest(1, "wf30-replay-key-1", "EDIT_SUMMARY", Map.of("summary", "Updated"))).revision();
+        } finally {
+            org.springframework.test.util.ReflectionTestUtils.setField(commandService,"plannerWrites",original);
+        }
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> commandService.patchDraft(studentId,patchDraft.draftId(),
+                new PatchWorkflowDraftRequest(committed,"wf30-new-key","EDIT_SUMMARY",Map.of("summary","Cannot write"))))
+                .isInstanceOf(com.fitnesscoaching.platform.common.exception.AiWorkflowException.class);
         var replay1 = commandService.patchDraft(studentId, patchDraft.draftId(),
                 new PatchWorkflowDraftRequest(1, "wf30-replay-key-1", "EDIT_SUMMARY", Map.of("summary", "Updated")));
-        assertThat(replay1.revision()).isEqualTo(patch1.revision());
+        assertThat(replay1.revision()).isEqualTo(committed);
 
         // 5. Historical domain data remains readable when all AI workflow flags are disabled
         UUID legacyTplId = UUID.randomUUID();

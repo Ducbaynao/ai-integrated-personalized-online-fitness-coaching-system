@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { Button, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
@@ -73,6 +74,18 @@ export function ChatbotSessionProvider({ children }: { children: React.ReactNode
     }
   }, [scopeKey]);
 
+  // Keep the scoped session above the authenticated stack during re-verification.
+  if (auth?.privateGate) {
+    const pending = auth.privateGate === 'checking';
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text>{pending ? 'Đang xác minh phiên…' : auth.privateGate === 'denied'
+          ? 'Không còn quyền truy cập. Hãy đăng nhập lại.' : 'Không thể xác minh phiên. Kiểm tra kết nối.'}</Text>
+        {!pending && <Button title="Thử lại" onPress={() => void auth.refreshUser().catch(() => undefined)} />}
+        {!pending && <Button title="Đăng xuất" onPress={() => void auth.logout()} />}
+      </View>
+    );
+  }
   return <Context.Provider value={{ state, setState }}>{children}</Context.Provider>;
 }
 

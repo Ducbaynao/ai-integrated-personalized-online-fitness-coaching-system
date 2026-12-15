@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 import renderer from 'react-test-renderer';
 import * as SecureStore from 'expo-secure-store';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
@@ -94,10 +94,11 @@ interface AuthHandle {
 }
 
 function Harness({ onReady }: { onReady: (handle: AuthHandle) => void }) {
-  const { status, user, activeCapability, sessionNotice, refreshUser, login, logout, setActiveCapability } = useAuth();
+  const { status, privateGate, user, activeCapability, sessionNotice, refreshUser, login, logout, setActiveCapability } = useAuth();
   onReady({ refreshUser, login, logout, setActiveCapability });
   return (
     <View>
+      <Text testID="private-gate">{privateGate ?? "open"}</Text>
       <Text testID="auth-status">{status}</Text>
       <Text testID="user-id">{user?.id ?? 'NONE'}</Text>
       <Text testID="display-name">{user?.displayName ?? 'NONE'}</Text>
@@ -115,6 +116,7 @@ describe('AuthProvider & apiClient session-epoch race protection (P1 regression)
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    AppState.currentState = 'active';
     (SecureStore as unknown as { __resetStore: () => void }).__resetStore();
     queryClient.clear();
     fetchMock = jest.fn();
@@ -138,6 +140,42 @@ describe('AuthProvider & apiClient session-epoch race protection (P1 regression)
     });
     return tree;
   }
+
+  it.each(['offline', 'denied', 'different actor'])('blocks private actions on resume and %s', async failure => {
+    let change!: (state: 'background' | 'active') => void;
+    const listener = jest.spyOn(AppState, 'addEventListener').mockImplementation((event, callback) => {
+      if (event === 'change') change = callback as typeof change;
+      return { remove: jest.fn() };
+    });
+    const user = makeUser('student', 'Student');
+    const tree = await mountWithUser(user, 'access', 'refresh');
+    const state = () => tree.root.findByProps({ testID: 'private-gate' }).props.children;
+    const slow = deferred<ReturnType<typeof jsonResponse>>();
+    fetchMock.mockImplementationOnce(() => slow.promise);
+    try {
+      await renderer.act(async () => change('background'));
+      expect(state()).toBe('checking');
+      await renderer.act(async () => change('active'));
+      expect(state()).toBe('checking');
+      const total = fetchMock.mock.calls.length;
+      for (const path of ['/ai/conversations', '/ai/workflows/drafts', '/planner/templates']) {
+        await expect(request(path)).rejects.toThrow();
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(total);
+      await renderer.act(async () => {
+        if (failure === 'offline') slow.reject(new Error('offline'));
+        else if (failure === 'denied') slow.resolve(jsonResponse(403, {}));
+        else slow.resolve(jsonResponse(200, makeUser('other', 'Other')));
+      });
+      expect(state()).toBe(failure === 'offline' ? 'offline' : 'denied');
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, user));
+      await renderer.act(async () => { await handle.refreshUser(); });
+      expect(state()).toBe('open');
+    } finally {
+      await renderer.act(async () => tree.unmount());
+      listener.mockRestore();
+    }
+  });
 
   it('1. P1 reproduction: A refresh pending -> logout -> B login -> stale A refresh success leaves B, tokens, and cache intact', async () => {
     const userA = makeUser('user-a', 'Account A');

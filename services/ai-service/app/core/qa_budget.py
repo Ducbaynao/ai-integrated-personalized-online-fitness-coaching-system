@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx
 
+from app.core import qa_pilot
 from app.core.config import settings
 from app.core.model_profiles import ENDPOINT, LIMITS, PROFILES, TEXT
 
@@ -81,7 +82,13 @@ def reserve(task, url, payload):
         return _reserve(task, url, payload)
 
 
-def _reserve(task, url, payload):
+def _reserve(task, url, payload, *, pilot=None):
+    if pilot is not None:
+        qa_pilot.require(isinstance(pilot, qa_pilot.Pilot) and pilot is qa_pilot.current.get() and _session is None)
+        pilot.check()
+        qa_pilot.require(task in qa_pilot.SCHEMAS and payload.get("model") == qa_pilot.LUNA)
+    elif qa_pilot.current.get() is not None:
+        deny()
     cfg = settings
     path = Path(cfg.semantic_qa_ledger)
     if _session is not None:
@@ -103,7 +110,7 @@ def _reserve(task, url, payload):
         and url == cfg.openai_api_url == ENDPOINT
         and model in PROFILES
         and model == cfg.semantic_qa_model
-        and (task == "shadow" or model == TEXT)
+        and (task == "shadow" or model == TEXT or pilot is not None)
         and not cfg.openai_store
         and not payload.get("store")
         and not payload.get("tools")
@@ -134,7 +141,8 @@ def _reserve(task, url, payload):
     try:
         with closing(
             sqlite3.connect(
-                path.as_uri() + "?mode=rw" if _session else path, uri=bool(_session), timeout=0
+                path.as_uri() + "?mode=rw" if _session or pilot else path,
+                uri=bool(_session or pilot), timeout=0
             )
         ) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -210,6 +218,8 @@ def checked(ticket, response):
 
 
 def post(task, client, url, **kwargs):
+    if qa_pilot.current.get() is not None or qa_pilot.synthetic_key():
+        deny()
     if settings.environment != "qa":
         return client.post(url, **kwargs)
     ticket = reserve(task, url, kwargs.get("json", {}))
@@ -217,6 +227,8 @@ def post(task, client, url, **kwargs):
 
 
 async def apost(task, client, url, **kwargs):
+    if qa_pilot.current.get() is not None or qa_pilot.synthetic_key():
+        deny()
     if settings.environment != "qa":
         return await client.post(url, **kwargs)
     ticket = reserve(task, url, kwargs.get("json", {}))

@@ -128,11 +128,15 @@ public final class WorkflowRouterModels {
      * Deadline is anchored at startedNanos and never resets across retries.
      */
     public static final class WorkflowOperationBudget {
+        private boolean simulated;
+        void markSimulated() { simulated=true; }
+        String provenance() { return simulated ? "SIMULATED" : null; }
+
         private final int maxModelCalls;
         private final int maxVisionCalls;
         private final int maxToolCalls;
         private final int maxRetries;
-        private final long totalDeadlineMs;
+        private long totalDeadlineMs;
         private final long startedNanos;
 
         private int usedModelCalls;
@@ -197,6 +201,11 @@ public final class WorkflowRouterModels {
 
         public long elapsedMs() {
             return Math.max(0L, (System.nanoTime() - startedNanos) / 1_000_000L);
+        }
+
+        void limitDeadline(long operationStartNanos, long limitMs) {
+            long offsetMs = (operationStartNanos - startedNanos) / 1_000_000L;
+            totalDeadlineMs = Math.min(totalDeadlineMs, Math.max(0L, offsetMs + limitMs));
         }
 
         public long remainingDeadlineMs() {
