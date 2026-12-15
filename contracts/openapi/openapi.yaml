@@ -190,7 +190,14 @@ paths:
       tags:
       - Chat
       operationId: decideSocialConnection
-      summary: Receiver decides invitation; version guards transitions
+      summary: Apply a versioned invitation, friendship or block decision
+      description: >-
+        BLOCK preserves direct history for accepted friends and prevents both participants
+        from sending. Only the blocker may UNBLOCK. This restores ACCEPTED only for a
+        recorded friendship. Unknown legacy blocks and non-friends become CANCELLED.
+        REMOVE hides direct history, media and unread counts from both participants
+        until a new invitation is accepted. Neither operation removes group members
+        or ends coaching. Stale decision receipts cannot override a newer version.
       security:
       - bearerAuth: []
       responses:
@@ -343,7 +350,11 @@ paths:
       tags:
       - Chat
       operationId: listSocialThreads
-      summary: Read paginated membership-scoped durable inbox
+      summary: Read the authorized inbox with direct visibility applied before pagination
+      description: >-
+        Includes joined groups and direct threads of accepted or blocked former
+        friends with retained read access. Pending, rejected, removed and unknown
+        legacy pairs contribute no rows, previews or unread counts.
       security:
       - bearerAuth: []
       responses:
@@ -444,6 +455,10 @@ paths:
       - Chat
       operationId: readSocialThread
       summary: Read membership and current send authority
+      description: >-
+        Direct reads require membership and a visible pair. Hidden threads return 404,
+        including message pages, read acknowledgements and private content downloads.
+        Only accepted friends can send or replay sends in a direct thread.
       security:
       - bearerAuth: []
       responses:

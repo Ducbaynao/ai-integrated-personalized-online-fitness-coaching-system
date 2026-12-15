@@ -1,3 +1,4 @@
+import { personalProfileApi } from '@/features/student/personalProfileData';
 import { studentProfileApi } from '@/services/studentProfileApi';
 import { tokenStorage } from '@/services/storage';
 import { ApiError } from '@/types/auth';
@@ -138,7 +139,7 @@ describe('Student Profile API Service', () => {
     });
   });
 
-  describe('updateMyStudentProfile', () => {
+  describe('personalProfileApi.updateStudent', () => {
     it('calls PATCH /student-profiles/me with changed fields and Bearer token', async () => {
       const updatedProfile = { ...mockProfile, availableDaysPerWeek: 5 };
 
@@ -149,9 +150,9 @@ describe('Student Profile API Service', () => {
         json: async () => updatedProfile,
       });
 
-      const result = await studentProfileApi.updateMyStudentProfile({
+      const result = await personalProfileApi.updateStudent({
         availableDaysPerWeek: 5,
-      });
+      }, () => true);
 
       expect(result.availableDaysPerWeek).toBe(5);
       expect(fetchMock).toHaveBeenCalledWith(
@@ -177,9 +178,9 @@ describe('Student Profile API Service', () => {
         json: async () => clearedProfile,
       });
 
-      const result = await studentProfileApi.updateMyStudentProfile({
+      const result = await personalProfileApi.updateStudent({
         dateOfBirth: null,
-      });
+      }, () => true);
 
       expect(result.dateOfBirth).toBeNull();
       expect(fetchMock).toHaveBeenCalledWith(

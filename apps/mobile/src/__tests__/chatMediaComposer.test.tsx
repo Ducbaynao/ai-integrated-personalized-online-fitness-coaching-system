@@ -1,16 +1,23 @@
 import React, { useState } from "react";
 import renderer, { act } from "react-test-renderer";
-import { BackHandler, Keyboard } from "react-native";
+import { BackHandler, Image, Keyboard, Modal } from "react-native";
 import * as Picker from "expo-image-picker";
 import Constants, { ExecutionEnvironment } from "expo-constants";
-let mockNativeExpoGo = false;
-jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => mockNativeExpoGo }));
 import * as MediaLibrary from "expo-media-library/legacy";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CoachChatModal } from "@/features/daily-diary/coach/CoachChatModal";
+import { chatApi } from "@/services/chatApi";
+import { createChatDraftStore } from "@/features/chat/ChatScreens";
+import type { CoachingRelationship } from "@/types/coaching";
+import { ChatbotSessionProvider } from "@/features/chatbot/ChatbotSession";
+import { releaseLocal } from "@/features/chat/chatMediaFiles";
 import { ChatContentComposer } from "@/features/chat/ChatContentComposer";
 import { ChatTextEntry } from "@/features/chat/ChatTextEntry";
 import { AppIcon } from "@/design-system/components/AppIcon";
 import { contentApi } from "@/services/chatContentApi";
 
+let mockNativeExpoGo = false;
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => mockNativeExpoGo }));
 const mockCameraTakePicture = jest.fn();
 jest.mock("expo-constants", () => {
   const actual = jest.requireActual("expo-constants");
@@ -19,13 +26,25 @@ jest.mock("expo-constants", () => {
 let mockCameraPerm = { granted: true, canAskAgain: true };
 const mockRequestCameraPerm = jest.fn(async () => mockCameraPerm);
 
-jest.mock("expo-router", () => ({ useFocusEffect: jest.fn() }));
+let mockGate: "checking" | "offline" | "denied" | null = null;
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
+  useFocusEffect: (callback: () => void) => jest.requireActual("react").useEffect(callback, [callback]),
+}));
 jest.mock("@/features/auth/AuthContext", () => ({
-  useAuth: () => ({ user: { timezone: "Asia/Ho_Chi_Minh" } }),
+  useAuth: () => ({ privateGate: mockGate, activeCapability: "STUDENT", user: { id: "s", timezone: "Asia/Ho_Chi_Minh" } }),
+}));
+jest.mock("@/features/chat/useChatUpdates", () => ({ useChatUpdates: () => [] }));
+jest.mock("@/services/chatApi", () => ({ chatApi: {
+  openCurrent: jest.fn(), conversations: jest.fn(), conversation: jest.fn(), messages: jest.fn(),
+} }));
+jest.mock("@/services/coachingApi", () => ({
+  ...jest.requireActual("@/services/coachingApi"),
+  coachingApi: { getRelationships: async () => ({ items: [], hasMore: false }) },
 }));
 jest.mock("expo-camera", () => {
-  const React = require("react");
-  const { View } = require("react-native");
+  const React = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
   const MockCameraView = React.forwardRef(function MockCameraView(props: any, ref: any) {
     React.useImperativeHandle(ref, () => ({
       takePictureAsync: mockCameraTakePicture,
@@ -150,6 +169,7 @@ async function pressLabel(label: string) {
 }
 
 beforeEach(() => {
+  mockGate = null;
   jest.clearAllMocks();
   current = true;
   mockNativeExpoGo = false;
@@ -465,7 +485,7 @@ it("in Expo Go renders a single horizontal preview strip with add-more tile, blo
     expect(byTestID("remove-selected-photo-1")).toBeTruthy();
     expect(allByTestID("remove-selected-photo-2")).toHaveLength(0);
     // Ensure each selected photo URI appears only once (not duplicated in a second grid)
-    const images = byTestID("inline-photo-picker").findAllByType(require("react-native").Image);
+    const images = byTestID("inline-photo-picker").findAllByType(Image);
     expect(images).toHaveLength(1);
 
     // Pick again with duplicate asset-1 + new asset-2 -> only asset-2 added
@@ -473,13 +493,244 @@ it("in Expo Go renders a single horizontal preview strip with add-more tile, blo
     expect(byTestID("remove-selected-photo-1")).toBeTruthy();
     expect(byTestID("remove-selected-photo-2")).toBeTruthy();
     expect(allByTestID("remove-selected-photo-3")).toHaveLength(0);
-    expect(byTestID("inline-photo-picker").findAllByType(require("react-native").Image)).toHaveLength(2);
+    expect(byTestID("inline-photo-picker").findAllByType(Image)).toHaveLength(2);
 
     // Canceling add-more preserves existing text and selected photos
     await pressTestID("web-add-photo-tile");
     expect(byTestID("composer-text-input").props.value).toBe("Tin đang soạn");
-    expect(byTestID("inline-photo-picker").findAllByType(require("react-native").Image)).toHaveLength(2);
+    expect(byTestID("inline-photo-picker").findAllByType(Image)).toHaveLength(2);
   } finally {
     mockNativeExpoGo = false;
   }
+});
+
+it.each(["direct", "group", "coaching"])("keeps %s composer mounted across foreground verification", async route => {
+  mockNativeExpoGo = true;
+  let finish!: (result: unknown) => void;
+  systemPicker.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  const target = { channel: route === "coaching" ? "COACHING" : "SOCIAL", thread: route, live: () => current };
+  const app = () => <ChatbotSessionProvider><ComposerHarness target={target} group={route === "group"} /></ChatbotSessionProvider>;
+  act(() => { tree = renderer.create(app()); });
+  act(() => byTestID("composer-text-input").props.onChangeText("draft"));
+  await pressTestID("chat-album-button");
+  mockGate = "checking";
+  act(() => tree.update(app()));
+  await act(async () => finish({ canceled: false, assets: [{ uri: "file:///cache/picked.png", mimeType: "image/png" }] }));
+  await flush();
+  expect(releaseLocal).not.toHaveBeenCalled();
+  expect(byTestID("chat-photo-return")).toBeTruthy();
+  expect(tree.root.findAllByProps({children:"Đang xác minh phiên…"})).toHaveLength(0);
+  expect(tree.root.findByProps({importantForAccessibility: "no-hide-descendants"}).props.pointerEvents).toBe("none");
+  expect(pressableByTestID("photo-send-button").props.disabled).toBe(true);
+  await pressTestID("photo-send-button");
+  expect(send).not.toHaveBeenCalled();
+  mockGate = null;
+  act(() => tree.update(app()));
+  expect(byTestID("remove-selected-photo-1")).toBeTruthy();
+  expect(byTestID("composer-text-input").props.value).toBe("draft");
+  expect(byTestID("chat-photo-return")).toBeUndefined();
+  send.mockResolvedValueOnce({ messageId: "ok" });
+  await pressTestID("photo-send-button");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0]).toMatchObject({ channel: target.channel, thread: route });
+});
+
+it("returns from cancellation without a modal and does not mask later session checks", async () => {
+  mockNativeExpoGo = true;
+  let cancel!: (result: unknown) => void;
+  systemPicker.mockReturnValueOnce(new Promise(resolve => { cancel = resolve; }));
+  const app = () => <ChatbotSessionProvider><ComposerHarness /></ChatbotSessionProvider>;
+  act(() => { tree = renderer.create(app()); });
+  await pressTestID("chat-album-button");
+  mockGate = "checking";
+  act(() => tree.update(app()));
+  expect(byTestID("chat-photo-return")).toBeTruthy();
+  mockGate = null;
+  act(() => tree.update(app()));
+  await act(async () => cancel({ canceled: true }));
+  expect(byTestID("chat-photo-return")).toBeUndefined();
+  expect(send).not.toHaveBeenCalled();
+  mockGate = "checking";
+  act(() => tree.update(app()));
+  expect(byTestID("chat-photo-return")).toBeUndefined();
+  expect(tree.root.findAllByProps({children:"Đang xác minh phiên…"}).length).toBeGreaterThan(0);
+});
+
+it("disposes late picker results when the authenticated account changes", async () => {
+  mockNativeExpoGo = true;
+  let finish!: (result: unknown) => void;
+  systemPicker.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  const app = (account: string) => <ChatbotSessionProvider key={account}><ComposerHarness /></ChatbotSessionProvider>;
+  act(() => { tree = renderer.create(app("first")); });
+  await pressTestID("chat-album-button");
+  act(() => tree.update(app("second")));
+  await act(async () => finish({ canceled: false, assets: [{ uri: "file:///cache/obsolete.png" }] }));
+  expect(releaseLocal).toHaveBeenCalledWith("file:///cache/obsolete.png");
+  expect(byTestID("remove-selected-photo-1")).toBeUndefined();
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("keeps previews offline but disposes private files after verification is denied", async () => {
+  mockNativeExpoGo = true;
+  const app = () => <ChatbotSessionProvider><ComposerHarness /></ChatbotSessionProvider>;
+  act(() => { tree = renderer.create(app()); });
+  systemPicker.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///cache/denied.png" }] });
+  await pressTestID("chat-album-button");
+  mockGate = "offline";
+  act(() => tree.update(app()));
+  expect(releaseLocal).not.toHaveBeenCalled();
+  mockGate = "denied";
+  act(() => tree.update(app()));
+  expect(releaseLocal).toHaveBeenCalledWith("file:///cache/denied.png");
+  expect(byTestID("chat-composer-row")).toBeUndefined();
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("does not send to a stale conversation resolved after focus loss", async () => {
+  mockNativeExpoGo = true;
+  let resolve!: (id:string) => void;
+  const onThreadResolved = jest.fn();
+  mount({ target: {channel:"COACHING", thread:"", live:()=>current},
+    ensureThread: () => new Promise<string>(done => { resolve = done; }), onThreadResolved });
+  systemPicker.mockResolvedValueOnce({ canceled:false, assets:[{uri:"file:///cache/late.png"}] });
+  await pressTestID("chat-album-button");
+  await pressTestID("photo-send-button");
+  current = false;
+  await act(async () => resolve("obsolete"));
+  expect(send).not.toHaveBeenCalled();
+  expect(onThreadResolved).not.toHaveBeenCalled();
+});
+
+it("keeps an Expo Go album after a partial upload and retries only the unconfirmed key", async () => {
+  mockNativeExpoGo = true;
+  mount();
+  systemPicker.mockResolvedValueOnce({ canceled: false, assets: [
+    { uri:"file:///cache/first.png", assetId:"first" },
+    { uri:"file:///cache/second.png", assetId:"second" },
+  ] });
+  await pressTestID("chat-album-button");
+  expect(send).not.toHaveBeenCalled();
+  send.mockResolvedValueOnce({messageId:"one"}).mockRejectedValueOnce(new Error("Mất mạng"))
+    .mockResolvedValueOnce({messageId:"two"});
+  await pressTestID("photo-send-button");
+  expect(byTestID("remove-selected-photo-1")).toBeTruthy();
+  expect(byTestID("remove-selected-photo-2")).toBeUndefined();
+  await pressTestID("photo-send-button");
+  expect(send.mock.calls.map(([, draft]) => draft.assetId)).toEqual(["first", "second", "second"]);
+  expect(send.mock.calls[2][1].key).toBe(send.mock.calls[1][1].key);
+});
+
+describe("photo picker inside the student coach dialog", () => {
+  let client: QueryClient;
+  const conversation = {
+    id: "thread", studentId: "s", trainerId: "t", coachingPeriodId: "period",
+    createdAt: "2026-12-16T00:00:00Z", updatedAt: "2026-12-16T00:00:00Z", sendAllowed: true,
+  };
+
+  async function waitForRender(check: () => boolean) {
+    for (let attempt = 0; attempt < 80 && !check(); attempt++) {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+    }
+    expect(check()).toBe(true);
+  }
+
+  async function openDialog(existing: boolean) {
+    mockNativeExpoGo = true;
+    client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    let created = existing;
+    jest.mocked(chatApi.conversations).mockImplementation(async () => ({
+      items: created ? [conversation] : [], page: 0, size: 20, hasMore: false,
+    }));
+    jest.mocked(chatApi.openCurrent).mockImplementation(async () => {
+      created = true;
+      return conversation;
+    });
+    jest.mocked(chatApi.conversation).mockResolvedValue(conversation);
+    jest.mocked(chatApi.messages).mockResolvedValue({ items: [], page: 0, size: 30, hasMore: false });
+    const props = {
+      relationship: { studentId: "s", trainerId: "t", counterparty: { displayName: "Coach" } } as CoachingRelationship,
+      periodId: "period", draftStore: createChatDraftStore("student"), onClose: jest.fn(),
+    };
+    const app = () => <QueryClientProvider client={client}>
+      <ChatbotSessionProvider><CoachChatModal {...props} /></ChatbotSessionProvider>
+    </QueryClientProvider>;
+    act(() => { tree = renderer.create(app()); });
+    await waitForRender(() => !!byTestID("chat-album-button"));
+    return app;
+  }
+
+  afterEach(() => { client.clear(); });
+
+  it.each([
+    { existing: true, retry: false }, { existing: false, retry: false },
+    { existing: true, retry: true }, { existing: false, retry: true },
+  ])("retains all photos during inbox refresh, existing=$existing, retry=$retry", async ({ existing, retry }) => {
+    await openDialog(existing);
+    systemPicker.mockResolvedValueOnce({ canceled: false, assets: ["a", "b", "c"].map(assetId => ({
+      assetId, uri: `file:///cache/${assetId}.png`, mimeType: "image/png",
+    })) });
+    await pressTestID("chat-album-button");
+    expect(byTestID("remove-selected-photo-3")).toBeTruthy();
+    let settleSecond!: () => void;
+    send.mockResolvedValueOnce({ messageId: "one" })
+      .mockImplementationOnce(() => new Promise((resolve, reject) => {
+        settleSecond = () => retry ? reject(new Error("Mất mạng")) : resolve({ messageId: "two" });
+      }));
+    if (retry) send.mockResolvedValueOnce({ messageId: "two" });
+    send.mockResolvedValueOnce({ messageId: "three" });
+    act(() => { pressableByTestID("photo-send-button").props.onPress(); });
+    await waitForRender(() => send.mock.calls.length === 2 &&
+      client.getQueryData(["chat", "s", "STUDENT", "coach-current", "period"]) === "thread");
+    await act(async () => settleSecond());
+    if (retry) {
+      await waitForRender(() => !!pressableByTestID("photo-send-button") && !pressableByTestID("photo-send-button").props.disabled);
+      expect(byTestID("remove-selected-photo-2")).toBeTruthy();
+      expect(releaseLocal).not.toHaveBeenCalledWith("file:///cache/c.png");
+      await pressTestID("photo-send-button");
+      expect(send.mock.calls[1][1].key).toEqual(send.mock.calls[2][1].key);
+    }
+    expect(send.mock.calls.map(([, draft]) => draft.assetId)).toEqual(retry ? ["a", "b", "b", "c"] : ["a", "b", "c"]);
+    expect(send.mock.calls.every(([target]) => target.thread === "thread")).toBe(true);
+    expect(chatApi.openCurrent).toHaveBeenCalledTimes(existing ? 0 : 1);
+  });
+
+  it("can adopt a new conversation after the first system selection is canceled", async () => {
+    await openDialog(false);
+    systemPicker.mockResolvedValueOnce({ canceled: true, assets: null });
+    await pressTestID("chat-album-button");
+    act(() => { client.setQueryData(["chat", "s", "STUDENT", "coach-current", "period"], "thread"); });
+    await waitForRender(() => jest.mocked(chatApi.conversation).mock.calls.some(([id]) => id === "thread"));
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("conceals the native dialog itself until verification finishes, then restores the draft", async () => {
+    const app = await openDialog(true);
+    let finish!: (result: unknown) => void;
+    systemPicker.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    await pressTestID("chat-album-button");
+    mockGate = "checking";
+    act(() => tree.update(app()));
+    await act(async () => finish({ canceled: false, assets: [{ uri: "file:///cache/private.png", mimeType: "image/png" }] }));
+    const modal = tree.root.findByType(Modal);
+    expect(modal.findByProps({ testID: "chat-photo-return" })).toBeTruthy();
+    const body = modal.findByProps({ testID: "coach-chat-content" });
+    expect(body.props.pointerEvents).toBe("none");
+    expect(body.props.style.opacity).toBe(0);
+    expect(body.props.accessibilityElementsHidden).toBe(true);
+    expect(body.props.importantForAccessibility).toBe("no-hide-descendants");
+    expect(pressableByTestID("photo-send-button").props.disabled).toBe(true);
+    expect(send).not.toHaveBeenCalled();
+    mockGate = null;
+    act(() => tree.update(app()));
+    expect(byTestID("chat-photo-return")).toBeUndefined();
+    expect(byTestID("remove-selected-photo-1")).toBeTruthy();
+    expect(pressableByTestID("photo-send-button").props.disabled).toBe(false);
+    mockGate = "offline";
+    act(() => tree.update(app()));
+    expect(byTestID("coach-chat-content").props.pointerEvents).toBe("none");
+    mockGate = "denied";
+    act(() => tree.update(app()));
+    expect(byTestID("coach-chat-content")).toBeUndefined();
+    expect(releaseLocal).toHaveBeenCalledWith("file:///cache/private.png");
+  });
 });

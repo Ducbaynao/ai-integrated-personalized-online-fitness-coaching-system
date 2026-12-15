@@ -105,7 +105,6 @@ function PersonalEditor({
   actorId,
   onClose,
   onSaved,
-  onOpenDetails,
   professional,
 }: {
   name: string;
@@ -116,7 +115,6 @@ function PersonalEditor({
   actorId: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
-  onOpenDetails: () => void;
   professional?: TrainerProfileResponse;
 }) {
   const { refreshUser } = useAuth();
@@ -456,21 +454,6 @@ function PersonalEditor({
                 value={bio} editable={!disabled} style={[styles.input, styles.bioInput, { height: bioHeight }]}
                 onContentSizeChange={({ nativeEvent }) => setBioHeight(Math.max(120, Math.ceil(nativeEvent.contentSize.height) + (Platform.OS === 'web' ? 2 : 0)))} onChangeText={setBio} />
             </> : null}
-            {profile ? <View style={styles.detailsBox}>
-              <View style={styles.contextualLinks}>
-                <Pressable
-                  testID="personal-details"
-                  accessibilityRole="button"
-                  accessibilityLabel="Thông tin hồ sơ chi tiết"
-                  disabled={busy}
-                  onPress={onOpenDetails}
-                  style={styles.contextLink}
-                >
-                  <Text style={styles.contextLinkText}>Hồ sơ chi tiết ›</Text>
-                </Pressable>
-              </View>
-            </View> : null}
-
             <Text style={styles.socialFormCaption}>LIÊN KẾT MẠNG XÃ HỘI · KHÔNG BẮT BUỘC</Text>
 
             <Text style={styles.fieldLabel}>Zalo</Text>
@@ -993,10 +976,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
           hasExistingAvatar={Boolean(avatarMediaId)}
           actorId={user.id}
           onClose={() => setEditing(false)}
-          onOpenDetails={() => {
-            setEditing(false);
-            router.push('/profile/details' as never);
-          }}
           onSaved={async () => {
             await Promise.all([
               ...(needsPersonalProfile ? [] : [profile.refetch({ throwOnError: true })]),
@@ -1430,29 +1409,6 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     fontSize: 13,
     color: palette.textSecondary,
-  },
-  detailsBox: {
-    marginTop: 14,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#FAF8FD',
-    borderWidth: 1,
-    borderColor: palette.border,
-    gap: 8,
-  },
-  contextualLinks: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  contextLink: {
-    minHeight: 36,
-    justifyContent: 'center',
-  },
-  contextLinkText: {
-    ...typography.label,
-    fontSize: 13,
-    color: palette.primary,
   },
   socialFormCaption: {
     ...typography.caption,

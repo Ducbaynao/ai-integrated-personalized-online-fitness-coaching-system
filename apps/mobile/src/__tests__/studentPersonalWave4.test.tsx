@@ -75,7 +75,7 @@ describe('personal modal and retained hub', () => {
     expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({ method: 'PATCH', body: { gender } }));
     expect((request as jest.Mock).mock.calls).toHaveLength(1);
   });
-  it('removes legacy functional hub from StudentPersonalScreen while keeping contextual profile details reachable', () => {
+  it('removes legacy functional hub from StudentPersonalScreen and keeps one editor', () => {
     const root = mount();
     expect(root.findAllByProps({testID:'personal-coaching'})).toHaveLength(0);
     expect(root.findAllByProps({testID:'personal-goals'})).toHaveLength(0);
@@ -88,8 +88,10 @@ describe('personal modal and retained hub', () => {
     }
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
-    act(() => root.findByProps({ testID: 'personal-details' }).props.onPress());
-    expect(mockPush).toHaveBeenLastCalledWith('/profile/details');
+    expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
+    expect(root.findByProps({ testID: 'personal-zalo' })).toBeTruthy();
+    act(() => root.findByProps({ testID: 'personal-cancel' }).props.onPress());
+    expect(mockPush).not.toHaveBeenCalled();
     expect(root.findByProps({ testID: 'logout-button' })).toBeTruthy();
   });
   it('cancels logout without changing the session and prevents simultaneous logout calls', async () => {
@@ -191,7 +193,10 @@ describe('personal modal and retained hub', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'STUDENT', sessionCapability: 'TRAINER',
       user: { id: 'trainer', capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } },
       refreshUser, logout });
-    expect(mount().findAllByProps({ testID: 'personal-coaching' })).toHaveLength(0);
+    const root = mount();
+    expect(root.findAllByProps({ testID: 'personal-coaching' })).toHaveLength(0);
+    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
   });
 
   it('offers activation without fetching a missing personal profile or exposing goals', () => {
@@ -215,6 +220,7 @@ describe('personal modal and retained hub', () => {
     expect(request).not.toHaveBeenCalled();
     expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);
     act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
+    expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
     expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);
     act(() => root.findByProps({ testID: 'complete-personal-profile' }).props.onPress());

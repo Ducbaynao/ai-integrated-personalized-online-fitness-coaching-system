@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import * as MediaLibrary from "expo-media-library/legacy";
-import * as ImagePicker from "expo-image-picker";
+import type * as ImagePicker from "expo-image-picker";
 import { usesChatSystemPhotoPicker } from './chatPhotoEnvironment';
 import { File, FileMode } from "expo-file-system";
 import { AppButton } from "@/design-system/components/AppButton";
@@ -125,7 +125,7 @@ export async function prepareMediaPickerAssets(
       fingerprint ? `fp:${fingerprint}` : null,
     ].filter((t): t is string => Boolean(t));
     if (dedupeTokens.some((t) => seen.has(t))) {
-      releaseLocal(asset.uri);
+      if (!seen.has(`uri:${asset.uri}`)) releaseLocal(asset.uri);
       continue;
     }
     dedupeTokens.forEach((t) => seen.add(t));
@@ -150,6 +150,7 @@ export function InlinePhotoPicker({
   error,
   live,
   onAddDrafts,
+  onPickMore,
   onRemoveDraft,
   onClearError,
   onSetError,
@@ -160,6 +161,7 @@ export function InlinePhotoPicker({
   uncertain: boolean;
   error: string;
   live: () => boolean;
+  onPickMore: () => void;
   onAddDrafts: (next: MediaDraft[]) => void;
   onRemoveDraft: (key: string) => void;
   onClearError: () => void;
@@ -259,41 +261,6 @@ export function InlinePhotoPicker({
       sub?.remove?.();
     };
   }, [live, loadPage, usesSystemPicker]);
-
-  const openSystemPicker = async () => {
-    if (busy || !live()) return;
-    onClearError();
-    const remaining = MAX_PHOTOS - drafts.length;
-    if (remaining <= 0) {
-      onSetError(`Chọn tối đa ${MAX_PHOTOS} ảnh mỗi lần.`);
-      return;
-    }
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsMultipleSelection: true,
-        selectionLimit: remaining,
-        orderedSelection: true,
-        quality: 0.9,
-      });
-      if (!mountedRef.current || !live()) {
-        if (!result.canceled) result.assets.forEach((a) => releaseLocal(a.uri));
-        return;
-      }
-      if (result.canceled || !result.assets.length) return;
-      const sliced = result.assets.slice(0, remaining);
-      const prepared = await prepareMediaPickerAssets(sliced);
-      if (!mountedRef.current || !live()) {
-        prepared.forEach((d) => d.cleanup?.());
-        return;
-      }
-      onAddDrafts(prepared);
-    } catch (e) {
-      if (mountedRef.current && live()) {
-        onSetError(e instanceof Error ? e.message : "Không mở được bộ chọn ảnh.");
-      }
-    }
-  };
 
   const toggleGridAsset = async (item: GridItem) => {
     if (busy || resolvingId || !live()) return;
@@ -419,7 +386,7 @@ export function InlinePhotoPicker({
               accessibilityRole="button"
               accessibilityLabel="Chọn thêm ảnh từ thiết bị"
               disabled={busy}
-              onPress={() => void openSystemPicker()}
+              onPress={onPickMore}
               style={s.addTile}
             >
               <AppIcon name="photo" color={colors.brand[500]} size={20} />

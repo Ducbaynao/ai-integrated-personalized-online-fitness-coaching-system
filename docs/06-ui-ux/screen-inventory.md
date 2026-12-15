@@ -98,7 +98,7 @@ Phase 1 UI triển khai trước các màn hình shared, ST-01 đến ST-10, ST-
 
 ## Daily Diary Wave 4 — local QA candidate
 
-Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses StudentPersonalScreen (personal summary and modal). /profile/details preserves the full StudentProfileScreen editor. Trainer catalog/profile and the workout picker retain their existing surfaces. See [API/action/legacy mapping](../07-development/daily-diary-wave4-backend-mapping.md). Media delivery, avatar and social contracts remain gaps.
+Student /exercises uses StudentLibraryScreen (catalog grid); /profile uses StudentPersonalScreen (personal summary and modal). The retired /profile/details link uses the existing unmatched-route redirect. Personal editing remains in the /profile modal for both roles. Trainer catalog/profile and the workout picker retain their existing surfaces. See [API/action/legacy mapping](../07-development/daily-diary-wave4-backend-mapping.md). Media delivery, avatar and social contracts remain gaps.
 
 ### Daily Diary Wave 5 local implementation (QA pending)
 

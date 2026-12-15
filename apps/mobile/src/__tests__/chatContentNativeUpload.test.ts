@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 import { contentApi } from '@/services/chatContentApi';
-import { request } from '@/services/apiClient';
+import { blockPrivateRequests, request } from '@/services/apiClient';
 const mockBytes=jest.fn(async()=>new Uint8Array([1,2,3]));
 jest.mock('expo-file-system',()=>({File:jest.fn().mockImplementation(()=>({exists:true,size:3,bytes:mockBytes}))}));
-jest.mock('@/services/apiClient',()=>({request:jest.fn(async()=>({messageId:'saved'})),downloadAuthenticated:jest.fn(),getAuthSessionBinding:()=>({authEpoch:1,capabilityEpoch:1})}));
+jest.mock('@/services/apiClient',()=>({...jest.requireActual('@/services/apiClient'),request:jest.fn(async()=>({messageId:'saved'})),downloadAuthenticated:jest.fn(),getAuthSessionBinding:()=>({authEpoch:1,capabilityEpoch:1})}));
 let originalOS:typeof Platform.OS;
 let originalBlob:typeof Blob;
 let originalForm:typeof FormData;
@@ -29,4 +29,19 @@ it('blocks deferred native file serialization once its session is no longer curr
  const file=(request as jest.Mock).mock.calls[0][1].body.parts.find((p:unknown[])=>p[0]==='file')[1];
  current=false;await expect(file.bytes()).rejects.toThrow('Phiên hội thoại đã thay đổi');
  expect(mockBytes).not.toHaveBeenCalled();
+});
+
+it('invalidates pending multipart reads on background even if verification then succeeds', async () => {
+  const target = {channel:'COACHING' as const, thread:'coaching', live:()=>true};
+  const draft = {uri:'file:///cache/picked',mime:'image/png',name:'photo.png',key:'photo-key'};
+  await contentApi.media(target,draft);
+  const options=(request as jest.Mock).mock.calls[0][1];
+  const file=options.body.parts.find((p:unknown[])=>p[0]==='file')[1];
+  blockPrivateRequests(true);
+  try {
+    await expect(contentApi.media(target,draft)).rejects.toThrow();
+  } finally { blockPrivateRequests(false); }
+  await expect(file.bytes()).rejects.toThrow();
+  expect(mockBytes).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledTimes(1);
 });

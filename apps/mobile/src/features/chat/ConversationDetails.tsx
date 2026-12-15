@@ -1,4 +1,4 @@
-import { socialChatApi } from '@/services/socialChatApi';
+import { socialChatApi, type SocialConnection } from '@/services/socialChatApi';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFrozenAction } from '@/features/shared/useFrozenAction';
 import { createCommandKey } from '@/services/coachingApi';
@@ -27,7 +27,29 @@ function DetailRow({ label, icon, onPress }: { label: string; icon: React.Compon
     <AppIcon name="chevron" color={colors.neutral[500]} size={18} />
   </Pressable>;
 }
-export function ConversationDetails({ friend, canCoach, target, actor, role, title, relationship, members, group, profile, onClose, footer }: {
+export function UnblockButton({ connection, actor, live, onSuccess }: {
+  connection: SocialConnection; actor: string; live: () => boolean; onSuccess: () => void;
+}) {
+  const action = useFrozenAction(live);
+  const cache = useQueryClient();
+  if (connection.status !== 'BLOCKED' || !connection.blockedByMe) return null;
+  const unblock = () => {
+    const body = { action: 'UNBLOCK', expectedVersion: connection.version, commandKey: createCommandKey() };
+    action.run(async () => {
+      try { return await socialChatApi.decide(connection.id, body, live); }
+      finally { if (live()) void cache.invalidateQueries({ queryKey: ['social', actor] }); }
+    }, onSuccess);
+  };
+  return <View style={{ gap: 8, marginVertical: 12 }}>
+    <Text style={s.meta}>Bạn đã chặn người này.</Text>
+    {action.error ? <Text accessibilityRole="alert">{action.error}</Text> : null}
+    <AppButton label={action.uncertain ? 'Thử lại' : 'Bỏ chặn'} loading={action.busy}
+      disabled={action.busy} onPress={action.uncertain ? action.retry : unblock} />
+  </View>;
+}
+
+export function ConversationDetails({ friend, canCoach, target, actor, role, title, relationship, members, group, profile, onClose, onRemoved, onBlocked, footer }: {
+  onRemoved?: () => void; onBlocked?: () => void;
   canCoach?: boolean; target: Target; actor: string; role: string; title: string; relationship: string; members: { id: string; displayName: string }[];
   friend?: { id: string; displayName: string }; group?: boolean; profile?: () => void; onClose: () => void; footer?: React.ReactNode;
 }) {
@@ -42,8 +64,9 @@ export function ConversationDetails({ friend, canCoach, target, actor, role, tit
     queryKey: key, enabled: !!friend && !group, gcTime: 0, retry: false, refetchInterval: 5000,
     queryFn: () => socialChatApi.connections(target.live),
   });
-  const pair = !group && friend && !connections.isError ? connections.data?.find(
-    row => row.status === 'ACCEPTED' && row.person.id === friend.id) : undefined;
+  const connection = target.channel === 'SOCIAL' && !group && friend && !connections.isError
+    ? connections.data?.find(row => row.person.id === friend.id) : undefined;
+  const pair = connection?.status === 'ACCEPTED' ? connection : undefined;
   const profileQuery = useQuery({
     queryKey: [...key, pair?.id, pair?.version], gcTime: 0, retry: false, refetchInterval: 4000,
     enabled: !!pair && showFriend, queryFn: () => socialChatApi.profile(friend!.id, target.live),
@@ -56,7 +79,11 @@ export function ConversationDetails({ friend, canCoach, target, actor, role, tit
     action.run(async () => {
       try { return await socialChatApi.decide(pair.id, body, target.live); }
       finally { if (target.live()) void refresh(); }
-    }, () => onClose());
+    }, () => {
+      onClose();
+      if (confirm === 'REMOVE') onRemoved?.();
+      else onBlocked?.();
+    });
   };
   if (friend && !group && showFriend) return <GymStarSheet title="Thông tin bạn bè" onClose={() => setShowFriend(false)}>
     {data ? <View style={s.identity}>
@@ -66,17 +93,21 @@ export function ConversationDetails({ friend, canCoach, target, actor, role, tit
       <Text style={s.meta}>Kinh nghiệm tập luyện · {data.trainingExperienceMonths == null ? 'Chưa cập nhật' : data.trainingExperienceMonths + ' tháng'}</Text>
     </View> : pair && profileQuery.isPending ? <ActivityIndicator /> : <Text style={s.meta}>Không thể xem hồ sơ. Hãy kiểm tra kết nối và quyền xem.</Text>}
   </GymStarSheet>;
-  if (confirm && pair) return <GymStarSheet title={confirm === 'BLOCK' ? 'Chặn' : 'Hủy kết bạn'} onClose={() => { if (!action.locked) setConfirm(undefined); }}>
-    <Text style={s.name}>{confirm === 'BLOCK' ? 'Chặn' : 'Hủy kết bạn với'} {pair.person.displayName}?</Text>
-    <Text style={s.meta}>Lịch sử trò chuyện và quan hệ huấn luyện được giữ nguyên.</Text>
+  if (confirm && pair) return <GymStarSheet title={confirm === 'BLOCK' ? 'Chặn' : 'Xóa bạn'} onClose={() => { if (!action.locked) setConfirm(undefined); }}>
+    <Text style={s.name}>{confirm === 'BLOCK' ? 'Chặn' : 'Xóa'} {pair.person.displayName}{confirm === 'BLOCK' ? '?' : ' khỏi danh sách bạn bè?'}</Text>
+    <Text style={s.meta}>{confirm === 'BLOCK'
+      ? 'Cả hai sẽ không thể nhắn tin riêng cho nhau cho đến khi bạn bỏ chặn.'
+      : 'Cuộc trò chuyện sẽ ẩn với cả hai và hiện lại khi hai bạn kết bạn lại.'}</Text>
     {action.error ? <Text accessibilityRole="alert">{action.error}</Text> : null}
-    <AppButton label={action.uncertain ? 'Thử lại' : 'Xác nhận'} tone="danger" loading={action.busy} onPress={action.uncertain ? action.retry : decide} />
-    <AppButton label="Quay lại" variant="secondary" disabled={action.busy} onPress={() => action.uncertain ? onClose() : setConfirm(undefined)} />
+    <AppButton label={action.uncertain ? 'Thử lại' : confirm === 'BLOCK' ? 'Chặn' : 'Xóa bạn'} tone="danger" loading={action.busy} onPress={action.uncertain ? action.retry : decide} />
+    <AppButton label="Hủy" variant="secondary" disabled={action.busy} onPress={() => action.uncertain ? onClose() : setConfirm(undefined)} />
   </GymStarSheet>;
   if (category) return <SharedContentList key={category} target={target} actor={actor} role={role} kind={category} members={members} close={() => setCategory(null)} />;
   return <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={onClose}>
     <View style={s.identity}><ChatAvatar name={title} size={64} canCoach={canCoach} />
       <Text style={s.name}>{title}</Text><Text style={s.meta}>{relationship}</Text></View>
+    {connection?.blockedByMe && <UnblockButton key={connection.id} connection={connection} actor={actor}
+      live={target.live} onSuccess={onClose} />}
     {pair ? <DetailRow label="Thông tin bạn bè" icon="profile" onPress={() => setShowFriend(true)} /> : null}
     {profile ? <DetailRow label="Xem hồ sơ" icon="profile" onPress={profile} /> : null}
     {group ? <><Text style={s.name}>{members.length} thành viên</Text>{members.map(m => <Text key={m.id} style={s.meta}>{m.displayName}{m.id === actor ? ' · Bạn' : ''}</Text>)}</> : null}
@@ -88,7 +119,7 @@ export function ConversationDetails({ friend, canCoach, target, actor, role, tit
     </React.Fragment>)}
     {footer}
     {pair ? <View style={{gap:12,marginTop:16,paddingBottom:22}}>
-      <AppButton label="Hủy kết bạn" variant="secondary" onPress={() => setConfirm('REMOVE')} />
+      <AppButton label="Xóa bạn" variant="secondary" onPress={() => setConfirm('REMOVE')} />
       <AppButton label="Chặn" tone="danger" onPress={() => setConfirm('BLOCK')} />
     </View> : null}
 

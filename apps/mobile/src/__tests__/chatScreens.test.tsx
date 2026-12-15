@@ -265,6 +265,20 @@ describe('B08 chat screens', () => {
       .toBeGreaterThan(0);
   });
 
+  it.each(['TRAINER','STUDENT'])('keeps the coaching invitation route from the bell for %s', async role => {
+    (useAuth as jest.Mock).mockReturnValue({user:{id:'viewer'},activeCapability:role});
+    (chatApi.notifications as jest.Mock).mockResolvedValue({items:[{
+      id:'invite', eventType:'COACHING_REQUEST_PENDING', relatedEntityType:'COACHING_REQUEST',
+      relatedEntityId:'relation', title:'Lời mời', body:'Huấn luyện',
+      createdAt:'2026-10-17T08:00:00Z', readAt:'2026-10-17T09:00:00Z',
+    }],page:0,size:20,hasMore:false});
+    const tree = render(<NotificationsScreen />);
+    await settle();
+    renderer.act(() => tree.root.findByProps({testID:'notification-invite'}).props.onPress());
+    renderer.act(() => tree.root.findByProps({label:'Xem yêu cầu huấn luyện'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coaching/relation');
+  });
+
   it('shows generic in-app notification without message body', async () => {
     (chatApi.notifications as jest.Mock).mockResolvedValue({ items: [{ id: 'notice-1', eventType: 'CHAT_MESSAGE',
       title: 'Tin nhắn mới', body: 'Bạn có tin nhắn mới', messageId: 'message-1', coachingPeriodId: 'period-2',

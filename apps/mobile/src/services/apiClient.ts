@@ -187,6 +187,15 @@ export function blockPrivateRequests(blocked: boolean) {
   privateAccessBlocked = blocked;
 }
 
+/** Bind deferred native multipart reads to the same verified foreground session. */
+export function capturePrivateAccess() {
+  const visibility = visibilityEpoch;
+  const auth = tokenEpoch;
+  const capability = capabilityEpoch;
+  return () => !privateAccessBlocked && visibility === visibilityEpoch &&
+    auth === tokenEpoch && capability === capabilityEpoch;
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (agentQa) return qaRequest<T>(path, options);
   const {
@@ -200,10 +209,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     headers = {},
     ...rest
   } = options;
-  const privatePath = /^[/]?(ai|planner)[/]/.test(path);
-  const visibility = visibilityEpoch;
+  // Recheck at every async boundary, including token refresh and automatic retry.
+  // Background query polling must not turn a temporary gate into a thread denial.
+  const chatWrite = rest.method && rest.method !== 'GET' && /^[/]?(chat|social-chat|chat-content)[/]/.test(path);
+  const privatePath = chatWrite || /^[/]?(ai|planner)[/]/.test(path);
+  const privateAccess = capturePrivateAccess();
   const isSessionBindingValid = () =>
-    (!privatePath || (!privateAccessBlocked && visibility === visibilityEpoch)) &&
+    (!privatePath || privateAccess()) &&
     (expectedAuthEpoch === undefined || expectedAuthEpoch === tokenEpoch) &&
     (expectedCapabilityEpoch === undefined || expectedCapabilityEpoch === capabilityEpoch);
   if (!isSessionBindingValid()) {

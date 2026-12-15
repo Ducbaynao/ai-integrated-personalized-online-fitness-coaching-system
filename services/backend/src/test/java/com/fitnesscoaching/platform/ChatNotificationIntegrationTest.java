@@ -1,6 +1,7 @@
 package com.fitnesscoaching.platform;
 
 import com.fitnesscoaching.platform.modules.chat.ChatFailure;
+import com.fitnesscoaching.platform.modules.chat.SocialChatService;
 import com.fitnesscoaching.platform.modules.chat.ChatService;
 import com.fitnesscoaching.platform.modules.chat.ChatObjectStorage;
 import com.fitnesscoaching.platform.modules.chat.ClamdAttachmentScanner;
@@ -717,6 +718,46 @@ class ChatNotificationIntegrationTest {
                     .with(jwt().jwt(j -> j.subject(trainer.toString())))).andExpect(status().isNotFound());
         } finally {
             socket.afterConnectionClosed(device, CloseStatus.NORMAL);
+        }
+    }
+
+    @Autowired SocialChatService social;
+
+    @Test void formerFriendsKeepIndependentCoachingChatAndNotifications() throws Exception {
+        UUID student=student(), trainer=trainer(), pair=UUID.randomUUID();
+        // Simulate friends who predate trainer activation.
+        jdbc.update("""
+            INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+            VALUES (?,least(?::uuid,?::uuid),greatest(?::uuid,?::uuid),?,'ACCEPTED')
+            """,pair,student,trainer,student,trainer,student);
+        activate(student,trainer);
+        UUID direct=social.open(student,new SocialChatService.Open(trainer,"open")).id();
+        social.send(student,direct,new SocialChatService.Send("social","text"));
+        assertThat(notifications.list(trainer,0,20).items()).noneMatch(n->n.eventType().equals("CHAT_MESSAGE"));
+        social.decide(student,pair,new SocialChatService.Decision("BLOCK",0,"block"));
+        var first=chat.send(student,student,"coaching",UUID.randomUUID());
+        social.decide(student,pair,new SocialChatService.Decision("UNBLOCK",1,"unblock"));
+        social.decide(trainer,pair,new SocialChatService.Decision("REMOVE",2,"remove"));
+        assertThat(social.threads(trainer,0).items()).isEmpty();
+        assertThat(chat.send(trainer,student,"reply",UUID.randomUUID()).conversationId()).isEqualTo(first.conversationId());
+        assertThat(notifications.list(trainer,0,20).items()).filteredOn(n->n.eventType().equals("CHAT_MESSAGE"))
+                .singleElement().satisfies(n->assertThat(n.messageId()).isEqualTo(first.id()));
+        String path="/api/v1/chat-content/COACHING/"+first.conversationId();
+        var out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8,8,java.awt.image.BufferedImage.TYPE_INT_RGB),"png",out);
+        byte[] png=out.toByteArray();
+        when(storage.bucket()).thenReturn("private-chat-test");
+        when(storage.get(anyString())).thenReturn(png);
+        var upload=UUID.randomUUID().toString();
+        for(int attempt=0;attempt<2;attempt++) {
+            var response=mvc.perform(multipart(path+"/media")
+                    .file(new MockMultipartFile("file","photo.png","image/png",png))
+                    .param("commandKey",upload).with(jwt().jwt(token->token.subject(student.toString()))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+            String photo=com.jayway.jsonpath.JsonPath.read(response,"$.messageId");
+            mvc.perform(get(path+"/"+photo+"/content").with(jwt().jwt(token->token.subject(trainer.toString()))))
+                    .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(png));
+            assertThat(chat.messages(trainer,first.conversationId(),0,20).items()).hasSize(3);
         }
     }
 

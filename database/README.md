@@ -61,3 +61,9 @@ Measured via `ChatAndAiHistoryOptimizationIntegrationTest` (`ANALYZE` before `EX
 ### Table-lock & production rollout note
 
 `V83` runs standard `CREATE INDEX IF NOT EXISTS` / `DROP INDEX IF EXISTS` inside Flyway's default transactional migration (PostgreSQL `SHARE` lock blocks concurrent writes during index build). On the local development database (`ai_conversations`: 0 rows, `ai_conversation_turns`: 0 rows, `conversations`: 3 rows, `messages`: 17 rows, `message_read_receipts`: 17 rows), index builds finish in milliseconds. For large high-traffic production tables, pre-create these `IF NOT EXISTS` indexes using `CREATE INDEX CONCURRENTLY` outside a transaction during a maintenance window before running Flyway `V83` (so `IF NOT EXISTS` becomes a metadata no-op), and drop the two superseded indexes cleanly afterward.
+
+## V97 · Direct social chat
+
+`V97__social_block_friendship.sql` adds `fitness.social_connections.blocked_as_friends` with a false default. A true value requires a blocked pair and a blocker. Only a transition from ACCEPTED to BLOCKED records this flag. Unblock and account erasure clear it. Existing blocks have no reliable prior state, so remain blocked with the flag false. Unblocking those rows leaves them CANCELLED. The existence of a thread cannot prove that the users were still friends at block time.
+
+REMOVE keeps the CANCELLED row and the unique V74 thread link. The API filters hidden pairs before pagination and checks membership plus pair status for direct history. No historical messages, files, receipts or group memberships are rewritten. Apply only through Flyway.
