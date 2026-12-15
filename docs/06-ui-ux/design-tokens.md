@@ -1,5 +1,7 @@
 # Design Tokens
 
+15/12/2026 — Trang chủ giữ nền tím `#7055DB`. Biểu đồ dùng `dashboard.trendWeight` (#159C91) cho cân nặng và `dashboard.trendEnergy` (#EF8A3C) cho kcal. Huy hiệu chuông dùng `dashboard.unread` (#B9254A). Kết hợp màu với nhãn, dấu chọn và số chưa đọc.
+
 > Chuẩn visual/font hiện hành: [GymStar canonical](references/gymstar-prototype-reference.md). Tokens là shared implementation target; đối chiếu code và caller của đúng checkout, không suy parity từ tài liệu.
 
 01/12/2026 — GymStar 3.10 dùng palette sản phẩm mới theo yêu cầu chủ dự án: brand `#7055DB`, canvas `#FAF9FD`, ink `#25223A`, muted `#777488`, border `#EEEDF3`. Toàn app light, kể cả Chatbot/QR; không có theme switch/OS override. Dashboard có accent weight xanh ngọc và kcal cam trong `colors.dashboard`; không dùng chúng làm trạng thái success/warning. Chi tiết và các khác biệt nguồn dữ liệu: [kế hoạch 3.10](../07-development/gymstar-v310-implementation.md). Bảng lịch sử dưới đây cần đọc cùng cập nhật này.

@@ -46,7 +46,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
     public record Item(UUID id, String eventType, String title, String body, UUID messageId,
                        String relatedEntityType, UUID relatedEntityId,
                        UUID coachingPeriodId, Instant createdAt, Instant readAt) {}
-    public record Page(List<Item> items, int page, int size, boolean hasMore) {}
+    public record Page(List<Item> items, int page, int size, boolean hasMore, long unreadCount) {}
 
     /** Reminder authority is checked before enqueue and again on each read/send. */
     @Transactional
@@ -144,6 +144,11 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
     // Current Coaching authority locks the grant row, so this transaction must not be read-only.
     @Transactional
     public Page list(UUID actor, int page, int size) {
+        return list(actor, page, size, false);
+    }
+
+    @Transactional
+    public Page list(UUID actor, int page, int size, boolean unreadOnly) {
         validatePage(page, size);
         requireAccount(actor);
         List<Item> candidates = jdbc.query("""
@@ -152,6 +157,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                        COALESCE(chat_trainer_id,source_trainer_id) AS source_trainer_id,
                        created_at,read_at
                 FROM fitness.notifications WHERE recipient_user_id=? AND inbox_visible=true
+                  AND (NOT ? OR read_at IS NULL)
                 """ + SUPPORTED_NOTICE + """
                 ORDER BY created_at DESC,id DESC
                 """, (rs, row) -> visible(actor, rs.getObject("source_student_id", UUID.class),
@@ -163,10 +169,12 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                     rs.getString("related_entity_type"), rs.getObject("related_entity_id", UUID.class),
                     rs.getObject("coaching_period_id", UUID.class), rs.getTimestamp("created_at").toInstant(),
                     rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant())
-                : null, actor).stream().filter(item -> item != null).toList();
+                : null, actor, unreadOnly).stream().filter(item -> item != null).toList();
+        // Count only rows that passed the same live source checks as the inbox.
+        long unreadCount = candidates.stream().filter(item -> item.readAt() == null).count();
         int from = (int) Math.min((long) page * size, candidates.size());
         int until = Math.min(from + size, candidates.size());
-        return new Page(candidates.subList(from, until), page, size, until < candidates.size());
+        return new Page(candidates.subList(from, until), page, size, until < candidates.size(), unreadCount);
     }
 
     @Transactional

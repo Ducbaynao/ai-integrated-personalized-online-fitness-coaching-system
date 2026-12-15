@@ -80,8 +80,9 @@ export const chatApi = {
       method: 'POST', body: { kind }, ...options(scope),
     });
   },
-  notifications(page = 0) {
-    return request<ChatPage<ChatNotification>>(`/notifications/me?page=${page}&size=20`);
+  notifications(page = 0, unreadOnly = false) {
+    return request<ChatPage<ChatNotification> & { unreadCount?: number }>(
+      `/notifications/me?page=${page}&size=20${unreadOnly ? '&unreadOnly=true' : ''}`);
   },
   readNotification(id: string) {
     return request<ChatNotification>(`/notifications/me/${encodeURIComponent(id)}/read`, { method: 'POST' });

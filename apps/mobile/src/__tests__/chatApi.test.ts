@@ -45,6 +45,13 @@ describe('B08 chat and in-app notification API', () => {
     expect(request).toHaveBeenNthCalledWith(3, '/notifications/me/notice-1/read', { method: 'POST' });
   });
 
+  it('requests the signed-in inbox with server-side unread filtering and pagination', async () => {
+    await chatApi.notifications();
+    await chatApi.notifications(1, true);
+    expect(request).toHaveBeenNthCalledWith(1, '/notifications/me?page=0&size=20');
+    expect(request).toHaveBeenNthCalledWith(2, '/notifications/me?page=1&size=20&unreadOnly=true');
+  });
+
   it('serializes a real multipart file and stable command key without JSON wrapping', async () => {
     const file = { uri: 'file:///picked.pdf', name: 'plan.pdf', mimeType: 'application/pdf', size: 1024 };
     const localBlob = new Blob(['%PDF-1.7']);

@@ -17,7 +17,7 @@ import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, Key
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
 import { createCommandKey } from '@/services/coachingApi';
@@ -31,6 +31,8 @@ import { getAuthSessionBinding } from '@/services/apiClient';
 import { ChatContentCard } from './ChatContentCard';
 import { ChatContentComposer } from './ChatContentComposer';
 import { useChatScroll } from './useChatScroll';
+import { notificationKey } from './NotificationBell';
+import { usePlannerClock } from '@/features/daily-diary/usePlannerClock';
 import { useChatUpdates } from './useChatUpdates';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
@@ -40,7 +42,7 @@ import { conversationRelationship, participantSearch, useChatRelationships } fro
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { typography } from '@/design-system/tokens/typography';
-import { formatInstantDateVietnam, formatInstantVietnam } from '@/localization/instantDisplay';
+import { formatInstantDateVietnam, formatInstantVietnam, ORDINARY_INSTANT_TIMEZONE, parseExactInstant } from '@/localization/instantDisplay';
 import { useChatDiagnosticTrace } from './chatDiagnostics';
 import { MessageBubble } from './MessageBubble';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
@@ -543,83 +545,187 @@ export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
   </SafeAreaView>;
 }
 
+type InboxPage = Awaited<ReturnType<typeof chatApi.notifications>>;
+const notificationTime = new Intl.DateTimeFormat('vi-VN', { timeZone: ORDINARY_INSTANT_TIMEZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
 export function NotificationsScreen() {
   const { actor, role } = useActor();
+  return <NotificationInbox key={notificationKey(actor, role).join(':')} actor={actor} role={role} />;
+}
+
+function NotificationInbox({ actor, role }: { actor: string; role: string }) {
   useChatUpdates(actor, role);
   const router = useRouter();
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
-  const [delivery, setDelivery] = useState<{ actor: string; role: string; id: string; items: PushDeliveryState[] } | null>(null);
-  const [deliveryFailure, setDeliveryFailure] = useState<{ actor: string; role: string; message: string } | null>(null);
-  const query = useInfiniteQuery({ queryKey: key(actor, role, 'notifications'), enabled: !!actor,
-    gcTime: 0,
-    initialPageParam: 0, queryFn: ({ pageParam }) => chatApi.notifications(pageParam),
-    getNextPageParam: last => last.hasMore ? last.page + 1 : undefined, refetchInterval: 15000 });
-  const read = useMutation({ mutationFn: chatApi.readNotification,
-    onSuccess: () => cache.invalidateQueries({ queryKey: key(actor, role, 'notifications') }),
+  const [unread, setUnread] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const prefix = notificationKey(actor, role);
+  const query = useInfiniteQuery({
+    queryKey: [...prefix, 'list', unread], enabled: !!actor, gcTime: 0,
+    initialPageParam: 0, queryFn: ({ pageParam }) => chatApi.notifications(pageParam, unread),
+    getNextPageParam: last => last.hasMore ? last.page + 1 : undefined, refetchInterval: 15000,
+  });
+  const read = useMutation({
+    mutationFn: chatApi.readNotification,
+    onSuccess: item => {
+      // Keep the expanded row readable until collapse, even in the unread filter.
+      cache.setQueriesData<InfiniteData<InboxPage>>({ queryKey: [...prefix, 'list'] }, data => {
+        if (!data?.pages.some(page => page.items.some(row => row.id === item.id && !row.readAt))) return data;
+        return { ...data, pages: data.pages.map(page => ({
+          ...page, unreadCount: page.unreadCount == null ? undefined : Math.max(0, page.unreadCount - 1),
+          items: page.items.map(row => row.id === item.id ? item : row),
+        })) };
+      });
+      void cache.invalidateQueries({ queryKey: prefix, refetchType: unread ? 'none' : 'active' });
+    },
     onError: error => {
-      if (error instanceof ApiError && [403, 404].includes(error.status)) cache.removeQueries({ queryKey: ['chat', actor, role] });
+      if (error instanceof ApiError && [403, 404].includes(error.status)) {
+        setOpen(null);
+        cache.removeQueries({ queryKey: prefix });
+        void query.refetch();
+      }
     },
   });
-  const rows = query.data?.pages.flatMap(page => page.items) ?? [];
-  const concealed = query.isError && query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const visibleDelivery = !concealed && delivery?.actor === actor && delivery.role === role ? delivery : null;
-  const deliveryError = !concealed && deliveryFailure?.actor === actor && deliveryFailure.role === role ? deliveryFailure.message : '';
-  useEffect(() => { if (concealed) {
-    cache.removeQueries({ queryKey: ['chat', actor, role] });
-    cache.removeQueries({ queryKey: ['push-preferences', actor, role] });
-  } }, [concealed, actor, role, cache]);
+  const [delivery, setDelivery] = useState<{ id: string; items: PushDeliveryState[] } | null>(null);
+  const [deliveryError, setDeliveryError] = useState('');
   const showDelivery = async (id: string) => {
-    setDeliveryFailure(null);
-    try { setDelivery({ actor, role, id, items: await pushApi.deliveries(id) }); }
-    catch (error) {
-      setDelivery(null);
-      if (error instanceof ApiError && [403, 404].includes(error.status)) {
-        cache.removeQueries({ queryKey: ['chat', actor, role] });
-        cache.removeQueries({ queryKey: ['push-preferences', actor, role] });
-      }
-      setDeliveryFailure({ actor, role, message: errorText(error) });
-    }
+    setDeliveryError('');
+    try { setDelivery({ id, items: await pushApi.deliveries(id) }); }
+    catch (error) { setDelivery(null); setDeliveryError(errorText(error)); }
   };
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="chat-notifications" style={styles.screen} contentContainerStyle={[styles.content, { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' }]}>
-    <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}><AppButton label="Quay lại" icon="back" variant="ghost" onPress={() => screenBack(router, '/messages')} /><AppIcon name="bell" color={theme.primary} /><Text accessibilityRole="header" style={[styles.title, { color: theme.textPrimary, flex: 1 }]}>Thông báo trong ứng dụng</Text></View>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-<NavigationAction onPress={() => router.push('/chat' as never)} title="Mở tin nhắn" accessibilityLabel="Mở tin nhắn" icon="chat" tile />
-    <NavigationAction onPress={() => router.push('/notifications/push' as never)} title="Tùy chọn thông báo đẩy" accessibilityLabel="Tùy chọn thông báo đẩy" icon="bell" tile />
-</View>
-    {query.isPending ? <AppCard state="loading" title="Đang tải thông báo" message="Vui lòng chờ." /> : null}
-    {query.isError ? <AppCard state="error" title="Không thể tải thông báo" message={errorText(query.error)} onRetry={() => query.refetch()} /> : null}
-    {deliveryError ? <AppCard state="error" title="Không thể xem trạng thái thông báo đẩy" message={deliveryError} /> : null}
-    {!query.isPending && !query.isError && rows.length === 0 ? <AppCard state="empty" title="Chưa có thông báo" message="Tin nhắn và cập nhật lịch tập sẽ xuất hiện ở đây." /> : null}
-    {!query.isError && rows.map(item => <AppCard key={item.id} title={item.title} icon="bell">
-      <Text style={[styles.body, { color: theme.textSecondary }]}>{item.body}</Text>
-      <Text style={[styles.label, { color: theme.textSecondary }]}>{formatInstantVietnam(item.createdAt) ?? UNKNOWN_TIME_LABEL}</Text>
-      <AppButton icon="info" label="Xem trạng thái thông báo đẩy" variant="ghost" onPress={() => { void showDelivery(item.id); }} />
-      {visibleDelivery?.id === item.id ? <Text style={[styles.body, { color: theme.textSecondary }]}>
-        {visibleDelivery.items.length ? visibleDelivery.items.map(state => ({
-          QUEUED: 'Đang chờ', TICKET_ACCEPTED: 'Expo đã nhận', PROVIDER_ACCEPTED: 'Nhà cung cấp đã nhận',
-          DEVICE_ACKNOWLEDGED: 'Ứng dụng trên thiết bị đã xác nhận', FAILED: 'Gửi thất bại', SKIPPED: 'Không gửi do quyền/tùy chọn',
-        }[state.status])).join(', ') : 'Không có thiết bị được bật thông báo đẩy khi sự kiện xảy ra.'}
-      </Text> : null}
-      {role === 'TRAINER' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
-        ? <AppButton label="Mở không gian Học viên để xem buổi tập đã hủy" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
-      {role === 'STUDENT' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
-        ? <AppButton label="Xem buổi tập đã lên lịch" variant="secondary" onPress={() => router.push(`/workouts/schedule/${item.relatedEntityId}` as never)} /> : null}
-      {role === 'STUDENT' && item.relatedEntityType === 'WORKOUT_SCHEDULE_PROPOSAL' && item.relatedEntityId
-        ? <AppButton label="Xem đề xuất lịch tập" variant="secondary" onPress={() => router.push(`/workout-schedule-proposals/${item.relatedEntityId}` as never)} /> : null}
-      {role === 'STUDENT' && item.relatedEntityType === 'WORKOUT_CHANGE_PROPOSAL' && item.relatedEntityId
-        ? <AppButton label="Xem đề xuất đổi lịch tập" variant="secondary" onPress={() => router.push(`/workout-change-proposals/${item.relatedEntityId}` as never)} /> : null}
-      {role === 'STUDENT' && item.relatedEntityType === 'NUTRITION_STRATEGY_PROPOSAL'
-        ? <AppButton label="Xem đề xuất dinh dưỡng" variant="secondary" onPress={() => router.push('/nutrition/strategy' as never)} /> : null}
-      {item.relatedEntityType === 'COACHING_REQUEST' && item.relatedEntityId
-        ? <AppButton label="Xem yêu cầu huấn luyện" variant="secondary" onPress={() => router.push(`/coaching/${item.relatedEntityId}` as never)} /> : null}
-      {item.relatedEntityType === 'COACHING_RESUME_REQUEST'
-        ? <AppButton label="Xem quan hệ huấn luyện" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
-      {!item.readAt ? <AppButton icon="check" label="Đánh dấu thông báo đã đọc" variant="ghost" onPress={() => read.mutate(item.id)} /> : null}
-    </AppCard>)}
-    {query.hasNextPage && !query.isError ? <AppButton label="Tải thêm" variant="secondary" onPress={() => query.fetchNextPage()} /> : null}
-  </ScrollView></SafeAreaView>;
+  const pages = query.isError ? undefined : query.data?.pages;
+  const items = pages?.flatMap(page => page.items) ?? [];
+  const rows = [...new Map(items.map(item => [item.id, item])).values()].filter(item => !unread || !item.readAt || open === item.id);
+  const count = pages?.[0]?.unreadCount ?? (pages && !query.hasNextPage ? rows.filter(row => !row.readAt).length : null);
+  const now = usePlannerClock().getTime();
+  const today = formatInstantDateVietnam(new Date(now).toISOString());
+  const yesterday = formatInstantDateVietnam(new Date(now - 86400000).toISOString());
+  return <SafeAreaView edges={['top']} style={inbox.screen}>
+    <ScrollView testID="chat-notifications" style={inbox.scroll} contentContainerStyle={inbox.content}>
+      <View style={inbox.gradient} pointerEvents="none" />
+      <View style={inbox.header}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={inbox.back}
+          onPress={() => screenBack(router, '/(app)/(tabs)')}><AppIcon name="back" color={colors.neutral[0]} size={22} /></Pressable>
+        <Text accessibilityRole="header" style={inbox.title}>Thông báo</Text>
+      </View>
+      <View style={inbox.box}>
+        <View style={inbox.filters}>{[false, true].map(filter =>
+          <Pressable key={String(filter)} testID={filter ? 'notifications-unread' : 'notifications-all'}
+            accessibilityRole="button" accessibilityState={{ selected: unread === filter }}
+            onPress={() => { setOpen(null); setUnread(filter); }} style={[inbox.filter, unread === filter && inbox.active]}>
+            <Text style={[inbox.name, unread === filter && inbox.purple]}>{filter ? 'Chưa đọc' : 'Tất cả'}</Text>
+            {filter && count != null && <Text style={inbox.count} accessibilityLiveRegion="polite">{count}</Text>}
+          </Pressable>)}</View>
+        {query.isPending && <AppCard state="loading" title="Đang tải thông báo" message="Vui lòng chờ." />}
+        {query.isError && <AppCard state="error" title="Không thể tải thông báo" message={errorText(query.error)} onRetry={() => query.refetch()} />}
+        {read.isError && <Text accessibilityRole="alert" style={inbox.error}>{errorText(read.error)}</Text>}
+        {!query.isPending && !query.isError && !rows.length && !query.hasNextPage &&
+          <Text style={inbox.empty}>{unread ? 'Bạn đã đọc hết thông báo.' : 'Chưa có thông báo'}</Text>}
+        {rows.map((item, i) => {
+          const date = formatInstantDateVietnam(item.createdAt);
+          const timestamp = parseExactInstant(item.createdAt);
+          const first = i === 0 || date !== formatInstantDateVietnam(rows[i-1].createdAt);
+          const expanded = open === item.id;
+          const chat = item.eventType === 'CHAT_MESSAGE';
+          const time = timestamp === null ? UNKNOWN_TIME_LABEL : notificationTime.format(timestamp);
+          const fresh = !item.readAt;
+          return <View key={item.id}>
+            {first && date && <Text accessibilityRole="header" style={inbox.day}>{date === today ? 'Hôm nay' : date === yesterday ? 'Hôm qua' : date}</Text>}
+            <Pressable accessibilityRole="button" accessibilityState={{expanded}} testID={'notification-' + item.id}
+              accessibilityLabel={`${fresh ? 'Chưa đọc' : 'Đã đọc'}. ${item.title}. ${item.body}. ${time}`}
+              onPress={() => {
+                setOpen(expanded ? null : item.id);
+                setDeliveryError('');
+                if (!expanded && fresh) read.mutate(item.id);
+                if (unread && expanded && !fresh) void query.refetch();
+              }} style={[inbox.row, !first && inbox.line]}>
+              <View style={[inbox.kind, chat && inbox.chat]}>
+                <AppIcon name={chat ? 'chat' : 'calendar'} size={19} color={chat ? colors.dashboard.weight : colors.brand[700]} />
+              </View>
+              <View style={{flex: 1, gap: 4}}>
+                <View style={inbox.rowHead}>
+                  <Text style={[inbox.name, {flex: 1}, fresh && inbox.bold]}>{item.title}</Text>
+                  {fresh && <View style={inbox.dot} />}
+                </View>
+                <Text style={inbox.body}>{item.body}</Text>
+                <View style={inbox.rowHead}><Text style={inbox.time}>{time}</Text>
+                  <View style={{transform: [{rotate: expanded ? '-90deg' : '90deg'}]}}><AppIcon name="chevron" size={16} color={colors.dashboard.trendText} /></View>
+                </View>
+              </View>
+            </Pressable>
+            {expanded && <View style={inbox.details}>
+              {deliveryError ? <Text accessibilityRole="alert" style={inbox.error}>{deliveryError}</Text> : null}
+              {chat && <AppButton label="Mở tin nhắn" variant="secondary" onPress={() => router.push('/chat' as never)} />}
+              <AppButton icon="info" label="Xem trạng thái thông báo đẩy" variant="ghost" onPress={() => { void showDelivery(item.id); }} />
+              {delivery?.id === item.id ? <Text style={[styles.body, { color: theme.textSecondary }]}>
+                {delivery.items.length ? delivery.items.map(state => ({
+                  QUEUED: 'Đang chờ', TICKET_ACCEPTED: 'Expo đã nhận', PROVIDER_ACCEPTED: 'Nhà cung cấp đã nhận',
+                  DEVICE_ACKNOWLEDGED: 'Ứng dụng trên thiết bị đã xác nhận', FAILED: 'Gửi thất bại', SKIPPED: 'Không gửi do quyền/tùy chọn',
+                }[state.status])).join(', ') : 'Không có thiết bị được bật thông báo đẩy khi sự kiện xảy ra.'}
+              </Text> : null}
+              {role === 'TRAINER' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
+                ? <AppButton label="Mở không gian Học viên để xem buổi tập đã hủy" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
+              {role === 'STUDENT' && item.relatedEntityType === 'PLANNED_WORKOUT' && item.relatedEntityId
+                ? <AppButton label="Xem buổi tập đã lên lịch" variant="secondary" onPress={() => router.push(`/workouts/schedule/${item.relatedEntityId}` as never)} /> : null}
+              {role === 'STUDENT' && item.relatedEntityType === 'WORKOUT_SCHEDULE_PROPOSAL' && item.relatedEntityId
+                ? <AppButton label="Xem đề xuất lịch tập" variant="secondary" onPress={() => router.push(`/workout-schedule-proposals/${item.relatedEntityId}` as never)} /> : null}
+              {role === 'STUDENT' && item.relatedEntityType === 'WORKOUT_CHANGE_PROPOSAL' && item.relatedEntityId
+                ? <AppButton label="Xem đề xuất đổi lịch tập" variant="secondary" onPress={() => router.push(`/workout-change-proposals/${item.relatedEntityId}` as never)} /> : null}
+              {role === 'STUDENT' && item.relatedEntityType === 'NUTRITION_STRATEGY_PROPOSAL'
+                ? <AppButton label="Xem đề xuất dinh dưỡng" variant="secondary" onPress={() => router.push('/nutrition/strategy' as never)} /> : null}
+              {item.relatedEntityType === 'COACHING_REQUEST' && item.relatedEntityId
+                ? <AppButton label="Xem yêu cầu huấn luyện" variant="secondary" onPress={() => router.push(`/coaching/${item.relatedEntityId}` as never)} /> : null}
+              {item.relatedEntityType === 'COACHING_RESUME_REQUEST'
+                ? <AppButton label="Xem quan hệ huấn luyện" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
+              {fresh && read.isError && <AppButton label="Đánh dấu thông báo đã đọc" onPress={() => read.mutate(item.id)} />}
+            </View>}
+          </View>;
+        })}
+        {query.hasNextPage && !query.isError && <AppButton label="Tải thêm" variant="secondary" disabled={query.isFetching || read.isPending}
+          onPress={async () => {
+            // Read items leave the unread feed, shifting subsequent page offsets.
+            if (unread && items.some(item => item.readAt)) {
+              const fresh = await query.refetch();
+              if (fresh.isError || !fresh.data?.pages.at(-1)?.hasMore) return;
+            }
+            await query.fetchNextPage();
+          }} />}
+      </View>
+      <AppButton icon="bell" label="Tùy chọn thông báo đẩy" variant="ghost" onPress={() => router.push('/notifications/push' as never)} />
+    </ScrollView>
+  </SafeAreaView>;
 }
+
+const inbox = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.brand[500] },
+  scroll: { flex: 1, backgroundColor: colors.neutral[50] },
+  content: { width: '100%', maxWidth: layout.prototypeContentMaxWidth, alignSelf: 'center', padding: 18, paddingTop: 12, paddingBottom: 44, gap: 14 },
+  gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 265, backgroundImage: `linear-gradient(180deg, ${colors.brand[500]} 0%, ${colors.dashboard.gradientTop} 24%, ${colors.dashboard.gradientMid} 52%, ${colors.dashboard.gradientEnd} 80%, ${colors.neutral[50]} 100%)` },
+  header: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.dashboard.bellSurface, alignItems: 'center', justifyContent: 'center' },
+  title: { ...typography.h2, color: colors.neutral[0] },
+  box: { borderRadius: 20, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 12, backgroundColor: colors.neutral[0] },
+  filters: { flexDirection: 'row', gap: 22, flexWrap: 'wrap', borderBottomWidth: 1, borderColor: colors.neutral[200] },
+  filter: { flexDirection: 'row', alignItems: 'center', minHeight: 46, gap: 6, borderBottomWidth: 2, borderColor: 'transparent' },
+  active: { borderColor: colors.brand[500] },
+  purple: { color: colors.brand[700] },
+  count: { ...typography.caption, paddingHorizontal: 7, paddingVertical: 2, backgroundColor: colors.brand[50], color: colors.brand[700], borderRadius: 12, overflow: 'hidden' },
+  day: { ...typography.label, fontSize: 13, color: colors.dashboard.trendText, marginTop: 18 },
+  row: { flexDirection: 'row', gap: 10, paddingVertical: 14 },
+  line: { borderTopWidth: 1, borderColor: colors.neutral[200] },
+  kind: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brand[50] },
+  chat: { backgroundColor: colors.dashboard.weightSoft },
+  rowHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  name: { ...typography.label, fontSize: 15, color: colors.neutral[700] },
+  bold: { fontWeight: '700', color: colors.neutral[900] },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand[500] },
+  body: { ...typography.bodySmall, color: colors.neutral[700] },
+  time: { ...typography.caption, color: colors.dashboard.trendText },
+  details: { gap: 6, paddingBottom: 8 },
+  empty: { ...typography.bodySmall, color: colors.dashboard.trendText, paddingVertical: 28, textAlign: 'center' },
+  error: { ...typography.bodySmall, color: colors.danger[700], paddingVertical: 10 },
+});
 
 const messenger = StyleSheet.create({
   search: { ...typography.body, minHeight: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14 },

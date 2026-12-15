@@ -60,7 +60,8 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Yêu cầu | Source / màn | Implementation | Verification |
 |---|---|---|---|
 | 5 tab mới, shell chung | index.html/unified-role.js; ST-01/TR-01 | TabRouter/StudentTabPager/StudentBottomNav; `/personalize`, `/messages` | Focused real Navigator tests; browser/native NOT RUN |
-| Home hai chart và lịch chỉ đọc | index #home-page; home-dashboard.js | StudentDailyDiaryHome, HomeMetricCards/Detail, HomeScheduleTimeline, ReadOnlyScheduleCalendar | Unit/component checks; no actual/plan merge; visual NOT RUN |
+| Trang chủ, xu hướng 7 ngày và lịch chỉ đọc | Quyết định 15/12/2026, lịch từ index #home-page | StudentDailyDiaryHome, HomeMetricCards, HomeScheduleTimeline, ReadOnlyScheduleCalendar | homeSelectedDay, gymstarV310Home, homeRoleRouting. Đối chiếu bố cục React Native Web với dữ liệu mẫu. Chưa kiểm tra trên thiết bị. |
+| Chuông và hộp thông báo | Quyết định 15/12/2026 | NotificationBell, NotificationsScreen, /notifications/me | notificationInbox, chatAttentionTimezone, ChatNotificationIntegrationTest. Kiểm tra tổng sau phân quyền, trước phân trang. |
 | Giữ quyền và luồng cũ | Session + domain contracts | Student-only diary queries, Trainer-only general F01, `/diary`, catalog/coach Stack | Guard/legacy logger/navigation/chat tests; no QA data mutation |
 | Theme cuối cùng | Chủ dự án 01/12 | Existing light lock + controlled product palette | Source/tests; no dark Chatbot/QR implementation |
 | Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-01 đã được chủ dự án duyệt; 02..06 tự triển khai/QA/CI, visual/native chưa kiểm |

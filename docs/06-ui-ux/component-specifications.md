@@ -1,5 +1,11 @@
 # Component Specifications
 
+## Trang chủ và thông báo · 15/12/2026
+
+Trên nền tím, chọn Cân nặng hoặc Đã nạp để xem đường cân nặng hoặc cột kcal thực tế trong 7 ngày kết thúc ở ngày đang xem. Chạm cột, điểm hoặc nhãn ngày để đọc số liệu tại chỗ. Thao tác này giữ nguyên ngày của lịch. Ghi rõ ngày cân gần nhất khi khác ngày đã chọn. Để trống khoảng thiếu số đo và ghi chú lượng nạp tạm tính. Hồ sơ HLV chưa có nhật ký cá nhân chỉ hiện trạng thái trống và lời nhắc hoàn thiện hồ sơ.
+
+Chuông mở /notifications cho cả hai vai trò. Huy hiệu hiển thị tổng chưa đọc theo quyền hiện tại, tối đa 99+ trên màn hình. Danh sách mặc định Tất cả, có bộ lọc Chưa đọc và phân nhóm theo ngày Việt Nam. Mở một dòng để đánh dấu đã đọc và xem thao tác liên quan. Chỉ cập nhật trạng thái sau phản hồi thành công. Giữ thông báo trong ứng dụng độc lập với tùy chọn nhận thông báo đẩy.
+
 ## Chat main — owner12/12/2026
 
 Trong chat trực tiếp, sheet chỉ nhắc lại đích gửi khi cần phân biệt người nhận. Nhóm giữ tên nhóm. Bộ chọn giáo án dùng thẻ lịch, tên gốc và khoảng ngày tính đến ngày cuối cùng. Ẩn mã vùng giờ và chú thích lặp ở lịch chỉ xem ngày. Chia sẻ chỉ số dùng thanh chọn ngày của Trang chủ, từng lần đo có giá trị và đơn vị riêng, chỉ gửi sau khi chọn và xác nhận. Chỉ hiện hành động đánh dấu đã đọc nếu API xác nhận có receipt của người nhận. Quyền gửi tin được xét riêng.

@@ -635,6 +635,29 @@ class ChatNotificationIntegrationTest {
         verify(storage, never()).put(anyString(), any(), anyString());
     }
 
+    @Test void inboxCountsAuthorizedUnreadBeforePagingAndAfterRead() throws Exception {
+        UUID student = student(), trainer = trainer();
+        UUID relationship = activate(student, trainer);
+        var initial = notifications.list(trainer, 0, 20);
+        initial.items().forEach(row -> notifications.markRead(trainer, row.id()));
+        chat.send(student, student, "First", UUID.randomUUID());
+        chat.send(student, student, "Second", UUID.randomUUID());
+        var first = notifications.list(trainer, 0, 1);
+        assertThat(first.unreadCount()).isEqualTo(2);
+        assertThat(first.hasMore()).isTrue();
+        UUID id = first.items().getFirst().id();
+        mvc.perform(post("/api/v1/notifications/me/{id}/read", id)
+                .with(jwt().jwt(j -> j.subject(trainer.toString())))).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/notifications/me").param("size", "1").param("unreadOnly", "true")
+                .with(jwt().jwt(j -> j.subject(trainer.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.unreadCount").value(1))
+                .andExpect(jsonPath("$.hasMore").value(false)).andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].readAt").isEmpty());
+        assertThat(notifications.list(trainer, 0, 20).items()).hasSize(initial.items().size() + 2);
+        lifecycle.relationshipAction(student, relationship, "PAUSE", 1, null, UUID.randomUUID());
+        assertThat(notifications.list(trainer, 0, 20, true).unreadCount()).isZero();
+    }
+
     @Test void httpChatNotificationAndPostCommitSignalRespectPeriodAuthority() throws Exception {
         UUID student = student(), trainer = trainer();
         UUID relationship = activate(student, trainer);

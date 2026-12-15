@@ -36,9 +36,11 @@ describe('Mounted GymStar home route', () => {
     .filter(node => typeof node.props.onPress === 'function');
   const dateLabel = () => tree.root.findByProps({ testID: 'home-date-picker' }).props.accessibilityLabel;
 
-  it.each(['STUDENT', 'TRAINER'])('resets personal state and checks canCoach for dual accounts in %s', capability => {
+  it.each(['STUDENT', 'TRAINER'])('resets personal state and routes both profiles to the inbox in %s', capability => {
     act(() => { tree = renderer.create(<AppHomeRoute />); });
     expect(management()).toHaveLength(0);
+    act(() => tree.root.findByProps({ testID: 'home-notifications' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/notifications');
     const today = dateLabel();
     act(() => tree.root.findByProps({ testID: 'home-prev-day' }).props.onPress());
     expect(dateLabel()).not.toBe(today);
@@ -49,9 +51,10 @@ describe('Mounted GymStar home route', () => {
     (useAuth as jest.Mock).mockReturnValue(dual(true));
     act(() => tree.update(<AppHomeRoute />));
     expect(dateLabel()).toBe(today);
-    expect(management()).toHaveLength(1);
-    act(() => management()[0].props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/coaching');
+    expect(management()).toHaveLength(0);
+    act(() => tree.root.findByProps({ testID: 'home-notifications' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledTimes(2);
+    expect(mockPush).toHaveBeenLastCalledWith('/notifications');
     (useAuth as jest.Mock).mockReturnValue(dual(false));
     act(() => tree.update(<AppHomeRoute />));
     expect(management()).toHaveLength(0);

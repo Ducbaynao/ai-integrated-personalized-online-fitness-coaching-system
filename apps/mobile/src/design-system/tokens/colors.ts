@@ -39,6 +39,8 @@ export const colors = {
     energy: '#EAA361', energyText: '#9C622D', energySoft: '#FFF4E6', energyBorder: '#F1E0CB',
     timeline: '#F4EFFC', timelineBorder: '#E5DAF4', planned: '#CE3345', plannedSoft: '#FFF0F1',
     gradientMid: '#AA94EB', gradientEnd: '#E5DCF8',
+    gradientTop: '#7657DD', unread: '#B9254A', trendWeight: '#159C91', trendEnergy: '#EF8A3C',
+    trendText: '#66647A', bellSurface: '#FFFFFF22', arc: '#FFFFFF12',
   },
 } as const;
 

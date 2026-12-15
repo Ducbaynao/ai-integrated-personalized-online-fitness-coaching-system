@@ -14,8 +14,9 @@ public class InAppNotificationController {
 
     @GetMapping
     public InAppNotificationService.Page list(@AuthenticationPrincipal Jwt jwt,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return notifications.list(UUID.fromString(jwt.getSubject()), page, size);
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "false") boolean unreadOnly) {
+        return notifications.list(UUID.fromString(jwt.getSubject()), page, size, unreadOnly);
     }
 
     @PostMapping("/{id}/read")

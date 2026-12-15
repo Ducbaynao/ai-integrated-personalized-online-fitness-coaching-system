@@ -1,5 +1,9 @@
 # GymStar — nguồn visual hiện hành
 
+### Trang chủ và thông báo · 15/12/2026
+
+Chủ dự án chọn phương án **Xu hướng 7 ngày** cho học viên và HLV. Hai chỉ số dùng chung một biểu đồ tương tác. Chuông ở góc phải thay lối tắt Học viên của tôi trên Trang chủ. Giữ thanh chọn ngày và Lịch ăn & tập hiện hành. Quyết định này thay mẫu hai biểu đồ riêng bên dưới. Xem [đặc tả thành phần](../component-specifications.md).
+
 ### Điều chỉnh chat trực tiếp của owner — 12/12/2026
 
 - Chat bạn bè trên main hiện hành là chuẩn header/bubble/composer cho cả coaching, gồm route mới, lịch sử và modal. Quan hệ, channel và quyền gửi vẫn theo backend.
